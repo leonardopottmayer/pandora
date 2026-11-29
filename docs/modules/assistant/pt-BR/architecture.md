@@ -66,7 +66,7 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
    chega ao modelo: o turno é uma chamada retida, `exceed_budget`, perguntando se ele quer passar do limite
    até o fim do mês ou aumentá-lo nas configurações. Confirmar (botões ou um sim digitado) grava o
    `budget_override_month`. O turno que passa de 80% termina com um aviso.
-7. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 9`): o nome da persona, as regras (ISO-8601
+7. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 10`): o nome da persona, as regras (ISO-8601
    absoluto, "faça uma pergunta em vez de inventar", como passar `ref`), o tom da persona, as regras de
    vários passos com as áreas que o usuário compartilha, cada descriptor com seus exemplos e, por último,
    o contexto da chamada (agora local + dia da semana, fuso IANA, início da semana, idioma), para o resto

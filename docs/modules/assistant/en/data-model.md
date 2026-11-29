@@ -34,9 +34,14 @@ Migrations live in `migrations/migrations/assistant/`.
 | `locale_override` | varchar(20) NULL | the assistant's language; null → `pt-BR` |
 | `confirmation_level` | varchar(20) NOT NULL | `strict\|balanced\|trusting` (`chk_ast001_confirmation_level`) |
 | `assistant_name` | varchar(40) NOT NULL DEFAULT `'Pandora'` | the name the user gives the assistant; the prompt and the screens use it |
-| `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler` (`chk_ast001_persona_style`); tone only |
+| `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler\|sarcastic\|buddy` (`chk_ast001_persona_style`); tone only |
 | `humor_level` | smallint NOT NULL DEFAULT 1 | 0 never … 3 often (`chk_ast001_humor_level`) |
 | `persona_notes` | varchar(500) NULL | free text about the personality, sent in the prompt as tone only |
+| `persona_gender` | varchar(20) NOT NULL DEFAULT `'feminine'` | `feminine\|masculine` (`chk_ast001_persona_gender`): how it speaks of itself, and later its voice |
+| `speech_register` | varchar(20) NOT NULL DEFAULT `'standard'` | `formal\|standard\|casual` (`chk_ast001_speech_register`) |
+| `persona_age` | smallint NULL | the assistant's own age, 1–120 (`chk_ast001_persona_age`); drives its slang |
+| `slang_notes` | varchar(1000) NULL | slang and expressions the user taught it, with their meaning |
+| `explain_slang` | boolean NOT NULL DEFAULT false | drops and explains an expression now and then |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | whether tool results from that area go back to the model in the agent loop |
 | `monthly_token_budget` | int NULL | tokens per calendar month in the user's zone (`chk_ast001_monthly_token_budget`: > 0); null = no limit |
 | `budget_override_month` | varchar(7) NULL | the month (`2026-11`) in which the user agreed to go over the budget |

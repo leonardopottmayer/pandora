@@ -58,6 +58,22 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
                .HasColumnName("persona_notes")
                .HasMaxLength(AssistantProfile.MaxPersonaNotesLength);
 
+        builder.Property(p => p.PersonaGender)
+               .HasColumnName("persona_gender")
+               .HasConversion(g => g.Value, v => PersonaGender.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.SpeechRegister)
+               .HasColumnName("speech_register")
+               .HasConversion(r => r.Value, v => SpeechRegister.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.PersonaAge).HasColumnName("persona_age").HasColumnType("smallint");
+        builder.Property(p => p.SlangNotes).HasColumnName("slang_notes").HasMaxLength(AssistantProfile.MaxSlangNotesLength);
+        builder.Property(p => p.ExplainSlang).HasColumnName("explain_slang").IsRequired();
+
         builder.Property(p => p.ShareAgenda).HasColumnName("share_agenda").IsRequired();
         builder.Property(p => p.ShareFinances).HasColumnName("share_finances").IsRequired();
         builder.Property(p => p.ShareNotes).HasColumnName("share_notes").IsRequired();

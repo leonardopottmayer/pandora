@@ -27,6 +27,11 @@ const profile: AssistantProfile = {
   shareFinances: false,
   shareNotes: false,
   monthlyTokenBudget: null,
+  personaGender: 'masculine',
+  speechRegister: 'casual',
+  personaAge: null,
+  slangNotes: null,
+  explainSlang: false,
 }
 
 const invocation = (over: Partial<Invocation>): Invocation => ({

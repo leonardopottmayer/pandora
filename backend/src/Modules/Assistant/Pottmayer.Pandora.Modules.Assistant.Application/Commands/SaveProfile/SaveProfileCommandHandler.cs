@@ -55,6 +55,22 @@ public sealed class SaveProfileCommandHandler(
             || notes?.Length > AssistantProfile.MaxPersonaNotesLength)
             return Fail(AssistantErrors.InvalidPersona);
 
+        PersonaGender gender;
+        SpeechRegister register;
+        try
+        {
+            gender = string.IsNullOrWhiteSpace(input.PersonaGender) ? PersonaGender.Feminine : PersonaGender.FromValue(input.PersonaGender.Trim());
+            register = string.IsNullOrWhiteSpace(input.SpeechRegister) ? SpeechRegister.Standard : SpeechRegister.FromValue(input.SpeechRegister.Trim());
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return Fail(AssistantErrors.InvalidSpeech);
+        }
+        var slangNotes = string.IsNullOrWhiteSpace(input.SlangNotes) ? null : input.SlangNotes.Trim();
+        if (input.PersonaAge is < AssistantProfile.MinPersonaAge or > AssistantProfile.MaxPersonaAge
+            || slangNotes?.Length > AssistantProfile.MaxSlangNotesLength)
+            return Fail(AssistantErrors.InvalidSpeech);
+
         if (input.MonthlyTokenBudget is <= 0)
             return Fail(AssistantErrors.InvalidBudget);
 
@@ -82,6 +98,7 @@ public sealed class SaveProfileCommandHandler(
                 profile.SetPersona(name, style, humor, notes);
                 profile.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 profile.SetBudget(input.MonthlyTokenBudget);
+                profile.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
                 await repo.AddAsync(profile, token);
             }
             else
@@ -90,6 +107,7 @@ public sealed class SaveProfileCommandHandler(
                 existing.SetPersona(name, style, humor, notes);
                 existing.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 existing.SetBudget(input.MonthlyTokenBudget);
+                existing.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
                 await repo.UpdateAsync(existing, token);
             }
 

@@ -26,7 +26,12 @@ public sealed record SaveProfileInput(
     bool ShareAgenda = false,
     bool ShareFinances = false,
     bool ShareNotes = false,
-    int? MonthlyTokenBudget = null);
+    int? MonthlyTokenBudget = null,
+    string? PersonaGender = null,
+    string? SpeechRegister = null,
+    int? PersonaAge = null,
+    string? SlangNotes = null,
+    bool ExplainSlang = false);
 
 [RequiresPermission(AssistantPermissions.Profile.Update)]
 public sealed class SaveProfileCommand(SaveProfileInput input)

@@ -17,6 +17,12 @@ public sealed class PersonaStyle : IDomainValue<PersonaStyle>
     /// <summary>Polite, formal and dry, with understated irony.</summary>
     public static readonly PersonaStyle Butler = new("butler");
 
+    /// <summary>Dry, deadpan irony that teases the user affectionately, like a witty AI sidekick.</summary>
+    public static readonly PersonaStyle Sarcastic = new("sarcastic");
+
+    /// <summary>A close friend: relaxed, warm, on easy terms.</summary>
+    public static readonly PersonaStyle Buddy = new("buddy");
+
     public string Value { get; }
 
     private PersonaStyle(string value) => Value = value;
@@ -26,6 +32,8 @@ public sealed class PersonaStyle : IDomainValue<PersonaStyle>
         "plain" => Plain,
         "witty" => Witty,
         "butler" => Butler,
+        "sarcastic" => Sarcastic,
+        "buddy" => Buddy,
         _ => throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown persona style.")
     };
 

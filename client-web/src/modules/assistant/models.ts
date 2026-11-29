@@ -1,7 +1,13 @@
 export type ConfirmationLevel = 'strict' | 'balanced' | 'trusting'
 
 /** How the assistant talks. Sets the tone only; the rules and confirmations are the same. */
-export type PersonaStyle = 'plain' | 'witty' | 'butler'
+export type PersonaStyle = 'plain' | 'witty' | 'butler' | 'sarcastic' | 'buddy'
+
+/** How the assistant speaks of itself in gendered languages, and the voice it gets. */
+export type PersonaGender = 'feminine' | 'masculine'
+
+/** How formally it writes, from full sentences to chat-like. */
+export type SpeechRegister = 'formal' | 'standard' | 'casual'
 
 /** A user's assistant configuration. Holds no secret — the API key lives in Integrations. */
 export interface AssistantProfile {
@@ -25,6 +31,14 @@ export interface AssistantProfile {
   shareNotes: boolean
   /** Tokens the assistant may spend per month (in the user's zone); null = no limit. */
   monthlyTokenBudget: number | null
+  personaGender: PersonaGender
+  speechRegister: SpeechRegister
+  /** The assistant's own age, which drives its slang; null = unspecified. */
+  personaAge: number | null
+  /** Slang and expressions the user taught it, with their meaning. */
+  slangNotes: string | null
+  /** Drops and explains an expression now and then. */
+  explainSlang: boolean
 }
 
 /** The assistant's usage this month, in tokens, against the budget. */

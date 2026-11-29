@@ -19,4 +19,9 @@ public sealed record AssistantProfileDto(
     bool ShareAgenda,
     bool ShareFinances,
     bool ShareNotes,
-    int? MonthlyTokenBudget);
+    int? MonthlyTokenBudget,
+    string PersonaGender,
+    string SpeechRegister,
+    int? PersonaAge,
+    string? SlangNotes,
+    bool ExplainSlang);

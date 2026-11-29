@@ -826,4 +826,24 @@ public sealed class InterpretCommandHandlerTests
         // 700 before + two rounds of 105 = 910: past 800.
         Assert.Equal("Tarefa criada.\n\nAviso: você já usou 91% do limite de tokens do assistente deste mês (910 de 1.000).", result.Value!.Message);
     }
+
+    [Fact]
+    public async Task The_prompt_carries_gender_register_age_and_the_slang_the_user_taught()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var profile = EnabledProfile();
+        profile.SetPersona("Jarvis", PersonaStyle.Sarcastic, 3, null);
+        profile.SetSpeech(PersonaGender.Masculine, SpeechRegister.Casual, 25, "mó = muito\nde boa = tranquilo", explainSlang: true);
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), profile);
+
+        await handler.Handle(Sentence("oi"), CancellationToken.None);
+
+        var prompt = client.LastRequest!.Messages[0].Content!;
+        Assert.Contains("You are masculine", prompt);
+        Assert.Contains("Style: sarcastic", prompt);
+        Assert.Contains("Register: casual", prompt);
+        Assert.Contains("You are 25 years old", prompt);
+        Assert.Contains("\"mó = muito | de boa = tranquilo\"", prompt);
+        Assert.Contains("explain it in a few words", prompt);
+    }
 }

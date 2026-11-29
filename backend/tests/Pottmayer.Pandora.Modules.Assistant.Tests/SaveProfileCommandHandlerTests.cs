@@ -172,7 +172,7 @@ public sealed class SaveProfileCommandHandlerTests
     }
 
     [Theory]
-    [InlineData("sarcastic", 1, "Assistant.UnknownPersonaStyle")]
+    [InlineData("grumpy", 1, "Assistant.UnknownPersonaStyle")]
     [InlineData("witty", 4, "Assistant.InvalidPersona")]
     [InlineData("witty", -1, "Assistant.InvalidPersona")]
     public async Task Refuses_an_invalid_persona(string style, int humor, string code)
@@ -198,6 +198,46 @@ public sealed class SaveProfileCommandHandlerTests
 
         Assert.Equal("Assistant.InvalidPersona", longName.Errors[0].Code);
         Assert.Equal("Assistant.InvalidPersona", longNotes.Errors[0].Code);
+        Assert.Empty(repo.Added);
+    }
+
+    [Fact]
+    public async Task Saves_how_the_persona_speaks_and_defaults_to_feminine_standard()
+    {
+        var (handler, repo) = Build();
+        var (defaultHandler, defaultRepo) = Build();
+
+        await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            PersonaStyle: "sarcastic", PersonaGender: "masculine", SpeechRegister: "casual", PersonaAge: 25,
+            SlangNotes: "  mó = muito  ", ExplainSlang: true)), CancellationToken.None);
+        await defaultHandler.Handle(Command(), CancellationToken.None);
+
+        var custom = Assert.Single(repo.Added);
+        Assert.Same(PersonaStyle.Sarcastic, custom.PersonaStyle);
+        Assert.Same(PersonaGender.Masculine, custom.PersonaGender);
+        Assert.Same(SpeechRegister.Casual, custom.SpeechRegister);
+        Assert.Equal((25, "mó = muito", true), (custom.PersonaAge, custom.SlangNotes, custom.ExplainSlang));
+        var factory = Assert.Single(defaultRepo.Added);
+        Assert.Same(PersonaGender.Feminine, factory.PersonaGender);
+        Assert.Same(SpeechRegister.Standard, factory.SpeechRegister);
+        Assert.Null(factory.PersonaAge);
+    }
+
+    [Theory]
+    [InlineData("neutral", null, null, 0)]
+    [InlineData(null, "slang", null, 0)]
+    [InlineData(null, null, 0, 0)]
+    [InlineData(null, null, 121, 0)]
+    [InlineData(null, null, null, 1001)]
+    public async Task Refuses_an_invalid_way_of_speaking(string? gender, string? register, int? age, int slangLength)
+    {
+        var (handler, repo) = Build();
+
+        var result = await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            PersonaGender: gender, SpeechRegister: register, PersonaAge: age,
+            SlangNotes: slangLength > 0 ? new string('a', slangLength) : null)), CancellationToken.None);
+
+        Assert.Equal("Assistant.InvalidSpeech", result.Errors[0].Code);
         Assert.Empty(repo.Added);
     }
 }

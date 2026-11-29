@@ -19,10 +19,11 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 | POST | `/providers/{provider}/test` | Sonda de alcance: um prompt mínimo com a chave escolhida (chamada real, cobrada) |
 
 Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
-assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget? }`. A persona é substituída como veio; um campo
+assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget?,
+personaGender?, speechRegister?, personaAge?, slangNotes?, explainSlang? }`. A persona é substituída como veio; um campo
 ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma; áreas não compartilhadas). O `GET /profile` devolve os mesmos campos.
 Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
-`Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.InvalidBudget`, `Assistant.ChatAccountNotFound`,
+`Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.InvalidBudget`, `Assistant.InvalidSpeech`, `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (não é uma conta `api-key` daquele provedor). Provedor vazio significa
 `gemini`.
 

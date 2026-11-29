@@ -34,9 +34,14 @@ As migrations ficam em `migrations/migrations/assistant/`.
 | `locale_override` | varchar(20) NULL | o idioma do assistant; nulo → `pt-BR` |
 | `confirmation_level` | varchar(20) NOT NULL | `strict\|balanced\|trusting` (`chk_ast001_confirmation_level`) |
 | `assistant_name` | varchar(40) NOT NULL DEFAULT `'Pandora'` | o nome que o usuário dá ao assistente; o prompt e as telas usam |
-| `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler` (`chk_ast001_persona_style`); só o tom |
+| `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler\|sarcastic\|buddy` (`chk_ast001_persona_style`); só o tom |
 | `humor_level` | smallint NOT NULL DEFAULT 1 | 0 nunca … 3 sempre (`chk_ast001_humor_level`) |
 | `persona_notes` | varchar(500) NULL | texto livre sobre a personalidade, vai no prompt só como tom |
+| `persona_gender` | varchar(20) NOT NULL DEFAULT `'feminine'` | `feminine\|masculine` (`chk_ast001_persona_gender`): como ele fala de si e, depois, a voz |
+| `speech_register` | varchar(20) NOT NULL DEFAULT `'standard'` | `formal\|standard\|casual` (`chk_ast001_speech_register`) |
+| `persona_age` | smallint NULL | a idade do próprio assistente, 1–120 (`chk_ast001_persona_age`); guia as gírias |
+| `slang_notes` | varchar(1000) NULL | gírias e expressões que o usuário ensinou, com o significado |
+| `explain_slang` | boolean NOT NULL DEFAULT false | solta e explica uma expressão de vez em quando |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | se o resultado das tools daquela área volta para o modelo no laço do agente |
 | `monthly_token_budget` | int NULL | tokens por mês do calendário no fuso do usuário (`chk_ast001_monthly_token_budget`: > 0); nulo = sem limite |
 | `budget_override_month` | varchar(7) NULL | o mês (`2026-11`) em que o usuário aceitou passar do orçamento |

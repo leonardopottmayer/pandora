@@ -58,7 +58,24 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
     /// <summary>The month ("2026-11") in which the user agreed to go over the budget; null when never.</summary>
     public string? BudgetOverrideMonth { get; private set; }
 
+    /// <summary>How it speaks of itself in gendered languages, and the voice it gets.</summary>
+    public PersonaGender PersonaGender { get; private set; } = PersonaGender.Feminine;
+
+    public SpeechRegister SpeechRegister { get; private set; } = SpeechRegister.Standard;
+
+    /// <summary>The assistant's own age, which drives its slang and references. Null = unspecified.</summary>
+    public int? PersonaAge { get; private set; }
+
+    /// <summary>Slang and expressions the user taught it, with their meaning. Null when none.</summary>
+    public string? SlangNotes { get; private set; }
+
+    /// <summary>Whether it drops and explains an expression now and then.</summary>
+    public bool ExplainSlang { get; private set; }
+
     public const string DefaultAssistantName = "Pandora";
+    public const int MinPersonaAge = 1;
+    public const int MaxPersonaAge = 120;
+    public const int MaxSlangNotesLength = 1000;
     public const int MaxAssistantNameLength = 40;
     public const int MaxHumorLevel = 3;
     public const int MaxPersonaNotesLength = 500;
@@ -122,6 +139,16 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         ShareAgenda = agenda;
         ShareFinances = finances;
         ShareNotes = notes;
+    }
+
+    /// <summary>Replaces how the persona speaks. The caller validates the age range and the glossary length.</summary>
+    public void SetSpeech(PersonaGender gender, SpeechRegister register, int? age, string? slangNotes, bool explainSlang)
+    {
+        PersonaGender = gender;
+        SpeechRegister = register;
+        PersonaAge = age;
+        SlangNotes = slangNotes;
+        ExplainSlang = explainSlang;
     }
 
     /// <summary>Replaces the persona. The caller validates the lengths and range (see the Max constants).</summary>

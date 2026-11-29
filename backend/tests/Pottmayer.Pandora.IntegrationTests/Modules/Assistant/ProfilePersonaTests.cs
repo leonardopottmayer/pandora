@@ -24,7 +24,8 @@ public sealed class ProfilePersonaTests(PandoraWebApplicationFactory factory) : 
 
         await SaveAsync(new SaveProfileInput(_userId, "gemini", null, "m", true, null, "balanced",
             AssistantName: "Jarvis", PersonaStyle: "butler", HumorLevel: 3, PersonaNotes: "me chama de chefe",
-            ShareAgenda: true, ShareNotes: true));
+            ShareAgenda: true, ShareNotes: true, PersonaGender: "masculine", SpeechRegister: "casual", PersonaAge: 30,
+            SlangNotes: "mó = muito", ExplainSlang: true));
         var custom = await GetAsync();
 
         Assert.Equal(("Pandora", "plain", 1, (string?)null),
@@ -33,6 +34,9 @@ public sealed class ProfilePersonaTests(PandoraWebApplicationFactory factory) : 
             (custom.AssistantName, custom.PersonaStyle, custom.HumorLevel, custom.PersonaNotes));
         Assert.Equal((false, false, false), (factoryPersona.ShareAgenda, factoryPersona.ShareFinances, factoryPersona.ShareNotes));
         Assert.Equal((true, false, true), (custom.ShareAgenda, custom.ShareFinances, custom.ShareNotes));
+        Assert.Equal(("feminine", "standard"), (factoryPersona.PersonaGender, factoryPersona.SpeechRegister));
+        Assert.Equal(("masculine", "casual", 30, "mó = muito", true),
+            (custom.PersonaGender, custom.SpeechRegister, custom.PersonaAge, custom.SlangNotes, custom.ExplainSlang));
     }
 
     private async Task SaveAsync(SaveProfileInput input)

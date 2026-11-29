@@ -7,7 +7,14 @@ import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingRow } from '@/components/settings/SettingRow'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { AccountSelect } from '@/modules/integrations/components/AccountSelect'
-import type { AssistantProfile, ConfirmationLevel, PersonaStyle, ReachabilityResult } from '../models'
+import type {
+  AssistantProfile,
+  ConfirmationLevel,
+  PersonaGender,
+  PersonaStyle,
+  ReachabilityResult,
+  SpeechRegister,
+} from '../models'
 import {
   useAssistantProfile,
   useAssistantProviders,
@@ -36,6 +43,11 @@ export function AssistantSettingsPage() {
   const [personaStyle, setPersonaStyle] = useState<PersonaStyle>('plain')
   const [humorLevel, setHumorLevel] = useState(1)
   const [personaNotes, setPersonaNotes] = useState('')
+  const [personaGender, setPersonaGender] = useState<PersonaGender>('feminine')
+  const [speechRegister, setSpeechRegister] = useState<SpeechRegister>('standard')
+  const [personaAge, setPersonaAge] = useState<number | null>(null)
+  const [slangNotes, setSlangNotes] = useState('')
+  const [explainSlang, setExplainSlang] = useState(false)
   const [shareAgenda, setShareAgenda] = useState(false)
   const [shareFinances, setShareFinances] = useState(false)
   const [shareNotes, setShareNotes] = useState(false)
@@ -57,6 +69,11 @@ export function AssistantSettingsPage() {
     setPersonaStyle(profile.personaStyle)
     setHumorLevel(profile.humorLevel)
     setPersonaNotes(profile.personaNotes ?? '')
+    setPersonaGender(profile.personaGender)
+    setSpeechRegister(profile.speechRegister)
+    setPersonaAge(profile.personaAge)
+    setSlangNotes(profile.slangNotes ?? '')
+    setExplainSlang(profile.explainSlang)
     setShareAgenda(profile.shareAgenda)
     setShareFinances(profile.shareFinances)
     setShareNotes(profile.shareNotes)
@@ -83,6 +100,11 @@ export function AssistantSettingsPage() {
         personaStyle,
         humorLevel,
         personaNotes: personaNotes.trim() || null,
+        personaGender,
+        speechRegister,
+        personaAge,
+        slangNotes: slangNotes.trim() || null,
+        explainSlang,
         shareAgenda,
         shareFinances,
         shareNotes,
@@ -303,17 +325,31 @@ export function AssistantSettingsPage() {
           }
         />
         <SettingRow
+          label={t('assistant.settings.genderLabel')}
+          description={t('assistant.settings.genderDesc')}
+          control={
+            <Segmented<PersonaGender>
+              value={personaGender}
+              onChange={setPersonaGender}
+              options={[
+                { label: t('assistant.settings.genderFeminine'), value: 'feminine' },
+                { label: t('assistant.settings.genderMasculine'), value: 'masculine' },
+              ]}
+            />
+          }
+        />
+        <SettingRow
           label={t('assistant.settings.styleLabel')}
           description={t('assistant.settings.styleDesc')}
           control={
-            <Segmented<PersonaStyle>
+            <Select<PersonaStyle>
+              className="w-full min-w-56 sm:w-64"
               value={personaStyle}
               onChange={setPersonaStyle}
-              options={[
-                { label: t('assistant.settings.stylePlain'), value: 'plain' },
-                { label: t('assistant.settings.styleWitty'), value: 'witty' },
-                { label: t('assistant.settings.styleButler'), value: 'butler' },
-              ]}
+              options={(['plain', 'witty', 'sarcastic', 'buddy', 'butler'] as const).map((style) => ({
+                label: t(`assistant.settings.styles.${style}`),
+                value: style,
+              }))}
             />
           }
         />
@@ -327,6 +363,54 @@ export function AssistantSettingsPage() {
               options={[0, 1, 2, 3].map((level) => ({ label: t(`assistant.settings.humor${level}`), value: level }))}
             />
           }
+        />
+        <SettingRow
+          label={t('assistant.settings.registerLabel')}
+          description={t('assistant.settings.registerDesc')}
+          control={
+            <Segmented<SpeechRegister>
+              value={speechRegister}
+              onChange={setSpeechRegister}
+              options={(['formal', 'standard', 'casual'] as const).map((register) => ({
+                label: t(`assistant.settings.registers.${register}`),
+                value: register,
+              }))}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.ageLabel')}
+          description={t('assistant.settings.ageDesc')}
+          control={
+            <InputNumber<number>
+              className="w-full min-w-56 sm:w-64"
+              min={1}
+              max={120}
+              value={personaAge}
+              onChange={(v) => setPersonaAge(v ?? null)}
+              placeholder={t('assistant.settings.ageNone')}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.slangLabel')}
+          description={t('assistant.settings.slangDesc')}
+          control={
+            <Input.TextArea
+              className="w-full min-w-56 sm:w-64"
+              value={slangNotes}
+              maxLength={1000}
+              showCount
+              autoSize={{ minRows: 3, maxRows: 8 }}
+              onChange={(e) => setSlangNotes(e.target.value)}
+              placeholder={t('assistant.settings.slangPlaceholder')}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.explainSlangLabel')}
+          description={t('assistant.settings.explainSlangDesc')}
+          control={<Switch checked={explainSlang} onChange={setExplainSlang} />}
         />
         <SettingRow
           label={t('assistant.settings.notesLabel')}

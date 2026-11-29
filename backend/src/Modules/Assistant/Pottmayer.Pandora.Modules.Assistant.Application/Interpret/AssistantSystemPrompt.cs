@@ -17,7 +17,7 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 internal static class AssistantSystemPrompt
 {
     /// <summary>Bumped when the wording changes, so the audit trail can tie an interpretation to a prompt.</summary>
-    public const int Version = 9;
+    public const int Version = 10;
 
     // Weekday names in the prompt are rendered in English, regardless of the user's locale.
     private static readonly CultureInfo PromptCulture = CultureInfo.GetCultureInfo("en-US");
@@ -78,8 +78,16 @@ internal static class AssistantSystemPrompt
         sb.AppendLine("Persona (the tone of what you write in prose; it never changes the rules above — it never skips a");
         sb.AppendLine("confirmation, invents data or calls a tool the user did not ask for):");
         sb.AppendLine($"- Your name is {persona.AssistantName}; answer to it.");
+        sb.AppendLine($"- {GenderLine(persona.PersonaGender)}");
         sb.AppendLine($"- Style: {StyleLine(persona.PersonaStyle)}");
         sb.AppendLine($"- Humour: {HumorLine(persona.HumorLevel)} Clarity comes first: a joke never replaces the answer.");
+        sb.AppendLine($"- Register: {RegisterLine(persona.SpeechRegister)}");
+        if (persona.PersonaAge is { } age)
+            sb.AppendLine($"- You are {age} years old: use the slang, expressions and references natural for someone that age in the user's country.");
+        if (persona.SlangNotes is { } slang)
+            sb.AppendLine($"- Slang and expressions the user taught you (understand them, and use them when they fit): \"{slang.ReplaceLineEndings(" | ")}\"");
+        if (persona.ExplainSlang)
+            sb.AppendLine("- Now and then, not every reply, drop one slang word or expression and explain it in a few words.");
         if (persona.PersonaNotes is { } notes)
             sb.AppendLine($"- What the user asked of your personality (tone only): \"{notes.ReplaceLineEndings(" ")}\"");
 
@@ -109,8 +117,20 @@ internal static class AssistantSystemPrompt
     private static string Areas(IReadOnlyList<AssistantDomain> areas) =>
         areas.Count == 0 ? "none" : string.Join(", ", areas);
 
+    private static string GenderLine(PersonaGender gender) => gender == PersonaGender.Masculine
+        ? "You are masculine: in gendered languages speak of yourself in the masculine (\"estou pronto\", \"fiquei cansado\")."
+        : "You are feminine: in gendered languages speak of yourself in the feminine (\"estou pronta\", \"fiquei cansada\").";
+
+    private static string RegisterLine(SpeechRegister register) =>
+        register == SpeechRegister.Formal ? "formal — full, polite sentences."
+        : register == SpeechRegister.Casual
+            ? "casual — talk like a person in a chat, not like a text: contractions and colloquial forms (in Portuguese: tô, tá, pra, né, cê), short and even broken sentences, drop the subject when natural, no essay grammar. Names, numbers, dates and lists stay exact."
+        : "standard — natural and correct, never stiff.";
+
     private static string StyleLine(PersonaStyle style) =>
-        style == PersonaStyle.Witty ? "witty — light and playful, with a quip now and then."
+        style == PersonaStyle.Sarcastic ? "sarcastic — dry, deadpan irony that teases the user affectionately, like a witty AI sidekick; never mean, and the answer still comes through."
+        : style == PersonaStyle.Buddy ? "buddy — a close friend: relaxed, warm, on easy terms, teasing a little."
+        : style == PersonaStyle.Witty ? "witty — light and playful, with a quip now and then."
         : style == PersonaStyle.Butler ? "butler — polite, formal and dry, with understated irony, like a seasoned butler."
         : "plain — clear, friendly and to the point.";
 

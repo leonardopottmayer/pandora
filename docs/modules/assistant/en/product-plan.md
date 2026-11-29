@@ -180,6 +180,73 @@ up to date):
   "Sent to the model: Finances · 25 items".
 - The estimated cost in money stays out of the screen.
 
+### J4: persona 2
+
+- **Gender** (`persona_gender`: `masculine` / `feminine`): it speaks of itself in the right gender
+  (Portuguese agrees adjectives with it), and the J7 voice follows the same gender.
+- **New styles:** `sarcastic` (dry irony, Jarvis-like) and `buddy` (a close friend), besides `plain`,
+  `witty` and `butler`.
+- **Register** (`speech_register`: `formal` / `standard` / `casual`): casual speaks like a person,
+  contractions and short, broken sentences, no essay Portuguese.
+- **The assistant's age** (`persona_age`): drives the slang and expressions it uses. A "young" assistant
+  talks differently from an "old" one.
+- **Slang glossary** (`slang_notes`, capped free text): new slang and expressions the user teaches, with
+  their meaning. The model understands and uses them. An option (`explain_slang`) has it drop and
+  explain an expression now and then.
+- **Same limit as before:** the persona changes the tone only, never the behaviour.
+
+**Result (2026-11-29):** built; system prompt v10. Existing profiles read as feminine, standard
+register, no age or glossary.
+
+### J5: speed on Gemini
+
+Each change is measured before and after with the J2 live scenarios. Only what saves time without
+hurting the result stays.
+
+- **Minimal thinking:** Gemini 3's *thinking level* at `minimal`/`low`. Thinking costs 700–1,600 tokens
+  per request, about half the time.
+- **Leaner prompt:** fewer examples per tool; the cache already covers the fixed part.
+- **Skip the closing round:** today, after the tools, the model is called once more only to write the
+  closing, even with nothing to say (1–2 s). It is skipped when every result went straight to the user
+  and none asks for a next step. It can cut a chain short, so it goes in only if the scenarios still pass.
+- **Streaming:** the text shows while the model writes. Total time is the same, but the reply starts in
+  under a second. It needs streaming in Tars.Ai (not there today) and a backend-to-browser channel
+  (SSE). J8 uses it too.
+
+### J6: fast provider (Groq / Cerebras)
+
+- **Tars:** a client for the OpenAI-compatible API (Chat Completions with tools), which serves Groq,
+  Cerebras and OpenAI itself (that is [§1](#1-second-provider-openai)).
+- **Pandora:** the providers join the catalog and Integrations' keys; the user picks provider and model
+  in the settings.
+- **Measure:** the same live scenarios, comparing speed, tool calls in Portuguese and persona. If it is
+  poor, the provider stays available but is not the default.
+
+### J7: spoken replies (TTS)
+
+- **Voice mode** (`voice_mode`): `off` / `tts` / `live` (`live` only after J9).
+- **Synthesis:** Gemini TTS over the final reply, with a voice of the persona's gender and a style
+  instruction derived from it ("dry irony, quick pace"), so the sarcasm reaches the intonation.
+- **Web:** plays right away, with a player under the reply. **Telegram:** a voice note (`sendVoice`).
+- **When:** always, or only when the user spoke.
+
+### J8: Jarvis mode (screen)
+
+A second view on the assistant screen, keeping the current one.
+
+- **In the centre, "the model":** a living shape that moves one way idle, another thinking and another
+  speaking (following the J7 audio).
+- **Colour:** the user's theme colour, or one they pick.
+- **Beside it, a terminal:** what it is doing, step by step (round, tool called, result, area sent to
+  the model), live through the J5 streaming channel.
+- **A prototype first** to settle the look; then the screen.
+
+### J9: live conversation (later)
+
+[Stage 2 of §6](#stage-2-live-conversation-only-if-stage-1-earns-it): Gemini Live with native audio,
+barge-in, tools and its own intonation, on the web and the Desktop. It is the largest and goes last; it
+joins `voice_mode` as `live`.
+
 ### Estimated cost
 
 Measured in J0 (~10k prompt tokens per step, ~500 thinking per step). The price used is Flash's for
@@ -198,13 +265,13 @@ the cache suffices.
 
 - **Long-term memory:** facts the user asks it to remember ("I prefer morning meetings"). They live in a
   table of their own, visible and deletable.
-- **Voice:** [§6](#6-voice).
 - **Proactive digests:** [question 1](#7-open-questions).
 
 ## 6. Voice
 
 Voice notes already come in through Telegram and the web and are transcribed by Gemini. What is
-missing is speaking.
+missing is speaking. Stage 1 is [J7](#j7-spoken-replies-tts); stage 2 is
+[J9](#j9-live-conversation-later).
 
 ### Stage 1: spoken replies (voice note in, voice note out)
 

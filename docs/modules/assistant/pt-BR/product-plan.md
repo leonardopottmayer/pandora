@@ -183,6 +183,74 @@ de tabela de preços):
   "Enviado ao modelo: Finanças · 25 itens".
 - O custo estimado em dinheiro fica fora da tela.
 
+### J4: persona 2
+
+- **Gênero** (`persona_gender`: `masculine` / `feminine`): ele fala de si no gênero certo ("tô cansada",
+  "fiquei pronto"), e a voz da J7 segue o mesmo gênero.
+- **Estilos novos:** `sarcastic` (ironia seca, estilo Jarvis) e `buddy` (amigo próximo), além de `plain`,
+  `witty` e `butler`.
+- **Jeito de falar** (`speech_register`: `formal` / `standard` / `casual`): o casual usa "tô", "pra",
+  "né", frases curtas e quebradas, sem português de redação.
+- **Idade do assistente** (`persona_age`): guia as gírias e expressões que ele usa. Um assistente "novo"
+  fala diferente de um "velho".
+- **Glossário de gírias** (`slang_notes`, texto livre e limitado): gírias e expressões novas que o
+  usuário ensina, com o significado. O modelo passa a entender e usar essas expressões. Uma opção
+  (`explain_slang`) faz ele soltar e explicar uma expressão de vez em quando.
+- **Limite de sempre:** a persona continua mudando só o tom, nunca o comportamento.
+
+**Resultado (2026-11-29):** construída; system prompt v10. Os perfis existentes ficam femininos, com jeito
+de falar natural, sem idade e sem glossário.
+
+### J5: velocidade no Gemini
+
+Cada mudança é medida antes e depois com os cenários live da J2. Fica só o que ganha tempo sem piorar o
+resultado.
+
+- **Raciocínio mínimo:** o *thinking level* do Gemini 3 em `minimal`/`low`. O raciocínio custa de 700 a
+  1.600 tokens por pedido, cerca de metade do tempo.
+- **Prompt mais enxuto:** menos exemplos por tool; o cache já cobre a parte fixa.
+- **Pular a rodada final:** hoje, depois das tools, o modelo é chamado mais uma vez só para escrever o
+  fechamento, mesmo sem ter o que dizer (1–2 s). Ela é pulada quando todos os resultados foram direto
+  ao usuário e nenhum pede próxima ação. O risco é cortar um encadeamento, então só entra se os
+  cenários continuarem passando.
+- **Streaming:** o texto aparece enquanto o modelo escreve. O tempo total é o mesmo, mas a resposta
+  começa em menos de 1 s. Exige streaming no Tars.Ai (hoje não tem) e um canal do backend para o
+  navegador (SSE). Serve também à J8.
+
+### J6: provedor rápido (Groq / Cerebras)
+
+- **Tars:** um cliente compatível com a API da OpenAI (`Chat Completions` com tools), que atende Groq,
+  Cerebras e a própria OpenAI (é a [§1](#1-segundo-provedor-openai)).
+- **Pandora:** os provedores entram no catálogo e nas chaves do Integrations; o usuário escolhe
+  provedor e modelo nas configurações.
+- **Medida:** os mesmos cenários live, comparando velocidade, tool calls em português e persona. Se
+  ficar ruim, o provedor fica disponível mas não é o padrão.
+
+### J7: resposta falada (TTS)
+
+- **Modo de voz** (`voice_mode`): `off` / `tts` / `live` (o `live` só depois da J9).
+- **Síntese:** Gemini TTS sobre a resposta final, com a voz do gênero da persona e uma instrução de
+  estilo derivada dela ("ironia seca, ritmo rápido"), para o sarcasmo ir para a entonação.
+- **Web:** toca na hora, com player sob a resposta. **Telegram:** mensagem de voz (`sendVoice`).
+- **Quando:** sempre, ou só quando o usuário falou.
+
+### J8: modo Jarvis (tela)
+
+Uma segunda visualização na tela do assistente, sem tirar a atual.
+
+- **No centro, "o modelo":** uma forma viva que se mexe de um jeito parado, de outro pensando e de outro
+  falando (acompanha o áudio da J7).
+- **Cor:** a do tema do usuário, ou uma escolhida.
+- **Do lado, um terminal:** o que ele está fazendo, passo a passo (rodada, tool chamada, resultado,
+  área enviada ao modelo), em tempo real pelo mesmo canal do streaming da J5.
+- **Primeiro um protótipo** para fechar o visual; depois a tela.
+
+### J9: conversa ao vivo (depois)
+
+A [etapa 2 da §6](#etapa-2-conversa-ao-vivo-só-se-a-etapa-1-se-pagar): Gemini Live com áudio nativo,
+interrupção, tools e entonação própria, no web e no Desktop. É a maior e fica por último; entra no
+`voice_mode` como `live`.
+
 ### Custo estimado
 
 Medido na J0 (~10 mil tokens de prompt por passo, ~500 de raciocínio por passo). O preço usado é o do
@@ -201,12 +269,12 @@ enquanto o cache resolver.
 
 - **Memória longa:** fatos que o usuário pede para lembrar ("prefiro reunião de manhã"). Ficam numa tabela
   própria, visível e apagável.
-- **Voz:** a [§6](#6-voz).
 - **Resumos proativos:** a [questão 1](#7-questões-em-aberto).
 
 ## 6. Voz
 
-Áudios já chegam pelo Telegram e pela web e são transcritos pelo Gemini. O que falta é falar.
+Áudios já chegam pelo Telegram e pela web e são transcritos pelo Gemini. O que falta é falar. A etapa 1 é
+a [J7](#j7-resposta-falada-tts); a etapa 2 é a [J9](#j9-conversa-ao-vivo-depois).
 
 ### Etapa 1: resposta falada (áudio entra, áudio sai)
 

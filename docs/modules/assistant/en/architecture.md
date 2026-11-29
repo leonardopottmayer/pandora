@@ -67,7 +67,7 @@ from the interpret pipeline's read tools below, which still never resend notes t
    reaches the model: the turn is one held call, `exceed_budget`, asking whether to go over the limit
    until the month ends or raise it in settings. Confirming it (buttons or a typed yes) sets
    `budget_override_month`. The turn that crosses 80% ends with a warning.
-7. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 9`): the persona's name, the rules (the
+7. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 10`): the persona's name, the rules (the
    absolute-ISO-8601 rule, "ask one question instead of inventing", how to pass `ref`), the persona's
    tone, the multi-step rules with the areas the user shares, every descriptor with its examples, and
    last the per-call context (local now + weekday, IANA zone, week start, locale), so the rest is a
