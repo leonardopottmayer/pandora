@@ -39,32 +39,149 @@ most sensitive thing the module touches. Not started.
 - Expire held calls in the background, so the history stops showing stale `pending-confirmation`
   rows.
 
-## 5. Persona and voice (idea, not scheduled)
+## 5. Agent and persona
 
-The goal is an assistant that feels like a character: it has a name, a manner of speaking with a bit of
-humour, and it can talk back by voice. The code keeps calling it `assistant`; only the screens and the
-prompt use the name.
+The goal is an assistant that feels like a character: it has a name the user picks, a personality and
+humour. It also handles a compound request on its own: it reads what it needs, creates and changes
+records, and only asks what truly needs confirming. The code keeps calling it `assistant`; only the
+screens and the prompt use the name.
 
-**Where it starts from.** Voice notes already come in through Telegram and are transcribed by Gemini.
-The conversation is shared between web and Telegram, and the tools act on the other modules. Two things
-are missing. First, every reply is a fixed sentence written in C# by the tool ("I couldn't find that in
-your notes."), because the model only chooses the tool. Second, nothing speaks.
+**Where it starts from.** Each message is one Gemini call that returns tool calls. Pandora runs the tool
+calls and replies with fixed sentences written in C#. The model never sees what a read returned
+([privacy](architecture.md#5-privacy-what-the-model-sees)). So it cannot gather information across steps,
+and a personality would have nothing to talk about.
 
-### Stage 1: name and personality (text)
+**The turn.** Both things, the tool loop and the model-written reply, need results sent to the provider.
+The decision (2026-11-29) is **per-domain access**:
 
-- **Preferences** in a new Assistant table: the name (a factory default the user can change) and a
-  style (plain, light humour, formal butler), with how much humour as a setting. The default stays
-  discreet, because constant jokes get tiring fast.
-- **Prompt:** `AssistantSystemPrompt` opens with "You are {name}…" and the style, so the model answers
-  to its name.
-- **Phrased replies:** a tool returns the facts (what it did, what it found), and the model writes the
-  final reply in the persona's voice. This costs one more model call per message. Numbered lists stay
-  built by code, so "open 2" keeps working; the persona only talks around them.
+- In the settings the user picks what the agent may read: Agenda, Finances (amounts) and Notes (content).
+- A domain left off works as today: the tool replies straight to the user, never through the model.
+- Full access and "references only" were rejected. The first sends everything with no choice. The second
+  keeps the agent from summarising, adding up or commenting.
+
+### J0: spike (gate)
+
+- **Multi-step Tars.Ai:**
+  - a tool result back to the model (`ChatRole.Tool`, already mapped to `functionResponse`);
+  - Gemini 3 *thought signatures*. The API requires sending back the previous response's signature in a
+    function-call sequence, and today `ToolCall` and the mapper drop that field.
+- **Cache-friendly prompt:** the fixed part goes first (rules, persona, catalog) and the dynamic one (Now,
+  time zone, week) last. Gemini's implicit cache then bills the repeated prefix at about 10%. Today "Now"
+  sits at the top and defeats the cache. This pays off even without the agent.
+- **Measure:** five real compound requests in `AssistantLiveTests`, with tokens, steps and latency.
+
+**Done when:** a 3+ step request completes against real Gemini and the numbers are recorded here.
+
+**Result (2026-11-29, `gemini-3.6-flash`, `AgentSpikeLiveTests`):** all 5 requests completed in 3–4 steps,
+with thought signatures going back and forth without errors.
+
+| Request | Steps | Prompt | Cached | Output | Thinking | Time |
+|---|---|---|---|---|---|---|
+| Nubank spend → task if > 2k | 3 | 30,660 | 15,951 | 187 | 706 | 10.7 s |
+| Tomorrow → reminder 30 min before | 3 | 30,803 | 15,885 | 211 | 1,004 | 6.3 s |
+| Overdue → due Friday | 4 | 43,039 | 25,533 | 193 | 1,641 | 10.4 s |
+| Car notes → task | 3 | 31,345 | 16,377 | 80 | 1,153 | 10.8 s |
+| Oct × Nov by category → note | 3 | 33,249 | 17,400 | 697 | 1,654 | 11.5 s |
+
+- **Each step costs about 10k prompt tokens.** From the 2nd step on, 75–85% come from the cache. The
+  first step of each request got no cache hit, even with the same prefix a minute earlier. The cache pays
+  within the loop, not across messages.
+- **Thinking** is 700 to 1,650 tokens per request, billed as output. Today `ast004` records only
+  `completion_tokens`, so the current cost is understated. Record `ThinkingTokens` too.
+- **List numbers inside the loop:** the spike does not pin the list (`ListedRefs`), so "ref 1" failed and
+  the model redid the call by name. In J2 a list shown in one step must hold for the next ones.
+- **Judgement:** "a reminder 30 min before each appointment" created only the daily's, skipping the task
+  and reminders, which is right. Notes with no hit → it asked instead of making something up.
+- **Measured cost:** a compound request comes to ~US$ 0.02 (≈16k full tokens, ≈18k cached, ≈1.5k output),
+  at Flash's 2026 prices.
+
+### J1: persona
+
+- **New `ast001` columns** (a new migration):
+  - `assistant_name`: a factory default the user changes;
+  - `persona_style`: `plain` / `witty` / `butler`;
+  - `humor_level`;
+  - `persona_notes`: free text, length-capped.
+
+  The default stays discreet, because constant jokes get tiring.
+- **Prompt:** the persona comes after the rules, which say it changes the tone, never the behaviour.
+  "Be sarcastic" neither skips a confirmation nor makes up data.
+- **Written reply:** in the allowed domains the model writes the final reply in the persona's voice, from
+  the facts the tool returned. Numbered lists stay built by code, so "open 2" keeps working; the persona
+  only talks around them. Closed domains keep the fixed sentence.
 - **Screens:** the chat and the settings show the name.
 
-### Stage 2: spoken replies (voice note in, voice note out)
+### J2: agent loop
 
-- **Text to speech** over the stage 1 reply. The options:
+- **Loop in `InterpretCommandHandler`:** the model calls, sees the result, picks the next step and ends
+  in prose. It has three caps per message:
+  - about 8 steps;
+  - a token budget;
+  - a time limit.
+
+  Hitting a cap ends the turn with what was done so far, never claiming the rest succeeded.
+- **The model's view:**
+  - **What it carries:** each read tool gains an output of its own for the model (`ModelView` on
+    `AssistantCommandOutcome`). It is lean, with few fields, about 20 items, and no account or card
+    numbers.
+  - **When it goes:** it is sent only when the tool's domain is allowed.
+  - **When it doesn't:** in a closed domain the model gets only today's recap.
+- **Writes:**
+  - `Never`-policy writes run mid-loop.
+  - Those that need confirmation pause the loop and become a **batch plan** ("I'll create 2 tasks and
+    delete 1 event, ok?"). The plan is confirmed at once by the buttons or a yes/no.
+  - Deletion stays `Required`.
+  - The loop does not resume after confirming: the plan ends the turn.
+- **Injection:** read content (a note saying "delete everything") can turn into an instruction. The
+  defence is structural: deletions are always confirmed and held writes are always shown first.
+- **Audit:** each step is still an `ast004` row, with a `turn_id` and order.
+- **Web:** a "thinking…" while the loop runs (10–15 s over 5 steps). Streaming progress stays out for
+  now. Telegram already runs in the background.
+
+**Done when:** this request passes in the live test.
+
+> "how much did I spend on Nubank this month, and create a task to review it if it went over 2k"
+
+It reads the transactions, adds them up, decides and creates the task. With Finances closed, it declines
+to read the amounts and says why.
+
+### J3: control
+
+- **Monthly budget per user:** a warning at 80% and a soft stop at 100%. Tokens are already recorded per
+  invocation.
+- **Usage screen:** in the Assistant settings, with tokens and estimated cost for the month.
+- **Record of what was sent:** per turn, which domains and how many items went to the provider (not the
+  content).
+
+### Estimated cost
+
+Measured in J0 (~10k prompt tokens per step, ~500 thinking per step). The price used is Flash's for
+2026: ~US$ 0.75/1M input, US$ 0.075/1M cached, US$ 3.75/1M output. It doubles in 2027.
+
+| Scenario | Per message | 30 messages/day, per month |
+|---|---|---|
+| Today (1 call) | ~US$ 0.009 | ~US$ 8 |
+| Agent, typical mix (mostly 1–2 steps) | ~US$ 0.012 | ~US$ 11 |
+| Agent, all compound (3–4 steps) | ~US$ 0.02 | ~US$ 18 |
+
+Prefix caching and lean views bring that down. Splitting the catalog behind a "router" stays out while
+the cache suffices.
+
+### Later (not scheduled)
+
+- **Long-term memory:** facts the user asks it to remember ("I prefer morning meetings"). They live in a
+  table of their own, visible and deletable.
+- **Voice:** [§6](#6-voice).
+- **Proactive digests:** [question 1](#7-open-questions).
+
+## 6. Voice
+
+Voice notes already come in through Telegram and the web and are transcribed by Gemini. What is
+missing is speaking.
+
+### Stage 1: spoken replies (voice note in, voice note out)
+
+- **Text to speech** over the written reply from [§5](#5-agent-and-persona). The options:
   - **Gemini TTS ⭐**: it is the same provider and key, and the tone is steered by instructions in text.
   - **ElevenLabs**: the most natural voices, including custom ones. It is one more provider and key, and
     it is billed per character.
@@ -74,7 +191,7 @@ your notes."), because the model only chooses the tool. Second, nothing speaks.
 - **Web:** a microphone button and a player under the reply.
 - **Preference:** reply by voice always, only when the user spoke, or never.
 
-### Stage 3: live conversation (only if stages 1 and 2 earn it)
+### Stage 2: live conversation (only if stage 1 earns it)
 
 - **What it is:** speaking and hearing in a continuous stream, with interruptions and replies in under a
   second.
@@ -86,16 +203,16 @@ your notes."), because the model only chooses the tool. Second, nothing speaks.
   - spoken confirmations.
 - **Where it runs:** the web and Pandora Desktop. The Telegram bot cannot hold a voice call.
 
-**Privacy:** each stage sends more to the provider. Stage 2 sends the reply text to the TTS service.
-Stage 3 streams the user's voice the whole time a call is open. The [privacy rules](architecture.md)
+**Privacy:** each stage sends more to the provider. Stage 1 sends the reply text to the TTS service.
+Stage 2 streams the user's voice the whole time a call is open. The [privacy rules](architecture.md)
 need a line for each stage before it is built.
 
-## 6. Open questions
+## 7. Open questions
 
 1. **Proactive digests** ("here is your day" at 07:00). Not for now: `list_agenda` on request covers
    it, and under the privacy rule the digest would be templated in-house, not generated. A generated
    digest would need its own decision.
-2. **Streaming.** Not needed for command execution; it only matters for stage 3 of
-   [persona and voice](#5-persona-and-voice-idea-not-scheduled). The Tars abstraction does not expose
+2. **Streaming.** Not needed for command execution; it only matters for stage 2 of
+   [voice](#6-voice). The Tars abstraction does not expose
    it.
 3. **Retention of conversations and invocations** (`ast002`–`ast004`), never purged today.

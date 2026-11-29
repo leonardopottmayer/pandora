@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The live agent spike builds the real system prompt. -->
+    <InternalsVisibleTo Include="Pottmayer.Pandora.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Assistant.Abstractions/Pottmayer.Pandora.Modules.Assistant.Abstractions.csproj" />
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Assistant.Contracts/Pottmayer.Pandora.Modules.Assistant.Contracts.csproj" />
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Assistant.Domain/Pottmayer.Pandora.Modules.Assistant.Domain.csproj" />
@@ -23,8 +28,8 @@
     <!-- Tars: Messaging (integration-event subscribe + publish) -->
     <PackageReference Include="Pottmayer.Tars.Messaging" Version="0.1.0" />
     <!-- Tars: AI transport -->
-    <PackageReference Include="Pottmayer.Tars.Ai.Abstractions" Version="0.1.0" />
-    <PackageReference Include="Pottmayer.Tars.Ai.Chat.Abstractions" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Abstractions" Version="0.1.1-local.1" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Chat.Abstractions" Version="0.1.1-local.1" />
     <!-- Tars: Core -->
     <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.1.0" />
     <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.1.0" />

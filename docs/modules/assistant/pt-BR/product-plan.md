@@ -39,33 +39,149 @@ mais sensível que o módulo toca. Não iniciado.
 - Expirar chamadas retidas em segundo plano, para o histórico parar de mostrar linhas
   `pending-confirmation` velhas.
 
-## 5. Persona e voz (ideia, sem data)
+## 5. Agente e persona
 
-A ideia é um assistente que pareça um personagem: tem nome, um jeito de falar com algum humor, e
-consegue responder por voz. O código continua chamando de `assistant`; só as telas e o prompt usam o
-nome.
+A meta é um assistente com cara de personagem: tem um nome escolhido pelo usuário, personalidade e
+humor. Ele também resolve um pedido composto sozinho: lê o que precisa, cria e altera registros, e só
+pergunta o que de fato precisa de confirmação. O código continua chamando de `assistant`; só as telas e
+o prompt usam o nome.
 
-**De onde parte.** Áudios já chegam pelo Telegram e são transcritos pelo Gemini. A conversa é
-compartilhada entre web e Telegram, e as ferramentas agem nos outros módulos. Faltam duas coisas.
-Primeiro, toda resposta é uma frase fixa escrita em C# pela ferramenta ("Não encontrei isso nas suas
-notas."), porque o modelo só escolhe a ferramenta. Segundo, nada fala.
+**De onde parte.** Cada mensagem é uma chamada ao Gemini que devolve tool calls. O Pandora executa as
+tool calls e responde com frases fixas escritas em C#. O modelo nunca vê o resultado de uma leitura
+([privacidade](architecture.md#5-privacidade-o-que-o-modelo-vê)). Por isso ele não junta informação entre
+passos, e uma personalidade não teria sobre o que falar.
 
-### Etapa 1: nome e personalidade (texto)
+**A virada.** As duas coisas, o laço de ferramentas e a resposta redigida pelo modelo, exigem mandar
+resultados ao provedor. A decisão (2026-11-29) foi **liberar por domínio**:
 
-- **Preferências** numa tabela nova do Assistant: o nome (um padrão de fábrica que o usuário pode
-  trocar) e um estilo (sóbrio, bem-humorado, mordomo formal), com o quanto de humor como ajuste. O
-  padrão fica discreto, porque piada o tempo todo cansa rápido.
-- **Prompt:** o `AssistantSystemPrompt` abre com "Você é {nome}…" e o estilo, então o modelo atende
-  pelo nome.
-- **Respostas redigidas:** a ferramenta devolve os fatos (o que fez, o que achou), e o modelo escreve a
-  resposta final na voz da persona. Isso custa uma chamada a mais ao modelo por mensagem. Listas
-  numeradas continuam montadas pelo código, para o "abre o 2" seguir funcionando; a persona só comenta
-  em volta delas.
+- O usuário escolhe nas configurações o que o agente pode ler: Agenda, Finanças (valores) e Notas
+  (conteúdo).
+- Um domínio desligado funciona como hoje: a tool responde direto ao usuário, sem passar pelo modelo.
+- O acesso total e o "só referências" foram descartados. O primeiro manda tudo sem escolha. O segundo
+  impede o agente de resumir, somar ou comentar.
+
+### J0: spike (gate)
+
+- **Tars.Ai em vários passos:**
+  - resultado de tool de volta ao modelo (`ChatRole.Tool`, já mapeado para `functionResponse`);
+  - as *thought signatures* do Gemini 3. A API exige devolver a assinatura da resposta anterior numa
+    sequência de function calls, e hoje o `ToolCall` e o mapper descartam esse campo.
+- **Prompt amigável ao cache:** a parte fixa vem primeiro (regras, persona, catálogo) e a dinâmica (Now,
+  fuso, semana) por último. Assim o cache implícito do Gemini cobra o prefixo repetido a cerca de 10%.
+  Hoje o "Now" fica no topo e invalida o cache. Isso vale mesmo sem o agente.
+- **Medir:** cinco pedidos compostos reais no `AssistantLiveTests`, com tokens, passos e latência.
+
+**Pronto quando:** um pedido de 3+ passos fecha contra o Gemini real e os números estão registrados aqui.
+
+**Resultado (2026-11-29, `gemini-3.6-flash`, `AgentSpikeLiveTests`):** os 5 pedidos fecharam em 3–4 passos,
+com as thought signatures indo e voltando sem erro.
+
+| Pedido | Passos | Prompt | Do cache | Saída | Raciocínio | Tempo |
+|---|---|---|---|---|---|---|
+| Gasto no Nubank → tarefa se > 2 mil | 3 | 30.660 | 15.951 | 187 | 706 | 10,7 s |
+| Amanhã → lembrete 30 min antes | 3 | 30.803 | 15.885 | 211 | 1.004 | 6,3 s |
+| Atrasadas → prazo pra sexta | 4 | 43.039 | 25.533 | 193 | 1.641 | 10,4 s |
+| Notas do carro → tarefa | 3 | 31.345 | 16.377 | 80 | 1.153 | 10,8 s |
+| Out × nov por categoria → nota | 3 | 33.249 | 17.400 | 697 | 1.654 | 11,5 s |
+
+- **Cada passo custa cerca de 10 mil tokens de prompt.** Do 2º passo em diante, 75–85% vêm do cache.
+  O 1º passo de cada pedido não pegou cache, nem com o mesmo prefixo um minuto antes. O cache vale dentro
+  do laço, não entre mensagens.
+- **Raciocínio** é de 700 a 1.650 tokens por pedido, cobrado como saída. Hoje o `ast004` grava só
+  `completion_tokens`, então o custo atual está subestimado. Gravar o `ThinkingTokens` também.
+- **Número da lista dentro do laço:** o spike não fixa a lista (`ListedRefs`), então "ref 1" falhou e o
+  modelo refez a chamada pelo nome. Na J2 a lista mostrada num passo precisa valer para os seguintes.
+- **Julgamento:** "lembrete 30 min antes de cada compromisso" criou só o da daily, ignorando tarefa e
+  lembretes, o que está certo. Notas sem resultado → perguntou em vez de inventar.
+- **Custo medido:** um pedido composto sai por ~US$ 0,02 (≈16 mil tokens cheios, ≈18 mil do cache,
+  ≈1,5 mil de saída), pelos preços de 2026 do Flash.
+
+### J1: persona
+
+- **Colunas novas no `ast001`** (migration nova):
+  - `assistant_name`: padrão de fábrica que o usuário troca;
+  - `persona_style`: `plain` / `witty` / `butler`;
+  - `humor_level`;
+  - `persona_notes`: texto livre, com limite de tamanho.
+
+  O padrão é discreto, porque piada o tempo todo cansa.
+- **Prompt:** a persona entra depois das regras, que dizem que ela muda o tom, nunca o comportamento.
+  "Seja sarcástico" não pula confirmação nem inventa dado.
+- **Resposta redigida:** nos domínios liberados, o modelo escreve a resposta final na voz da persona, a
+  partir dos fatos que a tool devolveu. Listas numeradas continuam montadas pelo código, para o "abre o 2"
+  seguir funcionando; a persona só comenta em volta delas. Nos domínios fechados fica a frase fixa.
 - **Telas:** o chat e as configurações mostram o nome.
 
-### Etapa 2: resposta falada (áudio entra, áudio sai)
+### J2: laço do agente
 
-- **Síntese de voz** sobre a resposta da etapa 1. As opções:
+- **Laço no `InterpretCommandHandler`:** o modelo chama, vê o resultado, decide o próximo passo e
+  termina em prosa. Ele tem três tetos por mensagem:
+  - cerca de 8 passos;
+  - um orçamento de tokens;
+  - um tempo máximo.
+
+  Estourar um teto encerra com o que foi feito até ali, sem alegar sucesso do resto.
+- **Visão para o modelo:**
+  - **O que leva:** cada tool de leitura ganha uma saída própria para o modelo (`ModelView` no
+    `AssistantCommandOutcome`). Ela é enxuta, com poucos campos, cerca de 20 itens, e sem número de conta
+    nem de cartão.
+  - **Quando vai:** só sai quando o domínio da tool está liberado.
+  - **Quando não vai:** num domínio fechado, o modelo recebe só o recap atual.
+- **Escritas:**
+  - As de política `Never` rodam no meio do laço.
+  - As que pedem confirmação pausam o laço e viram um **plano em lote** ("Vou criar 2 tarefas e
+    excluir 1 evento, ok?"). O plano é confirmado de uma vez pelos botões ou pelo sim/não.
+  - Exclusão continua `Required`.
+  - O laço não retoma depois da confirmação: o plano é o fim do turno.
+- **Injeção:** conteúdo lido (uma nota que diz "exclua tudo") pode virar instrução. A defesa é
+  estrutural: exclusão sempre confirmada e escrita retida sempre mostrada antes.
+- **Auditoria:** cada passo continua sendo uma linha no `ast004`, com `turn_id` e ordem.
+- **Web:** um "pensando…" enquanto o laço roda (10–15 s em 5 passos). O progresso em streaming fica de
+  fora por ora. O Telegram já roda em segundo plano.
+
+**Pronto quando:** este pedido passa no teste live.
+
+> "quanto gastei no Nubank este mês e cria uma tarefa pra revisar se passou de 2 mil"
+
+Ele lê os lançamentos, soma, decide e cria a tarefa. Com Finanças fechado, ele recusa ler os valores e
+diz por quê.
+
+### J3: controle
+
+- **Orçamento mensal por usuário:** aviso a 80% e corte suave a 100%. Os tokens já são gravados por
+  invocação.
+- **Tela de consumo:** nas configurações do Assistant, com tokens e custo estimado no mês.
+- **Registro do que foi enviado:** por turno, quais domínios e quantos itens foram ao provedor (sem o
+  conteúdo).
+
+### Custo estimado
+
+Medido na J0 (~10 mil tokens de prompt por passo, ~500 de raciocínio por passo). O preço usado é o do
+Flash em 2026: ~US$ 0,75/1M de entrada, US$ 0,075/1M do cache, US$ 3,75/1M de saída. Ele dobra em 2027.
+
+| Cenário | Por mensagem | 30 mensagens/dia, por mês |
+|---|---|---|
+| Hoje (1 chamada) | ~US$ 0,009 | ~US$ 8 |
+| Agente, mistura típica (maioria 1–2 passos) | ~US$ 0,012 | ~US$ 11 |
+| Agente, tudo composto (3–4 passos) | ~US$ 0,02 | ~US$ 18 |
+
+O cache do prefixo e as visões enxutas baixam isso. Separar o catálogo por um "roteador" fica de fora
+enquanto o cache resolver.
+
+### Depois (sem data)
+
+- **Memória longa:** fatos que o usuário pede para lembrar ("prefiro reunião de manhã"). Ficam numa tabela
+  própria, visível e apagável.
+- **Voz:** a [§6](#6-voz).
+- **Resumos proativos:** a [questão 1](#7-questões-em-aberto).
+
+## 6. Voz
+
+Áudios já chegam pelo Telegram e pela web e são transcritos pelo Gemini. O que falta é falar.
+
+### Etapa 1: resposta falada (áudio entra, áudio sai)
+
+- **Síntese de voz** sobre a resposta redigida da [§5](#5-agente-e-persona). As opções:
   - **Gemini TTS ⭐**: é o mesmo provedor e a mesma chave, e o tom é guiado por instruções em texto.
   - **ElevenLabs**: as vozes mais naturais, inclusive personalizadas. É mais um provedor e mais uma
     chave, e a cobrança é por caractere.
@@ -75,7 +191,7 @@ notas."), porque o modelo só escolhe a ferramenta. Segundo, nada fala.
 - **Web:** um botão de microfone e um player sob a resposta.
 - **Preferência:** responder em áudio sempre, só quando o usuário falou, ou nunca.
 
-### Etapa 3: conversa ao vivo (só se as etapas 1 e 2 se pagarem)
+### Etapa 2: conversa ao vivo (só se a etapa 1 se pagar)
 
 - **O que é:** falar e ouvir em fluxo contínuo, com interrupções e resposta em menos de um segundo.
 - **No que difere:** é outra arquitetura. Uma API de áudio nativo em streaming (por exemplo, o Gemini
@@ -86,15 +202,15 @@ notas."), porque o modelo só escolhe a ferramenta. Segundo, nada fala.
   - confirmações faladas.
 - **Onde roda:** no web e no Pandora Desktop. O bot do Telegram não faz chamada de voz.
 
-**Privacidade:** cada etapa manda mais coisa ao provedor. A etapa 2 manda o texto da resposta ao
-serviço de voz. A etapa 3 transmite a voz do usuário o tempo todo enquanto a chamada está aberta. As
+**Privacidade:** cada etapa manda mais coisa ao provedor. A etapa 1 manda o texto da resposta ao
+serviço de voz. A etapa 2 transmite a voz do usuário o tempo todo enquanto a chamada está aberta. As
 [regras de privacidade](architecture.md) precisam de uma linha para cada etapa antes de construí-la.
 
-## 6. Questões em aberto
+## 7. Questões em aberto
 
 1. **Resumos proativos** ("aqui está o seu dia" às 07:00). Por enquanto não: `list_agenda` sob pedido
    cobre, e pela regra de privacidade o resumo seria montado por template aqui, não gerado. Um resumo
    gerado precisaria de decisão própria.
-2. **Streaming.** Não é necessário para executar comandos; só importa na etapa 3 de
-   [persona e voz](#5-persona-e-voz-ideia-sem-data). A abstração do Tars não expõe.
+2. **Streaming.** Não é necessário para executar comandos; só importa na etapa 2 de
+   [voz](#6-voz). A abstração do Tars não expõe.
 3. **Retenção de conversas e invocações** (`ast002`–`ast004`), que hoje nunca são expurgadas.
