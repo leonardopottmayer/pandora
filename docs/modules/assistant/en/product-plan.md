@@ -106,12 +106,17 @@ with thought signatures going back and forth without errors.
   The default stays discreet, because constant jokes get tiring.
 - **Prompt:** the persona comes after the rules, which say it changes the tone, never the behaviour.
   "Be sarcastic" neither skips a confirmation nor makes up data.
-- **Written reply:** in the allowed domains the model writes the final reply in the persona's voice, from
-  the facts the tool returned. Numbered lists stay built by code, so "open 2" keeps working; the persona
-  only talks around them. Closed domains keep the fixed sentence.
 - **Screens:** the chat and the settings show the name.
 
+**Result (2026-11-29):** built. The persona shapes what the model already writes (questions,
+clarifications, refusals); tool replies are still the fixed sentences. The written reply moved to J2,
+where the loop already ends in prose and costs no extra call.
+
 ### J2: agent loop
+
+- **Written reply** (moved from J1): in the allowed domains the model writes the final reply in the
+  persona's voice, from the facts the tools returned. Numbered lists stay built by code, so "open 2" keeps
+  working; the persona only talks around them. Closed domains keep the fixed sentence.
 
 - **Loop in `InterpretCommandHandler`:** the model calls, sees the result, picks the next step and ends
   in prose. It has three caps per message:

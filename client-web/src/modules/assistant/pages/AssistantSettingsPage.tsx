@@ -7,7 +7,7 @@ import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingRow } from '@/components/settings/SettingRow'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { AccountSelect } from '@/modules/integrations/components/AccountSelect'
-import type { AssistantProfile, ConfirmationLevel, ReachabilityResult } from '../models'
+import type { AssistantProfile, ConfirmationLevel, PersonaStyle, ReachabilityResult } from '../models'
 import {
   useAssistantProfile,
   useAssistantProviders,
@@ -30,6 +30,10 @@ export function AssistantSettingsPage() {
   const [isEnabled, setIsEnabled] = useState(false)
   const [localeOverride, setLocaleOverride] = useState<string | null>(null)
   const [confirmationLevel, setConfirmationLevel] = useState<ConfirmationLevel>('balanced')
+  const [assistantName, setAssistantName] = useState('Pandora')
+  const [personaStyle, setPersonaStyle] = useState<PersonaStyle>('plain')
+  const [humorLevel, setHumorLevel] = useState(1)
+  const [personaNotes, setPersonaNotes] = useState('')
   const [testResult, setTestResult] = useState<ReachabilityResult | null>(null)
 
   // Seed the form whenever the saved profile (or its defaults) arrives — adjusted during render
@@ -43,6 +47,10 @@ export function AssistantSettingsPage() {
     setIsEnabled(profile.isEnabled)
     setLocaleOverride(profile.localeOverride)
     setConfirmationLevel(profile.confirmationLevel)
+    setAssistantName(profile.assistantName)
+    setPersonaStyle(profile.personaStyle)
+    setHumorLevel(profile.humorLevel)
+    setPersonaNotes(profile.personaNotes ?? '')
   }
 
   const selectedProvider = (providers ?? []).find((p) => p.provider === provider)
@@ -61,6 +69,10 @@ export function AssistantSettingsPage() {
         isEnabled,
         localeOverride,
         confirmationLevel,
+        assistantName: assistantName.trim() || 'Pandora',
+        personaStyle,
+        humorLevel,
+        personaNotes: personaNotes.trim() || null,
       })
       message.success(t('assistant.settings.saved'))
     } catch (err) {
@@ -188,6 +200,63 @@ export function AssistantSettingsPage() {
             description={testResult.error ?? undefined}
           />
         ))}
+
+      <SettingsSection title={t('assistant.settings.groupPersona')}>
+        <SettingRow
+          label={t('assistant.settings.nameLabel')}
+          description={t('assistant.settings.nameDesc')}
+          control={
+            <Input
+              className="w-full min-w-56 sm:w-64"
+              value={assistantName}
+              maxLength={40}
+              onChange={(e) => setAssistantName(e.target.value)}
+              placeholder="Pandora"
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.styleLabel')}
+          description={t('assistant.settings.styleDesc')}
+          control={
+            <Segmented<PersonaStyle>
+              value={personaStyle}
+              onChange={setPersonaStyle}
+              options={[
+                { label: t('assistant.settings.stylePlain'), value: 'plain' },
+                { label: t('assistant.settings.styleWitty'), value: 'witty' },
+                { label: t('assistant.settings.styleButler'), value: 'butler' },
+              ]}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.humorLabel')}
+          description={t('assistant.settings.humorDesc')}
+          control={
+            <Segmented<number>
+              value={humorLevel}
+              onChange={setHumorLevel}
+              options={[0, 1, 2, 3].map((level) => ({ label: t(`assistant.settings.humor${level}`), value: level }))}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.notesLabel')}
+          description={t('assistant.settings.notesDesc')}
+          control={
+            <Input.TextArea
+              className="w-full min-w-56 sm:w-64"
+              value={personaNotes}
+              maxLength={500}
+              showCount
+              autoSize={{ minRows: 2, maxRows: 5 }}
+              onChange={(e) => setPersonaNotes(e.target.value)}
+              placeholder={t('assistant.settings.notesPlaceholder')}
+            />
+          }
+        />
+      </SettingsSection>
 
       <SettingsSection title={t('assistant.settings.groupBehavior')}>
         <SettingRow

@@ -84,6 +84,7 @@ export function AssistantPage() {
   const [conversationId, setConversationId] = useState<string | null | undefined>(undefined)
 
   const disabled = profile ? !profile.isEnabled : false
+  const name = profile?.assistantName ?? t('assistant.bar.title')
   const thinking = interpret.isPending || interpretAudio.isPending
   const busy = thinking || confirmInvocation.isPending || cancelInvocation.isPending
 
@@ -279,7 +280,7 @@ export function AssistantPage() {
             {assistantRow(
               <div className="flex items-center gap-2">
                 <Spin size="small" />
-                <Typography.Text type="secondary">{t('assistant.bar.thinking')}</Typography.Text>
+                <Typography.Text type="secondary">{t('assistant.bar.thinking', { name })}</Typography.Text>
               </div>,
             )}
           </div>
@@ -300,8 +301,8 @@ export function AssistantPage() {
             variant="borderless"
             value={text}
             disabled={disabled || voice.recording}
-            placeholder={t(voice.recording ? 'assistant.bar.recording' : 'assistant.bar.placeholder')}
-            aria-label={t('assistant.bar.placeholder')}
+            placeholder={voice.recording ? t('assistant.bar.recording') : t('assistant.bar.placeholder', { name })}
+            aria-label={t('assistant.bar.placeholder', { name })}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
           />
@@ -399,7 +400,7 @@ export function AssistantPage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      <PageHeading title={t('assistant.bar.title')} description={t('assistant.bar.intro')} />
+      <PageHeading title={name} description={t('assistant.bar.intro')} />
 
       {disabled && (
         <Alert

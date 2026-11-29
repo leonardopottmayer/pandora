@@ -33,6 +33,22 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
 
     public ConfirmationLevel ConfirmationLevel { get; private set; } = null!;
 
+    /// <summary>The name the user gives the assistant; the prompt and the screens use it.</summary>
+    public string AssistantName { get; private set; } = DefaultAssistantName;
+
+    public PersonaStyle PersonaStyle { get; private set; } = PersonaStyle.Plain;
+
+    /// <summary>How often it jokes: 0 never, 1 rarely (the default), 2 now and then, 3 often.</summary>
+    public int HumorLevel { get; private set; } = 1;
+
+    /// <summary>Free text the user writes about the personality ("call me boss"). Null when none.</summary>
+    public string? PersonaNotes { get; private set; }
+
+    public const string DefaultAssistantName = "Pandora";
+    public const int MaxAssistantNameLength = 40;
+    public const int MaxHumorLevel = 3;
+    public const int MaxPersonaNotesLength = 500;
+
     public Guid? CreatedBy { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? UpdatedBy { get; set; }
@@ -78,5 +94,14 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         IsEnabled = isEnabled;
         LocaleOverride = localeOverride;
         ConfirmationLevel = confirmationLevel;
+    }
+
+    /// <summary>Replaces the persona. The caller validates the lengths and range (see the Max constants).</summary>
+    public void SetPersona(string assistantName, PersonaStyle style, int humorLevel, string? notes)
+    {
+        AssistantName = assistantName;
+        PersonaStyle = style;
+        HumorLevel = humorLevel;
+        PersonaNotes = notes;
     }
 }

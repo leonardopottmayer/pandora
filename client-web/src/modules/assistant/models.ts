@@ -1,5 +1,8 @@
 export type ConfirmationLevel = 'strict' | 'balanced' | 'trusting'
 
+/** How the assistant talks. Sets the tone only; the rules and confirmations are the same. */
+export type PersonaStyle = 'plain' | 'witty' | 'butler'
+
 /** A user's assistant configuration. Holds no secret — the API key lives in Integrations. */
 export interface AssistantProfile {
   provider: string
@@ -9,6 +12,13 @@ export interface AssistantProfile {
   isEnabled: boolean
   localeOverride: string | null
   confirmationLevel: ConfirmationLevel
+  /** The name the user gives the assistant. Defaults to "Pandora". */
+  assistantName: string
+  personaStyle: PersonaStyle
+  /** 0 never jokes, 1 rarely (the default), 2 now and then, 3 often. */
+  humorLevel: number
+  /** Free text about the personality; null when none. */
+  personaNotes: string | null
 }
 
 /** A chat provider the assistant supports, and how many keys the user has stored for it. */

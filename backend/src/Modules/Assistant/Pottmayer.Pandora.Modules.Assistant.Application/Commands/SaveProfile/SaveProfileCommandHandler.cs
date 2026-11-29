@@ -38,6 +38,23 @@ public sealed class SaveProfileCommandHandler(
             return Fail(AssistantErrors.UnknownConfirmationLevel(input.ConfirmationLevel));
         }
 
+        PersonaStyle style;
+        try
+        {
+            style = string.IsNullOrWhiteSpace(input.PersonaStyle) ? PersonaStyle.Plain : PersonaStyle.FromValue(input.PersonaStyle.Trim());
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return Fail(AssistantErrors.UnknownPersonaStyle(input.PersonaStyle!));
+        }
+
+        var name = string.IsNullOrWhiteSpace(input.AssistantName) ? AssistantProfile.DefaultAssistantName : input.AssistantName.Trim();
+        var humor = input.HumorLevel ?? 1;
+        var notes = string.IsNullOrWhiteSpace(input.PersonaNotes) ? null : input.PersonaNotes.Trim();
+        if (name.Length > AssistantProfile.MaxAssistantNameLength || humor is < 0 or > AssistantProfile.MaxHumorLevel
+            || notes?.Length > AssistantProfile.MaxPersonaNotesLength)
+            return Fail(AssistantErrors.InvalidPersona);
+
         var provider = string.IsNullOrWhiteSpace(input.Provider) ? AssistantDefaults.Provider : input.Provider.Trim();
         var localeOverride = string.IsNullOrWhiteSpace(input.LocaleOverride) ? null : input.LocaleOverride.Trim();
 
@@ -59,11 +76,13 @@ public sealed class SaveProfileCommandHandler(
             {
                 var profile = AssistantProfile.Create(
                     input.UserId, provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level, timeProvider);
+                profile.SetPersona(name, style, humor, notes);
                 await repo.AddAsync(profile, token);
             }
             else
             {
                 existing.Update(provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level);
+                existing.SetPersona(name, style, humor, notes);
                 await repo.UpdateAsync(existing, token);
             }
 

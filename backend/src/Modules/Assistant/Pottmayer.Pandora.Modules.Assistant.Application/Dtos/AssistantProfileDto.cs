@@ -11,4 +11,8 @@ public sealed record AssistantProfileDto(
     string Model,
     bool IsEnabled,
     string? LocaleOverride,
-    string ConfirmationLevel);
+    string ConfirmationLevel,
+    string AssistantName,
+    string PersonaStyle,
+    int HumorLevel,
+    string? PersonaNotes);

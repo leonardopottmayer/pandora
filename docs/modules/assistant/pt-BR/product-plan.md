@@ -107,12 +107,18 @@ com as thought signatures indo e voltando sem erro.
   O padrão é discreto, porque piada o tempo todo cansa.
 - **Prompt:** a persona entra depois das regras, que dizem que ela muda o tom, nunca o comportamento.
   "Seja sarcástico" não pula confirmação nem inventa dado.
-- **Resposta redigida:** nos domínios liberados, o modelo escreve a resposta final na voz da persona, a
-  partir dos fatos que a tool devolveu. Listas numeradas continuam montadas pelo código, para o "abre o 2"
-  seguir funcionando; a persona só comenta em volta delas. Nos domínios fechados fica a frase fixa.
 - **Telas:** o chat e as configurações mostram o nome.
 
+**Resultado (2026-11-29):** construída. A persona molda o que o modelo já escreve (perguntas,
+esclarecimentos, recusas); as respostas das tools continuam as frases fixas. A resposta redigida passou
+para a J2, onde o laço já termina em prosa e não custa chamada extra.
+
 ### J2: laço do agente
+
+- **Resposta redigida** (veio da J1): nos domínios liberados, o modelo escreve a resposta final na voz da
+  persona, a partir dos fatos que as tools devolveram. Listas numeradas continuam montadas pelo código,
+  para o "abre o 2" seguir funcionando; a persona só comenta em volta delas. Nos domínios fechados fica a
+  frase fixa.
 
 - **Laço no `InterpretCommandHandler`:** o modelo chama, vê o resultado, decide o próximo passo e
   termina em prosa. Ele tem três tetos por mensagem:

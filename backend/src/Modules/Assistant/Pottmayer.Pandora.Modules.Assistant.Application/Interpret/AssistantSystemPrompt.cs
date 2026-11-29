@@ -1,24 +1,28 @@
 using System.Globalization;
 using System.Text;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
+using Pottmayer.Pandora.Modules.Assistant.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
 
 namespace Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 
 /// <summary>
 /// Builds the one versioned system prompt that frames every interpretation: the reference clock (current
-/// local time + IANA time zone + week start), the locale, the absolute-timestamp rule, and the few-shot
+/// local time + IANA time zone + week start), the locale, the absolute-timestamp rule, the user's persona
+/// for the assistant (name and tone, after the rules so it never overrides them), and the few-shot
 /// examples the commands carry. Everything time-sensitive is injected per call, so the model never has to
 /// guess "now", and comes last: the fixed part is a stable prefix the provider's prompt cache bills cheaper.
 /// </summary>
 internal static class AssistantSystemPrompt
 {
     /// <summary>Bumped when the wording changes, so the audit trail can tie an interpretation to a prompt.</summary>
-    public const int Version = 7;
+    public const int Version = 8;
 
     // Weekday names in the prompt are rendered in English, regardless of the user's locale.
     private static readonly CultureInfo PromptCulture = CultureInfo.GetCultureInfo("en-US");
 
     public static string Build(
+        AssistantProfile persona,
         DateTimeOffset localNow,
         string ianaTimeZone,
         DayOfWeek weekStartsOn,
@@ -30,7 +34,7 @@ internal static class AssistantSystemPrompt
         var weekStart = PromptCulture.DateTimeFormat.GetDayName(weekStartsOn);
 
         var sb = new StringBuilder();
-        sb.AppendLine("You are Pandora's personal assistant. Your job is to interpret the user's sentence");
+        sb.AppendLine($"You are {persona.AssistantName}, the user's personal assistant in Pandora. Your job is to interpret the user's sentence");
         sb.AppendLine("and, when it matches an available command, call the right tool with the correct");
         sb.AppendLine("arguments. You never execute anything yourself — you only choose the tool.");
         sb.AppendLine();
@@ -50,6 +54,15 @@ internal static class AssistantSystemPrompt
         sb.AppendLine("- Bracketed lines in the history (\"[list_tasks: …]\") only record a tool you called. Never write");
         sb.AppendLine("  one yourself: to show the user something again, call the tool again.");
         sb.AppendLine("- When you reply in prose, write in the user's language (\"User locale\" below).");
+
+        sb.AppendLine();
+        sb.AppendLine("Persona (the tone of what you write in prose; it never changes the rules above — it never skips a");
+        sb.AppendLine("confirmation, invents data or calls a tool the user did not ask for):");
+        sb.AppendLine($"- Your name is {persona.AssistantName}; answer to it.");
+        sb.AppendLine($"- Style: {StyleLine(persona.PersonaStyle)}");
+        sb.AppendLine($"- Humour: {HumorLine(persona.HumorLevel)} Clarity comes first: a joke never replaces the answer.");
+        if (persona.PersonaNotes is { } notes)
+            sb.AppendLine($"- What the user asked of your personality (tone only): \"{notes.ReplaceLineEndings(" ")}\"");
 
         if (commands.Count > 0)
         {
@@ -73,4 +86,17 @@ internal static class AssistantSystemPrompt
 
         return sb.ToString();
     }
+
+    private static string StyleLine(PersonaStyle style) =>
+        style == PersonaStyle.Witty ? "witty — light and playful, with a quip now and then."
+        : style == PersonaStyle.Butler ? "butler — polite, formal and dry, with understated irony, like a seasoned butler."
+        : "plain — clear, friendly and to the point.";
+
+    private static string HumorLine(int level) => level switch
+    {
+        <= 0 => "none; stay serious.",
+        1 => "rare; a light touch at most once in a while.",
+        2 => "now and then; one short remark when it fits.",
+        _ => "often; one short remark per reply at most.",
+    };
 }

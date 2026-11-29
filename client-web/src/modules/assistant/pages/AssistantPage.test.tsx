@@ -19,6 +19,10 @@ const profile: AssistantProfile = {
   isEnabled: true,
   localeOverride: null,
   confirmationLevel: 'balanced',
+  assistantName: 'Jarvis',
+  personaStyle: 'butler',
+  humorLevel: 2,
+  personaNotes: null,
 }
 
 const invocation = (over: Partial<Invocation>): Invocation => ({
@@ -86,7 +90,7 @@ describe('AssistantPage', () => {
     renderWithProviders(<AssistantPage />)
     await screen.findByText('Reminder created.')
 
-    const input = screen.getByRole('textbox', { name: 'Ask the assistant…' })
+    const input = screen.getByRole('textbox', { name: 'Write to Jarvis…' })
     await user.type(input, 'and the water bill{Shift>}{Enter}{/Shift}too')
     expect(bodies).toHaveLength(0)
     await user.type(input, '{Enter}')

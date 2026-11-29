@@ -84,7 +84,7 @@ public sealed class AgentSpikeLiveTests(AssistantLiveFactory factory, ITestOutpu
         var tools = services.GetServices<IAssistantTool>().ToDictionary(t => t.Descriptor.Name);
         var client = services.GetRequiredService<IAiChatCompletionClientFactory>().GetClient(profile.ChatProvider);
 
-        var prompt = AssistantSystemPrompt.Build(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone), timeZone.Id,
+        var prompt = AssistantSystemPrompt.Build(profile, TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone), timeZone.Id,
             DayOfWeek.Monday, context.Locale, [.. tools.Values.Select(t => t.Descriptor)]) + LoopRules;
         List<ChatMessage> messages = [ChatMessage.System(prompt), ChatMessage.User(request)];
         var definitions = tools.Values.Select(t => new ToolDefinition(t.Descriptor.Name, t.Descriptor.Description, t.Descriptor.ParametersJsonSchema)).ToList();

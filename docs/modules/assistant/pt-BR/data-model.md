@@ -33,10 +33,14 @@ As migrations ficam em `migrations/migrations/assistant/`.
 | `is_enabled` | boolean NOT NULL DEFAULT false | |
 | `locale_override` | varchar(20) NULL | o idioma do assistant; nulo → `pt-BR` |
 | `confirmation_level` | varchar(20) NOT NULL | `strict\|balanced\|trusting` (`chk_ast001_confirmation_level`) |
+| `assistant_name` | varchar(40) NOT NULL DEFAULT `'Pandora'` | o nome que o usuário dá ao assistente; o prompt e as telas usam |
+| `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler` (`chk_ast001_persona_style`); só o tom |
+| `humor_level` | smallint NOT NULL DEFAULT 1 | 0 nunca … 3 sempre (`chk_ast001_humor_level`) |
+| `persona_notes` | varchar(500) NULL | texto livre sobre a personalidade, vai no prompt só como tom |
 | `created_by` / `created_at` / `updated_by` / `updated_at` | | colunas de auditoria (interceptor) |
 
 Nenhum segredo fica aqui: a chave é lida do Integrations a cada chamada. Antes do primeiro save a API
-devolve os padrões (`gemini`, `gemini-3.6-flash`, desligado, `balanced`) sem gravar linha.
+devolve os padrões (`gemini`, `gemini-3.6-flash`, desligado, `balanced`, a persona `Pandora`/`plain`/1) sem gravar linha.
 
 ## ast002_conversation
 

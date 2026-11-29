@@ -43,7 +43,8 @@ public sealed class AssistantController(
     public async Task<IActionResult> SaveProfileAsync([FromBody] SaveProfileRequest body, CancellationToken ct)
     {
         var command = new SaveProfileCommand(new SaveProfileInput(
-            UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel));
+            UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel,
+            body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -146,7 +147,11 @@ public sealed class AssistantController(
         string Model,
         bool IsEnabled,
         string? LocaleOverride,
-        string ConfirmationLevel);
+        string ConfirmationLevel,
+        string? AssistantName = null,
+        string? PersonaStyle = null,
+        int? HumorLevel = null,
+        string? PersonaNotes = null);
 
     /// <summary>
     /// Body for the reachability test: the account whose key to probe, and an optional model (the default

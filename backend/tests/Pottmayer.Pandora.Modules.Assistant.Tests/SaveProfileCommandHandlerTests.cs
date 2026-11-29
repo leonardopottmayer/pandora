@@ -149,4 +149,55 @@ public sealed class SaveProfileCommandHandlerTests
         Assert.Equal("Assistant.UnknownConfirmationLevel", result.Errors[0].Code);
         Assert.Empty(repo.Added);
     }
+
+    [Fact]
+    public async Task Saves_the_persona_and_falls_back_to_the_factory_one()
+    {
+        var (handler, repo) = Build();
+        var (factoryHandler, factoryRepo) = Build();
+
+        await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            AssistantName: "  Jarvis ", PersonaStyle: "butler", HumorLevel: 3, PersonaNotes: "me chama de chefe")), CancellationToken.None);
+        await factoryHandler.Handle(Command(), CancellationToken.None);
+
+        var (custom, factory) = (Assert.Single(repo.Added), Assert.Single(factoryRepo.Added));
+        Assert.Equal("Jarvis", custom.AssistantName);
+        Assert.Same(PersonaStyle.Butler, custom.PersonaStyle);
+        Assert.Equal(3, custom.HumorLevel);
+        Assert.Equal("me chama de chefe", custom.PersonaNotes);
+        Assert.Equal("Pandora", factory.AssistantName);
+        Assert.Same(PersonaStyle.Plain, factory.PersonaStyle);
+        Assert.Equal(1, factory.HumorLevel);
+        Assert.Null(factory.PersonaNotes);
+    }
+
+    [Theory]
+    [InlineData("sarcastic", 1, "Assistant.UnknownPersonaStyle")]
+    [InlineData("witty", 4, "Assistant.InvalidPersona")]
+    [InlineData("witty", -1, "Assistant.InvalidPersona")]
+    public async Task Refuses_an_invalid_persona(string style, int humor, string code)
+    {
+        var (handler, repo) = Build();
+
+        var result = await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            PersonaStyle: style, HumorLevel: humor)), CancellationToken.None);
+
+        Assert.Equal(code, result.Errors[0].Code);
+        Assert.Empty(repo.Added);
+    }
+
+    [Fact]
+    public async Task Refuses_a_name_or_notes_over_the_limit()
+    {
+        var (handler, repo) = Build();
+
+        var longName = await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            AssistantName: new string('a', 41))), CancellationToken.None);
+        var longNotes = await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            PersonaNotes: new string('a', 501))), CancellationToken.None);
+
+        Assert.Equal("Assistant.InvalidPersona", longName.Errors[0].Code);
+        Assert.Equal("Assistant.InvalidPersona", longNotes.Errors[0].Code);
+        Assert.Empty(repo.Added);
+    }
 }

@@ -158,7 +158,7 @@ public sealed partial class InterpretCommandHandler(
             .ToList();
 
         var systemPrompt = AssistantSystemPrompt.Build(
-            localNow, timeZone.Id, prefs?.WeekStartsOn ?? DayOfWeek.Monday, toolContext.Locale, descriptors);
+            profile, localNow, timeZone.Id, prefs?.WeekStartsOn ?? DayOfWeek.Monday, toolContext.Locale, descriptors);
 
         // Multi-turn: re-send the active conversation's recent turns so a follow-up ("sim", "muda pra
         // 11h") is understood. The active-conversation window bounds it in time; the limit bounds tokens.

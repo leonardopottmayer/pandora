@@ -109,6 +109,23 @@ public sealed class InterpretCommandHandlerTests
     }
 
     [Fact]
+    public async Task The_system_prompt_carries_the_persona_after_the_rules()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var profile = EnabledProfile();
+        profile.SetPersona("Jarvis", PersonaStyle.Butler, 2, "me chama de\nchefe");
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), profile);
+
+        await handler.Handle(Sentence("oi"), CancellationToken.None);
+
+        var prompt = client.LastRequest!.Messages[0].Content!;
+        Assert.StartsWith("You are Jarvis,", prompt);
+        Assert.Contains("Style: butler", prompt);
+        Assert.Contains("\"me chama de chefe\"", prompt);
+        Assert.True(prompt.IndexOf("Rules:", StringComparison.Ordinal) < prompt.IndexOf("Persona (", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_read_reply_reaches_the_user_but_the_history_keeps_only_its_recap()
     {
         var client = FakeAiChatCompletionClient.RepliesWithToolCall("list_agenda", """{ "from": "2026-09-05" }""");

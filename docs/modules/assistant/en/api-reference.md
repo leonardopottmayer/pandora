@@ -17,8 +17,11 @@ authenticated and scoped to the token's user; an invocation owned by another use
 | GET | `/providers` | Supported providers and how many API keys the user has for each |
 | POST | `/providers/{provider}/test` | Reachability probe: one tiny prompt with the chosen key (real, billed call) |
 
-`POST /profile` body: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel }`.
-Errors: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.ChatAccountNotFound`,
+`POST /profile` body: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
+assistantName?, personaStyle?, humorLevel?, personaNotes? }`. The persona is replaced as sent; a field left
+out takes the factory value (`Pandora`, `plain`, 1, none). `GET /profile` returns the same fields.
+Errors: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
+`Assistant.InvalidPersona` (name over 40, humour outside 0–3, notes over 500), `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (not an `api-key` account of that provider). An empty provider means
 `gemini`.
 

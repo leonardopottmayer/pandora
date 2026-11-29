@@ -41,6 +41,23 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
                .HasMaxLength(20)
                .IsRequired();
 
+        builder.Property(p => p.AssistantName)
+               .HasColumnName("assistant_name")
+               .HasMaxLength(AssistantProfile.MaxAssistantNameLength)
+               .IsRequired();
+
+        builder.Property(p => p.PersonaStyle)
+               .HasColumnName("persona_style")
+               .HasConversion(s => s.Value, v => PersonaStyle.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.HumorLevel).HasColumnName("humor_level").HasColumnType("smallint").IsRequired();
+
+        builder.Property(p => p.PersonaNotes)
+               .HasColumnName("persona_notes")
+               .HasMaxLength(AssistantProfile.MaxPersonaNotesLength);
+
         builder.HasIndex(p => p.UserId)
                .HasDatabaseName("uq_ast001_user")
                .IsUnique();

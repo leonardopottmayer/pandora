@@ -13,6 +13,13 @@ public static class AssistantErrors
     public static Error UnknownConfirmationLevel(string value) =>
         Error.Validation("Assistant.UnknownConfirmationLevel", $"Confirmation level '{value}' is not valid.");
 
+    public static Error UnknownPersonaStyle(string value) =>
+        Error.Validation("Assistant.UnknownPersonaStyle", $"Persona style '{value}' is not valid.");
+
+    public static Error InvalidPersona =>
+        Error.Validation("Assistant.InvalidPersona",
+            "The name takes up to 40 characters, the humour level goes from 0 to 3 and the notes up to 500 characters.");
+
     public static Error NotEnabled =>
         Error.Validation("Assistant.NotEnabled", "The assistant is not enabled. Turn it on in settings first.");
 
