@@ -64,7 +64,16 @@
       "shareFinancesLabel": "Finances (amounts)",
       "shareFinancesDesc": "Balances, spending and transactions go back to the model, which can add up, compare and decide with them.",
       "shareNotesLabel": "Notes (content)",
-      "shareNotesDesc": "The content of the notes it searches or reads goes back to the model."
+      "shareNotesDesc": "The content of the notes it searches or reads goes back to the model.",
+      "groupUsage": "This month",
+      "usageLabel": "Tokens used",
+      "usageDesc": "{{turns}} messages · prompt {{prompt}} (cached {{cached}}) · output {{output}} · thinking {{thinking}}",
+      "usageOfBudget": "{{used}} of {{budget}}",
+      "usageNoBudget": "{{used}} (no limit)",
+      "usageOverAllowed": "Allowed to go over the limit until the month ends.",
+      "budgetLabel": "Monthly limit (tokens)",
+      "budgetDesc": "At the limit, the assistant stops and asks whether to go over it until the month ends. At 80% it warns you.",
+      "budgetNone": "No limit"
     },
     "bar": {
       "title": "Assistant",
@@ -94,6 +103,10 @@
       "emptyHint": "Pick an example or type your own request. Shift+Enter breaks the line.",
       "details": "Details",
       "thinking": "{{name}} is thinking…",
+      "thinkingTokens": "thinking {{count}}",
+      "sent_one": "Sent to the model: {{area}} · {{count}} item",
+      "sent_other": "Sent to the model: {{area}} · {{count}} items",
+      "areas": {"agenda": "Agenda", "finances": "Finances", "notes": "Notes"},
       "openConversation": "Open conversation",
       "examples": {
         "reminder": "Remind me to pay the rent tomorrow at 10am",

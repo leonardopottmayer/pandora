@@ -38,6 +38,8 @@ Migrations live in `migrations/migrations/assistant/`.
 | `humor_level` | smallint NOT NULL DEFAULT 1 | 0 never … 3 often (`chk_ast001_humor_level`) |
 | `persona_notes` | varchar(500) NULL | free text about the personality, sent in the prompt as tone only |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | whether tool results from that area go back to the model in the agent loop |
+| `monthly_token_budget` | int NULL | tokens per calendar month in the user's zone (`chk_ast001_monthly_token_budget`: > 0); null = no limit |
+| `budget_override_month` | varchar(7) NULL | the month (`2026-11`) in which the user agreed to go over the budget |
 | `created_by` / `created_at` / `updated_by` / `updated_at` | | audit columns (interceptor) |
 
 No secret is stored here: the key is read from Integrations per call. Before a first save the API
@@ -87,11 +89,13 @@ re-sent to the model, so they never carry a read tool's data.
 | `prompt_tokens` / `completion_tokens` / `thinking_tokens` | int NOT NULL DEFAULT 0 | the whole turn (every round, transcription included); only on its first row. Thinking is billed as output |
 | `turn_id` | uuid NULL | shared by every row of one user message; null on rows from before the agent loop |
 | `step` | smallint NULL | the loop round (1-based) that made the call |
+| `cached_prompt_tokens` | int NOT NULL DEFAULT 0 | the part of `prompt_tokens` served from the provider's cache; first row of the turn only |
+| `sent_domain` / `sent_items` | varchar(20) / smallint NULL | the area (`agenda`/`finances`/`notes`, `chk_ast004_sent_domain`) whose result this call sent back to the provider, and how many items; null when the model got only a content-free line |
 | `shown` | boolean NOT NULL DEFAULT true | false when the model's closing reply (a row of the turn with no command) told this result, so the chat shows the reply instead; the history lists every row |
 | `expires_at` | timestamptz NULL | set only while `pending-confirmation` (created + 10 min) |
 | `created_at` | timestamptz NOT NULL | |
 
-Index `ix_ast004_user_created (user_id, created_at DESC)` — the history tab.
+Index `ix_ast004_user_created (user_id, created_at DESC)` — the history tab. Index `ix_ast004_user_created_tokens (user_id, created_at) INCLUDE (token columns)` — the month's usage.
 
 **Status** (`InvocationStatus`):
 

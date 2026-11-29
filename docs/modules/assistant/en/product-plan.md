@@ -168,6 +168,18 @@ to read the amounts and says why.
 - **Record of what was sent:** per turn, which domains and how many items went to the provider (not the
   content).
 
+**Result (2026-11-29):** built, with the budget in tokens (not money: exact, and no price table to keep
+up to date):
+
+- `ast001.monthly_token_budget` (null = no limit). At or over it, nothing reaches the model: the turn is a
+  held `exceed_budget` call asking whether to go over the limit until the month ends (buttons or a typed
+  yes set `budget_override_month`) or to raise it in settings. The turn that crosses 80% says so.
+- `GET /assistant/usage` and the "This month" section in the settings: tokens used against the limit,
+  messages, prompt (cached part), output and thinking.
+- `ast004.sent_domain` / `sent_items` / `cached_prompt_tokens`; the history's details show
+  "Sent to the model: Finances · 25 items".
+- The estimated cost in money stays out of the screen.
+
 ### Estimated cost
 
 Measured in J0 (~10k prompt tokens per step, ~500 thinking per step). The price used is Flash's for

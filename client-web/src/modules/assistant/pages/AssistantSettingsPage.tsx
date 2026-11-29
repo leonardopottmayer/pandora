@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Alert, App, Button, Input, Segmented, Select, Spin, Switch } from 'antd'
+import { Alert, App, Button, Input, InputNumber, Progress, Segmented, Select, Spin, Switch, Typography } from 'antd'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingRow } from '@/components/settings/SettingRow'
@@ -11,6 +11,7 @@ import type { AssistantProfile, ConfirmationLevel, PersonaStyle, ReachabilityRes
 import {
   useAssistantProfile,
   useAssistantProviders,
+  useAssistantUsage,
   useSaveAssistantProfile,
   useTestProvider,
 } from '../hooks/useAssistant'
@@ -21,6 +22,7 @@ export function AssistantSettingsPage() {
 
   const { data: profile, isLoading, error: profileError } = useAssistantProfile()
   const { data: providers, error: providersError } = useAssistantProviders()
+  const { data: usage } = useAssistantUsage()
   const saveProfile = useSaveAssistantProfile()
   const testProvider = useTestProvider()
 
@@ -37,6 +39,7 @@ export function AssistantSettingsPage() {
   const [shareAgenda, setShareAgenda] = useState(false)
   const [shareFinances, setShareFinances] = useState(false)
   const [shareNotes, setShareNotes] = useState(false)
+  const [monthlyTokenBudget, setMonthlyTokenBudget] = useState<number | null>(null)
   const [testResult, setTestResult] = useState<ReachabilityResult | null>(null)
 
   // Seed the form whenever the saved profile (or its defaults) arrives — adjusted during render
@@ -57,6 +60,7 @@ export function AssistantSettingsPage() {
     setShareAgenda(profile.shareAgenda)
     setShareFinances(profile.shareFinances)
     setShareNotes(profile.shareNotes)
+    setMonthlyTokenBudget(profile.monthlyTokenBudget)
   }
 
   const selectedProvider = (providers ?? []).find((p) => p.provider === provider)
@@ -82,6 +86,7 @@ export function AssistantSettingsPage() {
         shareAgenda,
         shareFinances,
         shareNotes,
+        monthlyTokenBudget,
       })
       message.success(t('assistant.settings.saved'))
     } catch (err) {
@@ -146,6 +151,61 @@ export function AssistantSettingsPage() {
           label={t('assistant.settings.shareNotesLabel')}
           description={t('assistant.settings.shareNotesDesc')}
           control={<Switch checked={shareNotes} onChange={setShareNotes} />}
+        />
+      </SettingsSection>
+
+      <SettingsSection title={t('assistant.settings.groupUsage')}>
+        <SettingRow
+          label={t('assistant.settings.usageLabel')}
+          description={
+            usage
+              ? t('assistant.settings.usageDesc', {
+                  turns: usage.turns,
+                  prompt: usage.promptTokens.toLocaleString(),
+                  cached: usage.cachedPromptTokens.toLocaleString(),
+                  output: usage.completionTokens.toLocaleString(),
+                  thinking: usage.thinkingTokens.toLocaleString(),
+                })
+              : undefined
+          }
+          control={
+            usage && (
+              <div className="flex w-full min-w-56 flex-col gap-1 sm:w-64">
+                <Typography.Text strong>
+                  {usage.budget
+                    ? t('assistant.settings.usageOfBudget', {
+                        used: usage.used.toLocaleString(),
+                        budget: usage.budget.toLocaleString(),
+                      })
+                    : t('assistant.settings.usageNoBudget', { used: usage.used.toLocaleString() })}
+                </Typography.Text>
+                {usage.budget && (
+                  <Progress
+                    percent={Math.min(100, Math.round((usage.used * 100) / usage.budget))}
+                    status={usage.used >= usage.budget ? 'exception' : 'normal'}
+                    size="small"
+                  />
+                )}
+                {usage.budget && usage.overBudgetAllowed && (
+                  <Typography.Text type="warning">{t('assistant.settings.usageOverAllowed')}</Typography.Text>
+                )}
+              </div>
+            )
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.budgetLabel')}
+          description={t('assistant.settings.budgetDesc')}
+          control={
+            <InputNumber<number>
+              className="w-full min-w-56 sm:w-64"
+              min={1}
+              step={100000}
+              value={monthlyTokenBudget}
+              onChange={(v) => setMonthlyTokenBudget(v ?? null)}
+              placeholder={t('assistant.settings.budgetNone')}
+            />
+          }
         />
       </SettingsSection>
 

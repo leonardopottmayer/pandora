@@ -11,6 +11,7 @@ using Pottmayer.Pandora.Modules.Assistant.Application.Commands.TestProvider;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetInvocations;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProfile;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProviders;
+using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetUsage;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Chat.Abstractions.Models;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -45,7 +46,7 @@ public sealed class AssistantController(
         var command = new SaveProfileCommand(new SaveProfileInput(
             UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel,
             body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
-            body.ShareAgenda, body.ShareFinances, body.ShareNotes));
+            body.ShareAgenda, body.ShareFinances, body.ShareNotes, body.MonthlyTokenBudget));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -136,6 +137,15 @@ public sealed class AssistantController(
         return result.ToActionResult(errorMapper);
     }
 
+    /// <summary>This month's assistant usage, in tokens, against the user's budget.</summary>
+    [Authorize]
+    [HttpGet("usage")]
+    public async Task<IActionResult> GetUsageAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetUsageQuery(new GetUsageInput(UserId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     /// <summary>Body for the interpret endpoint.</summary>
@@ -155,7 +165,8 @@ public sealed class AssistantController(
         string? PersonaNotes = null,
         bool ShareAgenda = false,
         bool ShareFinances = false,
-        bool ShareNotes = false);
+        bool ShareNotes = false,
+        int? MonthlyTokenBudget = null);
 
     /// <summary>
     /// Body for the reachability test: the account whose key to probe, and an optional model (the default

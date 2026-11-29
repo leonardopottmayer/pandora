@@ -156,6 +156,26 @@ public sealed partial class InterpretCommandHandler(
                 return await AnswerHeldAsync(turn, utterance, held, yes, transcript, ct);
         }
 
+        // The monthly budget. Over it, nothing reaches the model: the user is asked whether to go over it
+        // until the month ends (a held call, answered by the buttons or a "sim") or to raise it in settings.
+        var (month, monthStart) = AssistantBudget.MonthOf(now, timeZone);
+        var usedThisMonth = profile.MonthlyTokenBudget is null ? 0 : AssistantBudget.Used(
+            await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+                await context.AcquireRepository<ICommandInvocationRepository>().SumUsageSinceAsync(userId, monthStart, token),
+                cancellationToken: ct));
+        if (profile.MonthlyTokenBudget is { } budget && usedThisMonth >= budget && profile.BudgetOverrideMonth != month)
+        {
+            var culture = toolContext.IsPortuguese ? PtBr : EnUs;
+            return await RecordAsync(turn, utterance, [new Step(InvocationStatus.PendingConfirmation, AssistantBudget.CommandName,
+                JsonSerializer.Serialize(new { month }), Result: toolContext.Text(
+                    $"Você já usou {usedThisMonth.ToString("N0", culture)} dos {budget.ToString("N0", culture)} tokens do assistente este mês. " +
+                    "Quer passar do limite até o fim do mês? Se preferir, aumente o limite nas configurações do assistente.",
+                    $"You have used {usedThisMonth.ToString("N0", culture)} of your {budget.ToString("N0", culture)} assistant tokens this month. " +
+                    "Go over the limit until the month ends? Or raise the limit in the assistant settings."),
+                ExpiresAt: now + ConfirmationWindow, Round: 1)],
+                Elapsed(), transcriptionTokens, transcript, ct);
+        }
+
         var toolsByName = (await OfferedToolsAsync(turn.UserId, ct)).ToDictionary(t => t.Descriptor.Name, StringComparer.Ordinal);
         var descriptors = toolsByName.Values.Select(t => t.Descriptor).ToList();
         var toolDefinitions = descriptors
@@ -236,11 +256,14 @@ public sealed partial class InterpretCommandHandler(
             foreach (var toolCall in completion.ToolCalls)
             {
                 var step = await RunAsync(toolCall, toolsByName, profile.ConfirmationLevel, toolContext, listing, now, ct) with { Round = round };
+                var seen = ModelSaw(step, toolsByName, profile);
+                if (seen && step.Status != InvocationStatus.Rejected)
+                    step = step with { SentDomain = toolsByName[step.CommandName!].Domain, SentItems = step.Listed?.Count ?? 1 };
                 steps.Add(step);
                 if (step.Listed is { Count: > 0 } shown)
                     listing = shown;
                 held |= step.Status == InvocationStatus.PendingConfirmation;
-                messages.Add(ChatMessage.Tool(ForModel(step, ModelSaw(step, toolsByName, profile))));
+                messages.Add(ChatMessage.Tool(ForModel(step, seen)));
             }
 
             if (held)
@@ -263,6 +286,9 @@ public sealed partial class InterpretCommandHandler(
                 "Parei por aqui: o pedido ficou longo demais para uma mensagem. O que está acima foi feito.",
                 "I stopped here: the request got too long for one message. What is above was done.") }.OfType<string>())
             : said;
+        if (BudgetWarning(profile.MonthlyTokenBudget, usedThisMonth, AssistantBudget.Used(new InvocationUsage(
+                usage.PromptTokens, 0, usage.CompletionTokens, usage.ThinkingTokens, 1)), toolContext) is { } warning)
+            closing = closing is null ? warning : $"{closing}\n\n{warning}";
 
         // With the model's own reply, the user still sees what code built (numbered lists, so "abre o 2" keeps
         // working) and what the model could not see; the rest the reply tells in the persona's words.
@@ -453,7 +479,8 @@ public sealed partial class InterpretCommandHandler(
             row.Step.Status, row.Step.Result, row.Step.Error,
             turn.Profile.ChatProvider, turn.Profile.ChatModel,
             i == 0 ? latencyMs : 0, i == 0 ? usage.PromptTokens : 0, i == 0 ? usage.CompletionTokens : 0,
-            row.Step.ExpiresAt, timeProvider, turnId, row.Step.Round, i == 0 ? usage.ThinkingTokens : 0, row.Shown)).ToList();
+            row.Step.ExpiresAt, timeProvider, turnId, row.Step.Round, i == 0 ? usage.ThinkingTokens : 0, row.Shown,
+            i == 0 ? usage.CachedPromptTokens : 0, row.Step.SentDomain?.ToString().ToLowerInvariant(), row.Step.SentItems)).ToList();
 
         await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
         {
@@ -537,6 +564,25 @@ public sealed partial class InterpretCommandHandler(
         _ => false,
     };
 
+    private static readonly System.Globalization.CultureInfo PtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly System.Globalization.CultureInfo EnUs = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    /// <summary>A warning when this turn took the month's usage past <see cref="AssistantBudget.WarningShare"/> of the budget.</summary>
+    private static string? BudgetWarning(int? budget, long usedBefore, long turnTokens, AssistantToolContext context)
+    {
+        if (budget is not { } limit)
+            return null;
+        var threshold = limit * AssistantBudget.WarningShare;
+        var after = usedBefore + turnTokens;
+        if (usedBefore >= threshold || after < threshold)
+            return null;
+        var culture = context.IsPortuguese ? PtBr : EnUs;
+        var share = (int)Math.Min(100, after * 100 / limit);
+        return context.Text(
+            $"Aviso: você já usou {share}% do limite de tokens do assistente deste mês ({after.ToString("N0", culture)} de {limit.ToString("N0", culture)}).",
+            $"Heads-up: you have used {share}% of this month's assistant token limit ({after.ToString("N0", culture)} of {limit.ToString("N0", culture)}).");
+    }
+
     private static TokenUsage Add(TokenUsage a, TokenUsage b) => new(
         a.PromptTokens + b.PromptTokens, a.CompletionTokens + b.CompletionTokens,
         a.CachedPromptTokens + b.CachedPromptTokens, a.ThinkingTokens + b.ThinkingTokens);
@@ -596,7 +642,9 @@ public sealed partial class InterpretCommandHandler(
         DateTimeOffset? ExpiresAt = null,
         string? Recap = null,
         IReadOnlyList<ListedItem>? Listed = null,
-        int? Round = null)
+        int? Round = null,
+        AssistantDomain? SentDomain = null,
+        int? SentItems = null)
     {
         public string Reply => Result ?? Error ?? string.Empty;
     }

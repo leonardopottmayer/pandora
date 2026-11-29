@@ -41,6 +41,9 @@ internal sealed class CommandInvocationEntityConfiguration : IEntityTypeConfigur
         builder.Property(i => i.ThinkingTokens).HasColumnName("thinking_tokens").IsRequired();
         builder.Property(i => i.TurnId).HasColumnName("turn_id");
         builder.Property(i => i.Shown).HasColumnName("shown").IsRequired();
+        builder.Property(i => i.CachedPromptTokens).HasColumnName("cached_prompt_tokens").IsRequired();
+        builder.Property(i => i.SentDomain).HasColumnName("sent_domain").HasMaxLength(20);
+        builder.Property(i => i.SentItems).HasColumnName("sent_items").HasColumnType("smallint");
         builder.Property(i => i.Step).HasColumnName("step").HasColumnType("smallint");
 
         builder.Property(i => i.ExpiresAt).HasColumnName("expires_at");

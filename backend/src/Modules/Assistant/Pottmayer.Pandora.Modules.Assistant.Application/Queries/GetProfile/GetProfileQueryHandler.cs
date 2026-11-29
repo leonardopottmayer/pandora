@@ -28,11 +28,12 @@ public sealed class GetProfileQueryHandler(IUnitOfWorkFactory factory)
         var dto = profile is null
             ? new AssistantProfileDto(
                 AssistantDefaults.Provider, null, AssistantDefaults.Model, false, null, ConfirmationLevel.Balanced.Value,
-                AssistantProfile.DefaultAssistantName, PersonaStyle.Plain.Value, 1, null, false, false, false)
+                AssistantProfile.DefaultAssistantName, PersonaStyle.Plain.Value, 1, null, false, false, false, null)
             : new AssistantProfileDto(
                 profile.ChatProvider, profile.ChatAccountId, profile.ChatModel, profile.IsEnabled, profile.LocaleOverride,
                 profile.ConfirmationLevel.Value, profile.AssistantName, profile.PersonaStyle.Value, profile.HumorLevel,
-                profile.PersonaNotes, profile.ShareAgenda, profile.ShareFinances, profile.ShareNotes);
+                profile.PersonaNotes, profile.ShareAgenda, profile.ShareFinances, profile.ShareNotes,
+                profile.MonthlyTokenBudget);
 
         return Ok(dto);
     }

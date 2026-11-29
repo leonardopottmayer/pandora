@@ -34,6 +34,15 @@ internal sealed class FakeCommandInvocationRepository : ICommandInvocationReposi
             .OrderBy(i => i.CreatedAt)
             .ToList());
 
+    public Task<InvocationUsage> SumUsageSinceAsync(Guid userId, DateTimeOffset since, CancellationToken ct = default)
+    {
+        var rows = _items.Where(i => i.UserId == userId && i.CreatedAt >= since).ToList();
+        return Task.FromResult(new InvocationUsage(
+            rows.Sum(i => (long)i.PromptTokens), rows.Sum(i => (long)i.CachedPromptTokens),
+            rows.Sum(i => (long)i.CompletionTokens), rows.Sum(i => (long)i.ThinkingTokens),
+            rows.Count(i => i.PromptTokens > 0)));
+    }
+
     public Task<CommandInvocation> GetByIdAsync(Guid key, CancellationToken ct = default)
         => Task.FromResult(_items.FirstOrDefault(i => i.Id == key));
 

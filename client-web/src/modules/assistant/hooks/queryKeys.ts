@@ -4,4 +4,5 @@ export const assistantKeys = {
   profile: () => [...assistantKeys.all, 'profile'] as const,
   providers: () => [...assistantKeys.all, 'providers'] as const,
   invocations: () => [...assistantKeys.all, 'invocations'] as const,
+  usage: () => [...assistantKeys.all, 'usage'] as const,
 }

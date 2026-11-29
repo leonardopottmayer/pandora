@@ -14,14 +14,15 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 |---|---|---|
 | GET | `/profile` | O perfil do usuário, ou os padrões quando nenhum foi salvo |
 | POST | `/profile` | Cria ou substitui o perfil |
+| GET | `/usage` | Os tokens deste mês (no fuso do usuário) contra o orçamento: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Provedores suportados e quantas API keys o usuário tem em cada um |
 | POST | `/providers/{provider}/test` | Sonda de alcance: um prompt mínimo com a chave escolhida (chamada real, cobrada) |
 
 Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
-assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes? }`. A persona é substituída como veio; um campo
+assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget? }`. A persona é substituída como veio; um campo
 ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma; áreas não compartilhadas). O `GET /profile` devolve os mesmos campos.
 Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
-`Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.ChatAccountNotFound`,
+`Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.InvalidBudget`, `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (não é uma conta `api-key` daquele provedor). Provedor vazio significa
 `gemini`.
 

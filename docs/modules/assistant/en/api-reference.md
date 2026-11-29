@@ -14,14 +14,15 @@ authenticated and scoped to the token's user; an invocation owned by another use
 |---|---|---|
 | GET | `/profile` | The user's profile, or the defaults when none was saved |
 | POST | `/profile` | Create or replace the profile |
+| GET | `/usage` | This month's tokens (in the user's zone) against the budget: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Supported providers and how many API keys the user has for each |
 | POST | `/providers/{provider}/test` | Reachability probe: one tiny prompt with the chosen key (real, billed call) |
 
 `POST /profile` body: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
-assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes? }`. The persona is replaced as sent; a field left
+assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget? }`. The persona is replaced as sent; a field left
 out takes the factory value (`Pandora`, `plain`, 1, none; areas not shared). `GET /profile` returns the same fields.
 Errors: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
-`Assistant.InvalidPersona` (name over 40, humour outside 0–3, notes over 500), `Assistant.ChatAccountNotFound`,
+`Assistant.InvalidPersona` (name over 40, humour outside 0–3, notes over 500), `Assistant.InvalidBudget`, `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (not an `api-key` account of that provider). An empty provider means
 `gemini`.
 

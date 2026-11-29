@@ -61,6 +61,8 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
         builder.Property(p => p.ShareAgenda).HasColumnName("share_agenda").IsRequired();
         builder.Property(p => p.ShareFinances).HasColumnName("share_finances").IsRequired();
         builder.Property(p => p.ShareNotes).HasColumnName("share_notes").IsRequired();
+        builder.Property(p => p.MonthlyTokenBudget).HasColumnName("monthly_token_budget");
+        builder.Property(p => p.BudgetOverrideMonth).HasColumnName("budget_override_month").HasMaxLength(7);
 
         builder.HasIndex(p => p.UserId)
                .HasDatabaseName("uq_ast001_user")

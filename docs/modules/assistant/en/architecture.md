@@ -62,15 +62,20 @@ from the interpret pipeline's read tools below, which still never resend notes t
 5. **Typed yes/no.** In an existing conversation, a reply made only of yes/no words (`ConfirmationReply`:
    "sim", "pode", "não, deixa", up to 4 words) settles every call held there through the same
    Confirm/Cancel commands — the model is not asked.
-6. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 9`): the persona's name, the rules (the
+6. **Budget.** With a monthly token budget, the month's usage (prompt, output and thinking, in the user's
+   zone) is summed first. At or over it, and unless the user agreed to go over it this month, nothing
+   reaches the model: the turn is one held call, `exceed_budget`, asking whether to go over the limit
+   until the month ends or raise it in settings. Confirming it (buttons or a typed yes) sets
+   `budget_override_month`. The turn that crosses 80% ends with a warning.
+7. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 9`): the persona's name, the rules (the
    absolute-ISO-8601 rule, "ask one question instead of inventing", how to pass `ref`), the persona's
    tone, the multi-step rules with the areas the user shares, every descriptor with its examples, and
    last the per-call context (local now + weekday, IANA zone, week start, locale), so the rest is a
    stable prefix for the provider's cache. Tools go as `ToolDefinition`s.
-7. **History.** Up to `Pandora:Assistant:HistoryMessageLimit` (default 10) recent `ast003` messages of
+8. **History.** Up to `Pandora:Assistant:HistoryMessageLimit` (default 10) recent `ast003` messages of
    the active conversation, between the system prompt and the utterance. If the model answers by
    imitating a recap line (`[tool: …]`), the call is retried once without the history.
-8. **The loop.** The model is called, its tool calls run, each result goes back to it as a tool
+9. **The loop.** The model is called, its tool calls run, each result goes back to it as a tool
    message (§5), and it is called again, until it answers in prose. A list shown in one round is what a
    `ref` points at in the next. A call held for confirmation ends the turn after its round. Caps per
    message: 8 rounds, 30 s, 80k prompt tokens; a cap ends the turn with what was done and says so. No
@@ -84,7 +89,7 @@ from the interpret pipeline's read tools below, which still never resend notes t
    - otherwise `ExecuteAsync` → `executed` or `failed` with the tool's message;
    - `ArgumentException` / `FormatException` / `InvalidOperationException` → `rejected`.
    A provider failure (`AiException`) at any call → `provider-error`.
-9. **Record.** One unit of work: touch/insert the conversation (and its `last_listing` when a step
+10. **Record.** One unit of work: touch/insert the conversation (and its `last_listing` when a step
    returned one), the user message, the assistant message (the **recap**, §5), one `ast004` row per step.
    Every row of the turn shares a `turn_id` and records its `step` (round); latency and tokens of the
    whole turn (transcription and thinking included) go on the first row only. **The reply:** when the

@@ -58,7 +58,16 @@ function InvocationDetails({ invocation }: { invocation: Invocation }) {
       <Typography.Text type="secondary">
         {invocation.model} · {t('assistant.bar.latency', { ms: invocation.latencyMs })} ·{' '}
         {t('assistant.bar.tokens', { prompt: invocation.promptTokens, completion: invocation.completionTokens })}
+        {invocation.thinkingTokens > 0 && ` · ${t('assistant.bar.thinkingTokens', { count: invocation.thinkingTokens })}`}
       </Typography.Text>
+      {invocation.sentDomain && (
+        <Typography.Text type="secondary">
+          {t('assistant.bar.sent', {
+            area: t(`assistant.bar.areas.${invocation.sentDomain}`),
+            count: invocation.sentItems ?? 1,
+          })}
+        </Typography.Text>
+      )}
     </div>
   )
 }

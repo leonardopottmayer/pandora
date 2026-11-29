@@ -61,15 +61,20 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
 5. **Sim/não digitado.** Numa conversa existente, uma resposta feita só de palavras de sim/não
    (`ConfirmationReply`: "sim", "pode", "não, deixa", até 4 palavras) resolve todas as chamadas retidas
    ali pelos mesmos comandos Confirmar/Cancelar — o modelo não é consultado.
-6. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 9`): o nome da persona, as regras (ISO-8601
+6. **Orçamento.** Com um orçamento mensal de tokens, o uso do mês (prompt, saída e raciocínio, no fuso
+   do usuário) é somado antes. No limite ou acima, e se o usuário não aceitou passar dele neste mês, nada
+   chega ao modelo: o turno é uma chamada retida, `exceed_budget`, perguntando se ele quer passar do limite
+   até o fim do mês ou aumentá-lo nas configurações. Confirmar (botões ou um sim digitado) grava o
+   `budget_override_month`. O turno que passa de 80% termina com um aviso.
+7. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 9`): o nome da persona, as regras (ISO-8601
    absoluto, "faça uma pergunta em vez de inventar", como passar `ref`), o tom da persona, as regras de
    vários passos com as áreas que o usuário compartilha, cada descriptor com seus exemplos e, por último,
    o contexto da chamada (agora local + dia da semana, fuso IANA, início da semana, idioma), para o resto
    ser um prefixo estável para o cache do provedor. As tools vão como `ToolDefinition`s.
-7. **Histórico.** Até `Pandora:Assistant:HistoryMessageLimit` (padrão 10) mensagens recentes de `ast003`
+8. **Histórico.** Até `Pandora:Assistant:HistoryMessageLimit` (padrão 10) mensagens recentes de `ast003`
    da conversa ativa, entre o system prompt e a frase. Se o modelo responde imitando uma linha de recap
    (`[tool: …]`), a chamada é refeita uma vez sem o histórico.
-8. **O laço.** O modelo é chamado, as tool calls rodam, cada resultado volta para ele como mensagem de
+9. **O laço.** O modelo é chamado, as tool calls rodam, cada resultado volta para ele como mensagem de
    tool (§5) e ele é chamado de novo, até responder em prosa. Uma lista mostrada numa rodada é o que um
    `ref` aponta na seguinte. Uma chamada retida para confirmação encerra o turno depois da sua rodada.
    Tetos por mensagem: 8 rodadas, 30 s, 80 mil tokens de prompt; um teto encerra o turno com o que foi
@@ -83,7 +88,7 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
    - senão `ExecuteAsync` → `executed` ou `failed` com a mensagem da tool;
    - `ArgumentException` / `FormatException` / `InvalidOperationException` → `rejected`.
    Uma falha do provedor (`AiException`) em qualquer chamada → `provider-error`.
-9. **Registro.** Uma unit of work: atualiza/insere a conversa (e o `last_listing` quando um passo
+10. **Registro.** Uma unit of work: atualiza/insere a conversa (e o `last_listing` quando um passo
    devolveu lista), a mensagem do usuário, a do assistant (o **recap**, §5), uma linha `ast004` por passo.
    Toda linha do turno tem o mesmo `turn_id` e grava o seu `step` (rodada); latência e tokens do turno
    inteiro (transcrição e raciocínio inclusos) vão só na primeira linha. **A resposta:** quando o modelo

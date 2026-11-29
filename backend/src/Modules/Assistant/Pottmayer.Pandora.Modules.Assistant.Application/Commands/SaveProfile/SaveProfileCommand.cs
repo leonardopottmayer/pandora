@@ -9,7 +9,7 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
 /// is stored in Integrations, and <paramref name="ChatAccountId"/> names which of the user's accounts the
 /// chat uses (null leaves the assistant without a key). The persona is replaced as sent; a field left out
 /// takes the factory value (<c>Pandora</c>, plain, rare humour, no notes). Sharing is replaced as sent;
-/// left out, the area is not shared.
+/// left out, the area is not shared. A null monthly token budget means no limit.
 /// </summary>
 public sealed record SaveProfileInput(
     Guid UserId,
@@ -25,7 +25,8 @@ public sealed record SaveProfileInput(
     string? PersonaNotes = null,
     bool ShareAgenda = false,
     bool ShareFinances = false,
-    bool ShareNotes = false);
+    bool ShareNotes = false,
+    int? MonthlyTokenBudget = null);
 
 [RequiresPermission(AssistantPermissions.Profile.Update)]
 public sealed class SaveProfileCommand(SaveProfileInput input)

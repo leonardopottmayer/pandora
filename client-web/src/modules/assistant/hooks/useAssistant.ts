@@ -11,6 +11,13 @@ export function useAssistantProfile() {
   })
 }
 
+export function useAssistantUsage() {
+  return useQuery({
+    queryKey: assistantKeys.usage(),
+    queryFn: () => assistantService.getUsage(),
+  })
+}
+
 export function useAssistantProviders() {
   return useQuery({
     queryKey: assistantKeys.providers(),

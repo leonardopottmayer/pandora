@@ -38,6 +38,8 @@ As migrations ficam em `migrations/migrations/assistant/`.
 | `humor_level` | smallint NOT NULL DEFAULT 1 | 0 nunca … 3 sempre (`chk_ast001_humor_level`) |
 | `persona_notes` | varchar(500) NULL | texto livre sobre a personalidade, vai no prompt só como tom |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | se o resultado das tools daquela área volta para o modelo no laço do agente |
+| `monthly_token_budget` | int NULL | tokens por mês do calendário no fuso do usuário (`chk_ast001_monthly_token_budget`: > 0); nulo = sem limite |
+| `budget_override_month` | varchar(7) NULL | o mês (`2026-11`) em que o usuário aceitou passar do orçamento |
 | `created_by` / `created_at` / `updated_by` / `updated_at` | | colunas de auditoria (interceptor) |
 
 Nenhum segredo fica aqui: a chave é lida do Integrations a cada chamada. Antes do primeiro save a API
@@ -87,11 +89,13 @@ reenviado ao modelo, então nunca carregam os dados de uma tool de leitura.
 | `prompt_tokens` / `completion_tokens` / `thinking_tokens` | int NOT NULL DEFAULT 0 | o turno inteiro (todas as rodadas, transcrição inclusa); só na primeira linha. O raciocínio é cobrado como saída |
 | `turn_id` | uuid NULL | o mesmo em todas as linhas de uma mensagem do usuário; nulo nas linhas de antes do laço |
 | `step` | smallint NULL | a rodada do laço (a partir de 1) que fez a chamada |
+| `cached_prompt_tokens` | int NOT NULL DEFAULT 0 | a parte de `prompt_tokens` servida do cache do provedor; só na primeira linha do turno |
+| `sent_domain` / `sent_items` | varchar(20) / smallint NULL | a área (`agenda`/`finances`/`notes`, `chk_ast004_sent_domain`) cujo resultado esta chamada mandou de volta ao provedor, e quantos itens; nulo quando o modelo recebeu só a linha sem conteúdo |
 | `shown` | boolean NOT NULL DEFAULT true | falso quando a resposta de fechamento do modelo (uma linha do turno sem comando) contou este resultado, e o chat mostra a resposta no lugar; o histórico lista todas |
 | `expires_at` | timestamptz NULL | preenchido só enquanto `pending-confirmation` (criação + 10 min) |
 | `created_at` | timestamptz NOT NULL | |
 
-Índice `ix_ast004_user_created (user_id, created_at DESC)` — a aba Histórico.
+Índice `ix_ast004_user_created (user_id, created_at DESC)` — a aba Histórico. Índice `ix_ast004_user_created_tokens (user_id, created_at) INCLUDE (colunas de tokens)` — o uso do mês.
 
 **Status** (`InvocationStatus`):
 

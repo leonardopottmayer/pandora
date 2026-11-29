@@ -20,6 +20,9 @@ public static class AssistantErrors
         Error.Validation("Assistant.InvalidPersona",
             "The name takes up to 40 characters, the humour level goes from 0 to 3 and the notes up to 500 characters.");
 
+    public static Error InvalidBudget =>
+        Error.Validation("Assistant.InvalidBudget", "The monthly token budget must be a positive number, or empty for no limit.");
+
     public static Error NotEnabled =>
         Error.Validation("Assistant.NotEnabled", "The assistant is not enabled. Turn it on in settings first.");
 

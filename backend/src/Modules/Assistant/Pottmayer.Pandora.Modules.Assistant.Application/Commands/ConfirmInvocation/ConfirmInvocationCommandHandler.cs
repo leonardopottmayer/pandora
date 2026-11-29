@@ -51,6 +51,29 @@ public sealed class ConfirmInvocationCommandHandler(
         }
 
         var toolContext = await contexts.ResolveAsync(input.UserId, ct);
+
+        // Going over the monthly budget is not a tool: confirming it lets the assistant spend until the month ends.
+        if (invocation.CommandName == AssistantBudget.CommandName)
+        {
+            using var arguments = JsonDocument.Parse(invocation.ArgumentsJson ?? "{}");
+            var month = arguments.RootElement.GetProperty("month").GetString()!;
+            await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+            {
+                var profiles = context.AcquireRepository<IAssistantProfileRepository>();
+                if (await profiles.FindByUserAsync(input.UserId, token) is { } profile)
+                {
+                    profile.AllowOverBudget(month);
+                    await profiles.UpdateAsync(profile, token);
+                }
+                return true;
+            }, cancellationToken: ct);
+            invocation.MarkExecuted(toolContext.Text(
+                "Pronto: até o fim do mês o assistente pode passar do limite. Pode mandar o pedido de novo.",
+                "Done: until the month ends the assistant may go over the limit. Send your request again."));
+            await PersistAsync(invocation, ct);
+            return Ok(ToDto(invocation));
+        }
+
         var tool = tools.FirstOrDefault(t => t.Descriptor.Name == invocation.CommandName);
         if (tool is null)
         {

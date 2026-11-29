@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   AssistantProfile,
+  AssistantUsage,
   AssistantProvider,
   InterpretResult,
   Invocation,
@@ -17,6 +18,11 @@ export async function getProfile(): Promise<AssistantProfile> {
 
 export async function saveProfile(profile: AssistantProfile): Promise<void> {
   await apiClient.post(`${BASE}/profile`, profile)
+}
+
+export async function getUsage(): Promise<AssistantUsage> {
+  const { data } = await apiClient.get<AssistantUsage>(`${BASE}/usage`)
+  return data
 }
 
 export async function listProviders(): Promise<AssistantProvider[]> {

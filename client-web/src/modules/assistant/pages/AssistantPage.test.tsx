@@ -26,6 +26,7 @@ const profile: AssistantProfile = {
   shareAgenda: false,
   shareFinances: false,
   shareNotes: false,
+  monthlyTokenBudget: null,
 }
 
 const invocation = (over: Partial<Invocation>): Invocation => ({
@@ -46,6 +47,9 @@ const invocation = (over: Partial<Invocation>): Invocation => ({
   createdAt: '2026-01-02T10:00:00Z',
   shown: true,
   thinkingTokens: 0,
+  cachedPromptTokens: 0,
+  sentDomain: null,
+  sentItems: null,
   ...over,
 })
 

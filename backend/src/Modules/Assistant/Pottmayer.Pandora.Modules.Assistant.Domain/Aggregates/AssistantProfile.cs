@@ -52,6 +52,12 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
     public bool ShareFinances { get; private set; }
     public bool ShareNotes { get; private set; }
 
+    /// <summary>Tokens the assistant may spend per calendar month (in the user's zone). Null = no limit.</summary>
+    public int? MonthlyTokenBudget { get; private set; }
+
+    /// <summary>The month ("2026-11") in which the user agreed to go over the budget; null when never.</summary>
+    public string? BudgetOverrideMonth { get; private set; }
+
     public const string DefaultAssistantName = "Pandora";
     public const int MaxAssistantNameLength = 40;
     public const int MaxHumorLevel = 3;
@@ -103,6 +109,12 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         LocaleOverride = localeOverride;
         ConfirmationLevel = confirmationLevel;
     }
+
+    /// <summary>Sets the monthly token budget; null removes it. The caller checks it is positive.</summary>
+    public void SetBudget(int? monthlyTokens) => MonthlyTokenBudget = monthlyTokens;
+
+    /// <summary>Lets the assistant go over the budget until <paramref name="month"/> ("2026-11") ends.</summary>
+    public void AllowOverBudget(string month) => BudgetOverrideMonth = month;
 
     /// <summary>Replaces what the user shares with the model, per area.</summary>
     public void SetSharing(bool agenda, bool finances, bool notes)

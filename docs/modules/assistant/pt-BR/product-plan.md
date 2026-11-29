@@ -170,6 +170,19 @@ diz por quê.
 - **Registro do que foi enviado:** por turno, quais domínios e quantos itens foram ao provedor (sem o
   conteúdo).
 
+**Resultado (2026-11-29):** construída, com o orçamento em tokens (não em dinheiro: é exato e não depende
+de tabela de preços):
+
+- `ast001.monthly_token_budget` (nulo = sem limite). No limite ou acima, nada chega ao modelo: o turno é
+  uma chamada retida `exceed_budget`, que pergunta se o usuário quer passar do limite até o fim do mês
+  (botões ou um sim digitado gravam o `budget_override_month`) ou aumentá-lo nas configurações. O turno
+  que passa de 80% avisa.
+- `GET /assistant/usage` e a seção "Uso deste mês" nas configurações: tokens usados contra o limite,
+  mensagens, prompt (parte do cache), saída e raciocínio.
+- `ast004.sent_domain` / `sent_items` / `cached_prompt_tokens`; os detalhes do histórico mostram
+  "Enviado ao modelo: Finanças · 25 itens".
+- O custo estimado em dinheiro fica fora da tela.
+
 ### Custo estimado
 
 Medido na J0 (~10 mil tokens de prompt por passo, ~500 de raciocínio por passo). O preço usado é o do

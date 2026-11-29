@@ -23,6 +23,25 @@ export interface AssistantProfile {
   shareAgenda: boolean
   shareFinances: boolean
   shareNotes: boolean
+  /** Tokens the assistant may spend per month (in the user's zone); null = no limit. */
+  monthlyTokenBudget: number | null
+}
+
+/** The assistant's usage this month, in tokens, against the budget. */
+export interface AssistantUsage {
+  /** "2026-11", in the user's zone. */
+  month: string
+  budget: number | null
+  /** What counts against the budget: prompt (cached part included), output and thinking. */
+  used: number
+  promptTokens: number
+  cachedPromptTokens: number
+  completionTokens: number
+  thinkingTokens: number
+  /** Messages that reached the provider. */
+  turns: number
+  /** The user agreed to go over the budget this month. */
+  overBudgetAllowed: boolean
 }
 
 /** A chat provider the assistant supports, and how many keys the user has stored for it. */
@@ -84,6 +103,10 @@ export interface Invocation {
   shown: boolean
   /** The model's reasoning before answering, billed as output. Only on the first row of a turn. */
   thinkingTokens: number
+  cachedPromptTokens: number
+  /** The area whose result this call sent back to the model ("agenda" | "finances" | "notes"); null when none. */
+  sentDomain: string | null
+  sentItems: number | null
 }
 
 export type ReachabilityErrorKind = 'no_key' | 'rejected' | 'unreachable'

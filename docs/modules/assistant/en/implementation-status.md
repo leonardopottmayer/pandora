@@ -51,7 +51,7 @@ because it exists" from "documented as a plan" ([Product plan](product-plan.md))
 | **Audio retention opt-in** | Not built; audio is always discarded. |
 | **Ambiguity detection for `WhenAmbiguous`** | Not built — see Known open points. |
 | **Proactive digests** | Not planned for now. |
-| **Agent and persona** | J0 (spike), J1 (persona) and J2 (agent loop, sharing per area) built; the budget and usage screen (J3) are planned. See [Product plan §5](product-plan.md#5-agent-and-persona). |
+| **Agent and persona** | J0 (spike), J1 (persona), J2 (agent loop, sharing per area) and J3 (monthly token budget, usage screen, what was sent per call) built. See [Product plan §5](product-plan.md#5-agent-and-persona). |
 | **Voice** | Spoken replies and live conversation; see [Product plan §6](product-plan.md#6-voice). |
 
 ## Known open points

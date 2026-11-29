@@ -55,6 +55,16 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
     /// </summary>
     public bool Shown { get; private set; } = true;
 
+    /// <summary>The part of <see cref="PromptTokens"/> the provider served from its cache (billed cheaper).</summary>
+    public int CachedPromptTokens { get; private set; }
+
+    /// <summary>
+    /// The area ("agenda", "finances", "notes") whose result this call sent back to the provider, and how
+    /// many items it carried. Null when the model got only a content-free line.
+    /// </summary>
+    public string? SentDomain { get; private set; }
+    public int? SentItems { get; private set; }
+
     /// <summary>When a pending confirmation stops being answerable. Null for terminal rows.</summary>
     public DateTimeOffset? ExpiresAt { get; private set; }
 
@@ -81,7 +91,10 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
         Guid? turnId = null,
         int? step = null,
         int thinkingTokens = 0,
-        bool shown = true) =>
+        bool shown = true,
+        int cachedPromptTokens = 0,
+        string? sentDomain = null,
+        int? sentItems = null) =>
         new()
         {
             Id = Guid.CreateVersion7(),
@@ -103,6 +116,9 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
             Step = step,
             ThinkingTokens = thinkingTokens,
             Shown = shown,
+            CachedPromptTokens = cachedPromptTokens,
+            SentDomain = sentDomain,
+            SentItems = sentItems,
             CreatedAt = timeProvider.GetUtcNow()
         };
 

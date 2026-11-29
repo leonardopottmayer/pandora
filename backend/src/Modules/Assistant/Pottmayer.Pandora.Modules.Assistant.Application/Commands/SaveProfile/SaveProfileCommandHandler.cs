@@ -55,6 +55,9 @@ public sealed class SaveProfileCommandHandler(
             || notes?.Length > AssistantProfile.MaxPersonaNotesLength)
             return Fail(AssistantErrors.InvalidPersona);
 
+        if (input.MonthlyTokenBudget is <= 0)
+            return Fail(AssistantErrors.InvalidBudget);
+
         var provider = string.IsNullOrWhiteSpace(input.Provider) ? AssistantDefaults.Provider : input.Provider.Trim();
         var localeOverride = string.IsNullOrWhiteSpace(input.LocaleOverride) ? null : input.LocaleOverride.Trim();
 
@@ -78,6 +81,7 @@ public sealed class SaveProfileCommandHandler(
                     input.UserId, provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level, timeProvider);
                 profile.SetPersona(name, style, humor, notes);
                 profile.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
+                profile.SetBudget(input.MonthlyTokenBudget);
                 await repo.AddAsync(profile, token);
             }
             else
@@ -85,6 +89,7 @@ public sealed class SaveProfileCommandHandler(
                 existing.Update(provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level);
                 existing.SetPersona(name, style, humor, notes);
                 existing.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
+                existing.SetBudget(input.MonthlyTokenBudget);
                 await repo.UpdateAsync(existing, token);
             }
 
