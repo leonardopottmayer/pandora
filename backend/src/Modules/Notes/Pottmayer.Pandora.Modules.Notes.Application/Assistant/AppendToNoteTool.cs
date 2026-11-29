@@ -17,9 +17,11 @@ public sealed class AppendToNoteTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [NotesPermissions.Pages.Update, NotesPermissions.Pages.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Notes;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "append_to_note",
-        Description: "Adds text at the end of one of the user's existing notes. You cannot see the notes: point at it by its number on the last list, or pass the title the user said. To start a new note use create_note.",
+        Description: "Adds text at the end of one of the user's existing notes. Point at it by its number on the last list, or pass the title the user said. To start a new note use create_note.",
         ParametersJsonSchema: $$"""
         {
           "type": "object",

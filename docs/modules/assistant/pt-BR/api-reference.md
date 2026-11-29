@@ -18,8 +18,8 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 | POST | `/providers/{provider}/test` | Sonda de alcance: um prompt mínimo com a chave escolhida (chamada real, cobrada) |
 
 Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
-assistantName?, personaStyle?, humorLevel?, personaNotes? }`. A persona é substituída como veio; um campo
-ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma). O `GET /profile` devolve os mesmos campos.
+assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes? }`. A persona é substituída como veio; um campo
+ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma; áreas não compartilhadas). O `GET /profile` devolve os mesmos campos.
 Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
 `Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (não é uma conta `api-key` daquele provedor). Provedor vazio significa

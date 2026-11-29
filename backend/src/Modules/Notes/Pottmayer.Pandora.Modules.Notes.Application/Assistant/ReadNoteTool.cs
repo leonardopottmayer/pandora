@@ -14,9 +14,11 @@ public sealed class ReadNoteTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [NotesPermissions.Pages.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Notes;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "read_note",
-        Description: "Shows the user the full content of one of their notes. You cannot see the notes: point at it by its number on the last list, or pass the title the user said. The content goes to the user directly; you will not see it.",
+        Description: "Shows the user the full content of one of their notes. Point at it by its number on the last list, or pass the title the user said. The content goes to the user directly; you see it too only when the user shares this area with you.",
         ParametersJsonSchema: $$"""
         {
           "type": "object",

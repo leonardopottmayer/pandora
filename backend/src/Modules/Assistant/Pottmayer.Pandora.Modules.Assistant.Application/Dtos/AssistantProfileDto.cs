@@ -15,4 +15,7 @@ public sealed record AssistantProfileDto(
     string AssistantName,
     string PersonaStyle,
     int HumorLevel,
-    string? PersonaNotes);
+    string? PersonaNotes,
+    bool ShareAgenda,
+    bool ShareFinances,
+    bool ShareNotes);

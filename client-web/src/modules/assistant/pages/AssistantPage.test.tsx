@@ -23,6 +23,9 @@ const profile: AssistantProfile = {
   personaStyle: 'butler',
   humorLevel: 2,
   personaNotes: null,
+  shareAgenda: false,
+  shareFinances: false,
+  shareNotes: false,
 }
 
 const invocation = (over: Partial<Invocation>): Invocation => ({
@@ -41,11 +44,15 @@ const invocation = (over: Partial<Invocation>): Invocation => ({
   completionTokens: 5,
   expiresAt: null,
   createdAt: '2026-01-02T10:00:00Z',
+  shown: true,
+  thinkingTokens: 0,
   ...over,
 })
 
 // Newest first, as the API returns them.
 const invocations = [
+  // The model's closing reply told this result in its own words: the chat shows the reply, not the row.
+  invocation({ id: 'i0', commandName: 'summarize_transactions', result: 'Spent $2,712.51', shown: false }),
   invocation({}),
   invocation({
     id: 'i2',
@@ -76,6 +83,7 @@ describe('AssistantPage', () => {
     expect(await screen.findByText('Reminder created.')).toBeInTheDocument()
     expect(screen.queryByText('Executed')).not.toBeInTheDocument()
     expect(screen.queryByText('delete my dentist event')).not.toBeInTheDocument()
+    expect(screen.queryByText('Spent $2,712.51')).not.toBeInTheDocument()
   })
 
   it('sends on Enter into the conversation on screen, and Shift+Enter only breaks the line', async () => {

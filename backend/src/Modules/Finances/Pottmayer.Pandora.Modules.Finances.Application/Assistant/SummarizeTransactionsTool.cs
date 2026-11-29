@@ -20,9 +20,11 @@ public sealed class SummarizeTransactionsTool(ISender sender, TimeProvider timeP
 
     public IReadOnlyList<string> Permissions { get; } = [FinancesPermissions.Transactions.Read, FinancesPermissions.Accounts.Read, FinancesPermissions.Cards.Read, FinancesPermissions.Categories.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Finances;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "summarize_transactions",
-        Description: "Totals the user's expenses (or income) in a period, optionally grouped by category, account, month or description, and compared with the previous period. The numbers go to the user directly; you will not see them. Use for \"how much did I spend\" questions.",
+        Description: "Totals the user's expenses (or income) in a period, optionally grouped by category, account, month or description, and compared with the previous period. The numbers go to the user directly; you see them too only when the user shares this area with you. Use for \"how much did I spend\" questions.",
         ParametersJsonSchema: $$"""
         {
           "type": "object",

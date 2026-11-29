@@ -13,6 +13,8 @@ public sealed class ReopenTaskTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Tasks.Update, AgendaPermissions.Tasks.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "reopen_task",
         Description: "Reopens one of the user's finished tasks (marks it as not done). You cannot see the tasks: point at it by its number on the last list, or pass the words the user used to name it.",

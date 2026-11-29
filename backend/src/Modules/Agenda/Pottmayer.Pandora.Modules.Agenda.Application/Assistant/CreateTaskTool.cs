@@ -21,6 +21,8 @@ public sealed class CreateTaskTool(ISender sender) : IAssistantTool
     public IReadOnlyList<string> Permissions { get; } =
         [AgendaPermissions.Tasks.Create, AgendaPermissions.Lists.Read, AgendaPermissions.Tasks.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "create_task",
         Description: "Creates a to-do task, optionally with a due date. Use when the user wants to note something to do (not to be pinged at a time — that is create_reminder).",

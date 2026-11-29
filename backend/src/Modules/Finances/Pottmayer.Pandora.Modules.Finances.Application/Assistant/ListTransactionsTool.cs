@@ -20,9 +20,11 @@ public sealed class ListTransactionsTool(ISender sender) : IAssistantTool
 
     public IReadOnlyList<string> Permissions { get; } = [FinancesPermissions.Transactions.Read, FinancesPermissions.Accounts.Read, FinancesPermissions.Cards.Read, FinancesPermissions.Categories.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Finances;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "list_transactions",
-        Description: "Shows the user their financial transactions matching a filter (period, kind, account or card, category, text), latest or largest first, with the total. The list goes to the user directly; you will not see it.",
+        Description: "Shows the user their financial transactions matching a filter (period, kind, account or card, category, text), latest or largest first, with the total. The list goes to the user directly; you see it too only when the user shares this area with you.",
         ParametersJsonSchema: $$"""
         {
           "type": "object",

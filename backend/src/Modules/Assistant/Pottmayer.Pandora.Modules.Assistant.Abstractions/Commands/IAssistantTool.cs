@@ -15,6 +15,12 @@ public interface IAssistantTool
     AssistantCommandDescriptor Descriptor { get; }
 
     /// <summary>
+    /// The area of the user's data this tool touches. Its results go back to the model only when the user
+    /// shares that area with the assistant; otherwise the model gets a content-free line.
+    /// </summary>
+    AssistantDomain Domain { get; }
+
+    /// <summary>
     /// The permissions the tool's use cases require. The assistant offers the tool to the model only when
     /// the user holds all of them (and their features are on), so it never proposes an action that would
     /// be refused. The use cases still check them when the tool runs.

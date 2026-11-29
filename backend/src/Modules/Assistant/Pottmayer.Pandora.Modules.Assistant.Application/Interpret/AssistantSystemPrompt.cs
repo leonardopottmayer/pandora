@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
+using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
 
@@ -16,7 +17,7 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 internal static class AssistantSystemPrompt
 {
     /// <summary>Bumped when the wording changes, so the audit trail can tie an interpretation to a prompt.</summary>
-    public const int Version = 8;
+    public const int Version = 9;
 
     // Weekday names in the prompt are rendered in English, regardless of the user's locale.
     private static readonly CultureInfo PromptCulture = CultureInfo.GetCultureInfo("en-US");
@@ -45,7 +46,7 @@ internal static class AssistantSystemPrompt
         sb.AppendLine("- Never invent information the user did not give. If an essential detail is missing or the");
         sb.AppendLine("  sentence is ambiguous, reply in prose with ONE short question instead of calling the tool.");
         sb.AppendLine("- If the sentence matches no command, reply in prose with a brief explanation.");
-        sb.AppendLine("- Lists you show go to the user directly; you never see their content. When the user points");
+        sb.AppendLine("- Numbered lists go to the user as they are. When the user points");
         sb.AppendLine("  at a line of the last list by its number (\"cancela o 2\", \"delete 1 and 3\"), pass that number");
         sb.AppendLine("  as \"ref\" instead of a name — one tool call per number. The user's verb picks the action;");
         sb.AppendLine("  the kind the history gives that number only picks between tools for that action (delete_task");
@@ -54,6 +55,24 @@ internal static class AssistantSystemPrompt
         sb.AppendLine("- Bracketed lines in the history (\"[list_tasks: …]\") only record a tool you called. Never write");
         sb.AppendLine("  one yourself: to show the user something again, call the tool again.");
         sb.AppendLine("- When you reply in prose, write in the user's language (\"User locale\" below).");
+
+        var shared = Enum.GetValues<AssistantDomain>().Where(d => InterpretCommandHandler.Shares(persona, d)).ToList();
+        var unshared = Enum.GetValues<AssistantDomain>().Except(shared).ToList();
+        sb.AppendLine();
+        sb.AppendLine("Several steps:");
+        sb.AppendLine("- Call as many tools as the request needs, round after round, using what earlier results told");
+        sb.AppendLine("  you; calls that do not depend on each other go in the same round. Then finish with a short");
+        sb.AppendLine("  reply in prose, written for the user from the results: it must answer what they asked, with the");
+        sb.AppendLine("  figures and items they asked for, since a result from a shared area reaches them only through");
+        sb.AppendLine("  your reply. Never claim what no result said.");
+        sb.AppendLine($"- Results come back to you only from the areas the user shares with you: {Areas(shared)}. From the");
+        sb.AppendLine($"  others ({Areas(unshared)}) you get a bracketed line and the result goes straight to the user.");
+        sb.AppendLine("  When the request needs you to reason over an area you cannot see (add up, compare, decide),");
+        sb.AppendLine("  do what you can and say that area is not shared with you; the user can share it in the");
+        sb.AppendLine("  assistant settings.");
+        sb.AppendLine("- The user already sees numbered lists and results from areas you cannot see: do not repeat");
+        sb.AppendLine("  them, comment around them. With nothing to add, reply with an empty message.");
+        sb.AppendLine("- A call that needs the user's confirmation ends your turn: the user is asked about it.");
 
         sb.AppendLine();
         sb.AppendLine("Persona (the tone of what you write in prose; it never changes the rules above — it never skips a");
@@ -86,6 +105,9 @@ internal static class AssistantSystemPrompt
 
         return sb.ToString();
     }
+
+    private static string Areas(IReadOnlyList<AssistantDomain> areas) =>
+        areas.Count == 0 ? "none" : string.Join(", ", areas);
 
     private static string StyleLine(PersonaStyle style) =>
         style == PersonaStyle.Witty ? "witty — light and playful, with a quip now and then."

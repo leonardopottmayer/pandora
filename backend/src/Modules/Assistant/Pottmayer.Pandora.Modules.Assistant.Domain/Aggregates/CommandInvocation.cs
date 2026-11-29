@@ -40,6 +40,21 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
     public int PromptTokens { get; private set; }
     public int CompletionTokens { get; private set; }
 
+    /// <summary>The model's reasoning before answering, billed as output on top of <see cref="CompletionTokens"/>.</summary>
+    public int ThinkingTokens { get; private set; }
+
+    /// <summary>Shared by every call of one user message. Null on rows from before the agent loop.</summary>
+    public Guid? TurnId { get; private set; }
+
+    /// <summary>The loop round (1-based) that made this call. Null on rows from before the agent loop.</summary>
+    public int? Step { get; private set; }
+
+    /// <summary>
+    /// False when the model's closing reply (another row of the turn) told this result in its own words, so
+    /// the chat shows that reply instead. The history lists every row.
+    /// </summary>
+    public bool Shown { get; private set; } = true;
+
     /// <summary>When a pending confirmation stops being answerable. Null for terminal rows.</summary>
     public DateTimeOffset? ExpiresAt { get; private set; }
 
@@ -62,7 +77,11 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
         int promptTokens,
         int completionTokens,
         DateTimeOffset? expiresAt,
-        TimeProvider timeProvider) =>
+        TimeProvider timeProvider,
+        Guid? turnId = null,
+        int? step = null,
+        int thinkingTokens = 0,
+        bool shown = true) =>
         new()
         {
             Id = Guid.CreateVersion7(),
@@ -80,6 +99,10 @@ public sealed class CommandInvocation : AggregateRoot<Guid>
             PromptTokens = promptTokens,
             CompletionTokens = completionTokens,
             ExpiresAt = expiresAt,
+            TurnId = turnId,
+            Step = step,
+            ThinkingTokens = thinkingTokens,
+            Shown = shown,
             CreatedAt = timeProvider.GetUtcNow()
         };
 

@@ -44,7 +44,8 @@ public sealed class AssistantController(
     {
         var command = new SaveProfileCommand(new SaveProfileInput(
             UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel,
-            body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes));
+            body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
+            body.ShareAgenda, body.ShareFinances, body.ShareNotes));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -151,7 +152,10 @@ public sealed class AssistantController(
         string? AssistantName = null,
         string? PersonaStyle = null,
         int? HumorLevel = null,
-        string? PersonaNotes = null);
+        string? PersonaNotes = null,
+        bool ShareAgenda = false,
+        bool ShareFinances = false,
+        bool ShareNotes = false);
 
     /// <summary>
     /// Body for the reachability test: the account whose key to probe, and an optional model (the default

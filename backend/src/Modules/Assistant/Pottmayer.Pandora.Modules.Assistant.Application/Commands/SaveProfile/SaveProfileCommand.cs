@@ -8,7 +8,8 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
 /// Creates or replaces the user's assistant profile (one per user). The API key is not part of this — it
 /// is stored in Integrations, and <paramref name="ChatAccountId"/> names which of the user's accounts the
 /// chat uses (null leaves the assistant without a key). The persona is replaced as sent; a field left out
-/// takes the factory value (<c>Pandora</c>, plain, rare humour, no notes).
+/// takes the factory value (<c>Pandora</c>, plain, rare humour, no notes). Sharing is replaced as sent;
+/// left out, the area is not shared.
 /// </summary>
 public sealed record SaveProfileInput(
     Guid UserId,
@@ -21,7 +22,10 @@ public sealed record SaveProfileInput(
     string? AssistantName = null,
     string? PersonaStyle = null,
     int? HumorLevel = null,
-    string? PersonaNotes = null);
+    string? PersonaNotes = null,
+    bool ShareAgenda = false,
+    bool ShareFinances = false,
+    bool ShareNotes = false);
 
 [RequiresPermission(AssistantPermissions.Profile.Update)]
 public sealed class SaveProfileCommand(SaveProfileInput input)

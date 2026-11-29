@@ -37,7 +37,7 @@ public sealed class GetInvocationsQueryHandler(IUnitOfWorkFactory factory, TimeP
                     ? InvocationStatus.Expired.Value
                     : i.Status.Value,
                 i.Result, i.Error, i.Provider, i.Model, i.LatencyMs, i.PromptTokens, i.CompletionTokens,
-                i.ExpiresAt, i.CreatedAt))
+                i.ExpiresAt, i.CreatedAt, i.Shown, i.ThinkingTokens))
             .ToList();
 
         return Ok((IReadOnlyList<InvocationDto>)dtos);

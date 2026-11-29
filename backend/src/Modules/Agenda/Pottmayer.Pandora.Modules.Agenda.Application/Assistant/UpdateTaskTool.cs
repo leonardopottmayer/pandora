@@ -17,6 +17,8 @@ public sealed class UpdateTaskTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Tasks.Update, AgendaPermissions.Tasks.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "update_task",
         Description: "Changes one of the user's tasks: its title, due date, priority or notes. You cannot see the tasks: point at it by its number on the last list, or pass the words the user used to name it.",

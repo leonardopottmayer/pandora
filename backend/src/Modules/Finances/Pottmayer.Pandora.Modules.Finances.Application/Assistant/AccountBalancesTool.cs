@@ -16,9 +16,11 @@ public sealed class AccountBalancesTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [FinancesPermissions.Accounts.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Finances;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "account_balances",
-        Description: "Shows the user the balance of each of their accounts and the total. The numbers go to the user directly; you will not see them.",
+        Description: "Shows the user the balance of each of their accounts and the total. The numbers go to the user directly; you see them too only when the user shares this area with you.",
         ParametersJsonSchema: """{ "type": "object", "properties": {} }""",
         Confirmation: ConfirmationPolicy.Never,
         Examples:

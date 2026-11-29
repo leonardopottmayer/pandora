@@ -44,6 +44,14 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
     /// <summary>Free text the user writes about the personality ("call me boss"). Null when none.</summary>
     public string? PersonaNotes { get; private set; }
 
+    /// <summary>
+    /// Whether tool results from each area go back to the model. Off, the model gets a content-free line
+    /// and the result goes only to the user. All start off.
+    /// </summary>
+    public bool ShareAgenda { get; private set; }
+    public bool ShareFinances { get; private set; }
+    public bool ShareNotes { get; private set; }
+
     public const string DefaultAssistantName = "Pandora";
     public const int MaxAssistantNameLength = 40;
     public const int MaxHumorLevel = 3;
@@ -94,6 +102,14 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         IsEnabled = isEnabled;
         LocaleOverride = localeOverride;
         ConfirmationLevel = confirmationLevel;
+    }
+
+    /// <summary>Replaces what the user shares with the model, per area.</summary>
+    public void SetSharing(bool agenda, bool finances, bool notes)
+    {
+        ShareAgenda = agenda;
+        ShareFinances = finances;
+        ShareNotes = notes;
     }
 
     /// <summary>Replaces the persona. The caller validates the lengths and range (see the Max constants).</summary>

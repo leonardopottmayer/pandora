@@ -147,6 +147,16 @@ para a J2, onde o laço já termina em prosa e não custa chamada extra.
 
 **Pronto quando:** este pedido passa no teste live.
 
+**Resultado (2026-11-29):** construída, com os cenários live no `AssistantLiveTests` ("Agente: …"):
+
+- Finanças liberadas: lê o total, diz o valor (R$ 2.712,51) e cria a tarefa, em 2 rodadas + a resposta.
+- Finanças fechadas: mostra o total direto ao usuário, não cria a tarefa e diz que a área não está
+  compartilhada.
+- "Atrasadas → sexta" com a Agenda liberada: lista e, na rodada seguinte, muda as duas pelo número.
+- Um turno custa ~21–33 mil tokens de prompt (2–3 rodadas) e ~1–1,5 mil de raciocínio, em 6–17 s.
+- A resposta de fechamento do modelo é uma linha própria no `ast004`; as linhas que ela contou ficam
+  `shown = false`, então o chat do web mostra a resposta e o histórico guarda tudo.
+
 > "quanto gastei no Nubank este mês e cria uma tarefa pra revisar se passou de 2 mil"
 
 Ele lê os lançamentos, soma, decide e cria a tarefa. Com Finanças fechado, ele recusa ler os valores e

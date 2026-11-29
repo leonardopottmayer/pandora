@@ -23,9 +23,11 @@ public sealed class ListTasksTool(ISender sender, TimeProvider timeProvider) : I
 
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Tasks.Read, AgendaPermissions.Lists.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "list_tasks",
-        Description: "Shows the user their to-do tasks, optionally from one list or by due date. The numbered list goes to the user directly; you will not see it.",
+        Description: "Shows the user their to-do tasks, optionally from one list or by due date. The numbered list goes to the user directly; you see it too only when the user shares this area with you.",
         ParametersJsonSchema: """
         {
           "type": "object",

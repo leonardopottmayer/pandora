@@ -19,6 +19,10 @@ export interface AssistantProfile {
   humorLevel: number
   /** Free text about the personality; null when none. */
   personaNotes: string | null
+  /** Whether tool results from each area go back to the model. Off, they go only to the user. */
+  shareAgenda: boolean
+  shareFinances: boolean
+  shareNotes: boolean
 }
 
 /** A chat provider the assistant supports, and how many keys the user has stored for it. */
@@ -76,6 +80,10 @@ export interface Invocation {
   completionTokens: number
   expiresAt: string | null
   createdAt: string
+  /** False when the model's closing reply (another row of the turn) tells this result; the chat hides it. */
+  shown: boolean
+  /** The model's reasoning before answering, billed as output. Only on the first row of a turn. */
+  thinkingTokens: number
 }
 
 export type ReachabilityErrorKind = 'no_key' | 'rejected' | 'unreachable'

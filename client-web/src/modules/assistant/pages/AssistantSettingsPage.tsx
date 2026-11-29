@@ -34,6 +34,9 @@ export function AssistantSettingsPage() {
   const [personaStyle, setPersonaStyle] = useState<PersonaStyle>('plain')
   const [humorLevel, setHumorLevel] = useState(1)
   const [personaNotes, setPersonaNotes] = useState('')
+  const [shareAgenda, setShareAgenda] = useState(false)
+  const [shareFinances, setShareFinances] = useState(false)
+  const [shareNotes, setShareNotes] = useState(false)
   const [testResult, setTestResult] = useState<ReachabilityResult | null>(null)
 
   // Seed the form whenever the saved profile (or its defaults) arrives — adjusted during render
@@ -51,6 +54,9 @@ export function AssistantSettingsPage() {
     setPersonaStyle(profile.personaStyle)
     setHumorLevel(profile.humorLevel)
     setPersonaNotes(profile.personaNotes ?? '')
+    setShareAgenda(profile.shareAgenda)
+    setShareFinances(profile.shareFinances)
+    setShareNotes(profile.shareNotes)
   }
 
   const selectedProvider = (providers ?? []).find((p) => p.provider === provider)
@@ -73,6 +79,9 @@ export function AssistantSettingsPage() {
         personaStyle,
         humorLevel,
         personaNotes: personaNotes.trim() || null,
+        shareAgenda,
+        shareFinances,
+        shareNotes,
       })
       message.success(t('assistant.settings.saved'))
     } catch (err) {
@@ -121,6 +130,24 @@ export function AssistantSettingsPage() {
         title={t('assistant.settings.privacyTitle')}
         description={t('assistant.settings.privacyDesc')}
       />
+
+      <SettingsSection title={t('assistant.settings.groupSharing')}>
+        <SettingRow
+          label={t('assistant.settings.shareAgendaLabel')}
+          description={t('assistant.settings.shareAgendaDesc')}
+          control={<Switch checked={shareAgenda} onChange={setShareAgenda} />}
+        />
+        <SettingRow
+          label={t('assistant.settings.shareFinancesLabel')}
+          description={t('assistant.settings.shareFinancesDesc')}
+          control={<Switch checked={shareFinances} onChange={setShareFinances} />}
+        />
+        <SettingRow
+          label={t('assistant.settings.shareNotesLabel')}
+          description={t('assistant.settings.shareNotesDesc')}
+          control={<Switch checked={shareNotes} onChange={setShareNotes} />}
+        />
+      </SettingsSection>
 
       <SettingsSection title={t('assistant.settings.groupModel')}>
         <SettingRow

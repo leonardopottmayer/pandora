@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Assistant;
 
-/// <summary>The persona columns of ast001 round-trip, and a profile saved without one gets the factory persona.</summary>
+/// <summary>The persona and sharing columns of ast001 round-trip; a profile saved without them gets the factory values.</summary>
 [Collection("Integration")]
 public sealed class ProfilePersonaTests(PandoraWebApplicationFactory factory) : IAsyncLifetime
 {
@@ -23,13 +23,16 @@ public sealed class ProfilePersonaTests(PandoraWebApplicationFactory factory) : 
         var factoryPersona = await GetAsync();
 
         await SaveAsync(new SaveProfileInput(_userId, "gemini", null, "m", true, null, "balanced",
-            AssistantName: "Jarvis", PersonaStyle: "butler", HumorLevel: 3, PersonaNotes: "me chama de chefe"));
+            AssistantName: "Jarvis", PersonaStyle: "butler", HumorLevel: 3, PersonaNotes: "me chama de chefe",
+            ShareAgenda: true, ShareNotes: true));
         var custom = await GetAsync();
 
         Assert.Equal(("Pandora", "plain", 1, (string?)null),
             (factoryPersona.AssistantName, factoryPersona.PersonaStyle, factoryPersona.HumorLevel, factoryPersona.PersonaNotes));
         Assert.Equal(("Jarvis", "butler", 3, "me chama de chefe"),
             (custom.AssistantName, custom.PersonaStyle, custom.HumorLevel, custom.PersonaNotes));
+        Assert.Equal((false, false, false), (factoryPersona.ShareAgenda, factoryPersona.ShareFinances, factoryPersona.ShareNotes));
+        Assert.Equal((true, false, true), (custom.ShareAgenda, custom.ShareFinances, custom.ShareNotes));
     }
 
     private async Task SaveAsync(SaveProfileInput input)

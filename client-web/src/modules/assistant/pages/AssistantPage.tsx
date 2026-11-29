@@ -90,7 +90,7 @@ export function AssistantPage() {
 
   const activeConversationId = conversationId === undefined ? invocations?.[0]?.conversationId : conversationId
   const thread = (invocations ?? [])
-    .filter((i) => activeConversationId != null && i.conversationId === activeConversationId)
+    .filter((i) => activeConversationId != null && i.conversationId === activeConversationId && i.shown)
     .slice()
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 

@@ -145,6 +145,16 @@ where the loop already ends in prose and costs no extra call.
 
 **Done when:** this request passes in the live test.
 
+**Result (2026-11-29):** built, the live scenarios in `AssistantLiveTests` ("Agente: …"):
+
+- Finances shared: reads the total, says it (R$ 2,712.51), creates the task, in 2 rounds + the reply.
+- Finances closed: shows the total straight to the user, does not create the task and says the area is
+  not shared.
+- "Overdue → Friday" with the Agenda shared: lists, then moves both by number in the next round.
+- A turn costs ~21–33k prompt tokens (2–3 rounds) and ~1–1.5k thinking, in 6–17 s.
+- The model's closing reply is a row of its own in `ast004`; the rows it told are `shown = false`, so
+  the web chat shows the reply and the history keeps everything.
+
 > "how much did I spend on Nubank this month, and create a task to review it if it went over 2k"
 
 It reads the transactions, adds them up, decides and creates the task. With Finances closed, it declines

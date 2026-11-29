@@ -17,6 +17,8 @@ public sealed class CreateEventTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Events.Create, AgendaPermissions.Calendars.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "create_event",
         Description: "Creates a calendar event (an appointment, meeting or something happening at a time or on a day). Use when the user schedules something, not when they want to be pinged (create_reminder) or note a to-do (create_task).",

@@ -77,12 +77,14 @@ public sealed class SaveProfileCommandHandler(
                 var profile = AssistantProfile.Create(
                     input.UserId, provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level, timeProvider);
                 profile.SetPersona(name, style, humor, notes);
+                profile.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 await repo.AddAsync(profile, token);
             }
             else
             {
                 existing.Update(provider, input.ChatAccountId, model, input.IsEnabled, localeOverride, level);
                 existing.SetPersona(name, style, humor, notes);
+                existing.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 await repo.UpdateAsync(existing, token);
             }
 

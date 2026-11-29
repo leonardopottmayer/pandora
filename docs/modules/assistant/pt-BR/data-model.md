@@ -37,6 +37,7 @@ As migrations ficam em `migrations/migrations/assistant/`.
 | `persona_style` | varchar(20) NOT NULL DEFAULT `'plain'` | `plain\|witty\|butler` (`chk_ast001_persona_style`); só o tom |
 | `humor_level` | smallint NOT NULL DEFAULT 1 | 0 nunca … 3 sempre (`chk_ast001_humor_level`) |
 | `persona_notes` | varchar(500) NULL | texto livre sobre a personalidade, vai no prompt só como tom |
+| `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | se o resultado das tools daquela área volta para o modelo no laço do agente |
 | `created_by` / `created_at` / `updated_by` / `updated_at` | | colunas de auditoria (interceptor) |
 
 Nenhum segredo fica aqui: a chave é lida do Integrations a cada chamada. Antes do primeiro save a API
@@ -83,7 +84,10 @@ reenviado ao modelo, então nunca carregam os dados de uma tool de leitura.
 | `error` | text NULL | por que falhou ou foi rejeitada |
 | `provider` / `model` | varchar NOT NULL | do perfil no momento |
 | `latency_ms` | bigint NOT NULL | |
-| `prompt_tokens` / `completion_tokens` | int NOT NULL DEFAULT 0 | transcrição inclusa; só na primeira linha de um turno com várias chamadas |
+| `prompt_tokens` / `completion_tokens` / `thinking_tokens` | int NOT NULL DEFAULT 0 | o turno inteiro (todas as rodadas, transcrição inclusa); só na primeira linha. O raciocínio é cobrado como saída |
+| `turn_id` | uuid NULL | o mesmo em todas as linhas de uma mensagem do usuário; nulo nas linhas de antes do laço |
+| `step` | smallint NULL | a rodada do laço (a partir de 1) que fez a chamada |
+| `shown` | boolean NOT NULL DEFAULT true | falso quando a resposta de fechamento do modelo (uma linha do turno sem comando) contou este resultado, e o chat mostra a resposta no lugar; o histórico lista todas |
 | `expires_at` | timestamptz NULL | preenchido só enquanto `pending-confirmation` (criação + 10 min) |
 | `created_at` | timestamptz NOT NULL | |
 

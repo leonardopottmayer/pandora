@@ -58,6 +58,10 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
                .HasColumnName("persona_notes")
                .HasMaxLength(AssistantProfile.MaxPersonaNotesLength);
 
+        builder.Property(p => p.ShareAgenda).HasColumnName("share_agenda").IsRequired();
+        builder.Property(p => p.ShareFinances).HasColumnName("share_finances").IsRequired();
+        builder.Property(p => p.ShareNotes).HasColumnName("share_notes").IsRequired();
+
         builder.HasIndex(p => p.UserId)
                .HasDatabaseName("uq_ast001_user")
                .IsUnique();

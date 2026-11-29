@@ -8,7 +8,7 @@
       "testLabel": "Testar conexão",
       "testDesc": "Faz uma chamada de ida e volta para conferir a chave e o modelo.",
       "privacyTitle": "Seus textos vão para o Google",
-      "privacyDesc": "O Gemini é hospedado: cada frase enviada ao assistente é processada pelo Google. Por enquanto o assistente só cria itens — não lê seus dados de volta.",
+      "privacyDesc": "O Gemini é hospedado: cada frase enviada ao assistente é processada pelo Google. O que ele consulta nos seus dados só volta para o Google nas áreas que você liberar abaixo; o resto vai direto para você.",
       "providerLabel": "Provedor",
       "providerDesc": "O modelo de linguagem que interpreta suas frases.",
       "noKeyTitle": "Nenhuma API key configurada",
@@ -57,7 +57,14 @@
       "humor3": "Sempre",
       "notesLabel": "Observações",
       "notesDesc": "Algo a mais sobre a personalidade. Vale só para o tom.",
-      "notesPlaceholder": "Ex.: me chama de chefe"
+      "notesPlaceholder": "Ex.: me chama de chefe",
+      "groupSharing": "O que o assistente pode ler",
+      "shareAgendaLabel": "Agenda",
+      "shareAgendaDesc": "Compromissos, tarefas e lembretes que ele consulta voltam para o modelo, que pode combinar e agir sobre eles.",
+      "shareFinancesLabel": "Finanças (valores)",
+      "shareFinancesDesc": "Saldos, gastos e lançamentos voltam para o modelo, que pode somar, comparar e decidir com eles.",
+      "shareNotesLabel": "Notas (conteúdo)",
+      "shareNotesDesc": "O conteúdo das notas que ele busca ou lê volta para o modelo."
     },
     "bar": {
       "title": "Assistente",

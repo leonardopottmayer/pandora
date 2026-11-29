@@ -17,6 +17,8 @@ public sealed class RescheduleReminderTool(ISender sender) : IAssistantTargetedT
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Reminders.Update, AgendaPermissions.Reminders.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "reschedule_reminder",
         Description: "Moves one of the user's pending reminders to another time (reschedule, postpone, snooze, bring forward). You cannot see the reminders: point at it by its number on the last list, or pass the words the user used to name it; the system finds it.",

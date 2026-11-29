@@ -61,14 +61,20 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
 5. **Sim/não digitado.** Numa conversa existente, uma resposta feita só de palavras de sim/não
    (`ConfirmationReply`: "sim", "pode", "não, deixa", até 4 palavras) resolve todas as chamadas retidas
    ali pelos mesmos comandos Confirmar/Cancelar — o modelo não é consultado.
-6. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 6`): papel, agora local + dia da semana,
-   fuso IANA, início da semana, idioma, a regra de ISO-8601 absoluto, "faça uma pergunta em vez de
-   inventar", como passar `ref`, e cada descriptor com seus exemplos. As tools vão como `ToolDefinition`s.
+6. **Prompt.** `AssistantSystemPrompt` (versionado, `Version = 9`): o nome da persona, as regras (ISO-8601
+   absoluto, "faça uma pergunta em vez de inventar", como passar `ref`), o tom da persona, as regras de
+   vários passos com as áreas que o usuário compartilha, cada descriptor com seus exemplos e, por último,
+   o contexto da chamada (agora local + dia da semana, fuso IANA, início da semana, idioma), para o resto
+   ser um prefixo estável para o cache do provedor. As tools vão como `ToolDefinition`s.
 7. **Histórico.** Até `Pandora:Assistant:HistoryMessageLimit` (padrão 10) mensagens recentes de `ast003`
    da conversa ativa, entre o system prompt e a frase. Se o modelo responde imitando uma linha de recap
    (`[tool: …]`), a chamada é refeita uma vez sem o histórico.
-8. **Resultado por tool call.** Sem tool call → `clarification` com a prosa do modelo (ou "Não entendi").
-   Senão, cada chamada, em ordem, passa por `RunAsync`:
+8. **O laço.** O modelo é chamado, as tool calls rodam, cada resultado volta para ele como mensagem de
+   tool (§5) e ele é chamado de novo, até responder em prosa. Uma lista mostrada numa rodada é o que um
+   `ref` aponta na seguinte. Uma chamada retida para confirmação encerra o turno depois da sua rodada.
+   Tetos por mensagem: 8 rodadas, 30 s, 80 mil tokens de prompt; um teto encerra o turno com o que foi
+   feito e avisa. Nenhuma tool call → `clarification` com a prosa do modelo (ou "Não entendi"). Cada
+   chamada, em ordem, passa por `RunAsync`:
    - tool desconhecida → `rejected`; um número `ref` fora da última lista → `rejected`;
    - `ListedRefs.Pin` grava o item listado nos argumentos;
    - se exige confirmação (§4): uma `IAssistantTargetedTool` acha o item antes (nenhum / vários →
@@ -79,7 +85,10 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
    Uma falha do provedor (`AiException`) em qualquer chamada → `provider-error`.
 9. **Registro.** Uma unit of work: atualiza/insere a conversa (e o `last_listing` quando um passo
    devolveu lista), a mensagem do usuário, a do assistant (o **recap**, §5), uma linha `ast004` por passo.
-   Latência e tokens (transcrição inclusa) vão só na primeira linha. Vários passos → a resposta é numerada.
+   Toda linha do turno tem o mesmo `turn_id` e grava o seu `step` (rodada); latência e tokens do turno
+   inteiro (transcrição e raciocínio inclusos) vão só na primeira linha. **A resposta:** quando o modelo
+   fechou em prosa, é essa prosa, depois do que o código montou e o modelo não escreveu (listas numeradas,
+   resultados de áreas não compartilhadas); senão, as mensagens das tools, numeradas quando são várias.
 
 O resultado (`InterpretResultDto`) traz o id da conversa, a resposta combinada, uma entrada por invocação
 (id, status, nome da tool, argumentos, mensagem) e a transcrição.
@@ -143,9 +152,15 @@ digitado só olha linhas ainda dentro da janela).
 ## 5. Privacidade: o que o modelo vê
 
 - A **frase** (e a nota de voz) vão para o Gemini.
-- A resposta de uma tool de leitura vai só ao usuário. `AssistantCommandOutcome.Recap` é o que o `ast003`
+- **Por área** (`ast001.share_agenda` / `share_finances` / `share_notes`, todas desligadas por padrão), o
+  usuário decide se o resultado das tools volta para o modelo dentro do turno. Cada tool declara o seu
+  `AssistantDomain`. Compartilhada → o modelo recebe a mensagem da tool e pode somar, comparar e encadear
+  passos. Não compartilhada → ele recebe o recap sem conteúdo abaixo e a mensagem vai só ao usuário. Uma
+  recusa escrita pelo pipeline (tool desconhecida, número fora da lista) sempre volta.
+- Entre turnos, a resposta de uma tool de leitura vai só ao usuário. `AssistantCommandOutcome.Recap` é o que o `ast003`
   guarda para o próximo turno; uma tool sem recap fica como `[command: status; reply shown to the user,
-  content withheld from you]`. Só a prosa do próprio modelo (uma clarificação) fica como foi dita.
+  content withheld from you]`. Só a prosa do próprio modelo (uma clarificação, ou a resposta de fechamento,
+  que pode levar dados das áreas compartilhadas) fica como foi dita.
 - Uma lista numerada acrescenta `[numbered for reference: 1=event, 2=task; …]` — tipos, nunca títulos.
 - Nomes são casados localmente, então um título que o usuário não digitou nunca sai de casa.
 - **A exceção é o `ask_notes`**: para responder uma pergunta, ele manda trechos de até cinco notas ao
