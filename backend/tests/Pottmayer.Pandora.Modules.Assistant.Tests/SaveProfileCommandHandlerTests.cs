@@ -20,7 +20,7 @@ public sealed class SaveProfileCommandHandlerTests
         var repo = new FakeAssistantProfileRepository(seed);
         var ctx = new FakeDataContext().Register<IAssistantProfileRepository>(repo);
         var reader = new FakeExternalAccountReader(Keys.Mine, Keys.MineOtherProvider, Keys.SomeoneElses);
-        var handler = new SaveProfileCommandHandler(new FakeUnitOfWorkFactory(ctx), reader, new FixedTimeProvider(Now));
+        var handler = new SaveProfileCommandHandler(new FakeUnitOfWorkFactory(ctx), reader, new FakeSpeechClient(), new FixedTimeProvider(Now));
         return (handler, repo);
     }
 
@@ -239,5 +239,22 @@ public sealed class SaveProfileCommandHandlerTests
 
         Assert.Equal("Assistant.InvalidSpeech", result.Errors[0].Code);
         Assert.Empty(repo.Added);
+    }
+
+    [Fact]
+    public async Task Saves_the_voice_and_refuses_one_the_provider_does_not_have()
+    {
+        var (handler, repo) = Build();
+        var (otherHandler, otherRepo) = Build();
+
+        await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            VoiceMode: "tts", VoiceReply: "always", VoiceName: "Charon")), CancellationToken.None);
+        var unknown = await otherHandler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            VoiceName: "Nobody")), CancellationToken.None);
+
+        var saved = Assert.Single(repo.Added);
+        Assert.Equal((VoiceMode.Tts, VoiceReply.Always, "Charon"), (saved.VoiceMode, saved.VoiceReply, saved.VoiceName));
+        Assert.Equal("Assistant.UnknownVoice", unknown.Errors[0].Code);
+        Assert.Empty(otherRepo.Added);
     }
 }

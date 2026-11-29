@@ -28,8 +28,9 @@
     <!-- Tars: Messaging (integration-event subscribe + publish) -->
     <PackageReference Include="Pottmayer.Tars.Messaging" Version="0.1.0" />
     <!-- Tars: AI transport -->
-    <PackageReference Include="Pottmayer.Tars.Ai.Abstractions" Version="0.3.0" />
-    <PackageReference Include="Pottmayer.Tars.Ai.Chat.Abstractions" Version="0.3.0" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Abstractions" Version="0.4.0-local.1" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Chat.Abstractions" Version="0.4.0-local.1" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Speech.Abstractions" Version="0.4.0-local.1" />
     <!-- Tars: Core -->
     <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.1.0" />
     <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.1.0" />

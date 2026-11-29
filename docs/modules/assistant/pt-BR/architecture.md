@@ -156,7 +156,8 @@ digitado só olha linhas ainda dentro da janela).
 
 ## 5. Privacidade: o que o modelo vê
 
-- A **frase** (e a nota de voz) vão para o Gemini.
+- A **frase** (e a nota de voz) vão para o Gemini. Com a resposta falada ligada, o **texto da resposta**
+  também vai ao Gemini TTS.
 - **Por área** (`ast001.share_agenda` / `share_finances` / `share_notes`, todas desligadas por padrão), o
   usuário decide se o resultado das tools volta para o modelo dentro do turno. Cada tool declara o seu
   `AssistantDomain`. Compartilhada → o modelo recebe a mensagem da tool e pode somar, comparar e encadear

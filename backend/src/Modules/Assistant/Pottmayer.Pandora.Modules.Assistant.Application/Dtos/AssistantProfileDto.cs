@@ -24,4 +24,7 @@ public sealed record AssistantProfileDto(
     string SpeechRegister,
     int? PersonaAge,
     string? SlangNotes,
-    bool ExplainSlang);
+    bool ExplainSlang,
+    string VoiceMode,
+    string VoiceReply,
+    string? VoiceName);

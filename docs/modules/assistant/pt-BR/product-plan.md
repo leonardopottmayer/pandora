@@ -253,6 +253,18 @@ resultado.
 - **Web:** toca na hora, com player sob a resposta. **Telegram:** mensagem de voz (`sendVoice`).
 - **Quando:** sempre, ou só quando o usuário falou.
 
+**Resultado (2026-11-29), só no web:** construída sobre o Tars.Ai 0.4.0, que ganha a família `Ai.Speech`
+(`ISpeechClient`, factory por chave, provedor Gemini que divide as opções do chat).
+
+- `voice_mode` é `off`/`tts` (o `live` vem com a J9); `voice_reply` `always`/`when-spoken`; `voice_name`
+  escolhida entre as vozes do gênero nas configurações, com um botão "Ouvir".
+- Modelo `Pandora:Assistant:SpeechModel`, padrão `gemini-3.8-flash-lite-tts`: medido ao vivo, ~3,5 s por
+  frase contra ~5–6 s dos outros. A instrução de estilo molda a voz e nunca é lida em voz alta (conferido
+  transcrevendo o áudio de volta).
+- O chat do web toca a resposta depois de escrita. Mensagem de voz no Telegram (`sendVoice`, OGG/Opus) é a
+  **J7b**.
+- Os tokens da fala ainda não contam no orçamento mensal.
+
 ### J8: modo Jarvis (tela)
 
 Uma segunda visualização na tela do assistente, sem tirar a atual.

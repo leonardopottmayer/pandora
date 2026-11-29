@@ -249,6 +249,18 @@ hurting the result stays.
 - **Web:** plays right away, with a player under the reply. **Telegram:** a voice note (`sendVoice`).
 - **When:** always, or only when the user spoke.
 
+**Result (2026-11-29), web only:** built on Tars.Ai 0.4.0, which adds the `Ai.Speech` family
+(`ISpeechClient`, keyed factory, Gemini provider sharing the chat's options).
+
+- `voice_mode` is `off`/`tts` (`live` comes with J9); `voice_reply` `always`/`when-spoken`; `voice_name`
+  picked from the gender's voices in the settings, with a "Listen" button.
+- Model `Pandora:Assistant:SpeechModel`, default `gemini-3.8-flash-lite-tts`: measured live, ~3.5 s per
+  sentence against ~5–6 s for the others. The style instruction shapes the voice and is never read aloud
+  (checked by transcribing the audio back).
+- The web chat plays the reply after it is written. Telegram voice notes (`sendVoice`, OGG/Opus) are
+  **J7b**.
+- Speech tokens do not count against the monthly budget yet.
+
 ### J8: Jarvis mode (screen)
 
 A second view on the assistant screen, keeping the current one.

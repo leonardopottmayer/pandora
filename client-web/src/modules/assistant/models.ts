@@ -9,6 +9,20 @@ export type PersonaGender = 'feminine' | 'masculine'
 /** How formally it writes, from full sentences to chat-like. */
 export type SpeechRegister = 'formal' | 'standard' | 'casual'
 
+/** Whether replies are spoken. */
+export type VoiceMode = 'off' | 'tts'
+
+/** When a spoken reply plays: after every reply, or only after the user spoke. */
+export type VoiceReply = 'always' | 'when-spoken'
+
+/** A voice the assistant can speak with. */
+export interface AssistantVoice {
+  name: string
+  gender: PersonaGender
+  /** A word on its character ("firm", "warm"). */
+  character: string
+}
+
 /** A user's assistant configuration. Holds no secret — the API key lives in Integrations. */
 export interface AssistantProfile {
   provider: string
@@ -39,6 +53,10 @@ export interface AssistantProfile {
   slangNotes: string | null
   /** Drops and explains an expression now and then. */
   explainSlang: boolean
+  voiceMode: VoiceMode
+  voiceReply: VoiceReply
+  /** One of the voices; null uses the default for the persona's gender. */
+  voiceName: string | null
 }
 
 /** The assistant's usage this month, in tokens, against the budget. */

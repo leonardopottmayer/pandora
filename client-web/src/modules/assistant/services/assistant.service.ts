@@ -3,6 +3,7 @@ import type {
   AssistantProfile,
   AssistantStreamEvent,
   AssistantUsage,
+  AssistantVoice,
   AssistantProvider,
   InterpretResult,
   Invocation,
@@ -24,6 +25,25 @@ export async function saveProfile(profile: AssistantProfile): Promise<void> {
 export async function getUsage(): Promise<AssistantUsage> {
   const { data } = await apiClient.get<AssistantUsage>(`${BASE}/usage`)
   return data
+}
+
+export async function listVoices(): Promise<AssistantVoice[]> {
+  const { data } = await apiClient.get<AssistantVoice[]>(`${BASE}/voices`)
+  return data
+}
+
+/** Speaks a text in the assistant's voice and persona (or in `voice`, to try one). Returns the audio. */
+export async function speak(text: string, voice?: string | null): Promise<Blob> {
+  const { data } = await apiClient.post<Blob>(`${BASE}/speech`, { text, voice: voice ?? null }, { responseType: 'blob' })
+  return data
+}
+
+/** Plays audio once and frees it when done. Browsers may refuse to play without a recent user gesture. */
+export function play(audio: Blob): void {
+  const url = URL.createObjectURL(audio)
+  const element = new Audio(url)
+  element.onended = () => URL.revokeObjectURL(url)
+  void element.play().catch(() => URL.revokeObjectURL(url))
 }
 
 export async function listProviders(): Promise<AssistantProvider[]> {

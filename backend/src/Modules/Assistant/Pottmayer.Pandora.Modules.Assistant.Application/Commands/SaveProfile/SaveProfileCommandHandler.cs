@@ -4,6 +4,7 @@ using Pottmayer.Pandora.Modules.Assistant.Domain.Errors;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
 using Pottmayer.Pandora.Modules.Integrations.Abstractions.Ports;
+using Pottmayer.Tars.Ai.Speech.Abstractions;
 using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
@@ -17,6 +18,7 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
 public sealed class SaveProfileCommandHandler(
     IUnitOfWorkFactory factory,
     IExternalAccountReader accounts,
+    ISpeechClientFactory speech,
     TimeProvider timeProvider)
     : CommandHandlerBase<SaveProfileCommand, bool>
 {
@@ -71,6 +73,21 @@ public sealed class SaveProfileCommandHandler(
             || slangNotes?.Length > AssistantProfile.MaxSlangNotesLength)
             return Fail(AssistantErrors.InvalidSpeech);
 
+        VoiceMode voiceMode;
+        VoiceReply voiceReply;
+        try
+        {
+            voiceMode = string.IsNullOrWhiteSpace(input.VoiceMode) ? VoiceMode.Off : VoiceMode.FromValue(input.VoiceMode.Trim());
+            voiceReply = string.IsNullOrWhiteSpace(input.VoiceReply) ? VoiceReply.WhenSpoken : VoiceReply.FromValue(input.VoiceReply.Trim());
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return Fail(AssistantErrors.InvalidVoiceSettings);
+        }
+        var voiceName = string.IsNullOrWhiteSpace(input.VoiceName) ? null : input.VoiceName.Trim();
+        if (voiceName is not null && speech.GetClient(AssistantDefaults.Provider).Voices.All(v => v.Name != voiceName))
+            return Fail(AssistantErrors.UnknownVoice(voiceName));
+
         if (input.MonthlyTokenBudget is <= 0)
             return Fail(AssistantErrors.InvalidBudget);
 
@@ -99,6 +116,7 @@ public sealed class SaveProfileCommandHandler(
                 profile.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 profile.SetBudget(input.MonthlyTokenBudget);
                 profile.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
+                profile.SetVoice(voiceMode, voiceReply, voiceName);
                 await repo.AddAsync(profile, token);
             }
             else
@@ -108,6 +126,7 @@ public sealed class SaveProfileCommandHandler(
                 existing.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 existing.SetBudget(input.MonthlyTokenBudget);
                 existing.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
+                existing.SetVoice(voiceMode, voiceReply, voiceName);
                 await repo.UpdateAsync(existing, token);
             }
 

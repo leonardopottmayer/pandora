@@ -4,6 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions;
 using Pottmayer.Tars.Ai.Chat.DI;
 using Pottmayer.Tars.Ai.Chat.Gemini.DI;
+using Pottmayer.Tars.Ai.Speech.DI;
+using Pottmayer.Tars.Ai.Speech.Gemini.DI;
 
 namespace Pottmayer.Pandora.Modules.Assistant.Infrastructure.DI;
 
@@ -23,6 +25,11 @@ public static class InfrastructureDI
         builder.Services.AddTarsAiChatGeminiHttpClient();
         builder.Services.AddTarsAiChatCompletionClientGemini();
         builder.Services.AddTarsAiClientFactory();
+
+        // Spoken replies: the Gemini TTS models, on the same options and per-user key as the chat.
+        builder.Services.AddTarsAiSpeechGeminiHttpClient();
+        builder.Services.AddTarsAiSpeechClientGemini();
+        builder.Services.AddTarsAiSpeechClientFactory();
 
         return builder;
     }

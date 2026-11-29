@@ -24,6 +24,15 @@ public static class AssistantErrors
         Error.Validation("Assistant.InvalidSpeech",
             "Gender is feminine or masculine, the register formal, standard or casual, the age from 1 to 120 and the slang glossary up to 1000 characters.");
 
+    public static Error SpeechFailed =>
+        Error.Validation("Assistant.SpeechFailed", "The voice could not be generated right now. Try again shortly.");
+
+    public static Error UnknownVoice(string voice) =>
+        Error.Validation("Assistant.UnknownVoice", $"Voice '{voice}' is not one the assistant can use.");
+
+    public static Error InvalidVoiceSettings =>
+        Error.Validation("Assistant.InvalidVoiceSettings", "The voice mode is off or tts, and the reply always or when-spoken.");
+
     public static Error InvalidBudget =>
         Error.Validation("Assistant.InvalidBudget", "The monthly token budget must be a positive number, or empty for no limit.");
 

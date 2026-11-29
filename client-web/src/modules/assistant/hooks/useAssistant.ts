@@ -18,6 +18,20 @@ export function useAssistantUsage() {
   })
 }
 
+export function useAssistantVoices() {
+  return useQuery({
+    queryKey: assistantKeys.voices(),
+    queryFn: () => assistantService.listVoices(),
+    staleTime: Infinity,
+  })
+}
+
+export function useSpeak() {
+  return useMutation({
+    mutationFn: ({ text, voice }: { text: string; voice?: string | null }) => assistantService.speak(text, voice),
+  })
+}
+
 export function useAssistantProviders() {
   return useQuery({
     queryKey: assistantKeys.providers(),

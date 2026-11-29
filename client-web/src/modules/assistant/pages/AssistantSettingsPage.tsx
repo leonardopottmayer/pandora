@@ -14,11 +14,16 @@ import type {
   PersonaStyle,
   ReachabilityResult,
   SpeechRegister,
+  VoiceMode,
+  VoiceReply,
 } from '../models'
+import { play } from '../services/assistant.service'
 import {
   useAssistantProfile,
   useAssistantProviders,
   useAssistantUsage,
+  useAssistantVoices,
+  useSpeak,
   useSaveAssistantProfile,
   useTestProvider,
 } from '../hooks/useAssistant'
@@ -30,6 +35,8 @@ export function AssistantSettingsPage() {
   const { data: profile, isLoading, error: profileError } = useAssistantProfile()
   const { data: providers, error: providersError } = useAssistantProviders()
   const { data: usage } = useAssistantUsage()
+  const { data: voices } = useAssistantVoices()
+  const speak = useSpeak()
   const saveProfile = useSaveAssistantProfile()
   const testProvider = useTestProvider()
 
@@ -52,6 +59,9 @@ export function AssistantSettingsPage() {
   const [shareFinances, setShareFinances] = useState(false)
   const [shareNotes, setShareNotes] = useState(false)
   const [monthlyTokenBudget, setMonthlyTokenBudget] = useState<number | null>(null)
+  const [voiceMode, setVoiceMode] = useState<VoiceMode>('off')
+  const [voiceReply, setVoiceReply] = useState<VoiceReply>('when-spoken')
+  const [voiceName, setVoiceName] = useState<string | null>(null)
   const [testResult, setTestResult] = useState<ReachabilityResult | null>(null)
 
   // Seed the form whenever the saved profile (or its defaults) arrives — adjusted during render
@@ -78,6 +88,9 @@ export function AssistantSettingsPage() {
     setShareFinances(profile.shareFinances)
     setShareNotes(profile.shareNotes)
     setMonthlyTokenBudget(profile.monthlyTokenBudget)
+    setVoiceMode(profile.voiceMode)
+    setVoiceReply(profile.voiceReply)
+    setVoiceName(profile.voiceName)
   }
 
   const selectedProvider = (providers ?? []).find((p) => p.provider === provider)
@@ -105,6 +118,9 @@ export function AssistantSettingsPage() {
         personaAge,
         slangNotes: slangNotes.trim() || null,
         explainSlang,
+        voiceMode,
+        voiceReply,
+        voiceName,
         shareAgenda,
         shareFinances,
         shareNotes,
@@ -113,6 +129,14 @@ export function AssistantSettingsPage() {
       message.success(t('assistant.settings.saved'))
     } catch (err) {
       message.error(toErrorMessage(err, t('assistant.settings.saveError')))
+    }
+  }
+
+  async function handleListen() {
+    try {
+      play(await speak.mutateAsync({ text: t('assistant.settings.voiceSample', { name: assistantName || 'Pandora' }), voice: voiceName }))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('assistant.settings.voiceError')))
     }
   }
 
@@ -173,6 +197,59 @@ export function AssistantSettingsPage() {
           label={t('assistant.settings.shareNotesLabel')}
           description={t('assistant.settings.shareNotesDesc')}
           control={<Switch checked={shareNotes} onChange={setShareNotes} />}
+        />
+      </SettingsSection>
+
+      <SettingsSection title={t('assistant.settings.groupVoice')}>
+        <SettingRow
+          label={t('assistant.settings.voiceModeLabel')}
+          description={t('assistant.settings.voiceModeDesc')}
+          control={
+            <Segmented<VoiceMode>
+              value={voiceMode}
+              onChange={setVoiceMode}
+              options={[
+                { label: t('assistant.settings.voiceModeOff'), value: 'off' },
+                { label: t('assistant.settings.voiceModeTts'), value: 'tts' },
+              ]}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.voiceReplyLabel')}
+          description={t('assistant.settings.voiceReplyDesc')}
+          control={
+            <Segmented<VoiceReply>
+              value={voiceReply}
+              onChange={setVoiceReply}
+              disabled={voiceMode === 'off'}
+              options={[
+                { label: t('assistant.settings.voiceReplyWhenSpoken'), value: 'when-spoken' },
+                { label: t('assistant.settings.voiceReplyAlways'), value: 'always' },
+              ]}
+            />
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.voiceNameLabel')}
+          description={t('assistant.settings.voiceNameDesc')}
+          control={
+            <div className="flex w-full min-w-56 gap-2 sm:w-64">
+              <Select<string>
+                className="min-w-0 flex-1"
+                allowClear
+                value={voiceName ?? undefined}
+                onChange={(v) => setVoiceName(v ?? null)}
+                placeholder={t('assistant.settings.voiceNameDefault')}
+                options={(voices ?? [])
+                  .filter((v) => v.gender === personaGender)
+                  .map((v) => ({ label: `${v.name} · ${v.character}`, value: v.name }))}
+              />
+              <Button loading={speak.isPending} onClick={handleListen}>
+                {t('assistant.settings.voiceListen')}
+              </Button>
+            </div>
+          }
         />
       </SettingsSection>
 

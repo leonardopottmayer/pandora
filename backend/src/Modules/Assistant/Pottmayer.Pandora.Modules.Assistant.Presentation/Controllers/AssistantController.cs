@@ -8,12 +8,14 @@ using Pottmayer.Pandora.Modules.Assistant.Application.Commands.CancelInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.ConfirmInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
+using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Speak;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.TestProvider;
 using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetInvocations;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProfile;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProviders;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetUsage;
+using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetVoices;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Chat.Abstractions.Models;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -49,7 +51,8 @@ public sealed class AssistantController(
             UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel,
             body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
             body.ShareAgenda, body.ShareFinances, body.ShareNotes, body.MonthlyTokenBudget,
-            body.PersonaGender, body.SpeechRegister, body.PersonaAge, body.SlangNotes, body.ExplainSlang));
+            body.PersonaGender, body.SpeechRegister, body.PersonaAge, body.SlangNotes, body.ExplainSlang,
+            body.VoiceMode, body.VoiceReply, body.VoiceName));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -168,6 +171,28 @@ public sealed class AssistantController(
         return result.ToActionResult(errorMapper);
     }
 
+    /// <summary>
+    /// Speaks a text in the assistant's voice and persona and returns the audio (<c>audio/wav</c>). Makes a
+    /// real, billed provider call.
+    /// </summary>
+    [Authorize]
+    [HttpPost("speech")]
+    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    public async Task<IActionResult> SpeakAsync([FromBody] SpeakRequest body, CancellationToken ct)
+    {
+        var result = await sender.Send(new SpeakCommand(new SpeakInput(UserId, body.Text, body.Voice)), ct);
+        return result.IsSuccess ? File(result.Value!.Data, result.Value.MimeType) : result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>The voices the assistant can speak with.</summary>
+    [Authorize]
+    [HttpGet("voices")]
+    public async Task<IActionResult> GetVoicesAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetVoicesQuery(new GetVoicesInput(UserId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
     /// <summary>This month's assistant usage, in tokens, against the user's budget.</summary>
     [Authorize]
     [HttpGet("usage")]
@@ -202,7 +227,13 @@ public sealed class AssistantController(
         string? SpeechRegister = null,
         int? PersonaAge = null,
         string? SlangNotes = null,
-        bool ExplainSlang = false);
+        bool ExplainSlang = false,
+        string? VoiceMode = null,
+        string? VoiceReply = null,
+        string? VoiceName = null);
+
+    /// <summary>Body for speaking a text: the text and, to try one, a voice other than the profile's.</summary>
+    public sealed record SpeakRequest(string Text, string? Voice);
 
     /// <summary>
     /// Body for the reachability test: the account whose key to probe, and an optional model (the default

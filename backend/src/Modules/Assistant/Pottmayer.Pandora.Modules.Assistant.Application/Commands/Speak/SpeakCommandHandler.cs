@@ -1,0 +1,72 @@
+using Microsoft.Extensions.Options;
+using Pottmayer.Pandora.Modules.Assistant.Abstractions;
+using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
+using Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
+using Pottmayer.Pandora.Modules.Assistant.Domain.Errors;
+using Pottmayer.Pandora.Modules.Assistant.Domain.Ports.Repositories;
+using Pottmayer.Pandora.Modules.Integrations.Abstractions.Ports;
+using Pottmayer.Tars.Ai.Abstractions;
+using Pottmayer.Tars.Ai.Speech.Abstractions;
+using Pottmayer.Tars.Ai.Speech.Abstractions.Models;
+using Pottmayer.Tars.Core.Cqrs.Commands;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
+
+namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.Speak;
+
+/// <summary>
+/// Synthesizes the text with the profile's voice (or the one being tried) and a style built from the
+/// persona (<see cref="AssistantSpeech"/>), through the chat provider's speech client and the user's key.
+/// </summary>
+public sealed class SpeakCommandHandler(
+    IUnitOfWorkFactory factory,
+    IExternalCredentialProvider credentials,
+    ISpeechClientFactory speech,
+    IOptions<AssistantOptions> options) : CommandHandlerBase<SpeakCommand, SpeechDto>
+{
+    protected override async Task<Result<SpeechDto>> HandleAsync(SpeakCommand request, CancellationToken ct)
+    {
+        var input = request.Input;
+        var text = AssistantSpeech.Clean(input.Text ?? string.Empty);
+        if (text.Length == 0)
+            return Fail(AssistantErrors.EmptyText);
+
+        var profile = await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+            await context.AcquireRepository<IAssistantProfileRepository>().FindByUserAsync(input.UserId, token),
+            cancellationToken: ct);
+        if (profile is null || !profile.IsEnabled)
+            return Fail(AssistantErrors.NotEnabled);
+        if (profile.ChatAccountId is not { } accountId)
+            return Fail(AssistantErrors.NoApiKey(profile.ChatProvider));
+        var key = await credentials.GetApiKeyAsync(input.UserId, accountId, ct);
+        if (!key.IsSuccess)
+            return Fail(AssistantErrors.NoApiKey(profile.ChatProvider));
+
+        ISpeechClient client;
+        try
+        {
+            client = speech.GetClient(profile.ChatProvider);
+        }
+        catch (AiException)
+        {
+            return Fail(AssistantErrors.SpeechFailed);
+        }
+
+        var voice = string.IsNullOrWhiteSpace(input.Voice) ? AssistantSpeech.Voice(profile) : input.Voice.Trim();
+        if (client.Voices.All(v => v.Name != voice))
+            return Fail(AssistantErrors.UnknownVoice(voice));
+
+        var locale = AssistantToolContextResolver.For(input.UserId, profile, TimeZoneInfo.Utc).Locale;
+        try
+        {
+            // ponytail: speech tokens are not recorded against the monthly budget; add a usage row if TTS gets heavy.
+            var audio = await client.SynthesizeAsync(new SpeechRequest(
+                options.Value.SpeechModel, text, voice, AssistantSpeech.Style(profile, locale), key.Value), ct);
+            return Ok(new SpeechDto(audio.Data, audio.MimeType));
+        }
+        catch (AiException)
+        {
+            return Fail(AssistantErrors.SpeechFailed);
+        }
+    }
+}

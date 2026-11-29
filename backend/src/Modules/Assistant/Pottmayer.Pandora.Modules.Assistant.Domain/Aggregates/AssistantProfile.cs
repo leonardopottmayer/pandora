@@ -72,6 +72,15 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
     /// <summary>Whether it drops and explains an expression now and then.</summary>
     public bool ExplainSlang { get; private set; }
 
+    /// <summary>Whether replies are spoken.</summary>
+    public VoiceMode VoiceMode { get; private set; } = VoiceMode.Off;
+
+    /// <summary>When a spoken reply plays: always, or only after the user spoke.</summary>
+    public VoiceReply VoiceReply { get; private set; } = VoiceReply.WhenSpoken;
+
+    /// <summary>One of the speech provider's voices; null uses the default for the persona's gender.</summary>
+    public string? VoiceName { get; private set; }
+
     public const string DefaultAssistantName = "Pandora";
     public const int MinPersonaAge = 1;
     public const int MaxPersonaAge = 120;
@@ -139,6 +148,14 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         ShareAgenda = agenda;
         ShareFinances = finances;
         ShareNotes = notes;
+    }
+
+    /// <summary>Replaces the spoken-reply settings. The caller checks the voice is one the provider offers.</summary>
+    public void SetVoice(VoiceMode mode, VoiceReply reply, string? voiceName)
+    {
+        VoiceMode = mode;
+        VoiceReply = reply;
+        VoiceName = voiceName;
     }
 
     /// <summary>Replaces how the persona speaks. The caller validates the age range and the glossary length.</summary>

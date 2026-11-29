@@ -16,7 +16,9 @@ import {
   useInterpret,
   useInterpretAudio,
   useInvocations,
+  useSpeak,
 } from '../hooks/useAssistant'
+import { play } from '../services/assistant.service'
 import { toWav, useVoiceRecorder, voiceSupported } from '../hooks/useVoiceRecorder'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
@@ -87,6 +89,17 @@ export function AssistantPage() {
   const confirmInvocation = useConfirmInvocation()
   const cancelInvocation = useCancelInvocation()
   const voice = useVoiceRecorder(handleVoiceNote)
+  const speak = useSpeak()
+
+  /** Speaks a reply when the profile asks for spoken replies (always, or only after a voice note). */
+  async function speakReply(reply: string, spoken: boolean) {
+    if (profile?.voiceMode !== 'tts' || (profile.voiceReply === 'when-spoken' && !spoken) || !reply.trim()) return
+    try {
+      play(await speak.mutateAsync({ text: reply }))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('assistant.bar.speechError')))
+    }
+  }
 
   const [text, setText] = useState('')
   // What the running turn has reported so far: the text the model is writing and the last tool it ran.
@@ -140,6 +153,7 @@ export function AssistantPage() {
       })
       setConversationId(result.conversationId)
       setText('')
+      void speakReply(result.message, false)
     } catch (err) {
       message.error(toErrorMessage(err, t('assistant.bar.error')))
     }
@@ -168,6 +182,7 @@ export function AssistantPage() {
         conversationId: activeConversationId ?? undefined,
       })
       setConversationId(result.conversationId)
+      void speakReply(result.message, true)
     } catch (err) {
       message.error(toErrorMessage(err, t('assistant.bar.error')))
     }

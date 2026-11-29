@@ -42,6 +42,9 @@ Migrations live in `migrations/migrations/assistant/`.
 | `persona_age` | smallint NULL | the assistant's own age, 1–120 (`chk_ast001_persona_age`); drives its slang |
 | `slang_notes` | varchar(1000) NULL | slang and expressions the user taught it, with their meaning |
 | `explain_slang` | boolean NOT NULL DEFAULT false | drops and explains an expression now and then |
+| `voice_mode` | varchar(20) NOT NULL DEFAULT `'off'` | `off\|tts` (`chk_ast001_voice_mode`): whether replies are spoken |
+| `voice_reply` | varchar(20) NOT NULL DEFAULT `'when-spoken'` | `always\|when-spoken` (`chk_ast001_voice_reply`) |
+| `voice_name` | varchar(40) NULL | one of the speech provider's voices; null = the default for the persona's gender |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | whether tool results from that area go back to the model in the agent loop |
 | `monthly_token_budget` | int NULL | tokens per calendar month in the user's zone (`chk_ast001_monthly_token_budget`: > 0); null = no limit |
 | `budget_override_month` | varchar(7) NULL | the month (`2026-11`) in which the user agreed to go over the budget |

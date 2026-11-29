@@ -157,7 +157,8 @@ yes/no only looks at rows still inside the window).
 
 ## 5. Privacy: what the model sees
 
-- The **utterance** (and the voice note) go to Gemini.
+- The **utterance** (and the voice note) go to Gemini. With spoken replies on, the **reply text** goes to
+  Gemini TTS too.
 - **Per area** (`ast001.share_agenda` / `share_finances` / `share_notes`, all off by default), the user
   decides whether tool results go back to the model inside the turn. Each tool declares its
   `AssistantDomain`. Shared → the model gets the tool's message and can add up, compare and chain steps.

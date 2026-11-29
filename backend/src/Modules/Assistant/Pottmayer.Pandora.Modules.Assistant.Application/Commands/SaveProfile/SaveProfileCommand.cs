@@ -31,7 +31,10 @@ public sealed record SaveProfileInput(
     string? SpeechRegister = null,
     int? PersonaAge = null,
     string? SlangNotes = null,
-    bool ExplainSlang = false);
+    bool ExplainSlang = false,
+    string? VoiceMode = null,
+    string? VoiceReply = null,
+    string? VoiceName = null);
 
 [RequiresPermission(AssistantPermissions.Profile.Update)]
 public sealed class SaveProfileCommand(SaveProfileInput input)
