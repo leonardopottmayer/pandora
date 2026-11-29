@@ -74,6 +74,13 @@ const invocations = [
   }),
 ]
 
+/** The stream endpoint's reply: a delta, then the result as the `done` event. */
+const sse = (result: unknown) =>
+  new HttpResponse(
+    `event: delta\ndata: {"type":"delta","text":"ok"}\n\nevent: done\ndata: ${JSON.stringify(result)}\n\n`,
+    { headers: { 'Content-Type': 'text/event-stream' } },
+  )
+
 beforeAll(async () => {
   await i18n.changeLanguage('en')
 })
@@ -98,9 +105,9 @@ describe('AssistantPage', () => {
   it('sends on Enter into the conversation on screen, and Shift+Enter only breaks the line', async () => {
     const bodies: unknown[] = []
     server.use(
-      http.post(`${BASE}/interpret`, async ({ request }) => {
+      http.post(`${BASE}/interpret/stream`, async ({ request }) => {
         bodies.push(await request.json())
-        return ok({ conversationId: 'c-new', message: 'ok', invocations: [], transcript: null })
+        return sse({ conversationId: 'c-new', message: 'ok', invocations: [], transcript: null })
       }),
     )
     const user = userEvent.setup()
@@ -118,9 +125,9 @@ describe('AssistantPage', () => {
   it('starts a new conversation from an example', async () => {
     const bodies: unknown[] = []
     server.use(
-      http.post(`${BASE}/interpret`, async ({ request }) => {
+      http.post(`${BASE}/interpret/stream`, async ({ request }) => {
         bodies.push(await request.json())
-        return ok({ conversationId: 'c-3', message: 'ok', invocations: [], transcript: null })
+        return sse({ conversationId: 'c-3', message: 'ok', invocations: [], transcript: null })
       }),
     )
     const user = userEvent.setup()

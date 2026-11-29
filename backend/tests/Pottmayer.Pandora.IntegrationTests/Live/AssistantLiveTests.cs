@@ -127,6 +127,7 @@ public sealed class AssistantLiveTests(AssistantLiveFactory factory, ITestOutput
         new("Agente: atrasadas pra sexta", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = false, share_notes = false RETURNING share_agenda, share_finances, share_notes",
             "quais tarefas estão atrasadas? muda o prazo de todas pra sexta"),
         new("Agente: tudo fechado", "quais tarefas estão atrasadas? muda o prazo de todas pra sexta"),
+        new("Agente: só escritas", "cria a tarefa comprar pão e me lembra amanhã às 9h de passar na padaria"),
         new("Agente: lembrete antes de cada compromisso", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = false, share_notes = false RETURNING share_agenda, share_finances, share_notes",
             "o que tenho amanhã? cria um lembrete 30 minutos antes de cada compromisso"),
     ];

@@ -14,6 +14,7 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 |---|---|---|
 | GET | `/profile` | O perfil do usuário, ou os padrões quando nenhum foi salvo |
 | POST | `/profile` | Cria ou substitui o perfil |
+| POST | `/interpret/stream` | Como o `/interpret`, em server-sent events: `round`, `tool` e `delta` enquanto o turno roda, depois `done` com o resultado (ou `error`) |
 | GET | `/usage` | Os tokens deste mês (no fuso do usuário) contra o orçamento: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Provedores suportados e quantas API keys o usuário tem em cada um |
 | POST | `/providers/{provider}/test` | Sonda de alcance: um prompt mínimo com a chave escolhida (chamada real, cobrada) |

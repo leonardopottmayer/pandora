@@ -203,7 +203,8 @@ public sealed partial class InterpretCommandHandler(
             messages,
             Tools: toolDefinitions,
             Temperature: 0,
-            ApiKey: keyResult.Value);
+            ApiKey: keyResult.Value,
+            Reasoning: Enum.TryParse<ReasoningEffort>(options.Value.Reasoning, ignoreCase: true, out var reasoning) ? reasoning : null);
 
         // The agent loop: the model calls tools, sees their results (from the areas the user shares), and
         // calls again until it answers in prose. A list shown in one round is what "ref" points at in the
@@ -213,6 +214,24 @@ public sealed partial class InterpretCommandHandler(
         var usage = transcriptionTokens;
         string? prose = null;
         var stopped = false;
+        var onlyWrites = true;
+
+        // Streamed when someone listens: the text the model writes goes out as it comes.
+        async Task<ChatCompletion> CallAsync(ChatRequest request)
+        {
+            if (input.OnEvent is not { } onEvent)
+                return await client.CompleteAsync(request, ct);
+
+            ChatCompletion? whole = null;
+            await foreach (var update in client.StreamAsync(request, ct))
+            {
+                if (update.TextDelta is { } delta)
+                    await onEvent(new AssistantStreamEvent("delta", Text: delta), ct);
+                whole = update.Completion ?? whole;
+            }
+            return whole ?? throw new AiException(profile.ChatProvider, "The stream ended without a reply.",
+                isPermanent: false, model: profile.ChatModel);
+        }
 
         for (var round = 1; ; round++)
         {
@@ -222,10 +241,13 @@ public sealed partial class InterpretCommandHandler(
                 break;
             }
 
+            if (input.OnEvent is { } announce)
+                await announce(new AssistantStreamEvent("round", Round: round), ct);
+
             ChatCompletion completion;
             try
             {
-                completion = await client.CompleteAsync(chatRequest with { Messages = [.. messages] }, ct);
+                completion = await CallAsync(chatRequest with { Messages = [.. messages] });
                 usage = Add(usage, completion.Usage);
 
                 // Now and then the model answers a follow-up by imitating a recap from the history
@@ -233,7 +255,7 @@ public sealed partial class InterpretCommandHandler(
                 // sentence alone is clear enough.
                 if (round == 1 && completion.ToolCalls.Count == 0 && history.Count > 0 && LooksLikeRecap(completion.Message.Content))
                 {
-                    completion = await client.CompleteAsync(chatRequest with { Messages = [messages[0], messages[^1]] }, ct);
+                    completion = await CallAsync(chatRequest with { Messages = [messages[0], messages[^1]] });
                     usage = Add(usage, completion.Usage);
                 }
             }
@@ -260,13 +282,19 @@ public sealed partial class InterpretCommandHandler(
                 if (seen && step.Status != InvocationStatus.Rejected)
                     step = step with { SentDomain = toolsByName[step.CommandName!].Domain, SentItems = step.Listed?.Count ?? 1 };
                 steps.Add(step);
+                if (input.OnEvent is { } report)
+                    await report(new AssistantStreamEvent("tool", round, step.CommandName, step.Status.Value,
+                        step.SentDomain?.ToString().ToLowerInvariant()), ct);
                 if (step.Listed is { Count: > 0 } shown)
                     listing = shown;
                 held |= step.Status == InvocationStatus.PendingConfirmation;
+                onlyWrites &= step.Status == InvocationStatus.Executed && step.Recap is null && step.Listed is null;
                 messages.Add(ChatMessage.Tool(ForModel(step, seen)));
             }
 
-            if (held)
+            // A turn of writes that all went through, with nothing read, leaves the model nothing to tell; its
+            // closing words would only restate them, so the turn ends with the tools' own messages.
+            if (held || onlyWrites)
                 break;
         }
 

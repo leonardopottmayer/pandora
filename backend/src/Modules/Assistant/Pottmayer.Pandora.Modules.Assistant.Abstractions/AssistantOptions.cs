@@ -12,4 +12,10 @@ public sealed class AssistantOptions
     /// time. Default 10.
     /// </summary>
     public int HistoryMessageLimit { get; set; } = 10;
+
+    /// <summary>
+    /// How much the model may reason before each round: <c>minimal</c>, <c>low</c>, <c>medium</c> or
+    /// <c>high</c>. Less is faster and spends fewer (output-billed) tokens; measured, <c>minimal</c> roughly halves the time with the same choices. Empty uses the model's default.
+    /// </summary>
+    public string? Reasoning { get; set; } = "minimal";
 }

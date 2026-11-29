@@ -89,6 +89,8 @@ export function AssistantPage() {
   const voice = useVoiceRecorder(handleVoiceNote)
 
   const [text, setText] = useState('')
+  // What the running turn has reported so far: the text the model is writing and the last tool it ran.
+  const [live, setLive] = useState<{ text: string; tool: string | null }>({ text: '', tool: null })
   // undefined follows the most recent conversation; null is a new one with nothing in it yet.
   const [conversationId, setConversationId] = useState<string | null | undefined>(undefined)
 
@@ -123,7 +125,19 @@ export function AssistantPage() {
     const value = text.trim()
     if (!value || disabled || busy) return
     try {
-      const result = await interpret.mutateAsync({ text: value, conversationId: activeConversationId ?? undefined })
+      setLive({ text: '', tool: null })
+      const result = await interpret.mutateAsync({
+        text: value,
+        conversationId: activeConversationId ?? undefined,
+        onEvent: (e) =>
+          setLive((current) =>
+            e.type === 'delta'
+              ? { ...current, text: current.text + (e.text ?? '') }
+              : e.type === 'tool'
+                ? { ...current, tool: e.tool ?? null }
+                : current,
+          ),
+      })
       setConversationId(result.conversationId)
       setText('')
     } catch (err) {
@@ -287,10 +301,15 @@ export function AssistantPage() {
           <div className="flex flex-col gap-3">
             {interpret.isPending && userBubble(interpret.variables?.text ?? '')}
             {assistantRow(
-              <div className="flex items-center gap-2">
-                <Spin size="small" />
-                <Typography.Text type="secondary">{t('assistant.bar.thinking', { name })}</Typography.Text>
-              </div>,
+              interpret.isPending && live.text ? (
+                <Typography.Text className="whitespace-pre-wrap break-words">{live.text}</Typography.Text>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Spin size="small" />
+                  <Typography.Text type="secondary">{t('assistant.bar.thinking', { name })}</Typography.Text>
+                  {interpret.isPending && live.tool && <Typography.Text code>{live.tool}</Typography.Text>}
+                </div>
+              ),
             )}
           </div>
         )}

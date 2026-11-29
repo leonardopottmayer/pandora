@@ -214,8 +214,8 @@ public sealed class InterpretCommandHandlerTests
         var result = await handler.Handle(Sentence("minhas tarefas"), CancellationToken.None);
 
         Assert.Equal("1. Pagar luz", result.Value!.Message);
-        // The retry left the history out; the round after the tool call carries the call and its result.
-        Assert.Equal([4, 2, 6], client.Requests.Select(r => r.Messages.Count));
+        // The retry left the history out; a turn of writes only needs no closing round.
+        Assert.Equal([4, 2], client.Requests.Select(r => r.Messages.Count));
     }
 
     [Theory]
@@ -440,9 +440,9 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal(InvocationStatus.Executed, invocation.Status);
         Assert.Equal("gemini", invocation.Provider);
         Assert.Equal("gemini-3.6-flash", invocation.Model);
-        // Two rounds: the tool call, then the model's (empty) closing reply. The turn's cost is their sum.
-        Assert.Equal(22, invocation.PromptTokens);
-        Assert.Equal(14, invocation.CompletionTokens);
+        // One round: a turn of writes only skips the closing round.
+        Assert.Equal(11, invocation.PromptTokens);
+        Assert.Equal(7, invocation.CompletionTokens);
         Assert.NotNull(invocation.ArgumentsJson);
     }
 
@@ -556,7 +556,7 @@ public sealed class InterpretCommandHandlerTests
 
         var result = await handler.Handle(VoiceNote(), CancellationToken.None);
 
-        Assert.Equal(3, client.Calls); // transcription, the tool call, the closing round
+        Assert.Equal(2, client.Calls); // transcription, the tool call (writes only: no closing round)
         var transcription = Assert.Single(client.Requests[0].Messages);
         Assert.Equal("audio/ogg", Assert.Single(transcription.Attachments!).MimeType);
         Assert.Null(client.Requests[0].Tools);
@@ -566,7 +566,7 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal("me lembra de pagar o aluguel amanhã às 10", result.Value.Transcript);
         var invocation = Assert.Single(invocations.Added);
         Assert.Equal("me lembra de pagar o aluguel amanhã às 10", invocation.Utterance);
-        Assert.Equal(6, invocation.PromptTokens); // transcription + both rounds of the interpretation
+        Assert.Equal(4, invocation.PromptTokens); // transcription + interpretation
     }
 
     [Fact]
@@ -602,7 +602,7 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal("1. Lembrete criado.\n2. Tarefa criada.", result.Value!.Message);
         Assert.Equal(["create_reminder", "create_task"], result.Value.Invocations.Select(i => i.CommandName));
         Assert.Equal(2, invocations.Added.Count);
-        Assert.Equal(4, invocations.Added[0].PromptTokens); // both rounds of the turn, costed once
+        Assert.Equal(2, invocations.Added[0].PromptTokens); // one round (writes only), costed once
         Assert.Equal(0, invocations.Added[1].PromptTokens);
     }
 
@@ -823,8 +823,8 @@ public sealed class InterpretCommandHandlerTests
 
         var result = await handler.Handle(Sentence("cria uma tarefa"), CancellationToken.None);
 
-        // 700 before + two rounds of 105 = 910: past 800.
-        Assert.Equal("Tarefa criada.\n\nAviso: você já usou 91% do limite de tokens do assistente deste mês (910 de 1.000).", result.Value!.Message);
+        // 700 before + one round of 105 = 805: past 800.
+        Assert.Equal("Tarefa criada.\n\nAviso: você já usou 80% do limite de tokens do assistente deste mês (805 de 1.000).", result.Value!.Message);
     }
 
     [Fact]
@@ -845,5 +845,24 @@ public sealed class InterpretCommandHandlerTests
         Assert.Contains("You are 25 years old", prompt);
         Assert.Contains("\"mó = muito | de boa = tranquilo\"", prompt);
         Assert.Contains("explain it in a few words", prompt);
+    }
+
+    [Fact]
+    public async Task A_streamed_turn_reports_rounds_tools_and_the_text_as_it_is_written()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("list_tasks")]),
+            new ChatMessage(ChatRole.Assistant, "Você tem 2."));
+        var tool = FakeAssistantTool.Reads("list_tasks", "1. A\n2. B", "[list_tasks: 2]");
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true), tool);
+        var events = new List<Pottmayer.Pandora.Modules.Assistant.Application.Dtos.AssistantStreamEvent>();
+
+        var result = await handler.Handle(new InterpretCommand(new InterpretInput(User, "quantas tarefas?",
+            OnEvent: (e, _) => { events.Add(e); return Task.CompletedTask; })), CancellationToken.None);
+
+        Assert.Equal(["round", "tool", "round", "delta"], events.Select(e => e.Type));
+        Assert.Equal(("list_tasks", "executed", "agenda"), (events[1].Tool, events[1].Status, events[1].SentDomain));
+        Assert.Equal("Você tem 2.", events[3].Text);
+        Assert.Equal("Você tem 2.", result.Value!.Message);
     }
 }

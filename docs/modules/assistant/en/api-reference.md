@@ -14,6 +14,7 @@ authenticated and scoped to the token's user; an invocation owned by another use
 |---|---|---|
 | GET | `/profile` | The user's profile, or the defaults when none was saved |
 | POST | `/profile` | Create or replace the profile |
+| POST | `/interpret/stream` | Like `/interpret`, as server-sent events: `round`, `tool` and `delta` while the turn runs, then `done` with the result (or `error`) |
 | GET | `/usage` | This month's tokens (in the user's zone) against the budget: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Supported providers and how many API keys the user has for each |
 | POST | `/providers/{provider}/test` | Reachability probe: one tiny prompt with the chosen key (real, billed call) |

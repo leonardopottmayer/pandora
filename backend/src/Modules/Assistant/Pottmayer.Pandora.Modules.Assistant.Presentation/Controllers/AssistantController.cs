@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +9,7 @@ using Pottmayer.Pandora.Modules.Assistant.Application.Commands.ConfirmInvocation
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.TestProvider;
+using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetInvocations;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProfile;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProviders;
@@ -87,6 +89,34 @@ public sealed class AssistantController(
         var result = await sender.Send(
             new InterpretCommand(new InterpretInput(UserId, body.Text, body.ConversationId)), ct);
         return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>
+    /// The same as <see cref="InterpretAsync"/>, streamed as server-sent events: <c>round</c>, <c>tool</c> and
+    /// <c>delta</c> while the turn runs (<see cref="AssistantStreamEvent"/>), then <c>done</c> with the result,
+    /// or <c>error</c> with the reason when the turn could not start.
+    /// </summary>
+    [Authorize]
+    [HttpPost("interpret/stream")]
+    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    public async Task InterpretStreamAsync([FromBody] InterpretRequest body, CancellationToken ct)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.CacheControl = "no-cache";
+
+        async Task WriteAsync(string type, object payload, CancellationToken token)
+        {
+            await Response.WriteAsync($"event: {type}\ndata: {JsonSerializer.Serialize(payload, JsonSerializerOptions.Web)}\n\n", token);
+            await Response.Body.FlushAsync(token);
+        }
+
+        var result = await sender.Send(new InterpretCommand(new InterpretInput(UserId, body.Text, body.ConversationId,
+            OnEvent: (e, token) => WriteAsync(e.Type, e, token))), ct);
+
+        if (result.IsSuccess)
+            await WriteAsync("done", result.Value!, ct);
+        else
+            await WriteAsync("error", new { code = result.Errors[0].Code, message = result.Errors[0].Message }, ct);
     }
 
     /// <summary>

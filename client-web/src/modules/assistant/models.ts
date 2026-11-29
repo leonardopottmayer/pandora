@@ -96,6 +96,18 @@ export interface InterpretResult {
   transcript: string | null
 }
 
+/** What the assistant reports while a turn runs (the stream's events before the result). */
+export interface AssistantStreamEvent {
+  type: 'round' | 'tool' | 'delta'
+  round?: number | null
+  /** The tool a call ran, on a `tool` event. */
+  tool?: string | null
+  status?: InvocationStatus | null
+  sentDomain?: string | null
+  /** Text the model is writing, on a `delta` event. */
+  text?: string | null
+}
+
 /** One row of the assistant's audit trail. */
 export interface Invocation {
   id: string

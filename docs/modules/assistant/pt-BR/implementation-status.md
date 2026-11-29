@@ -50,7 +50,7 @@ porque existe" de "documentado como plano" ([Product plan](product-plan.md)).
 | **Opt-in de retenção de áudio** | Não construído; o áudio é sempre descartado. |
 | **Detecção de ambiguidade para `WhenAmbiguous`** | Não construída — ver Pontos em aberto. |
 | **Resumos proativos** | Não planejados por enquanto. |
-| **Agente e persona** | J0 (spike), J1 (persona), J2 (laço do agente, compartilhamento por área) J3 (orçamento mensal de tokens, tela de uso, o que foi enviado por chamada) e J4 (gênero, jeito de falar, idade, gírias) construídas; J5–J9 planejadas. Ver [Plano de produto §5](product-plan.md#5-agente-e-persona). |
+| **Agente e persona** | J0 (spike), J1 (persona), J2 (laço do agente, compartilhamento por área) J3 (orçamento mensal de tokens, tela de uso, o que foi enviado por chamada) J4 (gênero, jeito de falar, idade, gírias) e J5 (raciocínio mínimo, streaming) construídas; J6–J9 planejadas. Ver [Plano de produto §5](product-plan.md#5-agente-e-persona). |
 | **Voz** | Resposta falada e conversa ao vivo; ver [Plano de produto §6](product-plan.md#6-voz). |
 
 ## Pontos em aberto conhecidos

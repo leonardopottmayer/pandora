@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   AssistantProfile,
+  AssistantStreamEvent,
   AssistantUsage,
   AssistantProvider,
   InterpretResult,
@@ -44,13 +45,57 @@ export async function testProvider(
   return data
 }
 
-/** Interprets one sentence and, when it maps cleanly to a command, executes it inline. */
-export async function interpret(text: string, conversationId?: string): Promise<InterpretResult> {
-  const { data } = await apiClient.post<InterpretResult>(`${BASE}/interpret`, {
-    text,
-    conversationId: conversationId ?? null,
-  })
-  return data
+interface SseEvent {
+  event: string
+  data: unknown
+}
+
+/** The complete server-sent events at the start of `text`, and how many characters they took. */
+function parseSse(text: string): { events: SseEvent[]; consumed: number } {
+  const events: SseEvent[] = []
+  let consumed = 0
+  for (let end = text.indexOf('\n\n'); end !== -1; end = text.indexOf('\n\n', consumed)) {
+    let event = 'message'
+    let data = ''
+    for (const line of text.slice(consumed, end).split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim()
+      else if (line.startsWith('data:')) data += line.slice(5).trim()
+    }
+    if (data) events.push({ event, data: JSON.parse(data) })
+    consumed = end + 2
+  }
+  return { events, consumed }
+}
+
+/**
+ * Interprets one sentence as a stream: `onEvent` gets each step while the turn runs (rounds, tools, the
+ * text as the model writes it), and the promise resolves with the turn's result.
+ */
+export async function interpretStream(
+  text: string,
+  conversationId: string | undefined,
+  onEvent: (event: AssistantStreamEvent) => void,
+): Promise<InterpretResult> {
+  let seen = 0
+  const { data } = await apiClient.post<string>(
+    `${BASE}/interpret/stream`,
+    { text, conversationId: conversationId ?? null },
+    {
+      responseType: 'text',
+      onDownloadProgress: (progress) => {
+        const body = (progress.event?.target as XMLHttpRequest | undefined)?.responseText
+        if (!body) return
+        const { events, consumed } = parseSse(body.slice(seen))
+        seen += consumed
+        for (const e of events) if (e.event !== 'done' && e.event !== 'error') onEvent(e.data as AssistantStreamEvent)
+      },
+    },
+  )
+  const { events } = parseSse(data)
+  const done = events.find((e) => e.event === 'done')
+  if (done) return done.data as InterpretResult
+  const error = events.find((e) => e.event === 'error')?.data as { message?: string } | undefined
+  throw new Error(error?.message ?? 'The assistant did not answer.')
 }
 
 /** Interprets a voice note: transcribed first, then run like a typed sentence. */

@@ -213,6 +213,25 @@ hurting the result stays.
   under a second. It needs streaming in Tars.Ai (not there today) and a backend-to-browser channel
   (SSE). J8 uses it too.
 
+**Result (2026-11-29):** built on Tars.Ai 0.3.0 (`ReasoningEffort`, `StreamAsync`).
+
+| Scenario | Before | Minimal reasoning |
+|---|---|---|
+| Nubank, Finances closed | 7.7 s | 3.2 s |
+| Overdue → Friday | 8.8 s | 5.2 s |
+| All closed | 9.4 s | 3.0 s |
+| Reminder before each appointment | 17.8 s | 9.3 s |
+| Writes only (closing round skipped) | — | 1.5 s |
+
+- Thinking dropped to 0 with the same tool choices; Gemini's latency still spikes now and then (one run
+  took 27 s, another 77 s with the same tokens). It sometimes fills fields nobody asked for (a due date
+  "today", high priority). `Pandora:Assistant:Reasoning` (default `minimal`) switches it back.
+- The closing round is skipped only when the whole turn was writes that went through; after a read the
+  model still closes, so "spent R$ 2,712, created the task" stays.
+- The leaner prompt stayed out: the fixed part already comes from the cache.
+- `POST /assistant/interpret/stream` (SSE: `round`, `tool`, `delta`, then `done`); the web chat shows the
+  tool running and the text as it is written. Telegram keeps the plain call.
+
 ### J6: fast provider (Groq / Cerebras)
 
 - **Tars:** a client for the OpenAI-compatible API (Chat Completions with tools), which serves Groq,
