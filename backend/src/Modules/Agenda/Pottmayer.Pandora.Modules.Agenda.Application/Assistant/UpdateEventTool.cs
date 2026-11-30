@@ -18,6 +18,8 @@ public sealed class UpdateEventTool(ISender sender, TimeProvider timeProvider) :
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Events.Update, AgendaPermissions.Events.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "update_event",
         Description: "Changes one of the user's calendar events: its title, time, place or description. You cannot see the events: point at it by its number on the last list, or pass the words the user used to name it.",

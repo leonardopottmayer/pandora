@@ -7,7 +7,17 @@ namespace Pottmayer.Pandora.Modules.Channels.Tests.Fakes;
 public sealed class FakeTelegramSender : ITelegramSender
 {
     public List<(string Bot, string ChatId, string Text, IReadOnlyList<TelegramRenderedButton>? Buttons)> Sent { get; } = [];
+    public List<(string Bot, string ChatId, byte[] Audio, TimeSpan Duration)> Voices { get; } = [];
     public Exception? Throw { get; set; }
+
+    public Task SendVoiceAsync(string bot, string chatId, byte[] audio, TimeSpan duration, CancellationToken ct = default)
+    {
+        if (Throw is not null)
+            throw Throw;
+
+        Voices.Add((bot, chatId, audio, duration));
+        return Task.CompletedTask;
+    }
 
     public Task SendAsync(
         string bot, string chatId, string text,

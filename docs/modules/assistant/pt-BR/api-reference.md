@@ -14,11 +14,20 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 |---|---|---|
 | GET | `/profile` | O perfil do usuário, ou os padrões quando nenhum foi salvo |
 | POST | `/profile` | Cria ou substitui o perfil |
+| POST | `/interpret/stream` | Como o `/interpret`, em server-sent events: `round`, `tool` e `delta` enquanto o turno roda, depois `done` com o resultado (ou `error`) |
+| POST | `/speech` | Fala `{ text, voice? }` na voz e na persona do assistente; devolve `audio/wav` (chamada real, cobrada) |
+| GET | `/voices` | As vozes com que o assistente pode falar: `[{ name, gender, character }]` |
+| GET | `/usage` | Os tokens deste mês (no fuso do usuário) contra o orçamento: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Provedores suportados e quantas API keys o usuário tem em cada um |
 | POST | `/providers/{provider}/test` | Sonda de alcance: um prompt mínimo com a chave escolhida (chamada real, cobrada) |
 
-Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel }`.
-Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.ChatAccountNotFound`,
+Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
+assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget?,
+personaGender?, speechRegister?, personaAge?, slangNotes?, explainSlang?, voiceMode?,
+voiceReply?, voiceName? }`. A persona é substituída como veio; um campo
+ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma; áreas não compartilhadas). O `GET /profile` devolve os mesmos campos.
+Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
+`Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.InvalidBudget`, `Assistant.InvalidSpeech`, `Assistant.InvalidVoiceSettings`, `Assistant.UnknownVoice`, `Assistant.ChatAccountNotFound`,
 `Assistant.ChatAccountMismatch` (não é uma conta `api-key` daquele provedor). Provedor vazio significa
 `gemini`.
 

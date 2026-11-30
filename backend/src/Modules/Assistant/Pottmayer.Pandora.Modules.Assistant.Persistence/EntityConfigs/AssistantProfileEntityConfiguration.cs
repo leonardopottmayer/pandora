@@ -41,6 +41,59 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
                .HasMaxLength(20)
                .IsRequired();
 
+        builder.Property(p => p.AssistantName)
+               .HasColumnName("assistant_name")
+               .HasMaxLength(AssistantProfile.MaxAssistantNameLength)
+               .IsRequired();
+
+        builder.Property(p => p.PersonaStyle)
+               .HasColumnName("persona_style")
+               .HasConversion(s => s.Value, v => PersonaStyle.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.HumorLevel).HasColumnName("humor_level").HasColumnType("smallint").IsRequired();
+
+        builder.Property(p => p.PersonaNotes)
+               .HasColumnName("persona_notes")
+               .HasMaxLength(AssistantProfile.MaxPersonaNotesLength);
+
+        builder.Property(p => p.PersonaGender)
+               .HasColumnName("persona_gender")
+               .HasConversion(g => g.Value, v => PersonaGender.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.SpeechRegister)
+               .HasColumnName("speech_register")
+               .HasConversion(r => r.Value, v => SpeechRegister.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.PersonaAge).HasColumnName("persona_age").HasColumnType("smallint");
+        builder.Property(p => p.SlangNotes).HasColumnName("slang_notes").HasMaxLength(AssistantProfile.MaxSlangNotesLength);
+        builder.Property(p => p.ExplainSlang).HasColumnName("explain_slang").IsRequired();
+
+        builder.Property(p => p.VoiceMode)
+               .HasColumnName("voice_mode")
+               .HasConversion(m => m.Value, v => VoiceMode.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.VoiceReply)
+               .HasColumnName("voice_reply")
+               .HasConversion(r => r.Value, v => VoiceReply.FromValue(v))
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.Property(p => p.VoiceName).HasColumnName("voice_name").HasMaxLength(40);
+
+        builder.Property(p => p.ShareAgenda).HasColumnName("share_agenda").IsRequired();
+        builder.Property(p => p.ShareFinances).HasColumnName("share_finances").IsRequired();
+        builder.Property(p => p.ShareNotes).HasColumnName("share_notes").IsRequired();
+        builder.Property(p => p.MonthlyTokenBudget).HasColumnName("monthly_token_budget");
+        builder.Property(p => p.BudgetOverrideMonth).HasColumnName("budget_override_month").HasMaxLength(7);
+
         builder.HasIndex(p => p.UserId)
                .HasDatabaseName("uq_ast001_user")
                .IsUnique();

@@ -18,6 +18,8 @@ public sealed class AskNotesTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [NotesPermissions.Pages.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Notes;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "ask_notes",
         Description: "Answers a question from what the user wrote in their notes (a trip plan, a password, a recipe step, a date). " +

@@ -122,4 +122,28 @@ public sealed class ConfirmInvocationCommandHandlerTests
 
         Assert.False(result.IsSuccess);
     }
+
+    [Fact]
+    public async Task Confirming_the_budget_question_lets_the_assistant_go_over_it_this_month()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var held = CommandInvocation.Create(User, Guid.CreateVersion7(), "cria uma tarefa", AssistantBudget.CommandName,
+            """{ "month": "2026-11" }""", InvocationStatus.PendingConfirmation, "Passar do limite?", null,
+            "gemini", "m", 0, 0, 0, now.AddMinutes(10), new FixedTimeProvider(now));
+        var profile = AssistantProfile.Create(User, "gemini", null, "m", true, null, ConfirmationLevel.Balanced, new FixedTimeProvider(now));
+        var invocations = new FakeCommandInvocationRepository();
+        await invocations.AddAsync(held);
+        var profiles = new FakeAssistantProfileRepository(profile);
+        var context = new FakeDataContext();
+        context.Register<ICommandInvocationRepository>(invocations);
+        context.Register<IAssistantProfileRepository>(profiles);
+        var factory = new FakeUnitOfWorkFactory(context);
+        var handler = new ConfirmInvocationCommandHandler(factory, [], Contexts(factory), new FixedTimeProvider(now));
+
+        var result = await handler.Handle(new ConfirmInvocationCommand(new ConfirmInvocationInput(User, held.Id)), CancellationToken.None);
+
+        Assert.Equal(InvocationStatus.Executed.Value, result.Value!.Status);
+        Assert.Equal("2026-11", profile.BudgetOverrideMonth);
+        Assert.Contains(profile, profiles.Updated);
+    }
 }

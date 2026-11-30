@@ -42,6 +42,7 @@ internal sealed class FakeAssistantTool : IAssistantTool
         new(name, _ => throw ex);
 
     public AssistantCommandDescriptor Descriptor { get; }
+    public AssistantDomain Domain { get; set; } = AssistantDomain.Agenda;
     public JsonElement? LastArguments { get; private set; }
     public AssistantToolContext? LastContext { get; private set; }
     public int Calls { get; private set; }

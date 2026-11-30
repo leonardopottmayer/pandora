@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -7,10 +8,14 @@ using Pottmayer.Pandora.Modules.Assistant.Application.Commands.CancelInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.ConfirmInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.SaveProfile;
+using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Speak;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.TestProvider;
+using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetInvocations;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProfile;
 using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetProviders;
+using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetUsage;
+using Pottmayer.Pandora.Modules.Assistant.Application.Queries.GetVoices;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Chat.Abstractions.Models;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -43,7 +48,11 @@ public sealed class AssistantController(
     public async Task<IActionResult> SaveProfileAsync([FromBody] SaveProfileRequest body, CancellationToken ct)
     {
         var command = new SaveProfileCommand(new SaveProfileInput(
-            UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel));
+            UserId, body.Provider, body.ChatAccountId, body.Model, body.IsEnabled, body.LocaleOverride, body.ConfirmationLevel,
+            body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
+            body.ShareAgenda, body.ShareFinances, body.ShareNotes, body.MonthlyTokenBudget,
+            body.PersonaGender, body.SpeechRegister, body.PersonaAge, body.SlangNotes, body.ExplainSlang,
+            body.VoiceMode, body.VoiceReply, body.VoiceName));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -83,6 +92,34 @@ public sealed class AssistantController(
         var result = await sender.Send(
             new InterpretCommand(new InterpretInput(UserId, body.Text, body.ConversationId)), ct);
         return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>
+    /// The same as <see cref="InterpretAsync"/>, streamed as server-sent events: <c>round</c>, <c>tool</c> and
+    /// <c>delta</c> while the turn runs (<see cref="AssistantStreamEvent"/>), then <c>done</c> with the result,
+    /// or <c>error</c> with the reason when the turn could not start.
+    /// </summary>
+    [Authorize]
+    [HttpPost("interpret/stream")]
+    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    public async Task InterpretStreamAsync([FromBody] InterpretRequest body, CancellationToken ct)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.CacheControl = "no-cache";
+
+        async Task WriteAsync(string type, object payload, CancellationToken token)
+        {
+            await Response.WriteAsync($"event: {type}\ndata: {JsonSerializer.Serialize(payload, JsonSerializerOptions.Web)}\n\n", token);
+            await Response.Body.FlushAsync(token);
+        }
+
+        var result = await sender.Send(new InterpretCommand(new InterpretInput(UserId, body.Text, body.ConversationId,
+            OnEvent: (e, token) => WriteAsync(e.Type, e, token))), ct);
+
+        if (result.IsSuccess)
+            await WriteAsync("done", result.Value!, ct);
+        else
+            await WriteAsync("error", new { code = result.Errors[0].Code, message = result.Errors[0].Message }, ct);
     }
 
     /// <summary>
@@ -134,6 +171,37 @@ public sealed class AssistantController(
         return result.ToActionResult(errorMapper);
     }
 
+    /// <summary>
+    /// Speaks a text in the assistant's voice and persona and returns the audio (<c>audio/wav</c>). Makes a
+    /// real, billed provider call.
+    /// </summary>
+    [Authorize]
+    [HttpPost("speech")]
+    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    public async Task<IActionResult> SpeakAsync([FromBody] SpeakRequest body, CancellationToken ct)
+    {
+        var result = await sender.Send(new SpeakCommand(new SpeakInput(UserId, body.Text, body.Voice)), ct);
+        return result.IsSuccess ? File(result.Value!.Data, result.Value.MimeType) : result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>The voices the assistant can speak with.</summary>
+    [Authorize]
+    [HttpGet("voices")]
+    public async Task<IActionResult> GetVoicesAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetVoicesQuery(new GetVoicesInput(UserId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>This month's assistant usage, in tokens, against the user's budget.</summary>
+    [Authorize]
+    [HttpGet("usage")]
+    public async Task<IActionResult> GetUsageAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetUsageQuery(new GetUsageInput(UserId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     /// <summary>Body for the interpret endpoint.</summary>
@@ -146,7 +214,26 @@ public sealed class AssistantController(
         string Model,
         bool IsEnabled,
         string? LocaleOverride,
-        string ConfirmationLevel);
+        string ConfirmationLevel,
+        string? AssistantName = null,
+        string? PersonaStyle = null,
+        int? HumorLevel = null,
+        string? PersonaNotes = null,
+        bool ShareAgenda = false,
+        bool ShareFinances = false,
+        bool ShareNotes = false,
+        int? MonthlyTokenBudget = null,
+        string? PersonaGender = null,
+        string? SpeechRegister = null,
+        int? PersonaAge = null,
+        string? SlangNotes = null,
+        bool ExplainSlang = false,
+        string? VoiceMode = null,
+        string? VoiceReply = null,
+        string? VoiceName = null);
+
+    /// <summary>Body for speaking a text: the text and, to try one, a voice other than the profile's.</summary>
+    public sealed record SpeakRequest(string Text, string? Voice);
 
     /// <summary>
     /// Body for the reachability test: the account whose key to probe, and an optional model (the default

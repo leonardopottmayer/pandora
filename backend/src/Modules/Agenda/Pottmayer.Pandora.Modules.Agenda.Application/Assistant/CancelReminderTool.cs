@@ -15,6 +15,8 @@ public sealed class CancelReminderTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Reminders.Delete, AgendaPermissions.Reminders.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "cancel_reminder",
         Description: "Cancels (deletes) one of the user's pending reminders. You cannot see the reminders: point at it by its number on the last list, or pass the words the user used to name it.",

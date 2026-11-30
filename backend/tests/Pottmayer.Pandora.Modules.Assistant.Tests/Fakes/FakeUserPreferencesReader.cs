@@ -6,8 +6,8 @@ namespace Pottmayer.Pandora.Modules.Assistant.Tests.Fakes;
 /// <summary>Returns a fixed preferences snapshot (or none), so the pipeline's reference clock is deterministic.</summary>
 internal sealed class FakeUserPreferencesReader(UserPreferencesSnapshot? snapshot) : IUserPreferencesReader
 {
-    public static FakeUserPreferencesReader With(string timeZone) =>
-        new(new UserPreferencesSnapshot(timeZone, DayOfWeek.Monday));
+    public static FakeUserPreferencesReader With(string timeZone, string language = "pt-BR") =>
+        new(new UserPreferencesSnapshot(timeZone, DayOfWeek.Monday, language));
 
     public static FakeUserPreferencesReader None() => new((UserPreferencesSnapshot?)null);
 

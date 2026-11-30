@@ -20,9 +20,11 @@ public sealed class ListInboxTool(ISender sender) : IAssistantTool
 
     public IReadOnlyList<string> Permissions { get; } = [FinancesPermissions.Pending.Read, FinancesPermissions.Accounts.Read, FinancesPermissions.Cards.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Finances;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "list_inbox",
-        Description: "Shows the user what is waiting for review in their finances inbox (recorded expenses, imports, recurrences). Approving or rejecting is done in the app, not here. The list goes to the user directly; you will not see it.",
+        Description: "Shows the user what is waiting for review in their finances inbox (recorded expenses, imports, recurrences). Approving or rejecting is done in the app, not here. The list goes to the user directly; you see it too only when the user shares this area with you.",
         ParametersJsonSchema: """{ "type": "object", "properties": {} }""",
         Confirmation: ConfirmationPolicy.Never,
         Examples:

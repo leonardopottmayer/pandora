@@ -62,14 +62,25 @@ from the interpret pipeline's read tools below, which still never resend notes t
 5. **Typed yes/no.** In an existing conversation, a reply made only of yes/no words (`ConfirmationReply`:
    "sim", "pode", "não, deixa", up to 4 words) settles every call held there through the same
    Confirm/Cancel commands — the model is not asked.
-6. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 6`): role, local now + weekday, IANA zone,
-   week start, locale, the absolute-ISO-8601 rule, "ask one question instead of inventing", how to
-   pass `ref`, and every descriptor with its examples. Tools go as `ToolDefinition`s.
-7. **History.** Up to `Pandora:Assistant:HistoryMessageLimit` (default 10) recent `ast003` messages of
+6. **Budget.** With a monthly token budget, the month's usage (prompt, output and thinking, in the user's
+   zone) is summed first. At or over it, and unless the user agreed to go over it this month, nothing
+   reaches the model: the turn is one held call, `exceed_budget`, asking whether to go over the limit
+   until the month ends or raise it in settings. Confirming it (buttons or a typed yes) sets
+   `budget_override_month`. The turn that crosses 80% ends with a warning.
+7. **Prompt.** `AssistantSystemPrompt` (versioned, `Version = 10`): the persona's name, the rules (the
+   absolute-ISO-8601 rule, "ask one question instead of inventing", how to pass `ref`), the persona's
+   tone, the multi-step rules with the areas the user shares, every descriptor with its examples, and
+   last the per-call context (local now + weekday, IANA zone, week start, locale), so the rest is a
+   stable prefix for the provider's cache. Tools go as `ToolDefinition`s.
+8. **History.** Up to `Pandora:Assistant:HistoryMessageLimit` (default 10) recent `ast003` messages of
    the active conversation, between the system prompt and the utterance. If the model answers by
    imitating a recap line (`[tool: …]`), the call is retried once without the history.
-8. **Outcome per tool call.** No tool call → `clarification` with the model's prose (or "Não entendi").
-   Otherwise each call, in order, through `RunAsync`:
+9. **The loop.** The model is called, its tool calls run, each result goes back to it as a tool
+   message (§5), and it is called again, until it answers in prose. A list shown in one round is what a
+   `ref` points at in the next. A call held for confirmation ends the turn after its round. Caps per
+   message: 8 rounds, 30 s, 80k prompt tokens; a cap ends the turn with what was done and says so. No
+   tool call at all → `clarification` with the model's prose (or "Não entendi"). Each call, in order,
+   goes through `RunAsync`:
    - unknown tool → `rejected`; a `ref` number not on the last list → `rejected`;
    - `ListedRefs.Pin` writes the listed item into the arguments;
    - if confirmation is required (§4): an `IAssistantTargetedTool` finds its item first (none / several
@@ -78,10 +89,12 @@ from the interpret pipeline's read tools below, which still never resend notes t
    - otherwise `ExecuteAsync` → `executed` or `failed` with the tool's message;
    - `ArgumentException` / `FormatException` / `InvalidOperationException` → `rejected`.
    A provider failure (`AiException`) at any call → `provider-error`.
-9. **Record.** One unit of work: touch/insert the conversation (and its `last_listing` when a step
+10. **Record.** One unit of work: touch/insert the conversation (and its `last_listing` when a step
    returned one), the user message, the assistant message (the **recap**, §5), one `ast004` row per step.
-   Latency and tokens (transcription included) go on the first row only. Several steps → the reply is
-   numbered.
+   Every row of the turn shares a `turn_id` and records its `step` (round); latency and tokens of the
+   whole turn (transcription and thinking included) go on the first row only. **The reply:** when the
+   model closed in prose, it is that prose, after what code built and the model did not write about
+   (numbered lists, results from unshared areas); otherwise the tools' messages, numbered when several.
 
 The result (`InterpretResultDto`) carries the conversation id, the combined reply, one entry per
 invocation (id, status, tool name, arguments, message) and the transcript.
@@ -144,10 +157,17 @@ yes/no only looks at rows still inside the window).
 
 ## 5. Privacy: what the model sees
 
-- The **utterance** (and the voice note) go to Gemini.
-- A read tool's reply goes to the user only. `AssistantCommandOutcome.Recap` is what `ast003` keeps for
+- The **utterance** (and the voice note) go to Gemini. With spoken replies on, the **reply text** goes to
+  Gemini TTS too.
+- **Per area** (`ast001.share_agenda` / `share_finances` / `share_notes`, all off by default), the user
+  decides whether tool results go back to the model inside the turn. Each tool declares its
+  `AssistantDomain`. Shared → the model gets the tool's message and can add up, compare and chain steps.
+  Not shared → it gets the content-free recap below and the message goes only to the user. A refusal the
+  pipeline wrote (unknown tool, a number not on the list) always goes back.
+- Between turns, a read tool's reply goes to the user only. `AssistantCommandOutcome.Recap` is what `ast003` keeps for
   the next turn; a tool without one is kept as `[command: status; reply shown to the user, content
-  withheld from you]`. Only the model's own prose (a clarification) is kept as said.
+  withheld from you]`. Only the model's own prose (a clarification, or the closing reply, which can carry
+  data from shared areas) is kept as said.
 - A numbered list adds `[numbered for reference: 1=event, 2=task; …]` — kinds, never titles.
 - Names are matched locally, so a title the user did not type never leaves the house.
 - **The exception is `ask_notes`**: to answer a question it sends passages of up to five matching notes
@@ -179,7 +199,8 @@ The module never talks to the Bot API. Full sequence: [Telegram flow](../../../a
   and sends the same Confirm/Cancel commands, replying with the outcome or "expired / already answered".
 - Replies are published as Channels' **`SendAssistantReply`** inside an Assistant unit of work, so they
   ride the transactional outbox (`assistant.tars_outbox_message`) and the relay delivers them after
-  commit. Channels splits replies over 4096 characters. See [Messaging](../../../architecture/en/messaging.md).
+  commit. Channels splits replies over 4096 characters. A spoken reply follows as Channels'
+  **`SendAssistantVoice`** (an OGG/Opus note encoded in the Assistant), the same way. See [Messaging](../../../architecture/en/messaging.md).
 
 The web console runs the pipeline inline in the HTTP request; Telegram runs it in the subscriber.
 

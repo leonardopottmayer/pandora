@@ -18,9 +18,11 @@ public sealed class ListCardsTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [FinancesPermissions.Cards.Read, FinancesPermissions.Statements.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Finances;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "list_cards",
-        Description: "Shows the user their credit cards: the current statement, any unpaid closed statement with its due date, and the available limit. The numbers go to the user directly; you will not see them.",
+        Description: "Shows the user their credit cards: the current statement, any unpaid closed statement with its due date, and the available limit. The numbers go to the user directly; you see them too only when the user shares this area with you.",
         ParametersJsonSchema: """{ "type": "object", "properties": {} }""",
         Confirmation: ConfirmationPolicy.Never,
         Examples:

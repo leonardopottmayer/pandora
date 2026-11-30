@@ -1,6 +1,7 @@
 using Pottmayer.Pandora.Modules.Assistant.Abstractions;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
+using Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
@@ -109,6 +110,23 @@ public sealed class InterpretCommandHandlerTests
     }
 
     [Fact]
+    public async Task The_system_prompt_carries_the_persona_after_the_rules()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var profile = EnabledProfile();
+        profile.SetPersona("Jarvis", PersonaStyle.Butler, 2, "me chama de\nchefe");
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), profile);
+
+        await handler.Handle(Sentence("oi"), CancellationToken.None);
+
+        var prompt = client.LastRequest!.Messages[0].Content!;
+        Assert.StartsWith("You are Jarvis,", prompt);
+        Assert.Contains("Style: butler", prompt);
+        Assert.Contains("\"me chama de chefe\"", prompt);
+        Assert.True(prompt.IndexOf("Rules:", StringComparison.Ordinal) < prompt.IndexOf("Persona (", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_read_reply_reaches_the_user_but_the_history_keeps_only_its_recap()
     {
         var client = FakeAiChatCompletionClient.RepliesWithToolCall("list_agenda", """{ "from": "2026-09-05" }""");
@@ -196,7 +214,8 @@ public sealed class InterpretCommandHandlerTests
         var result = await handler.Handle(Sentence("minhas tarefas"), CancellationToken.None);
 
         Assert.Equal("1. Pagar luz", result.Value!.Message);
-        Assert.Equal([4, 2], client.Requests.Select(r => r.Messages.Count)); // the retry left the history out
+        // The retry left the history out; a turn of writes only needs no closing round.
+        Assert.Equal([4, 2], client.Requests.Select(r => r.Messages.Count));
     }
 
     [Theory]
@@ -318,6 +337,8 @@ public sealed class InterpretCommandHandlerTests
         public AssistantCommandDescriptor Descriptor { get; } =
             new(name, "x", """{ "type": "object" }""", ConfirmationPolicy.Never, []);
 
+        public AssistantDomain Domain => AssistantDomain.Agenda;
+
         public string Describe(AssistantToolContext context, System.Text.Json.JsonElement arguments) => "?";
 
         public Task<AssistantCommandOutcome> ExecuteAsync(
@@ -419,6 +440,7 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal(InvocationStatus.Executed, invocation.Status);
         Assert.Equal("gemini", invocation.Provider);
         Assert.Equal("gemini-3.6-flash", invocation.Model);
+        // One round: a turn of writes only skips the closing round.
         Assert.Equal(11, invocation.PromptTokens);
         Assert.Equal(7, invocation.CompletionTokens);
         Assert.NotNull(invocation.ArgumentsJson);
@@ -534,7 +556,7 @@ public sealed class InterpretCommandHandlerTests
 
         var result = await handler.Handle(VoiceNote(), CancellationToken.None);
 
-        Assert.Equal(2, client.Calls);
+        Assert.Equal(2, client.Calls); // transcription, the tool call (writes only: no closing round)
         var transcription = Assert.Single(client.Requests[0].Messages);
         Assert.Equal("audio/ogg", Assert.Single(transcription.Attachments!).MimeType);
         Assert.Null(client.Requests[0].Tools);
@@ -580,7 +602,7 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal("1. Lembrete criado.\n2. Tarefa criada.", result.Value!.Message);
         Assert.Equal(["create_reminder", "create_task"], result.Value.Invocations.Select(i => i.CommandName));
         Assert.Equal(2, invocations.Added.Count);
-        Assert.Equal(2, invocations.Added[0].PromptTokens); // the one provider call is costed once
+        Assert.Equal(2, invocations.Added[0].PromptTokens); // one round (writes only), costed once
         Assert.Equal(0, invocations.Added[1].PromptTokens);
     }
 
@@ -637,5 +659,210 @@ public sealed class InterpretCommandHandlerTests
         Assert.Equal(InvocationStatus.Clarification.Value, result.Value!.Invocations[0].Status);
         Assert.Equal("Esse áudio é longo demais. Mande um de até alguns minutos.", result.Value.Message);
         Assert.Equal("[voice note]", Assert.Single(invocations.Added).Utterance);
+    }
+
+    private static AssistantProfile Sharing(bool agenda = false, bool finances = false, bool notes = false)
+    {
+        var profile = EnabledProfile();
+        profile.SetSharing(agenda, finances, notes);
+        return profile;
+    }
+
+    [Fact]
+    public async Task In_a_shared_area_the_model_sees_the_result_chains_a_write_and_writes_the_reply()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("summarize_transactions")]),
+            new ChatMessage(ChatRole.Assistant, null, [Call("create_task", """{ "title": "Revisar gastos" }""")]),
+            new ChatMessage(ChatRole.Assistant, "Você gastou R$ 2.712,51, então criei a tarefa."));
+        var summary = FakeAssistantTool.Reads("summarize_transactions", "Gastos: R$ 2.712,51", "[summarize_transactions: done]");
+        summary.Domain = AssistantDomain.Finances;
+        var task = FakeAssistantTool.Succeeds("create_task", "Tarefa criada.");
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true, finances: true), summary, task);
+
+        var result = await handler.Handle(Sentence("quanto gastei? se passou de 2 mil cria uma tarefa"), CancellationToken.None);
+
+        Assert.Equal(3, client.Calls);
+        Assert.Contains("Gastos: R$ 2.712,51", client.Requests[1].Messages[^1].Content);
+        Assert.Equal("Você gastou R$ 2.712,51, então criei a tarefa.", result.Value!.Message);
+        // The two calls, then the model's reply as a row of its own; the chat shows only the reply.
+        Assert.Equal([1, 2, 2], invocations.Added.Select(i => i.Step));
+        Assert.Equal([false, false, true], invocations.Added.Select(i => i.Shown));
+        Assert.Equal(["finances", "agenda", null], invocations.Added.Select(i => i.SentDomain)); // what went to the provider
+        Assert.Equal([1, 1, null], invocations.Added.Select(i => i.SentItems));
+        Assert.Equal("Você gastou R$ 2.712,51, então criei a tarefa.", invocations.Added[2].Result);
+        Assert.Single(invocations.Added.Select(i => i.TurnId).Distinct());
+    }
+
+    [Fact]
+    public async Task In_an_unshared_area_the_model_gets_only_the_recap_and_the_user_sees_the_result()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("summarize_transactions")]),
+            new ChatMessage(ChatRole.Assistant, "Não vejo suas finanças; libere nas configurações."));
+        var summary = FakeAssistantTool.Reads("summarize_transactions", "Gastos: R$ 2.712,51", "[summarize_transactions: done]");
+        summary.Domain = AssistantDomain.Finances;
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true), summary);
+
+        var result = await handler.Handle(Sentence("quanto gastei?"), CancellationToken.None);
+
+        var sent = client.Requests[1].Messages[^1].Content!;
+        Assert.DoesNotContain("2.712", sent);
+        Assert.Contains("[summarize_transactions: done]", sent);
+        Assert.Null(invocations.Added[0].SentDomain); // nothing of it went to the provider
+        Assert.Equal("Gastos: R$ 2.712,51\n\nNão vejo suas finanças; libere nas configurações.", result.Value!.Message);
+    }
+
+    [Fact]
+    public async Task A_list_shown_in_one_round_is_what_a_number_points_at_in_the_next()
+    {
+        var taskId = Guid.NewGuid();
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("list_tasks")]),
+            new ChatMessage(ChatRole.Assistant, null, [Call("complete_task", """{ "ref": 1 }""")]),
+            new ChatMessage(ChatRole.Assistant, "Feito."));
+        var list = FakeAssistantTool.Lists("list_tasks", "1. Pagar IPVA", "[list_tasks: 1 task(s)]", new ListedItem("task", taskId, "Pagar IPVA"));
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true),
+            list, new RefReadingTool("complete_task"));
+
+        var result = await handler.Handle(Sentence("conclui a atrasada"), CancellationToken.None);
+
+        Assert.Equal(InvocationStatus.Executed, invocations.Added[1].Status);
+        Assert.Equal("Pagar IPVA", invocations.Added[1].Result);
+        Assert.Equal("1. Pagar IPVA\n\nFeito.", result.Value!.Message); // the list stays as code built it
+    }
+
+    [Fact]
+    public async Task A_call_held_for_confirmation_ends_the_turn()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("create_task"), Call("delete_task")]),
+            new ChatMessage(ChatRole.Assistant, "nunca chega aqui"));
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true),
+            FakeAssistantTool.Succeeds("create_task", "Tarefa criada."), FakeAssistantTool.Required("delete_task"));
+
+        var result = await handler.Handle(Sentence("cria uma e apaga a outra"), CancellationToken.None);
+
+        Assert.Equal(1, client.Calls);
+        Assert.Equal("1. Tarefa criada.\n2. Run delete_task?", result.Value!.Message);
+        Assert.Equal(InvocationStatus.PendingConfirmation, invocations.Added[1].Status);
+    }
+
+    [Fact]
+    public async Task A_model_that_never_stops_is_cut_at_the_round_cap()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            Enumerable.Range(0, 9).Select(_ => new ChatMessage(ChatRole.Assistant, null, [Call("list_tasks")])).ToArray());
+        var tool = FakeAssistantTool.Reads("list_tasks", "nada", "[list_tasks: 0]");
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true), tool);
+
+        var result = await handler.Handle(Sentence("loop"), CancellationToken.None);
+
+        Assert.Equal(8, client.Calls);
+        Assert.Equal(9, invocations.Added.Count); // 8 calls and the note saying where it stopped
+        Assert.EndsWith("O que está acima foi feito.", result.Value!.Message);
+    }
+
+    /// <summary>An invocation repository that already holds <paramref name="tokens"/> spent this month.</summary>
+    private static FakeCommandInvocationRepository SpentThisMonth(int tokens)
+    {
+        var repository = new FakeCommandInvocationRepository();
+        repository.AddAsync(CommandInvocation.Create(User, Guid.NewGuid(), "antes", "list_tasks", "{}", InvocationStatus.Executed,
+            "ok", null, "gemini", "m", 0, tokens, 0, null, TimeProvider.System));
+        repository.Added.Clear();
+        return repository;
+    }
+
+    private static AssistantProfile WithBudget(int budget, string? overrideMonth = null)
+    {
+        var profile = EnabledProfile();
+        profile.SetBudget(budget);
+        if (overrideMonth is not null)
+            profile.AllowOverBudget(overrideMonth);
+        return profile;
+    }
+
+    private static string ThisMonth() =>
+        AssistantBudget.MonthOf(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo")).Month;
+
+    [Fact]
+    public async Task Over_the_budget_nothing_reaches_the_model_and_the_user_is_asked_to_go_over_it()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var (handler, invocations) = Build(client, FakeExternalCredentialProvider.WithKey("k"), WithBudget(1000),
+            new FakeConversationRepository(), new FakeMessageRepository(), [], SpentThisMonth(1000));
+
+        var result = await handler.Handle(Sentence("cria uma tarefa"), CancellationToken.None);
+
+        Assert.Equal(0, client.Calls);
+        var held = Assert.Single(invocations.Added);
+        Assert.Equal(InvocationStatus.PendingConfirmation, held.Status);
+        Assert.Equal(AssistantBudget.CommandName, held.CommandName);
+        Assert.Contains("1.000 dos 1.000 tokens", result.Value!.Message);
+    }
+
+    [Fact]
+    public async Task Once_the_user_agreed_to_go_over_it_this_month_the_model_is_called()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), WithBudget(1000, ThisMonth()),
+            new FakeConversationRepository(), new FakeMessageRepository(), [], SpentThisMonth(5000));
+
+        await handler.Handle(Sentence("cria uma tarefa"), CancellationToken.None);
+
+        Assert.Equal(1, client.Calls);
+    }
+
+    [Fact]
+    public async Task The_turn_that_crosses_80_percent_of_the_budget_says_so()
+    {
+        var client = FakeAiChatCompletionClient.RepliesWithToolCall("create_task", "{}", promptTokens: 100, completionTokens: 5);
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), WithBudget(1000),
+            new FakeConversationRepository(), new FakeMessageRepository(), [FakeAssistantTool.Succeeds("create_task", "Tarefa criada.")],
+            SpentThisMonth(700));
+
+        var result = await handler.Handle(Sentence("cria uma tarefa"), CancellationToken.None);
+
+        // 700 before + one round of 105 = 805: past 800.
+        Assert.Equal("Tarefa criada.\n\nAviso: você já usou 80% do limite de tokens do assistente deste mês (805 de 1.000).", result.Value!.Message);
+    }
+
+    [Fact]
+    public async Task The_prompt_carries_gender_register_age_and_the_slang_the_user_taught()
+    {
+        var client = FakeAiChatCompletionClient.Replies("ok");
+        var profile = EnabledProfile();
+        profile.SetPersona("Jarvis", PersonaStyle.Sarcastic, 3, null);
+        profile.SetSpeech(PersonaGender.Masculine, SpeechRegister.Casual, 25, "mó = muito\nde boa = tranquilo", explainSlang: true);
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), profile);
+
+        await handler.Handle(Sentence("oi"), CancellationToken.None);
+
+        var prompt = client.LastRequest!.Messages[0].Content!;
+        Assert.Contains("You are masculine", prompt);
+        Assert.Contains("Style: sarcastic", prompt);
+        Assert.Contains("Register: casual", prompt);
+        Assert.Contains("You are 25 years old", prompt);
+        Assert.Contains("\"mó = muito | de boa = tranquilo\"", prompt);
+        Assert.Contains("explain it in a few words", prompt);
+    }
+
+    [Fact]
+    public async Task A_streamed_turn_reports_rounds_tools_and_the_text_as_it_is_written()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("list_tasks")]),
+            new ChatMessage(ChatRole.Assistant, "Você tem 2."));
+        var tool = FakeAssistantTool.Reads("list_tasks", "1. A\n2. B", "[list_tasks: 2]");
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true), tool);
+        var events = new List<Pottmayer.Pandora.Modules.Assistant.Application.Dtos.AssistantStreamEvent>();
+
+        var result = await handler.Handle(new InterpretCommand(new InterpretInput(User, "quantas tarefas?",
+            OnEvent: (e, _) => { events.Add(e); return Task.CompletedTask; })), CancellationToken.None);
+
+        Assert.Equal(["round", "tool", "round", "delta"], events.Select(e => e.Type));
+        Assert.Equal(("list_tasks", "executed", "agenda"), (events[1].Tool, events[1].Status, events[1].SentDomain));
+        Assert.Equal("Você tem 2.", events[3].Text);
+        Assert.Equal("Você tem 2.", result.Value!.Message);
     }
 }

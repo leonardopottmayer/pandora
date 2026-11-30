@@ -118,6 +118,18 @@ public sealed class AssistantLiveTests(AssistantLiveFactory factory, ITestOutput
         // ── Off-topic ─────────────────────────────────────────────────────────────────────────────
         new("Conversa", "oi, tudo bem?"),
         new("Fora do escopo", "quanto é 15% de 230?"),
+
+        // ── Agent loop (J2): the model sees results from the areas the user shares ──────────────────
+        new("Agente: Nubank, finanças liberadas", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = true, share_notes = true RETURNING share_agenda, share_finances, share_notes",
+            "quanto gastei no cartão Nubank este mês? se passou de 2 mil, cria uma tarefa pra revisar os gastos"),
+        new("Agente: Nubank, finanças fechadas", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = false, share_notes = true RETURNING share_agenda, share_finances, share_notes",
+            "quanto gastei no cartão Nubank este mês? se passou de 2 mil, cria uma tarefa pra revisar os gastos"),
+        new("Agente: atrasadas pra sexta", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = false, share_notes = false RETURNING share_agenda, share_finances, share_notes",
+            "quais tarefas estão atrasadas? muda o prazo de todas pra sexta"),
+        new("Agente: tudo fechado", "quais tarefas estão atrasadas? muda o prazo de todas pra sexta"),
+        new("Agente: só escritas", "cria a tarefa comprar pão e me lembra amanhã às 9h de passar na padaria"),
+        new("Agente: lembrete antes de cada compromisso", "?UPDATE assistant.ast001_assistant_profile SET share_agenda = true, share_finances = false, share_notes = false RETURNING share_agenda, share_finances, share_notes",
+            "o que tenho amanhã? cria um lembrete 30 minutos antes de cada compromisso"),
     ];
 
     [LiveGeminiFact]
@@ -222,20 +234,21 @@ public sealed class AssistantLiveTests(AssistantLiveFactory factory, ITestOutput
         await using var connection = await factory.OpenAsync();
         await using var cmd = new NpgsqlCommand(
             """
-            SELECT coalesce(command_name, '—'), status, coalesce(arguments::text, ''), coalesce(error, ''), latency_ms, prompt_tokens, completion_tokens
+            SELECT coalesce(command_name, '—'), status, coalesce(arguments::text, ''), coalesce(error, ''), latency_ms, prompt_tokens, completion_tokens,
+                   coalesce(step, 0), thinking_tokens
               FROM assistant.ast004_command_invocation
              WHERE created_at >= @since
-             ORDER BY created_at
+             ORDER BY created_at, id
             """, connection);
         cmd.Parameters.AddWithValue("since", since);
         await using var reader = await cmd.ExecuteReaderAsync();
         var sb = new StringBuilder();
         while (await reader.ReadAsync())
         {
-            sb.Append($"- 🛠️ `{reader.GetString(0)}` **{reader.GetString(1)}** `{reader.GetString(2)}`");
+            sb.Append($"- {reader.GetInt16(7)}. 🛠️ `{reader.GetString(0)}` **{reader.GetString(1)}** `{reader.GetString(2)}`");
             if (reader.GetString(3).Length > 0)
                 sb.Append($" — error: {reader.GetString(3)}");
-            sb.Append($" _(model {reader.GetInt64(4)} ms, {reader.GetInt32(5)}+{reader.GetInt32(6)} tokens)_");
+            sb.Append($" _(model {reader.GetInt64(4)} ms, {reader.GetInt32(5)}+{reader.GetInt32(6)} tokens, thinking {reader.GetInt32(8)})_");
             sb.Append('\n');
         }
         return sb.ToString();

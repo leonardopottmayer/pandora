@@ -145,7 +145,22 @@ public sealed class CapturingTelegramSender : ITelegramSender
 
     public IReadOnlyList<(string Text, IReadOnlyList<TelegramRenderedButton> Buttons)> Sent => [.. _sent];
 
-    public void Clear() => _sent.Clear();
+    private readonly ConcurrentQueue<(byte[] Audio, TimeSpan Duration)> _voices = new();
+
+    /// <summary>The voice notes sent, in order.</summary>
+    public IReadOnlyList<(byte[] Audio, TimeSpan Duration)> Voices => [.. _voices];
+
+    public void Clear()
+    {
+        _sent.Clear();
+        _voices.Clear();
+    }
+
+    public Task SendVoiceAsync(string bot, string chatId, byte[] audio, TimeSpan duration, CancellationToken ct = default)
+    {
+        _voices.Enqueue((audio, duration));
+        return Task.CompletedTask;
+    }
 
     public Task SendAsync(string bot, string chatId, string text,
         IReadOnlyList<TelegramRenderedButton>? buttons = null, CancellationToken ct = default)

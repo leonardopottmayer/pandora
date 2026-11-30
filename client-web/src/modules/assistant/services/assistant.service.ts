@@ -1,6 +1,9 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   AssistantProfile,
+  AssistantStreamEvent,
+  AssistantUsage,
+  AssistantVoice,
   AssistantProvider,
   InterpretResult,
   Invocation,
@@ -17,6 +20,63 @@ export async function getProfile(): Promise<AssistantProfile> {
 
 export async function saveProfile(profile: AssistantProfile): Promise<void> {
   await apiClient.post(`${BASE}/profile`, profile)
+}
+
+export async function getUsage(): Promise<AssistantUsage> {
+  const { data } = await apiClient.get<AssistantUsage>(`${BASE}/usage`)
+  return data
+}
+
+export async function listVoices(): Promise<AssistantVoice[]> {
+  const { data } = await apiClient.get<AssistantVoice[]>(`${BASE}/voices`)
+  return data
+}
+
+/** Speaks a text in the assistant's voice and persona (or in `voice`, to try one). Returns the audio. */
+export async function speak(text: string, voice?: string | null): Promise<Blob> {
+  const { data } = await apiClient.post<Blob>(`${BASE}/speech`, { text, voice: voice ?? null }, { responseType: 'blob' })
+  return data
+}
+
+/** Plays audio once and frees it when done. Browsers may refuse to play without a recent user gesture. */
+/** Plays audio until it ends or `signal` aborts; `onLevel` gets its loudness (0 to 1) every frame. */
+export function play(audio: Blob, onLevel?: (level: number) => void, signal?: AbortSignal): Promise<void> {
+  const url = URL.createObjectURL(audio)
+  const element = new Audio(url)
+  let frame = 0
+  let context: AudioContext | undefined
+  // With onLevel, the audio goes through an analyser that reports its loudness (0 to 1) every frame.
+  if (onLevel) {
+    context = new AudioContext()
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 256
+    context.createMediaElementSource(element).connect(analyser)
+    analyser.connect(context.destination)
+    const samples = new Uint8Array(analyser.fftSize)
+    const tick = () => {
+      analyser.getByteTimeDomainData(samples)
+      let peak = 0
+      for (const s of samples) peak = Math.max(peak, Math.abs(s - 128))
+      onLevel(peak / 128)
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+  }
+  return new Promise((resolve) => {
+    const done = () => {
+      cancelAnimationFrame(frame)
+      onLevel?.(0)
+      void context?.close()
+      URL.revokeObjectURL(url)
+      resolve()
+    }
+    element.onended = done
+    signal?.addEventListener('abort', () => {
+      element.pause()
+      done()
+    }, { once: true })
+    element.play().catch(done)
+  })
 }
 
 export async function listProviders(): Promise<AssistantProvider[]> {
@@ -38,13 +98,57 @@ export async function testProvider(
   return data
 }
 
-/** Interprets one sentence and, when it maps cleanly to a command, executes it inline. */
-export async function interpret(text: string, conversationId?: string): Promise<InterpretResult> {
-  const { data } = await apiClient.post<InterpretResult>(`${BASE}/interpret`, {
-    text,
-    conversationId: conversationId ?? null,
-  })
-  return data
+interface SseEvent {
+  event: string
+  data: unknown
+}
+
+/** The complete server-sent events at the start of `text`, and how many characters they took. */
+function parseSse(text: string): { events: SseEvent[]; consumed: number } {
+  const events: SseEvent[] = []
+  let consumed = 0
+  for (let end = text.indexOf('\n\n'); end !== -1; end = text.indexOf('\n\n', consumed)) {
+    let event = 'message'
+    let data = ''
+    for (const line of text.slice(consumed, end).split('\n')) {
+      if (line.startsWith('event:')) event = line.slice(6).trim()
+      else if (line.startsWith('data:')) data += line.slice(5).trim()
+    }
+    if (data) events.push({ event, data: JSON.parse(data) })
+    consumed = end + 2
+  }
+  return { events, consumed }
+}
+
+/**
+ * Interprets one sentence as a stream: `onEvent` gets each step while the turn runs (rounds, tools, the
+ * text as the model writes it), and the promise resolves with the turn's result.
+ */
+export async function interpretStream(
+  text: string,
+  conversationId: string | undefined,
+  onEvent: (event: AssistantStreamEvent) => void,
+): Promise<InterpretResult> {
+  let seen = 0
+  const { data } = await apiClient.post<string>(
+    `${BASE}/interpret/stream`,
+    { text, conversationId: conversationId ?? null },
+    {
+      responseType: 'text',
+      onDownloadProgress: (progress) => {
+        const body = (progress.event?.target as XMLHttpRequest | undefined)?.responseText
+        if (!body) return
+        const { events, consumed } = parseSse(body.slice(seen))
+        seen += consumed
+        for (const e of events) if (e.event !== 'done' && e.event !== 'error') onEvent(e.data as AssistantStreamEvent)
+      },
+    },
+  )
+  const { events } = parseSse(data)
+  const done = events.find((e) => e.event === 'done')
+  if (done) return done.data as InterpretResult
+  const error = events.find((e) => e.event === 'error')?.data as { message?: string } | undefined
+  throw new Error(error?.message ?? 'The assistant did not answer.')
 }
 
 /** Interprets a voice note: transcribed first, then run like a typed sentence. */
