@@ -198,7 +198,8 @@ O módulo nunca fala com a Bot API. Sequência completa: [Fluxo do Telegram](../
   os mesmos comandos Confirmar/Cancelar, respondendo com o resultado ou "expirou / já respondido".
 - As respostas são publicadas como **`SendAssistantReply`** do Channels dentro de uma unit of work do
   Assistant, então vão pelo outbox transacional (`assistant.tars_outbox_message`) e o relay as entrega
-  depois do commit. O Channels quebra respostas acima de 4096 caracteres. Ver [Mensageria](../../../architecture/pt-BR/messaging.md).
+  depois do commit. O Channels quebra respostas acima de 4096 caracteres. Ver [Mensageria](../../../architecture/pt-BR/messaging.md). Uma resposta falada segue como
+  **`SendAssistantVoice`** do Channels (uma nota OGG/Opus feita no Assistant), do mesmo jeito.
 
 O console web roda o pipeline inline na requisição HTTP; o Telegram roda no subscriber.
 

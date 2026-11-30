@@ -266,8 +266,13 @@ hurting the result stays.
   button stops the voice, and so does sending or recording. Since Tars.Ai 0.5.1 the audio ends clean:
   newer models send a whole WAV with a C2PA chunk after the samples, which 0.5.0 wrapped again and played
   as noise.
-- The web chat plays the reply after it is written. Telegram voice notes (`sendVoice`, OGG/Opus) are
-  **J7b**.
+- **Telegram (J7b, 2026-11-30):** the text goes at once, as before, and the same reply follows as a
+  voice note a few seconds later (the user's choice over one voice message with a caption). The WAV is
+  encoded to OGG/Opus at 32 kbps in the Assistant (Concentus, managed code: no native codec in the
+  container), about a tenth of the size, so it rides the outbox as `SendAssistantVoice`; Channels sends it
+  with Tars.Communication.Telegram's `SendVoiceAsync` (0.6.0). Same rule as the web: always, or only
+  after a voice note. Button taps (confirm/cancel) answer in text only. Measured live: a 4.5 s note is
+  18 KB.
 - Speech tokens do not count against the monthly budget yet.
 
 ### J8: Jarvis mode (screen)

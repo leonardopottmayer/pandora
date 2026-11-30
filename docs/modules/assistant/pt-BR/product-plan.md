@@ -270,8 +270,12 @@ resultado.
   um botão para a voz, e mandar ou gravar também para. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
   modelos novos mandam um WAV inteiro com um bloco C2PA depois das amostras, que a 0.5.0 embrulhava de novo
   e tocava como chiado.
-- O chat do web toca a resposta depois de escrita. Mensagem de voz no Telegram (`sendVoice`, OGG/Opus) é a
-  **J7b**.
+- **Telegram (J7b, 2026-11-30):** o texto sai na hora, como antes, e a mesma resposta segue como mensagem
+  de voz uns segundos depois (escolha do usuário, em vez de um áudio só com legenda). O WAV vira OGG/Opus a
+  32 kbps no Assistant (Concentus, código gerenciado: sem codec nativo no container), cerca de um décimo do
+  tamanho, então cabe na outbox como `SendAssistantVoice`; o Channels manda com o `SendVoiceAsync` do
+  Tars.Communication.Telegram (0.6.0). Mesma regra do web: sempre, ou só depois de um áudio. Toques nos
+  botões (confirmar/cancelar) respondem só em texto. Medido ao vivo: uma nota de 4,5 s tem 18 KB.
 - Os tokens da fala ainda não contam no orçamento mensal.
 
 ### J8: modo Jarvis (tela)

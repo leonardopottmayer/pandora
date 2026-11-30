@@ -39,6 +39,8 @@
     <!-- Tars: Feature flags and authorization -->
     <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.1.0" />
     <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.1.0" />
+    <!-- Voice notes for Telegram: OGG/Opus in managed code, no native codec in the container. -->
+    <PackageReference Include="Concentus" Version="2.2.3" />
   </ItemGroup>
 
 </Project>

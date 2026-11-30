@@ -199,7 +199,8 @@ The module never talks to the Bot API. Full sequence: [Telegram flow](../../../a
   and sends the same Confirm/Cancel commands, replying with the outcome or "expired / already answered".
 - Replies are published as Channels' **`SendAssistantReply`** inside an Assistant unit of work, so they
   ride the transactional outbox (`assistant.tars_outbox_message`) and the relay delivers them after
-  commit. Channels splits replies over 4096 characters. See [Messaging](../../../architecture/en/messaging.md).
+  commit. Channels splits replies over 4096 characters. A spoken reply follows as Channels'
+  **`SendAssistantVoice`** (an OGG/Opus note encoded in the Assistant), the same way. See [Messaging](../../../architecture/en/messaging.md).
 
 The web console runs the pipeline inline in the HTTP request; Telegram runs it in the subscriber.
 

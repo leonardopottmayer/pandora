@@ -72,4 +72,39 @@ public sealed class SpeechLiveTests(AssistantLiveFactory factory, ITestOutputHel
             Assert.True(audio.Data.Length > 44);
         }
     }
+
+    /// <summary>
+    /// With spoken replies always on, a Telegram message gets its text and then an OGG/Opus voice note, written
+    /// next to the report as <c>pandora-telegram-voice.ogg</c> to be listened to.
+    /// </summary>
+    [LiveGeminiFact]
+    public async Task A_telegram_reply_is_followed_by_a_voice_note()
+    {
+        await factory.ReseedAsync();
+        await using (var connection = await factory.OpenAsync())
+        await using (var update = new Npgsql.NpgsqlCommand(
+            "UPDATE assistant.ast001_assistant_profile SET voice_mode = 'tts', voice_reply = 'always'", connection))
+            await update.ExecuteNonQueryAsync();
+        factory.Telegram.Clear();
+
+        var started = DateTime.UtcNow;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var @event = new Pottmayer.Pandora.Modules.Channels.Contracts.InboundMessageReceived(
+                Guid.CreateVersion7(), DateTimeOffset.UtcNow, UserId, "telegram", "assistant", "oi, tudo bem por aí?", null, null);
+            foreach (var handler in scope.ServiceProvider.GetServices<Pottmayer.Tars.Messaging.Abstractions.IIntegrationEventHandler<
+                         Pottmayer.Pandora.Modules.Channels.Contracts.InboundMessageReceived>>())
+                await handler.HandleAsync(@event);
+        }
+        await factory.DrainOutboxAsync("assistant", "channels");
+
+        var text = Assert.Single(factory.Telegram.Sent).Text;
+        var voice = Assert.Single(factory.Telegram.Voices);
+        var folder = Path.GetDirectoryName(Environment.GetEnvironmentVariable("PANDORA_LIVE_REPORT")) ?? Path.GetTempPath();
+        var path = Path.Combine(folder, "pandora-telegram-voice.ogg");
+        await File.WriteAllBytesAsync(path, voice.Audio);
+        output.WriteLine($"Text: {text}");
+        output.WriteLine($"Voice: {voice.Audio.Length} bytes, {voice.Duration.TotalSeconds:F1} s, {(DateTime.UtcNow - started).TotalMilliseconds:F0} ms → {path}");
+        Assert.Equal("OggS", System.Text.Encoding.ASCII.GetString(voice.Audio, 0, 4));
+    }
 }

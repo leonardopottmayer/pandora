@@ -23,6 +23,9 @@ public sealed class FakeTelegramClient : ITelegramClient
         return Task.FromResult(new TelegramSendResult(message.ChatId, MessageId, DateTimeOffset.UnixEpoch));
     }
 
+    public Task<TelegramSendResult> SendVoiceAsync(TelegramVoice voice, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException();
+
     public Task AnswerCallbackQueryAsync(string callbackQueryId, string? text = null, CancellationToken cancellationToken = default)
     {
         AnsweredCallbacks.Add(callbackQueryId);
