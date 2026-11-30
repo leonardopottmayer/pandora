@@ -4,6 +4,8 @@ using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
 using Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Errors;
 using Pottmayer.Pandora.Modules.Assistant.Domain.Ports.Repositories;
+using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
+using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Integrations.Abstractions.Ports;
 using Pottmayer.Tars.Ai.Abstractions;
 using Pottmayer.Tars.Ai.Speech.Abstractions;
@@ -15,13 +17,15 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.Speak;
 
 /// <summary>
-/// Synthesizes the text with the profile's voice (or the one being tried) and a style built from the
-/// persona (<see cref="AssistantSpeech"/>), through the chat provider's speech client and the user's key.
+/// Synthesizes the text with the profile's voice (or the one being tried), in the assistant's locale or else
+/// the account's language, with notes built from the persona (<see cref="AssistantSpeech"/>), through the
+/// chat provider's speech client and the user's key.
 /// </summary>
 public sealed class SpeakCommandHandler(
     IUnitOfWorkFactory factory,
     IExternalCredentialProvider credentials,
     ISpeechClientFactory speech,
+    IUserPreferencesReader preferences,
     IOptions<AssistantOptions> options) : CommandHandlerBase<SpeakCommand, SpeechDto>
 {
     protected override async Task<Result<SpeechDto>> HandleAsync(SpeakCommand request, CancellationToken ct)
@@ -56,12 +60,14 @@ public sealed class SpeakCommandHandler(
         if (client.Voices.All(v => v.Name != voice))
             return Fail(AssistantErrors.UnknownVoice(voice));
 
-        var locale = AssistantToolContextResolver.For(input.UserId, profile, TimeZoneInfo.Utc).Locale;
+        var locale = profile.LocaleOverride is { Length: > 0 } chosen ? chosen
+            : (await preferences.GetAsync(input.UserId, ct))?.Language ?? AssistantToolContext.DefaultLocale;
+        var language = AssistantSpeech.Language(locale);
         try
         {
             // ponytail: speech tokens are not recorded against the monthly budget; add a usage row if TTS gets heavy.
             var audio = await client.SynthesizeAsync(new SpeechRequest(
-                options.Value.SpeechModel, text, voice, AssistantSpeech.Style(profile, locale), key.Value), ct);
+                options.Value.SpeechModel, text, voice, AssistantSpeech.Style(profile, language), key.Value, language), ct);
             return Ok(new SpeechDto(audio.Data, audio.MimeType));
         }
         catch (AiException)

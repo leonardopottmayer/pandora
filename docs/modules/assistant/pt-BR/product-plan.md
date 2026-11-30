@@ -259,8 +259,17 @@ resultado.
 - `voice_mode` é `off`/`tts` (o `live` vem com a J9); `voice_reply` `always`/`when-spoken`; `voice_name`
   escolhida entre as vozes do gênero nas configurações, com um botão "Ouvir".
 - Modelo `Pandora:Assistant:SpeechModel`, padrão `gemini-3.8-flash-lite-tts`: medido ao vivo, ~3,5 s por
-  frase contra ~5–6 s dos outros. A instrução de estilo molda a voz e nunca é lida em voz alta (conferido
-  transcrevendo o áudio de volta).
+  frase contra ~5–6 s dos outros.
+- **Como se pede a fala (Tars.Ai 0.5.0):** a persona vai como notas de direção (sotaque, estilo, ritmo,
+  idade, uma por linha) acima do texto, sob um título de transcrição, e o código de idioma vem do idioma
+  da conta (ou do idioma próprio do assistente). O primeiro formato, uma instrução em inglês na frente do
+  texto, às vezes era lido em voz alta (1 em 6 ao vivo) e soava gringo; as notas nunca foram lidas em 18
+  tentativas ao vivo (conferido transcrevendo o áudio de volta). Esses modelos recusam instrução de
+  sistema, então as notas vão na mesma mensagem.
+- Quando a resposta é falada, o texto aparece junto com o áudio (fica segurado enquanto a fala é gerada);
+  um botão para a voz, e mandar ou gravar também para. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
+  modelos novos mandam um WAV inteiro com um bloco C2PA depois das amostras, que a 0.5.0 embrulhava de novo
+  e tocava como chiado.
 - O chat do web toca a resposta depois de escrita. Mensagem de voz no Telegram (`sendVoice`, OGG/Opus) é a
   **J7b**.
 - Os tokens da fala ainda não contam no orçamento mensal.
@@ -275,6 +284,18 @@ Uma segunda visualização na tela do assistente, sem tirar a atual.
 - **Do lado, um terminal:** o que ele está fazendo, passo a passo (rodada, tool chamada, resultado,
   área enviada ao modelo), em tempo real pelo mesmo canal do streaming da J5.
 - **Primeiro um protótipo** para fechar o visual; depois a tela.
+
+**Resultado (2026-11-29):** uma aba "Modo Jarvis" ao lado de Conversa e Histórico, feita direto no app (o
+protótipo é a tela).
+
+- **O orb:** só CSS, nos tons da cor de destaque (`--ant-color-primary*`), então segue o tema. Parado ele
+  respira; pensando, dois arcos giram e ele pulsa mais rápido; falando, o tamanho acompanha o volume da
+  voz (um analisador do Web Audio enquanto a resposta toca) e saem ondas dele. Parado com menos animação.
+- **O log:** hora, tipo (você, loop, ação, resp, erro, voz) e texto, alimentado pelos eventos do
+  streaming; a resposta sendo escrita aparece com um cursor. Dura a visita.
+- **Maximizar:** o orb sozinho no meio da tela (a tela cheia do navegador quando ele deixa), com o brilho
+  vazando para o fundo, um mostrador em volta, a resposta como legenda e a caixa de texto embaixo. Esc
+  fecha.
 
 ### J9: conversa ao vivo (depois)
 

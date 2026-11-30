@@ -255,8 +255,17 @@ hurting the result stays.
 - `voice_mode` is `off`/`tts` (`live` comes with J9); `voice_reply` `always`/`when-spoken`; `voice_name`
   picked from the gender's voices in the settings, with a "Listen" button.
 - Model `Pandora:Assistant:SpeechModel`, default `gemini-3.8-flash-lite-tts`: measured live, ~3.5 s per
-  sentence against ~5–6 s for the others. The style instruction shapes the voice and is never read aloud
-  (checked by transcribing the audio back).
+  sentence against ~5–6 s for the others.
+- **How it is asked to speak (Tars.Ai 0.5.0):** the persona goes as director's notes (accent, style, pace,
+  age, one per line) above the text under a transcript heading, and the language code comes from the
+  account's language (or the assistant's own locale). The first format, an English instruction in front
+  of the text, was now and then read aloud (1 in 6 live) and sounded foreign; the notes were never read
+  aloud in 18 live tries (checked by transcribing the audio back). These models refuse a system
+  instruction, so the notes go in the same message.
+- When the reply is spoken, its text appears together with the audio (held while the speech is made); a
+  button stops the voice, and so does sending or recording. Since Tars.Ai 0.5.1 the audio ends clean:
+  newer models send a whole WAV with a C2PA chunk after the samples, which 0.5.0 wrapped again and played
+  as noise.
 - The web chat plays the reply after it is written. Telegram voice notes (`sendVoice`, OGG/Opus) are
   **J7b**.
 - Speech tokens do not count against the monthly budget yet.
@@ -271,6 +280,18 @@ A second view on the assistant screen, keeping the current one.
 - **Beside it, a terminal:** what it is doing, step by step (round, tool called, result, area sent to
   the model), live through the J5 streaming channel.
 - **A prototype first** to settle the look; then the screen.
+
+**Result (2026-11-29):** a "Jarvis mode" tab beside Chat and History, built straight in the app (the
+prototype is the screen).
+
+- **The orb:** CSS only, in the accent's tones (`--ant-color-primary*`), so it follows the theme. Idle it
+  breathes; thinking, two arcs spin and it pulses faster; speaking, its size follows the voice's loudness
+  (a Web Audio analyser while the reply plays) and ripples leave it. Still with reduced motion.
+- **The log:** time, kind (you, round, tool, reply, error, voice) and text, fed by the stream's events;
+  the reply being written shows with a cursor. It lasts the visit.
+- **Maximize:** the orb alone in the middle of the screen (the browser's full screen when it allows it),
+  its glow spilling onto the background, a dial around it, the reply as a caption and the input below.
+  Esc closes it.
 
 ### J9: live conversation (later)
 

@@ -5,9 +5,9 @@ using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
 namespace Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
 
 /// <summary>
-/// How a reply is spoken: the voice (the user's pick, or a default for the persona's gender), a style
-/// instruction built from the persona so the tone reaches the intonation, and the text with the markup a
-/// voice would read aloud taken out.
+/// How a reply is spoken: the voice (the user's pick, or a default for the persona's gender), the language
+/// (the account's), director's notes built from the persona so the tone reaches the intonation, and the text
+/// with the markup a voice would read aloud taken out.
 /// </summary>
 public static partial class AssistantSpeech
 {
@@ -17,22 +17,31 @@ public static partial class AssistantSpeech
     public static string Voice(AssistantProfile profile) =>
         profile.VoiceName ?? (profile.PersonaGender == PersonaGender.Masculine ? "Charon" : "Kore");
 
-    public static string Style(AssistantProfile profile, string locale)
+    /// <summary>The speech language for an account language: "pt-BR", or "en-US" for English.</summary>
+    public static string Language(string locale) =>
+        locale.StartsWith("pt", StringComparison.OrdinalIgnoreCase) ? "pt-BR"
+        : locale.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "en-US"
+        : locale;
+
+    /// <summary>
+    /// The director's notes, one aspect per line. Portuguese asks for a native accent too: without it the
+    /// voices sounded foreign.
+    /// </summary>
+    public static string Style(AssistantProfile profile, string language)
     {
-        var parts = new List<string>
-        {
-            locale.StartsWith("pt", StringComparison.OrdinalIgnoreCase) ? "Say in Brazilian Portuguese" : "Say",
-            profile.PersonaStyle == PersonaStyle.Sarcastic ? "with dry, deadpan sarcasm"
-            : profile.PersonaStyle == PersonaStyle.Witty ? "playfully, with a smile in the voice"
-            : profile.PersonaStyle == PersonaStyle.Buddy ? "relaxed and warm, like a close friend"
-            : profile.PersonaStyle == PersonaStyle.Butler ? "politely and formally, with understated irony"
-            : "in a clear, friendly tone",
-        };
+        var lines = new List<string>();
+        if (language == "pt-BR")
+            lines.Add("Accent: native Brazilian Portuguese, with natural Brazilian pronunciation and rhythm.");
+        lines.Add("Style: " + (profile.PersonaStyle == PersonaStyle.Sarcastic ? "dry, deadpan sarcasm."
+            : profile.PersonaStyle == PersonaStyle.Witty ? "playful, with a smile in the voice."
+            : profile.PersonaStyle == PersonaStyle.Buddy ? "relaxed and warm, like a close friend."
+            : profile.PersonaStyle == PersonaStyle.Butler ? "polite and formal, with understated irony."
+            : "clear and friendly."));
         if (profile.SpeechRegister == SpeechRegister.Casual)
-            parts.Add("at a relaxed, conversational pace");
+            lines.Add("Pace: relaxed, conversational.");
         if (profile.PersonaAge is { } age)
-            parts.Add($"sounding about {age} years old");
-        return string.Join(", ", parts);
+            lines.Add($"Age: sounds about {age} years old.");
+        return string.Join('\n', lines);
     }
 
     /// <summary>The reply without markdown (bold, headings, code marks), capped at <see cref="MaxTextLength"/>.</summary>

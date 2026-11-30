@@ -23,17 +23,17 @@ public sealed class SpeakCommandHandlerTests
         return profile;
     }
 
-    private static (SpeakCommandHandler Handler, FakeSpeechClient Speech) Build(AssistantProfile profile)
+    private static (SpeakCommandHandler Handler, FakeSpeechClient Speech) Build(AssistantProfile profile, string language = "pt-BR")
     {
         var context = new FakeDataContext().Register<IAssistantProfileRepository>(new FakeAssistantProfileRepository(profile));
         var speech = new FakeSpeechClient();
         var handler = new SpeakCommandHandler(new FakeUnitOfWorkFactory(context), FakeExternalCredentialProvider.WithKey("k"), speech,
-            Options.Create(new AssistantOptions { SpeechModel = "tts-model" }));
+            FakeUserPreferencesReader.With("UTC", language), Options.Create(new AssistantOptions { SpeechModel = "tts-model" }));
         return (handler, speech);
     }
 
     [Fact]
-    public async Task Speaks_with_the_gender_default_voice_and_a_style_from_the_persona_without_markup()
+    public async Task Speaks_with_the_gender_default_voice_the_account_language_and_notes_from_the_persona_without_markup()
     {
         var (handler, speech) = Build(Profile());
 
@@ -41,8 +41,22 @@ public sealed class SpeakCommandHandlerTests
 
         Assert.Equal("audio/wav", result.Value!.MimeType);
         var sent = speech.LastRequest!;
-        Assert.Equal(("tts-model", "Charon", "Você gastou R$ 2.712.", "k"), (sent.Model, sent.Voice, sent.Text, sent.ApiKey));
-        Assert.Equal("Say in Brazilian Portuguese, with dry, deadpan sarcasm, at a relaxed, conversational pace, sounding about 30 years old", sent.Style);
+        Assert.Equal(("tts-model", "Charon", "Você gastou R$ 2.712.", "k", "pt-BR"), (sent.Model, sent.Voice, sent.Text, sent.ApiKey, sent.Language));
+        Assert.Equal(
+            "Accent: native Brazilian Portuguese, with natural Brazilian pronunciation and rhythm.\n" +
+            "Style: dry, deadpan sarcasm.\nPace: relaxed, conversational.\nAge: sounds about 30 years old.",
+            sent.Style);
+    }
+
+    [Fact]
+    public async Task An_english_account_speaks_american_english_without_the_accent_note()
+    {
+        var (handler, speech) = Build(Profile(), language: "en");
+
+        await handler.Handle(new SpeakCommand(new SpeakInput(User, "You spent a lot.")), CancellationToken.None);
+
+        Assert.Equal("en-US", speech.LastRequest!.Language);
+        Assert.StartsWith("Style:", speech.LastRequest.Style);
     }
 
     [Fact]

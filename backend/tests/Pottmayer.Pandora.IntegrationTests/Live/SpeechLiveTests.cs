@@ -52,14 +52,14 @@ public sealed class SpeechLiveTests(AssistantLiveFactory factory, ITestOutputHel
 
         foreach (var (voice, style) in new[]
                  {
-                     ("Charon", "Say in Brazilian Portuguese, with dry, deadpan sarcasm, like a witty AI butler"),
-                     ("Kore", "Say in Brazilian Portuguese, relaxed and friendly, like a close friend chatting"),
+                     ("Charon", "Accent: native Brazilian Portuguese, with natural Brazilian pronunciation and rhythm.\nStyle: dry, deadpan sarcasm, like a witty AI butler."),
+                     ("Kore", "Accent: native Brazilian Portuguese, with natural Brazilian pronunciation and rhythm.\nStyle: relaxed and friendly, like a close friend chatting."),
                  })
         {
             var started = DateTime.UtcNow;
             var audio = await client.SynthesizeAsync(new SpeechRequest(speechModel,
                 "Você gastou dois mil setecentos e doze reais no Nubank este mês. Criei a tarefa pra revisar, chefe.",
-                voice, style, key));
+                voice, style, key, "pt-BR"));
             var path = Path.Combine(folder, $"pandora-speech-{voice}.wav");
             await File.WriteAllBytesAsync(path, audio.Data);
             output.WriteLine($"{voice}: {audio.Data.Length} bytes ({(audio.Data.Length - 44) / 48000.0:F1} s of audio) in {(DateTime.UtcNow - started).TotalMilliseconds:F0} ms → {path}");

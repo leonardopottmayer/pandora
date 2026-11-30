@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Input, Spin, Table, Tabs, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { AudioOutlined, PlusOutlined, RobotOutlined, SendOutlined, StopOutlined } from '@ant-design/icons'
+import { AudioOutlined, MutedOutlined, PlusOutlined, RobotOutlined, SendOutlined, StopOutlined } from '@ant-design/icons'
 import { onAccent } from '@/app/theme'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
@@ -20,6 +20,7 @@ import {
 } from '../hooks/useAssistant'
 import { play } from '../services/assistant.service'
 import { toWav, useVoiceRecorder, voiceSupported } from '../hooks/useVoiceRecorder'
+import { JarvisView, type LogKind, type LogLine } from '../components/JarvisView'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
 const STATUS_COLOR: Record<InvocationStatus, string> = {
@@ -40,6 +41,7 @@ const EXAMPLES = ['reminder', 'agenda', 'spending', 'notes'] as const
 
 const HISTORY_TAB = 'history'
 const CHAT_TAB = 'chat'
+const JARVIS_TAB = 'jarvis'
 
 function StatusTag({ status }: { status: InvocationStatus }) {
   const { t } = useTranslation()
@@ -80,7 +82,8 @@ export function AssistantPage() {
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tab = searchParams.get('tab') === HISTORY_TAB ? HISTORY_TAB : CHAT_TAB
+  const requestedTab = searchParams.get('tab')
+  const tab = requestedTab === HISTORY_TAB || requestedTab === JARVIS_TAB ? requestedTab : CHAT_TAB
 
   const { data: profile, error: profileError } = useAssistantProfile()
   const { data: invocations, isLoading, error: invocationsError } = useInvocations()
@@ -91,13 +94,53 @@ export function AssistantPage() {
   const voice = useVoiceRecorder(handleVoiceNote)
   const speak = useSpeak()
 
-  /** Speaks a reply when the profile asks for spoken replies (always, or only after a voice note). */
-  async function speakReply(reply: string, spoken: boolean) {
-    if (profile?.voiceMode !== 'tts' || (profile.voiceReply === 'when-spoken' && !spoken) || !reply.trim()) return
+  // The Jarvis view's log of this visit, and whether a reply is being played.
+  const [log, setLog] = useState<LogLine[]>([])
+  const [speaking, setSpeaking] = useState(false)
+  const orbRef = useRef<HTMLDivElement>(null)
+  const addLog = (kind: LogKind, line: string) =>
+    setLog((current) => [...current, { id: current.length, at: new Date(), kind, text: line }])
+
+  // While a spoken reply is prepared, the thread keeps to what it showed before the turn (these ids), so
+  // the reply's text appears together with its audio.
+  const [held, setHeld] = useState<Set<string> | null>(null)
+  // The running turn's message, shown above the reply until the reply appears.
+  const [pending, setPending] = useState<string | null>(null)
+  const stopRef = useRef<AbortController | null>(null)
+
+  /** Whether the profile speaks this turn's reply: always, or only after a voice note. */
+  const willSpeak = (spoken: boolean) => profile?.voiceMode === 'tts' && (profile.voiceReply === 'always' || spoken)
+
+  function stopSpeaking() {
+    stopRef.current?.abort()
+  }
+
+  /** Shows the turn's reply; when it is spoken, once its audio is ready, and then plays it. */
+  async function finishTurn(reply: string, spoken: boolean) {
+    let audio: Blob | null = null
+    if (willSpeak(spoken) && reply.trim()) {
+      try {
+        audio = await speak.mutateAsync({ text: reply })
+      } catch (err) {
+        message.error(toErrorMessage(err, t('assistant.bar.speechError')))
+      }
+    }
+    setHeld(null)
+    setPending(null)
+    addLog('reply', reply)
+    if (!audio) return
+
+    addLog('voice', t('assistant.jarvis.speaking'))
+    const controller = new AbortController()
+    stopRef.current = controller
+    setSpeaking(true)
     try {
-      play(await speak.mutateAsync({ text: reply }))
-    } catch (err) {
-      message.error(toErrorMessage(err, t('assistant.bar.speechError')))
+      await play(audio, (level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), controller.signal)
+    } finally {
+      if (stopRef.current === controller) {
+        stopRef.current = null
+        setSpeaking(false)
+      }
     }
   }
 
@@ -109,12 +152,12 @@ export function AssistantPage() {
 
   const disabled = profile ? !profile.isEnabled : false
   const name = profile?.assistantName ?? t('assistant.bar.title')
-  const thinking = interpret.isPending || interpretAudio.isPending
+  const thinking = interpret.isPending || interpretAudio.isPending || held !== null
   const busy = thinking || confirmInvocation.isPending || cancelInvocation.isPending
 
   const activeConversationId = conversationId === undefined ? invocations?.[0]?.conversationId : conversationId
   const thread = (invocations ?? [])
-    .filter((i) => activeConversationId != null && i.conversationId === activeConversationId && i.shown)
+    .filter((i) => activeConversationId != null && i.conversationId === activeConversationId && i.shown && (!held || held.has(i.id)))
     .slice()
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
@@ -126,7 +169,7 @@ export function AssistantPage() {
   }, [thread.length, thinking, tab])
 
   function showTab(next: string) {
-    setSearchParams(next === HISTORY_TAB ? { tab: HISTORY_TAB } : {}, { replace: true })
+    setSearchParams(next === CHAT_TAB ? {} : { tab: next }, { replace: true })
   }
 
   function openConversation(id: string) {
@@ -137,25 +180,36 @@ export function AssistantPage() {
   async function handleSend() {
     const value = text.trim()
     if (!value || disabled || busy) return
+    stopSpeaking()
+    if (willSpeak(false)) setHeld(new Set((invocations ?? []).map((i) => i.id)))
+    setPending(value)
     try {
       setLive({ text: '', tool: null })
+      addLog('you', value)
       const result = await interpret.mutateAsync({
         text: value,
         conversationId: activeConversationId ?? undefined,
-        onEvent: (e) =>
+        onEvent: (e) => {
+          if (e.type === 'round' && e.round != null) addLog('round', t('assistant.jarvis.round', { round: e.round }))
+          if (e.type === 'tool' && e.tool) addLog('tool', e.status ? `${e.tool} → ${e.status}` : e.tool)
           setLive((current) =>
             e.type === 'delta'
               ? { ...current, text: current.text + (e.text ?? '') }
               : e.type === 'tool'
                 ? { ...current, tool: e.tool ?? null }
                 : current,
-          ),
+          )
+        },
       })
       setConversationId(result.conversationId)
       setText('')
-      void speakReply(result.message, false)
+      void finishTurn(result.message, false)
     } catch (err) {
-      message.error(toErrorMessage(err, t('assistant.bar.error')))
+      setHeld(null)
+      setPending(null)
+      const reason = toErrorMessage(err, t('assistant.bar.error'))
+      addLog('error', reason)
+      message.error(reason)
     }
   }
 
@@ -167,6 +221,7 @@ export function AssistantPage() {
   }
 
   async function handleStartRecording() {
+    stopSpeaking()
     try {
       await voice.start()
     } catch {
@@ -176,15 +231,21 @@ export function AssistantPage() {
 
   // The chat shows what was heard: the pipeline records the transcript as the user's message.
   async function handleVoiceNote(recording: Blob) {
+    if (willSpeak(true)) setHeld(new Set((invocations ?? []).map((i) => i.id)))
     try {
       const result = await interpretAudio.mutateAsync({
         audio: await toWav(recording),
         conversationId: activeConversationId ?? undefined,
       })
       setConversationId(result.conversationId)
-      void speakReply(result.message, true)
+      setPending(result.transcript)
+      addLog('you', result.transcript ?? t('assistant.jarvis.voiceNote'))
+      void finishTurn(result.message, true)
     } catch (err) {
-      message.error(toErrorMessage(err, t('assistant.bar.error')))
+      setHeld(null)
+      const reason = toErrorMessage(err, t('assistant.bar.error'))
+      addLog('error', reason)
+      message.error(reason)
     }
   }
 
@@ -314,9 +375,9 @@ export function AssistantPage() {
         })}
         {thinking && (
           <div className="flex flex-col gap-3">
-            {interpret.isPending && userBubble(interpret.variables?.text ?? '')}
+            {pending && userBubble(pending)}
             {assistantRow(
-              interpret.isPending && live.text ? (
+              interpret.isPending && !held && live.text ? (
                 <Typography.Text className="whitespace-pre-wrap break-words">{live.text}</Typography.Text>
               ) : (
                 <div className="flex items-center gap-2">
@@ -331,6 +392,52 @@ export function AssistantPage() {
       </>
     )
 
+  const composer = (
+    <div className="flex items-end gap-2 border-t border-solid p-3" style={{ borderColor: token.colorBorderSecondary }}>
+      <Input.TextArea
+        autoSize={{ minRows: 1, maxRows: 6 }}
+        variant="borderless"
+        value={text}
+        disabled={disabled || voice.recording}
+        placeholder={voice.recording ? t('assistant.bar.recording') : t('assistant.bar.placeholder', { name })}
+        aria-label={t('assistant.bar.placeholder', { name })}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+      {speaking && (
+        <Button
+          shape="circle"
+          icon={<MutedOutlined />}
+          title={t('assistant.bar.stopSpeaking')}
+          aria-label={t('assistant.bar.stopSpeaking')}
+          onClick={stopSpeaking}
+        />
+      )}
+      {voiceSupported && (
+        <Button
+          shape="circle"
+          danger={voice.recording}
+          icon={voice.recording ? <StopOutlined /> : <AudioOutlined />}
+          loading={interpretAudio.isPending}
+          disabled={disabled || (busy && !voice.recording)}
+          title={t(voice.recording ? 'assistant.bar.stopRecording' : 'assistant.bar.record')}
+          aria-label={t(voice.recording ? 'assistant.bar.stopRecording' : 'assistant.bar.record')}
+          onClick={voice.recording ? voice.stop : handleStartRecording}
+        />
+      )}
+      <Button
+        shape="circle"
+        type="primary"
+        icon={<SendOutlined />}
+        loading={interpret.isPending}
+        disabled={disabled || voice.recording || busy || !text.trim()}
+        title={t('assistant.bar.send')}
+        aria-label={t('assistant.bar.send')}
+        onClick={handleSend}
+      />
+    </div>
+  )
+
   const chat = (
     <SettingsSection>
       <div className="flex h-[calc(100dvh-310px)] min-h-[360px] flex-col">
@@ -338,40 +445,7 @@ export function AssistantPage() {
           {transcript}
         </div>
 
-        <div className="flex items-end gap-2 border-t border-solid p-3" style={{ borderColor: token.colorBorderSecondary }}>
-          <Input.TextArea
-            autoSize={{ minRows: 1, maxRows: 6 }}
-            variant="borderless"
-            value={text}
-            disabled={disabled || voice.recording}
-            placeholder={voice.recording ? t('assistant.bar.recording') : t('assistant.bar.placeholder', { name })}
-            aria-label={t('assistant.bar.placeholder', { name })}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          {voiceSupported && (
-            <Button
-              shape="circle"
-              danger={voice.recording}
-              icon={voice.recording ? <StopOutlined /> : <AudioOutlined />}
-              loading={interpretAudio.isPending}
-              disabled={disabled || (busy && !voice.recording)}
-              title={t(voice.recording ? 'assistant.bar.stopRecording' : 'assistant.bar.record')}
-              aria-label={t(voice.recording ? 'assistant.bar.stopRecording' : 'assistant.bar.record')}
-              onClick={voice.recording ? voice.stop : handleStartRecording}
-            />
-          )}
-          <Button
-            shape="circle"
-            type="primary"
-            icon={<SendOutlined />}
-            loading={interpret.isPending}
-            disabled={disabled || voice.recording || busy || !text.trim()}
-            title={t('assistant.bar.send')}
-            aria-label={t('assistant.bar.send')}
-            onClick={handleSend}
-          />
-        </div>
+        {composer}
       </div>
     </SettingsSection>
   )
@@ -458,7 +532,7 @@ export function AssistantPage() {
         activeKey={tab}
         onChange={showTab}
         tabBarExtraContent={
-          tab === CHAT_TAB && (
+          tab !== HISTORY_TAB && (
             <Button
               icon={<PlusOutlined />}
               disabled={thread.length === 0 || busy}
@@ -473,6 +547,22 @@ export function AssistantPage() {
         }
         items={[
           { key: CHAT_TAB, label: t('assistant.bar.tabChat'), children: chat },
+          {
+            key: JARVIS_TAB,
+            label: t('assistant.jarvis.tab'),
+            children: (
+              <SettingsSection>
+                <JarvisView
+                  state={speaking ? 'speaking' : thinking || speak.isPending ? 'thinking' : 'idle'}
+                  name={name}
+                  log={log}
+                  live={interpret.isPending && !held ? live.text : ''}
+                  orbRef={orbRef}
+                  composer={composer}
+                />
+              </SettingsSection>
+            ),
+          },
           { key: HISTORY_TAB, label: t('assistant.bar.logTitle'), children: history },
         ]}
       />

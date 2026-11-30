@@ -134,7 +134,7 @@ export function AssistantSettingsPage() {
 
   async function handleListen() {
     try {
-      play(await speak.mutateAsync({ text: t('assistant.settings.voiceSample', { name: assistantName || 'Pandora' }), voice: voiceName }))
+      void play(await speak.mutateAsync({ text: t('assistant.settings.voiceSample', { name: assistantName || 'Pandora' }), voice: voiceName }))
     } catch (err) {
       message.error(toErrorMessage(err, t('assistant.settings.voiceError')))
     }

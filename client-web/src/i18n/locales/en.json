@@ -103,6 +103,29 @@
       "voiceSample": "Hi, I'm {{name}}. This is how I sound.",
       "voiceError": "The voice could not be generated right now."
     },
+    "jarvis": {
+      "maximize": "Maximize",
+      "restore": "Restore (Esc)",
+        "tab": "Jarvis mode",
+        "log": "Log",
+        "empty": "Say or type something. What the assistant does shows up here.",
+        "speaking": "speaking the reply",
+        "voiceNote": "(voice note)",
+        "round": "round {{round}}",
+        "state": {
+          "idle": "Ready",
+          "thinking": "Thinking…",
+          "speaking": "Speaking…"
+        },
+        "kind": {
+          "you": "you",
+          "round": "loop",
+          "tool": "tool",
+          "reply": "reply",
+          "error": "error",
+          "voice": "voice"
+        }
+      },
     "bar": {
       "title": "Assistant",
       "intro": "Ask in plain language to create reminders, tasks and notes, or to look up your agenda and finances.",
@@ -133,6 +156,7 @@
       "thinking": "{{name}} is thinking…",
       "thinkingTokens": "thinking {{count}}",
       "speechError": "The reply could not be spoken.",
+      "stopSpeaking": "Stop speaking",
       "sent_one": "Sent to the model: {{area}} · {{count}} item",
       "sent_other": "Sent to the model: {{area}} · {{count}} items",
       "areas": {"agenda": "Agenda", "finances": "Finances", "notes": "Notes"},
