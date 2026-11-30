@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/leonardopottmayer/pandora/compare/v1.5.0...v1.6.0) (2026-11-30)
+
+### Features
+
+* **assistant:** Jarvis — agent loop, persona, budget, speed, voice and Jarvis mode (J0–J8) ([#61](https://github.com/leonardopottmayer/pandora/issues/61)) ([c28830c](https://github.com/leonardopottmayer/pandora/commit/c28830ca98ca4d2f0f6fb98736e5e09fdf371769))
+
 ## [1.5.0](https://github.com/leonardopottmayer/pandora/compare/v1.4.1...v1.5.0) (2026-11-28)
 
 ### Features
