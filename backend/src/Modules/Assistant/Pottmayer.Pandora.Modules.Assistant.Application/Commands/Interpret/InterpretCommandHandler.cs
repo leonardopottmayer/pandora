@@ -47,6 +47,11 @@ public sealed partial class InterpretCommandHandler(
 {
     private static readonly TimeSpan ConfirmationWindow = TimeSpan.FromMinutes(10);
 
+    /// <summary>Caps on one user message: model rounds, wall time and prompt tokens (each round re-sends the prompt).</summary>
+    private const int MaxRounds = 8;
+    private const long TurnTimeLimitMs = 30_000;
+    private const int TurnPromptTokenBudget = 80_000;
+
     /// <summary>The largest voice note the pipeline transcribes: several minutes of Opus voice.</summary>
     public const int MaxAudioBytes = 5 * 1024 * 1024;
 
@@ -151,6 +156,26 @@ public sealed partial class InterpretCommandHandler(
                 return await AnswerHeldAsync(turn, utterance, held, yes, transcript, ct);
         }
 
+        // The monthly budget. Over it, nothing reaches the model: the user is asked whether to go over it
+        // until the month ends (a held call, answered by the buttons or a "sim") or to raise it in settings.
+        var (month, monthStart) = AssistantBudget.MonthOf(now, timeZone);
+        var usedThisMonth = profile.MonthlyTokenBudget is null ? 0 : AssistantBudget.Used(
+            await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+                await context.AcquireRepository<ICommandInvocationRepository>().SumUsageSinceAsync(userId, monthStart, token),
+                cancellationToken: ct));
+        if (profile.MonthlyTokenBudget is { } budget && usedThisMonth >= budget && profile.BudgetOverrideMonth != month)
+        {
+            var culture = toolContext.IsPortuguese ? PtBr : EnUs;
+            return await RecordAsync(turn, utterance, [new Step(InvocationStatus.PendingConfirmation, AssistantBudget.CommandName,
+                JsonSerializer.Serialize(new { month }), Result: toolContext.Text(
+                    $"Você já usou {usedThisMonth.ToString("N0", culture)} dos {budget.ToString("N0", culture)} tokens do assistente este mês. " +
+                    "Quer passar do limite até o fim do mês? Se preferir, aumente o limite nas configurações do assistente.",
+                    $"You have used {usedThisMonth.ToString("N0", culture)} of your {budget.ToString("N0", culture)} assistant tokens this month. " +
+                    "Go over the limit until the month ends? Or raise the limit in the assistant settings."),
+                ExpiresAt: now + ConfirmationWindow, Round: 1)],
+                Elapsed(), transcriptionTokens, transcript, ct);
+        }
+
         var toolsByName = (await OfferedToolsAsync(turn.UserId, ct)).ToDictionary(t => t.Descriptor.Name, StringComparer.Ordinal);
         var descriptors = toolsByName.Values.Select(t => t.Descriptor).ToList();
         var toolDefinitions = descriptors
@@ -158,7 +183,7 @@ public sealed partial class InterpretCommandHandler(
             .ToList();
 
         var systemPrompt = AssistantSystemPrompt.Build(
-            localNow, timeZone.Id, prefs?.WeekStartsOn ?? DayOfWeek.Monday, toolContext.Locale, descriptors);
+            profile, localNow, timeZone.Id, prefs?.WeekStartsOn ?? DayOfWeek.Monday, toolContext.Locale, descriptors);
 
         // Multi-turn: re-send the active conversation's recent turns so a follow-up ("sim", "muda pra
         // 11h") is understood. The active-conversation window bounds it in time; the limit bounds tokens.
@@ -178,61 +203,128 @@ public sealed partial class InterpretCommandHandler(
             messages,
             Tools: toolDefinitions,
             Temperature: 0,
-            ApiKey: keyResult.Value);
+            ApiKey: keyResult.Value,
+            Reasoning: Enum.TryParse<ReasoningEffort>(options.Value.Reasoning, ignoreCase: true, out var reasoning) ? reasoning : null);
 
-        ChatCompletion completion;
-        try
+        // The agent loop: the model calls tools, sees their results (from the areas the user shares), and
+        // calls again until it answers in prose. A list shown in one round is what "ref" points at in the
+        // next. A call held for confirmation ends the turn; so does a cap, with what was done so far.
+        var listing = ReadListing(conversation.LastListingJson);
+        var steps = new List<Step>();
+        var usage = transcriptionTokens;
+        string? prose = null;
+        var stopped = false;
+        var onlyWrites = true;
+
+        // Streamed when someone listens: the text the model writes goes out as it comes.
+        async Task<ChatCompletion> CallAsync(ChatRequest request)
         {
-            completion = await client.CompleteAsync(chatRequest, ct);
+            if (input.OnEvent is not { } onEvent)
+                return await client.CompleteAsync(request, ct);
+
+            ChatCompletion? whole = null;
+            await foreach (var update in client.StreamAsync(request, ct))
+            {
+                if (update.TextDelta is { } delta)
+                    await onEvent(new AssistantStreamEvent("delta", Text: delta), ct);
+                whole = update.Completion ?? whole;
+            }
+            return whole ?? throw new AiException(profile.ChatProvider, "The stream ended without a reply.",
+                isPermanent: false, model: profile.ChatModel);
         }
-        catch (AiException ex)
-        {
-            return await RecordAsync(turn, utterance, [new Step(InvocationStatus.ProviderError, Error: ex.Message)],
-                Elapsed(), new TokenUsage(0, 0), transcript, ct);
-        }
 
-        var usage = new TokenUsage(
-            completion.Usage.PromptTokens + transcriptionTokens.PromptTokens,
-            completion.Usage.CompletionTokens + transcriptionTokens.CompletionTokens);
-
-        // Now and then the model answers a follow-up by imitating a recap from the history ("[list_tasks: …]")
-        // instead of calling the tool. Ask once more without the history: the sentence alone is clear enough.
-        if (completion.ToolCalls.Count == 0 && history.Count > 0 && LooksLikeRecap(completion.Message.Content))
+        for (var round = 1; ; round++)
         {
+            if (round > MaxRounds || Elapsed() > TurnTimeLimitMs || usage.PromptTokens > TurnPromptTokenBudget)
+            {
+                stopped = true;
+                break;
+            }
+
+            if (input.OnEvent is { } announce)
+                await announce(new AssistantStreamEvent("round", Round: round), ct);
+
+            ChatCompletion completion;
             try
             {
-                completion = await client.CompleteAsync(chatRequest with { Messages = [messages[0], messages[^1]] }, ct);
+                completion = await CallAsync(chatRequest with { Messages = [.. messages] });
+                usage = Add(usage, completion.Usage);
+
+                // Now and then the model answers a follow-up by imitating a recap from the history
+                // ("[list_tasks: …]") instead of calling the tool. Ask once more without the history: the
+                // sentence alone is clear enough.
+                if (round == 1 && completion.ToolCalls.Count == 0 && history.Count > 0 && LooksLikeRecap(completion.Message.Content))
+                {
+                    completion = await CallAsync(chatRequest with { Messages = [messages[0], messages[^1]] });
+                    usage = Add(usage, completion.Usage);
+                }
             }
             catch (AiException ex)
             {
-                return await RecordAsync(turn, utterance, [new Step(InvocationStatus.ProviderError, Error: ex.Message)],
-                    Elapsed(), usage, transcript, ct);
+                steps.Add(new Step(InvocationStatus.ProviderError, Error: ex.Message, Round: round));
+                break;
             }
-            usage = new TokenUsage(
-                usage.PromptTokens + completion.Usage.PromptTokens,
-                usage.CompletionTokens + completion.Usage.CompletionTokens);
+
+            if (completion.ToolCalls.Count == 0)
+            {
+                prose = completion.Message.Content;
+                break;
+            }
+
+            // One round can ask for several things ("lembra X e cria Y"): every call runs (or is held) on
+            // its own, in order, and gets its own invocation.
+            messages.Add(completion.Message);
+            var held = false;
+            foreach (var toolCall in completion.ToolCalls)
+            {
+                var step = await RunAsync(toolCall, toolsByName, profile.ConfirmationLevel, toolContext, listing, now, ct) with { Round = round };
+                var seen = ModelSaw(step, toolsByName, profile);
+                if (seen && step.Status != InvocationStatus.Rejected)
+                    step = step with { SentDomain = toolsByName[step.CommandName!].Domain, SentItems = step.Listed?.Count ?? 1 };
+                steps.Add(step);
+                if (input.OnEvent is { } report)
+                    await report(new AssistantStreamEvent("tool", round, step.CommandName, step.Status.Value,
+                        step.SentDomain?.ToString().ToLowerInvariant()), ct);
+                if (step.Listed is { Count: > 0 } shown)
+                    listing = shown;
+                held |= step.Status == InvocationStatus.PendingConfirmation;
+                onlyWrites &= step.Status == InvocationStatus.Executed && step.Recap is null && step.Listed is null;
+                messages.Add(ChatMessage.Tool(ForModel(step, seen)));
+            }
+
+            // A turn of writes that all went through, with nothing read, leaves the model nothing to tell; its
+            // closing words would only restate them, so the turn ends with the tools' own messages.
+            if (held || onlyWrites)
+                break;
         }
 
         var latency = Elapsed();
+        var said = string.IsNullOrWhiteSpace(prose) || LooksLikeRecap(prose) ? null : prose!.Trim();
 
-        // The model replied in prose — it is asking a question or declining. Nothing runs.
-        if (completion.ToolCalls.Count == 0)
+        // The model replied in prose without calling anything: it is asking a question or declining.
+        if (steps.Count == 0)
         {
-            var message = string.IsNullOrWhiteSpace(completion.Message.Content) || LooksLikeRecap(completion.Message.Content)
-                ? toolContext.Text("Não entendi. Pode reformular?", "I didn't understand. Could you rephrase?")
-                : completion.Message.Content!;
-            return await RecordAsync(turn, utterance, [new Step(InvocationStatus.Clarification, Result: message)],
+            var message = said ?? toolContext.Text("Não entendi. Pode reformular?", "I didn't understand. Could you rephrase?");
+            return await RecordAsync(turn, utterance, [new Step(InvocationStatus.Clarification, Result: message, Round: 1)],
                 latency, usage, transcript, ct);
         }
 
-        // One sentence can ask for several things ("lembra X e cria Y"): every tool call runs (or is held)
-        // on its own, in order, and gets its own invocation.
-        var listing = ReadListing(conversation.LastListingJson);
-        var steps = new List<Step>(completion.ToolCalls.Count);
-        foreach (var toolCall in completion.ToolCalls)
-            steps.Add(await RunAsync(toolCall, toolsByName, profile.ConfirmationLevel, toolContext, listing, now, ct));
+        var closing = stopped
+            ? string.Join("\n\n", new[] { said, toolContext.Text(
+                "Parei por aqui: o pedido ficou longo demais para uma mensagem. O que está acima foi feito.",
+                "I stopped here: the request got too long for one message. What is above was done.") }.OfType<string>())
+            : said;
+        if (BudgetWarning(profile.MonthlyTokenBudget, usedThisMonth, AssistantBudget.Used(new InvocationUsage(
+                usage.PromptTokens, 0, usage.CompletionTokens, usage.ThinkingTokens, 1)), toolContext) is { } warning)
+            closing = closing is null ? warning : $"{closing}\n\n{warning}";
 
-        return await RecordAsync(turn, utterance, steps, latency, usage, transcript, ct);
+        // With the model's own reply, the user still sees what code built (numbered lists, so "abre o 2" keeps
+        // working) and what the model could not see; the rest the reply tells in the persona's words.
+        Func<Step, bool>? showStep = said is null
+            ? null
+            : step => step.Listed is { Count: > 0 } || !ModelSaw(step, toolsByName, profile);
+
+        return await RecordAsync(turn, utterance, steps, latency, usage, transcript, ct, closing, showStep);
     }
 
     /// <summary>
@@ -384,25 +476,39 @@ public sealed partial class InterpretCommandHandler(
     /// </summary>
     private async Task<Result<InterpretResultDto>> RecordAsync(
         Turn turn, string utterance, IReadOnlyList<Step> steps, long latencyMs, TokenUsage usage,
-        string? transcript, CancellationToken ct)
+        string? transcript, CancellationToken ct, string? closing = null, Func<Step, bool>? showStep = null)
     {
-        var reply = Combine(steps, s => s.Reply);
+        var shownSteps = showStep is null ? steps : steps.Where(showStep).ToList();
+        // Numbered lines let a held call be matched to its buttons; next to the model's own reply (no held
+        // calls then) the parts just follow one another.
+        var shownText = showStep is null ? Combine(shownSteps, s => s.Reply) : string.Join("\n\n", shownSteps.Select(s => s.Reply));
+        var reply = string.Join("\n\n", new[] { shownText, closing }.Where(part => !string.IsNullOrEmpty(part)));
         // What the model sees of this reply on the next turn: never a list's content, only how its numbers
         // can be pointed at.
         var recap = Combine(steps, s => s.Listed is { Count: > 0 } listed
             ? $"{HistoryLine(s.CommandName, s.Status.Value, s.Recap, s.Reply)} {ListedRefs.Summary(listed)}"
             : HistoryLine(s.CommandName, s.Status.Value, s.Recap, s.Reply));
+        if (closing is not null)
+            recap = $"{recap}\n{closing}";
 
         // ponytail: two lists in one turn — the numbers refer to the last one; merge them if that ever bites.
         if (steps.LastOrDefault(s => s.Listed is { Count: > 0 })?.Listed is { } shown)
             turn.Conversation.ShowListing(JsonSerializer.Serialize(shown, JsonSerializerOptions.Web));
 
-        var invocations = steps.Select((step, i) => CommandInvocation.Create(
-            turn.UserId, turn.Conversation.Id, utterance, step.CommandName, step.ArgumentsJson,
-            step.Status, step.Result, step.Error,
+        // The model's closing reply is a row of its own (no command), so the chat can show it; the rows it
+        // told in its words are kept but not shown there. The turn's provider cost (latency, tokens across
+        // every round) goes on its first row.
+        var rows = steps.Select(step => (Step: step, Shown: showStep?.Invoke(step) ?? true)).ToList();
+        if (closing is not null)
+            rows.Add((new Step(InvocationStatus.Clarification, Result: closing, Round: steps.LastOrDefault()?.Round), true));
+        var turnId = Guid.CreateVersion7();
+        var invocations = rows.Select((row, i) => CommandInvocation.Create(
+            turn.UserId, turn.Conversation.Id, utterance, row.Step.CommandName, row.Step.ArgumentsJson,
+            row.Step.Status, row.Step.Result, row.Step.Error,
             turn.Profile.ChatProvider, turn.Profile.ChatModel,
             i == 0 ? latencyMs : 0, i == 0 ? usage.PromptTokens : 0, i == 0 ? usage.CompletionTokens : 0,
-            step.ExpiresAt, timeProvider)).ToList();
+            row.Step.ExpiresAt, timeProvider, turnId, row.Step.Round, i == 0 ? usage.ThinkingTokens : 0, row.Shown,
+            i == 0 ? usage.CachedPromptTokens : 0, row.Step.SentDomain?.ToString().ToLowerInvariant(), row.Step.SentItems)).ToList();
 
         await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
         {
@@ -431,7 +537,7 @@ public sealed partial class InterpretCommandHandler(
             reply,
             invocations.Select((invocation, i) => new InvocationResultDto(
                 invocation.Id, invocation.Status.Value, invocation.CommandName, invocation.ArgumentsJson,
-                steps[i].Reply)).ToList(),
+                rows[i].Step.Reply)).ToList(),
             transcript));
     }
 
@@ -457,6 +563,57 @@ public sealed partial class InterpretCommandHandler(
     /// </summary>
     private static bool RequiresConfirmation(ConfirmationPolicy policy, ConfirmationLevel level) =>
         policy == ConfirmationPolicy.Required || Shift(policy, level) == ConfirmationPolicy.Always;
+
+    /// <summary>
+    /// True when the model saw this step's own text: a refusal the pipeline wrote (unknown tool, a number not
+    /// on the list), or the result of a tool whose area the user shares. Otherwise it got a content-free line.
+    /// </summary>
+    private static bool ModelSaw(Step step, IReadOnlyDictionary<string, IAssistantTool> toolsByName, AssistantProfile profile) =>
+        step.Status == InvocationStatus.Rejected
+        || (step.Status == InvocationStatus.Executed || step.Status == InvocationStatus.Failed)
+            && step.CommandName is { } name && toolsByName.TryGetValue(name, out var tool) && Shares(profile, tool.Domain);
+
+    /// <summary>What goes back to the model for one call, as the tool result.</summary>
+    private static string ForModel(Step step, bool seen)
+    {
+        object body = step.Status == InvocationStatus.PendingConfirmation ? new { held = step.Reply }
+            : !seen ? new { result = HistoryLine(step.CommandName, step.Status.Value, step.Recap, step.Reply) }
+            : step.Status == InvocationStatus.Executed ? new { result = step.Reply }
+            : new { error = step.Reply };
+        return JsonSerializer.Serialize(body);
+    }
+
+    /// <summary>Whether the user shares <paramref name="domain"/> with the model.</summary>
+    internal static bool Shares(AssistantProfile profile, AssistantDomain domain) => domain switch
+    {
+        AssistantDomain.Agenda => profile.ShareAgenda,
+        AssistantDomain.Finances => profile.ShareFinances,
+        AssistantDomain.Notes => profile.ShareNotes,
+        _ => false,
+    };
+
+    private static readonly System.Globalization.CultureInfo PtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+    private static readonly System.Globalization.CultureInfo EnUs = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
+    /// <summary>A warning when this turn took the month's usage past <see cref="AssistantBudget.WarningShare"/> of the budget.</summary>
+    private static string? BudgetWarning(int? budget, long usedBefore, long turnTokens, AssistantToolContext context)
+    {
+        if (budget is not { } limit)
+            return null;
+        var threshold = limit * AssistantBudget.WarningShare;
+        var after = usedBefore + turnTokens;
+        if (usedBefore >= threshold || after < threshold)
+            return null;
+        var culture = context.IsPortuguese ? PtBr : EnUs;
+        var share = (int)Math.Min(100, after * 100 / limit);
+        return context.Text(
+            $"Aviso: você já usou {share}% do limite de tokens do assistente deste mês ({after.ToString("N0", culture)} de {limit.ToString("N0", culture)}).",
+            $"Heads-up: you have used {share}% of this month's assistant token limit ({after.ToString("N0", culture)} of {limit.ToString("N0", culture)}).");
+    }
+
+    private static TokenUsage Add(TokenUsage a, TokenUsage b) => new(
+        a.PromptTokens + b.PromptTokens, a.CompletionTokens + b.CompletionTokens,
+        a.CachedPromptTokens + b.CachedPromptTokens, a.ThinkingTokens + b.ThinkingTokens);
 
     /// <summary>A recap line such as "[list_tasks: 3 task(s) shown…]" — what the history keeps, never a reply.</summary>
     private static bool LooksLikeRecap(string? text) =>
@@ -512,7 +669,10 @@ public sealed partial class InterpretCommandHandler(
         string? Error = null,
         DateTimeOffset? ExpiresAt = null,
         string? Recap = null,
-        IReadOnlyList<ListedItem>? Listed = null)
+        IReadOnlyList<ListedItem>? Listed = null,
+        int? Round = null,
+        AssistantDomain? SentDomain = null,
+        int? SentItems = null)
     {
         public string Reply => Result ?? Error ?? string.Empty;
     }

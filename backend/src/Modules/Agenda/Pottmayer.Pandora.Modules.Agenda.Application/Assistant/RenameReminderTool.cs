@@ -15,6 +15,8 @@ public sealed class RenameReminderTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Reminders.Update, AgendaPermissions.Reminders.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "rename_reminder",
         Description: "Renames one of the user's pending reminders. You cannot see the reminders: point at it by its number on the last list, or pass the words the user used to name it. To change its time use reschedule_reminder.",

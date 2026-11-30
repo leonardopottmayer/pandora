@@ -16,4 +16,9 @@ public sealed record InvocationDto(
     int PromptTokens,
     int CompletionTokens,
     DateTimeOffset? ExpiresAt,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    bool Shown,
+    int ThinkingTokens,
+    int CachedPromptTokens,
+    string? SentDomain,
+    int? SentItems);

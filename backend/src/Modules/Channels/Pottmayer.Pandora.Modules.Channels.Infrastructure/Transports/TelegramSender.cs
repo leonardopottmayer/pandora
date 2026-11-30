@@ -20,4 +20,7 @@ public sealed class TelegramSender(ITelegramClientFactory telegram) : ITelegramS
             : null;
         return telegram.GetClient(bot).SendMessageAsync(new TelegramMessage(chatId, text, Keyboard: keyboard), ct);
     }
+
+    public Task SendVoiceAsync(string bot, string chatId, byte[] audio, TimeSpan duration, CancellationToken ct = default) =>
+        telegram.GetClient(bot).SendVoiceAsync(new TelegramVoice(chatId, audio, duration), ct);
 }

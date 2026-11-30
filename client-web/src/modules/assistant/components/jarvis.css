@@ -1,0 +1,200 @@
+/* The orb follows the accent through antd's derived tones, in either mode. */
+.jarvis-orb {
+  --level: 0;
+  position: relative;
+  width: min(240px, 60vw);
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+
+.jarvis-orb__core,
+.jarvis-orb__ring,
+.jarvis-orb__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.jarvis-orb__core {
+  inset: 18%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--ant-color-primary), white 45%) 0%,
+    var(--ant-color-primary) 45%,
+    var(--ant-color-primary-active) 100%
+  );
+  box-shadow:
+    0 0 40px var(--ant-color-primary-border-hover),
+    inset 0 0 30px var(--ant-color-primary-active);
+  transform: scale(calc(1 + var(--level) * 0.3));
+  transition: transform 80ms linear;
+  animation: jarvis-breathe 5s ease-in-out infinite;
+}
+
+/* Two arcs around the core, still while idle, spinning while thinking. */
+.jarvis-orb__ring {
+  inset: 6%;
+  border: 2px solid transparent;
+  border-top-color: var(--ant-color-primary);
+  border-bottom-color: var(--ant-color-primary-border);
+  opacity: 0.35;
+  transition: opacity 300ms;
+}
+.jarvis-orb__ring--outer {
+  inset: 0;
+  border-top-color: transparent;
+  border-left-color: var(--ant-color-primary-border-hover);
+  border-right-color: var(--ant-color-primary);
+}
+
+.jarvis-orb__halo {
+  inset: 18%;
+  border: 2px solid var(--ant-color-primary);
+  opacity: 0;
+}
+
+.jarvis-orb[data-state='thinking'] .jarvis-orb__core {
+  animation-duration: 1.2s;
+}
+.jarvis-orb[data-state='thinking'] .jarvis-orb__ring {
+  opacity: 1;
+  animation: jarvis-spin 1.4s linear infinite;
+}
+.jarvis-orb[data-state='thinking'] .jarvis-orb__ring--outer {
+  animation-duration: 2.6s;
+  animation-direction: reverse;
+}
+
+/* Speaking: the core follows the voice's level, and ripples leave it. */
+.jarvis-orb[data-state='speaking'] .jarvis-orb__core {
+  animation: none;
+}
+.jarvis-orb[data-state='speaking'] .jarvis-orb__ring {
+  opacity: 0.6;
+  animation: jarvis-spin 6s linear infinite;
+}
+.jarvis-orb[data-state='speaking'] .jarvis-orb__halo {
+  animation: jarvis-ripple 1.6s ease-out infinite;
+}
+.jarvis-orb[data-state='speaking'] .jarvis-orb__halo--late {
+  animation-delay: 0.8s;
+}
+
+@keyframes jarvis-breathe {
+  0%,
+  100% {
+    transform: scale(calc(0.96 + var(--level) * 0.3));
+  }
+  50% {
+    transform: scale(calc(1.02 + var(--level) * 0.3));
+  }
+}
+
+@keyframes jarvis-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jarvis-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-orb * {
+    animation: none !important;
+  }
+}
+
+/* Maximized: the orb alone in the middle of the screen, its glow spilling onto the background. */
+.jarvis-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ant-color-primary) 22%, transparent), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 40%, color-mix(in srgb, var(--ant-color-bg-layout) 90%, black) 100%),
+    var(--ant-color-bg-layout);
+}
+
+.jarvis-stage > * {
+  position: relative;
+  z-index: 1;
+}
+
+.jarvis-stage .jarvis-orb {
+  width: min(56vmin, 520px);
+}
+
+/* A thin dial around the orb, only on the stage. */
+.jarvis-stage .jarvis-orb::before {
+  content: '';
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--ant-color-primary) 45%, transparent) 0 0.6deg,
+    transparent 0.6deg 6deg
+  );
+  mask-image: radial-gradient(circle, transparent 66%, black 67%, black 70%, transparent 71%);
+  animation: jarvis-spin 40s linear infinite;
+}
+.jarvis-stage .jarvis-orb[data-state='thinking']::before {
+  animation-duration: 6s;
+}
+
+.jarvis-stage__caption {
+  max-width: min(720px, 100%);
+  max-height: 20vh;
+  overflow-y: auto;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ant-color-text);
+}
+
+.jarvis-stage__composer {
+  width: min(720px, 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 16px;
+  background: var(--ant-color-bg-container);
+  overflow: hidden;
+}
+.jarvis-stage__composer > * {
+  border-top: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-stage .jarvis-orb::before {
+    animation: none;
+  }
+}
+
+.jarvis-log {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.jarvis-log__cursor::after {
+  content: '▋';
+  animation: jarvis-blink 1s steps(1) infinite;
+}
+
+@keyframes jarvis-blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -63,7 +63,11 @@ internal sealed class FakeAiChatCompletionClient : IAiChatCompletionClient
         if (_throw is not null)
             throw _throw;
 
-        var message = _script.Count > 0 ? _script.Dequeue() : _message!;
+        // Once the script is spent, a round after tool results gets an empty prose reply instead of the same
+        // tool call again: the turn ends after one round of calls, like a model with nothing to add.
+        var message = _script.Count > 0 ? _script.Dequeue()
+            : request.Messages[^1].Role == ChatRole.Tool && _message!.ToolCalls is { Count: > 0 } ? new ChatMessage(ChatRole.Assistant, "")
+            : _message!;
         var completion = new ChatCompletion(request.Model, message, _usage);
         return Task.FromResult(completion);
     }

@@ -17,4 +17,7 @@ public interface ITelegramSender
     Task SendAsync(
         string bot, string chatId, string text,
         IReadOnlyList<TelegramRenderedButton>? buttons = null, CancellationToken ct = default);
+
+    /// <summary>Sends an OGG/Opus voice note.</summary>
+    Task SendVoiceAsync(string bot, string chatId, byte[] audio, TimeSpan duration, CancellationToken ct = default);
 }

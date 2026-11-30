@@ -17,6 +17,8 @@ public sealed class CreateReminderTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Reminders.Create];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "create_reminder",
         Description: "Creates a reminder with a title and a time, once or repeating. Use when the user asks to be reminded of something.",

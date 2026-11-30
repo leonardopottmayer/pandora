@@ -10,7 +10,16 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
 /// A voice note to interpret instead of <paramref name="Text"/>: it is transcribed first, and the
 /// transcript then runs through the same pipeline as typed text.
 /// </param>
-public sealed record InterpretInput(Guid UserId, string? Text, Guid? ConversationId = null, ChatAttachment? Audio = null);
+/// <param name="OnEvent">
+/// Set by a client that streams the turn: receives each <see cref="AssistantStreamEvent"/> as it happens,
+/// and makes the model calls stream their text. Null runs the turn without events.
+/// </param>
+public sealed record InterpretInput(
+    Guid UserId,
+    string? Text,
+    Guid? ConversationId = null,
+    ChatAttachment? Audio = null,
+    Func<AssistantStreamEvent, CancellationToken, Task>? OnEvent = null);
 
 /// <summary>
 /// Interpret one sentence (typed, or transcribed from a voice note) and, when it maps cleanly to a command, execute it. A command (not a query):

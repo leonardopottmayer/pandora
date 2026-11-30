@@ -2,12 +2,33 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { assistantKeys } from './queryKeys'
 import { integrationsKeys } from '@/modules/integrations/hooks/queryKeys'
 import * as assistantService from '../services/assistant.service'
-import type { AssistantProfile } from '../models'
+import type { AssistantProfile, AssistantStreamEvent } from '../models'
 
 export function useAssistantProfile() {
   return useQuery({
     queryKey: assistantKeys.profile(),
     queryFn: () => assistantService.getProfile(),
+  })
+}
+
+export function useAssistantUsage() {
+  return useQuery({
+    queryKey: assistantKeys.usage(),
+    queryFn: () => assistantService.getUsage(),
+  })
+}
+
+export function useAssistantVoices() {
+  return useQuery({
+    queryKey: assistantKeys.voices(),
+    queryFn: () => assistantService.listVoices(),
+    staleTime: Infinity,
+  })
+}
+
+export function useSpeak() {
+  return useMutation({
+    mutationFn: ({ text, voice }: { text: string; voice?: string | null }) => assistantService.speak(text, voice),
   })
 }
 
@@ -47,8 +68,15 @@ export function useInvocations(limit = 50) {
 export function useInterpret() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ text, conversationId }: { text: string; conversationId?: string }) =>
-      assistantService.interpret(text, conversationId),
+    mutationFn: ({
+      text,
+      conversationId,
+      onEvent,
+    }: {
+      text: string
+      conversationId?: string
+      onEvent: (event: AssistantStreamEvent) => void
+    }) => assistantService.interpretStream(text, conversationId, onEvent),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: assistantKeys.invocations() })
     },

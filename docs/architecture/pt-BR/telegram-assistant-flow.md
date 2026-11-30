@@ -121,6 +121,9 @@ retry com backoff.
 6. de volta no InboundMessageReceivedHandler:
    → publica SendAssistantReply(userId, "assistant", Message, Buttons)
      (Buttons = ✅ Confirmar / ❌ Cancelar por invocação pending-confirmation, payload = id da invocação)
+   → quando o perfil fala as respostas (sempre, ou depois de um áudio): SpeakCommand → WAV →
+     AssistantVoiceNote.Encode (OGG/Opus) → publica SendAssistantVoice(userId, "assistant", ogg, duração),
+     que o SendAssistantVoiceHandler (Channels) manda com ITelegramSender.SendVoiceAsync depois do texto
    ⇢ outbox ⇢
 
 7. SendAssistantReplyHandler                           (Channels · subscriber)

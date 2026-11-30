@@ -26,4 +26,14 @@ public sealed class CommandInvocationRepository(IDataContextAccessor accessor)
                         && i.ExpiresAt > now)
             .OrderBy(i => i.CreatedAt)
             .ToListAsync(ct);
+
+    public async Task<InvocationUsage> SumUsageSinceAsync(Guid userId, DateTimeOffset since, CancellationToken ct = default) =>
+        await Queryable()
+            .Where(i => i.UserId == userId && i.CreatedAt >= since)
+            .GroupBy(_ => 1)
+            .Select(g => new InvocationUsage(
+                g.Sum(i => (long)i.PromptTokens), g.Sum(i => (long)i.CachedPromptTokens),
+                g.Sum(i => (long)i.CompletionTokens), g.Sum(i => (long)i.ThinkingTokens),
+                g.Count(i => i.PromptTokens > 0)))
+            .FirstOrDefaultAsync(ct) ?? InvocationUsage.None;
 }

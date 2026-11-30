@@ -3,8 +3,10 @@ using Pottmayer.Pandora.Modules.Assistant.Abstractions;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Files;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
+using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Speak;
 using Pottmayer.Pandora.Modules.Assistant.Application.Dtos;
 using Pottmayer.Pandora.Modules.Assistant.Application.Interpret;
+using Pottmayer.Pandora.Modules.Assistant.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Assistant.Domain.ValueObjects;
 using Pottmayer.Pandora.Modules.Channels.Abstractions;
 using Pottmayer.Pandora.Modules.Channels.Contracts;
@@ -28,7 +30,8 @@ namespace Pottmayer.Pandora.Modules.Assistant.Application.Subscribers;
 /// pipeline (no conversation id → the user's most recent non-expired thread), so a follow-up typed on
 /// Telegram continues one begun on the web, and vice versa. A voice note is downloaded through Channels'
 /// <see cref="IInboundMediaReader"/> and handed to the pipeline to transcribe; the reply echoes what was
-/// heard. A call held for confirmation gets Confirm / Cancel buttons, answered by
+/// heard. When the profile speaks replies (always, or after a voice note), the reply then follows as a
+/// voice note (<see cref="SendAssistantVoice"/>), a few seconds after its text. A call held for confirmation gets Confirm / Cancel buttons, answered by
 /// <see cref="AssistantInteractionReceivedHandler"/>. Any other file (an image or a PDF — a receipt, a
 /// boleto) is not interpreted: its caption names the module queue it goes to (<see cref="IAssistantFileQueue"/>),
 /// and the user files it there from the app.
@@ -110,6 +113,46 @@ public sealed class InboundMessageReceivedHandler(
             return;
 
         await ReplyAsync(@event.UserId, reply, await ButtonsAsync(@event.UserId, result.Value.Invocations, cancellationToken), cancellationToken);
+        await SpeakAsync(@event.UserId, result.Value.Message, spoken: audio is not null, cancellationToken);
+    }
+
+    /// <summary>
+    /// The reply again as a voice note, when the profile speaks replies: always, or only after a voice note.
+    /// Best-effort: the text already went, so a failure to speak or encode is only logged.
+    /// </summary>
+    private async Task SpeakAsync(Guid userId, string reply, bool spoken, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(reply))
+            return;
+        var profile = await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+            await context.AcquireRepository<IAssistantProfileRepository>().FindByUserAsync(userId, token), cancellationToken: ct);
+        if (profile is null || profile.VoiceMode != VoiceMode.Tts || (profile.VoiceReply == VoiceReply.WhenSpoken && !spoken))
+            return;
+
+        var speech = await sender.Send(new SpeakCommand(new SpeakInput(userId, reply)), ct);
+        if (!speech.IsSuccess)
+        {
+            logger.LogWarning("Could not speak the assistant reply for user {UserId}.", userId);
+            return;
+        }
+
+        VoiceNote note;
+        try
+        {
+            note = AssistantVoiceNote.Encode(speech.Value!.Data);
+        }
+        catch (FormatException ex)
+        {
+            logger.LogWarning(ex, "Could not encode the assistant voice note for user {UserId}.", userId);
+            return;
+        }
+
+        await factory.ExecuteAsync(AssistantModule.DatabaseKey, async (context, token) =>
+        {
+            await bus.PublishAsync(new SendAssistantVoice(
+                Guid.CreateVersion7(), timeProvider.GetUtcNow(), userId, AssistantModule.Name, note.Ogg, note.Duration), token);
+            return true;
+        }, cancellationToken: ct);
     }
 
     /// <summary>

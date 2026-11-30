@@ -17,6 +17,8 @@ public sealed class CreateNoteTool(ISender sender) : IAssistantTool
 {
     public IReadOnlyList<string> Permissions { get; } = [NotesPermissions.Pages.Create, NotesPermissions.Spaces.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Notes;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "create_note",
         Description: "Saves a note (an idea, a piece of information to keep). Use when the user wants to write something down, not to be pinged (create_reminder) or to do it (create_task).",

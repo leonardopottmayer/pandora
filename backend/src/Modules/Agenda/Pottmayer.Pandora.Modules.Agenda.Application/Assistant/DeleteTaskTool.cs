@@ -16,6 +16,8 @@ public sealed class DeleteTaskTool(ISender sender) : IAssistantTargetedTool
 {
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Tasks.Delete, AgendaPermissions.Tasks.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "delete_task",
         Description: "Deletes one of the user's tasks. You cannot see the tasks: point at it by its number on the last list, or pass the words the user used to name it.",

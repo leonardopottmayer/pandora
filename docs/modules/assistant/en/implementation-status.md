@@ -51,7 +51,8 @@ because it exists" from "documented as a plan" ([Product plan](product-plan.md))
 | **Audio retention opt-in** | Not built; audio is always discarded. |
 | **Ambiguity detection for `WhenAmbiguous`** | Not built — see Known open points. |
 | **Proactive digests** | Not planned for now. |
-| **Persona and voice** | An idea in three stages (name and personality, spoken replies, live conversation); see [Product plan §5](product-plan.md#5-persona-and-voice-idea-not-scheduled). |
+| **Agent and persona** | J0 (spike), J1 (persona), J2 (agent loop, sharing per area) J3 (monthly token budget, usage screen, what was sent per call) J4 (gender, register, age, slang) J5 (minimal reasoning, streaming), J7 (spoken replies on the web), J7b (voice notes on Telegram) and J8 (Jarvis mode) built; J6 and J9 planned. See [Product plan §5](product-plan.md#5-agent-and-persona). |
+| **Voice** | Spoken replies and live conversation; see [Product plan §6](product-plan.md#6-voice). |
 
 ## Known open points
 

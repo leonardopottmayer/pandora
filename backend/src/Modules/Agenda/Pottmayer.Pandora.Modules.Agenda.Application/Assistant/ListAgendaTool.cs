@@ -24,9 +24,11 @@ public sealed class ListAgendaTool(ISender sender) : IAssistantTool
 
     public IReadOnlyList<string> Permissions { get; } = [AgendaPermissions.Events.Read, AgendaPermissions.Reminders.Read, AgendaPermissions.Tasks.Read];
 
+    public AssistantDomain Domain => AssistantDomain.Agenda;
+
     public AssistantCommandDescriptor Descriptor { get; } = new(
         Name: "list_agenda",
-        Description: "Shows the user their agenda (events, tasks due and reminders) for a day or a span of days. The list goes to the user directly; you will not see it.",
+        Description: "Shows the user their agenda (events, tasks due and reminders) for a day or a span of days. The list goes to the user directly; you see it too only when the user shares this area with you.",
         ParametersJsonSchema: """
         {
           "type": "object",
