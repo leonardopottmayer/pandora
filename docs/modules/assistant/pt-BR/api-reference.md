@@ -16,6 +16,7 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 | POST | `/profile` | Cria ou substitui o perfil |
 | POST | `/interpret/stream` | Como o `/interpret`, em server-sent events: `round`, `tool` e `delta` enquanto o turno roda, depois `done` com o resultado (ou `error`) |
 | POST | `/speech` | Fala `{ text, voice? }` na voz e na persona do assistente; devolve `audio/wav` (chamada real, cobrada) |
+| POST | `/speech/stream` | O mesmo, em server-sent events: `audio` com `{ data, rate }` (PCM 16 bits mono em base64) conforme é gerado, depois `done` ou `error`. O primeiro pedaço chega em cerca de meio segundo |
 | GET | `/voices` | As vozes com que o assistente pode falar: `[{ name, gender, character }]` |
 | GET | `/usage` | Os tokens deste mês (no fuso do usuário) contra o orçamento: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Provedores suportados e quantas API keys o usuário tem em cada um |

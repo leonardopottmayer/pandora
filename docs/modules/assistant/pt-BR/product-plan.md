@@ -266,8 +266,12 @@ resultado.
   texto, às vezes era lido em voz alta (1 em 6 ao vivo) e soava gringo; as notas nunca foram lidas em 18
   tentativas ao vivo (conferido transcrevendo o áudio de volta). Esses modelos recusam instrução de
   sistema, então as notas vão na mesma mensagem.
-- Quando a resposta é falada, o texto aparece junto com o áudio (fica segurado enquanto a fala é gerada);
-  um botão para a voz, e mandar ou gravar também para. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
+- Quando a resposta é falada, o texto aparece junto com o áudio; um botão para a voz, e mandar ou gravar
+  também para. **Em streaming (Tars.Ai 0.7.0, 2026-11-30):** o web toca a fala conforme é gerada
+  (`POST /speech/stream`, `streamGenerateContent`), então o texto e o primeiro som chegam uns 0,5–0,8 s
+  depois de a resposta ser escrita, em vez de 4–5 s (mais em respostas longas); uma resposta de 23 s é
+  gerada em uns 4 s, bem à frente da reprodução. Mesmo preço: ~25 tokens de áudio por segundo de fala. O
+  Telegram continua com o arquivo inteiro, já que a nota de voz é um. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
   modelos novos mandam um WAV inteiro com um bloco C2PA depois das amostras, que a 0.5.0 embrulhava de novo
   e tocava como chiado.
 - **Telegram (J7b, 2026-11-30):** o texto sai na hora, como antes, e a mesma resposta segue como mensagem

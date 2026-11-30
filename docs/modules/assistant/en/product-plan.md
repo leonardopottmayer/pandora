@@ -262,8 +262,12 @@ hurting the result stays.
   of the text, was now and then read aloud (1 in 6 live) and sounded foreign; the notes were never read
   aloud in 18 live tries (checked by transcribing the audio back). These models refuse a system
   instruction, so the notes go in the same message.
-- When the reply is spoken, its text appears together with the audio (held while the speech is made); a
-  button stops the voice, and so does sending or recording. Since Tars.Ai 0.5.1 the audio ends clean:
+- When the reply is spoken, its text appears together with the audio; a button stops the voice, and so
+  does sending or recording. **Streamed (Tars.Ai 0.7.0, 2026-11-30):** the web plays the speech as it is
+  generated (`POST /speech/stream`, `streamGenerateContent`), so the text and the first sound come about
+  0.5–0.8 s after the reply is written instead of 4–5 s (more for long replies); a 23 s reply is generated
+  in about 4 s, well ahead of playback. Same price: ~25 audio tokens per second of speech. Telegram keeps
+  the whole file, since a voice note is one. Since Tars.Ai 0.5.1 the audio ends clean:
   newer models send a whole WAV with a C2PA chunk after the samples, which 0.5.0 wrapped again and played
   as noise.
 - **Telegram (J7b, 2026-11-30):** the text goes at once, as before, and the same reply follows as a

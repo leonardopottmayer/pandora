@@ -16,5 +16,13 @@ internal sealed class FakeSpeechClient : ISpeechClient, ISpeechClientFactory
         return Task.FromResult(new SpeechAudio([1, 2, 3], "audio/wav"));
     }
 
+    public async IAsyncEnumerable<SpeechChunk> StreamAsync(SpeechRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        LastRequest = request;
+        await Task.Yield();
+        yield return new SpeechChunk([1, 2], 24000);
+        yield return new SpeechChunk([3, 4], 24000);
+    }
+
     public ISpeechClient GetClient(string provider) => this;
 }
