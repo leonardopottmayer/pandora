@@ -59,7 +59,7 @@ public sealed class GreenMailFixture : IAsyncLifetime
 
         using var smtp = new SmtpClient();
         await smtp.ConnectAsync(Host, MappedSmtpPort, SecureSocketOptions.None);
-        await smtp.SendAsync(message);
+        await smtp.SendAsync(new MailKit.SendRequest(message));
         await smtp.DisconnectAsync(true);
         return message.MessageId;
     }
