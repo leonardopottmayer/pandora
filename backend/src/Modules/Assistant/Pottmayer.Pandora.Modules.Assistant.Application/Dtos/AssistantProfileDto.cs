@@ -27,4 +27,5 @@ public sealed record AssistantProfileDto(
     bool ExplainSlang,
     string VoiceMode,
     string VoiceReply,
-    string? VoiceName);
+    string? VoiceName,
+    decimal VoiceSpeed);

@@ -81,6 +81,12 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
     /// <summary>One of the speech provider's voices; null uses the default for the persona's gender.</summary>
     public string? VoiceName { get; private set; }
 
+    /// <summary>How fast spoken replies play by default, one of <see cref="VoiceSpeeds"/>; the pitch is kept.</summary>
+    public decimal VoiceSpeed { get; private set; } = 1m;
+
+    /// <summary>The playback speeds a profile may pick.</summary>
+    public static readonly IReadOnlyList<decimal> VoiceSpeeds = [0.5m, 1m, 1.5m, 2m];
+
     public const string DefaultAssistantName = "Pandora";
     public const int MinPersonaAge = 1;
     public const int MaxPersonaAge = 120;
@@ -150,12 +156,16 @@ public sealed class AssistantProfile : AggregateRoot<Guid>, IAuditable
         ShareNotes = notes;
     }
 
-    /// <summary>Replaces the spoken-reply settings. The caller checks the voice is one the provider offers.</summary>
-    public void SetVoice(VoiceMode mode, VoiceReply reply, string? voiceName)
+    /// <summary>
+    /// Replaces the spoken-reply settings. The caller checks the voice is one the provider offers and the
+    /// speed one of <see cref="VoiceSpeeds"/>.
+    /// </summary>
+    public void SetVoice(VoiceMode mode, VoiceReply reply, string? voiceName, decimal speed = 1m)
     {
         VoiceMode = mode;
         VoiceReply = reply;
         VoiceName = voiceName;
+        VoiceSpeed = speed;
     }
 
     /// <summary>Replaces how the persona speaks. The caller validates the age range and the glossary length.</summary>

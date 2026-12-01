@@ -17,6 +17,7 @@ import type {
   VoiceMode,
   VoiceReply,
 } from '../models'
+import { VOICE_SPEEDS, speedLabel } from '../models'
 import { play } from '../services/assistant.service'
 import {
   useAssistantProfile,
@@ -29,7 +30,7 @@ import {
 } from '../hooks/useAssistant'
 
 export function AssistantSettingsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { message } = App.useApp()
 
   const { data: profile, isLoading, error: profileError } = useAssistantProfile()
@@ -62,6 +63,7 @@ export function AssistantSettingsPage() {
   const [voiceMode, setVoiceMode] = useState<VoiceMode>('off')
   const [voiceReply, setVoiceReply] = useState<VoiceReply>('when-spoken')
   const [voiceName, setVoiceName] = useState<string | null>(null)
+  const [voiceSpeed, setVoiceSpeed] = useState(1)
   const [testResult, setTestResult] = useState<ReachabilityResult | null>(null)
 
   // Seed the form whenever the saved profile (or its defaults) arrives — adjusted during render
@@ -91,6 +93,7 @@ export function AssistantSettingsPage() {
     setVoiceMode(profile.voiceMode)
     setVoiceReply(profile.voiceReply)
     setVoiceName(profile.voiceName)
+    setVoiceSpeed(profile.voiceSpeed)
   }
 
   const selectedProvider = (providers ?? []).find((p) => p.provider === provider)
@@ -121,6 +124,7 @@ export function AssistantSettingsPage() {
         voiceMode,
         voiceReply,
         voiceName,
+        voiceSpeed,
         shareAgenda,
         shareFinances,
         shareNotes,
@@ -134,7 +138,7 @@ export function AssistantSettingsPage() {
 
   async function handleListen() {
     try {
-      void play(await speak.mutateAsync({ text: t('assistant.settings.voiceSample', { name: assistantName || 'Pandora' }), voice: voiceName }))
+      void play(await speak.mutateAsync({ text: t('assistant.settings.voiceSample', { name: assistantName || 'Pandora' }), voice: voiceName }), undefined, undefined, voiceSpeed)
     } catch (err) {
       message.error(toErrorMessage(err, t('assistant.settings.voiceError')))
     }
@@ -249,6 +253,18 @@ export function AssistantSettingsPage() {
                 {t('assistant.settings.voiceListen')}
               </Button>
             </div>
+          }
+        />
+        <SettingRow
+          label={t('assistant.settings.voiceSpeedLabel')}
+          description={t('assistant.settings.voiceSpeedDesc')}
+          control={
+            <Segmented<number>
+              value={voiceSpeed}
+              onChange={setVoiceSpeed}
+              disabled={voiceMode === 'off'}
+              options={VOICE_SPEEDS.map((s) => ({ label: speedLabel(s, i18n.language), value: s }))}
+            />
           }
         />
       </SettingsSection>

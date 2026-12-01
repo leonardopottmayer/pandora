@@ -34,7 +34,8 @@ public sealed record SaveProfileInput(
     bool ExplainSlang = false,
     string? VoiceMode = null,
     string? VoiceReply = null,
-    string? VoiceName = null);
+    string? VoiceName = null,
+    decimal? VoiceSpeed = null);
 
 [RequiresPermission(AssistantPermissions.Profile.Update)]
 public sealed class SaveProfileCommand(SaveProfileInput input)

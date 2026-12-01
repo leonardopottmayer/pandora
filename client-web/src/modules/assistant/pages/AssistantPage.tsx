@@ -8,7 +8,7 @@ import { onAccent } from '@/app/theme'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
-import type { Invocation, InvocationStatus } from '../models'
+import { VOICE_SPEEDS, speedLabel, type Invocation, type InvocationStatus } from '../models'
 import {
   useAssistantProfile,
   useCancelInvocation,
@@ -16,9 +16,9 @@ import {
   useInterpret,
   useInterpretAudio,
   useInvocations,
-  useSpeak,
 } from '../hooks/useAssistant'
-import { play } from '../services/assistant.service'
+import { speakStream } from '../services/assistant.service'
+import { PcmPlayer } from '../services/pcmPlayer'
 import { toWav, useVoiceRecorder, voiceSupported } from '../hooks/useVoiceRecorder'
 import { JarvisView, type LogKind, type LogLine } from '../components/JarvisView'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
@@ -78,7 +78,7 @@ function InvocationDetails({ invocation }: { invocation: Invocation }) {
 
 export function AssistantPage() {
   const { timeZone } = usePreferences()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -92,7 +92,6 @@ export function AssistantPage() {
   const confirmInvocation = useConfirmInvocation()
   const cancelInvocation = useCancelInvocation()
   const voice = useVoiceRecorder(handleVoiceNote)
-  const speak = useSpeak()
 
   // The Jarvis view's log of this visit, and whether a reply is being played.
   const [log, setLog] = useState<LogLine[]>([])
@@ -111,33 +110,62 @@ export function AssistantPage() {
   /** Whether the profile speaks this turn's reply: always, or only after a voice note. */
   const willSpeak = (spoken: boolean) => profile?.voiceMode === 'tts' && (profile.voiceReply === 'always' || spoken)
 
-  function stopSpeaking() {
-    stopRef.current?.abort()
+  // The speed of spoken replies: the profile's, until the quick button changes it for this visit. It also
+  // applies to a reply already playing.
+  const [speedChoice, setSpeedChoice] = useState<number | null>(null)
+  const voiceSpeed = speedChoice ?? profile?.voiceSpeed ?? 1
+  const playerRef = useRef<PcmPlayer | null>(null)
+  function nextSpeed() {
+    const next = VOICE_SPEEDS[(VOICE_SPEEDS.indexOf(voiceSpeed) + 1) % VOICE_SPEEDS.length]
+    setSpeedChoice(next)
+    if (playerRef.current) playerRef.current.speed = next
   }
 
-  /** Shows the turn's reply; when it is spoken, once its audio is ready, and then plays it. */
-  async function finishTurn(reply: string, spoken: boolean) {
-    let audio: Blob | null = null
-    if (willSpeak(spoken) && reply.trim()) {
-      try {
-        audio = await speak.mutateAsync({ text: reply })
-      } catch (err) {
-        message.error(toErrorMessage(err, t('assistant.bar.speechError')))
-      }
-    }
-    setHeld(null)
-    setPending(null)
-    addLog('reply', reply)
-    if (!audio) return
+  /** Cuts the voice (and the speech still being generated). The turn it belonged to lets go of the screen. */
+  function stopSpeaking() {
+    stopRef.current?.abort()
+    stopRef.current = null
+    setSpeaking(false)
+  }
 
-    addLog('voice', t('assistant.jarvis.speaking'))
+  /**
+   * Shows the turn's reply; when it is spoken, the speech is streamed and the text appears with its first
+   * piece of audio (about half a second), then plays to the end.
+   */
+  async function finishTurn(reply: string, spoken: boolean) {
+    const reveal = () => {
+      setHeld(null)
+      setPending(null)
+      addLog('reply', reply)
+    }
+    if (!willSpeak(spoken) || !reply.trim()) return reveal()
+
     const controller = new AbortController()
     stopRef.current = controller
-    setSpeaking(true)
+    const player = new PcmPlayer((level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), voiceSpeed)
+    playerRef.current = player
+    controller.signal.addEventListener('abort', () => player.stop(), { once: true })
+    let started = false
     try {
-      await play(audio, (level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), controller.signal)
+      await speakStream(reply, (pcm, rate) => {
+        if (!started) {
+          started = true
+          reveal()
+          addLog('voice', t('assistant.jarvis.speaking'))
+          setSpeaking(true)
+        }
+        player.push(pcm, rate)
+      }, controller.signal)
+      player.end()
+      await player.done
+    } catch (err) {
+      player.stop()
+      if (!controller.signal.aborted) message.error(toErrorMessage(err, t('assistant.bar.speechError')))
     } finally {
+      // Stopped by a newer turn: that turn owns the screen now.
+      if (playerRef.current === player) playerRef.current = null
       if (stopRef.current === controller) {
+        if (!started) reveal()
         stopRef.current = null
         setSpeaking(false)
       }
@@ -404,6 +432,17 @@ export function AssistantPage() {
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
       />
+      {profile?.voiceMode === 'tts' && (
+        <Button
+          shape="round"
+          className="tabular-nums"
+          title={t('assistant.bar.voiceSpeed')}
+          aria-label={t('assistant.bar.voiceSpeed')}
+          onClick={nextSpeed}
+        >
+          {speedLabel(voiceSpeed, i18n.language)}
+        </Button>
+      )}
       {speaking && (
         <Button
           shape="circle"
@@ -553,7 +592,7 @@ export function AssistantPage() {
             children: (
               <SettingsSection>
                 <JarvisView
-                  state={speaking ? 'speaking' : thinking || speak.isPending ? 'thinking' : 'idle'}
+                  state={speaking ? 'speaking' : thinking ? 'thinking' : 'idle'}
                   name={name}
                   log={log}
                   live={interpret.isPending && !held ? live.text : ''}

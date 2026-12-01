@@ -52,7 +52,7 @@ public sealed class AssistantController(
             body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
             body.ShareAgenda, body.ShareFinances, body.ShareNotes, body.MonthlyTokenBudget,
             body.PersonaGender, body.SpeechRegister, body.PersonaAge, body.SlangNotes, body.ExplainSlang,
-            body.VoiceMode, body.VoiceReply, body.VoiceName));
+            body.VoiceMode, body.VoiceReply, body.VoiceName, body.VoiceSpeed));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -184,6 +184,34 @@ public sealed class AssistantController(
         return result.IsSuccess ? File(result.Value!.Data, result.Value.MimeType) : result.ToActionResult(errorMapper);
     }
 
+    /// <summary>
+    /// The same as <see cref="SpeakAsync"/>, streamed as server-sent events so playback starts in about half a
+    /// second: <c>audio</c> with a piece of 16-bit mono PCM (<c>{ data: base64, rate }</c>) as it is generated,
+    /// then <c>done</c>, or <c>error</c> with the reason.
+    /// </summary>
+    [Authorize]
+    [HttpPost("speech/stream")]
+    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    public async Task SpeakStreamAsync([FromBody] SpeakRequest body, CancellationToken ct)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.CacheControl = "no-cache";
+
+        async Task WriteAsync(string type, object payload, CancellationToken token)
+        {
+            await Response.WriteAsync($"event: {type}\ndata: {JsonSerializer.Serialize(payload, JsonSerializerOptions.Web)}\n\n", token);
+            await Response.Body.FlushAsync(token);
+        }
+
+        var result = await sender.Send(new SpeakCommand(new SpeakInput(UserId, body.Text, body.Voice,
+            OnChunk: (chunk, token) => WriteAsync("audio", new { data = Convert.ToBase64String(chunk.Pcm), rate = chunk.SampleRate }, token))), ct);
+
+        if (result.IsSuccess)
+            await WriteAsync("done", new { }, ct);
+        else
+            await WriteAsync("error", new { code = result.Errors[0].Code, message = result.Errors[0].Message }, ct);
+    }
+
     /// <summary>The voices the assistant can speak with.</summary>
     [Authorize]
     [HttpGet("voices")]
@@ -230,7 +258,8 @@ public sealed class AssistantController(
         bool ExplainSlang = false,
         string? VoiceMode = null,
         string? VoiceReply = null,
-        string? VoiceName = null);
+        string? VoiceName = null,
+        decimal? VoiceSpeed = null);
 
     /// <summary>Body for speaking a text: the text and, to try one, a voice other than the profile's.</summary>
     public sealed record SpeakRequest(string Text, string? Voice);

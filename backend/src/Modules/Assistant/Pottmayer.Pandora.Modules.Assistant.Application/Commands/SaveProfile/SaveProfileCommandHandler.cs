@@ -88,6 +88,10 @@ public sealed class SaveProfileCommandHandler(
         if (voiceName is not null && speech.GetClient(AssistantDefaults.Provider).Voices.All(v => v.Name != voiceName))
             return Fail(AssistantErrors.UnknownVoice(voiceName));
 
+        var voiceSpeed = input.VoiceSpeed ?? 1m;
+        if (!AssistantProfile.VoiceSpeeds.Contains(voiceSpeed))
+            return Fail(AssistantErrors.InvalidVoiceSettings);
+
         if (input.MonthlyTokenBudget is <= 0)
             return Fail(AssistantErrors.InvalidBudget);
 
@@ -116,7 +120,7 @@ public sealed class SaveProfileCommandHandler(
                 profile.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 profile.SetBudget(input.MonthlyTokenBudget);
                 profile.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
-                profile.SetVoice(voiceMode, voiceReply, voiceName);
+                profile.SetVoice(voiceMode, voiceReply, voiceName, voiceSpeed);
                 await repo.AddAsync(profile, token);
             }
             else
@@ -126,7 +130,7 @@ public sealed class SaveProfileCommandHandler(
                 existing.SetSharing(input.ShareAgenda, input.ShareFinances, input.ShareNotes);
                 existing.SetBudget(input.MonthlyTokenBudget);
                 existing.SetSpeech(gender, register, input.PersonaAge, slangNotes, input.ExplainSlang);
-                existing.SetVoice(voiceMode, voiceReply, voiceName);
+                existing.SetVoice(voiceMode, voiceReply, voiceName, voiceSpeed);
                 await repo.UpdateAsync(existing, token);
             }
 
