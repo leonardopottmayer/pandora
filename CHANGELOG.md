@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/leonardopottmayer/pandora/compare/v1.7.0...v1.7.1) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** bump the npm group across 1 directory with 24 updates ([#68](https://github.com/leonardopottmayer/pandora/issues/68)) ([75f30dc](https://github.com/leonardopottmayer/pandora/commit/75f30dc17707d951c0109f7a468b84310b6051a7))
+* **deps:** move email to MailKit 5 ([#70](https://github.com/leonardopottmayer/pandora/issues/70)) ([76b4f01](https://github.com/leonardopottmayer/pandora/commit/76b4f01bb0f5fca3311af9c2f11f05ee1bc4cb32))
+
 ## [1.7.0](https://github.com/leonardopottmayer/pandora/compare/v1.6.0...v1.7.0) (2026-12-01)
 
 ### Features
