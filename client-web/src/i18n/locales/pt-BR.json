@@ -116,6 +116,7 @@
         "round": "rodada {{round}}",
         "state": {
           "idle": "Pronto",
+        "listening": "Ouvindo…",
           "thinking": "Pensando…",
           "speaking": "Falando…"
         },
@@ -159,6 +160,10 @@
       "thinkingTokens": "raciocínio {{count}}",
       "speechError": "Não foi possível falar a resposta.",
       "stopSpeaking": "Parar a fala",
+      "handsFreeOn": "Mãos livres: conversar sem clicar",
+      "handsFreeOff": "Desligar o mãos livres",
+      "handsFreeListening": "Mãos livres: é só falar com {{name}}…",
+      "handsFreeHearing": "Ouvindo você…",
       "voiceSpeed": "Velocidade da voz",
       "sent_one": "Enviado ao modelo: {{area}} · {{count}} item",
       "sent_other": "Enviado ao modelo: {{area}} · {{count}} itens",

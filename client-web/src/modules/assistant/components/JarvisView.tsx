@@ -4,7 +4,7 @@ import { Button, theme } from 'antd'
 import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons'
 import './jarvis.css'
 
-export type OrbState = 'idle' | 'thinking' | 'speaking'
+export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking'
 
 export type LogKind = 'you' | 'round' | 'tool' | 'reply' | 'error' | 'voice'
 

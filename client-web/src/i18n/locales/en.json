@@ -116,6 +116,7 @@
         "round": "round {{round}}",
         "state": {
           "idle": "Ready",
+        "listening": "Listening…",
           "thinking": "Thinking…",
           "speaking": "Speaking…"
         },
@@ -159,6 +160,10 @@
       "thinkingTokens": "thinking {{count}}",
       "speechError": "The reply could not be spoken.",
       "stopSpeaking": "Stop speaking",
+      "handsFreeOn": "Hands-free: talk without clicking",
+      "handsFreeOff": "Turn hands-free off",
+      "handsFreeListening": "Hands-free: just talk to {{name}}…",
+      "handsFreeHearing": "Hearing you…",
       "voiceSpeed": "Voice speed",
       "sent_one": "Sent to the model: {{area}} · {{count}} item",
       "sent_other": "Sent to the model: {{area}} · {{count}} items",
