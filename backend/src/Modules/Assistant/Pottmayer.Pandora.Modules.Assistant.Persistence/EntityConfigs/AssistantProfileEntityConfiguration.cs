@@ -87,6 +87,7 @@ internal sealed class AssistantProfileEntityConfiguration : IEntityTypeConfigura
                .IsRequired();
 
         builder.Property(p => p.VoiceName).HasColumnName("voice_name").HasMaxLength(40);
+        builder.Property(p => p.VoiceSpeed).HasColumnName("voice_speed").HasPrecision(3, 2).IsRequired();
 
         builder.Property(p => p.ShareAgenda).HasColumnName("share_agenda").IsRequired();
         builder.Property(p => p.ShareFinances).HasColumnName("share_finances").IsRequired();

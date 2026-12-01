@@ -271,7 +271,13 @@ resultado.
   (`POST /speech/stream`, `streamGenerateContent`), então o texto e o primeiro som chegam uns 0,5–0,8 s
   depois de a resposta ser escrita, em vez de 4–5 s (mais em respostas longas); uma resposta de 23 s é
   gerada em uns 4 s, bem à frente da reprodução. Mesmo preço: ~25 tokens de áudio por segundo de fala. O
-  Telegram continua com o arquivo inteiro, já que a nota de voz é um. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
+  Telegram continua com o arquivo inteiro, já que a nota de voz é um.
+- **Velocidade (0,5× / 1× / 1,5× / 2×), sem mudar o tom:** um padrão nas configurações (`voice_speed`) e
+  um botão rápido ao lado do microfone que troca na hora, até no meio da resposta. O web estica o áudio no
+  tempo (WSOLA: quadros de 40 ms deslocados até 10 ms para encaixar, sobrepostos) e agenda só uns 0,3 s à
+  frente, então a troca se ouve na hora; o "Ouvir" das configurações usa o `playbackRate` do próprio
+  navegador. Medido: 6,9 s de fala tocam em 7,0 s a 1×, 3,55 s a 2× e 13,9 s a 0,5×. O Telegram tem o
+  próprio botão de velocidade nas notas de voz. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
   modelos novos mandam um WAV inteiro com um bloco C2PA depois das amostras, que a 0.5.0 embrulhava de novo
   e tocava como chiado.
 - **Telegram (J7b, 2026-11-30):** o texto sai na hora, como antes, e a mesma resposta segue como mensagem

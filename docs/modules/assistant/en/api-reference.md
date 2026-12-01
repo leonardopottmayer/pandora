@@ -25,7 +25,7 @@ authenticated and scoped to the token's user; an invocation owned by another use
 `POST /profile` body: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
 assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget?,
 personaGender?, speechRegister?, personaAge?, slangNotes?, explainSlang?, voiceMode?,
-voiceReply?, voiceName? }`. The persona is replaced as sent; a field left
+voiceReply?, voiceName?, voiceSpeed? }`. The persona is replaced as sent; a field left
 out takes the factory value (`Pandora`, `plain`, 1, none; areas not shared). `GET /profile` returns the same fields.
 Errors: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
 `Assistant.InvalidPersona` (name over 40, humour outside 0–3, notes over 500), `Assistant.InvalidBudget`, `Assistant.InvalidSpeech`, `Assistant.InvalidVoiceSettings`, `Assistant.UnknownVoice`, `Assistant.ChatAccountNotFound`,

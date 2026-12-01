@@ -52,7 +52,7 @@ public sealed class AssistantController(
             body.AssistantName, body.PersonaStyle, body.HumorLevel, body.PersonaNotes,
             body.ShareAgenda, body.ShareFinances, body.ShareNotes, body.MonthlyTokenBudget,
             body.PersonaGender, body.SpeechRegister, body.PersonaAge, body.SlangNotes, body.ExplainSlang,
-            body.VoiceMode, body.VoiceReply, body.VoiceName));
+            body.VoiceMode, body.VoiceReply, body.VoiceName, body.VoiceSpeed));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -258,7 +258,8 @@ public sealed class AssistantController(
         bool ExplainSlang = false,
         string? VoiceMode = null,
         string? VoiceReply = null,
-        string? VoiceName = null);
+        string? VoiceName = null,
+        decimal? VoiceSpeed = null);
 
     /// <summary>Body for speaking a text: the text and, to try one, a voice other than the profile's.</summary>
     public sealed record SpeakRequest(string Text, string? Voice);

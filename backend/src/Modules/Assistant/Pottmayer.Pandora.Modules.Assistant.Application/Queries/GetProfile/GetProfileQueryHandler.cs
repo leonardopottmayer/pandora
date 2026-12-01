@@ -30,13 +30,14 @@ public sealed class GetProfileQueryHandler(IUnitOfWorkFactory factory)
                 AssistantDefaults.Provider, null, AssistantDefaults.Model, false, null, ConfirmationLevel.Balanced.Value,
                 AssistantProfile.DefaultAssistantName, PersonaStyle.Plain.Value, 1, null, false, false, false, null,
                 PersonaGender.Feminine.Value, SpeechRegister.Standard.Value, null, null, false,
-                VoiceMode.Off.Value, VoiceReply.WhenSpoken.Value, null)
+                VoiceMode.Off.Value, VoiceReply.WhenSpoken.Value, null, 1m)
             : new AssistantProfileDto(
                 profile.ChatProvider, profile.ChatAccountId, profile.ChatModel, profile.IsEnabled, profile.LocaleOverride,
                 profile.ConfirmationLevel.Value, profile.AssistantName, profile.PersonaStyle.Value, profile.HumorLevel,
                 profile.PersonaNotes, profile.ShareAgenda, profile.ShareFinances, profile.ShareNotes,
                 profile.MonthlyTokenBudget, profile.PersonaGender.Value, profile.SpeechRegister.Value, profile.PersonaAge,
-                profile.SlangNotes, profile.ExplainSlang, profile.VoiceMode.Value, profile.VoiceReply.Value, profile.VoiceName);
+                profile.SlangNotes, profile.ExplainSlang, profile.VoiceMode.Value, profile.VoiceReply.Value, profile.VoiceName,
+                profile.VoiceSpeed);
 
         return Ok(dto);
     }

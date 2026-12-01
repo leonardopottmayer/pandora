@@ -100,6 +100,8 @@
       "voiceNameDesc": "As vozes do gênero da personalidade. Ouvir faz uma chamada real, cobrada.",
       "voiceNameDefault": "Padrão",
       "voiceListen": "Ouvir",
+      "voiceSpeedLabel": "Velocidade",
+      "voiceSpeedDesc": "A velocidade padrão da fala, sem mudar o tom. No chat, o botão ao lado do microfone troca na hora.",
       "voiceSample": "Oi, eu sou {{name}}. É assim que eu falo.",
       "voiceError": "Não foi possível gerar a voz agora."
     },
@@ -157,6 +159,7 @@
       "thinkingTokens": "raciocínio {{count}}",
       "speechError": "Não foi possível falar a resposta.",
       "stopSpeaking": "Parar a fala",
+      "voiceSpeed": "Velocidade da voz",
       "sent_one": "Enviado ao modelo: {{area}} · {{count}} item",
       "sent_other": "Enviado ao modelo: {{area}} · {{count}} itens",
       "areas": {"agenda": "Agenda", "finances": "Finanças", "notes": "Notas"},

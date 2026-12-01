@@ -40,9 +40,10 @@ export async function speak(text: string, voice?: string | null): Promise<Blob> 
 
 /** Plays audio once and frees it when done. Browsers may refuse to play without a recent user gesture. */
 /** Plays audio until it ends or `signal` aborts; `onLevel` gets its loudness (0 to 1) every frame. */
-export function play(audio: Blob, onLevel?: (level: number) => void, signal?: AbortSignal): Promise<void> {
+export function play(audio: Blob, onLevel?: (level: number) => void, signal?: AbortSignal, speed = 1): Promise<void> {
   const url = URL.createObjectURL(audio)
   const element = new Audio(url)
+  element.playbackRate = speed // browsers keep the pitch (preservesPitch) by default
   let frame = 0
   let context: AudioContext | undefined
   // With onLevel, the audio goes through an analyser that reports its loudness (0 to 1) every frame.

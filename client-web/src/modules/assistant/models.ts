@@ -57,6 +57,8 @@ export interface AssistantProfile {
   voiceReply: VoiceReply
   /** One of the voices; null uses the default for the persona's gender. */
   voiceName: string | null
+  /** How fast spoken replies play by default: 0.5, 1, 1.5 or 2 (the pitch is kept). */
+  voiceSpeed: number
 }
 
 /** The assistant's usage this month, in tokens, against the budget. */
@@ -162,4 +164,12 @@ export interface ReachabilityResult {
   reply: string | null
   error: string | null
   errorKind: ReachabilityErrorKind | null
+}
+
+/** The playback speeds a profile may pick. */
+export const VOICE_SPEEDS = [0.5, 1, 1.5, 2]
+
+/** A speed as the user reads it: "1,5×" in Portuguese, "1.5×" in English. */
+export function speedLabel(speed: number, language: string): string {
+  return `${speed.toLocaleString(language)}×`
 }

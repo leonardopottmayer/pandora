@@ -25,7 +25,7 @@ restrito ao usuário do token; uma invocação de outro usuário devolve **404**
 Corpo do `POST /profile`: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
 assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget?,
 personaGender?, speechRegister?, personaAge?, slangNotes?, explainSlang?, voiceMode?,
-voiceReply?, voiceName? }`. A persona é substituída como veio; um campo
+voiceReply?, voiceName?, voiceSpeed? }`. A persona é substituída como veio; um campo
 ausente fica com o valor de fábrica (`Pandora`, `plain`, 1, nenhuma; áreas não compartilhadas). O `GET /profile` devolve os mesmos campos.
 Erros: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
 `Assistant.InvalidPersona` (nome acima de 40, humor fora de 0–3, observações acima de 500), `Assistant.InvalidBudget`, `Assistant.InvalidSpeech`, `Assistant.InvalidVoiceSettings`, `Assistant.UnknownVoice`, `Assistant.ChatAccountNotFound`,

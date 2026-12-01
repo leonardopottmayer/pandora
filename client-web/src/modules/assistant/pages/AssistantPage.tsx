@@ -8,7 +8,7 @@ import { onAccent } from '@/app/theme'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
-import type { Invocation, InvocationStatus } from '../models'
+import { VOICE_SPEEDS, speedLabel, type Invocation, type InvocationStatus } from '../models'
 import {
   useAssistantProfile,
   useCancelInvocation,
@@ -78,7 +78,7 @@ function InvocationDetails({ invocation }: { invocation: Invocation }) {
 
 export function AssistantPage() {
   const { timeZone } = usePreferences()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -110,6 +110,17 @@ export function AssistantPage() {
   /** Whether the profile speaks this turn's reply: always, or only after a voice note. */
   const willSpeak = (spoken: boolean) => profile?.voiceMode === 'tts' && (profile.voiceReply === 'always' || spoken)
 
+  // The speed of spoken replies: the profile's, until the quick button changes it for this visit. It also
+  // applies to a reply already playing.
+  const [speedChoice, setSpeedChoice] = useState<number | null>(null)
+  const voiceSpeed = speedChoice ?? profile?.voiceSpeed ?? 1
+  const playerRef = useRef<PcmPlayer | null>(null)
+  function nextSpeed() {
+    const next = VOICE_SPEEDS[(VOICE_SPEEDS.indexOf(voiceSpeed) + 1) % VOICE_SPEEDS.length]
+    setSpeedChoice(next)
+    if (playerRef.current) playerRef.current.speed = next
+  }
+
   /** Cuts the voice (and the speech still being generated). The turn it belonged to lets go of the screen. */
   function stopSpeaking() {
     stopRef.current?.abort()
@@ -131,7 +142,8 @@ export function AssistantPage() {
 
     const controller = new AbortController()
     stopRef.current = controller
-    const player = new PcmPlayer((level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)))
+    const player = new PcmPlayer((level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), voiceSpeed)
+    playerRef.current = player
     controller.signal.addEventListener('abort', () => player.stop(), { once: true })
     let started = false
     try {
@@ -151,6 +163,7 @@ export function AssistantPage() {
       if (!controller.signal.aborted) message.error(toErrorMessage(err, t('assistant.bar.speechError')))
     } finally {
       // Stopped by a newer turn: that turn owns the screen now.
+      if (playerRef.current === player) playerRef.current = null
       if (stopRef.current === controller) {
         if (!started) reveal()
         stopRef.current = null
@@ -419,6 +432,17 @@ export function AssistantPage() {
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
       />
+      {profile?.voiceMode === 'tts' && (
+        <Button
+          shape="round"
+          className="tabular-nums"
+          title={t('assistant.bar.voiceSpeed')}
+          aria-label={t('assistant.bar.voiceSpeed')}
+          onClick={nextSpeed}
+        >
+          {speedLabel(voiceSpeed, i18n.language)}
+        </Button>
+      )}
       {speaking && (
         <Button
           shape="circle"

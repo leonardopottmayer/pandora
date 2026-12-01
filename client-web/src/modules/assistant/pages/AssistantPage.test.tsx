@@ -35,6 +35,7 @@ const profile: AssistantProfile = {
   voiceMode: 'off',
   voiceReply: 'when-spoken',
   voiceName: null,
+  voiceSpeed: 1,
 }
 
 const invocation = (over: Partial<Invocation>): Invocation => ({
