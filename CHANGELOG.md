@@ -1,3 +1,10 @@
+## [1.7.0](https://github.com/leonardopottmayer/pandora/compare/v1.6.0...v1.7.0) (2026-12-01)
+
+### Features
+
+* **assistant:** hands-free conversation ("Mãos livres") ([#65](https://github.com/leonardopottmayer/pandora/issues/65)) ([84d0730](https://github.com/leonardopottmayer/pandora/commit/84d0730e6e05ccdd4e892e62c2978d2a9e2d72fd))
+* **assistant:** streamed spoken replies and voice speed ([#64](https://github.com/leonardopottmayer/pandora/issues/64)) ([c7cc23f](https://github.com/leonardopottmayer/pandora/commit/c7cc23f4eb1ed8b5235bdbbb09c5697df2de92df))
+
 ## [1.6.0](https://github.com/leonardopottmayer/pandora/compare/v1.5.0...v1.6.0) (2026-11-30)
 
 ### Features
