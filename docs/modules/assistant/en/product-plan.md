@@ -308,6 +308,23 @@ prototype is the screen).
   its glow spilling onto the background, a dial around it, the reply as a caption and the input below.
   Esc closes it.
 
+### Hands-free ("Mãos livres", built 2026-11-30)
+
+A step towards J9 on the pipeline that already exists: a button next to the microphone keeps the
+microphone open, and a voice detector running in the browser (Silero VAD v5 through `@ricky0123/vad-web`,
+its model and ONNX runtime served by the app from `/vad/`) finds where each utterance starts and ends.
+
+- **No clicking:** a pause of about 0.8 s ends an utterance, which goes like a voice note (transcribed,
+  then the agent loop, tools and all) and is answered aloud, whatever `voice_reply` says.
+- **Talking over it** cuts its voice at once (on speech the detector confirms, not a cough); an utterance
+  said while a turn is still running waits for it, since its tools may already be acting.
+- **Echo:** the browser's echo cancellation keeps the assistant's own voice from counting as the user's;
+  with loud speakers instead of headphones it may still cut itself.
+- **Measured** (speech fed to the detector in place of the microphone): speech detected 70 ms after it
+  starts, confirmed in 320 ms, ended about 0.5 s after it stops; from there to the first sound ~5 s
+  (4.1 s to transcribe and answer, ~0.7 s to the first audio). Same cost as a voice note.
+- The default stays as it was; hands-free is per visit and closes the microphone when the page closes.
+
 ### J9: live conversation (later)
 
 [Stage 2 of §6](#stage-2-live-conversation-only-if-stage-1-earns-it): Gemini Live with native audio,

@@ -63,8 +63,11 @@ export async function toWav(recording: Blob): Promise<Blob> {
   source.buffer = decoded
   source.connect(offline.destination)
   source.start()
-  const pcm = (await offline.startRendering()).getChannelData(0)
+  return pcmToWav((await offline.startRendering()).getChannelData(0))
+}
 
+/** 16 kHz mono samples (-1 to 1) as a 16-bit WAV, the format the assistant's audio input takes. */
+export function pcmToWav(pcm: Float32Array): Blob {
   const view = new DataView(new ArrayBuffer(44 + pcm.length * 2))
   const ascii = (at: number, text: string) =>
     [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))

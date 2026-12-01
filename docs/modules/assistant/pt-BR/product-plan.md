@@ -311,6 +311,23 @@ protótipo é a tela).
   vazando para o fundo, um mostrador em volta, a resposta como legenda e a caixa de texto embaixo. Esc
   fecha.
 
+### Mãos livres (construída em 2026-11-30)
+
+Um passo rumo à J9 sobre o fluxo que já existe: um botão ao lado do microfone deixa o microfone aberto, e
+um detector de voz rodando no navegador (Silero VAD v5 via `@ricky0123/vad-web`, com modelo e runtime ONNX
+servidos pelo próprio app em `/vad/`) acha onde cada fala começa e termina.
+
+- **Sem clicar:** uma pausa de ~0,8 s encerra a fala, que vai como mensagem de voz (transcrita, depois o
+  laço do agente, com tools e tudo) e é respondida em voz alta, independente do `voice_reply`.
+- **Falar por cima** corta a voz dele na hora (com fala que o detector confirma, não tosse); uma fala dita
+  enquanto um turno ainda roda espera por ele, já que as tools podem estar agindo.
+- **Eco:** o cancelamento de eco do navegador impede que a própria voz dele conte como sua; com caixa de
+  som alta em vez de fone ele ainda pode se cortar.
+- **Medido** (fala alimentada ao detector no lugar do microfone): fala detectada 70 ms depois de começar,
+  confirmada em 320 ms, encerrada ~0,5 s depois de parar; dali até o primeiro som ~5 s (4,1 s para
+  transcrever e responder, ~0,7 s até o primeiro áudio). Mesmo custo de uma mensagem de voz.
+- O padrão continua como estava; o mãos livres vale pela visita e fecha o microfone quando a página fecha.
+
 ### J9: conversa ao vivo (depois)
 
 A [etapa 2 da §6](#etapa-2-conversa-ao-vivo-só-se-a-etapa-1-se-pagar): Gemini Live com áudio nativo,
