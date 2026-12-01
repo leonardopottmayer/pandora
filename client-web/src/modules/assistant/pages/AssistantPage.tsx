@@ -3,12 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Input, Spin, Table, Tabs, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { AudioOutlined, MutedOutlined, PlusOutlined, RobotOutlined, SendOutlined, StopOutlined } from '@ant-design/icons'
+import { AudioOutlined, CustomerServiceOutlined, MutedOutlined, PlusOutlined, RobotOutlined, SendOutlined, StopOutlined } from '@ant-design/icons'
 import { onAccent } from '@/app/theme'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
-import type { Invocation, InvocationStatus } from '../models'
+import { VOICE_SPEEDS, speedLabel, type Invocation, type InvocationStatus } from '../models'
 import {
   useAssistantProfile,
   useCancelInvocation,
@@ -16,10 +16,11 @@ import {
   useInterpret,
   useInterpretAudio,
   useInvocations,
-  useSpeak,
 } from '../hooks/useAssistant'
-import { play } from '../services/assistant.service'
+import { speakStream } from '../services/assistant.service'
+import { PcmPlayer } from '../services/pcmPlayer'
 import { toWav, useVoiceRecorder, voiceSupported } from '../hooks/useVoiceRecorder'
+import { useHandsFree } from '../hooks/useHandsFree'
 import { JarvisView, type LogKind, type LogLine } from '../components/JarvisView'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
@@ -78,7 +79,7 @@ function InvocationDetails({ invocation }: { invocation: Invocation }) {
 
 export function AssistantPage() {
   const { timeZone } = usePreferences()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -92,7 +93,6 @@ export function AssistantPage() {
   const confirmInvocation = useConfirmInvocation()
   const cancelInvocation = useCancelInvocation()
   const voice = useVoiceRecorder(handleVoiceNote)
-  const speak = useSpeak()
 
   // The Jarvis view's log of this visit, and whether a reply is being played.
   const [log, setLog] = useState<LogLine[]>([])
@@ -108,35 +108,72 @@ export function AssistantPage() {
   const [pending, setPending] = useState<string | null>(null)
   const stopRef = useRef<AbortController | null>(null)
 
-  /** Whether the profile speaks this turn's reply: always, or only after a voice note. */
-  const willSpeak = (spoken: boolean) => profile?.voiceMode === 'tts' && (profile.voiceReply === 'always' || spoken)
+  // Counts turns, so a reply cut short only lets go of the screen while no newer turn has taken it.
+  const turnRef = useRef(0)
 
-  function stopSpeaking() {
-    stopRef.current?.abort()
+  /**
+   * Whether this turn's reply is spoken: always in hands-free (a spoken conversation, whatever the profile
+   * says), else as the profile asks (always, or only after a voice note).
+   */
+  const willSpeak = (spoken: boolean) =>
+    handsFree.active || (profile?.voiceMode === 'tts' && (profile.voiceReply === 'always' || spoken))
+
+  // The speed of spoken replies: the profile's, until the quick button changes it for this visit. It also
+  // applies to a reply already playing.
+  const [speedChoice, setSpeedChoice] = useState<number | null>(null)
+  const voiceSpeed = speedChoice ?? profile?.voiceSpeed ?? 1
+  const playerRef = useRef<PcmPlayer | null>(null)
+  function nextSpeed() {
+    const next = VOICE_SPEEDS[(VOICE_SPEEDS.indexOf(voiceSpeed) + 1) % VOICE_SPEEDS.length]
+    setSpeedChoice(next)
+    if (playerRef.current) playerRef.current.speed = next
   }
 
-  /** Shows the turn's reply; when it is spoken, once its audio is ready, and then plays it. */
-  async function finishTurn(reply: string, spoken: boolean) {
-    let audio: Blob | null = null
-    if (willSpeak(spoken) && reply.trim()) {
-      try {
-        audio = await speak.mutateAsync({ text: reply })
-      } catch (err) {
-        message.error(toErrorMessage(err, t('assistant.bar.speechError')))
-      }
-    }
-    setHeld(null)
-    setPending(null)
-    addLog('reply', reply)
-    if (!audio) return
+  /** Cuts the voice (and the speech still being generated). The turn it belonged to lets go of the screen. */
+  function stopSpeaking() {
+    stopRef.current?.abort()
+    stopRef.current = null
+    setSpeaking(false)
+  }
 
-    addLog('voice', t('assistant.jarvis.speaking'))
+  /**
+   * Shows the turn's reply; when it is spoken, the speech is streamed and the text appears with its first
+   * piece of audio (about half a second), then plays to the end.
+   */
+  async function finishTurn(reply: string, spoken: boolean) {
+    const turn = turnRef.current
+    const reveal = () => {
+      setHeld(null)
+      setPending(null)
+      addLog('reply', reply)
+    }
+    if (!willSpeak(spoken) || !reply.trim()) return reveal()
+
     const controller = new AbortController()
     stopRef.current = controller
-    setSpeaking(true)
+    const player = new PcmPlayer((level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), voiceSpeed)
+    playerRef.current = player
+    controller.signal.addEventListener('abort', () => player.stop(), { once: true })
+    let started = false
     try {
-      await play(audio, (level) => orbRef.current?.style.setProperty('--level', level.toFixed(3)), controller.signal)
+      await speakStream(reply, (pcm, rate) => {
+        if (!started) {
+          started = true
+          reveal()
+          addLog('voice', t('assistant.jarvis.speaking'))
+          setSpeaking(true)
+        }
+        player.push(pcm, rate)
+      }, controller.signal)
+      player.end()
+      await player.done
+    } catch (err) {
+      player.stop()
+      if (!controller.signal.aborted) message.error(toErrorMessage(err, t('assistant.bar.speechError')))
     } finally {
+      if (playerRef.current === player) playerRef.current = null
+      // Cut before its first sound: the reply still shows, unless a newer turn holds the screen by now.
+      if (!started && turnRef.current === turn) reveal()
       if (stopRef.current === controller) {
         stopRef.current = null
         setSpeaking(false)
@@ -154,6 +191,14 @@ export function AssistantPage() {
   const name = profile?.assistantName ?? t('assistant.bar.title')
   const thinking = interpret.isPending || interpretAudio.isPending || held !== null
   const busy = thinking || confirmInvocation.isPending || cancelInvocation.isPending
+  async function toggleHandsFree() {
+    if (handsFree.active) return handsFree.stop()
+    try {
+      await handsFree.start()
+    } catch {
+      message.error(t('assistant.bar.micDenied'))
+    }
+  }
 
   const activeConversationId = conversationId === undefined ? invocations?.[0]?.conversationId : conversationId
   const thread = (invocations ?? [])
@@ -181,6 +226,7 @@ export function AssistantPage() {
     const value = text.trim()
     if (!value || disabled || busy) return
     stopSpeaking()
+    turnRef.current++
     if (willSpeak(false)) setHeld(new Set((invocations ?? []).map((i) => i.id)))
     setPending(value)
     try {
@@ -231,10 +277,15 @@ export function AssistantPage() {
 
   // The chat shows what was heard: the pipeline records the transcript as the user's message.
   async function handleVoiceNote(recording: Blob) {
+    await submitVoice(await toWav(recording))
+  }
+
+  async function submitVoice(wav: Blob) {
+    turnRef.current++
     if (willSpeak(true)) setHeld(new Set((invocations ?? []).map((i) => i.id)))
     try {
       const result = await interpretAudio.mutateAsync({
-        audio: await toWav(recording),
+        audio: wav,
         conversationId: activeConversationId ?? undefined,
       })
       setConversationId(result.conversationId)
@@ -248,6 +299,9 @@ export function AssistantPage() {
       message.error(reason)
     }
   }
+
+  // Hands-free: talking over the assistant cuts its voice, and each utterance goes like a voice note.
+  const handsFree = useHandsFree({ busy, onSpeechStart: stopSpeaking, onUtterance: (wav) => void submitVoice(wav) })
 
   async function handleConfirm(id: string) {
     try {
@@ -399,11 +453,28 @@ export function AssistantPage() {
         variant="borderless"
         value={text}
         disabled={disabled || voice.recording}
-        placeholder={voice.recording ? t('assistant.bar.recording') : t('assistant.bar.placeholder', { name })}
+        placeholder={
+          voice.recording
+            ? t('assistant.bar.recording')
+            : handsFree.active
+              ? t(handsFree.hearing ? 'assistant.bar.handsFreeHearing' : 'assistant.bar.handsFreeListening', { name })
+              : t('assistant.bar.placeholder', { name })
+        }
         aria-label={t('assistant.bar.placeholder', { name })}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
       />
+      {profile?.voiceMode === 'tts' && (
+        <Button
+          shape="round"
+          className="tabular-nums"
+          title={t('assistant.bar.voiceSpeed')}
+          aria-label={t('assistant.bar.voiceSpeed')}
+          onClick={nextSpeed}
+        >
+          {speedLabel(voiceSpeed, i18n.language)}
+        </Button>
+      )}
       {speaking && (
         <Button
           shape="circle"
@@ -414,6 +485,19 @@ export function AssistantPage() {
         />
       )}
       {voiceSupported && (
+        <Button
+          shape="circle"
+          type={handsFree.active ? 'primary' : 'default'}
+          icon={<CustomerServiceOutlined />}
+          loading={handsFree.starting}
+          disabled={disabled || voice.recording}
+          title={t(handsFree.active ? 'assistant.bar.handsFreeOff' : 'assistant.bar.handsFreeOn')}
+          aria-label={t(handsFree.active ? 'assistant.bar.handsFreeOff' : 'assistant.bar.handsFreeOn')}
+          aria-pressed={handsFree.active}
+          onClick={toggleHandsFree}
+        />
+      )}
+      {voiceSupported && !handsFree.active && (
         <Button
           shape="circle"
           danger={voice.recording}
@@ -553,7 +637,7 @@ export function AssistantPage() {
             children: (
               <SettingsSection>
                 <JarvisView
-                  state={speaking ? 'speaking' : thinking || speak.isPending ? 'thinking' : 'idle'}
+                  state={speaking ? 'speaking' : thinking ? 'thinking' : handsFree.active ? 'listening' : 'idle'}
                   name={name}
                   log={log}
                   live={interpret.isPending && !held ? live.text : ''}

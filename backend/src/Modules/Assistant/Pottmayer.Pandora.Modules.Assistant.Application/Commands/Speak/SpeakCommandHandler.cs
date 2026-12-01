@@ -66,8 +66,17 @@ public sealed class SpeakCommandHandler(
         try
         {
             // ponytail: speech tokens are not recorded against the monthly budget; add a usage row if TTS gets heavy.
-            var audio = await client.SynthesizeAsync(new SpeechRequest(
-                options.Value.SpeechModel, text, voice, AssistantSpeech.Style(profile, language), key.Value, language), ct);
+            var speech = new SpeechRequest(
+                options.Value.SpeechModel, text, voice, AssistantSpeech.Style(profile, language), key.Value, language);
+            if (input.OnChunk is { } onChunk)
+            {
+                // Streamed: the pieces go out as they come; the result itself carries no audio.
+                await foreach (var chunk in client.StreamAsync(speech, ct))
+                    await onChunk(chunk, ct);
+                return Ok(new SpeechDto([], "audio/l16"));
+            }
+
+            var audio = await client.SynthesizeAsync(speech, ct);
             return Ok(new SpeechDto(audio.Data, audio.MimeType));
         }
         catch (AiException)

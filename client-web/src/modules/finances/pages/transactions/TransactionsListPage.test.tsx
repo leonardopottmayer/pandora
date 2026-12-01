@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import dayjs from 'dayjs'
+import { todayIn } from '@/lib/today'
 import i18n from '@/i18n'
 import { server } from '@/test/msw/server'
 import { FINANCES_BASE } from '@/test/constants'
@@ -104,7 +104,7 @@ describe('TransactionsListPage', () => {
     renderWithProviders(<TransactionsListPage />)
 
     expect(await screen.findByText('203 transactions')).toBeInTheDocument()
-    const from = dayjs().startOf('month').format('YYYY-MM-DD')
+    const from = todayIn('America/Sao_Paulo').startOf('month').format('YYYY-MM-DD')
     expect(asked).toEqual([
       { from, skip: '0', take: '200' },
       { from, skip: '200', take: '200' },

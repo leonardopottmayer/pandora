@@ -60,6 +60,20 @@ public sealed class SpeakCommandHandlerTests
     }
 
     [Fact]
+    public async Task Streamed_speech_hands_over_each_piece_in_order_with_the_same_request()
+    {
+        var (handler, speech) = Build(Profile());
+        var pieces = new List<byte[]>();
+
+        var result = await handler.Handle(new SpeakCommand(new SpeakInput(User, "oi",
+            OnChunk: (chunk, _) => { pieces.Add(chunk.Pcm); return Task.CompletedTask; })), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal([[1, 2], [3, 4]], pieces);
+        Assert.Equal(("Charon", "pt-BR"), (speech.LastRequest!.Voice, speech.LastRequest.Language));
+    }
+
+    [Fact]
     public async Task A_voice_being_tried_wins_and_an_unknown_one_is_refused()
     {
         var (handler, speech) = Build(Profile());

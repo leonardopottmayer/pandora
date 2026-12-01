@@ -16,6 +16,7 @@ authenticated and scoped to the token's user; an invocation owned by another use
 | POST | `/profile` | Create or replace the profile |
 | POST | `/interpret/stream` | Like `/interpret`, as server-sent events: `round`, `tool` and `delta` while the turn runs, then `done` with the result (or `error`) |
 | POST | `/speech` | Speaks `{ text, voice? }` in the assistant's voice and persona; returns `audio/wav` (a real, billed call) |
+| POST | `/speech/stream` | The same, streamed as server-sent events: `audio` with `{ data, rate }` (base64 16-bit mono PCM) as it is generated, then `done` or `error`. The first piece comes in about half a second |
 | GET | `/voices` | The voices the assistant can speak with: `[{ name, gender, character }]` |
 | GET | `/usage` | This month's tokens (in the user's zone) against the budget: `{ month, budget, used, promptTokens, cachedPromptTokens, completionTokens, thinkingTokens, turns, overBudgetAllowed }` |
 | GET | `/providers` | Supported providers and how many API keys the user has for each |
@@ -24,7 +25,7 @@ authenticated and scoped to the token's user; an invocation owned by another use
 `POST /profile` body: `{ provider, chatAccountId?, model, isEnabled, localeOverride?, confirmationLevel,
 assistantName?, personaStyle?, humorLevel?, personaNotes?, shareAgenda?, shareFinances?, shareNotes?, monthlyTokenBudget?,
 personaGender?, speechRegister?, personaAge?, slangNotes?, explainSlang?, voiceMode?,
-voiceReply?, voiceName? }`. The persona is replaced as sent; a field left
+voiceReply?, voiceName?, voiceSpeed? }`. The persona is replaced as sent; a field left
 out takes the factory value (`Pandora`, `plain`, 1, none; areas not shared). `GET /profile` returns the same fields.
 Errors: `Assistant.ModelRequired`, `Assistant.UnknownConfirmationLevel`, `Assistant.UnknownPersonaStyle`,
 `Assistant.InvalidPersona` (name over 40, humour outside 0–3, notes over 500), `Assistant.InvalidBudget`, `Assistant.InvalidSpeech`, `Assistant.InvalidVoiceSettings`, `Assistant.UnknownVoice`, `Assistant.ChatAccountNotFound`,

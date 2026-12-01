@@ -31,7 +31,7 @@ public static class AssistantErrors
         Error.Validation("Assistant.UnknownVoice", $"Voice '{voice}' is not one the assistant can use.");
 
     public static Error InvalidVoiceSettings =>
-        Error.Validation("Assistant.InvalidVoiceSettings", "The voice mode is off or tts, and the reply always or when-spoken.");
+        Error.Validation("Assistant.InvalidVoiceSettings", "The voice mode is off or tts, the reply always or when-spoken, and the speed 0.5, 1, 1.5 or 2.");
 
     public static Error InvalidBudget =>
         Error.Validation("Assistant.InvalidBudget", "The monthly token budget must be a positive number, or empty for no limit.");

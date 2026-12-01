@@ -65,6 +65,12 @@
   animation-direction: reverse;
 }
 
+/* Listening (hands-free): the arcs stay lit and turn slowly, waiting for the user to talk. */
+.jarvis-orb[data-state='listening'] .jarvis-orb__ring {
+  opacity: 0.8;
+  animation: jarvis-spin 8s linear infinite;
+}
+
 /* Speaking: the core follows the voice's level, and ripples leave it. */
 .jarvis-orb[data-state='speaking'] .jarvis-orb__core {
   animation: none;

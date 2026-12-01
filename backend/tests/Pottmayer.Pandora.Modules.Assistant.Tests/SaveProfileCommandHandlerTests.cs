@@ -257,4 +257,20 @@ public sealed class SaveProfileCommandHandlerTests
         Assert.Equal("Assistant.UnknownVoice", unknown.Errors[0].Code);
         Assert.Empty(otherRepo.Added);
     }
+
+    [Fact]
+    public async Task Saves_a_listed_speed_and_refuses_any_other()
+    {
+        var (handler, repo) = Build();
+        var (otherHandler, otherRepo) = Build();
+
+        await handler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            VoiceSpeed: 1.5m)), CancellationToken.None);
+        var odd = await otherHandler.Handle(new SaveProfileCommand(new SaveProfileInput(User, "gemini", null, "m", true, null, "balanced",
+            VoiceSpeed: 1.25m)), CancellationToken.None);
+
+        Assert.Equal(1.5m, Assert.Single(repo.Added).VoiceSpeed);
+        Assert.Equal("Assistant.InvalidVoiceSettings", odd.Errors[0].Code);
+        Assert.Empty(otherRepo.Added);
+    }
 }

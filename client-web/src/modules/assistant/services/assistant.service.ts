@@ -40,9 +40,10 @@ export async function speak(text: string, voice?: string | null): Promise<Blob> 
 
 /** Plays audio once and frees it when done. Browsers may refuse to play without a recent user gesture. */
 /** Plays audio until it ends or `signal` aborts; `onLevel` gets its loudness (0 to 1) every frame. */
-export function play(audio: Blob, onLevel?: (level: number) => void, signal?: AbortSignal): Promise<void> {
+export function play(audio: Blob, onLevel?: (level: number) => void, signal?: AbortSignal, speed = 1): Promise<void> {
   const url = URL.createObjectURL(audio)
   const element = new Audio(url)
+  element.playbackRate = speed // browsers keep the pitch (preservesPitch) by default
   let frame = 0
   let context: AudioContext | undefined
   // With onLevel, the audio goes through an analyser that reports its loudness (0 to 1) every frame.
@@ -149,6 +150,45 @@ export async function interpretStream(
   if (done) return done.data as InterpretResult
   const error = events.find((e) => e.event === 'error')?.data as { message?: string } | undefined
   throw new Error(error?.message ?? 'The assistant did not answer.')
+}
+
+/**
+ * Speaks a text in the assistant's voice as it is generated: `onAudio` gets each piece of 16-bit mono PCM,
+ * the first in about half a second. Resolves when the speech is complete; `signal` cancels it.
+ */
+export async function speakStream(
+  text: string,
+  onAudio: (pcm: Int16Array, sampleRate: number) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  let seen = 0
+  let error: { message?: string } | undefined
+  const handle = (events: SseEvent[]) => {
+    for (const e of events) {
+      if (e.event === 'error') error = e.data as { message?: string }
+      if (e.event !== 'audio') continue
+      const { data, rate } = e.data as { data: string; rate: number }
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+      onAudio(new Int16Array(bytes.buffer, 0, bytes.length >> 1), rate)
+    }
+  }
+  const { data } = await apiClient.post<string>(
+    `${BASE}/speech/stream`,
+    { text, voice: null },
+    {
+      responseType: 'text',
+      signal,
+      onDownloadProgress: (progress) => {
+        const body = (progress.event?.target as XMLHttpRequest | undefined)?.responseText
+        if (!body) return
+        const { events, consumed } = parseSse(body.slice(seen))
+        seen += consumed
+        handle(events)
+      },
+    },
+  )
+  handle(parseSse(data.slice(seen)).events)
+  if (error) throw new Error(error.message ?? 'The reply could not be spoken.')
 }
 
 /** Interprets a voice note: transcribed first, then run like a typed sentence. */

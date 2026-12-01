@@ -266,8 +266,18 @@ resultado.
   texto, às vezes era lido em voz alta (1 em 6 ao vivo) e soava gringo; as notas nunca foram lidas em 18
   tentativas ao vivo (conferido transcrevendo o áudio de volta). Esses modelos recusam instrução de
   sistema, então as notas vão na mesma mensagem.
-- Quando a resposta é falada, o texto aparece junto com o áudio (fica segurado enquanto a fala é gerada);
-  um botão para a voz, e mandar ou gravar também para. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
+- Quando a resposta é falada, o texto aparece junto com o áudio; um botão para a voz, e mandar ou gravar
+  também para. **Em streaming (Tars.Ai 0.7.0, 2026-11-30):** o web toca a fala conforme é gerada
+  (`POST /speech/stream`, `streamGenerateContent`), então o texto e o primeiro som chegam uns 0,5–0,8 s
+  depois de a resposta ser escrita, em vez de 4–5 s (mais em respostas longas); uma resposta de 23 s é
+  gerada em uns 4 s, bem à frente da reprodução. Mesmo preço: ~25 tokens de áudio por segundo de fala. O
+  Telegram continua com o arquivo inteiro, já que a nota de voz é um.
+- **Velocidade (0,5× / 1× / 1,5× / 2×), sem mudar o tom:** um padrão nas configurações (`voice_speed`) e
+  um botão rápido ao lado do microfone que troca na hora, até no meio da resposta. O web estica o áudio no
+  tempo (WSOLA: quadros de 40 ms deslocados até 10 ms para encaixar, sobrepostos) e agenda só uns 0,3 s à
+  frente, então a troca se ouve na hora; o "Ouvir" das configurações usa o `playbackRate` do próprio
+  navegador. Medido: 6,9 s de fala tocam em 7,0 s a 1×, 3,55 s a 2× e 13,9 s a 0,5×. O Telegram tem o
+  próprio botão de velocidade nas notas de voz. Desde o Tars.Ai 0.5.1 o áudio termina limpo: os
   modelos novos mandam um WAV inteiro com um bloco C2PA depois das amostras, que a 0.5.0 embrulhava de novo
   e tocava como chiado.
 - **Telegram (J7b, 2026-11-30):** o texto sai na hora, como antes, e a mesma resposta segue como mensagem
@@ -300,6 +310,23 @@ protótipo é a tela).
 - **Maximizar:** o orb sozinho no meio da tela (a tela cheia do navegador quando ele deixa), com o brilho
   vazando para o fundo, um mostrador em volta, a resposta como legenda e a caixa de texto embaixo. Esc
   fecha.
+
+### Mãos livres (construída em 2026-11-30)
+
+Um passo rumo à J9 sobre o fluxo que já existe: um botão ao lado do microfone deixa o microfone aberto, e
+um detector de voz rodando no navegador (Silero VAD v5 via `@ricky0123/vad-web`, com modelo e runtime ONNX
+servidos pelo próprio app em `/vad/`) acha onde cada fala começa e termina.
+
+- **Sem clicar:** uma pausa de ~0,8 s encerra a fala, que vai como mensagem de voz (transcrita, depois o
+  laço do agente, com tools e tudo) e é respondida em voz alta, independente do `voice_reply`.
+- **Falar por cima** corta a voz dele na hora (com fala que o detector confirma, não tosse); uma fala dita
+  enquanto um turno ainda roda espera por ele, já que as tools podem estar agindo.
+- **Eco:** o cancelamento de eco do navegador impede que a própria voz dele conte como sua; com caixa de
+  som alta em vez de fone ele ainda pode se cortar.
+- **Medido** (fala alimentada ao detector no lugar do microfone): fala detectada 70 ms depois de começar,
+  confirmada em 320 ms, encerrada ~0,5 s depois de parar; dali até o primeiro som ~5 s (4,1 s para
+  transcrever e responder, ~0,7 s até o primeiro áudio). Mesmo custo de uma mensagem de voz.
+- O padrão continua como estava; o mãos livres vale pela visita e fecha o microfone quando a página fecha.
 
 ### J9: conversa ao vivo (depois)
 

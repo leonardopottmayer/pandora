@@ -45,6 +45,7 @@ As migrations ficam em `migrations/migrations/assistant/`.
 | `voice_mode` | varchar(20) NOT NULL DEFAULT `'off'` | `off\|tts` (`chk_ast001_voice_mode`): se as respostas são faladas |
 | `voice_reply` | varchar(20) NOT NULL DEFAULT `'when-spoken'` | `always\|when-spoken` (`chk_ast001_voice_reply`) |
 | `voice_name` | varchar(40) NULL | uma das vozes do provedor de fala; nulo = a padrão do gênero da persona |
+| `voice_speed` | numeric(3,2) NOT NULL DEFAULT `1.00` | `0.5\|1\|1.5\|2` (`chk_ast001_voice_speed`): velocidade padrão da resposta falada, sem mudar o tom |
 | `share_agenda` / `share_finances` / `share_notes` | boolean NOT NULL DEFAULT false | se o resultado das tools daquela área volta para o modelo no laço do agente |
 | `monthly_token_budget` | int NULL | tokens por mês do calendário no fuso do usuário (`chk_ast001_monthly_token_budget`: > 0); nulo = sem limite |
 | `budget_override_month` | varchar(7) NULL | o mês (`2026-11`) em que o usuário aceitou passar do orçamento |
