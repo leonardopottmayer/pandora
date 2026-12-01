@@ -42,6 +42,9 @@ updates:
       # typescript-eslint 8 supports TypeScript < 6.1; lift this when it supports the next major.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # The app runs on Node 24 (node:24-alpine): the Node types follow the runtime's major, not the latest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: weekly
     commit-message:
