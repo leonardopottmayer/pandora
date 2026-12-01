@@ -297,7 +297,7 @@ internal sealed class ImapMailboxProvider(IExternalCredentialProvider credential
         try
         {
             await smtp.ConnectAsync(server.SmtpHost, server.SmtpPort, SecureSocketOptions.Auto, ct);
-            if (smtp.Capabilities.HasFlag(SmtpCapabilities.Authentication))
+            if (smtp.Capabilities.Contains(SmtpCapability.Authentication))
                 await smtp.AuthenticateAsync(credential.Value.Username, credential.Value.Password, ct);
         }
         catch (AuthenticationException ex)
@@ -487,7 +487,7 @@ internal sealed class ImapMailboxProvider(IExternalCredentialProvider credential
             uidNext = all.Count == 0 ? 1 : all.Max(u => u.Id) + 1;
         }
 
-        var modSeq = client.Capabilities.HasFlag(ImapCapabilities.CondStore) ? folder.HighestModSeq : (ulong?)null;
+        var modSeq = client.Capabilities.Contains(ImapCapability.CondStore) ? folder.HighestModSeq : (ulong?)null;
         return new FolderState(folder.UidValidity, uidNext.Value, modSeq);
     }
 
@@ -497,7 +497,7 @@ internal sealed class ImapMailboxProvider(IExternalCredentialProvider credential
         if (before is null)
             return [];
 
-        if (before.HighestModSeq is { } modSeq && client.Capabilities.HasFlag(ImapCapabilities.CondStore))
+        if (before.HighestModSeq is { } modSeq && client.Capabilities.Contains(ImapCapability.CondStore))
         {
             var changed = await folder.FetchAsync(UniqueIdRange.All, modSeq, MessageSummaryItems.UniqueId, ct);
             return changed.Select(s => s.UniqueId).Where(u => u.Id < boundary).ToList();
