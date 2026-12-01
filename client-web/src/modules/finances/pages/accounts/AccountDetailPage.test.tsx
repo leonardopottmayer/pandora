@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import dayjs from 'dayjs'
+import { todayIn } from '@/lib/today'
 import { Route, Routes } from 'react-router-dom'
 import i18n from '@/i18n'
 import { server } from '@/test/msw/server'
@@ -91,7 +91,7 @@ describe('AccountDetailPage', () => {
     const user = userEvent.setup()
     renderPage()
 
-    const thisMonth = dayjs().startOf('month')
+    const thisMonth = todayIn('America/Sao_Paulo').startOf('month') // the screen's month is the account zone's, as in the test preferences
     await waitFor(() => expect(asked).toContain(thisMonth.format('YYYY-MM-DD')))
     expect(await screen.findByText('Nothing in this account this month.')).toBeInTheDocument()
 
