@@ -175,6 +175,15 @@ os de gasto aceitam `accountIds` e `cardIds`; `/spending`, `/spending/pace` e `/
 | GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
 | PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
 
+## Orçamentos — `/budgets`
+
+Ver [Orçamentos](budgets.md). Permissões `finances.budgets.read` e `finances.budgets.update`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/budgets?month=&today=&currency=BRL` | Orçamentos do mês: por categoria, orçado, gasto, ritmo esperado até hoje; e o total, que não conta duas vezes a filha cuja mãe tem orçamento |
+| PUT | `/budgets/{categoryId}?currency=BRL` | Body `{ month, amount }`: o valor vale a partir do mês; `amount` nulo remove dali em diante |
+
 ## Auditoria — `/audit`
 
 | Método | Rota | Propósito |

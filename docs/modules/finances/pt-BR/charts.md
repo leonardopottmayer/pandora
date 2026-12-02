@@ -44,6 +44,7 @@ Os tipos marcados com ⭐ são o padrão. O seletor só oferece os tipos listado
 | 4 | **Ritmo do mês** | Este mês está gastando mais rápido que o anterior? (acumulado dia a dia) | duas linhas ⭐, área | Transações do dia |
 | 5 | **Maiores gastos** | Quais foram os 10 maiores gastos do período? | lista ⭐, barras horizontais | O lançamento |
 | 6 | **Gastos por tag** | Quanto foi para cada tag? | barras horizontais ⭐, rosca | Transações da tag |
+| 16 | **Orçamento do mês** | Como estou em cada orçamento? Ver [Orçamentos](budgets.md) | barras de progresso ⭐ | Tela Orçamentos |
 
 ### Contas e cartões
 
@@ -78,7 +79,7 @@ Uma linha de números no topo da Visão geral, sem seletor de tipo:
 
 | Tela | Cards | Período |
 |---|---|---|
-| **Visão geral** (nova, primeiro item do menu Finanças) | KPIs, 15, 1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 6 | Seletor de mês no topo; os cards de 12 meses terminam no mês escolhido |
+| **Visão geral** (nova, primeiro item do menu Finanças) | KPIs, 15, 16, 1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 6 | Seletor de mês no topo; os cards de 12 meses terminam no mês escolhido |
 | **Transações** | 1, 2, 4; o 3 aparece quando o filtro tem uma categoria só | Os filtros da página |
 | **Contas** | 15, 7 | Mês atual; 12 meses |
 | **Cartões / Faturas** | 8 | 12 meses |
@@ -170,5 +171,5 @@ card: trocar o tipo salva a preferência e redesenha, e sem dados mostra o estad
   sentido, e onde ele pode virar pacote do tars. Reaproveita o componente de card e os serviços de
   agregação do GR-4.
 - Ocultar valores (modo privacidade) para abrir o dashboard em público.
-- Orçamento por categoria, desenhado contra o gasto no card 1.
+- ~~Orçamento por categoria~~: virou [Orçamentos](budgets.md) (card 16).
 - Conversão para reais nos gráficos, quando a parte 3 existir.

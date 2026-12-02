@@ -177,6 +177,15 @@ its children.
 | GET | `/analytics/views` | The chosen view and collapsed state of each card |
 | PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
 
+## Budgets — `/budgets`
+
+See [Budgets](../pt-BR/budgets.md) (pt-BR). Permissions `finances.budgets.read` and `finances.budgets.update`.
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/budgets?month=&today=&currency=BRL` | The month's budgets: per category, budgeted, spent, the even pace up to today; and the total, which does not count a child twice when its parent has a budget |
+| PUT | `/budgets/{categoryId}?currency=BRL` | Body `{ month, amount }`: the value holds from the month on; a null `amount` removes it from then on |
+
 ## Audit — `/audit`
 
 | Method | Route | Purpose |
