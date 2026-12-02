@@ -894,3 +894,51 @@ export interface ChartViewDto {
   view: string | null
   collapsed: boolean | null
 }
+
+/** What was spent on a tag in a period. A purchase with two tags counts in both. */
+export interface TagAmountDto {
+  tagId: string
+  amount: number
+}
+
+/** One of the largest purchases in a period. */
+export interface TopExpenseDto {
+  id: string
+  occurredOn: string
+  description: string
+  amount: number
+  categoryId: string | null
+  accountId: string | null
+  cardId: string | null
+}
+
+/** Each account's posted balance at the end of each month; `balances` line up with `months` (`yyyy-MM`). */
+export interface AccountBalancesDto {
+  months: string[]
+  accounts: { accountId: string; balances: number[] }[]
+}
+
+/** A statement's total in its reference month (`yyyy-MM`). */
+export interface StatementTotalDto {
+  statementId: string
+  cardId: string
+  referenceMonth: string
+  amount: number
+  status: string
+}
+
+/** The month's recurring purchases: expected from the templates, and what was already posted. */
+export interface RecurringProgressDto {
+  committed: number
+  posted: number
+  items: { id: string; name: string; expected: number; posted: number; isEstimate: boolean }[]
+}
+
+/** The overview's numbers in one currency. */
+export interface FinanceKpisDto {
+  netWorth: number
+  spent: number
+  spentPrevious: number
+  earned: number
+  nextStatement: { statementId: string; cardId: string; amount: number; dueDate: string } | null
+}

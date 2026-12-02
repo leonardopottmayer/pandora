@@ -13,13 +13,15 @@ export interface ChartViewOption {
   label: string
 }
 
-/** The chart drawn for the chosen view; null draws nothing (the card shows its empty state). */
-export interface ChartSpec {
-  type: PlotType
-  config: Record<string, unknown>
-  /** Called with the clicked datum (a row of `config.data`). */
-  onClick?: PlotClick
-}
+/** The chart drawn for the chosen view, or plain content for a view that is not a chart (a list, a progress bar). */
+export type ChartSpec =
+  | {
+      type: PlotType
+      config: Record<string, unknown>
+      /** Called with the clicked datum (a row of `config.data`). */
+      onClick?: PlotClick
+    }
+  | { node: ReactNode }
 
 interface ChartCardProps {
   /** Stable key the chosen view is saved under (fin027), e.g. `spending-by-category`. */
@@ -55,7 +57,7 @@ export function ChartCard({ cardKey, title, views, extra, loading, error, empty,
   else if (empty) body = <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyText} />
   else {
     const spec = chart(view)
-    body = (
+    body = 'node' in spec ? spec.node : (
       <Suspense fallback={<Skeleton active paragraph={{ rows: 4 }} />}>
         {/* The library loses the clicked datum after updating a chart in place, so new data draws a new one. */}
         <Plot key={`${spec.type}:${JSON.stringify(spec.config.data)}`} type={spec.type} config={spec.config} onClick={spec.onClick} />

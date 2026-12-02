@@ -4,6 +4,7 @@ import { App, Badge, Button, DatePicker, Dropdown, Input, InputNumber, Select, S
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, FilterOutlined, PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
+import { useLocation } from 'react-router-dom'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -65,17 +66,25 @@ function flattenCats(cats: Array<SystemCategoryDto | UserCategoryDto>): Array<{ 
   return result
 }
 
+/** What another screen (a chart's click) opens Transactions with: a month (`YYYY-MM-DD`), a category, a tag. */
+export interface TransactionsLinkState {
+  month?: string
+  categoryId?: string
+  tagId?: string
+}
+
 export function TransactionsListPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
+  const link = (useLocation().state ?? {}) as TransactionsLinkState
 
-  const [month, setMonth] = useState<Dayjs>(() => todayIn(timeZone).startOf('month'))
+  const [month, setMonth] = useState<Dayjs>(() => (link.month ? dayjs(link.month) : todayIn(timeZone)).startOf('month'))
   const [text, setText] = useState('')
   const [places, setPlaces] = useState<string[]>([])
-  const [categoryIds, setCategoryIds] = useState<string[]>([])
-  const [more, setMore] = useState<MoreFilters>({})
+  const [categoryIds, setCategoryIds] = useState<string[]>(() => (link.categoryId ? [link.categoryId] : []))
+  const [more, setMore] = useState<MoreFilters>(() => (link.tagId ? { tagIds: [link.tagId] } : {}))
   const [moreOpen, setMoreOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [transferOpen, setTransferOpen] = useState(false)

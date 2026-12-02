@@ -1,4 +1,5 @@
 import {
+  DashboardOutlined,
   AppstoreOutlined,
   HomeOutlined,
   SettingOutlined,
@@ -73,6 +74,7 @@ export const navigationModules: NavModule[] = [
     labelKey: 'nav.finances',
     icon: <WalletOutlined />,
     screens: [
+      { key: 'fin-overview', labelKey: 'nav.overview', path: '/finances/overview', icon: <DashboardOutlined />, permission: 'finances.analytics.read' },
       { key: 'fin-accounts', labelKey: 'nav.accounts', path: '/finances/accounts', icon: <BankOutlined />, permission: 'finances.accounts.read' },
       { key: 'fin-transactions', labelKey: 'nav.transactions', path: '/finances/transactions', icon: <SwapOutlined />, permission: 'finances.transactions.read' },
       { key: 'fin-recurring', labelKey: 'nav.recurring', path: '/finances/recurring', icon: <RetweetOutlined />, permission: 'finances.recurrences.read' },

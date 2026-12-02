@@ -13,6 +13,66 @@ public sealed class LedgerAnalyticsReader(IDataContextAccessor accessor)
     public async Task<IReadOnlyList<LedgerSum>> SumAsync(
         Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, CancellationToken ct = default)
     {
+        var rows = await Counted(userId, currency, from, to, places)
+            .GroupBy(t => new { t.OccurredOn, t.Kind, t.SystemCategoryId, t.UserCategoryId })
+            .Select(g => new { g.Key.OccurredOn, g.Key.Kind, g.Key.SystemCategoryId, g.Key.UserCategoryId, Amount = g.Sum(t => t.Amount) })
+            .ToListAsync(ct);
+
+        return rows.Select(r => new LedgerSum(r.OccurredOn, r.Kind.Value, r.SystemCategoryId, r.UserCategoryId, r.Amount)).ToList();
+    }
+
+    public async Task<IReadOnlyList<TagSum>> SumByTagAsync(
+        Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, CancellationToken ct = default)
+    {
+        var links = DbContext.Set<TagLink>().Where(l => l.EntityType == TaggableEntityType.Transaction);
+        var rows = await Counted(userId, currency, from, to, places)
+            .Join(links, t => t.Id, l => l.EntityId, (t, l) => new { l.TagId, t.Kind, t.Amount })
+            .GroupBy(x => new { x.TagId, x.Kind })
+            .Select(g => new { g.Key.TagId, g.Key.Kind, Amount = g.Sum(x => x.Amount) })
+            .ToListAsync(ct);
+
+        return rows.Select(r => new TagSum(r.TagId, r.Kind.Value, r.Amount)).ToList();
+    }
+
+    public async Task<IReadOnlyList<Transaction>> TopExpensesAsync(
+        Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, int limit, CancellationToken ct = default)
+        => await Counted(userId, currency, from, to, places)
+            .Where(t => t.Kind == TransactionKind.Expense)
+            .OrderByDescending(t => t.Amount)
+            .ThenByDescending(t => t.OccurredOn)
+            .Take(limit)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<AccountMonthSum>> AccountMonthSumsAsync(
+        Guid userId, string currency, DateOnly to, CancellationToken ct = default)
+    {
+        var code = CurrencyCode.Create(currency);
+        var rows = await Queryable()
+            .Where(t => t.UserId == userId && t.AccountId != null && t.Status == TransactionStatus.Posted
+                && t.Currency == code && t.OccurredOn <= to)
+            .GroupBy(t => new { AccountId = t.AccountId!.Value, t.OccurredOn.Year, t.OccurredOn.Month, t.Kind })
+            .Select(g => new { g.Key.AccountId, g.Key.Year, g.Key.Month, g.Key.Kind, Amount = g.Sum(t => t.Amount) })
+            .ToListAsync(ct);
+
+        return rows.Select(r => new AccountMonthSum(r.AccountId, new DateOnly(r.Year, r.Month, 1), r.Kind.Value, r.Amount)).ToList();
+    }
+
+    public async Task<IReadOnlyList<RecurringSum>> RecurringSumsAsync(
+        Guid userId, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var rows = await Queryable()
+            .Where(t => t.UserId == userId && t.RecurringTransactionId != null && t.Status == TransactionStatus.Posted
+                && t.Kind == TransactionKind.Expense && t.OccurredOn >= from && t.OccurredOn <= to)
+            .GroupBy(t => t.RecurringTransactionId!.Value)
+            .Select(g => new { Id = g.Key, Amount = g.Sum(t => t.Amount) })
+            .ToListAsync(ct);
+
+        return rows.Select(r => new RecurringSum(r.Id, r.Amount)).ToList();
+    }
+
+    /// <summary>What the spending charts count: posted income, purchases and refunds in one currency and period.</summary>
+    private IQueryable<Transaction> Counted(Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places)
+    {
         var code = CurrencyCode.Create(currency);
         var query = Queryable().Where(t =>
             t.UserId == userId
@@ -30,11 +90,6 @@ public sealed class LedgerAnalyticsReader(IDataContextAccessor accessor)
                 || (t.CardId != null && cardIds.Contains(t.CardId.Value)));
         }
 
-        var rows = await query
-            .GroupBy(t => new { t.OccurredOn, t.Kind, t.SystemCategoryId, t.UserCategoryId })
-            .Select(g => new { g.Key.OccurredOn, g.Key.Kind, g.Key.SystemCategoryId, g.Key.UserCategoryId, Amount = g.Sum(t => t.Amount) })
-            .ToListAsync(ct);
-
-        return rows.Select(r => new LedgerSum(r.OccurredOn, r.Kind.Value, r.SystemCategoryId, r.UserCategoryId, r.Amount)).ToList();
+        return query;
     }
 }

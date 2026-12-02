@@ -9,5 +9,11 @@ public interface ICardStatementRepository : IStandardRepository<CardStatement, G
     Task<CardStatement?> FindByCardAndReferenceMonthAsync(Guid cardId, Guid userId, string referenceMonth, CancellationToken ct = default);
     Task<IReadOnlyList<CardStatement>> GetByCardAsync(Guid cardId, Guid userId, CancellationToken ct = default);
     Task<IReadOnlyList<CardStatement>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, Guid userId, CancellationToken ct = default);
+    /// <summary>The user's statements whose reference month (<c>yyyy-MM</c>) is between the two, inclusive.</summary>
+    Task<IReadOnlyList<CardStatement>> GetByReferenceMonthsAsync(Guid userId, string fromMonth, string toMonth, CancellationToken ct = default);
+
+    /// <summary>The user's statements not paid yet.</summary>
+    Task<IReadOnlyList<CardStatement>> GetUnpaidAsync(Guid userId, CancellationToken ct = default);
+
     Task<IReadOnlyList<CardStatement>> GetLifecycleCandidatesAsync(DateOnly today, CancellationToken ct = default);
 }

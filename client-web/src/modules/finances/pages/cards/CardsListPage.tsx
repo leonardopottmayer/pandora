@@ -11,10 +11,15 @@ import { formatMoney } from '../../lib/format'
 import { useCards, useDeleteCard, useSetCardArchived } from '../../hooks/useCards'
 import { TagPicker } from '../../components/TagPicker'
 import { CardFormModal } from './CardFormModal'
+import { todayIn } from '@/lib/today'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { StatementsCard } from '../../components/charts/StatementsCard'
 
 export function CardsListPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { timeZone } = usePreferences()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [includeArchived, setIncludeArchived] = useState(false)
@@ -163,6 +168,11 @@ export function CardsListPage() {
           {t('finances.accounts.showArchived')}
         </label>
       </div>
+      <ChartBand bandKey="cards-charts" gridClassName="">
+        {(currency) => (
+          <StatementsCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} onSelect={(id) => navigate(`/finances/statements/${id}`)} />
+        )}
+      </ChartBand>
       <div
         className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
         style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}

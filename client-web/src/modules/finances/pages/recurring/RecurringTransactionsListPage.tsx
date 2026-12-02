@@ -23,6 +23,8 @@ import {
 } from '../../hooks/useRecurringTransactions'
 import { RecurringTransactionFormModal } from './RecurringTransactionFormModal'
 import { GenerateOccurrenceModal } from './GenerateOccurrenceModal'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { RecurringCard } from '../../components/charts/RecurringCard'
 
 const UPCOMING_DAYS = 30
 
@@ -279,6 +281,10 @@ export function RecurringTransactionsListPage() {
           note={[...upcoming].map(([currency, sums]) => sumsNote(sums, currency)).join(' · ') || undefined}
         />
       </div>
+
+      <ChartBand bandKey="recurring-charts" gridClassName="">
+        {(currency) => <RecurringCard currency={currency} month={today.format('YYYY-MM-DD')} />}
+      </ChartBand>
 
       {/* One panel, as in Transactions: only its rows scroll, and each group's heading holds at the top. */}
       <div

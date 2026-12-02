@@ -59,3 +59,53 @@ export function useSaveChartView() {
     onError: () => queryClient.invalidateQueries({ queryKey: financeKeys.chartViews() }),
   })
 }
+
+type Places = Pick<AnalyticsFilter, 'currency' | 'accountIds' | 'cardIds'>
+
+export function useSpendingByTag(filter: Places, period: { from: string; to: string }) {
+  return useQuery({
+    queryKey: financeKeys.analytics('tags', { ...filter, ...period }),
+    queryFn: () => service.getSpendingByTag(filter, period),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useTopExpenses(filter: Places, period: { from: string; to: string }, limit = 10) {
+  return useQuery({
+    queryKey: financeKeys.analytics('top-expenses', { ...filter, ...period, limit }),
+    queryFn: () => service.getTopExpenses(filter, period, limit),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useAccountBalancesOverTime(currency: string, until: string, months = 12) {
+  return useQuery({
+    queryKey: financeKeys.analytics('balances', { currency, until, months }),
+    queryFn: () => service.getAccountBalances(currency, until, months),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useStatementTotals(currency: string, until: string, months = 12) {
+  return useQuery({
+    queryKey: financeKeys.analytics('statements', { currency, until, months }),
+    queryFn: () => service.getStatementTotals(currency, until, months),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useRecurringProgress(currency: string, month: string) {
+  return useQuery({
+    queryKey: financeKeys.analytics('recurring', { currency, month }),
+    queryFn: () => service.getRecurringProgress(currency, month),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useFinanceKpis(currency: string, month: string, today: string) {
+  return useQuery({
+    queryKey: financeKeys.analytics('kpis', { currency, month, today }),
+    queryFn: () => service.getKpis(currency, month, today),
+    placeholderData: keepPreviousData,
+  })
+}

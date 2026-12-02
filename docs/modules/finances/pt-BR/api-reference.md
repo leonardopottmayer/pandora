@@ -155,7 +155,7 @@ As listas de lançamentos e de transações pendentes trazem `attachmentCount`.
 
 Ver [Gráficos](charts.md). Permissões `finances.analytics.read` e `finances.analytics.update`. Só lançamentos
 `posted` em uma moeda (`currency`, padrão BRL); gasto = `expense` − `refund`, receita = `income`. Todos
-aceitam `accountIds`, `cardIds` e (menos o `/spending/monthly`) `categoryIds`; uma categoria leva as filhas.
+os de gasto aceitam `accountIds` e `cardIds`; `/spending`, `/spending/pace` e `/cash-flow` também `categoryIds` (uma categoria leva as filhas).
 
 | Método | Rota | Objetivo |
 |---|---|---|
@@ -163,6 +163,12 @@ aceitam `accountIds`, `cardIds` e (menos o `/spending/monthly`) `categoryIds`; u
 | GET | `/analytics/spending/pace?month=` | Gasto acumulado dia a dia no mês e no anterior |
 | GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | Gasto de uma categoria por mês, com a média |
 | GET | `/analytics/cash-flow?until=&months=12` | Receita e gasto por mês |
+| GET | `/analytics/spending/tags?from=&to=` | Gasto por etiqueta; uma compra com duas etiquetas conta nas duas |
+| GET | `/analytics/top-expenses?from=&to=&limit=10` | Os maiores gastos do período (`limit` de 1 a 50) |
+| GET | `/analytics/balances?until=&months=12` | Saldo de cada conta no fim de cada mês |
+| GET | `/analytics/statements?until=&months=12` | Total de cada fatura por mês de referência, com o status |
+| GET | `/analytics/recurring?month=` | Quanto do mês está comprometido com recorrências e quanto já foi lançado |
+| GET | `/analytics/kpis?month=&today=` | Patrimônio, gasto do mês e do anterior até o mesmo dia, receita, próxima fatura |
 | GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
 | PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
 

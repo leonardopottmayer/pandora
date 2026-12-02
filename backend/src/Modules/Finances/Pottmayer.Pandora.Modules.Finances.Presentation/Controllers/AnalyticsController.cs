@@ -2,7 +2,13 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SaveChartView;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccountBalances;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCashFlow;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetFinanceKpis;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringProgress;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetSpendingByTag;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetStatementTotals;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTopExpenses;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCategoryTrend;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetChartViews;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetSpendingByCategory;
@@ -62,6 +68,49 @@ public sealed class AnalyticsController(
         [FromQuery] Guid[]? categoryIds = null, CancellationToken ct = default)
         => (await sender.Send(new GetCashFlowQuery(new GetCashFlowInput(
             UserId, Filter(currency, accountIds, cardIds, categoryIds), until, months)), ct)).ToActionResult(errorMapper);
+
+    [HttpGet("spending/tags")]
+    public async Task<IActionResult> SpendingByTagAsync(
+        [FromQuery] DateOnly from, [FromQuery] DateOnly to,
+        [FromQuery] string currency = "BRL", [FromQuery] Guid[]? accountIds = null, [FromQuery] Guid[]? cardIds = null,
+        CancellationToken ct = default)
+        => (await sender.Send(new GetSpendingByTagQuery(new GetSpendingByTagInput(
+            UserId, Filter(currency, accountIds, cardIds, null), from, to)), ct)).ToActionResult(errorMapper);
+
+    [HttpGet("top-expenses")]
+    public async Task<IActionResult> TopExpensesAsync(
+        [FromQuery] DateOnly from, [FromQuery] DateOnly to, [FromQuery] int limit = 10,
+        [FromQuery] string currency = "BRL", [FromQuery] Guid[]? accountIds = null, [FromQuery] Guid[]? cardIds = null,
+        CancellationToken ct = default)
+        => (await sender.Send(new GetTopExpensesQuery(new GetTopExpensesInput(
+            UserId, Filter(currency, accountIds, cardIds, null), from, to, limit)), ct)).ToActionResult(errorMapper);
+
+    [HttpGet("balances")]
+    public async Task<IActionResult> BalancesAsync(
+        [FromQuery] DateOnly until, [FromQuery] int months = DefaultMonths, [FromQuery] string currency = "BRL",
+        CancellationToken ct = default)
+        => (await sender.Send(new GetAccountBalancesQuery(new GetAccountBalancesInput(UserId, currency, until, months)), ct))
+            .ToActionResult(errorMapper);
+
+    [HttpGet("statements")]
+    public async Task<IActionResult> StatementsAsync(
+        [FromQuery] DateOnly until, [FromQuery] int months = DefaultMonths, [FromQuery] string currency = "BRL",
+        CancellationToken ct = default)
+        => (await sender.Send(new GetStatementTotalsQuery(new GetStatementTotalsInput(UserId, currency, until, months)), ct))
+            .ToActionResult(errorMapper);
+
+    [HttpGet("recurring")]
+    public async Task<IActionResult> RecurringAsync(
+        [FromQuery] DateOnly month, [FromQuery] string currency = "BRL", CancellationToken ct = default)
+        => (await sender.Send(new GetRecurringProgressQuery(new GetRecurringProgressInput(UserId, currency, month)), ct))
+            .ToActionResult(errorMapper);
+
+    /// <param name="today">The user's today (their time zone), which cuts the month's spending.</param>
+    [HttpGet("kpis")]
+    public async Task<IActionResult> KpisAsync(
+        [FromQuery] DateOnly month, [FromQuery] DateOnly today, [FromQuery] string currency = "BRL", CancellationToken ct = default)
+        => (await sender.Send(new GetFinanceKpisQuery(new GetFinanceKpisInput(UserId, currency, month, today)), ct))
+            .ToActionResult(errorMapper);
 
     [HttpGet("views")]
     public async Task<IActionResult> ViewsAsync(CancellationToken ct)
