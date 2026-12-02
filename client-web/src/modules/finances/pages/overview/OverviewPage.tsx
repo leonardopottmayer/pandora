@@ -10,8 +10,13 @@ import { formatDate, formatMoney } from '../../lib/format'
 import { MonthNavigator } from '../../components/MonthNavigator'
 import { StatTile } from '../../components/StatTile'
 import { TransactionDetailDrawer } from '../../components/TransactionDetailDrawer'
+import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { CurrencySwitch } from '../../components/charts/ChartBand'
 import { useChartCurrency } from '../../hooks/useChartCurrency'
+import { AllocationCard } from '../../components/charts/AllocationCard'
+import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
+import { MaturitiesCard } from '../../components/charts/MaturitiesCard'
+import { NetWorthCard } from '../../components/charts/NetWorthCard'
 import { AccountBalancesCard } from '../../components/charts/AccountBalancesCard'
 import { CashFlowCard } from '../../components/charts/CashFlowCard'
 import { RecurringCard } from '../../components/charts/RecurringCard'
@@ -36,6 +41,7 @@ export function OverviewPage() {
   const today = todayIn(timeZone)
   const [month, setMonth] = useState<Dayjs>(() => today.startOf('month'))
   const [detailId, setDetailId] = useState<string | null>(null)
+  const [positionId, setPositionId] = useState<string | null>(null)
   const { currency, currencies, setCurrency } = useChartCurrency()
   const cardNames = useCardNames()
 
@@ -101,10 +107,16 @@ export function OverviewPage() {
         <AccountBalancesCard currency={currency} until={to} />
         <StatementsCard currency={currency} until={to} onSelect={(id) => navigate(`/finances/statements/${id}`)} />
         <RecurringCard currency={currency} month={from} />
+        <AllocationCard currency={currency} onSelect={() => navigate('/finances/investments')} />
+        <NetWorthCard currency={currency} until={to} />
+        <InvestmentFlowsCard currency={currency} until={to} />
+        <InvestmentFlowsCard currency={currency} until={to} income />
+        <MaturitiesCard currency={currency} today={today.format('YYYY-MM-DD')} onSelect={setPositionId} />
         <SpendingByTagCard filter={filter} from={from} to={to} onSelectTag={(id) => openTransactions({ tagId: id })} />
       </div>
 
       <TransactionDetailDrawer transactionId={detailId} onClose={() => setDetailId(null)} />
+      <PositionDetailDrawer positionId={positionId} onClose={() => setPositionId(null)} />
     </div>
   )
 }

@@ -5,6 +5,8 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.SaveChartView;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccountBalances;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCashFlow;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetFinanceKpis;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetInvestmentFlows;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetNetWorth;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringProgress;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetSpendingByTag;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetStatementTotals;
@@ -110,6 +112,18 @@ public sealed class AnalyticsController(
     public async Task<IActionResult> KpisAsync(
         [FromQuery] DateOnly month, [FromQuery] DateOnly today, [FromQuery] string currency = "BRL", CancellationToken ct = default)
         => (await sender.Send(new GetFinanceKpisQuery(new GetFinanceKpisInput(UserId, currency, month, today)), ct))
+            .ToActionResult(errorMapper);
+
+    [HttpGet("net-worth")]
+    public async Task<IActionResult> NetWorthAsync(
+        [FromQuery] DateOnly until, [FromQuery] int months = DefaultMonths, [FromQuery] string currency = "BRL", CancellationToken ct = default)
+        => (await sender.Send(new GetNetWorthQuery(new GetNetWorthInput(UserId, currency, until, months)), ct))
+            .ToActionResult(errorMapper);
+
+    [HttpGet("investments/flows")]
+    public async Task<IActionResult> InvestmentFlowsAsync(
+        [FromQuery] DateOnly until, [FromQuery] int months = DefaultMonths, [FromQuery] string currency = "BRL", CancellationToken ct = default)
+        => (await sender.Send(new GetInvestmentFlowsQuery(new GetInvestmentFlowsInput(UserId, currency, until, months)), ct))
             .ToActionResult(errorMapper);
 
     [HttpGet("views")]

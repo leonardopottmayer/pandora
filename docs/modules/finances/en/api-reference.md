@@ -171,6 +171,8 @@ its children.
 | GET | `/analytics/statements?until=&months=12` | Each statement's total per reference month, with its status |
 | GET | `/analytics/recurring?month=` | How much of the month is committed to recurring purchases and how much was posted |
 | GET | `/analytics/kpis?month=&today=` | Net worth, the month's spending and the previous month's up to the same day, income, next statement |
+| GET | `/analytics/net-worth?until=&months=12` | At each month's end: the accounts' balance and the investments' value |
+| GET | `/analytics/investments/flows?until=&months=12` | Per month: contributions, redemptions and income (net) |
 | GET | `/analytics/views` | The chosen view and collapsed state of each card |
 | PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
 

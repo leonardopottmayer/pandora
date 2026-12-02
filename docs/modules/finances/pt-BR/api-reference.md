@@ -169,6 +169,8 @@ os de gasto aceitam `accountIds` e `cardIds`; `/spending`, `/spending/pace` e `/
 | GET | `/analytics/statements?until=&months=12` | Total de cada fatura por mês de referência, com o status |
 | GET | `/analytics/recurring?month=` | Quanto do mês está comprometido com recorrências e quanto já foi lançado |
 | GET | `/analytics/kpis?month=&today=` | Patrimônio, gasto do mês e do anterior até o mesmo dia, receita, próxima fatura |
+| GET | `/analytics/net-worth?until=&months=12` | Por fim de mês: saldo das contas e valor dos investimentos |
+| GET | `/analytics/investments/flows?until=&months=12` | Por mês: aportes, resgates e proventos (líquidos) |
 | GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
 | PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
 

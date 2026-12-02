@@ -197,6 +197,35 @@ public sealed class PositionTests
     }
 
     [Fact]
+    public void Value_at_a_day_uses_the_dates_of_the_values_and_movements()
+    {
+        var opened = new DateOnly(2026, 9, 10);
+        var bought = new DateOnly(2026, 10, 5);
+        var sold = new DateOnly(2026, 11, 20);
+        var position = Unit();
+        var movements = new[]
+        {
+            Ok(position, new MovementInput(PositionMovementKind.Opening, opened, Quantity: 100m, AverageCost: 10m), isFirst: true),
+            Ok(position, new MovementInput(PositionMovementKind.Buy, bought, Quantity: 10m, UnitPrice: 20m)),
+        };
+
+        // Without a reported value it is worth its cost at the day.
+        Assert.Equal(0m, position.ValueAt(opened.AddDays(-1), [], movements));
+        Assert.Equal(1000m, position.ValueAt(opened, [], movements));
+        Assert.Equal(1200m, position.ValueAt(bought, [], movements));
+
+        // A value reported in September anchors it; the October buy adds what was paid.
+        var valued = PositionValuation.Create(position.UserId, position.Id, new DateOnly(2026, 9, 30), 1100m, ValuationSource.Manual, Time);
+        Assert.Equal(1100m, position.ValueAt(new DateOnly(2026, 9, 30), [valued], movements));
+        Assert.Equal(1300m, position.ValueAt(bought, [valued], movements));
+
+        // Sold out: worth nothing from that day on, still worth something before it.
+        var all = movements.Append(Ok(position, new MovementInput(PositionMovementKind.Sell, sold, Quantity: 110m, UnitPrice: 12m))).ToList();
+        Assert.Equal(0m, position.ValueAt(sold, [valued], all));
+        Assert.Equal(1300m, position.ValueAt(sold.AddDays(-1), [valued], all));
+    }
+
+    [Fact]
     public void Later_buy_on_an_application_is_a_contribution_and_undoes_cleanly()
     {
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 11, 1, 12, 0, 0, TimeSpan.Zero));

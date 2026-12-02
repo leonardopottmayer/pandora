@@ -942,3 +942,18 @@ export interface FinanceKpisDto {
   earned: number
   nextStatement: { statementId: string; cardId: string; amount: number; dueDate: string } | null
 }
+
+/** At the end of a month (`yyyy-MM`): the accounts' posted balance and the investments' value. */
+export interface NetWorthMonthDto {
+  month: string
+  accounts: number
+  investments: number
+}
+
+/** What moved through the portfolio in a month (`yyyy-MM`), as cash, net of tax and costs. */
+export interface InvestmentFlowMonthDto {
+  month: string
+  contributed: number
+  redeemed: number
+  income: number
+}

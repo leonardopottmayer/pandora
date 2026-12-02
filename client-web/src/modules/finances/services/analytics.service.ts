@@ -1,5 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
+  InvestmentFlowMonthDto,
+  NetWorthMonthDto,
   AnalyticsFilter,
   CashFlowMonthDto,
   CategoryAmountDto,
@@ -87,5 +89,15 @@ export async function getRecurringProgress(currency: string, month: string): Pro
 /** `today` is the user's today (their time zone): it cuts the month's spending. */
 export async function getKpis(currency: string, month: string, today: string): Promise<FinanceKpisDto> {
   const { data } = await apiClient.get<FinanceKpisDto>(`${BASE}/kpis`, { params: { currency, month, today } })
+  return data
+}
+
+export async function getNetWorth(currency: string, until: string, months: number): Promise<NetWorthMonthDto[]> {
+  const { data } = await apiClient.get<NetWorthMonthDto[]>(`${BASE}/net-worth`, { params: { currency, until, months } })
+  return data
+}
+
+export async function getInvestmentFlows(currency: string, until: string, months: number): Promise<InvestmentFlowMonthDto[]> {
+  const { data } = await apiClient.get<InvestmentFlowMonthDto[]>(`${BASE}/investments/flows`, { params: { currency, until, months } })
   return data
 }
