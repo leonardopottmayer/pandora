@@ -13,9 +13,6 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringPro
 public sealed class GetRecurringProgressQueryHandler(IUnitOfWorkFactory factory)
     : QueryHandlerBase<GetRecurringProgressQuery, RecurringProgressDto>
 {
-    /// <summary>A daily rule started years ago walks thousands of dates; this stops a broken rule from spinning.</summary>
-    private const int MaxSteps = 20_000;
-
     protected override async Task<Result<RecurringProgressDto>> HandleAsync(GetRecurringProgressQuery request, CancellationToken ct)
     {
         var input = request.Input;
@@ -44,7 +41,7 @@ public sealed class GetRecurringProgressQueryHandler(IUnitOfWorkFactory factory)
             .Select(r => new RecurringItemDto(
                 r.Id,
                 r.Name,
-                r.Status == RecurringTransactionStatus.Active ? (r.Amount ?? 0) * OccurrencesIn(r, from, to) : 0,
+                r.Status == RecurringTransactionStatus.Active ? (r.Amount ?? 0) * LedgerAnalytics.OccurrencesIn(r, from, to).Count : 0,
                 posted.GetValueOrDefault(r.Id),
                 r.AmountIsEstimate || r.Amount is null))
             .Where(i => i.Expected > 0 || i.Posted > 0)
@@ -52,18 +49,5 @@ public sealed class GetRecurringProgressQueryHandler(IUnitOfWorkFactory factory)
             .ToList();
 
         return Ok(new RecurringProgressDto(items.Sum(i => Math.Max(i.Expected, i.Posted)), items.Sum(i => i.Posted), items));
-    }
-
-    /// <summary>How many of the rule's dates fall in the month, walking from its start like the generator does.</summary>
-    private static int OccurrencesIn(RecurringTransaction recurring, DateOnly from, DateOnly to)
-    {
-        var rule = recurring.GetRule();
-        var count = 0;
-        var date = rule.StartDate;
-        for (var n = 0; date <= to && n < MaxSteps && !rule.IsTerminated(date, n); n++, date = rule.NextOccurrenceAfter(date))
-        {
-            if (date >= from) count++;
-        }
-        return count;
     }
 }

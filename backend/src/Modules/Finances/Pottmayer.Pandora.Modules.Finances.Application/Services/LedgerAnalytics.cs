@@ -1,4 +1,5 @@
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
+using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
@@ -29,6 +30,9 @@ internal sealed record ChartRow(DateOnly OccurredOn, string Kind, Guid? Category
 internal static class LedgerAnalytics
 {
     private const int MaxDays = 5 * 366;
+
+    /// <summary>A daily rule started years ago walks thousands of dates; this stops a broken rule from spinning.</summary>
+    private const int MaxSteps = 20_000;
 
     public static Error? Validate(LedgerFilter filter, DateOnly from, DateOnly to)
     {
@@ -86,5 +90,18 @@ internal static class LedgerAnalytics
         var (from, _) = Months(until, months);
         for (var m = from; m <= until; m = m.AddMonths(1))
             yield return m;
+    }
+
+    /// <summary>The rule's dates that fall in the period, walking from its start like the generator does.</summary>
+    public static IReadOnlyList<DateOnly> OccurrencesIn(RecurringTransaction recurring, DateOnly from, DateOnly to)
+    {
+        var rule = recurring.GetRule();
+        var dates = new List<DateOnly>();
+        var date = rule.StartDate;
+        for (var n = 0; date <= to && n < MaxSteps && !rule.IsTerminated(date, n); n++, date = rule.NextOccurrenceAfter(date))
+        {
+            if (date >= from) dates.Add(date);
+        }
+        return dates;
     }
 }

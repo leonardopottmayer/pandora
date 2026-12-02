@@ -184,6 +184,55 @@ public sealed class AnalyticsTests : IAsyncLifetime
         Assert.Equal((80m + 40m, 0m), (july.Committed, july.Posted));
     }
 
+    [Fact]
+    public async Task Forecast_adds_what_is_still_expected_once()
+    {
+        await AuthAsync("analytics-forecast");
+        // Entries dated after the real today are scheduled, so the forecast looks at next month with its 10th as today.
+        var real = DateOnly.FromDateTime(DateTime.UtcNow);
+        var month = new DateOnly(real.Year, real.Month, 1).AddMonths(1);
+        var today = month.AddDays(9);
+        var account = await PostIdAsync(Accounts, new { name = "Main", type = "checking", currency = "BRL", displayOrder = 0 });
+        var dollars = await PostIdAsync(Accounts, new { name = "Dollars", type = "international", currency = "USD", displayOrder = 1 });
+        var card = await PostIdAsync(Cards, new { name = "Visa", closingDay = 1, dueDay = 10, currency = "BRL", accountId = account });
+
+        await PostTxAsync(new { accountId = account, kind = "income", amount = 1000m, occurredOn = real.AddDays(-2), description = "Salary" });
+        await PostTxAsync(new { cardId = card, kind = "expense", amount = 120m, occurredOn = real.AddDays(-2), description = "TV" });
+        await PostTxAsync(new { accountId = account, kind = "expense", amount = 50m, occurredOn = month.AddDays(19), description = "Dentist" });
+        await PostTxAsync(new { accountId = dollars, kind = "expense", amount = 999m, occurredOn = month.AddDays(19), description = "Abroad" });
+
+        object Recurring(string name, string kind, decimal amount, DateOnly start, Guid? accountId = null, Guid? cardId = null) => new
+        {
+            name, accountId, cardId, kind, amount, amountIsEstimate = false, description = name,
+            frequency = "monthly", interval = 1, startDate = start, autoPost = false, autoGenerate = false
+        };
+        var rent = await PostIdAsync(RecurringTransactions, Recurring("Rent", "expense", 300m, month.AddDays(14), accountId: account));
+        await PostIdAsync(RecurringTransactions, Recurring("Streaming", "expense", 40m, month, cardId: card));
+        var salary = await PostIdAsync(RecurringTransactions, Recurring("Pay", "income", 2000m, month, accountId: account));
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync($"{RecurringTransactions}/{salary}/generate",
+            new { destination = "transactions", occurredOn = month, amount = 2000m })).StatusCode);
+        // Generated ahead of its date: posted, but still to come after today.
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync($"{RecurringTransactions}/{rent}/generate",
+            new { destination = "transactions", occurredOn = month.AddDays(14), amount = 300m })).StatusCode);
+
+        // The generated pay is posted on the 1st: 3 000 today. Then −50 dentist, −300 rent, −120 statement; the pay is
+        // not expected again, and the rent generated for the 15th is expected on that day.
+        // The card's streaming waits for its statement; the dollar entry is another currency.
+        var forecast = await GetAsync<ForecastNode>($"{Analytics}/forecast?month={month:yyyy-MM-dd}&today={today:yyyy-MM-dd}");
+        Assert.Equal((3000m, 2530m), (forecast.Today, forecast.End));
+        Assert.Equal(
+            [("scheduled", -300m), ("scheduled", -50m), ("statement", -120m)],
+            forecast.Items.Select(i => (i.Source, i.Amount ?? 0)).Order());
+        Assert.Equal(DateTime.DaysInMonth(month.Year, month.Month), forecast.Days.Count);
+        // The statement falls due today (or is overdue), so today's projection already pays it.
+        Assert.Equal((3000m, 2880m), (forecast.Days[9].Realized!.Value, forecast.Days[9].Projected!.Value));
+
+        var past = await GetAsync<ForecastNode>($"{Analytics}/forecast?month={month.AddMonths(-2):yyyy-MM-dd}&today={today:yyyy-MM-dd}");
+        Assert.Empty(past.Items);
+        Assert.Equal(past.Today, past.End);
+        Assert.Empty((await GetAsync<ForecastNode>($"{Analytics}/forecast?month={month.AddMonths(1):yyyy-MM-dd}&today={today:yyyy-MM-dd}")).Days);
+    }
+
     /// <summary>
     /// February: 500 of income, 120 on the card in Market (paid from the account), 30 from the account in Food,
     /// 20 refunded in Market, 999 in Food voided, 50 in Food from a dollar account. March: 40 in Food on day 3.
@@ -258,4 +307,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
     private sealed record KpisNode(decimal NetWorth, decimal Spent, decimal SpentPrevious, decimal Earned, NextStatementNode? NextStatement);
     private sealed record ItemNode(string Name, decimal Expected, decimal Posted);
     private sealed record RecurringNode(decimal Committed, decimal Posted, IReadOnlyList<ItemNode> Items);
+    private sealed record ForecastItemNode(string Source, decimal? Amount);
+    private sealed record ForecastDayNode(decimal? Realized, decimal? Projected);
+    private sealed record ForecastNode(decimal Today, decimal End, IReadOnlyList<ForecastDayNode> Days, IReadOnlyList<ForecastItemNode> Items);
 }
