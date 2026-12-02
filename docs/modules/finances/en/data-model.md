@@ -38,6 +38,7 @@ Migrations live in `migrations/migrations/finances/`.
 | fin023 | `position_movement` | What happened to a position; owns its ledger entry |
 | fin024 | `position_valuation` | A position's reported value at a date |
 | fin025 | `user_asset_class` | The user's own asset classes |
+| fin027 | `chart_view` | How the user wants each chart card drawn ([Charts](../pt-BR/charts.md), pt-BR) |
 
 ---
 
@@ -437,6 +438,21 @@ Migrations: `create-table-fin020-system-asset-class`, `insert-fin020-system-asse
 `create-table-fin025-user-asset-class`, `create-table-fin021-asset`,
 `create-table-fin022-position`, `create-table-fin023-position-movement`, `create-table-fin024-position-valuation`.
 No existing table changes.
+
+## fin027_chart_view
+
+The chart type picked in each card and whether a page's band of cards is collapsed. The charts themselves
+are computed from the ledger; nothing else is stored.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` / `user_id` | uuid | |
+| `card_key` | varchar(40) NOT NULL | e.g. `spending-by-category`, `transactions-charts`; unique per user (`uq_fin027_user_card_key`) |
+| `view` | varchar(20) NULL | e.g. `donut`, `bar`; a type the card no longer offers falls back to its default in the front |
+| `collapsed` | boolean NULL | only for the pages' bands |
+| `updated_at` | timestamptz NOT NULL | |
+
+Migration: `create-table-fin027-chart-view`. `fin026` is reserved for quotes (investments part 2).
 
 ---
 

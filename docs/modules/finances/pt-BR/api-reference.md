@@ -151,6 +151,21 @@ As listas de lançamentos e de transações pendentes trazem `attachmentCount`.
 |---|---|---|
 | GET | `/import-layouts` | Layouts de sistema |
 
+## Gráficos — `/analytics`
+
+Ver [Gráficos](charts.md). Permissões `finances.analytics.read` e `finances.analytics.update`. Só lançamentos
+`posted` em uma moeda (`currency`, padrão BRL); gasto = `expense` − `refund`, receita = `income`. Todos
+aceitam `accountIds`, `cardIds` e (menos o `/spending/monthly`) `categoryIds`; uma categoria leva as filhas.
+
+| Método | Rota | Objetivo |
+|---|---|---|
+| GET | `/analytics/spending?from=&to=&parentId=` | Gasto por categoria raiz; com `parentId`, pelas filhas dela |
+| GET | `/analytics/spending/pace?month=` | Gasto acumulado dia a dia no mês e no anterior |
+| GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | Gasto de uma categoria por mês, com a média |
+| GET | `/analytics/cash-flow?until=&months=12` | Receita e gasto por mês |
+| GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
+| PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
+
 ## Auditoria — `/audit`
 
 | Método | Rota | Propósito |

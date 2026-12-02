@@ -852,3 +852,45 @@ export interface AddPositionMovementRequest {
   notes?: string | null
 }
 
+
+// ── Charts (analytics) ──────────────────────────────────────────────────────
+
+/** What a chart sums: one currency, optionally narrowed to some accounts, cards and categories. */
+export interface AnalyticsFilter {
+  currency: string
+  accountIds?: string[]
+  cardIds?: string[]
+  categoryIds?: string[]
+}
+
+/** Spending in one category; `categoryId` null is "no category". A subcategory sums into its parent. */
+export interface CategoryAmountDto {
+  categoryId: string | null
+  amount: number
+  hasChildren: boolean
+}
+
+/** One month (`yyyy-MM`): income and spending (purchases minus refunds). */
+export interface CashFlowMonthDto {
+  month: string
+  income: number
+  expense: number
+}
+
+export interface CategoryTrendDto {
+  months: { month: string; amount: number }[]
+  average: number
+}
+
+/** Spending accumulated day by day: index 0 is day 1. */
+export interface SpendingPaceDto {
+  current: number[]
+  previous: number[]
+}
+
+/** How the user wants one chart card drawn; absent parts fall back to the card's defaults. */
+export interface ChartViewDto {
+  cardKey: string
+  view: string | null
+  collapsed: boolean | null
+}

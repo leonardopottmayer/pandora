@@ -640,6 +640,35 @@
     "back": "Voltar ao inicio"
   },
   "finances": {
+    "charts": {
+      "title": "Gráficos",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "loadError": "Não foi possível carregar o gráfico.",
+      "byCategory": "Gastos por categoria",
+      "cashFlow": "Receita × despesa",
+      "pace": "Ritmo do mês",
+      "categoryTrend": "Evolução: {{category}}",
+      "spent": "Gasto",
+      "income": "Receita",
+      "expense": "Despesa",
+      "net": "Saldo",
+      "average": "Média",
+      "day": "Dia",
+      "noCategory": "Sem categoria",
+      "otherCategory": "Categoria",
+      "noSpending": "Nenhum gasto neste período.",
+      "noMovement": "Nenhuma receita ou despesa nestes meses.",
+      "views": {
+        "donut": "Rosca",
+        "bar": "Barras",
+        "treemap": "Blocos",
+        "columns": "Colunas",
+        "lines": "Linhas",
+        "line": "Linha",
+        "area": "Área"
+      }
+    },
     "comingSoon": "Em breve",
     "comingSoonDesc": "Esta area do modulo financeiro ainda esta em construcao.",
     "accounts": {

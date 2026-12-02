@@ -40,6 +40,10 @@ precisar. Cada arquivo traz o *contexto de negócio* (o que significa para o usu
 | 15 | [Status de implementação](implementation-status.md) | O que está pronto vs. planejado |
 | 16 | [Investimentos](investments.md) | Posições, movimentos, valores informados e o dinheiro que movem (parte 1) |
 | 17 | [Plano de produto](product-plan.md) | Trabalho restante: investimentos, partes 2–6 |
+| 18 | [Cotações e índices](quotes.md) | Especificação da parte 2 dos investimentos: B3, cripto, PTAX e curva da renda fixa |
+| 19 | [Gráficos e Visão geral](charts.md) | Especificação dos cards de gráficos nas páginas e da tela Visão geral |
+| 18 | [Cotações e índices](quotes.md) | Especificação da parte 2 dos investimentos: B3, cripto, PTAX e curva da renda fixa |
+| 19 | [Gráficos e Visão geral](charts.md) | Especificação dos cards de gráficos nas páginas e da tela Visão geral |
 
 ---
 

@@ -38,6 +38,7 @@ Migrations em `migrations/migrations/finances/`.
 | fin023 | `position_movement` | O que aconteceu com uma posição; é dono do seu lançamento |
 | fin024 | `position_valuation` | Valor informado de uma posição numa data |
 | fin025 | `user_asset_class` | As classes de ativo do próprio usuário |
+| fin027 | `chart_view` | Como o usuário quer cada card de gráfico ([Gráficos](charts.md)) |
 
 ---
 
@@ -438,6 +439,21 @@ Migrations: `create-table-fin020-system-asset-class`, `insert-fin020-system-asse
 `create-table-fin025-user-asset-class`, `create-table-fin021-asset`,
 `create-table-fin022-position`, `create-table-fin023-position-movement`, `create-table-fin024-position-valuation`.
 Nenhuma tabela existente muda.
+
+## fin027_chart_view
+
+O tipo de gráfico escolhido em cada card e se a faixa de cards de uma página está recolhida. Os gráficos
+em si são calculados do ledger; nada mais é guardado. Ver [Gráficos](charts.md).
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` / `user_id` | uuid | |
+| `card_key` | varchar(40) NOT NULL | ex.: `spending-by-category`, `transactions-charts`; único por usuário (`uq_fin027_user_card_key`) |
+| `view` | varchar(20) NULL | ex.: `donut`, `bar`; um tipo que o card não oferece volta ao padrão no front |
+| `collapsed` | boolean NULL | só nas faixas das páginas |
+| `updated_at` | timestamptz NOT NULL | |
+
+Migration: `create-table-fin027-chart-view`. A `fin026` fica reservada para as [cotações](quotes.md).
 
 ---
 

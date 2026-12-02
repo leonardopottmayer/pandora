@@ -59,6 +59,23 @@ export function formatReferenceMonth(reference: string | null | undefined): stri
   )
 }
 
+/** A month for a chart's axis, short enough to sit level ("jan/26"). */
+export function formatMonthShort(reference: string): string {
+  const [year, month] = reference.split('-').map(Number)
+  if (!year || !month) return reference
+  const name = new Intl.DateTimeFormat(currentLocale(), { month: 'short' }).format(new Date(year, month - 1, 1))
+  return `${name.replace('.', '')}/${String(year).slice(2)}`
+}
+
+/** A short amount for a chart's axis ("R$ 1,2 mil"); the tooltip shows the full one. */
+export function formatMoneyCompact(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat(currentLocale(), { style: 'currency', currency, notation: 'compact' }).format(amount)
+  } catch {
+    return `${new Intl.NumberFormat(currentLocale(), { notation: 'compact' }).format(amount)} ${currency}`
+  }
+}
+
 /** Formats a ratio as a signed percentage ("+1,25%", "−0,4%"), for gains. */
 export function formatSignedPercent(ratio: number): string {
   return new Intl.NumberFormat(currentLocale(), { style: 'percent', maximumFractionDigits: 2, signDisplay: 'exceptZero' }).format(ratio)
