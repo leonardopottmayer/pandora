@@ -72,7 +72,8 @@ export function ChartCard({ cardKey, title, views, extra, loading, error, empty,
       style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+        {/* Wraps instead of squeezing the title when something sits next to it (the allocation's grouping). */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <Typography.Text strong className="truncate">
             {title}
           </Typography.Text>

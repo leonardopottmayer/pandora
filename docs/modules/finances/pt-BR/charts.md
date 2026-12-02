@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](README.md) · Relacionados: [Lançamentos](transactions.md), [Cartões e faturas](cards-and-statements.md), [Investimentos](investments.md), [Cotações](quotes.md), [Referência de API](api-reference.md)
 
-> **Status:** G1 e G2 construídas (2026-12-02); G3 a fazer. Decidido com o usuário: `@ant-design/charts`,
+> **Status:** G1, G2 e G3 construídas (2026-12-02). Decidido com o usuário: `@ant-design/charts`,
 > layout fixo com o tipo de gráfico trocável, números vindos de endpoints REST de agregação.
 
 ## Objetivo
@@ -105,9 +105,9 @@ recebem `from` e `to` (datas civis) ou `months` + `until` (mês `yyyy-MM`).
 | GET | `/balances` | 7 | saldo de cada conta no fim de cada mês |
 | GET | `/statements` | 8 | total de cada cartão em cada mês de referência, com o status |
 | GET | `/recurring` | 9 | valor comprometido no mês e quanto já foi lançado |
-| GET | `/net-worth` | 11 | por fim de mês: total das contas e total dos investimentos |
-| GET | `/investments/flows` | 12, 13 | por mês: aportes, resgates e proventos |
-| — | `/investments/summary` (já existe) | 10, 14 | reaproveitado; ganha os agrupamentos por instituição e indexador |
+| GET | `/net-worth` | 11 | por fim de mês: total das contas e valor dos investimentos (o último valor informado até o dia, movido pelos movimentos depois dele) |
+| GET | `/investments/flows` | 12, 13 | por mês: aportes, resgates (venda, resgate e vencimento) e proventos, líquidos, nas contas da moeda |
+| — | `/positions` (já existe) | 10, 14 | as posições abertas, agrupadas no front por classe, instituição (conta) ou indexador; os vencimentos dos próximos 12 meses |
 | GET / PUT | `/views` | — | tipo escolhido e estado recolhido de cada card |
 
 Os cálculos ficam em serviços de leitura na Application, separados do controller. Um GraphQL futuro chama

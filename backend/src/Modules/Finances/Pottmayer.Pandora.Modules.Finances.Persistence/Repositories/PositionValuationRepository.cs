@@ -16,6 +16,9 @@ public sealed class PositionValuationRepository(IDataContextAccessor accessor)
     public async Task<IReadOnlyList<PositionValuation>> ListByPositionAsync(Guid positionId, CancellationToken ct = default)
         => await Queryable().Where(v => v.PositionId == positionId).OrderByDescending(v => v.ValuedOn).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<PositionValuation>> ListByPositionsAsync(IReadOnlyCollection<Guid> positionIds, CancellationToken ct = default)
+        => positionIds.Count == 0 ? [] : await Queryable().Where(v => positionIds.Contains(v.PositionId)).ToListAsync(ct);
+
     public async Task<IReadOnlyDictionary<Guid, PositionValuation>> GetLatestAsync(
         IReadOnlyCollection<Guid> positionIds, CancellationToken ct = default)
     {

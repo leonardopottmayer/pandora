@@ -14,6 +14,11 @@ import { PositionRow } from '../../components/PositionRow'
 import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { useAccountNames } from '../../hooks/useAccounts'
 import { useAssetClassMap, useInvestmentsSummary, usePositions } from '../../hooks/useInvestments'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { AllocationCard } from '../../components/charts/AllocationCard'
+import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
+import { MaturitiesCard } from '../../components/charts/MaturitiesCard'
+import { NetWorthCard } from '../../components/charts/NetWorthCard'
 import { PositionFormModal } from './PositionFormModal'
 import { UpdateValuesModal } from './UpdateValuesModal'
 
@@ -121,6 +126,18 @@ export function InvestmentsPage() {
           note={next && `${next.assetCode ?? next.assetName} · ${formatMoney(next.currentValue, next.currency)}`}
         />
       </div>
+
+      <ChartBand bandKey="investments-charts">
+        {(currency) => (
+          <>
+            <AllocationCard currency={currency} />
+            <NetWorthCard currency={currency} until={today.format('YYYY-MM-DD')} />
+            <InvestmentFlowsCard currency={currency} until={today.format('YYYY-MM-DD')} />
+            <InvestmentFlowsCard currency={currency} until={today.format('YYYY-MM-DD')} income />
+            <MaturitiesCard currency={currency} today={today.format('YYYY-MM-DD')} onSelect={setOpenId} />
+          </>
+        )}
+      </ChartBand>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {allocation(t('finances.investments.byClass'), summary?.byClass ?? [], (id) => assetClassLabel(classes.get(id), t))}

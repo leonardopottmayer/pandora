@@ -109,3 +109,19 @@ export function useFinanceKpis(currency: string, month: string, today: string) {
     placeholderData: keepPreviousData,
   })
 }
+
+export function useNetWorth(currency: string, until: string, months = 12) {
+  return useQuery({
+    queryKey: financeKeys.analytics('net-worth', { currency, until, months }),
+    queryFn: () => service.getNetWorth(currency, until, months),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useInvestmentFlows(currency: string, until: string, months = 12) {
+  return useQuery({
+    queryKey: financeKeys.analytics('investment-flows', { currency, until, months }),
+    queryFn: () => service.getInvestmentFlows(currency, until, months),
+    placeholderData: keepPreviousData,
+  })
+}
