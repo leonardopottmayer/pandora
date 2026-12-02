@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](README.md) · Relacionados: [Lançamentos](transactions.md), [Cartões e faturas](cards-and-statements.md), [Investimentos](investments.md), [Cotações](quotes.md), [Referência de API](api-reference.md)
 
-> **Status:** G1, G2 e G3 construídas (2026-12-02). Decidido com o usuário: `@ant-design/charts`,
+> **Status:** G1 a G4 construídas (2026-12-02). Decidido com o usuário: `@ant-design/charts`,
 > layout fixo com o tipo de gráfico trocável, números vindos de endpoints REST de agregação.
 
 ## Objetivo
@@ -52,6 +52,7 @@ Os tipos marcados com ⭐ são o padrão. O seletor só oferece os tipos listado
 | 7 | **Saldo das contas** | Como os saldos evoluíram (12 meses)? | área empilhada por conta ⭐, linha do total | Extrato da conta |
 | 8 | **Faturas por mês** | Quanto veio de fatura em cada mês (12 meses)? A atual, em aberto, aparece destacada. | colunas empilhadas por cartão ⭐, linhas | A fatura |
 | 9 | **Recorrentes do mês** | Quanto do mês já está comprometido com fixos, e quanto já foi pago? | barra de progresso ⭐, rosca | Recorrências |
+| 15 | **Previsão do mês** | Com quanto as contas fecham o mês? | linha realizada + projetada ⭐, lista do que falta | O lançamento, a recorrência ou a fatura |
 
 ### Investimentos
 
@@ -68,6 +69,7 @@ Os tipos marcados com ⭐ são o padrão. O seletor só oferece os tipos listado
 Uma linha de números no topo da Visão geral, sem seletor de tipo:
 
 - **Patrimônio total** (contas + investimentos, na moeda escolhida);
+- **Saldo previsto** no fim do mês (card 15), com a diferença para o saldo de hoje; só no mês atual;
 - **Gasto do mês**, com a variação contra o mesmo ponto do mês anterior;
 - **Taxa de poupança do mês**: (receita − gasto) ÷ receita;
 - **Próxima fatura**: valor e vencimento da fatura aberta mais próxima.
@@ -76,9 +78,9 @@ Uma linha de números no topo da Visão geral, sem seletor de tipo:
 
 | Tela | Cards | Período |
 |---|---|---|
-| **Visão geral** (nova, primeiro item do menu Finanças) | KPIs, 1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 6 | Seletor de mês no topo; os cards de 12 meses terminam no mês escolhido |
+| **Visão geral** (nova, primeiro item do menu Finanças) | KPIs, 15, 1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 6 | Seletor de mês no topo; os cards de 12 meses terminam no mês escolhido |
 | **Transações** | 1, 2, 4; o 3 aparece quando o filtro tem uma categoria só | Os filtros da página |
-| **Contas** | 7 | 12 meses |
+| **Contas** | 15, 7 | Mês atual; 12 meses |
 | **Cartões / Faturas** | 8 | 12 meses |
 | **Recorrências** | 9 | Mês atual |
 | **Tags** | 6 | Mês atual |
@@ -105,6 +107,7 @@ recebem `from` e `to` (datas civis) ou `months` + `until` (mês `yyyy-MM`).
 | GET | `/balances` | 7 | saldo de cada conta no fim de cada mês |
 | GET | `/statements` | 8 | total de cada cartão em cada mês de referência, com o status |
 | GET | `/recurring` | 9 | valor comprometido no mês e quanto já foi lançado |
+| GET | `/forecast` | 15 | `month` e `today`: saldo das contas dia a dia (realizado até hoje, projetado depois), os itens previstos e o saldo previsto |
 | GET | `/net-worth` | 11 | por fim de mês: total das contas e valor dos investimentos (o último valor informado até o dia, movido pelos movimentos depois dele) |
 | GET | `/investments/flows` | 12, 13 | por mês: aportes, resgates (venda, resgate e vencimento) e proventos, líquidos, nas contas da moeda |
 | — | `/positions` (já existe) | 10, 14 | as posições abertas, agrupadas no front por classe, instituição (conta) ou indexador; os vencimentos dos próximos 12 meses |
@@ -132,6 +135,28 @@ os mesmos serviços.
 | **G1** | Biblioteca, o componente de card (título, seletor de tipo, estado vazio, carregando, erro), `fin027` e `/views`; cards 1, 2, 3 e 4 na página Transações |
 | **G2** | Tela **Visão geral** com os KPIs (`/kpis`, que só aparecem nela) e os cards de G1; cards 5, 6, 7, 8 e 9 nas telas deles e na Visão geral |
 | **G3** | Cards de investimentos 10 a 14 na página Investimentos e na Visão geral |
+| **G4** | Previsão do mês (card 15) e o KPI "Saldo previsto", na Visão geral e na faixa de Contas |
+
+## Previsão do mês (card 15)
+
+Decidido com o usuário em 2026-12-02. Responde "com quanto as contas fecham o mês?", na moeda escolhida,
+só com as contas (o cartão entra pela fatura).
+
+```
+saldo previsto = saldo postado hoje
+               + lançamentos ainda por vir no mês (pending, ou postados com data depois de hoje)
+               + recorrências das contas que ainda faltam no mês (receita +, gasto −)
+               − faturas não pagas que vencem até o fim do mês (o que falta pagar)
+```
+
+| # | Regra | Por quê |
+|---|---|---|
+| PV-1 | **Recorrência entra pelo que falta**: das ocorrências do mês, tiram-se as que já viraram lançamento (postado ou agendado) ligado a ela; cada uma que falta vale o valor da recorrência. | Não contar duas vezes a conta de luz que já foi lançada. |
+| PV-2 | **Recorrência no cartão fica fora**; a compra no cartão só entra pela fatura. | O dinheiro sai da conta no pagamento da fatura. |
+| PV-3 | **Recorrência sem valor** aparece na lista como "valor a definir" e não entra no total; a de valor estimado entra, marcada "~". | Um número inventado esconde a dúvida. |
+| PV-4 | **O que já devia ter acontecido** (agendado, ocorrência ou fatura com data passada e ainda não lançado/pago) entra hoje. | Continua a sair do caixa, só atrasado. |
+| PV-5 | **Só o mês atual tem projeção.** Um mês passado mostra o saldo realizado; um mês futuro mostra o estado vazio. | Projetar meses à frente pede as recorrências dos meses do meio; fica para depois. |
+| PV-6 | **Propostas da caixa de entrada** (importações) ficam fora. | Ainda não foram aceitas. |
 
 Cada endpoint tem testes de integração com um ledger montado no teste. Casos que não podem faltar:
 compra no cartão + pagamento da fatura conta uma vez só (GR-5); estorno abate a categoria; `pending` e

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -19,6 +19,8 @@ import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { ChartBand } from '../../components/charts/ChartBand'
 import { AccountBalancesCard } from '../../components/charts/AccountBalancesCard'
+import { ForecastCard } from '../../components/charts/ForecastCard'
+import { TransactionDetailDrawer } from '../../components/TransactionDetailDrawer'
 
 export function AccountsListPage() {
   const { timeZone } = usePreferences()
@@ -28,6 +30,8 @@ export function AccountsListPage() {
   const [includeArchived, setIncludeArchived] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<AccountDto | null>(null)
+  const [transactionId, setTransactionId] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const [tagIds, setTagIds] = useState<string[]>([])
   const { data, isLoading } = useAccounts({ includeArchived, tags: tagIds })
@@ -185,8 +189,22 @@ export function AccountsListPage() {
         </div>
       )}
 
-      <ChartBand bandKey="accounts-charts" gridClassName="">
-        {(currency) => <AccountBalancesCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} />}
+      <ChartBand bandKey="accounts-charts" gridClassName="md:grid-cols-2">
+        {(currency) => (
+          <>
+            <ForecastCard
+              currency={currency}
+              month={todayIn(timeZone).startOf('month').format('YYYY-MM-DD')}
+              today={todayIn(timeZone).format('YYYY-MM-DD')}
+              onSelect={(item) =>
+                item.source === 'scheduled' ? setTransactionId(item.id)
+                : item.source === 'statement' ? navigate(`/finances/statements/${item.id}`)
+                : navigate('/finances/recurring')
+              }
+            />
+            <AccountBalancesCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} />
+          </>
+        )}
       </ChartBand>
 
       <SettingsSection
@@ -212,6 +230,7 @@ export function AccountsListPage() {
       </SettingsSection>
 
       <AccountFormModal open={modalOpen} account={editing} onClose={() => setModalOpen(false)} />
+      <TransactionDetailDrawer transactionId={transactionId} onClose={() => setTransactionId(null)} />
     </div>
   )
 }

@@ -13,6 +13,7 @@ import { TransactionDetailDrawer } from '../../components/TransactionDetailDrawe
 import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { CurrencySwitch } from '../../components/charts/ChartBand'
 import { useChartCurrency } from '../../hooks/useChartCurrency'
+import { ForecastCard } from '../../components/charts/ForecastCard'
 import { AllocationCard } from '../../components/charts/AllocationCard'
 import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
 import { MaturitiesCard } from '../../components/charts/MaturitiesCard'
@@ -25,7 +26,7 @@ import { SpendingByTagCard } from '../../components/charts/SpendingByTagCard'
 import { SpendingPaceCard } from '../../components/charts/SpendingPaceCard'
 import { StatementsCard } from '../../components/charts/StatementsCard'
 import { TopExpensesCard } from '../../components/charts/TopExpensesCard'
-import { useFinanceKpis } from '../../hooks/useAnalytics'
+import { useFinanceKpis, useMonthForecast } from '../../hooks/useAnalytics'
 import { useCardNames } from '../../hooks/useCards'
 import type { TransactionsLinkState } from '../transactions/TransactionsListPage'
 
@@ -50,6 +51,8 @@ export function OverviewPage() {
   const filter = { currency, accountIds: [], cardIds: [], categoryIds: [] }
   const money = (v: number) => formatMoney(v, currency)
   const { data: kpis } = useFinanceKpis(currency, from, today.format('YYYY-MM-DD'))
+  const isCurrent = month.isSame(today, 'month')
+  const { data: forecast } = useMonthForecast(currency, from, today.format('YYYY-MM-DD'))
 
   const openTransactions = (state: TransactionsLinkState) => navigate('/finances/transactions', { state: { month: from, ...state } })
 
@@ -70,6 +73,13 @@ export function OverviewPage() {
 
       <div className="flex flex-wrap gap-3">
         <StatTile label={t('finances.overview.netWorth')} value={kpis ? money(kpis.netWorth) : '—'} />
+        {isCurrent && (
+          <StatTile
+            label={t('finances.overview.forecast')}
+            value={forecast ? money(forecast.end) : '—'}
+            note={forecast && t('finances.overview.forecastChange', { change: `${forecast.end >= forecast.today ? '+' : ''}${money(forecast.end - forecast.today)}` })}
+          />
+        )}
         <StatTile
           label={t('finances.overview.spent')}
           value={kpis ? money(kpis.spent) : '—'}
@@ -100,6 +110,16 @@ export function OverviewPage() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ForecastCard
+          currency={currency}
+          month={from}
+          today={today.format('YYYY-MM-DD')}
+          onSelect={(item) =>
+            item.source === 'scheduled' ? setDetailId(item.id)
+            : item.source === 'statement' ? navigate(`/finances/statements/${item.id}`)
+            : navigate('/finances/recurring')
+          }
+        />
         <SpendingByCategoryCard filter={filter} from={from} to={to} onSelectCategory={(id) => id && openTransactions({ categoryId: id })} />
         <CashFlowCard filter={filter} until={to} onSelectMonth={(m) => openTransactions({ month: `${m}-01` })} />
         <SpendingPaceCard filter={filter} month={month} today={today} />

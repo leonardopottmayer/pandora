@@ -957,3 +957,21 @@ export interface InvestmentFlowMonthDto {
   redeemed: number
   income: number
 }
+
+/** Something still expected in the month; `amount` is signed (money in is positive) and null when not known yet. */
+export interface ForecastItemDto {
+  date: string
+  source: 'scheduled' | 'recurring' | 'statement'
+  id: string
+  name: string
+  amount: number | null
+  isEstimate: boolean
+}
+
+/** The accounts' balance in a month: realized up to today, projected after it (today has both). */
+export interface MonthForecastDto {
+  today: number
+  end: number
+  days: { day: string; realized: number | null; projected: number | null }[]
+  items: ForecastItemDto[]
+}

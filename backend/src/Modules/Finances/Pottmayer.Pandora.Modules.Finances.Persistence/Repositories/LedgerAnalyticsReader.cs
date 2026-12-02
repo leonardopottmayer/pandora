@@ -57,6 +57,16 @@ public sealed class LedgerAnalyticsReader(IDataContextAccessor accessor)
         return rows.Select(r => new AccountMonthSum(r.AccountId, new DateOnly(r.Year, r.Month, 1), r.Kind.Value, r.Amount)).ToList();
     }
 
+    public async Task<IReadOnlyList<Transaction>> AccountEntriesAsync(
+        Guid userId, string currency, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var code = CurrencyCode.Create(currency);
+        return await Queryable()
+            .Where(t => t.UserId == userId && t.AccountId != null && t.Currency == code && t.OccurredOn <= to
+                && ((t.Status == TransactionStatus.Posted && t.OccurredOn >= from) || t.Status == TransactionStatus.Pending))
+            .ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<RecurringSum>> RecurringSumsAsync(
         Guid userId, DateOnly from, DateOnly to, CancellationToken ct = default)
     {

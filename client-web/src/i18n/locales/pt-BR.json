@@ -642,6 +642,17 @@
   },
   "finances": {
     "charts": {
+      "forecast": "Previsão do mês",
+      "realized": "Realizado",
+      "projected": "Previsto",
+      "forecastSource": {
+        "scheduled": "Agendado",
+        "recurring": "Recorrência",
+        "statement": "Fatura"
+      },
+      "amountUnknown": "valor a definir",
+      "forecastEnd": "Saldo previsto no fim do mês",
+      "noForecast": "A previsão é feita só para o mês atual.",
       "title": "Gráficos",
       "show": "Mostrar",
       "hide": "Ocultar",
@@ -707,6 +718,8 @@
       }
     },
     "overview": {
+      "forecast": "Saldo previsto",
+      "forecastChange": "{{change}} em relação a hoje",
       "subtitle": "O mês num relance: números e gráficos.",
       "netWorth": "Patrimônio",
       "spent": "Gasto do mês",

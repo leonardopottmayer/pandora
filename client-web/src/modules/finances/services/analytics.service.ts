@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
+  MonthForecastDto,
   InvestmentFlowMonthDto,
   NetWorthMonthDto,
   AnalyticsFilter,
@@ -99,5 +100,11 @@ export async function getNetWorth(currency: string, until: string, months: numbe
 
 export async function getInvestmentFlows(currency: string, until: string, months: number): Promise<InvestmentFlowMonthDto[]> {
   const { data } = await apiClient.get<InvestmentFlowMonthDto[]>(`${BASE}/investments/flows`, { params: { currency, until, months } })
+  return data
+}
+
+/** `today` is the user's today (their time zone): realized up to it, projected after it. */
+export async function getMonthForecast(currency: string, month: string, today: string): Promise<MonthForecastDto> {
+  const { data } = await apiClient.get<MonthForecastDto>(`${BASE}/forecast`, { params: { currency, month, today } })
   return data
 }

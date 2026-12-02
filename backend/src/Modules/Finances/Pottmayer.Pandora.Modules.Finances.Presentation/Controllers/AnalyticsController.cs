@@ -6,6 +6,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccountBalances;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCashFlow;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetFinanceKpis;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetInvestmentFlows;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetMonthForecast;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetNetWorth;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringProgress;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetSpendingByTag;
@@ -112,6 +113,13 @@ public sealed class AnalyticsController(
     public async Task<IActionResult> KpisAsync(
         [FromQuery] DateOnly month, [FromQuery] DateOnly today, [FromQuery] string currency = "BRL", CancellationToken ct = default)
         => (await sender.Send(new GetFinanceKpisQuery(new GetFinanceKpisInput(UserId, currency, month, today)), ct))
+            .ToActionResult(errorMapper);
+
+    /// <param name="today">The user's today (their time zone): realized up to it, projected after it.</param>
+    [HttpGet("forecast")]
+    public async Task<IActionResult> ForecastAsync(
+        [FromQuery] DateOnly month, [FromQuery] DateOnly today, [FromQuery] string currency = "BRL", CancellationToken ct = default)
+        => (await sender.Send(new GetMonthForecastQuery(new GetMonthForecastInput(UserId, currency, month, today)), ct))
             .ToActionResult(errorMapper);
 
     [HttpGet("net-worth")]

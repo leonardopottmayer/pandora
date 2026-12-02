@@ -125,3 +125,11 @@ export function useInvestmentFlows(currency: string, until: string, months = 12)
     placeholderData: keepPreviousData,
   })
 }
+
+export function useMonthForecast(currency: string, month: string, today: string) {
+  return useQuery({
+    queryKey: financeKeys.analytics('forecast', { currency, month, today }),
+    queryFn: () => service.getMonthForecast(currency, month, today),
+    placeholderData: keepPreviousData,
+  })
+}

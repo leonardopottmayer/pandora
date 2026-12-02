@@ -642,6 +642,17 @@
   },
   "finances": {
     "charts": {
+      "forecast": "Month forecast",
+      "realized": "Realized",
+      "projected": "Projected",
+      "forecastSource": {
+        "scheduled": "Scheduled",
+        "recurring": "Recurring",
+        "statement": "Statement"
+      },
+      "amountUnknown": "amount to define",
+      "forecastEnd": "Projected balance at month end",
+      "noForecast": "The forecast covers the current month only.",
       "title": "Charts",
       "show": "Show",
       "hide": "Hide",
@@ -707,6 +718,8 @@
       }
     },
     "overview": {
+      "forecast": "Projected balance",
+      "forecastChange": "{{change}} from today",
       "subtitle": "The month at a glance: numbers and charts.",
       "netWorth": "Net worth",
       "spent": "Spent this month",
