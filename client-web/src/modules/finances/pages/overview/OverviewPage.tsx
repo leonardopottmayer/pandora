@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { useNavigate } from 'react-router-dom'
 import { theme } from 'antd'
 import type { Dayjs } from 'dayjs'
@@ -37,6 +38,7 @@ import type { TransactionsLinkState } from '../transactions/TransactionsListPage
  */
 export function OverviewPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { token } = theme.useToken()
   const { timeZone } = usePreferences()
   const navigate = useNavigate()
@@ -65,6 +67,7 @@ export function OverviewPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.overview')} description={t('finances.overview.subtitle')} />
+        {privacyToggle}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

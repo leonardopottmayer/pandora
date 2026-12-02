@@ -642,6 +642,10 @@
     "back": "Back to home"
   },
   "finances": {
+    "privacy": {
+      "hide": "Hide amounts",
+      "show": "Show amounts"
+    },
     "budgets": {
       "subtitle": "How much each category can take in the month, and how it is going.",
       "new": "New budget",

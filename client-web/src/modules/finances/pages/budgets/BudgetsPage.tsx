@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Table, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Table, Typography, theme, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
@@ -23,6 +24,7 @@ import { BudgetFormModal } from './BudgetFormModal'
 /** The month's budget per expense category, each against what was spent in it (budgets.md). */
 export function BudgetsPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { token } = theme.useToken()
   const { message, modal } = App.useApp()
   const { timeZone } = usePreferences()
@@ -125,9 +127,12 @@ export function BudgetsPage() {
     <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.budgets')} description={t('finances.budgets.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
-          {t('finances.budgets.new')}
-        </Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
+            {t('finances.budgets.new')}
+          </Button>
+        </Space>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">

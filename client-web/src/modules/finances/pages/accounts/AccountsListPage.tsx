@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -25,6 +26,7 @@ import { TransactionDetailDrawer } from '../../components/TransactionDetailDrawe
 export function AccountsListPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [includeArchived, setIncludeArchived] = useState(false)
@@ -176,9 +178,12 @@ export function AccountsListPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.accounts')} description={t('finances.accounts.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          {t('finances.accounts.new')}
-        </Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            {t('finances.accounts.new')}
+          </Button>
+        </Space>
       </div>
 
       {totals.size > 0 && (

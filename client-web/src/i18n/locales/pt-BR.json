@@ -642,6 +642,10 @@
     "back": "Voltar ao inicio"
   },
   "finances": {
+    "privacy": {
+      "hide": "Ocultar valores",
+      "show": "Mostrar valores"
+    },
     "budgets": {
       "subtitle": "Quanto pode ir para cada categoria no mês, e como está indo.",
       "new": "Novo orçamento",

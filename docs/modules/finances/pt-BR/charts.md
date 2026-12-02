@@ -170,6 +170,6 @@ card: trocar o tipo salva a preferência e redesenha, e sem dados mostra o estad
   escolhendo a medida, o agrupamento, o período e os filtros. É aqui que um **GraphQL** de leitura faz
   sentido, e onde ele pode virar pacote do tars. Reaproveita o componente de card e os serviços de
   agregação do GR-4.
-- Ocultar valores (modo privacidade) para abrir o dashboard em público.
+- ~~Ocultar valores (modo privacidade)~~: feito. Botão de olho no cabeçalho de cada tela do Finances com valores; `formatMoney`/`formatMoneyCompact` passam a mostrar `R$ ••••` (números, tabelas, eixos e dicas dos gráficos). Porcentagens, datas e nomes ficam; o formato dos gráficos fica. Lembrado neste navegador (`localStorage`).
 - ~~Orçamento por categoria~~: virou [Orçamentos](budgets.md) (card 16).
 - Conversão para reais nos gráficos, quando a parte 3 existir.

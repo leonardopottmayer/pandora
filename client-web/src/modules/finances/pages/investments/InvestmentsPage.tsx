@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { useNavigate } from 'react-router-dom'
 import { Button, Empty, Skeleton, Space, Typography, theme } from 'antd'
 import { PlusOutlined, SyncOutlined } from '@ant-design/icons'
@@ -25,6 +26,7 @@ import { UpdateValuesModal } from './UpdateValuesModal'
 /** What is invested, where and in what: totals per currency, allocation, and the open positions by account. */
 export function InvestmentsPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { timeZone } = usePreferences()
   const { token } = theme.useToken()
   const navigate = useNavigate()
@@ -96,6 +98,7 @@ export function InvestmentsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.investments')} description={t('finances.investments.subtitle')} />
         <Space wrap>
+          {privacyToggle}
           <Button onClick={() => navigate('/finances/investments/classes')}>{t('finances.investments.classesButton')}</Button>
           <Button icon={<PlusOutlined />} onClick={() => setCreating(true)}>
             {t('finances.investments.newPosition')}

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { App, Button, Checkbox, Dropdown, Empty, Input, Modal, Popconfirm, Skeleton, Space, Tag, Typography, theme } from 'antd'
 import { CheckOutlined, EllipsisOutlined, PaperClipOutlined, SwapOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -33,6 +34,7 @@ const SOURCE_ORDER: PendingSource[] = ['import', 'recurrence', 'manual']
 
 export function InboxPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -286,25 +288,28 @@ export function InboxPage() {
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.inbox')} description={t('finances.inbox.subtitle')} />
-        {selectedIds.length > 0 && (
-          <Space wrap>
-            {canTransfer && (
-              <Button icon={<SwapOutlined />} onClick={() => setTransferOpen(true)}>
-                {t('finances.inbox.makeTransfer')}
-              </Button>
-            )}
-            <Popconfirm
-              title={t('finances.inbox.batchApproveConfirm', { count: selectedIds.length })}
-              okText={t('finances.inbox.approve')}
-              cancelText={t('common.cancel')}
-              onConfirm={handleApproveSelected}
-            >
-              <Button type="primary" icon={<CheckOutlined />} loading={batchMutation.isPending}>
-                {t('finances.inbox.approveSelected', { count: selectedIds.length })}
-              </Button>
-            </Popconfirm>
-          </Space>
-        )}
+        <Space wrap>
+          {privacyToggle}
+          {selectedIds.length > 0 && (
+            <Space wrap>
+              {canTransfer && (
+                <Button icon={<SwapOutlined />} onClick={() => setTransferOpen(true)}>
+                  {t('finances.inbox.makeTransfer')}
+                </Button>
+              )}
+              <Popconfirm
+                title={t('finances.inbox.batchApproveConfirm', { count: selectedIds.length })}
+                okText={t('finances.inbox.approve')}
+                cancelText={t('common.cancel')}
+                onConfirm={handleApproveSelected}
+              >
+                <Button type="primary" icon={<CheckOutlined />} loading={batchMutation.isPending}>
+                  {t('finances.inbox.approveSelected', { count: selectedIds.length })}
+                </Button>
+              </Popconfirm>
+            </Space>
+          )}
+        </Space>
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-3">
