@@ -152,6 +152,22 @@ Lists of transactions and pending transactions carry `attachmentCount`.
 |---|---|---|
 | GET | `/import-layouts` | System layouts |
 
+## Charts — `/analytics`
+
+See [Charts](../pt-BR/charts.md) (pt-BR). Permissions `finances.analytics.read` and `finances.analytics.update`.
+Only `posted` entries in one currency (`currency`, default BRL); spending = `expense` − `refund`, income =
+`income`. All take `accountIds`, `cardIds` and (except `/spending/monthly`) `categoryIds`; a category brings
+its children.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/analytics/spending?from=&to=&parentId=` | Spending per root category; with `parentId`, per its children |
+| GET | `/analytics/spending/pace?month=` | Spending accumulated day by day in the month and the one before |
+| GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | One category's spending per month, with the average |
+| GET | `/analytics/cash-flow?until=&months=12` | Income and spending per month |
+| GET | `/analytics/views` | The chosen view and collapsed state of each card |
+| PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
+
 ## Audit — `/audit`
 
 | Method | Route | Purpose |

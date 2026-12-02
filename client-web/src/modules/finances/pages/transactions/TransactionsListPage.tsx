@@ -30,6 +30,7 @@ import { useAllTransactions, usePostTransaction, useUnvoidTransaction, useVoidTr
 import { TagPicker } from '../../components/TagPicker'
 import { TransactionFormModal } from './TransactionFormModal'
 import { TransferFormModal } from './TransferFormModal'
+import { TransactionsChartBand } from './TransactionsChartBand'
 
 /** The filters under "More filters"; the bar's own are separate state. */
 interface MoreFilters {
@@ -87,6 +88,11 @@ export function TransactionsListPage() {
       ? { from: more.from, to: more.to, tags: more.tagIds }
       : { from: month.format('YYYY-MM-DD'), to: month.endOf('month').format('YYYY-MM-DD'), tags: more.tagIds },
   )
+  // The charts need both ends; an open end of a custom range falls back to the month on screen.
+  const period = {
+    from: more.from ?? month.format('YYYY-MM-DD'),
+    to: more.to ?? (more.from ? dayjs(more.from).endOf('month') : month.endOf('month')).format('YYYY-MM-DD'),
+  }
   const { data: accounts } = useAccounts()
   const { data: cards } = useCards()
   const { data: systemCategories } = useSystemCategories()
@@ -505,6 +511,19 @@ export function TransactionsListPage() {
           </div>
         )}
       </div>
+
+      <TransactionsChartBand
+        from={period.from}
+        to={period.to}
+        today={todayIn(timeZone)}
+        places={places}
+        categoryIds={categoryIds}
+        onSelectCategory={(id) => setCategoryIds([id])}
+        onSelectMonth={(m) => {
+          setMore((f) => ({ ...f, from: undefined, to: undefined }))
+          setMonth(m)
+        }}
+      />
 
       {/* The rest of the height is the table's, and it scrolls inside with its header held. */}
       <div

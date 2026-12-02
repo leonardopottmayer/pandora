@@ -23,6 +23,9 @@ export const financeKeys = {
   transactionList: (filters: TransactionFilters = {}) =>
     [...financeKeys.transactions(), 'list', filters] as const,
   transaction: (id: string) => [...financeKeys.transactions(), 'detail', id] as const,
+  // Under transactions, so whatever refreshes the ledger refreshes the charts drawn from it.
+  analytics: (chart: string, params: object) => [...financeKeys.transactions(), 'analytics', chart, params] as const,
+  chartViews: () => [...financeKeys.all, 'chart-views'] as const,
 
   cards: () => [...financeKeys.all, 'cards'] as const,
   cardList: (params: { includeArchived?: boolean; tags?: string[] } = {}) =>

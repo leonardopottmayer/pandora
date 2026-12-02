@@ -640,6 +640,35 @@
     "back": "Back to home"
   },
   "finances": {
+    "charts": {
+      "title": "Charts",
+      "show": "Show",
+      "hide": "Hide",
+      "loadError": "Could not load the chart.",
+      "byCategory": "Spending by category",
+      "cashFlow": "Income × expenses",
+      "pace": "Pace of the month",
+      "categoryTrend": "Trend: {{category}}",
+      "spent": "Spent",
+      "income": "Income",
+      "expense": "Expenses",
+      "net": "Balance",
+      "average": "Average",
+      "day": "Day",
+      "noCategory": "No category",
+      "otherCategory": "Category",
+      "noSpending": "No spending in this period.",
+      "noMovement": "No income or expenses in these months.",
+      "views": {
+        "donut": "Donut",
+        "bar": "Bars",
+        "treemap": "Blocks",
+        "columns": "Columns",
+        "lines": "Lines",
+        "line": "Line",
+        "area": "Area"
+      }
+    },
     "comingSoon": "Coming soon",
     "comingSoonDesc": "This area of the finances module is still under construction.",
     "accounts": {
