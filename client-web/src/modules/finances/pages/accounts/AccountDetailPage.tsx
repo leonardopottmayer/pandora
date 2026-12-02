@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { App, Breadcrumb, Button, Dropdown, Empty, Skeleton, Spin, Tag, Typography, theme } from 'antd'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
@@ -35,6 +36,7 @@ import { AccountFormModal } from './AccountFormModal'
 export function AccountDetailPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const navigate = useNavigate()
@@ -167,6 +169,7 @@ export function AccountDetailPage() {
           </div>
         </div>
         <span className="flex items-center gap-1">
+          {privacyToggle}
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setAdding(true)}>
             {t('finances.transactions.new')}
           </Button>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Input, Table, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Input, Table, Typography, theme, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -21,6 +22,7 @@ export function TagsListPage() {
   // The tags chart shows the current month; Transactions opens on the same month.
   const month = todayIn(timeZone).startOf('month')
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [modalOpen, setModalOpen] = useState(false)
@@ -78,7 +80,10 @@ export function TagsListPage() {
     <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.tags')} description={t('finances.tags.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>{t('finances.tags.new')}</Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>{t('finances.tags.new')}</Button>
+        </Space>
       </div>
       <div className="w-full shrink-0 sm:w-64">
         <Input allowClear prefix={<SearchOutlined />} placeholder={t('finances.tags.search')} value={text} onChange={(event) => setText(event.target.value)} />

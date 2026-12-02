@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { App, Badge, Button, DatePicker, Dropdown, Input, InputNumber, Select, Space, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, FilterOutlined, PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'
@@ -76,6 +77,7 @@ export interface TransactionsLinkState {
 export function TransactionsListPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const link = (useLocation().state ?? {}) as TransactionsLinkState
@@ -356,6 +358,7 @@ export function TransactionsListPage() {
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.transactions')} description={t('finances.transactions.subtitle')} />
         <Space>
+          {privacyToggle}
           <Button icon={<SwapOutlined />} onClick={() => setTransferOpen(true)}>
             {t('finances.transactions.transfer')}
           </Button>

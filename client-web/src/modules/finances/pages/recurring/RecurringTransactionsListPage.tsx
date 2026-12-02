@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Empty, Skeleton, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Empty, Skeleton, Typography, theme, Space } from 'antd'
 import { DownOutlined, EllipsisOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { todayIn } from '@/lib/today'
@@ -39,6 +40,7 @@ function add(map: Map<string, Sums>, currency: string, direction: 'in' | 'out', 
 export function RecurringTransactionsListPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [modalOpen, setModalOpen] = useState(false)
@@ -253,9 +255,12 @@ export function RecurringTransactionsListPage() {
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.recurring')} description={t('finances.recurring.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          {t('finances.recurring.new')}
-        </Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            {t('finances.recurring.new')}
+          </Button>
+        </Space>
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-3">

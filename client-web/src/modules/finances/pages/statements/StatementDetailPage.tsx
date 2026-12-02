@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { Link, useParams } from 'react-router-dom'
 import {
   Alert, App, Breadcrumb, Button, Drawer, Empty, Popconfirm, Skeleton, Space, Table, Typography, theme,
@@ -29,6 +30,7 @@ import { StatementTransactionFilters, type StatementFilters } from './StatementT
 
 export function StatementDetailPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message } = App.useApp()
   const { token } = theme.useToken()
   const { id = '' } = useParams<{ id: string }>()
@@ -225,6 +227,7 @@ export function StatementDetailPage() {
         <div className="mt-2 max-w-md"><EntityTags entityType="card-statement" entityId={statement.id} /></div>
       </div>
       <Space wrap>
+        {privacyToggle}
         {canPay && <Button type="primary" onClick={() => setPayOpen(true)}>{t('finances.statements.pay')}</Button>}
         {canClose && <Button onClick={handleClose} loading={closeMutation.isPending}>{t('finances.statements.close')}</Button>}
         {canReopen && <Button onClick={handleReopen} loading={reopenMutation.isPending}>{t('finances.statements.reopen')}</Button>}
