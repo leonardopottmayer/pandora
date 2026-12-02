@@ -85,6 +85,15 @@ public static class FinancesPermissions
         public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
     }
 
+    /// <summary>The monthly budgets per category: reading how each one is going, and setting them.</summary>
+    public static class Budgets
+    {
+        public const string Resource = "budgets";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+    }
+
     public static class Pending
     {
         public const string Resource = "pending";

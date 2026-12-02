@@ -19,6 +19,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
     private const string Statements = "/api/v1/finances/statements";
     private const string Analytics = "/api/v1/finances/analytics";
     private const string Tags = "/api/v1/finances/tags";
+    private const string Budgets = "/api/v1/finances/budgets";
     private const string RecurringTransactions = "/api/v1/finances/recurring-transactions";
 
     private readonly PandoraWebApplicationFactory _factory;
@@ -233,6 +234,41 @@ public sealed class AnalyticsTests : IAsyncLifetime
         Assert.Empty((await GetAsync<ForecastNode>($"{Analytics}/forecast?month={month.AddMonths(1):yyyy-MM-dd}&today={today:yyyy-MM-dd}")).Days);
     }
 
+    [Fact]
+    public async Task Budgets_hold_from_their_month_and_measure_the_category_spending()
+    {
+        var ledger = await SeedAsync("analytics-budgets");
+        await PutBudgetAsync(ledger.Food, "2026-01-01", 200m);
+        await PutBudgetAsync(ledger.Market, "2026-02-01", 80m);
+        await PutBudgetAsync(ledger.Food, "2026-03-01", 150m);
+
+        // February, day 14 of 28: Food holds Market's 100 and its own 30; the total counts Food only (OR-4).
+        var feb = await GetAsync<BudgetsNode>($"{Budgets}?month=2026-02-01&today=2026-02-14");
+        Assert.Equal((200m, 130m, 100m), (feb.Amount, feb.Spent, feb.Expected));
+        Assert.Equal(
+            [(ledger.Market, 80m, 100m, 40m), (ledger.Food, 200m, 130m, 100m)],
+            feb.Items.Select(i => (i.CategoryId, i.Amount, i.Spent, i.Expected)));
+        Assert.Equal(ledger.Food, feb.Items[0].ParentCategoryId);
+
+        // A past month keeps the value of its time and expects all of it.
+        var jan = await GetAsync<BudgetsNode>($"{Budgets}?month=2026-01-01&today=2026-02-14");
+        Assert.Equal([(ledger.Food, 200m, 0m, 200m)], jan.Items.Select(i => (i.CategoryId, i.Amount, i.Spent, i.Expected)));
+
+        // Removing Market from March leaves February as it was; a month not started expects nothing yet.
+        await PutBudgetAsync(ledger.Market, "2026-03-15", null);
+        var mar = await GetAsync<BudgetsNode>($"{Budgets}?month=2026-03-01&today=2026-02-14");
+        Assert.Equal([(ledger.Food, 150m, 40m, 0m)], mar.Items.Select(i => (i.CategoryId, i.Amount, i.Spent, i.Expected)));
+        Assert.Equal(2, (await GetAsync<BudgetsNode>($"{Budgets}?month=2026-02-01&today=2026-02-14")).Items.Count);
+
+        var income = await PostIdAsync(Categories, new { name = "Bonus", nature = "income", displayOrder = 2 });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Budgets}/{income}", new { month = "2026-02-01", amount = 10m })).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Budgets}/{ledger.Food}", new { month = "2026-02-01", amount = 0m })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync($"{Budgets}/{Guid.NewGuid()}", new { month = "2026-02-01", amount = 10m })).StatusCode);
+    }
+
+    private async Task PutBudgetAsync(Guid category, string month, decimal? amount) =>
+        Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{Budgets}/{category}", new { month, amount })).StatusCode);
+
     /// <summary>
     /// February: 500 of income, 120 on the card in Market (paid from the account), 30 from the account in Food,
     /// 20 refunded in Market, 999 in Food voided, 50 in Food from a dollar account. March: 40 in Food on day 3.
@@ -309,5 +345,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
     private sealed record RecurringNode(decimal Committed, decimal Posted, IReadOnlyList<ItemNode> Items);
     private sealed record ForecastItemNode(string Source, decimal? Amount);
     private sealed record ForecastDayNode(decimal? Realized, decimal? Projected);
+    private sealed record BudgetNode(Guid CategoryId, Guid? ParentCategoryId, decimal Amount, decimal Spent, decimal Expected);
+    private sealed record BudgetsNode(decimal Amount, decimal Spent, decimal Expected, IReadOnlyList<BudgetNode> Items);
     private sealed record ForecastNode(decimal Today, decimal End, IReadOnlyList<ForecastDayNode> Days, IReadOnlyList<ForecastItemNode> Items);
 }

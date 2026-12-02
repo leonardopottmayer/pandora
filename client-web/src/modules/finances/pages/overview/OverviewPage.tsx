@@ -14,6 +14,7 @@ import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { CurrencySwitch } from '../../components/charts/ChartBand'
 import { useChartCurrency } from '../../hooks/useChartCurrency'
 import { ForecastCard } from '../../components/charts/ForecastCard'
+import { BudgetsCard } from '../../components/charts/BudgetsCard'
 import { AllocationCard } from '../../components/charts/AllocationCard'
 import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
 import { MaturitiesCard } from '../../components/charts/MaturitiesCard'
@@ -120,6 +121,7 @@ export function OverviewPage() {
             : navigate('/finances/recurring')
           }
         />
+        <BudgetsCard currency={currency} month={from} today={today.format('YYYY-MM-DD')} onSelect={() => navigate('/finances/budgets')} />
         <SpendingByCategoryCard filter={filter} from={from} to={to} onSelectCategory={(id) => id && openTransactions({ categoryId: id })} />
         <CashFlowCard filter={filter} until={to} onSelectMonth={(m) => openTransactions({ month: `${m}-01` })} />
         <SpendingPaceCard filter={filter} month={month} today={today} />

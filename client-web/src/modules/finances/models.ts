@@ -975,3 +975,22 @@ export interface MonthForecastDto {
   days: { day: string; realized: number | null; projected: number | null }[]
   items: ForecastItemDto[]
 }
+
+/** One budgeted category in a month (see docs/modules/finances/pt-BR/budgets.md). */
+export interface BudgetStatusDto {
+  categoryId: string
+  parentCategoryId: string | null
+  startsOn: string
+  amount: number
+  spent: number
+  /** Where spending would be today at an even pace. */
+  expected: number
+}
+
+/** The month's budgets: the total (a child whose parent has a budget is left out of it) and each category. */
+export interface BudgetsDto {
+  amount: number
+  spent: number
+  expected: number
+  items: BudgetStatusDto[]
+}

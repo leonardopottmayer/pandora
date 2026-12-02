@@ -47,7 +47,8 @@ public static class ApplicationDI
                 .Resource(FinancesPermissions.Attachments.Resource).Crud()
                 .Resource(FinancesPermissions.Imports.Resource, feature: FinancesFeatures.Import).Read().Actions(FinancesPermissions.Actions.Run)
                 .Resource(FinancesPermissions.Audit.Resource).Read()
-                .Resource(FinancesPermissions.Analytics.Resource).Read().Update());
+                .Resource(FinancesPermissions.Analytics.Resource).Read().Update()
+                .Resource(FinancesPermissions.Budgets.Resource).Read().Update());
 
         return services;
     }

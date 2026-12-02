@@ -78,7 +78,8 @@ trail, and the investments' portfolio core: positions, movements and reported va
 | **Reports** (cash-flow, by-category, balance-history, upcoming agenda) | Not yet implemented (only the audit timeline exists). |
 | **Channels integration events** (statement closed/due/overdue, import completed) | Contracts project exists but is empty. |
 | **Transaction split** (one entry, several categories) | Future — additive child table. |
-| **Budgets / goals** | Future. |
+| **Budgets** | Monthly, per category; see [Budgets](../pt-BR/budgets.md) (pt-BR). |
+| **Goals** | Future. |
 | **Attachments / receipts** | Future. |
 | **Balance snapshots** (performance on large history) | Future — the ledger stays the truth. |
 | **Open finance / auto-sync** (Pluggy etc.) | Future — enters through the same import pipeline. |

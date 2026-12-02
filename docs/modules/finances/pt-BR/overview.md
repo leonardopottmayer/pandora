@@ -80,7 +80,8 @@ movimentos e valores informados ([Investimentos](investments.md)).
 | **Relatórios** (fluxo de caixa, por categoria, histórico de saldo, agenda) | Ainda não implementado (só existe a timeline de auditoria). |
 | **Eventos de integração com Channels** (fatura fechada/a vencer/vencida, importação concluída) | Projeto Contracts existe mas está vazio. |
 | **Split de transação** (um lançamento, várias categorias) | Futuro — tabela filha aditiva. |
-| **Orçamentos / metas** | Futuro. |
+| **Orçamentos** | Por categoria, mensal; ver [Orçamentos](budgets.md). |
+| **Metas** | Futuro. |
 | **Anexos / comprovantes** | Futuro. |
 | **Snapshots de saldo** (performance com histórico grande) | Futuro — o ledger continua a verdade. |
 | **Open finance / sincronização automática** (Pluggy etc.) | Futuro — entra pelo mesmo pipeline de import. |
