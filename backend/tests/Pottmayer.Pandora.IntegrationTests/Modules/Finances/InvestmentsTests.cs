@@ -228,6 +228,31 @@ public sealed class InvestmentsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, system.StatusCode);
     }
 
+    [Fact]
+    public async Task Net_worth_and_flows_look_back_month_by_month()
+    {
+        await AuthAsync("inv7");
+        var account = await PostAsync("/accounts", new { name = "Broker", type = "investment", currency = "BRL", displayOrder = 0 });
+        await PostAsync("/transactions", new { accountId = Id(account), kind = "income", amount = 10000, occurredOn = "2026-09-01", description = "Salary" });
+        var asset = await CreateAssetAsync("stock", "Itaúsa", "itsa4");
+        var position = await PostAsync("/positions", new { accountId = Id(account), assetId = Id(asset), kind = "buy", occurredOn = "2026-09-10", quantity = 100, unitPrice = 10 });
+        await PostAsync($"/positions/{Id(position)}/movements", new { kind = "income", occurredOn = "2026-10-15", grossAmount = 50, incomeKind = "dividend" });
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync($"{Base}/positions/valuations",
+            new { valuedOn = "2026-10-31", items = new[] { new { positionId = Id(position), value = 1200 } } })).StatusCode);
+        await PostAsync($"/positions/{Id(position)}/movements", new { kind = "sell", occurredOn = "2026-11-10", quantity = 50, unitPrice = 13 });
+
+        // September worth its cost; October the reported 1 200; November half of it after selling half.
+        var worth = (await _client.GetFromJsonAsync<JsonObject>($"{Base}/analytics/net-worth?until=2026-11-01&months=3"))!["data"]!.AsArray();
+        Assert.Equal(
+            [("2026-09", 9000m, 1000m), ("2026-10", 9050m, 1200m), ("2026-11", 9700m, 600m)],
+            worth.Select(m => (m!["month"]!.GetValue<string>(), Dec(m, "accounts"), Dec(m, "investments"))));
+
+        var flows = (await _client.GetFromJsonAsync<JsonObject>($"{Base}/analytics/investments/flows?until=2026-11-01&months=3"))!["data"]!.AsArray();
+        Assert.Equal(
+            [(1000m, 0m, 0m), (0m, 0m, 50m), (0m, 650m, 0m)],
+            flows.Select(m => (Dec(m!, "contributed"), Dec(m!, "redeemed"), Dec(m!, "income"))));
+    }
+
     private Task AuthAsync(string username) =>
         IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, $"{username}@example.com", username);
 

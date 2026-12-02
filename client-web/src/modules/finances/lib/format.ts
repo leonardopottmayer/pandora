@@ -1,4 +1,5 @@
 import i18n from '@/i18n'
+import { amountsHidden } from './privacy'
 
 /** Maps the app language to a BCP-47 locale for Intl. */
 function currentLocale(): string {
@@ -11,6 +12,7 @@ function currentLocale(): string {
  * decimal + code format (e.g. "0.50000000 BTC").
  */
 export function formatMoney(amount: number, currency: string): string {
+  if (amountsHidden()) return maskedMoney(currency)
   const locale = currentLocale()
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount)
@@ -20,6 +22,16 @@ export function formatMoney(amount: number, currency: string): string {
       maximumFractionDigits: 8,
     }).format(amount)
     return `${digits} ${currency}`
+  }
+}
+
+/** The currency's symbol and a mask, for privacy mode ("R$ ••••"). */
+function maskedMoney(currency: string): string {
+  try {
+    const symbol = new Intl.NumberFormat(currentLocale(), { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')
+    return `${symbol?.value ?? currency} ••••`
+  } catch {
+    return `•••• ${currency}`
   }
 }
 
@@ -57,6 +69,24 @@ export function formatReferenceMonth(reference: string | null | undefined): stri
   return new Intl.DateTimeFormat(currentLocale(), { month: 'short', year: 'numeric' }).format(
     new Date(year, month - 1, 1),
   )
+}
+
+/** A month for a chart's axis, short enough to sit level ("jan/26"). */
+export function formatMonthShort(reference: string): string {
+  const [year, month] = reference.split('-').map(Number)
+  if (!year || !month) return reference
+  const name = new Intl.DateTimeFormat(currentLocale(), { month: 'short' }).format(new Date(year, month - 1, 1))
+  return `${name.replace('.', '')}/${String(year).slice(2)}`
+}
+
+/** A short amount for a chart's axis ("R$ 1,2 mil"); the tooltip shows the full one. */
+export function formatMoneyCompact(amount: number, currency: string): string {
+  if (amountsHidden()) return maskedMoney(currency)
+  try {
+    return new Intl.NumberFormat(currentLocale(), { style: 'currency', currency, notation: 'compact' }).format(amount)
+  } catch {
+    return `${new Intl.NumberFormat(currentLocale(), { notation: 'compact' }).format(amount)} ${currency}`
+  }
 }
 
 /** Formats a ratio as a signed percentage ("+1,25%", "−0,4%"), for gains. */

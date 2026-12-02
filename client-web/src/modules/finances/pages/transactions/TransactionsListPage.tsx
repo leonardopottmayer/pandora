@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { App, Badge, Button, DatePicker, Dropdown, Input, InputNumber, Select, Space, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, FilterOutlined, PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
+import { useLocation } from 'react-router-dom'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -30,6 +32,7 @@ import { useAllTransactions, usePostTransaction, useUnvoidTransaction, useVoidTr
 import { TagPicker } from '../../components/TagPicker'
 import { TransactionFormModal } from './TransactionFormModal'
 import { TransferFormModal } from './TransferFormModal'
+import { TransactionsChartBand } from './TransactionsChartBand'
 
 /** The filters under "More filters"; the bar's own are separate state. */
 interface MoreFilters {
@@ -64,17 +67,26 @@ function flattenCats(cats: Array<SystemCategoryDto | UserCategoryDto>): Array<{ 
   return result
 }
 
+/** What another screen (a chart's click) opens Transactions with: a month (`YYYY-MM-DD`), a category, a tag. */
+export interface TransactionsLinkState {
+  month?: string
+  categoryId?: string
+  tagId?: string
+}
+
 export function TransactionsListPage() {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
+  const link = (useLocation().state ?? {}) as TransactionsLinkState
 
-  const [month, setMonth] = useState<Dayjs>(() => todayIn(timeZone).startOf('month'))
+  const [month, setMonth] = useState<Dayjs>(() => (link.month ? dayjs(link.month) : todayIn(timeZone)).startOf('month'))
   const [text, setText] = useState('')
   const [places, setPlaces] = useState<string[]>([])
-  const [categoryIds, setCategoryIds] = useState<string[]>([])
-  const [more, setMore] = useState<MoreFilters>({})
+  const [categoryIds, setCategoryIds] = useState<string[]>(() => (link.categoryId ? [link.categoryId] : []))
+  const [more, setMore] = useState<MoreFilters>(() => (link.tagId ? { tagIds: [link.tagId] } : {}))
   const [moreOpen, setMoreOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [transferOpen, setTransferOpen] = useState(false)
@@ -87,6 +99,11 @@ export function TransactionsListPage() {
       ? { from: more.from, to: more.to, tags: more.tagIds }
       : { from: month.format('YYYY-MM-DD'), to: month.endOf('month').format('YYYY-MM-DD'), tags: more.tagIds },
   )
+  // The charts need both ends; an open end of a custom range falls back to the month on screen.
+  const period = {
+    from: more.from ?? month.format('YYYY-MM-DD'),
+    to: more.to ?? (more.from ? dayjs(more.from).endOf('month') : month.endOf('month')).format('YYYY-MM-DD'),
+  }
   const { data: accounts } = useAccounts()
   const { data: cards } = useCards()
   const { data: systemCategories } = useSystemCategories()
@@ -341,6 +358,7 @@ export function TransactionsListPage() {
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.transactions')} description={t('finances.transactions.subtitle')} />
         <Space>
+          {privacyToggle}
           <Button icon={<SwapOutlined />} onClick={() => setTransferOpen(true)}>
             {t('finances.transactions.transfer')}
           </Button>
@@ -505,6 +523,19 @@ export function TransactionsListPage() {
           </div>
         )}
       </div>
+
+      <TransactionsChartBand
+        from={period.from}
+        to={period.to}
+        today={todayIn(timeZone)}
+        places={places}
+        categoryIds={categoryIds}
+        onSelectCategory={(id) => setCategoryIds([id])}
+        onSelectMonth={(m) => {
+          setMore((f) => ({ ...f, from: undefined, to: undefined }))
+          setMonth(m)
+        }}
+      />
 
       {/* The rest of the height is the table's, and it scrolls inside with its header held. */}
       <div

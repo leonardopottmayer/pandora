@@ -1,0 +1,107 @@
+using Pottmayer.Pandora.Modules.Finances.Abstractions;
+using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
+using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
+using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
+
+namespace Pottmayer.Pandora.Modules.Finances.Application.Services;
+
+/// <summary>What a chart sums: one currency, optionally narrowed to some accounts, cards and categories.</summary>
+public sealed record LedgerFilter(
+    string Currency,
+    IReadOnlyCollection<Guid> AccountIds,
+    IReadOnlyCollection<Guid> CardIds,
+    IReadOnlyCollection<Guid> CategoryIds);
+
+/// <summary>A ledger sum with the category it rolls up to (a child sums into its parent).</summary>
+internal sealed record ChartRow(DateOnly OccurredOn, string Kind, Guid? CategoryId, Guid? RootCategoryId, decimal Amount)
+{
+    /// <summary>What it adds to spending: a purchase adds, a refund takes away, income adds nothing.</summary>
+    public decimal Spent => Kind == TransactionKind.Expense.Value ? Amount
+        : Kind == TransactionKind.Refund.Value ? -Amount
+        : 0;
+
+    public decimal Earned => Kind == TransactionKind.Income.Value ? Amount : 0;
+}
+
+/// <summary>Loads the ledger sums behind the charts, with each entry's category and its root.</summary>
+internal static class LedgerAnalytics
+{
+    private const int MaxDays = 5 * 366;
+
+    /// <summary>A daily rule started years ago walks thousands of dates; this stops a broken rule from spinning.</summary>
+    private const int MaxSteps = 20_000;
+
+    public static Error? Validate(LedgerFilter filter, DateOnly from, DateOnly to)
+    {
+        if (!CurrencyCode.TryCreate(filter.Currency, out _)) return AnalyticsErrors.InvalidCurrency;
+        if (from > to || to.DayNumber - from.DayNumber > MaxDays) return AnalyticsErrors.InvalidPeriod;
+        return null;
+    }
+
+    /// <summary>A filter with only a currency, for the charts that are not about spending.</summary>
+    public static LedgerFilter CurrencyOnly(string currency) => new(currency, [], [], []);
+
+    /// <summary>The first and last day of the month containing <paramref name="day"/>.</summary>
+    public static (DateOnly From, DateOnly To) Month(DateOnly day) => Months(day, 1);
+
+    /// <summary>The first and last day of the <paramref name="months"/> months ending in <paramref name="until"/>'s month.</summary>
+    public static (DateOnly From, DateOnly To) Months(DateOnly until, int months)
+    {
+        var last = new DateOnly(until.Year, until.Month, 1);
+        return (last.AddMonths(-(Math.Max(months, 1) - 1)), last.AddMonths(1).AddDays(-1));
+    }
+
+    public static async Task<IReadOnlyList<ChartRow>> LoadAsync(
+        IUnitOfWorkFactory factory, Guid userId, LedgerFilter filter, DateOnly from, DateOnly to, CancellationToken ct)
+    {
+        var (sums, roots) = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
+        {
+            var sums = await ctx.AcquireRepository<ILedgerAnalyticsReader>().SumAsync(
+                userId, filter.Currency, from, to, new LedgerPlaces(filter.AccountIds, filter.CardIds), token);
+
+            var system = await ctx.AcquireRepository<ISystemCategoryReader>().GetAllAsync(null, includeInactive: true, token);
+            var user = await ctx.AcquireRepository<IUserCategoryRepository>().GetAllForUserAsync(userId, includeInactive: true, token);
+            var roots = system.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id))
+                .Concat(user.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id)))
+                .ToDictionary(c => c.Id, c => c.Root);
+            return (sums, roots);
+        }, cancellationToken: ct);
+
+        var rows = sums.Select(s =>
+        {
+            var category = s.SystemCategoryId ?? s.UserCategoryId;
+            Guid? root = category is { } id ? roots.GetValueOrDefault(id, id) : null;
+            return new ChartRow(s.OccurredOn, s.Kind, category, root, s.Amount);
+        });
+
+        // A category in the filter takes its children with it, so filtering by "Housing" keeps "Rent".
+        if (filter.CategoryIds.Count > 0)
+            rows = rows.Where(r => r.CategoryId is { } id && (filter.CategoryIds.Contains(id) || filter.CategoryIds.Contains(r.RootCategoryId!.Value)));
+
+        return rows.ToList();
+    }
+
+    /// <summary>The <paramref name="months"/> month starts ending in <paramref name="until"/>'s month, oldest first.</summary>
+    public static IEnumerable<DateOnly> MonthStarts(DateOnly until, int months)
+    {
+        var (from, _) = Months(until, months);
+        for (var m = from; m <= until; m = m.AddMonths(1))
+            yield return m;
+    }
+
+    /// <summary>The rule's dates that fall in the period, walking from its start like the generator does.</summary>
+    public static IReadOnlyList<DateOnly> OccurrencesIn(RecurringTransaction recurring, DateOnly from, DateOnly to)
+    {
+        var rule = recurring.GetRule();
+        var dates = new List<DateOnly>();
+        var date = rule.StartDate;
+        for (var n = 0; date <= to && n < MaxSteps && !rule.IsTerminated(date, n); n++, date = rule.NextOccurrenceAfter(date))
+        {
+            if (date >= from) dates.Add(date);
+        }
+        return dates;
+    }
+}

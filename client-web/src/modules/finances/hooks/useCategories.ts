@@ -27,6 +27,25 @@ function flattenCategoryNames(categories: Array<SystemCategoryDto | UserCategory
   }
 }
 
+/** id → color map of the categories that have one (system and user, incl. subcategories). */
+export function useCategoryColors(): Map<string, string> {
+  const { data: system } = useSystemCategories()
+  const { data: user } = useUserCategories()
+
+  return useMemo(() => {
+    const map = new Map<string, string>()
+    const visit = (categories: Array<SystemCategoryDto | UserCategoryDto>) => {
+      for (const category of categories) {
+        if (category.color) map.set(category.id, category.color)
+        visit(category.children)
+      }
+    }
+    visit(system ?? [])
+    visit(user ?? [])
+    return map
+  }, [system, user])
+}
+
 /** id → name map combining system and user categories (incl. subcategories). */
 export function useCategoryNames(): Map<string, string> {
   const { data: system } = useSystemCategories()

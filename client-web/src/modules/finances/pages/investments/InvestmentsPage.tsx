@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { useNavigate } from 'react-router-dom'
 import { Button, Empty, Skeleton, Space, Typography, theme } from 'antd'
 import { PlusOutlined, SyncOutlined } from '@ant-design/icons'
@@ -14,12 +15,18 @@ import { PositionRow } from '../../components/PositionRow'
 import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { useAccountNames } from '../../hooks/useAccounts'
 import { useAssetClassMap, useInvestmentsSummary, usePositions } from '../../hooks/useInvestments'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { AllocationCard } from '../../components/charts/AllocationCard'
+import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
+import { MaturitiesCard } from '../../components/charts/MaturitiesCard'
+import { NetWorthCard } from '../../components/charts/NetWorthCard'
 import { PositionFormModal } from './PositionFormModal'
 import { UpdateValuesModal } from './UpdateValuesModal'
 
 /** What is invested, where and in what: totals per currency, allocation, and the open positions by account. */
 export function InvestmentsPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { timeZone } = usePreferences()
   const { token } = theme.useToken()
   const navigate = useNavigate()
@@ -91,6 +98,7 @@ export function InvestmentsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.investments')} description={t('finances.investments.subtitle')} />
         <Space wrap>
+          {privacyToggle}
           <Button onClick={() => navigate('/finances/investments/classes')}>{t('finances.investments.classesButton')}</Button>
           <Button icon={<PlusOutlined />} onClick={() => setCreating(true)}>
             {t('finances.investments.newPosition')}
@@ -121,6 +129,18 @@ export function InvestmentsPage() {
           note={next && `${next.assetCode ?? next.assetName} · ${formatMoney(next.currentValue, next.currency)}`}
         />
       </div>
+
+      <ChartBand bandKey="investments-charts">
+        {(currency) => (
+          <>
+            <AllocationCard currency={currency} />
+            <NetWorthCard currency={currency} until={today.format('YYYY-MM-DD')} />
+            <InvestmentFlowsCard currency={currency} until={today.format('YYYY-MM-DD')} />
+            <InvestmentFlowsCard currency={currency} until={today.format('YYYY-MM-DD')} income />
+            <MaturitiesCard currency={currency} today={today.format('YYYY-MM-DD')} onSelect={setOpenId} />
+          </>
+        )}
+      </ChartBand>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {allocation(t('finances.investments.byClass'), summary?.byClass ?? [], (id) => assetClassLabel(classes.get(id), t))}

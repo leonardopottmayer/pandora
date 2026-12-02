@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -11,10 +12,16 @@ import { formatMoney } from '../../lib/format'
 import { useCards, useDeleteCard, useSetCardArchived } from '../../hooks/useCards'
 import { TagPicker } from '../../components/TagPicker'
 import { CardFormModal } from './CardFormModal'
+import { todayIn } from '@/lib/today'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { StatementsCard } from '../../components/charts/StatementsCard'
 
 export function CardsListPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const navigate = useNavigate()
+  const { timeZone } = usePreferences()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [includeArchived, setIncludeArchived] = useState(false)
@@ -152,9 +159,12 @@ export function CardsListPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.cards')} description={t('finances.cards.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
-          {t('finances.cards.new')}
-        </Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
+            {t('finances.cards.new')}
+          </Button>
+        </Space>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-3">
         <TagPicker className="w-52" aria-label={t('finances.tags.filter')} placeholder={t('finances.tags.filter')} value={tagIds} onChange={setTagIds} />
@@ -163,6 +173,11 @@ export function CardsListPage() {
           {t('finances.accounts.showArchived')}
         </label>
       </div>
+      <ChartBand bandKey="cards-charts" gridClassName="">
+        {(currency) => (
+          <StatementsCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} onSelect={(id) => navigate(`/finances/statements/${id}`)} />
+        )}
+      </ChartBand>
       <div
         className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
         style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}

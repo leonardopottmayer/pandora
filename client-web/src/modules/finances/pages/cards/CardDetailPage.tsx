@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePrivacyToggle } from '../../lib/privacy'
 import { Link, useParams } from 'react-router-dom'
-import { Breadcrumb, Button, Empty, Skeleton, Tabs, Tag, theme } from 'antd'
+import { Breadcrumb, Button, Empty, Skeleton, Tabs, Tag, theme, Space } from 'antd'
 import { EditOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { formatMoney } from '../../lib/format'
@@ -15,6 +16,7 @@ import { CardNumbersTab } from './CardNumbersTab'
 
 export function CardDetailPage() {
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { token } = theme.useToken()
   const { id = '' } = useParams<{ id: string }>()
   const [editing, setEditing] = useState(false)
@@ -47,7 +49,10 @@ export function CardDetailPage() {
           {card.archivedAt && <Tag className="mt-2">{t('finances.accounts.archivedStatus')}</Tag>}
           <div className="mt-2 max-w-md"><EntityTags entityType="card" entityId={card.id} /></div>
         </div>
-        <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>{t('finances.cards.editTitle')}</Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>{t('finances.cards.editTitle')}</Button>
+        </Space>
       </div>
       <div className="flex shrink-0 flex-wrap gap-3">
         <StatTile label={t('finances.cards.creditLimit')} value={money(card.creditLimit)} />

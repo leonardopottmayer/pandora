@@ -152,6 +152,40 @@ Lists of transactions and pending transactions carry `attachmentCount`.
 |---|---|---|
 | GET | `/import-layouts` | System layouts |
 
+## Charts — `/analytics`
+
+See [Charts](../pt-BR/charts.md) (pt-BR). Permissions `finances.analytics.read` and `finances.analytics.update`.
+Only `posted` entries in one currency (`currency`, default BRL); spending = `expense` − `refund`, income =
+`income`. All take `accountIds`, `cardIds` and (except `/spending/monthly`) `categoryIds`; a category brings
+its children.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/analytics/spending?from=&to=&parentId=` | Spending per root category; with `parentId`, per its children |
+| GET | `/analytics/spending/pace?month=` | Spending accumulated day by day in the month and the one before |
+| GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | One category's spending per month, with the average |
+| GET | `/analytics/cash-flow?until=&months=12` | Income and spending per month |
+| GET | `/analytics/spending/tags?from=&to=` | Spending per tag; a purchase with two tags counts in both |
+| GET | `/analytics/top-expenses?from=&to=&limit=10` | The period's largest purchases (`limit` 1 to 50) |
+| GET | `/analytics/balances?until=&months=12` | Each account's balance at the end of each month |
+| GET | `/analytics/statements?until=&months=12` | Each statement's total per reference month, with its status |
+| GET | `/analytics/recurring?month=` | How much of the month is committed to recurring purchases and how much was posted |
+| GET | `/analytics/kpis?month=&today=` | Net worth, the month's spending and the previous month's up to the same day, income, next statement |
+| GET | `/analytics/forecast?month=&today=` | The accounts' month forecast: realized up to today, projected to the end and the items still to come (scheduled, recurring, statements) |
+| GET | `/analytics/net-worth?until=&months=12` | At each month's end: the accounts' balance and the investments' value |
+| GET | `/analytics/investments/flows?until=&months=12` | Per month: contributions, redemptions and income (net) |
+| GET | `/analytics/views` | The chosen view and collapsed state of each card |
+| PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
+
+## Budgets — `/budgets`
+
+See [Budgets](../pt-BR/budgets.md) (pt-BR). Permissions `finances.budgets.read` and `finances.budgets.update`.
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/budgets?month=&today=&currency=BRL` | The month's budgets: per category, budgeted, spent, the even pace up to today; and the total, which does not count a child twice when its parent has a budget |
+| PUT | `/budgets/{categoryId}?currency=BRL` | Body `{ month, amount }`: the value holds from the month on; a null `amount` removes it from then on |
+
 ## Audit — `/audit`
 
 | Method | Route | Purpose |

@@ -151,6 +151,39 @@ As listas de lançamentos e de transações pendentes trazem `attachmentCount`.
 |---|---|---|
 | GET | `/import-layouts` | Layouts de sistema |
 
+## Gráficos — `/analytics`
+
+Ver [Gráficos](charts.md). Permissões `finances.analytics.read` e `finances.analytics.update`. Só lançamentos
+`posted` em uma moeda (`currency`, padrão BRL); gasto = `expense` − `refund`, receita = `income`. Todos
+os de gasto aceitam `accountIds` e `cardIds`; `/spending`, `/spending/pace` e `/cash-flow` também `categoryIds` (uma categoria leva as filhas).
+
+| Método | Rota | Objetivo |
+|---|---|---|
+| GET | `/analytics/spending?from=&to=&parentId=` | Gasto por categoria raiz; com `parentId`, pelas filhas dela |
+| GET | `/analytics/spending/pace?month=` | Gasto acumulado dia a dia no mês e no anterior |
+| GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | Gasto de uma categoria por mês, com a média |
+| GET | `/analytics/cash-flow?until=&months=12` | Receita e gasto por mês |
+| GET | `/analytics/spending/tags?from=&to=` | Gasto por etiqueta; uma compra com duas etiquetas conta nas duas |
+| GET | `/analytics/top-expenses?from=&to=&limit=10` | Os maiores gastos do período (`limit` de 1 a 50) |
+| GET | `/analytics/balances?until=&months=12` | Saldo de cada conta no fim de cada mês |
+| GET | `/analytics/statements?until=&months=12` | Total de cada fatura por mês de referência, com o status |
+| GET | `/analytics/recurring?month=` | Quanto do mês está comprometido com recorrências e quanto já foi lançado |
+| GET | `/analytics/kpis?month=&today=` | Patrimônio, gasto do mês e do anterior até o mesmo dia, receita, próxima fatura |
+| GET | `/analytics/forecast?month=&today=` | Previsão do mês das contas: realizado até hoje, projetado até o fim e os itens que ainda vêm (agendados, recorrências, faturas) |
+| GET | `/analytics/net-worth?until=&months=12` | Por fim de mês: saldo das contas e valor dos investimentos |
+| GET | `/analytics/investments/flows?until=&months=12` | Por mês: aportes, resgates e proventos (líquidos) |
+| GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
+| PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
+
+## Orçamentos — `/budgets`
+
+Ver [Orçamentos](budgets.md). Permissões `finances.budgets.read` e `finances.budgets.update`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/budgets?month=&today=&currency=BRL` | Orçamentos do mês: por categoria, orçado, gasto, ritmo esperado até hoje; e o total, que não conta duas vezes a filha cuja mãe tem orçamento |
+| PUT | `/budgets/{categoryId}?currency=BRL` | Body `{ month, amount }`: o valor vale a partir do mês; `amount` nulo remove dali em diante |
+
 ## Auditoria — `/audit`
 
 | Método | Rota | Propósito |

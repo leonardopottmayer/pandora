@@ -54,8 +54,38 @@ public sealed class Position : AggregateRoot<Guid>, IAuditable
         if (latest is null) return CostBasis;
 
         var anchoredAt = latest.UpdatedAt ?? latest.CreatedAt;
-        var value = latest.Value;
-        foreach (var m in movements.Where(m => m.CreatedAt > anchoredAt).OrderBy(m => m.CreatedAt).ThenBy(m => m.Id))
+        return Move(latest.Value, movements.Where(m => m.CreatedAt > anchoredAt).OrderBy(m => m.CreatedAt).ThenBy(m => m.Id));
+    }
+
+    /// <summary>
+    /// What the position was worth at the end of <paramref name="day"/>, by dates instead of by when things were
+    /// recorded: the latest value reported on or before the day, moved by the movements that happened after it
+    /// up to the day. Before its first movement, or once emptied, it is worth nothing; without a reported value
+    /// it is worth what it cost at the day.
+    /// </summary>
+    public decimal ValueAt(DateOnly day, IEnumerable<PositionValuation> valuations, IEnumerable<PositionMovement> movements)
+    {
+        var ordered = movements.OrderBy(m => m.OccurredOn).ThenBy(m => m.CreatedAt).ThenBy(m => m.Id).ToList();
+        var done = ordered.TakeWhile(m => m.OccurredOn <= day).Count();
+        if (done == 0) return 0m;
+
+        // The state after the last movement up to the day is what the next one recorded as "before", or the position now.
+        var next = done < ordered.Count ? ordered[done] : null;
+        var quantity = next is null ? Quantity : next.QuantityBefore;
+        var invested = next is null ? InvestedAmount : next.InvestedAmountBefore;
+        if (IsUnit ? quantity is not > 0m : invested is not > 0m) return 0m;
+
+        var anchor = valuations.Where(v => v.ValuedOn <= day).MaxBy(v => v.ValuedOn);
+        if (anchor is null)
+            return IsUnit ? RoundMoney(quantity!.Value * ((next is null ? AverageCost : next.AverageCostBefore) ?? 0m)) : invested!.Value;
+
+        return Move(anchor.Value, ordered.Take(done).Where(m => m.OccurredOn > anchor.ValuedOn));
+    }
+
+    /// <summary>Moves a reported value by the movements after it, in order.</summary>
+    private static decimal Move(decimal value, IEnumerable<PositionMovement> movements)
+    {
+        foreach (var m in movements)
         {
             if (m.Kind == PositionMovementKind.Buy)
                 value += m.GrossAmount ?? 0m;

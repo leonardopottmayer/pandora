@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme } from 'antd'
+import { usePrivacyToggle } from '../../lib/privacy'
+import { App, Button, Dropdown, Switch, Table, Tag, Typography, theme, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -15,14 +16,24 @@ import { TagPicker } from '../../components/TagPicker'
 import { StatTile } from '../../components/StatTile'
 import { useAccountBalances, useAccounts, useDeleteAccount, useSetAccountArchived } from '../../hooks/useAccounts'
 import { AccountFormModal } from './AccountFormModal'
+import { todayIn } from '@/lib/today'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { AccountBalancesCard } from '../../components/charts/AccountBalancesCard'
+import { ForecastCard } from '../../components/charts/ForecastCard'
+import { TransactionDetailDrawer } from '../../components/TransactionDetailDrawer'
 
 export function AccountsListPage() {
+  const { timeZone } = usePreferences()
   const { t } = useTranslation()
+  const privacyToggle = usePrivacyToggle()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [includeArchived, setIncludeArchived] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<AccountDto | null>(null)
+  const [transactionId, setTransactionId] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const [tagIds, setTagIds] = useState<string[]>([])
   const { data, isLoading } = useAccounts({ includeArchived, tags: tagIds })
@@ -167,9 +178,12 @@ export function AccountsListPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.accounts')} description={t('finances.accounts.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-          {t('finances.accounts.new')}
-        </Button>
+        <Space wrap>
+          {privacyToggle}
+          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+            {t('finances.accounts.new')}
+          </Button>
+        </Space>
       </div>
 
       {totals.size > 0 && (
@@ -179,6 +193,24 @@ export function AccountsListPage() {
           ))}
         </div>
       )}
+
+      <ChartBand bandKey="accounts-charts" gridClassName="md:grid-cols-2">
+        {(currency) => (
+          <>
+            <ForecastCard
+              currency={currency}
+              month={todayIn(timeZone).startOf('month').format('YYYY-MM-DD')}
+              today={todayIn(timeZone).format('YYYY-MM-DD')}
+              onSelect={(item) =>
+                item.source === 'scheduled' ? setTransactionId(item.id)
+                : item.source === 'statement' ? navigate(`/finances/statements/${item.id}`)
+                : navigate('/finances/recurring')
+              }
+            />
+            <AccountBalancesCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} />
+          </>
+        )}
+      </ChartBand>
 
       <SettingsSection
         extra={
@@ -203,6 +235,7 @@ export function AccountsListPage() {
       </SettingsSection>
 
       <AccountFormModal open={modalOpen} account={editing} onClose={() => setModalOpen(false)} />
+      <TransactionDetailDrawer transactionId={transactionId} onClose={() => setTransactionId(null)} />
     </div>
   )
 }
