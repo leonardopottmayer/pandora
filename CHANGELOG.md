@@ -1,3 +1,14 @@
+## [1.8.0](https://github.com/leonardopottmayer/pandora/compare/v1.7.1...v1.8.0) (2026-12-02)
+
+### Features
+
+* **finances:** add chart cards to Transactions (charts G1) ([#77](https://github.com/leonardopottmayer/pandora/issues/77)) ([9ec55a5](https://github.com/leonardopottmayer/pandora/commit/9ec55a56c28cb1835c40ce0217d532dccfbb5581))
+* **finances:** add investment charts (charts G3) ([#79](https://github.com/leonardopottmayer/pandora/issues/79)) ([e2c79e8](https://github.com/leonardopottmayer/pandora/commit/e2c79e8161477ea8e6b232a24e04ae68ccfc5c37))
+* **finances:** add month forecast (charts G4) ([#80](https://github.com/leonardopottmayer/pandora/issues/80)) ([044105c](https://github.com/leonardopottmayer/pandora/commit/044105c807ab1cd4eb2d4830e209140c5a66e551))
+* **finances:** add monthly budgets per category ([#81](https://github.com/leonardopottmayer/pandora/issues/81)) ([f587928](https://github.com/leonardopottmayer/pandora/commit/f58792854f26630b8cbe3642db72fc1bf576575e))
+* **finances:** add Overview screen and account/card charts (charts G2) ([#78](https://github.com/leonardopottmayer/pandora/issues/78)) ([6a2aceb](https://github.com/leonardopottmayer/pandora/commit/6a2aceb82294df5bd68ab226b10f0f94df4f483b))
+* **finances:** add privacy mode that hides amounts ([#82](https://github.com/leonardopottmayer/pandora/issues/82)) ([b08ed18](https://github.com/leonardopottmayer/pandora/commit/b08ed18a0283eebcead706e66cfa0abdc2a403af))
+
 ## [1.7.1](https://github.com/leonardopottmayer/pandora/compare/v1.7.0...v1.7.1) (2026-12-01)
 
 ### Bug Fixes
