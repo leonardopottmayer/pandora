@@ -41,6 +41,19 @@ public sealed class CardStatementRepository(IDataContextAccessor accessor)
             .Where(s => ids.Contains(s.Id) && s.UserId == userId)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<CardStatement>> GetByReferenceMonthsAsync(
+        Guid userId, string fromMonth, string toMonth, CancellationToken ct = default)
+        => await Queryable()
+            .Where(s => s.UserId == userId
+                && string.Compare(s.ReferenceMonth, fromMonth) >= 0
+                && string.Compare(s.ReferenceMonth, toMonth) <= 0)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CardStatement>> GetUnpaidAsync(Guid userId, CancellationToken ct = default)
+        => await Queryable()
+            .Where(s => s.UserId == userId && s.Status != StatementStatus.Paid)
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<CardStatement>> GetLifecycleCandidatesAsync(
         DateOnly today, CancellationToken ct = default)
         => await Queryable()

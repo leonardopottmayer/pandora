@@ -14,3 +14,13 @@ export function colorsFor<T>(items: T[], own: (item: T) => string | undefined, t
   let next = 0
   return items.map((item) => own(item) ?? palette[next++ % palette.length])
 }
+
+/** A legend that keeps long names (cards, accounts) to one line, so a narrow card does not page its legend. */
+export function shortLegend(max = 18) {
+  return {
+    color: {
+      position: 'top',
+      labelFormatter: (name: string) => (name.length > max ? `${name.slice(0, max - 1)}…` : name),
+    },
+  }
+}

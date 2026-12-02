@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](README.md) · Relacionados: [Lançamentos](transactions.md), [Cartões e faturas](cards-and-statements.md), [Investimentos](investments.md), [Cotações](quotes.md), [Referência de API](api-reference.md)
 
-> **Status:** G1 construída (2026-12-02); G2 e G3 a fazer. Decidido com o usuário: `@ant-design/charts`,
+> **Status:** G1 e G2 construídas (2026-12-02); G3 a fazer. Decidido com o usuário: `@ant-design/charts`,
 > layout fixo com o tipo de gráfico trocável, números vindos de endpoints REST de agregação.
 
 ## Objetivo
@@ -95,8 +95,9 @@ recebem `from` e `to` (datas civis) ou `months` + `until` (mês `yyyy-MM`).
 
 | Método | Rota | Cards | Retorna |
 |---|---|---|---|
-| GET | `/kpis` | KPIs | patrimônio, gasto do mês e do mês anterior até o mesmo dia, receita, próxima fatura |
-| GET | `/spending` | 1, 6 | `groupBy=category\|tag`, `parentId` (abre as filhas), filtros `accountId`, `cardId`: itens com chave, nome, cor e valor |
+| GET | `/kpis` | KPIs | `month` e `today`: patrimônio, gasto do mês e do mês anterior até o mesmo dia, receita, próxima fatura |
+| GET | `/spending` | 1 | `parentId` (abre as filhas), filtros `accountIds`, `cardIds`, `categoryIds`: gasto por categoria |
+| GET | `/spending/tags` | 6 | filtros `accountIds`, `cardIds`: gasto por etiqueta (uma compra com duas etiquetas conta nas duas) |
 | GET | `/spending/pace` | 4 | gasto acumulado por dia do mês escolhido e do anterior |
 | GET | `/spending/monthly` | 3 | gasto por mês de uma `categoryId`, mais a média |
 | GET | `/cash-flow` | 2 | por mês: receita, gasto e saldo |

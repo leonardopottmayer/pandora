@@ -10,6 +10,9 @@ public static class AnalyticsErrors
     public static Error InvalidCurrency =>
         Error.Validation("Analytics.InvalidCurrency", "The currency is not valid.");
 
+    public static Error InvalidLimit =>
+        Error.Validation("Analytics.InvalidLimit", "The limit must be between 1 and 50.");
+
     public static Error InvalidChartView =>
         Error.Validation("Analytics.InvalidChartView", "The chart card or its view is not valid.");
 }

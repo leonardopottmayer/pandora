@@ -5,6 +5,12 @@ import type {
   CategoryAmountDto,
   CategoryTrendDto,
   ChartViewDto,
+  AccountBalancesDto,
+  FinanceKpisDto,
+  RecurringProgressDto,
+  StatementTotalDto,
+  TagAmountDto,
+  TopExpenseDto,
   SpendingPaceDto,
 } from '../models'
 
@@ -48,5 +54,38 @@ export async function getChartViews(): Promise<ChartViewDto[]> {
 
 export async function saveChartView(cardKey: string, body: { view?: string; collapsed?: boolean }): Promise<ChartViewDto> {
   const { data } = await apiClient.put<ChartViewDto>(`${BASE}/views/${cardKey}`, body)
+  return data
+}
+
+type Places = Pick<AnalyticsFilter, 'currency' | 'accountIds' | 'cardIds'>
+
+export async function getSpendingByTag(filter: Places, period: { from: string; to: string }): Promise<TagAmountDto[]> {
+  const { data } = await apiClient.get<TagAmountDto[]>(`${BASE}/spending/tags`, { params: { ...filter, ...period } })
+  return data
+}
+
+export async function getTopExpenses(filter: Places, period: { from: string; to: string }, limit: number): Promise<TopExpenseDto[]> {
+  const { data } = await apiClient.get<TopExpenseDto[]>(`${BASE}/top-expenses`, { params: { ...filter, ...period, limit } })
+  return data
+}
+
+export async function getAccountBalances(currency: string, until: string, months: number): Promise<AccountBalancesDto> {
+  const { data } = await apiClient.get<AccountBalancesDto>(`${BASE}/balances`, { params: { currency, until, months } })
+  return data
+}
+
+export async function getStatementTotals(currency: string, until: string, months: number): Promise<StatementTotalDto[]> {
+  const { data } = await apiClient.get<StatementTotalDto[]>(`${BASE}/statements`, { params: { currency, until, months } })
+  return data
+}
+
+export async function getRecurringProgress(currency: string, month: string): Promise<RecurringProgressDto> {
+  const { data } = await apiClient.get<RecurringProgressDto>(`${BASE}/recurring`, { params: { currency, month } })
+  return data
+}
+
+/** `today` is the user's today (their time zone): it cuts the month's spending. */
+export async function getKpis(currency: string, month: string, today: string): Promise<FinanceKpisDto> {
+  const { data } = await apiClient.get<FinanceKpisDto>(`${BASE}/kpis`, { params: { currency, month, today } })
   return data
 }

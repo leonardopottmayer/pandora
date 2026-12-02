@@ -37,6 +37,12 @@ internal static class LedgerAnalytics
         return null;
     }
 
+    /// <summary>A filter with only a currency, for the charts that are not about spending.</summary>
+    public static LedgerFilter CurrencyOnly(string currency) => new(currency, [], [], []);
+
+    /// <summary>The first and last day of the month containing <paramref name="day"/>.</summary>
+    public static (DateOnly From, DateOnly To) Month(DateOnly day) => Months(day, 1);
+
     /// <summary>The first and last day of the <paramref name="months"/> months ending in <paramref name="until"/>'s month.</summary>
     public static (DateOnly From, DateOnly To) Months(DateOnly until, int months)
     {

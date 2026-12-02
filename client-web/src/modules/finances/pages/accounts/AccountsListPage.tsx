@@ -15,8 +15,13 @@ import { TagPicker } from '../../components/TagPicker'
 import { StatTile } from '../../components/StatTile'
 import { useAccountBalances, useAccounts, useDeleteAccount, useSetAccountArchived } from '../../hooks/useAccounts'
 import { AccountFormModal } from './AccountFormModal'
+import { todayIn } from '@/lib/today'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { AccountBalancesCard } from '../../components/charts/AccountBalancesCard'
 
 export function AccountsListPage() {
+  const { timeZone } = usePreferences()
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
@@ -179,6 +184,10 @@ export function AccountsListPage() {
           ))}
         </div>
       )}
+
+      <ChartBand bandKey="accounts-charts" gridClassName="">
+        {(currency) => <AccountBalancesCard currency={currency} until={todayIn(timeZone).format('YYYY-MM-DD')} />}
+      </ChartBand>
 
       <SettingsSection
         extra={

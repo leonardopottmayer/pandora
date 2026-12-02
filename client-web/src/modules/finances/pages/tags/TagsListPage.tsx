@@ -9,8 +9,17 @@ import type { TagDto } from '../../models'
 import { useDeleteTag, useTags } from '../../hooks/useTags'
 import { TagFormModal } from './TagFormModal'
 import { TagLabel } from './TagLabel'
+import { useNavigate } from 'react-router-dom'
+import { todayIn } from '@/lib/today'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { ChartBand } from '../../components/charts/ChartBand'
+import { SpendingByTagCard } from '../../components/charts/SpendingByTagCard'
 
 export function TagsListPage() {
+  const { timeZone } = usePreferences()
+  const navigate = useNavigate()
+  // The tags chart shows the current month; Transactions opens on the same month.
+  const month = todayIn(timeZone).startOf('month')
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
@@ -74,6 +83,16 @@ export function TagsListPage() {
       <div className="w-full shrink-0 sm:w-64">
         <Input allowClear prefix={<SearchOutlined />} placeholder={t('finances.tags.search')} value={text} onChange={(event) => setText(event.target.value)} />
       </div>
+      <ChartBand bandKey="tags-charts" gridClassName="">
+        {(currency) => (
+          <SpendingByTagCard
+            filter={{ currency, accountIds: [], cardIds: [] }}
+            from={month.format('YYYY-MM-DD')}
+            to={month.endOf('month').format('YYYY-MM-DD')}
+            onSelectTag={(tagId) => navigate('/finances/transactions', { state: { month: month.format('YYYY-MM-DD'), tagId } })}
+          />
+        )}
+      </ChartBand>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
         <div ref={setScrollEl} className="min-h-0 flex-1 overflow-auto">
           <Table rowKey="id" loading={isLoading} dataSource={filtered} columns={columns} tableLayout="fixed" size="middle" pagination={false}

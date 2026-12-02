@@ -165,6 +165,12 @@ its children.
 | GET | `/analytics/spending/pace?month=` | Spending accumulated day by day in the month and the one before |
 | GET | `/analytics/spending/monthly?categoryId=&until=&months=12` | One category's spending per month, with the average |
 | GET | `/analytics/cash-flow?until=&months=12` | Income and spending per month |
+| GET | `/analytics/spending/tags?from=&to=` | Spending per tag; a purchase with two tags counts in both |
+| GET | `/analytics/top-expenses?from=&to=&limit=10` | The period's largest purchases (`limit` 1 to 50) |
+| GET | `/analytics/balances?until=&months=12` | Each account's balance at the end of each month |
+| GET | `/analytics/statements?until=&months=12` | Each statement's total per reference month, with its status |
+| GET | `/analytics/recurring?month=` | How much of the month is committed to recurring purchases and how much was posted |
+| GET | `/analytics/kpis?month=&today=` | Net worth, the month's spending and the previous month's up to the same day, income, next statement |
 | GET | `/analytics/views` | The chosen view and collapsed state of each card |
 | PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
 
