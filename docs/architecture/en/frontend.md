@@ -85,6 +85,12 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
   `feature` and `permission` it needs: the menu hides it and its route shows the 404/403 page when the
   user lacks them (`layouts/navigationAccess.ts`). Buttons use `usePermission` or `<Can>` from
   `modules/identity`.
+- A module with many screens groups them with `section` (Finances: day to day, wealth, tools, setup); a
+  module with one screen is a plain item. `place: 'footer'` puts a module last (Admin) and
+  `place: 'user-menu'` keeps it out of the sidebar (Account). Only the current screen's module opens by itself.
+- The header search (`layouts/CommandSearch.tsx`, Ctrl/⌘ K) lists every screen the user can open, the
+  last screens visited and quick actions. A "new …" action opens the screen with
+  `{ state: { create } }`; the screen opens its form with `useCreateFromLink` (`lib/useCreateFromLink.ts`).
 
 ## Language
 
