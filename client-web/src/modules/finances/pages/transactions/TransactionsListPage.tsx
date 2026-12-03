@@ -7,6 +7,7 @@ import { EllipsisOutlined, FilterOutlined, PaperClipOutlined, PlusOutlined, Swap
 import dayjs, { type Dayjs } from 'dayjs'
 import { useLocation } from 'react-router-dom'
 import { todayIn } from '@/lib/today'
+import { useCreateFromLink } from '@/lib/useCreateFromLink'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -89,6 +90,7 @@ export function TransactionsListPage() {
   const [more, setMore] = useState<MoreFilters>(() => (link.tagId ? { tagIds: [link.tagId] } : {}))
   const [moreOpen, setMoreOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
+  useCreateFromLink(() => setFormOpen(true))
   const [transferOpen, setTransferOpen] = useState(false)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)

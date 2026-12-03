@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Empty, Input, Modal, Skeleton, Typography, theme } from 'antd'
 import { AlignLeftOutlined, BellOutlined, EllipsisOutlined, PlusOutlined, RetweetOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
+import { useCreateFromLink } from '@/lib/useCreateFromLink'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
@@ -27,6 +28,7 @@ export function RemindersListPage() {
   const deleteMutation = useDeleteReminder()
   const rename = useRenameReminder()
   const [modalOpen, setModalOpen] = useState(false)
+  useCreateFromLink(() => setModalOpen(true))
   const [snoozeId, setSnoozeId] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<ReminderDto | null>(null)
   const [newTitle, setNewTitle] = useState('')

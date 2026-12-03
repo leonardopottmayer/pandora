@@ -1,6 +1,5 @@
 import {
   DashboardOutlined,
-  AppstoreOutlined,
   HomeOutlined,
   SettingOutlined,
   SafetyOutlined,
@@ -16,6 +15,7 @@ import {
   RiseOutlined,
   InboxOutlined,
   CalculatorOutlined,
+  FundProjectionScreenOutlined,
   CloudUploadOutlined,
   LayoutOutlined,
   BookOutlined,
@@ -50,6 +50,8 @@ export interface NavScreen {
   /** Overrides the module's feature (Finances imports have their own flag). */
   feature?: string
   permission?: string
+  /** Heading (i18n key) the screen is listed under; screens of a section stay together. */
+  section?: string
 }
 
 export interface NavModule {
@@ -58,6 +60,8 @@ export interface NavModule {
   icon: ReactNode
   /** The flag that switches the whole module off. A module with no screen left is hidden too. */
   feature?: string
+  /** `footer`: last in the sidebar, after a divider. `user-menu`: only in the user menu and the search. */
+  place?: 'footer' | 'user-menu'
   screens: NavScreen[]
 }
 
@@ -65,8 +69,8 @@ export interface NavModule {
 export const navigationModules: NavModule[] = [
   {
     key: 'dashboard',
-    labelKey: 'nav.start',
-    icon: <AppstoreOutlined />,
+    labelKey: 'nav.home',
+    icon: <HomeOutlined />,
     screens: [{ key: 'home', labelKey: 'nav.home', path: '/', icon: <HomeOutlined /> }],
   },
   {
@@ -75,19 +79,20 @@ export const navigationModules: NavModule[] = [
     labelKey: 'nav.finances',
     icon: <WalletOutlined />,
     screens: [
-      { key: 'fin-overview', labelKey: 'nav.overview', path: '/finances/overview', icon: <DashboardOutlined />, permission: 'finances.analytics.read' },
-      { key: 'fin-budgets', labelKey: 'nav.budgets', path: '/finances/budgets', icon: <CalculatorOutlined />, permission: 'finances.budgets.read' },
-      { key: 'fin-accounts', labelKey: 'nav.accounts', path: '/finances/accounts', icon: <BankOutlined />, permission: 'finances.accounts.read' },
-      { key: 'fin-transactions', labelKey: 'nav.transactions', path: '/finances/transactions', icon: <SwapOutlined />, permission: 'finances.transactions.read' },
-      { key: 'fin-recurring', labelKey: 'nav.recurring', path: '/finances/recurring', icon: <RetweetOutlined />, permission: 'finances.recurrences.read' },
-      { key: 'fin-investments', labelKey: 'nav.investments', path: '/finances/investments', icon: <RiseOutlined />, permission: 'finances.investments.read' },
-      { key: 'fin-inbox', labelKey: 'nav.inbox', path: '/finances/inbox', icon: <InboxOutlined />, permission: 'finances.pending.read' },
-      { key: 'fin-cards', labelKey: 'nav.cards', path: '/finances/cards', icon: <CreditCardOutlined />, permission: 'finances.cards.read' },
-      { key: 'fin-categories', labelKey: 'nav.categories', path: '/finances/categories', icon: <AppstoreAddOutlined />, permission: 'finances.categories.read' },
-      { key: 'fin-tags', labelKey: 'nav.tags', path: '/finances/tags', icon: <TagsOutlined />, permission: 'finances.tags.read' },
-      { key: 'fin-audit', labelKey: 'nav.audit', path: '/finances/audit', icon: <AuditOutlined />, permission: 'finances.audit.read' },
-      { key: 'fin-imports', labelKey: 'nav.imports', path: '/finances/imports', icon: <CloudUploadOutlined />, permission: 'finances.imports.read', feature: 'finances.import' },
-      { key: 'fin-import-layouts', labelKey: 'nav.importLayouts', path: '/finances/import-layouts', icon: <LayoutOutlined />, permission: 'finances.imports.read', feature: 'finances.import' },
+      { key: 'fin-overview', section: 'nav.sectionDaily', labelKey: 'nav.overview', path: '/finances/overview', icon: <DashboardOutlined />, permission: 'finances.analytics.read' },
+      { key: 'fin-transactions', section: 'nav.sectionDaily', labelKey: 'nav.transactions', path: '/finances/transactions', icon: <SwapOutlined />, permission: 'finances.transactions.read' },
+      { key: 'fin-inbox', section: 'nav.sectionDaily', labelKey: 'nav.inbox', path: '/finances/inbox', icon: <InboxOutlined />, permission: 'finances.pending.read' },
+      { key: 'fin-recurring', section: 'nav.sectionDaily', labelKey: 'nav.recurring', path: '/finances/recurring', icon: <RetweetOutlined />, permission: 'finances.recurrences.read' },
+      { key: 'fin-budgets', section: 'nav.sectionDaily', labelKey: 'nav.budgets', path: '/finances/budgets', icon: <CalculatorOutlined />, permission: 'finances.budgets.read' },
+      { key: 'fin-accounts', section: 'nav.sectionWealth', labelKey: 'nav.accounts', path: '/finances/accounts', icon: <BankOutlined />, permission: 'finances.accounts.read' },
+      { key: 'fin-cards', section: 'nav.sectionWealth', labelKey: 'nav.cards', path: '/finances/cards', icon: <CreditCardOutlined />, permission: 'finances.cards.read' },
+      { key: 'fin-investments', section: 'nav.sectionWealth', labelKey: 'nav.investments', path: '/finances/investments', icon: <RiseOutlined />, permission: 'finances.investments.read' },
+      { key: 'fin-calculator', section: 'nav.sectionTools', labelKey: 'nav.calculator', path: '/finances/calculator', icon: <FundProjectionScreenOutlined /> },
+      { key: 'fin-imports', section: 'nav.sectionTools', labelKey: 'nav.imports', path: '/finances/imports', icon: <CloudUploadOutlined />, permission: 'finances.imports.read', feature: 'finances.import' },
+      { key: 'fin-categories', section: 'nav.sectionSetup', labelKey: 'nav.categories', path: '/finances/categories', icon: <AppstoreAddOutlined />, permission: 'finances.categories.read' },
+      { key: 'fin-tags', section: 'nav.sectionSetup', labelKey: 'nav.tags', path: '/finances/tags', icon: <TagsOutlined />, permission: 'finances.tags.read' },
+      { key: 'fin-import-layouts', section: 'nav.sectionSetup', labelKey: 'nav.importLayouts', path: '/finances/import-layouts', icon: <LayoutOutlined />, permission: 'finances.imports.read', feature: 'finances.import' },
+      { key: 'fin-audit', section: 'nav.sectionSetup', labelKey: 'nav.audit', path: '/finances/audit', icon: <AuditOutlined />, permission: 'finances.audit.read' },
     ],
   },
   {
@@ -167,6 +172,7 @@ export const navigationModules: NavModule[] = [
   },
   {
     key: 'account',
+    place: 'user-menu',
     labelKey: 'nav.account',
     icon: <SafetyOutlined />,
     screens: [
@@ -178,6 +184,7 @@ export const navigationModules: NavModule[] = [
   },
   {
     key: 'admin',
+    place: 'footer',
     labelKey: 'nav.admin',
     icon: <ControlOutlined />,
     screens: [

@@ -14,6 +14,7 @@ import {
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
+import { useCreateFromLink } from '@/lib/useCreateFromLink'
 import { TASK_DUE_BUCKETS, type TaskDto, type TaskDueBucket, type TaskPriority } from '../../models'
 import { TASK_PRIORITY_META } from '../../lib/enums'
 import { daysFromToday, formatDue } from '../../lib/datetime'
@@ -101,6 +102,7 @@ export function TasksListPage() {
     setSubtaskParent(null)
     setModalOpen(true)
   }
+  useCreateFromLink(openCreate)
 
   function openEdit(task: TaskDto) {
     setEditing(task)

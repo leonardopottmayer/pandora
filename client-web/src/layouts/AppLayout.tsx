@@ -8,8 +8,6 @@ import {
   UserOutlined,
   LogoutOutlined,
   LockOutlined,
-  ProfileOutlined,
-  SafetyOutlined,
   BulbOutlined,
   BulbFilled,
 } from '@ant-design/icons'
@@ -19,11 +17,13 @@ import { onAccent } from '@/app/theme'
 import { useAccess } from '@/modules/identity/hooks/useAccess'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
-import { navigationModules } from './navigation'
-import { routeAccess, visibleModules } from './navigationAccess'
-import { loadCollapsed, loadOpenModules, saveCollapsed, saveOpenModules } from './sidebarState'
+import { navigationModules, type NavModule, type NavScreen } from './navigation'
+import { routeAccess, screenAt, visibleModules } from './navigationAccess'
+import { loadCollapsed, saveCollapsed } from './sidebarState'
+import { CommandSearch } from './CommandSearch'
 
 const { Header, Sider, Content } = Layout
+type MenuItem = NonNullable<MenuProps['items']>[number]
 
 const MOBILE_BREAKPOINT = 768
 const SIDER_WIDTH = 240
@@ -44,7 +44,8 @@ export function AppLayout() {
   const currentAccess = routeAccess(navigationModules, location.pathname, access)
 
   const [siderCollapsed, setSiderCollapsed] = useState(loadCollapsed)
-  const [openModules, setOpenModules] = useState(() => loadOpenModules(navigationModules.map((m) => m.key)))
+  // Only the current screen's module opens by itself; what the user opens by hand lasts while they stay in it.
+  const [opened, setOpened] = useState<{ in?: string; keys: string[] }>({ keys: [] })
   const [popupKeys, setPopupKeys] = useState<string[]>([])
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(
@@ -62,27 +63,47 @@ export function AppLayout() {
     navigate('/login', { replace: true })
   }
 
-  const menuItems: MenuProps['items'] = modules.map((mod) => ({
-    key: mod.key,
-    icon: mod.icon,
-    label: t(mod.labelKey),
-    children: mod.screens.map((screen) => ({
-      key: screen.path,
-      icon: screen.icon,
-      label: t(screen.labelKey),
-      onClick: () => {
-        navigate(screen.path)
-        if (isMobile) setMobileDrawerOpen(false)
-      },
-    })),
-  }))
+  const goTo = (path: string) => {
+    navigate(path)
+    if (isMobile) setMobileDrawerOpen(false)
+  }
+  const screenItem = (screen: NavScreen): MenuItem => ({
+    key: screen.path,
+    icon: screen.icon,
+    label: t(screen.labelKey),
+    onClick: () => goTo(screen.path),
+  })
 
-  const selectedKeys = modules
-    .flatMap((m) => m.screens)
-    .filter((s) => s.path === location.pathname)
-    .map((s) => s.path)
+  /** A module with one screen is a plain item; screens with a section are listed under its heading. */
+  function moduleItem(mod: NavModule): MenuItem {
+    if (mod.screens.length === 1) return { ...screenItem(mod.screens[0]), icon: mod.icon, label: t(mod.labelKey) } as MenuItem
+    const children: MenuItem[] = []
+    let group = null as { type: 'group'; key: string; label: string; children: MenuItem[] } | null
+    for (const screen of mod.screens) {
+      if (!screen.section) {
+        group = null
+        children.push(screenItem(screen))
+        continue
+      }
+      if (group?.key !== screen.section) {
+        group = { type: 'group', key: screen.section, label: t(screen.section), children: [] }
+        children.push(group)
+      }
+      group.children.push(screenItem(screen))
+    }
+    return { key: mod.key, icon: mod.icon, label: t(mod.labelKey), children }
+  }
 
-  const moduleKeys = navigationModules.map((m) => m.key)
+  const footerModules = modules.filter((m) => m.place === 'footer')
+  const menuItems: MenuItem[] = [
+    ...modules.filter((m) => !m.place).map(moduleItem),
+    ...(footerModules.length > 0 ? [{ type: 'divider' } as MenuItem, ...footerModules.map(moduleItem)] : []),
+  ]
+
+  const here = screenAt(modules, location.pathname)
+  const selectedKeys = here ? [here.screen.path] : []
+  const currentModule = here?.mod.key
+  const openModules = opened.in === currentModule ? opened.keys : currentModule ? [currentModule] : []
 
   const isCollapsed = !isMobile && siderCollapsed
 
@@ -92,8 +113,7 @@ export function AppLayout() {
       setPopupKeys(openKeys)
       return
     }
-    setOpenModules(openKeys)
-    saveOpenModules(moduleKeys, openKeys)
+    setOpened({ in: currentModule, keys: openKeys })
   }
 
   function toggleCollapsed() {
@@ -102,14 +122,10 @@ export function AppLayout() {
     setPopupKeys([])
   }
 
+  // Account screens live here and in the search, not in the sidebar.
+  const accountScreens = modules.find((m) => m.place === 'user-menu')?.screens ?? []
   const userMenuItems: MenuProps['items'] = [
-    { key: 'profile', icon: <ProfileOutlined />, label: t('nav.profile'), onClick: () => navigate('/account') },
-    {
-      key: 'security',
-      icon: <SafetyOutlined />,
-      label: t('nav.security'),
-      onClick: () => navigate('/account/security'),
-    },
+    ...accountScreens.map((screen) => ({ key: screen.key, icon: screen.icon, label: t(screen.labelKey), onClick: () => navigate(screen.path) })),
     {
       key: 'change-password',
       icon: <LockOutlined />,
@@ -178,6 +194,15 @@ export function AppLayout() {
               Pandora
             </span>
           </div>
+        </div>
+
+        <div className={`flex min-w-0 px-3 ${isMobile ? 'ml-auto' : 'max-w-md flex-1'}`}>
+          <CommandSearch
+            modules={modules}
+            compact={isMobile}
+            onToggleTheme={() => setTheme(isDark ? 'light' : 'dark')}
+            onSignOut={handleLogout}
+          />
         </div>
 
         <div className="flex items-center gap-1">
