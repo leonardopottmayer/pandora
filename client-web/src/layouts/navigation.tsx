@@ -16,6 +16,7 @@ import {
   RiseOutlined,
   InboxOutlined,
   CalculatorOutlined,
+  FundProjectionScreenOutlined,
   CloudUploadOutlined,
   LayoutOutlined,
   BookOutlined,
@@ -77,6 +78,7 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'fin-overview', labelKey: 'nav.overview', path: '/finances/overview', icon: <DashboardOutlined />, permission: 'finances.analytics.read' },
       { key: 'fin-budgets', labelKey: 'nav.budgets', path: '/finances/budgets', icon: <CalculatorOutlined />, permission: 'finances.budgets.read' },
+      { key: 'fin-calculator', labelKey: 'nav.calculator', path: '/finances/calculator', icon: <FundProjectionScreenOutlined /> },
       { key: 'fin-accounts', labelKey: 'nav.accounts', path: '/finances/accounts', icon: <BankOutlined />, permission: 'finances.accounts.read' },
       { key: 'fin-transactions', labelKey: 'nav.transactions', path: '/finances/transactions', icon: <SwapOutlined />, permission: 'finances.transactions.read' },
       { key: 'fin-recurring', labelKey: 'nav.recurring', path: '/finances/recurring', icon: <RetweetOutlined />, permission: 'finances.recurrences.read' },

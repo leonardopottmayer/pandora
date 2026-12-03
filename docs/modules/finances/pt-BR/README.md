@@ -45,6 +45,7 @@ precisar. Cada arquivo traz o *contexto de negócio* (o que significa para o usu
 | 18 | [Cotações e índices](quotes.md) | Especificação da parte 2 dos investimentos: B3, cripto, PTAX e curva da renda fixa |
 | 19 | [Gráficos e Visão geral](charts.md) | Especificação dos cards de gráficos nas páginas e da tela Visão geral |
 | 20 | [Orçamentos](budgets.md) | Orçamento mensal por categoria: vigências, gasto e ritmo |
+| 21 | [Calculadora](calculator.md) | Simulador de investimentos: juros compostos, aportes, IR, meta, retirada |
 
 ---
 
