@@ -1,3 +1,14 @@
+## [1.9.0](https://github.com/leonardopottmayer/pandora/compare/v1.8.0...v1.9.0) (2026-12-03)
+
+### Features
+
+* **finances:** add investment calculator ([#85](https://github.com/leonardopottmayer/pandora/issues/85)) ([492600e](https://github.com/leonardopottmayer/pandora/commit/492600ef3b1c2894d4c978dc7ee1a43b5293a8ac))
+* **layout:** reorganize the sidebar and add a header search ([#86](https://github.com/leonardopottmayer/pandora/issues/86)) ([09b83a7](https://github.com/leonardopottmayer/pandora/commit/09b83a778ac04496159d3699b0c2bdbe6c79ad91))
+
+### Bug Fixes
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /client-web ([#73](https://github.com/leonardopottmayer/pandora/issues/73)) ([600e066](https://github.com/leonardopottmayer/pandora/commit/600e066d4190dcd6f5ca5d160e6ed49bc8de706a))
+
 ## [1.8.0](https://github.com/leonardopottmayer/pandora/compare/v1.7.1...v1.8.0) (2026-12-02)
 
 ### Features
