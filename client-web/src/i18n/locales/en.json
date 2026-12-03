@@ -209,7 +209,10 @@
   },
   "nav": {
     "assistant": "Assistant",
-    "start": "Start",
+    "sectionDaily": "Day to day",
+    "sectionWealth": "Wealth",
+    "sectionTools": "Tools",
+    "sectionSetup": "Setup",
     "home": "Home",
     "account": "Account",
     "profile": "Profile",
@@ -263,6 +266,18 @@
     "adminRoles": "Roles",
     "adminFeatures": "Features",
     "adminAudit": "Audit"
+  },
+  "search": {
+    "open": "Search screens and actions",
+    "placeholder": "Search screens and actions…",
+    "recent": "Recent",
+    "actions": "Actions",
+    "screens": "Screens",
+    "empty": "Nothing found.",
+    "newTransaction": "New transaction",
+    "newReminder": "New reminder",
+    "newTask": "New task",
+    "toggleTheme": "Toggle light/dark theme"
   },
   "theme": {
     "toLight": "Light theme",

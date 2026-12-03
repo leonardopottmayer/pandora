@@ -85,6 +85,12 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
   entrada declara a `feature` e a `permission` de que precisa: o menu a esconde e a rota mostra a página
   404/403 quando falta ao usuário (`layouts/navigationAccess.ts`). Botões usam `usePermission` ou
   `<Can>` de `modules/identity`.
+- Um módulo com muitas telas as agrupa com `section` (Finanças: dia a dia, patrimônio, ferramentas,
+  ajustes); um módulo com uma tela só vira item simples. `place: 'footer'` põe o módulo por último
+  (Administração) e `place: 'user-menu'` o tira do menu lateral (Conta). Só o módulo da tela atual abre sozinho.
+- A busca do cabeçalho (`layouts/CommandSearch.tsx`, Ctrl/⌘ K) lista todas as telas que o usuário pode
+  abrir, as últimas visitadas e ações rápidas. Uma ação "novo …" abre a tela com `{ state: { create } }`;
+  a tela abre o formulário com `useCreateFromLink` (`lib/useCreateFromLink.ts`).
 
 ## Idioma
 

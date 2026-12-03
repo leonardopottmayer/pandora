@@ -17,7 +17,7 @@ describe('visibleModules', () => {
     const keys = visibleModules(navigationModules, member).map((m) => [m.key, m.screens.map((s) => s.key)])
     expect(keys).toEqual([
       ['dashboard', ['home']],
-      ['finances', ['fin-calculator', 'fin-accounts']],
+      ['finances', ['fin-accounts', 'fin-calculator']],
       ['notes', ['notes-spaces', 'notes-library']],
       ['account', ['profile', 'security', 'devices', 'settings']],
     ])

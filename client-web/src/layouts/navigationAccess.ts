@@ -11,19 +11,21 @@ export function visibleModules(modules: NavModule[], access: Access | null): Nav
 
 export type RouteAccess = 'allowed' | 'feature-off' | 'forbidden'
 
-/**
- * Whether the user may open a path. It belongs to the screen whose path is its longest prefix
- * (`/finances/accounts/42` → Accounts); a path under no screen is allowed.
- */
-export function routeAccess(modules: NavModule[], pathname: string, access: Access | null): RouteAccess {
+/** The screen a path belongs to: the one whose path is its longest prefix (`/finances/accounts/42` → Accounts). */
+export function screenAt(modules: NavModule[], pathname: string): { mod: NavModule; screen: NavScreen } | null {
   let match: { mod: NavModule; screen: NavScreen } | null = null
   for (const mod of modules) {
     for (const screen of mod.screens) {
-      if (screen.path === '/') continue
-      const covers = pathname === screen.path || pathname.startsWith(`${screen.path}/`)
+      const covers = screen.path === '/' ? pathname === '/' : pathname === screen.path || pathname.startsWith(`${screen.path}/`)
       if (covers && (!match || screen.path.length > match.screen.path.length)) match = { mod, screen }
     }
   }
+  return match
+}
+
+/** Whether the user may open a path, judged by the screen it falls under; a path under no screen is allowed. */
+export function routeAccess(modules: NavModule[], pathname: string, access: Access | null): RouteAccess {
+  const match = screenAt(modules, pathname)
   if (!match) return 'allowed'
 
   const feature = match.screen.feature ?? match.mod.feature
