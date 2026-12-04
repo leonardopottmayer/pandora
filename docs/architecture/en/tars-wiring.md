@@ -21,7 +21,7 @@ calls, in this order:
 
 1. `builder.AddPandoraSharedInfrastructure()` — Observability, UserContext, correlation-id middleware setup (see below).
 2. `builder.AddPandoraSharedPersistence()` — the Data family's cross-module infrastructure (connection resolver, context accessor/factory, unit-of-work factory).
-3. Per module, in this fixed order — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin** — three calls each: `Add<Module>Persistence()`, `Add<Module>Infrastructure()`, `Add<Module>Application()`.
+3. Per module, in this fixed order — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin, Goals** — three calls each: `Add<Module>Persistence()`, `Add<Module>Infrastructure()`, `Add<Module>Application()` (Goals has no Infrastructure project, so two).
 4. `builder.AddPandoraOutbox()` — the Messaging family (in-process outbox). Registered **after** every module, because it needs every module's contracts assembly and database key already known.
 5. `AddTarsLocalization()` + module-level localization (`AddPandoraLocalization()`, `AddFinancesLocalization()`) and `AddTarsProblemDetails()` — Web/error-mapping concerns.
 6. Presentation: `AddControllers()` followed by one `Add<Module>PresentationPart()` per module, in the same order; then API versioning, Swagger, forwarded headers, CORS — not Tars, but downstream of it.

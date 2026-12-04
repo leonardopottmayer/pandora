@@ -38,6 +38,8 @@ import {
   TeamOutlined,
   SafetyCertificateOutlined,
   HistoryOutlined,
+  AimOutlined,
+  UnorderedListOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 
@@ -106,6 +108,16 @@ export const navigationModules: NavModule[] = [
       { key: 'agenda-tasks', labelKey: 'nav.agendaTasks', path: '/agenda/tasks', icon: <CheckSquareOutlined />, permission: 'agenda.tasks.read' },
       { key: 'agenda-reminders', labelKey: 'nav.agendaReminders', path: '/agenda/reminders', icon: <BellOutlined />, permission: 'agenda.reminders.read' },
       { key: 'agenda-settings', labelKey: 'nav.agendaSettings', path: '/agenda/settings', icon: <SettingOutlined />, permission: 'agenda.preferences.read' },
+    ],
+  },
+  {
+    key: 'goals',
+    feature: 'goals',
+    labelKey: 'nav.goals',
+    icon: <AimOutlined />,
+    screens: [
+      { key: 'goals-today', labelKey: 'nav.goalsToday', path: '/goals', icon: <AimOutlined />, permission: 'goals.goals.read' },
+      { key: 'goals-all', labelKey: 'nav.goalsAll', path: '/goals/all', icon: <UnorderedListOutlined />, permission: 'goals.goals.read' },
     ],
   },
   {

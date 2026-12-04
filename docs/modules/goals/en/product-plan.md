@@ -1,0 +1,145 @@
+# Goals — Product Plan
+
+[Goals module](../README.md) · [Português](../pt-BR/product-plan.md)
+
+> **Status:** designed with the user on 2026-12-03 (clickable prototype approved the same day).
+> **G1 is built**; G2–G4 are not.
+
+## Purpose
+
+One place for everything the user wants to measure: drink 3 L of water a day, study 5 hours a week,
+train 4 times a week, weigh 78 kg by June, invest R$ 2,000 a month, spend at most R$ 600 a month on
+delivery. Every one of them is the same thing: **a number, a rule and a period**. The number comes from
+the user (a log entry) or, from G2 on, from another module.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Where it lives | **A module of its own** (Goals), which reads the other modules through their `Abstractions` ports. |
+| Finances budgets | **Goals shows the budgets as goals, without a copy.** A "spend at most R$ X a month on a category" goal is a Finances budget (G2). |
+| Reminders | **Channels (Telegram)**, with buttons that log straight away ("+500 ml"), and only while the goal is not met (G3). |
+| First delivery | **G1: manual goals** (the five kinds), the Today panel and the goal detail. Then Finances (G2), then reminders and the Assistant (G3). |
+
+## Concepts
+
+- **Goal**: what is measured (its *kind*), how it is judged (*rule* and *target*) and over what time
+  (*period*, or a *deadline*). A goal is archived, not deleted, when the user stops following it; delete
+  exists for mistakes.
+- **Entry**: one value on one day, with an optional time and note. Any day up to today: forgetting to
+  log yesterday is normal.
+- **Target period**: the target valid from a date on. Changing the target never changes the past.
+
+### Two shapes
+
+| Shape | Behaves | Examples |
+|---|---|---|
+| `recurring` | Starts over every period: `day`, `week`, `month`, `quarter`, `year`. Has a pace, a streak and a history per period. | 3 L of water a day; 5 h of study a week |
+| `deadline` | Never starts over: reach a value by a date. Shows the trend, the projected date and how much is needed per month. | Weigh 78 kg by June; read 24 books in 2027 |
+
+### Five kinds
+
+| Kind | In a period it counts as | Entry value |
+|---|---|---|
+| `quantity` | the sum | any positive number, in the goal's unit (L, pages, km) |
+| `duration` | the sum | minutes |
+| `check` | the days with an entry | none (one entry per day) |
+| `value` | the last entry | any positive number (kg, %) |
+| `scale` | the average | 1 to 5 |
+
+### Rules
+
+| Rule | Shape | Met when |
+|---|---|---|
+| `at-least` | recurring | value ≥ target |
+| `at-most` | recurring | value ≤ target |
+| `between` | recurring | target ≤ value ≤ target max |
+| `reach` | deadline | the value got to the target (up or down, from where it started) |
+
+## Rules
+
+| # | Rule | Why |
+|---|---|---|
+| GO-1 | A **recurring** goal has a period and the rule `at-least`, `at-most` or `between`; a **deadline** goal has a deadline after its start, the rule `reach`, and no period. `between` needs target max > target. | The two shapes do not mix. |
+| GO-2 | Kind, shape, rule and period **do not change** after creation. Name, unit, color, icon, weekdays, pace, display, deadline and target do. | Changing what is measured would make the history mean something else. A different goal is a new goal. |
+| GO-3 | `check` takes **one entry per day**; `scale` takes integers 1–5; the other kinds take values > 0. Entries go on any day up to the user's today (their time zone). | A day is done or not; a scale is a scale. |
+| GO-4 | **Target periods**: changing the target writes a period that starts on the first day of the current goal period. A past period is judged by the target valid on its first day (the first target when it started before all of them). | The past keeps the goal it had (like the budgets' OR-6). |
+| GO-5 | **Weekdays** (daily goals only): a day that does not count is neither met nor missed, and does not break the streak. | "Monday to Friday" goals. |
+| GO-6 | **Pace** (week and longer, when on): expected = target × days elapsed including today ÷ days in the period. Only the sums (`quantity`, `duration`, `check`) have a pace: a last value or an average is not spread over the days. A daily goal has no pace. Off, the goal only says how much is left. | The budgets' OR-5. Off is for what happens at once, like the payday contribution. |
+| GO-7 | **Status** of the current period. `at-least`: met → *Met*; at or above the pace → *On pace*; below → *Behind*; no pace → *Open*. `at-most`: above the target → *Over*; from 80% → *Near the limit*; above the pace → *Above pace*; else → *Within*. `between`: above max → *Above range*; inside → *In range*; below → *Below range*. | The same colors as the budgets: green, yellow from 80%, red over. |
+| GO-8 | **Streak**: met periods in a row, counted back from the last closed period, plus the current one when it is already met (`at-least` and `between` only: an `at-most` period can still break). Periods before the goal's start are not counted. | A current `at-most` month is not won until it ends. |
+| GO-9 | **Deadline**: the start is the first entry for `value` (0 for the sums); the trend is the least-squares line over the entries (running total for sums); *Reached*, *On pace* (projected date ≤ deadline), *Behind*, *Deadline passed*, or *No trend* with fewer than two entries. `scale` has no deadline shape. | A weight goes down, a total goes up; the same formula works both ways. |
+
+The period math, the status, the pace, the streak and the projection are computed in the frontend
+(`client-web/src/modules/goals/lib/goals.ts`) from the goals and their entries, like the calculator.
+The backend keeps the data and enforces GO-1 to GO-4.
+
+## Data model (G1)
+
+Schema `goals`, prefix `goa`.
+
+`goa001_goal`
+
+| Column | Type | Note |
+|---|---|---|
+| `id`, `user_id` | uuid | |
+| `name` | varchar(80) | |
+| `kind` | varchar(20) | `quantity`, `duration`, `check`, `value`, `scale` |
+| `shape` | varchar(20) | `recurring`, `deadline` |
+| `rule` | varchar(20) | `at-least`, `at-most`, `between`, `reach` |
+| `period` | varchar(20) null | `day`, `week`, `month`, `quarter`, `year`; null for a deadline |
+| `unit` | varchar(20) null | `quantity` and `value` only |
+| `color` | char(7) null | `#rrggbb` |
+| `icon` | varchar(30) null | an icon key of the frontend |
+| `weekdays` | smallint | bit 0 = Monday … bit 6 = Sunday; 127 = every day |
+| `pace` | boolean | |
+| `display` | varchar(20) | `ring`, `bar`, `number`, `streak` |
+| `starts_on` | date | the user's today when it was created |
+| `deadline` | date null | deadline goals only |
+| `archived_at`, `created_at`, `updated_at` | timestamptz | |
+
+`goa002_goal_target`: `id`, `goal_id` (fk, cascade), `starts_on` date, `target` numeric(18,4),
+`target_max` numeric(18,4) null; unique `(goal_id, starts_on)`.
+
+`goa003_entry`: `id`, `goal_id` (fk, cascade), `user_id`, `occurred_on` date, `occurred_at` time null,
+`value` numeric(18,4), `note` varchar(200) null, `created_at`; index `(user_id, occurred_on)`.
+
+## API (G1)
+
+All under `api/v1/goals`, for the authenticated user.
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/goals?archived=false` | The goals, each with its target periods |
+| POST | `/goals` | Create (GO-1, GO-3) |
+| PUT | `/goals/{id}` | Change what GO-2 allows; a new target goes in from `targetFrom` (GO-4) |
+| POST | `/goals/{id}/archive`, `/goals/{id}/unarchive` | |
+| DELETE | `/goals/{id}` | Deletes the goal and its entries |
+| GET | `/goals/entries?from=&to=&goalId=` | Entries in a date range, optionally of one goal |
+| POST | `/goals/{id}/entries` | Log an entry (GO-3) |
+| DELETE | `/goals/{id}/entries/{entryId}` | |
+
+Permissions: `goals.goals.{read,create,update,delete}` and `goals.entries.{read,create,delete}`, under
+the `goals` feature flag. The Admin `member` role gets `goals.*` through a migration.
+
+## Screens (G1)
+
+- **Today** (`/goals`): the goals grouped by period (today, this week, this month, this quarter, this
+  year, with a deadline), each as a card in its display (ring, bar, number, streak; a weekly `check`
+  shows the week's days), with quick buttons for its kind, and a notice when yesterday was left blank on
+  a daily goal that counts that day (a weekly goal is not logged every day, so it gets none).
+- **Goal** (`/goals/:id`): figures, the history as bars, calendar (daily goals) or trend, the deadline
+  chart with the projection, the entries of the current period (or the last ones) with delete, and
+  "log on another day".
+- **New / edit goal**: a modal in blocks (what to measure, the rule, the period or deadline, how to
+  show it) with a live sentence ("At least 3 L a day, Monday to Friday").
+- **All goals** (`/goals/all`): a table, including archived ones.
+
+## Phases
+
+| Phase | What | Status |
+|---|---|---|
+| **G1** | Manual goals (five kinds, two shapes), entries, Today, detail, form, archive | Built |
+| **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | — |
+| **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | — |
+| **G4** | Agenda (completed tasks) and Notes as sources; the goals' cards on the Home screen | — |
