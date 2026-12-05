@@ -11,7 +11,7 @@ A snapshot of what is built in the codebase versus what is designed but not yet 
 | Area | Notes |
 |---|---|
 | **Frontend review** | Security and password-change pages follow PageHeading/SettingsSection, with wrapping recovery-code actions. Devices distinguish failed queries from empty results and format last-seen dates using the application language and time zone. Alerts and spacing use the current Ant Design API. |
-| **Module scaffold** | Seven layered projects; `identity` schema; `idt001`–`idt009`. |
+| **Module scaffold** | Seven layered projects; `identity` schema; `idt001`–`idt011`. |
 | **User + password** | `User` aggregate; Argon2id hashing (`Argon2PasswordHasher`); unique username/email. |
 | **Sign-up + activation** | `SignUp`; `AccountActivationRequested` → email; `activate` consumes `idt004`; `AccountActivated`. |
 | **Sign-in** | Argon2id verify; uniform failure; JWT access token + rotating refresh token (`idt002`), via Tars. |
@@ -19,7 +19,8 @@ A snapshot of what is built in the codebase versus what is designed but not yet 
 | **Password reset/change** | `forgot` (uniform) → `PasswordResetRequested`; `reset` consumes `idt005`; authenticated `change`; `PasswordChanged`. |
 | **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; secret encrypted (`idt006`, `ISecretProtector`); recovery codes hashed single-use (`idt007`); sign-in challenge (`idt008`); `MfaEnabled`/`MfaDisabled`. |
 | **Preferences** | `idt003` — theme, language, **time zone, week start**; `GET`/`PUT` with validation. |
-| **Devices** | `idt009`; pair/list/revoke + `devices/me`; keys hashed, `X-Api-Key` scheme (Tars) beside JWT; `DeviceAuthorization` + on-demand scope policies for other modules. See [Devices](devices.md). |
+| **Devices** | `idt009`; pair/list/revoke + `devices/me`; each device has a `desktop` API key; `DeviceAuthorization.Policy` for endpoints that need a computer. See [Devices](devices.md). |
+| **API keys (K1, backend)** | `idt010` keys (kind, full or listed access, expiry, rotation, revocation) and `idt011` usage log of every key request; a plain `[Authorize]` takes a session or `X-Api-Key`, bounded by the owner's permissions and the key's list (Admin's checker wrapped); session-only endpoints name `SessionAuthorization.Scheme`; per-key rate limit; `/identity/api-keys` endpoints. Screen (K2) and admin view (K3) still to come. See [API Keys](api-keys.md). |
 | **Contracts** | Six security events consumed by Channels' subscribers. |
 | **Frontend** | `client-web/src/modules/identity` — sign-in, sign-up, MFA, preferences, connected devices (pairs this computer inside Pandora Desktop). |
 

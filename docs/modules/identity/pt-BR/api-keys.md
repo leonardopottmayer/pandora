@@ -3,7 +3,7 @@
 [← Voltar ao índice](README.md) · Relacionados: [Dispositivos](devices.md), [Autenticação](authentication.md), [Plano do Admin](../../admin/pt-BR/product-plan.md)
 · 🇺🇸 [English version](../en/api-keys.md)
 
-> **Status:** desenho aprovado (2026-12-05), nada construído. Fases K1–K3 na §11.
+> **Status:** desenho aprovado (2026-12-05); K1 (backend) pronta. Faltam K2 (tela) e K3 (visão do admin) — §11.
 
 ---
 

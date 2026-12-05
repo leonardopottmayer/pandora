@@ -3,7 +3,7 @@
 [← Back to index](../README.md) · Related: [Devices](devices.md), [Authentication](authentication.md), [Admin product plan](../../admin/en/product-plan.md)
 · 🇧🇷 [Versão em português](../pt-BR/api-keys.md)
 
-> **Status:** design approved (2026-12-05), nothing built. Phases K1–K3 in §11.
+> **Status:** design approved (2026-12-05); K1 (backend) built. K2 (screen) and K3 (admin view) to come — §11.
 
 ---
 
