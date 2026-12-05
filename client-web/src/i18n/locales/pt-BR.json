@@ -871,7 +871,7 @@
       "sourceRequired": "Escolha de onde vem o número",
       "remind": "Lembretes e atalhos",
       "reminderTimes": "Lembrar às",
-      "reminderTimesExtra": "Até 6 horários. Pelo Telegram, só nos dias da meta e só enquanto ela não foi batida.",
+      "reminderTimesExtra": "Até 24 horários. Pelo Telegram, só nos dias da meta e só enquanto ela não foi batida.",
       "reminderTimesPlaceholder": "Nenhum lembrete",
       "reminderTimesInvalid": "Use horários no formato 14:30",
       "quickValues": "Atalhos",

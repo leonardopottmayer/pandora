@@ -32,16 +32,19 @@ public sealed class GoalReminderTests
     }
 
     [Fact]
-    public void A_goal_takes_up_to_six_times_and_three_shortcuts_on_a_sum()
+    public void A_goal_takes_up_to_twenty_four_times_and_three_shortcuts_on_a_sum()
     {
-        TimeOnly[] seven = [.. Enumerable.Range(8, 7).Select(h => new TimeOnly(h, 0))];
+        TimeOnly[] halfHours = [.. Enumerable.Range(0, 25).Select(i => new TimeOnly(0, 0).AddMinutes(30 * i))];
+        var full = Goal.Create(Guid.NewGuid(), GoalKind.Quantity, GoalShape.Recurring, GoalRule.AtLeast, GoalPeriod.Day,
+            Settings(halfHours[..24]), 2500, null, Today, Clock);
         var tooMany = Goal.Create(Guid.NewGuid(), GoalKind.Quantity, GoalShape.Recurring, GoalRule.AtLeast, GoalPeriod.Day,
-            Settings(seven), 2500, null, Today, Clock);
+            Settings(halfHours), 2500, null, Today, Clock);
         var checkShortcut = Goal.Create(Guid.NewGuid(), GoalKind.Check, GoalShape.Recurring, GoalRule.AtLeast, GoalPeriod.Day,
             Settings(quick: [1]), 1, null, Today, Clock);
         var fourShortcuts = Goal.Create(Guid.NewGuid(), GoalKind.Quantity, GoalShape.Recurring, GoalRule.AtLeast, GoalPeriod.Day,
             Settings(quick: [100, 250, 500, 750]), 2500, null, Today, Clock);
 
+        Assert.Equal(24, full.Value!.ReminderTimes.Length);
         Assert.Equal(GoalErrors.InvalidReminders.Code, tooMany.Errors.Single().Code);
         Assert.Equal(GoalErrors.InvalidQuickValues.Code, checkShortcut.Errors.Single().Code);
         Assert.Equal(GoalErrors.InvalidQuickValues.Code, fourShortcuts.Errors.Single().Code);

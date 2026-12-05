@@ -44,7 +44,7 @@ public static class GoalErrors
         Error.Validation("Goals.SourceHasNoEntries", "A goal whose number comes from Finances takes no entries.");
 
     public static Error InvalidReminders =>
-        Error.Validation("Goals.InvalidReminders", "A manual goal takes up to 6 reminder times; a goal from Finances takes none.");
+        Error.Validation("Goals.InvalidReminders", "A manual goal takes up to 24 reminder times; a goal from Finances takes none.");
 
     public static Error InvalidQuickValues =>
         Error.Validation("Goals.InvalidQuickValues", "Only a manual quantity or duration goal takes shortcuts: up to 3 values above zero.");

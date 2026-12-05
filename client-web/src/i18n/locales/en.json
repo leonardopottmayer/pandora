@@ -871,7 +871,7 @@
       "sourceRequired": "Pick where the number comes from",
       "remind": "Reminders and shortcuts",
       "reminderTimes": "Remind at",
-      "reminderTimesExtra": "Up to 6 times. On Telegram, only on the goal's days and only while it is not met.",
+      "reminderTimesExtra": "Up to 24 times. On Telegram, only on the goal's days and only while it is not met.",
       "reminderTimesPlaceholder": "No reminders",
       "reminderTimesInvalid": "Use times like 14:30",
       "quickValues": "Shortcuts",
