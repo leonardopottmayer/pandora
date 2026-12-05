@@ -27,6 +27,7 @@ Start with the **Overview** for the vocabulary and scope, then read the topic yo
 | 5 | [MFA](en/mfa.md) | TOTP setup/enable/disable, recovery codes, the sign-in challenge |
 | 6 | [Preferences](en/preferences.md) | Theme, language, time zone, week start |
 | 6a | [Devices](en/devices.md) | Paired devices with their own scoped, revocable keys (`X-Api-Key`) |
+| 6b | [API Keys](en/api-keys.md) | *(planned)* One kind of key for MCP, REST, OData and Desktop: owner-bounded permissions, expiry, rotation, usage log |
 | 7 | [API Reference](en/api-reference.md) | Every endpoint under `/api/v{n}/identity` |
 | 8 | [Implementation Status](en/implementation-status.md) | What is built vs. planned |
 

@@ -27,6 +27,7 @@ Comece pela **Visão geral** para o vocabulário e o escopo, depois leia o tópi
 | 5 | [MFA](mfa.md) | Setup/enable/disable TOTP, códigos de recuperação, o challenge de login |
 | 6 | [Preferências](preferences.md) | Tema, idioma, fuso, início da semana |
 | 6a | [Dispositivos](devices.md) | Dispositivos pareados com chave própria, limitada e revogável (`X-Api-Key`) |
+| 6b | [Chaves de API](api-keys.md) | *(planejado)* Um tipo de chave para MCP, REST, OData e Desktop: permissões limitadas às do dono, validade, troca, histórico de uso |
 | 7 | [Referência de API](api-reference.md) | Todos os endpoints sob `/api/v{n}/identity` |
 | 8 | [Status de implementação](implementation-status.md) | O que está pronto vs. planejado |
 
