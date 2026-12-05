@@ -3,7 +3,7 @@
 [Goals module](../README.md) · [Português](../pt-BR/product-plan.md)
 
 > **Status:** designed with the user on 2026-12-03 (clickable prototype approved the same day).
-> **G1 and G2 are built**; G3 is designed (2026-12-05); G4 is not.
+> **G1, G2 and G3 are built**; G4 was postponed by the user on 2026-12-05 (no value for now).
 
 ## Purpose
 
@@ -155,7 +155,7 @@ color and display stay free.
 | Topic | Decision |
 |---|---|
 | Sources | All three: budget, contributions and account balance. |
-| Where the numbers are computed | **In the backend.** Goals reads Finances through the `IGoalSourceReader` port (in `Finances.Abstractions/Ports`) and returns computed entries; the front's `lib/goals.ts` does not change. G3 (reminders "only while not met") and G4 reuse it. |
+| Where the numbers are computed | **In the backend.** Goals reads Finances through the `IGoalSourceReader` port (in `Finances.Abstractions/Ports`) and returns computed entries; the front's `lib/goals.ts` does not change. G3 (reminders "only while not met") reuses it. |
 | Budgets in Goals | **The user picks** which become goals; the goal keeps only the link. |
 | Currency | **The source's**: a budget and an account have their own; contributions, the one picked. Currencies never add up (GR-9). |
 | Contribution | **Gross**: only `investment-contribution`; a redemption does not subtract. The goal is the habit of investing. |
@@ -271,5 +271,5 @@ Migrations `20261206120000-alter-table-goa001-goal-add-reminders` and `202612061
 |---|---|---|
 | **G1** | Manual goals (five kinds, two shapes), entries, Today, detail, form, archive | Built |
 | **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | Built |
-| **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | Designed |
-| **G4** | Agenda (completed tasks) and Notes as sources; the goals' cards on the Home screen | — |
+| **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | Built |
+| **G4** | Agenda (completed tasks) and Notes as sources; the goals' cards on the Home screen | Postponed |

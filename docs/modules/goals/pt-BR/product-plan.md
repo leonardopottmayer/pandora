@@ -3,7 +3,7 @@
 [Módulo Metas](README.md) · [English](../en/product-plan.md)
 
 > **Status:** desenhado com o usuário em 2026-12-03 (protótipo clicável aprovado no mesmo dia).
-> **G1 e G2 estão construídas**; a G3 está desenhada (2026-12-05); G4 não.
+> **G1, G2 e G3 estão construídas**; a G4 foi adiada pelo usuário em 2026-12-05 (sem valor por agora).
 
 ## Objetivo
 
@@ -155,7 +155,7 @@ continuam livres.
 | Tema | Decisão |
 |---|---|
 | Fontes | As três: orçamento, aportes e saldo de conta. |
-| Onde a conta é feita | **No backend.** Metas lê o Finances pela porta `IGoalSourceReader` (em `Finances.Abstractions/Ports`) e devolve registros calculados; o `lib/goals.ts` do front não muda. A G3 (lembrete "só enquanto não bateu") e a G4 reaproveitam. |
+| Onde a conta é feita | **No backend.** Metas lê o Finances pela porta `IGoalSourceReader` (em `Finances.Abstractions/Ports`) e devolve registros calculados; o `lib/goals.ts` do front não muda. A G3 (lembrete "só enquanto não bateu") reaproveita. |
 | Orçamentos em Metas | **O usuário escolhe** quais viram meta; a meta guarda só o vínculo. |
 | Moeda | **A da fonte**: orçamento e conta já têm a sua; aportes, a escolhida. Moedas nunca se somam (GR-9). |
 | Aporte | **Bruto**: só `investment-contribution`; resgate não abate. A meta é o hábito de aportar. |
@@ -272,5 +272,5 @@ Migrations `20261206120000-alter-table-goa001-goal-add-reminders` e `20261206120
 |---|---|---|
 | **G1** | Metas manuais (cinco tipos, duas formas), registros, Hoje, detalhe, formulário, arquivar | Construída |
 | **G2** | Metas vindas do Finances: aportes, gasto por categoria (orçamentos, sem cópia), saldo de conta; uma meta com fonte não tem registros | Construída |
-| **G3** | Lembretes pelo Channels (horários, "só enquanto não bateu", botões de registro no Telegram); ferramenta do Assistant "registra 500 ml de água" | Desenhada |
-| **G4** | Agenda (tarefas concluídas) e Notes como fontes; os cartões das metas na tela Início | — |
+| **G3** | Lembretes pelo Channels (horários, "só enquanto não bateu", botões de registro no Telegram); ferramenta do Assistant "registra 500 ml de água" | Construída |
+| **G4** | Agenda (tarefas concluídas) e Notes como fontes; os cartões das metas na tela Início | Adiada |
