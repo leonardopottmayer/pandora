@@ -34,6 +34,30 @@
 .notes-visual ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
 .notes-visual ul[data-type='taskList'] li > div > p { margin: 0; }
 .notes-visual ul[data-type='taskList'] li[data-checked='true'] > div { opacity: 0.6; text-decoration: line-through; }
+/* The to-do box, Notion style: a soft square that fills with the accent and a white tick. Also in the preview. */
+.notes-visual ul[data-type='taskList'] input[type='checkbox'],
+.notes-preview li input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, currentColor 70%, transparent);
+  border-radius: 3px;
+  background: transparent center / 12px no-repeat;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+  vertical-align: -3px;
+}
+.notes-visual ul[data-type='taskList'] input[type='checkbox']:hover { background-color: rgba(128, 128, 128, 0.15); }
+.notes-visual ul[data-type='taskList'] input[type='checkbox']:focus-visible { outline: 2px solid var(--ant-color-primary); outline-offset: 2px; }
+.notes-visual ul[data-type='taskList'] input[type='checkbox']:checked,
+.notes-preview li input[type='checkbox']:checked {
+  border-color: var(--ant-color-primary);
+  background-color: var(--ant-color-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.notes-preview li input[type='checkbox'] { margin-right: 0.5em; cursor: default; }
 .notes-visual td, .notes-visual th { position: relative; min-width: 60px; vertical-align: top; }
 .notes-visual td > p, .notes-visual th > p { margin: 0; }
 .notes-visual .selectedCell::after {
