@@ -114,13 +114,15 @@ These stay **session-only** and answer 401 to a key:
 | Account security | MFA (`/identity/mfa/*`) |
 | Keys themselves | `/identity/api-keys/*`, `/identity/devices` pairing |
 
-Admin endpoints accept a key when the key holds the `admin.*` permission, like any other.
+Admin endpoints accept a key when the key holds the `admin.*` permission, like any other. Endpoints
+guarded by `[Authorize]` alone, with no permission (preferences, `/identity/me`), accept any key of
+their owner. A session-only endpoint names `SessionAuthorization.Scheme`.
 
 ### 5.4 Rate limit
 
-Each key has its own budget: **600 requests per minute** by default
-(`Pandora:Identity:ApiKeys:RequestsPerMinute`), using ASP.NET Core's rate limiter partitioned by key id.
-Over the budget: **429** with `Retry-After`. Sessions are not limited by this.
+Each key has its own budget: **600 requests per minute** by default (`Pandora:RateLimiting:ApiKey`),
+in the host's existing rate limiter, partitioned by key id instead of by user. Over the budget: **429**
+with `Retry-After`. Sessions keep the per-user `/api` limit.
 
 ---
 
@@ -131,8 +133,8 @@ user agent, time. *Operation* is the route template (`GET /notes/pages/{id}`) or
 the tool name (`mcp notes.edit_page`), so the log reads as "what the agent did", not as a wall of
 `POST /mcp`.
 
-- Written **after** the response, through an in-memory queue drained in batches by a background
-  service: a request never waits for its log row.
+- Written **after** the response is sent (`Response.OnCompleted`), in a scope of its own: the client
+  never waits for its log row.
 - Kept **forever**. The table is indexed by `(api_key_id, occurred_at desc)`.
   `ponytail: one unpartitioned table; partition by month or archive old rows when it grows past a few
   million rows.`
@@ -192,7 +194,7 @@ Under `/api/v{n}/identity`, session-only:
 | PATCH | `/api-keys/{id}` | name, expiry, access, permissions |
 | POST | `/api-keys/{id}/rotate` | → `{ key, secret }` |
 | DELETE | `/api-keys/{id}` | Revoke |
-| GET | `/api-keys/{id}/requests?from&to&status&before&limit` | Usage log, paged by cursor |
+| GET | `/api-keys/{id}/requests?status&before&limit` | Usage log, paged by cursor (`before` = the last `occurredAt` seen; `status` = `errors` or `denied`) |
 
 Under `/api/v{n}/admin`:
 
@@ -202,8 +204,9 @@ Under `/api/v{n}/admin`:
 | GET | `/api-keys/{id}/requests` | `admin.keys.read` |
 | DELETE | `/api-keys/{id}` | `admin.keys.manage` |
 
-New permissions: `identity.api-keys.read`, `identity.api-keys.manage` (in the default user role),
-`admin.keys.read`, `admin.keys.manage`. Another user's key answers 404 on the identity routes.
+The identity routes need no permission, like devices and preferences: they are session-only and every
+user manages their own keys. Another user's key answers 404 there. New permissions (K3):
+`admin.keys.read`, `admin.keys.manage`.
 
 ---
 
@@ -252,13 +255,13 @@ Index: `(api_key_id, occurred_at desc)`.
 
 1. **Release N:** create `idt010` and `idt011`; for each device, insert a `desktop` key with the same
    `key_hash`, `last_seen_at → last_used_at`, `revoked_at`, `access = listed`,
-   `permissions = {files.agent.run}`; set `idt009.api_key_id`. The old columns stay, unused, so the
+   `permissions = {files.roots.read, files.scans.run}` (what the Files agent's commands require); set `idt009.api_key_id`. The old columns stay, unused, so the
    release can be rolled back.
 2. **Release N+1:** drop `idt009.key_hash`, `scopes`, `last_seen_at`, `revoked_at`.
 
-The Files agent endpoints move from `DeviceAuthorization.Policy` to the permission `files.agent.run`
-(new in the Files catalog) plus a check that the key has a device, since the agent's config is per
-computer.
+The Files agent endpoints keep `DeviceAuthorization.Policy` (a key that belongs to a device, since the
+agent's config is per computer); what the agent may do there comes from the key's permissions, like any
+key. Device scopes and the `device-scope:` policies are gone.
 
 ---
 
@@ -279,7 +282,7 @@ computer.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **K1** | Backend: `idt010`/`idt011`, the validator reading `idt010`, default policy accepting keys, session-only list, permission decorator, usage log writer, rate limit, `/identity/api-keys` endpoints, the device move (step 1) and Files agent on `files.agent.run` | Integration tests in §12 green; a paired Desktop keeps scanning without re-pairing |
+| **K1** | Backend: `idt010`/`idt011`, the validator reading `idt010`, default policy accepting keys, session-only list, permission decorator, usage log writer, rate limit, `/identity/api-keys` endpoints and the device move (step 1) | Integration tests in §12 green; a paired Desktop keeps scanning without re-pairing |
 | **K2** | Frontend: Settings › API keys (list, create, edit, rotate, revoke, usage), Devices folded in, Desktop pairing creating a `desktop` key | Checked in the browser; a key made on the screen calls the API with `curl` |
 | **K3** | Admin › API keys + `admin.keys.*` | Admin lists, opens usage and revokes another user's key |
 | later | Drop the old `idt009` columns (step 2) | One release after K1 is in prod |

@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Challenge;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Disable;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Enable;
@@ -25,7 +26,7 @@ public sealed class MfaController(
     IHttpErrorMapper errorMapper,
     IUserContextAccessor<UserData> userContextAccessor) : ControllerBase
 {
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpGet("status")]
     public async Task<IActionResult> StatusAsync(CancellationToken ct)
     {
@@ -35,7 +36,7 @@ public sealed class MfaController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("setup")]
     public async Task<IActionResult> SetupAsync(CancellationToken ct)
     {
@@ -45,7 +46,7 @@ public sealed class MfaController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("enable")]
     public async Task<IActionResult> EnableAsync(EnableMfaRequest request, CancellationToken ct)
     {
@@ -55,7 +56,7 @@ public sealed class MfaController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("disable")]
     public async Task<IActionResult> DisableAsync(DisableMfaRequest request, CancellationToken ct)
     {
@@ -65,7 +66,7 @@ public sealed class MfaController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("recovery-codes")]
     public async Task<IActionResult> RegenerateRecoveryCodesAsync(RegenerateRecoveryCodesRequest request, CancellationToken ct)
     {

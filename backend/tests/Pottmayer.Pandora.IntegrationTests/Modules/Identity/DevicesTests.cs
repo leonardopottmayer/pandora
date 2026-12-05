@@ -7,8 +7,8 @@ using Xunit;
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Identity;
 
 /// <summary>
-/// Device keys (D2): pairing with the session returns a key once; the key authenticates only on the
-/// endpoints that opt in to the device scheme, never on session endpoints, and dies with revocation.
+/// Device keys: pairing with the session returns a key once; the key is an API key bounded by its list,
+/// never reaches what stays with the session, and dies with revocation.
 /// </summary>
 [Collection("Integration")]
 public sealed class DevicesTests : IAsyncLifetime
@@ -16,6 +16,7 @@ public sealed class DevicesTests : IAsyncLifetime
     private const string DevicesUrl = "/api/v1/identity/devices";
     private const string DeviceMeUrl = "/api/v1/identity/devices/me";
     private const string UserMeUrl = "/api/v1/identity/me";
+    private const string GoalsUrl = "/api/v1/goals";
 
     private readonly PandoraWebApplicationFactory _factory;
     private readonly HttpClient _user;   // signed-in session
@@ -47,9 +48,20 @@ public sealed class DevicesTests : IAsyncLifetime
         Assert.Equal(["files.roots.read", "files.scans.run"], device.Scopes);
         Assert.NotNull(device.LastSeenAt);
 
-        // A device key is not a session: session endpoints reject it.
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync(UserMeUrl)).StatusCode);
+        // A device key is an API key: it reaches ordinary endpoints, and /me answers with the key's permissions...
+        var userMe = await _device.GetAsync(UserMeUrl);
+        Assert.Equal(HttpStatusCode.OK, userMe.StatusCode);
+        var permissions = (await userMe.Content.ReadFromJsonAsync<Envelope<UserMe>>())!.Data.Permissions;
+        Assert.Equal(["files.roots.read", "files.scans.run"], permissions);
+
+        // ...but nothing its list leaves out, though its owner may do it...
+        Assert.Equal(HttpStatusCode.OK, (await _user.GetAsync(GoalsUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _device.GetAsync(GoalsUrl)).StatusCode);
+
+        // ...and never what stays with the session: managing devices and keys, MFA, the password.
         Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync(DevicesUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync("/api/v1/identity/mfa/status")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.PostAsJsonAsync("/api/v1/identity/auth/password/change", new { })).StatusCode);
 
         // And a session is not a device: the device endpoint rejects the user's token.
         Assert.Equal(HttpStatusCode.Unauthorized, (await _user.GetAsync(DeviceMeUrl)).StatusCode);
@@ -102,6 +114,7 @@ public sealed class DevicesTests : IAsyncLifetime
     }
 
     private sealed record Envelope<T>(T Data);
+    private sealed record UserMe(string[] Permissions);
     private sealed record Registration(DeviceData Device, string Key);
     private sealed record DeviceData(Guid Id, string Name, string Platform, string Form, string[] Scopes, DateTimeOffset? LastSeenAt);
 }

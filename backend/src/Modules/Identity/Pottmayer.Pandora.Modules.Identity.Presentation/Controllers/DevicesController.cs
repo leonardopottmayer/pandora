@@ -27,7 +27,7 @@ public sealed class DevicesController(
     IHttpErrorMapper errorMapper,
     IUserContextAccessor<UserData> userContextAccessor) : ControllerBase
 {
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpGet]
     public async Task<IActionResult> ListAsync(CancellationToken ct)
     {
@@ -37,7 +37,7 @@ public sealed class DevicesController(
     }
 
     /// <summary>Pairs a device. The response carries its key — the only time it is ever returned.</summary>
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost]
     public async Task<IActionResult> RegisterAsync(RegisterDeviceRequest request, CancellationToken ct)
     {
@@ -48,7 +48,7 @@ public sealed class DevicesController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> RevokeAsync(Guid id, CancellationToken ct)
     {

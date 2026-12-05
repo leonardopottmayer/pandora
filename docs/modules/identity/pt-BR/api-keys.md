@@ -113,13 +113,16 @@ Ficam **só com sessão** e respondem 401 para chave:
 | Segurança da conta | MFA (`/identity/mfa/*`) |
 | As próprias chaves | `/identity/api-keys/*`, pareamento em `/identity/devices` |
 
-Endpoints do Admin aceitam chave quando ela tem a permissão `admin.*`, como qualquer outro.
+Endpoints do Admin aceitam chave quando ela tem a permissão `admin.*`, como qualquer outro. Endpoints
+protegidos só por `[Authorize]`, sem permissão (preferências, `/identity/me`), aceitam qualquer chave do
+dono. Um endpoint só de sessão declara `SessionAuthorization.Scheme`.
 
 ### 5.4 Limite de requisições
 
 Cada chave tem o próprio limite: **600 requisições por minuto** por padrão
-(`Pandora:Identity:ApiKeys:RequestsPerMinute`), com o rate limiter do ASP.NET Core particionado pelo id
-da chave. Acima do limite: **429** com `Retry-After`. Sessões não entram nesse limite.
+(`Pandora:RateLimiting:ApiKey`), no rate limiter que o host já tem, particionado pelo id da chave em vez
+do usuário. Acima do limite: **429** com `Retry-After`. Sessões continuam com o limite por usuário do
+`/api`.
 
 ---
 
@@ -130,8 +133,8 @@ agent e horário. *Operação* é o template da rota (`GET /notes/pages/{id}`) o
 nome da ferramenta (`mcp notes.edit_page`). Assim o histórico mostra "o que o agente fez", e não uma
 parede de `POST /mcp`.
 
-- Gravado **depois** da resposta, por uma fila em memória que um serviço em segundo plano esvazia em
-  lotes: a requisição nunca espera pela linha do histórico.
+- Gravado **depois** que a resposta sai (`Response.OnCompleted`), num escopo próprio: o cliente nunca
+  espera pela linha do histórico.
 - Mantido **para sempre**. A tabela tem índice em `(api_key_id, occurred_at desc)`.
   `ponytail: uma tabela sem partição; particionar por mês ou arquivar linhas antigas quando passar de
   alguns milhões de linhas.`
@@ -191,7 +194,7 @@ Em `/api/v{n}/identity`, só com sessão:
 | PATCH | `/api-keys/{id}` | nome, validade, acesso, permissões |
 | POST | `/api-keys/{id}/rotate` | → `{ key, secret }` |
 | DELETE | `/api-keys/{id}` | Revogar |
-| GET | `/api-keys/{id}/requests?from&to&status&before&limit` | Histórico de uso, paginado por cursor |
+| GET | `/api-keys/{id}/requests?status&before&limit` | Histórico de uso, paginado por cursor (`before` = o último `occurredAt` visto; `status` = `errors` ou `denied`) |
 
 Em `/api/v{n}/admin`:
 
@@ -201,8 +204,9 @@ Em `/api/v{n}/admin`:
 | GET | `/api-keys/{id}/requests` | `admin.keys.read` |
 | DELETE | `/api-keys/{id}` | `admin.keys.manage` |
 
-Permissões novas: `identity.api-keys.read`, `identity.api-keys.manage` (no papel padrão de usuário),
-`admin.keys.read`, `admin.keys.manage`. A chave de outro usuário responde 404 nas rotas do identity.
+As rotas do identity não pedem permissão, como dispositivos e preferências: são só de sessão e cada
+usuário cuida das próprias chaves. A chave de outro usuário responde 404 nelas. Permissões novas (K3):
+`admin.keys.read`, `admin.keys.manage`.
 
 ---
 
@@ -251,13 +255,14 @@ A `idt009_device` fica com o que descreve o computador (nome, plataforma, format
 
 1. **Release N:** cria `idt010` e `idt011`; para cada dispositivo, insere uma chave `desktop` com o
    mesmo `key_hash`, `last_seen_at → last_used_at`, `revoked_at`, `access = listed` e
-   `permissions = {files.agent.run}`; preenche `idt009.api_key_id`. As colunas antigas ficam, sem uso,
+   `permissions = {files.roots.read, files.scans.run}` (o que os comandos do agente do Files pedem); preenche `idt009.api_key_id`. As colunas antigas ficam, sem uso,
    para dar para voltar a release.
 2. **Release N+1:** remove `idt009.key_hash`, `scopes`, `last_seen_at`, `revoked_at`.
 
-Os endpoints do agente do Files saem do `DeviceAuthorization.Policy` e passam a pedir a permissão
-`files.agent.run` (nova no catálogo do Files), mais uma checagem de que a chave tem dispositivo, já que
-a configuração do agente é por computador.
+Os endpoints do agente do Files continuam com o `DeviceAuthorization.Policy` (uma chave que pertence a
+um dispositivo, já que a configuração do agente é por computador); o que o agente pode fazer ali vem das
+permissões da chave, como em qualquer chave. Os escopos de dispositivo e as políticas `device-scope:`
+deixam de existir.
 
 ---
 
@@ -278,7 +283,7 @@ a configuração do agente é por computador.
 
 | Fase | Escopo | Pronto quando |
 |---|---|---|
-| **K1** | Backend: `idt010`/`idt011`, o validador lendo a `idt010`, política padrão aceitando chave, lista só-sessão, decorator de permissão, gravação do histórico, limite de requisições, endpoints `/identity/api-keys`, a mudança dos dispositivos (passo 1) e o agente do Files em `files.agent.run` | Testes de integração da §12 verdes; um Desktop pareado continua escaneando sem parear de novo |
+| **K1** | Backend: `idt010`/`idt011`, o validador lendo a `idt010`, política padrão aceitando chave, lista só-sessão, decorator de permissão, gravação do histórico, limite de requisições, endpoints `/identity/api-keys` e a mudança dos dispositivos (passo 1) | Testes de integração da §12 verdes; um Desktop pareado continua escaneando sem parear de novo |
 | **K2** | Frontend: Configurações › Chaves de API (lista, criar, editar, trocar, revogar, uso), Dispositivos incorporado, pareamento do Desktop criando chave `desktop` | Conferido no navegador; uma chave criada na tela chama a API com `curl` |
 | **K3** | Admin › Chaves de API + `admin.keys.*` | O admin lista, abre o uso e revoga a chave de outro usuário |
 | depois | Remover as colunas antigas da `idt009` (passo 2) | Uma release depois da K1 estar em prod |
