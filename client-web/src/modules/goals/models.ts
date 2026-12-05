@@ -15,6 +15,13 @@ export type GoalPeriod = (typeof GOAL_PERIODS)[number]
 export const GOAL_DISPLAYS = ['ring', 'bar', 'number', 'streak'] as const
 export type GoalDisplay = (typeof GOAL_DISPLAYS)[number]
 
+/** Where a goal's number comes from (G2): the user's entries or a Finances figure. */
+export const GOAL_SOURCES = ['manual', 'budget', 'contributions', 'balance'] as const
+export type GoalSource = (typeof GOAL_SOURCES)[number]
+
+/** GO-14: whether the source can be read now. */
+export type GoalSourceStatus = 'ok' | 'unavailable' | 'missing'
+
 /** Bit 0 = Monday … bit 6 = Sunday. */
 export const EVERY_DAY = 127
 
@@ -40,8 +47,13 @@ export interface GoalDto {
   startsOn: string
   deadline: string | null
   archivedAt: string | null
-  /** Oldest first (GO-4). */
+  /** Oldest first (GO-4); a budget goal's are the budget's, 0 where there is no budget (GO-11). */
   targets: GoalTargetDto[]
+  source: GoalSource
+  /** The budget's category or the account. */
+  sourceRef: string | null
+  currency: string | null
+  sourceStatus: GoalSourceStatus
 }
 
 export interface GoalEntryDto {
@@ -52,6 +64,8 @@ export interface GoalEntryDto {
   value: number
   note: string | null
   createdAt: string
+  /** A day's Finances figure (G2): read-only, its id is throwaway. */
+  computed?: boolean
 }
 
 interface GoalSettingsRequest {
@@ -72,6 +86,16 @@ export interface CreateGoalRequest extends GoalSettingsRequest {
   shape: GoalShape
   rule: GoalRule
   period: GoalPeriod | null
+  source: GoalSource
+  sourceRef: string | null
+  currency: string | null
+}
+
+/** What a goal can follow in Finances; a source the user cannot read comes empty. */
+export interface GoalSourceOptions {
+  budgets: { categoryId: string; name: string; currency: string; amount: number }[]
+  accounts: { id: string; name: string; currency: string }[]
+  currencies: string[]
 }
 
 export interface UpdateGoalRequest extends GoalSettingsRequest {

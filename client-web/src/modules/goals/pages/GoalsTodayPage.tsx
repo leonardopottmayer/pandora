@@ -62,6 +62,7 @@ export function GoalsTodayPage() {
   const blank = list.filter(
     (g) =>
       g.period === 'day' &&
+      g.source === 'manual' &&
       g.startsOn <= yesterday.format(DAY) &&
       countsOn(g, yesterday) &&
       !(byGoal.get(g.id) ?? []).some((e) => e.occurredOn === yesterday.format(DAY)),

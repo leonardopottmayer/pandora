@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Goals.Abstractions;
+using Pottmayer.Pandora.Modules.Goals.Application.Services;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
@@ -10,6 +11,8 @@ public static class ApplicationDI
 {
     public static IServiceCollection AddGoalsApplication(this IServiceCollection services)
     {
+        services.AddScoped<GoalSourceFigures>();
+
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
 

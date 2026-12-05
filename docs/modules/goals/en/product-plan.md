@@ -3,7 +3,7 @@
 [Goals module](../README.md) · [Português](../pt-BR/product-plan.md)
 
 > **Status:** designed with the user on 2026-12-03 (clickable prototype approved the same day).
-> **G1 is built**; G2–G4 are not.
+> **G1 is built**; G2 is being built; G3–G4 are not.
 
 ## Purpose
 
@@ -135,11 +135,70 @@ the `goals` feature flag. The Admin `member` role gets `goals.*` through a migra
   show it) with a live sentence ("At least 3 L a day, Monday to Friday").
 - **All goals** (`/goals/all`): a table, including archived ones.
 
+## G2 — Goals from Finances
+
+> Designed with the user on 2026-12-05.
+
+A goal may have a **source**: its number comes from Finances, not from entries. The user picks the
+source when creating the goal; it fills in and locks the kind, shape, rule and period, while name, icon,
+color and display stay free.
+
+| Source | The user picks | The goal | Target |
+|---|---|---|---|
+| `manual` | — | As in G1 | The user's |
+| `budget` | A budget's category and currency | `quantity`, recurring, `at-most`, monthly | **The budget's** (no copy) |
+| `contributions` | A currency | `quantity`, recurring `at-least` (any period) or deadline `reach` (running total) | The user's |
+| `balance` | An account; its currency | `value`, deadline, `reach` | The user's |
+
+### G2 decisions
+
+| Topic | Decision |
+|---|---|
+| Sources | All three: budget, contributions and account balance. |
+| Where the numbers are computed | **In the backend.** Goals reads Finances through the `IGoalSourceReader` port (in `Finances.Abstractions/Ports`) and returns computed entries; the front's `lib/goals.ts` does not change. G3 (reminders "only while not met") and G4 reuse it. |
+| Budgets in Goals | **The user picks** which become goals; the goal keeps only the link. |
+| Currency | **The source's**: a budget and an account have their own; contributions, the one picked. Currencies never add up (GR-9). |
+| Contribution | **Gross**: only `investment-contribution`; a redemption does not subtract. The goal is the habit of investing. |
+| Balance | **One account** (a summed net worth comes later). |
+
+### G2 rules
+
+| # | Rule | Why |
+|---|---|---|
+| GO-10 | The **source** and what it points to (category, currency, account) **do not change** after creation. A goal with a source **takes no entries** and has no weekdays. | Like GO-2: another source is another goal. |
+| GO-11 | **Budget**: each day's value is the budget's spending (OR-2, OR-3: a child adds to its parent, a refund subtracts). Each month's target is the budget's amount for that month (OR-6), returned as target periods; a month without a budget has no target and the goal shows *No budget*. The pace is OR-5, which is GO-6. | The same number on both screens, with no copy to go stale. |
+| GO-12 | **Contributions**: each day's value is the sum of contributions (`investment-contribution`) in the currency, across all accounts. | Investing is the habit; a redemption is another decision. |
+| GO-13 | **Balance**: one entry per month end (posted balance on the last day) and one today with the account's total (posted + open positions, INV-7). | Today's number matches the accounts screen; a monthly history is enough for the trend. |
+| GO-14 | Without the Finances read permission the source uses (`finances.budgets.read`, `finances.investments.read`, `finances.accounts.read`), the goal comes with `sourceStatus = unavailable` and no entries, not an error. If the budget or account is gone, `missing`. | Losing Finances access does not break the Goals screen. |
+
+### Data model (G2)
+
+Migration `20261205120000-alter-table-goa001-goal-add-source`: `ALTER TABLE goa001_goal` adding `source` varchar(20) not null default `'manual'`,
+`source_ref` uuid null (the budget's category or the account) and `currency` char(3) null. A budget goal
+has no rows in `goa002`, and `ck_goa001_source` enforces the combination (its target comes from Finances); no goal with a source has rows in `goa003`.
+
+### API (G2)
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/goals/sources` | The form's options: budgets (category, name, currency, current amount), accounts (id, name, currency) and the currencies with contributions |
+| POST | `/goals` | Takes `source`, `sourceRef`, `currency` (GO-10); with `source = budget` the target is ignored |
+| GET | `/goals` | Each goal carries `source`, `sourceRef`, `currency` and `sourceStatus` (`ok`, `unavailable`, `missing`); a budget goal carries the budget's periods in `targets` (a month without a budget has target 0) |
+| GET | `/goals/entries` | Merges the computed entries of goals with a source (`computed: true`, with a throwaway `id`, not deletable) |
+| POST | `/goals/{id}/entries` | Refuses a goal with a source (`Goals.SourceHasNoEntries`) |
+
+### Screens (G2)
+
+- **Form**: the first block is "Where the number comes from" (I log it, Budget, Contributions, Account
+  balance); picking a source fills in and locks kind, shape, rule and period.
+- **Card**: a "Finances" tag; the log button becomes "See in Finances"; amounts in the currency.
+- **Detail**: the computed entries, read-only; "How it works" says where the number comes from.
+
 ## Phases
 
 | Phase | What | Status |
 |---|---|---|
 | **G1** | Manual goals (five kinds, two shapes), entries, Today, detail, form, archive | Built |
-| **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | — |
+| **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | In progress |
 | **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | — |
 | **G4** | Agenda (completed tasks) and Notes as sources; the goals' cards on the Home screen | — |

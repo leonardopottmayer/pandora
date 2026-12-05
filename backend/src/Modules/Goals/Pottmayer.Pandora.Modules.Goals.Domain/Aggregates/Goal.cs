@@ -30,6 +30,17 @@ public sealed partial class Goal : AggregateRoot<Guid>
     public bool Pace { get; private set; }
     public GoalDisplay Display { get; private set; } = GoalDisplay.Bar;
 
+    /// <summary>Where the number comes from (GO-10); a goal with a source takes no entries.</summary>
+    public GoalSource Source { get; private set; } = GoalSource.Manual;
+
+    /// <summary>The budget's category or the account the source follows.</summary>
+    public Guid? SourceRef { get; private set; }
+
+    /// <summary>The source's currency; null for a manual goal.</summary>
+    public string? Currency { get; private set; }
+
+    public bool HasSource => Source != GoalSource.Manual;
+
     /// <summary>The user's today when the goal was created; the first target starts on it.</summary>
     public DateOnly StartsOn { get; private set; }
 
@@ -45,7 +56,7 @@ public sealed partial class Goal : AggregateRoot<Guid>
 
     public static Result<Goal> Create(
         Guid userId, GoalKind kind, GoalShape shape, GoalRule rule, GoalPeriod? period, GoalSettings settings,
-        decimal target, decimal? targetMax, DateOnly today, TimeProvider timeProvider)
+        decimal target, decimal? targetMax, DateOnly today, TimeProvider timeProvider, GoalSourceLink? source = null)
     {
         // GO-1: the two shapes do not mix; a scale (an average) has nothing to reach.
         var shapeOk = shape == GoalShape.Recurring
@@ -53,12 +64,18 @@ public sealed partial class Goal : AggregateRoot<Guid>
             : period is null && rule == GoalRule.Reach && kind != GoalKind.Scale;
         if (!shapeOk) return Fail(GoalErrors.InvalidShape);
 
+        var link = source ?? GoalSourceLink.Manual;
+        if (!link.Fits(kind, shape, rule, period)) return Fail(GoalErrors.InvalidSource);
+
         var goal = new Goal
         {
             Id = Guid.CreateVersion7(), UserId = userId, Kind = kind, Shape = shape, Rule = rule, Period = period,
             StartsOn = today, CreatedAt = timeProvider.GetUtcNow(),
+            Source = link.Source, SourceRef = link.Ref, Currency = link.Currency,
         };
         if (goal.Apply(settings) is { } settingsError) return Fail(settingsError);
+        // GO-11: a budget goal's target is the budget's, read from Finances.
+        if (goal.Source == GoalSource.Budget) return Result<Goal>.Success(goal);
         if (goal.ValidateTarget(target, targetMax) is { } targetError) return Fail(targetError);
 
         goal._targets.Add(GoalTarget.Create(goal.Id, today, target, targetMax));
@@ -71,6 +88,13 @@ public sealed partial class Goal : AggregateRoot<Guid>
     /// </summary>
     public Error? Update(GoalSettings settings, decimal target, decimal? targetMax, DateOnly targetFrom, TimeProvider timeProvider)
     {
+        if (Source == GoalSource.Budget)
+        {
+            if (Apply(settings) is { } budgetError) return budgetError;
+            UpdatedAt = timeProvider.GetUtcNow();
+            return null;
+        }
+
         if (ValidateTarget(target, targetMax) is { } targetError) return targetError;
         if (Apply(settings) is { } settingsError) return settingsError;
 
@@ -116,7 +140,8 @@ public sealed partial class Goal : AggregateRoot<Guid>
         if (name.Length is 0 or > NameMaxLength) return GoalErrors.InvalidName;
 
         // Only a sum or a measured value has a unit of the user's; minutes, days and grades have their own.
-        var unit = Kind == GoalKind.Quantity || Kind == GoalKind.Measured ? NullIfBlank(s.Unit) : null;
+        // A goal with a source is in its currency.
+        var unit = !HasSource && (Kind == GoalKind.Quantity || Kind == GoalKind.Measured) ? NullIfBlank(s.Unit) : null;
         var icon = NullIfBlank(s.Icon);
         var color = NullIfBlank(s.Color);
         if (unit?.Length > UnitMaxLength || icon?.Length > IconMaxLength || (color is not null && !ColorPattern().IsMatch(color))
@@ -130,7 +155,7 @@ public sealed partial class Goal : AggregateRoot<Guid>
         Unit = unit;
         Icon = icon;
         Color = color;
-        Weekdays = Period == GoalPeriod.Day ? s.Weekdays : EveryDay;
+        Weekdays = Period == GoalPeriod.Day && !HasSource ? s.Weekdays : EveryDay;
         Pace = s.Pace;
         Display = s.Display;
         Deadline = s.Deadline;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import dayjs from 'dayjs'
 import type { GoalDto, GoalEntryDto } from '../models'
-import { aggregate, countsOn, currentProgress, history, periodRange, projection, statusOf, streak, streaks, targetOn } from './goals'
+import { aggregate, countsOn, currentProgress, evaluate, history, periodRange, projection, statusOf, streak, streaks, targetOn } from './goals'
 
 const d = (s: string) => dayjs(s)
 const fmt = (r: { start: dayjs.Dayjs; end: dayjs.Dayjs }) => [r.start.format('YYYY-MM-DD'), r.end.format('YYYY-MM-DD')]
@@ -10,7 +10,8 @@ function goal(over: Partial<GoalDto> = {}): GoalDto {
   return {
     id: 'g', name: 'Água', kind: 'quantity', shape: 'recurring', rule: 'at-least', period: 'day', unit: 'L', color: null,
     icon: null, weekdays: 127, pace: true, display: 'ring', startsOn: '2026-11-01', deadline: null, archivedAt: null,
-    targets: [{ startsOn: '2026-11-01', target: 3, targetMax: null }], ...over,
+    targets: [{ startsOn: '2026-11-01', target: 3, targetMax: null }], source: 'manual', sourceRef: null, currency: null,
+    sourceStatus: 'ok', ...over,
   }
 }
 
@@ -161,5 +162,33 @@ describe('projection (GO-9)', () => {
     expect(p.points.map((x) => x.value)).toEqual([1, 2])
     expect(p.status).toBe('behind')
     expect(projection(books, [entry('2026-11-11', 1), entry('2026-11-21', 1)], d('2027-07-01')).status).toBe('passed')
+  })
+})
+
+describe('goals with a source (G2)', () => {
+  const budget = goal({
+    rule: 'at-most', period: 'month', source: 'budget', sourceRef: 'c', currency: 'BRL', unit: null,
+    targets: [{ startsOn: '2026-10-01', target: 600, targetMax: null }, { startsOn: '2026-12-01', target: 0, targetMax: null }],
+  })
+
+  it('a month without a budget is not judged and breaks no streak (GO-11)', () => {
+    const state = evaluate(budget, [entry('2026-12-02', 50)], d('2026-12-03'), 'monday')
+    expect(state.status).toBe('no-budget')
+    expect(countsOn(budget, d('2026-12-01'))).toBe(false)
+    expect(countsOn(budget, d('2026-11-01'))).toBe(true)
+    expect(countsOn(budget, d('2026-09-01'))).toBe(false) // before the first budget
+  })
+
+  it('the history of a goal with a source starts where its numbers do', () => {
+    const fresh = { ...budget, startsOn: '2026-12-03' }
+    const months = history(fresh, [entry('2026-09-10', 900), entry('2026-10-10', 700), entry('2026-11-05', 100)], d('2026-12-03'), 'monday', 4)
+    expect(months.map((m) => [m.range.start.format('YYYY-MM'), m.value, m.met, m.counts])).toEqual([
+      ['2026-09', 900, false, false], ['2026-10', 700, false, true], ['2026-11', 100, true, true], ['2026-12', 0, true, false],
+    ])
+  })
+
+  it('a source that cannot be read has nothing to judge (GO-14)', () => {
+    const state = evaluate(goal({ source: 'contributions', currency: 'BRL', sourceStatus: 'unavailable' }), [], d('2026-12-03'), 'monday')
+    expect(state).toMatchObject({ status: 'unavailable', tone: 'neutral', progress: null, projection: null })
   })
 })

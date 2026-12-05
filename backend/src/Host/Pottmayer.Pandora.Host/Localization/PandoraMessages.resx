@@ -143,6 +143,12 @@
   <data name="Goals.InvalidRange" xml:space="preserve">
     <value>The date range is invalid or too long.</value>
   </data>
+  <data name="Goals.InvalidSource" xml:space="preserve">
+    <value>The source does not exist, is not available, or does not fit this kind of goal.</value>
+  </data>
+  <data name="Goals.SourceHasNoEntries" xml:space="preserve">
+    <value>A goal whose number comes from Finances takes no entries.</value>
+  </data>
   <data name="Goals.AlreadyChecked" xml:space="preserve">
     <value>This day is already marked.</value>
   </data>

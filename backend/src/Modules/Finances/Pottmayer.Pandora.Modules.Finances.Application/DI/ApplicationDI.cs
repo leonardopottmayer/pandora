@@ -8,6 +8,7 @@ using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
+using Pottmayer.Pandora.Modules.Finances.Abstractions.Ports;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.DI;
 
@@ -27,6 +28,7 @@ public static class ApplicationDI
         services.AddScoped<IAssistantTool, ListCardsTool>();
         services.AddScoped<IAssistantTool, ListInboxTool>();
         services.AddScoped<IAssistantFileQueue, FinancesFileQueue>();
+        services.AddScoped<IGoalSourceReader, GoalSourceReader>();
 
         // What an administrator can switch off and grant in this module (see the Admin module).
         services.AddTarsFeatureFlagDefinitions(f => f

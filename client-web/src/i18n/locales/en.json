@@ -765,7 +765,10 @@
       "rest": "Day off",
       "reached": "Reached",
       "passed": "Deadline passed",
-      "no-trend": "No trend"
+      "no-trend": "No trend",
+      "no-budget": "No budget",
+      "unavailable": "Unavailable",
+      "missing": "Source removed"
     },
     "kinds": {
       "quantity": "Quantity",
@@ -858,7 +861,13 @@
       "display": "Show as",
       "color": "Color",
       "targetChange": "A new target holds from {{date}} on; earlier periods keep theirs.",
-      "fixedHint": "Kind, shape, rule and period don't change once created."
+      "fixedHint": "Kind, shape, rule and period don't change once created.",
+      "from_source": "Where the number comes from",
+      "source": "Source",
+      "budget": "Budget",
+      "currency": "Currency",
+      "account": "Account",
+      "sourceRequired": "Pick where the number comes from"
     },
     "entry": {
       "day": "Day",
@@ -909,7 +918,12 @@
       "showOlder": "Show older",
       "showLess": "Show less",
       "noPeriodEntries": "Nothing logged in this period.",
-      "entry": "Entry"
+      "entry": "Entry",
+      "sourceEntry": {
+        "budget": "Spent that day",
+        "contributions": "Contributed that day",
+        "balance": "Balance"
+      }
     },
     "charts": {
       "target": "target",
@@ -961,8 +975,32 @@
       "days": "Days that count",
       "since": "Since",
       "targets": "Targets",
-      "targetFrom": "{{target}} from {{date}}"
-    }
+      "targetFrom": "{{target}} from {{date}}",
+      "source": {
+        "manual": "Your entries",
+        "budget": "Finances budget",
+        "contributions": "Finances contributions",
+        "balance": "Finances account balance"
+      }
+    },
+    "sources": {
+      "manual": "I log it",
+      "budget": "Budget",
+      "contributions": "Contributions",
+      "balance": "Account balance"
+    },
+    "sourceHints": {
+      "manual": "You log the value on the day.",
+      "budget": "Spending and amount come from the budget in Finances: change it there, it changes here.",
+      "contributions": "The sum of contributions in the chosen currency, across all accounts.",
+      "balance": "The account balance, investments included, by a deadline."
+    },
+    "sourceNotes": {
+      "unavailable": "No access to this part of Finances.",
+      "missing": "The budget or account no longer exists in Finances."
+    },
+    "financesTag": "Finances",
+    "seeInFinances": "See in Finances"
   },
   "finances": {
     "privacy": {

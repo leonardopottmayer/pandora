@@ -1,10 +1,15 @@
 import { apiClient } from '@/lib/api/client'
-import type { AddEntryRequest, CreateGoalRequest, GoalDto, GoalEntryDto, UpdateGoalRequest } from '../models'
+import type { AddEntryRequest, CreateGoalRequest, GoalDto, GoalEntryDto, GoalSourceOptions, UpdateGoalRequest } from '../models'
 
 const BASE = '/api/v1.0/goals'
 
 export async function listGoals(archived = false): Promise<GoalDto[]> {
   const { data } = await apiClient.get<GoalDto[]>(BASE, { params: { archived } })
+  return data
+}
+
+export async function listSources(): Promise<GoalSourceOptions> {
+  const { data } = await apiClient.get<GoalSourceOptions>(`${BASE}/sources`)
   return data
 }
 
