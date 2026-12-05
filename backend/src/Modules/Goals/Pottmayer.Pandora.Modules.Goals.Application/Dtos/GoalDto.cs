@@ -9,11 +9,13 @@ namespace Pottmayer.Pandora.Modules.Goals.Application.Dtos;
 public sealed record GoalDto(
     Guid Id, string Name, string Kind, string Shape, string Rule, string? Period, string? Unit, string? Color, string? Icon,
     short Weekdays, bool Pace, string Display, DateOnly StartsOn, DateOnly? Deadline, DateTimeOffset? ArchivedAt,
-    IReadOnlyList<GoalTargetDto> Targets, string Source, Guid? SourceRef, string? Currency, string SourceStatus)
+    IReadOnlyList<GoalTargetDto> Targets, string Source, Guid? SourceRef, string? Currency, string SourceStatus,
+    IReadOnlyList<string> ReminderTimes, IReadOnlyList<decimal> QuickValues)
 {
     public static GoalDto From(Goal g, string sourceStatus = "ok", IReadOnlyList<GoalTargetDto>? targets = null) => new(
         g.Id, g.Name, g.Kind.Value, g.Shape.Value, g.Rule.Value, g.Period?.Value, g.Unit, g.Color, g.Icon,
         g.Weekdays, g.Pace, g.Display.Value, g.StartsOn, g.Deadline, g.ArchivedAt,
         targets ?? [.. g.Targets.OrderBy(t => t.StartsOn).Select(t => new GoalTargetDto(t.StartsOn, t.Target, t.TargetMax))],
-        g.Source.Value, g.SourceRef, g.Currency, sourceStatus);
+        g.Source.Value, g.SourceRef, g.Currency, sourceStatus,
+        [.. g.ReminderTimes.Select(t => t.ToString("HH:mm"))], g.QuickValues);
 }

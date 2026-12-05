@@ -26,6 +26,7 @@ using Pottmayer.Pandora.Modules.Agenda.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Agenda.Persistence.DI;
 using Pottmayer.Pandora.Modules.Agenda.Presentation.DI;
 using Pottmayer.Pandora.Modules.Goals.Application.DI;
+using Pottmayer.Pandora.Modules.Goals.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Goals.Persistence.DI;
 using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Integrations.Application.DI;
@@ -104,6 +105,7 @@ builder.AddAdminInfrastructure();
 builder.Services.AddAdminApplication();
 
 builder.Services.AddGoalsPersistence();
+builder.AddGoalsInfrastructure();
 builder.Services.AddGoalsApplication();
 
 // The monolith's messaging transport — the in-process transactional outbox, wired in one place.

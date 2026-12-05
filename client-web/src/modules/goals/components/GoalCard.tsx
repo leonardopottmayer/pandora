@@ -245,9 +245,17 @@ export function GoalCard({
         ) : goal.kind === 'scale' ? (
           <Rate value={loggedToday.at(-1)?.value ?? 0} onChange={(v) => v > 0 && log(v)} aria-label={t('goals.log')} />
         ) : (
-          <Button size="small" icon={<PlusOutlined />} onClick={() => onLog(goal)}>
-            {t('goals.log')}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {/* GO-18: the goal's shortcuts log in one click. */}
+            {goal.quickValues.map((q) => (
+              <Button key={q} size="small" disabled={add.isPending} onClick={() => log(q)}>
+                +{f.amount(goal, q)}
+              </Button>
+            ))}
+            <Button size="small" icon={<PlusOutlined />} onClick={() => onLog(goal)}>
+              {t('goals.log')}
+            </Button>
+          </div>
         )}
       </div>
     </div>

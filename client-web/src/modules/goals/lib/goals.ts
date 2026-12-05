@@ -59,6 +59,9 @@ export function targetOn(goal: Pick<GoalDto, 'targets'>, day: string): GoalTarge
 
 export const isSum = (kind: GoalKind) => kind === 'quantity' || kind === 'duration' || kind === 'check'
 
+/** GO-18: only a quantity or a duration has shortcuts ("+250 ml"). */
+export const hasShortcuts = (kind: GoalKind) => kind === 'quantity' || kind === 'duration'
+
 function byTime(a: GoalEntryDto, b: GoalEntryDto) {
   return (
     a.occurredOn.localeCompare(b.occurredOn) ||

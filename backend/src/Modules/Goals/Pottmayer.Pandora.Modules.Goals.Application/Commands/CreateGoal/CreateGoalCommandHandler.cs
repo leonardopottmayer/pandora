@@ -28,7 +28,8 @@ public sealed class CreateGoalCommandHandler(IUnitOfWorkFactory factory, IEffect
         if (link is null) return Fail(GoalErrors.InvalidSource);
 
         var settings = new GoalSettings(
-            input.Name, input.Unit, input.Color, input.Icon, input.Weekdays, input.Pace, GoalDisplay.FromValue(input.Display), input.Deadline);
+            input.Name, input.Unit, input.Color, input.Icon, input.Weekdays, input.Pace, GoalDisplay.FromValue(input.Display), input.Deadline,
+            input.ReminderTimes, input.QuickValues);
         var created = Goal.Create(
             input.UserId, GoalKind.FromValue(input.Kind), GoalShape.FromValue(input.Shape), GoalRule.FromValue(input.Rule),
             input.Period is null ? null : GoalPeriod.FromValue(input.Period), settings, input.Target, input.TargetMax, today, timeProvider, link);

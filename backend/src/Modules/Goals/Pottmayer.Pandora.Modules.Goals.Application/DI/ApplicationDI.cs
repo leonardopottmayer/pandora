@@ -1,7 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
 using Pottmayer.Pandora.Modules.Goals.Abstractions;
+using Pottmayer.Pandora.Modules.Goals.Application.Assistant;
 using Pottmayer.Pandora.Modules.Goals.Application.Services;
 using Pottmayer.Tars.Core.Mediator.DI;
+using Pottmayer.Tars.Messaging.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
 
@@ -13,8 +16,15 @@ public static class ApplicationDI
     {
         services.AddScoped<GoalSourceFigures>();
 
+        // The Goals contribution to the assistant tool catalog (G3).
+        services.AddScoped<IAssistantTool, LogGoalEntryTool>();
+        services.AddScoped<IAssistantTool, GoalsTodayTool>();
+
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
+
+        // Integration-event subscribers: the reminder buttons (GO-19).
+        services.AddIntegrationEventHandlersFromAssembly(typeof(ApplicationDI).Assembly);
 
         // What an administrator can switch off and grant in this module (see the Admin module).
         services.AddTarsFeatureFlagDefinitions(f => f.Add(GoalsFeatures.Goals));

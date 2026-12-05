@@ -33,6 +33,9 @@ internal sealed class GoalEntityConfiguration : IEntityTypeConfiguration<Goal>
         builder.Property(g => g.Currency).HasColumnName("currency").HasMaxLength(3).IsFixedLength();
         builder.Property(g => g.StartsOn).HasColumnName("starts_on").IsRequired();
         builder.Property(g => g.Deadline).HasColumnName("deadline");
+        builder.Property(g => g.ReminderTimes).HasColumnName("reminder_times").IsRequired();
+        builder.Property(g => g.QuickValues).HasColumnName("quick_values").HasColumnType("numeric(18,4)[]").IsRequired();
+        builder.Property(g => g.LastRemindedAt).HasColumnName("last_reminded_at");
         builder.Property(g => g.ArchivedAt).HasColumnName("archived_at");
         builder.Property(g => g.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(g => g.UpdatedAt).HasColumnName("updated_at");

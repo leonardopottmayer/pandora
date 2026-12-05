@@ -65,6 +65,7 @@ O formato está em todo módulo que tem trabalho para fazer depois:
 | Finances | `fin013_import_file` + `fin014_import_row` | `ImportParsingBackgroundService` processa os arquivos enviados |
 | Agenda | `agd006_reminder` + `agd006x_reminder_dispatch` | `ReminderSweepBackgroundService` dispara o que venceu |
 | Agenda | `agd007_alert` + `agd008_alert_dispatch` | `TaskAlertSweepBackgroundService` e `EventAlertSweepBackgroundService` disparam o que venceu |
+| Goals | `goa001_goal` (`reminder_times`, `last_reminded_at`) | `GoalReminderSweepBackgroundService` envia os lembretes de metas que venceram |
 | Communications | `com001_mailbox` e as tabelas de email | `MailboxSyncBackgroundService` sincroniza cada caixa e depois apara o cache de conteúdo |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborta varreduras cujo agente sumiu |
 

@@ -57,6 +57,7 @@
     <ProjectReference Include="../../Modules/Files/Pottmayer.Pandora.Modules.Files.Presentation/Pottmayer.Pandora.Modules.Files.Presentation.csproj" />
     <!-- Goals module -->
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Application/Pottmayer.Pandora.Modules.Goals.Application.csproj" />
+    <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Infrastructure/Pottmayer.Pandora.Modules.Goals.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Persistence/Pottmayer.Pandora.Modules.Goals.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Presentation/Pottmayer.Pandora.Modules.Goals.Presentation.csproj" />
     <!-- Admin module -->

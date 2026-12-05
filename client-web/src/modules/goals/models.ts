@@ -54,6 +54,10 @@ export interface GoalDto {
   sourceRef: string | null
   currency: string | null
   sourceStatus: GoalSourceStatus
+  /** GO-15: "HH:mm", in the user's time zone, sorted. */
+  reminderTimes: string[]
+  /** GO-18: the shortcuts of a quantity or duration goal. */
+  quickValues: number[]
 }
 
 export interface GoalEntryDto {
@@ -79,6 +83,8 @@ interface GoalSettingsRequest {
   deadline: string | null
   target: number
   targetMax: number | null
+  reminderTimes: string[]
+  quickValues: number[]
 }
 
 export interface CreateGoalRequest extends GoalSettingsRequest {

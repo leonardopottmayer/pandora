@@ -17,4 +17,7 @@ public sealed class GoalRepository(IDataContextAccessor accessor) : StandardRepo
         await WithTargets.Where(g => g.UserId == userId && (g.ArchivedAt != null) == archived)
                          .OrderBy(g => g.CreatedAt)
                          .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Goal>> ListWithRemindersAsync(CancellationToken ct = default) =>
+        await WithTargets.Where(g => g.ArchivedAt == null && g.ReminderTimes.Length > 0).ToListAsync(ct);
 }

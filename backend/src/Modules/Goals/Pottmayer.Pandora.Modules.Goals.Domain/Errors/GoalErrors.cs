@@ -43,6 +43,12 @@ public static class GoalErrors
     public static Error SourceHasNoEntries =>
         Error.Validation("Goals.SourceHasNoEntries", "A goal whose number comes from Finances takes no entries.");
 
+    public static Error InvalidReminders =>
+        Error.Validation("Goals.InvalidReminders", "A manual goal takes up to 6 reminder times; a goal from Finances takes none.");
+
+    public static Error InvalidQuickValues =>
+        Error.Validation("Goals.InvalidQuickValues", "Only a manual quantity or duration goal takes shortcuts: up to 3 values above zero.");
+
     public static Error AlreadyChecked =>
         Error.Conflict("Goals.AlreadyChecked", "This day is already marked.");
 }

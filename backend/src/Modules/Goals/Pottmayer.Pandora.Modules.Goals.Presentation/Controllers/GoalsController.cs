@@ -44,13 +44,13 @@ public sealed class GoalsController(
     public async Task<IActionResult> CreateAsync(CreateGoalRequest r, CancellationToken ct)
         => (await sender.Send(new CreateGoalCommand(new CreateGoalInput(
             UserId, r.Name, r.Kind, r.Shape, r.Rule, r.Period, r.Unit, r.Color, r.Icon, r.Weekdays, r.Pace, r.Display, r.Deadline,
-            r.Target, r.TargetMax, r.Source, r.SourceRef, r.Currency)), ct)).ToActionResult(errorMapper);
+            r.Target, r.TargetMax, r.Source, r.SourceRef, r.Currency, r.ReminderTimes, r.QuickValues)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateGoalRequest r, CancellationToken ct)
         => (await sender.Send(new UpdateGoalCommand(new UpdateGoalInput(
             UserId, id, r.Name, r.Unit, r.Color, r.Icon, r.Weekdays, r.Pace, r.Display, r.Deadline, r.Target, r.TargetMax,
-            r.TargetFrom)), ct)).ToActionResult(errorMapper);
+            r.TargetFrom, r.ReminderTimes, r.QuickValues)), ct)).ToActionResult(errorMapper);
 
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> ArchiveAsync(Guid id, CancellationToken ct)

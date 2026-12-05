@@ -29,6 +29,7 @@ internal static class TemplateCatalog
             ["agenda.reminder.due"] = [Channel.Email, Channel.Telegram],
             ["agenda.task.due"] = [Channel.Email, Channel.Telegram],
             ["agenda.event.due"] = [Channel.Email, Channel.Telegram],
+            ["goals.reminder.due"] = [Channel.Email, Channel.Telegram],
             ["integrations.account-revoked"] = [Channel.Email, Channel.Telegram],
             ["communications.mailbox-auth-failed"] = [Channel.Email, Channel.Telegram],
         };

@@ -65,6 +65,7 @@ The shape is in every module that has work to do later:
 | Finances | `fin013_import_file` + `fin014_import_row` | `ImportParsingBackgroundService` parses uploaded files |
 | Agenda | `agd006_reminder` + `agd006x_reminder_dispatch` | `ReminderSweepBackgroundService` fires what is due |
 | Agenda | `agd007_alert` + `agd008_alert_dispatch` | `TaskAlertSweepBackgroundService` and `EventAlertSweepBackgroundService` fire what is due |
+| Goals | `goa001_goal` (`reminder_times`, `last_reminded_at`) | `GoalReminderSweepBackgroundService` sends the goal reminders that are due |
 | Communications | `com001_mailbox` and the mail tables | `MailboxSyncBackgroundService` syncs each mailbox, then trims the content cache |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborts scans whose agent went quiet |
 
