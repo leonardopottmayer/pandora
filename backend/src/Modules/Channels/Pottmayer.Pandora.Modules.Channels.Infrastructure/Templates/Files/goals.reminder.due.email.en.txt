@@ -1,0 +1,5 @@
+Goal: {{name}}
+A reminder for your goal:
+
+{{name}}
+{{detail}}

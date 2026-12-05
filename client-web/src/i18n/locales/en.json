@@ -460,6 +460,7 @@
       "agenda.reminder": "Reminders",
       "agenda.task": "Tasks",
       "agenda.event": "Events",
+      "goals.reminder": "Goals",
       "communications.mailbox": "Mailboxes"
     },
     "tabSettings": "Settings",
@@ -867,7 +868,16 @@
       "budget": "Budget",
       "currency": "Currency",
       "account": "Account",
-      "sourceRequired": "Pick where the number comes from"
+      "sourceRequired": "Pick where the number comes from",
+      "remind": "Reminders and shortcuts",
+      "reminderTimes": "Remind at",
+      "reminderTimesExtra": "Up to 6 times. On Telegram, only on the goal's days and only while it is not met.",
+      "reminderTimesPlaceholder": "No reminders",
+      "reminderTimesInvalid": "Use times like 14:30",
+      "quickValues": "Shortcuts",
+      "quickValuesExtra": "Up to 3 values (type and press Enter). They become buttons on the reminder and on the card.",
+      "quickValuesPlaceholder": "E.g. 250, 500",
+      "quickValuesInvalid": "Shortcuts must be numbers above zero"
     },
     "entry": {
       "day": "Day",

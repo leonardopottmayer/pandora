@@ -9,7 +9,7 @@ import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { useCreateGoal, useGoalSources, useUpdateGoal } from '../hooks/useGoals'
 import { GOAL_ICONS } from '../lib/icons'
 import { useGoalFormat } from '../hooks/useGoalFormat'
-import { DAY, isSum, targetFrom, targetOn } from '../lib/goals'
+import { DAY, hasShortcuts, isSum, targetFrom, targetOn } from '../lib/goals'
 import {
   EVERY_DAY, GOAL_DISPLAYS, GOAL_KINDS, GOAL_PERIODS, GOAL_SOURCES,
   type GoalDisplay, type GoalDto, type GoalKind, type GoalPeriod, type GoalRule, type GoalShape, type GoalSource,
@@ -35,9 +35,21 @@ interface GoalFormValues {
   display: GoalDisplay
   color?: string | Color
   icon?: string
+  /** GO-15: "HH:mm". */
+  reminderTimes?: string[]
+  /** GO-18: typed as text, so "0,5" works too. */
+  quickValues?: string[]
 }
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+// Every half hour from 06:00 to 23:00; any other "HH:mm" can be typed.
+const TIME_OPTIONS = Array.from({ length: 35 }, (_, i) => {
+  const minutes = 360 + i * 30
+  const value = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${minutes % 60 ? '30' : '00'}`
+  return { value, label: value }
+})
+const toNumber = (v: string) => Number(v.replace(',', '.'))
 
 function FormGroup({ title, children }: { title: string; children: ReactNode }) {
   const { token } = theme.useToken()
@@ -99,6 +111,7 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
       deadline: goal.deadline ? dayjs(goal.deadline) : undefined,
       weekdays: ALL_DAYS.filter((i) => goal.weekdays & (1 << i)), pace: goal.pace, display: goal.display,
       color: goal.color ?? undefined, icon: goal.icon ?? undefined,
+      reminderTimes: goal.reminderTimes, quickValues: goal.quickValues.map(String),
     })
   }, [open, goal, form, timeZone])
 
@@ -126,6 +139,8 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
       // A budget goal's target is the budget's (GO-11); the 1 is ignored.
       target: dailyCheck || src === 'budget' ? 1 : v.target!,
       targetMax: rec && v.rule === 'between' ? v.targetMax! : null,
+      reminderTimes: src === 'manual' ? [...(v.reminderTimes ?? [])].sort() : [],
+      quickValues: src === 'manual' && hasShortcuts(v.kind) ? (v.quickValues ?? []).map(toNumber) : [],
     }
     try {
       if (goal) await update.mutateAsync({ id: goal.id, body: { ...settings, targetFrom: from! } })
@@ -310,6 +325,29 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
             </Form.Item>
           )}
         </FormGroup>
+
+        {!linked && (
+          <FormGroup title={t('goals.form.remind')}>
+            <Form.Item
+              name="reminderTimes"
+              label={t('goals.form.reminderTimes')}
+              extra={t('goals.form.reminderTimesExtra')}
+              rules={[{ validator: (_, v?: string[]) => (!v || v.every((x) => TIME.test(x)) ? Promise.resolve() : Promise.reject(new Error(t('goals.form.reminderTimesInvalid')))) }]}
+            >
+              <Select mode="tags" maxCount={6} options={TIME_OPTIONS} placeholder={t('goals.form.reminderTimesPlaceholder')} tokenSeparators={[' ', ',']} />
+            </Form.Item>
+            {hasShortcuts(kind) && (
+              <Form.Item
+                name="quickValues"
+                label={t('goals.form.quickValues')}
+                extra={t('goals.form.quickValuesExtra')}
+                rules={[{ validator: (_, v?: string[]) => (!v || v.every((x) => toNumber(x) > 0) ? Promise.resolve() : Promise.reject(new Error(t('goals.form.quickValuesInvalid')))) }]}
+              >
+                <Select mode="tags" maxCount={3} open={false} suffixIcon={valueSuffix} placeholder={t('goals.form.quickValuesPlaceholder')} tokenSeparators={[' ', ';']} />
+              </Form.Item>
+            )}
+          </FormGroup>
+        )}
 
         <FormGroup title={t('goals.form.show')}>
           <Form.Item name="display" label={t('goals.form.display')}>

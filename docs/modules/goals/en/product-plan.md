@@ -3,7 +3,7 @@
 [Goals module](../README.md) · [Português](../pt-BR/product-plan.md)
 
 > **Status:** designed with the user on 2026-12-03 (clickable prototype approved the same day).
-> **G1 is built**; G2 is being built; G3–G4 are not.
+> **G1 and G2 are built**; G3 is designed (2026-12-05); G4 is not.
 
 ## Purpose
 
@@ -194,11 +194,82 @@ has no rows in `goa002`, and `ck_goa001_source` enforces the combination (its ta
 - **Card**: a "Finances" tag; the log button becomes "See in Finances"; amounts in the currency.
 - **Detail**: the computed entries, read-only; "How it works" says where the number comes from.
 
+## G3 — Reminders and the Assistant
+
+> Designed with the user on 2026-12-05.
+
+A manual goal can remind the user on Telegram at fixed times, with buttons that log right away, and the
+Assistant logs and answers about goals. It reuses what Agenda already has: the background sweep,
+`NotifyUserRequested` with buttons, and `InboundInteractionReceived` coming back.
+
+### G3 decisions
+
+| Topic | Decision |
+|---|---|
+| When it reminds | **Fixed times per goal** (10:00, 14:00, 18:00), in the user's time zone. An interval ("every 2 h") is left out: it is a list of times. |
+| Buttons | By kind; quantity and duration use **shortcuts the user sets per goal** (up to 3), which are also quick logs on the Today screen. |
+| Finances goals | **No reminders in G3**: there is nothing to log. Progress notices come later. |
+| Assistant | **Log and ask**: `log_goal_entry` and `goals_today`. Creating a goal by voice comes later. |
+
+### G3 rules
+
+| # | Rule | Why |
+|---|---|---|
+| GO-15 | A **manual** goal has 0 to 6 **reminder times** (hour and minute, in the user's time zone). A reminder goes out only on a day that counts (GO-5), between the goal's start and deadline, and never for an archived goal or one with a source (GO-10). | A reminder is for logging; a Finances goal has nothing to log. |
+| GO-16 | The reminder **is skipped when the goal is already done**: `at-least` with the period's target met; the other rules (`at-most`, `between`, `reach`), with any entry today. | "Only while not met"; for a limit or a measure, logging today is the task. |
+| GO-17 | A missed time (server down) still goes out up to **30 min** late; with several late, only the latest goes. Each time goes out once a day. | A 10:00 reminder at 15:00 does not help; three in a row annoy. |
+| GO-18 | A manual `quantity` or `duration` goal has up to **3 shortcuts** (values > 0, in the goal's unit; minutes for duration). | The real amounts ("a glass", "a bottle"). |
+| GO-19 | Reminder **buttons**: `check` → "Done"; `scale` → 1 to 5; `quantity`/`duration` → the shortcuts; `value` → none (the text asks for a reply with the number, which the Assistant logs). A tap logs on the user's today (GO-3); each button works once (Channels consumes it). The message says what is left on an `at-least` sum. | One tap, without opening the app. |
+
+The "done" of GO-16 is computed in the backend for the current period only (sum, days or last value of
+the period); streak and projection stay on the front.
+
+### Data model (G3)
+
+New migration `ALTER TABLE goa001_goal`:
+
+| Column | Type | Note |
+|---|---|---|
+| `reminder_times` | time[] not null default `'{}'` | the times (GO-15) |
+| `quick_values` | numeric(18,4)[] not null default `'{}'` | the shortcuts (GO-18) |
+| `last_reminded_at` | timestamptz null | the slot of the last reminder sent (GO-17) |
+
+Migrations `20261206120000-alter-table-goa001-goal-add-reminders` and `20261206120001-create-table-goals-tars-outbox-message` (Goals now publishes events, through the outbox); `ck_goa001_reminders` keeps up to 6 times, up to 3 shortcuts and neither on a goal with a source.
+
+### Backend (G3)
+
+- **Sweep**: `GoalReminderSweepBackgroundService`, every minute like Agenda's, finds the due times
+  (GO-15 to GO-17) and publishes `NotifyUserRequested` in the `goals.reminder` category
+  (`GoalsCategories`), with a `goals.reminder.due` template in Channels' `TemplateCatalog` (email and
+  Telegram) and the GO-19 buttons.
+- **Button**: `GoalInteractionHandler` handles `InboundInteractionReceived` owned by `goals` with a
+  `goal|{id}|{value}` payload; it logs through `AddEntry`.
+- The sweep lives in the new `Goals.Infrastructure` project (`Jobs/`), like Agenda's.
+- **Assistant** (`AssistantDomain.Goals`, not shared with the model yet: results go only to the user):
+  - `log_goal_entry`: the goal by name (manual and active only) and the value; confirms only when the
+    name is ambiguous. Permission `goals.entries.create`.
+  - `goals_today`: the goals that count today, with the period's value and the target, through the
+    `GetToday` query (Finances goals included). Permission `goals.goals.read`.
+
+### API (G3)
+
+| Method | Route | What |
+|---|---|---|
+| POST, PUT | `/goals`, `/goals/{id}` | Accept `reminderTimes` (`["10:00","14:00"]`) and `quickValues` (GO-15, GO-18); refused on a goal with a source |
+| GET | `/goals` | Each goal carries `reminderTimes` and `quickValues` |
+
+### Screens (G3)
+
+- **Form**: "Reminders" (up to 6 times) and "Shortcuts" (up to 3 values, `quantity` and `duration`
+  only) blocks; hidden on a goal with a source.
+- **Today**: the shortcuts become buttons ("+250 ml") on the card, next to log.
+- **Detail**: "How it works" shows the times.
+
 ## Phases
 
 | Phase | What | Status |
 |---|---|---|
 | **G1** | Manual goals (five kinds, two shapes), entries, Today, detail, form, archive | Built |
-| **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | In progress |
-| **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | — |
+| **G2** | Goals from Finances: contributions, spending per category (budgets, without a copy), account balance; a goal with a source has no entries | Built |
+| **G3** | Reminders through Channels (times, "only while not met", log buttons on Telegram); Assistant tool "log 500 ml of water" | Designed |
 | **G4** | Agenda (completed tasks) and Notes as sources; the goals' cards on the Home screen | — |

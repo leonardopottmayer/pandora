@@ -99,6 +99,7 @@
     <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Abstractions/Pottmayer.Pandora.Modules.Goals.Abstractions.csproj" />
     <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Domain/Pottmayer.Pandora.Modules.Goals.Domain.csproj" />
     <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Application/Pottmayer.Pandora.Modules.Goals.Application.csproj" />
+    <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Infrastructure/Pottmayer.Pandora.Modules.Goals.Infrastructure.csproj" />
     <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Persistence/Pottmayer.Pandora.Modules.Goals.Persistence.csproj" />
     <Project Path="src/Modules/Goals/Pottmayer.Pandora.Modules.Goals.Presentation/Pottmayer.Pandora.Modules.Goals.Presentation.csproj" />
   </Folder>

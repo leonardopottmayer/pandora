@@ -16,6 +16,8 @@ public sealed partial class Goal : AggregateRoot<Guid>
     public const int UnitMaxLength = 20;
     public const int IconMaxLength = 30;
     public const short EveryDay = 127;
+    public const int MaxReminderTimes = 6;
+    public const int MaxQuickValues = 3;
 
     public Guid UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
@@ -45,6 +47,16 @@ public sealed partial class Goal : AggregateRoot<Guid>
     public DateOnly StartsOn { get; private set; }
 
     public DateOnly? Deadline { get; private set; }
+
+    /// <summary>GO-15: when to remind, in the user's time zone, sorted.</summary>
+    public TimeOnly[] ReminderTimes { get; private set; } = [];
+
+    /// <summary>GO-18: the shortcuts of a quantity or duration goal.</summary>
+    public decimal[] QuickValues { get; private set; } = [];
+
+    /// <summary>GO-17: the time slot of the last reminder sent, so none goes out twice.</summary>
+    public DateTimeOffset? LastRemindedAt { get; private set; }
+
     public DateTimeOffset? ArchivedAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
@@ -115,6 +127,9 @@ public sealed partial class Goal : AggregateRoot<Guid>
         return null;
     }
 
+    /// <summary>GO-17: records the slot a reminder went out for.</summary>
+    public void MarkReminded(DateTimeOffset slot) => LastRemindedAt = slot;
+
     public void SetArchived(bool archived, TimeProvider timeProvider)
     {
         ArchivedAt = archived ? ArchivedAt ?? timeProvider.GetUtcNow() : null;
@@ -148,6 +163,14 @@ public sealed partial class Goal : AggregateRoot<Guid>
             || s.Weekdays is < 1 or > EveryDay)
             return GoalErrors.InvalidAppearance;
 
+        // GO-15, GO-18: whole minutes, no repeats; only a manual goal is reminded, only a sum of the user's has shortcuts.
+        TimeOnly[] times = [.. (s.ReminderTimes ?? []).Select(t => new TimeOnly(t.Hour, t.Minute)).Distinct().Order()];
+        if (times.Length > MaxReminderTimes || (HasSource && times.Length > 0)) return GoalErrors.InvalidReminders;
+        decimal[] quick = [.. (s.QuickValues ?? []).Distinct()];
+        if (quick.Length > 0 && (HasSource || (Kind != GoalKind.Quantity && Kind != GoalKind.Duration)
+            || quick.Length > MaxQuickValues || quick.Any(v => v <= 0)))
+            return GoalErrors.InvalidQuickValues;
+
         if (Shape == GoalShape.Deadline ? s.Deadline is not { } deadline || deadline <= StartsOn : s.Deadline is not null)
             return Shape == GoalShape.Deadline ? GoalErrors.InvalidDeadline : GoalErrors.InvalidShape;
 
@@ -159,6 +182,8 @@ public sealed partial class Goal : AggregateRoot<Guid>
         Pace = s.Pace;
         Display = s.Display;
         Deadline = s.Deadline;
+        ReminderTimes = times;
+        QuickValues = quick;
         return null;
     }
 

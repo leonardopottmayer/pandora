@@ -11,7 +11,7 @@ function goal(over: Partial<GoalDto> = {}): GoalDto {
     id: 'g', name: 'Água', kind: 'quantity', shape: 'recurring', rule: 'at-least', period: 'day', unit: 'L', color: null,
     icon: null, weekdays: 127, pace: true, display: 'ring', startsOn: '2026-11-01', deadline: null, archivedAt: null,
     targets: [{ startsOn: '2026-11-01', target: 3, targetMax: null }], source: 'manual', sourceRef: null, currency: null,
-    sourceStatus: 'ok', ...over,
+    sourceStatus: 'ok', reminderTimes: [], quickValues: [], ...over,
   }
 }
 

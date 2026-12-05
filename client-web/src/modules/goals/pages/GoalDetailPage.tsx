@@ -249,6 +249,8 @@ export function GoalDetailPage() {
   if (g.period === 'day' && g.weekdays !== EVERY_DAY)
     howItWorks.push([t('goals.howItWorks.days'), [0, 1, 2, 3, 4, 5, 6].filter((i) => g.weekdays & (1 << i)).map((i) => t(`goals.wd.${i}`)).join(', ')])
   if (g.currency) howItWorks.push([t('goals.form.currency'), g.currency])
+  if (g.reminderTimes.length) howItWorks.push([t('goals.form.reminderTimes'), g.reminderTimes.join(', ')])
+  if (g.quickValues.length) howItWorks.push([t('goals.form.quickValues'), g.quickValues.map((q) => `+${f.amount(g, q)}`).join(', ')])
   howItWorks.push([t('goals.howItWorks.since'), dayjs(g.startsOn).format('DD/MM/YYYY')])
   if (g.targets.length > 1)
     howItWorks.push([

@@ -22,7 +22,8 @@ public sealed class UpdateGoalCommandHandler(IUnitOfWorkFactory factory, IEffect
 
         var today = await timeZones.ResolveTodayAsync(input.UserId, timeProvider.GetUtcNow(), ct);
         var settings = new GoalSettings(
-            input.Name, input.Unit, input.Color, input.Icon, input.Weekdays, input.Pace, GoalDisplay.FromValue(input.Display), input.Deadline);
+            input.Name, input.Unit, input.Color, input.Icon, input.Weekdays, input.Pace, GoalDisplay.FromValue(input.Display), input.Deadline,
+            input.ReminderTimes, input.QuickValues);
         var targetFrom = input.TargetFrom > today ? today : input.TargetFrom;
 
         var result = await factory.ExecuteAsync(GoalsModule.DatabaseKey, async (ctx, token) =>
