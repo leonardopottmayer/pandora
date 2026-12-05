@@ -216,7 +216,7 @@ segundo plano, o `NotifyUserRequested` com botões e o `InboundInteractionReceiv
 
 | # | Regra | Por quê |
 |---|---|---|
-| GO-15 | Uma meta **manual** tem de 0 a 6 **horários de lembrete** (hora e minuto, no fuso do usuário). O lembrete só sai num dia que conta (GO-5), entre o início e o prazo da meta, e nunca numa meta arquivada ou com fonte (GO-10). | Lembrar é para registrar; uma meta do Finances não tem o que registrar. |
+| GO-15 | Uma meta **manual** tem de 0 a 24 **horários de lembrete** (hora e minuto, no fuso do usuário). O lembrete só sai num dia que conta (GO-5), entre o início e o prazo da meta, e nunca numa meta arquivada ou com fonte (GO-10). | Lembrar é para registrar; uma meta do Finances não tem o que registrar. |
 | GO-16 | O lembrete **é pulado se a meta já está feita**: `at-least` com o alvo do período batido; as outras regras (`at-most`, `between`, `reach`), com algum registro hoje. | "Só enquanto não bateu"; para um limite ou uma medida, registrar hoje já é a tarefa. |
 | GO-17 | Um horário perdido (servidor parado) só sai até **30 min** depois; com vários atrasados, sai só o mais recente. Cada horário sai uma vez por dia. | Um lembrete das 10:00 às 15:00 não ajuda; três seguidos irritam. |
 | GO-18 | Uma meta `quantity` ou `duration` manual tem até **3 atalhos** (valores > 0, na unidade da meta; minutos na duração). | Os valores de verdade ("um copo", "uma garrafa"). |
@@ -235,7 +235,7 @@ Migration nova `ALTER TABLE goa001_goal`:
 | `quick_values` | numeric(18,4)[] not null default `'{}'` | os atalhos (GO-18) |
 | `last_reminded_at` | timestamptz null | o horário do último lembrete enviado (GO-17) |
 
-Migrations `20261206120000-alter-table-goa001-goal-add-reminders` e `20261206120001-create-table-goals-tars-outbox-message` (o Goals passa a publicar eventos, pelo outbox); `ck_goa001_reminders` garante até 6 horários, até 3 atalhos e nenhum dos dois numa meta com fonte.
+Migrations `20261206120000-alter-table-goa001-goal-add-reminders` e `20261206120001-create-table-goals-tars-outbox-message` (o Goals passa a publicar eventos, pelo outbox); `ck_goa001_reminders` garante até 24 horários (eram 6; subiu com `20261207120000-alter-table-goa001-goal-reminders-limit`), até 3 atalhos e nenhum dos dois numa meta com fonte.
 
 ### Backend (G3)
 
@@ -261,7 +261,7 @@ Migrations `20261206120000-alter-table-goa001-goal-add-reminders` e `20261206120
 
 ### Telas (G3)
 
-- **Formulário**: blocos "Lembretes" (até 6 horários) e "Atalhos" (até 3 valores, só `quantity` e
+- **Formulário**: blocos "Lembretes" (até 24 horários) e "Atalhos" (até 3 valores, só `quantity` e
   `duration`); escondidos numa meta com fonte.
 - **Hoje**: os atalhos viram botões ("+250 ml") no cartão, ao lado de registrar.
 - **Detalhe**: "Como funciona" mostra os horários.

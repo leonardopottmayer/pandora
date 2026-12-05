@@ -16,7 +16,7 @@ public sealed partial class Goal : AggregateRoot<Guid>
     public const int UnitMaxLength = 20;
     public const int IconMaxLength = 30;
     public const short EveryDay = 127;
-    public const int MaxReminderTimes = 6;
+    public const int MaxReminderTimes = 24;
     public const int MaxQuickValues = 3;
 
     public Guid UserId { get; private set; }
