@@ -47,6 +47,11 @@ export const router = createBrowserRouter([
       // Channels
       { path: 'channels/notifications', lazy: page(() => import('@/modules/channels/pages/NotificationsPage'), 'NotificationsPage') },
 
+      // Goals
+      { path: 'goals', lazy: page(() => import('@/modules/goals/pages/GoalsTodayPage'), 'GoalsTodayPage') },
+      { path: 'goals/all', lazy: page(() => import('@/modules/goals/pages/GoalsAllPage'), 'GoalsAllPage') },
+      { path: 'goals/:id', lazy: page(() => import('@/modules/goals/pages/GoalDetailPage'), 'GoalDetailPage') },
+
       // Finances (telas reais substituem o placeholder conforme cada area e implementada)
       { path: 'finances/overview', lazy: page(() => import('@/modules/finances/pages/overview/OverviewPage'), 'OverviewPage') },
       { path: 'finances/budgets', lazy: page(() => import('@/modules/finances/pages/budgets/BudgetsPage'), 'BudgetsPage') },

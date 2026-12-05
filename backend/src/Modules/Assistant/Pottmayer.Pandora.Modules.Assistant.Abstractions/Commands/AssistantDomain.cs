@@ -10,4 +10,7 @@ public enum AssistantDomain
     Agenda,
     Finances,
     Notes,
+
+    /// <summary>Goals (G3). Not shared with the model yet: its results go only to the user.</summary>
+    Goals,
 }

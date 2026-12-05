@@ -110,4 +110,46 @@
   <data name="Notes.InvalidPrompt" xml:space="preserve">
     <value>Escreva um prompt com até 8000 caracteres.</value>
   </data>
+  <data name="Goals.NotFound" xml:space="preserve">
+    <value>Meta não encontrada.</value>
+  </data>
+  <data name="Goals.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 80 caracteres.</value>
+  </data>
+  <data name="Goals.InvalidOption" xml:space="preserve">
+    <value>O tipo, a regra, o período ou a exibição não é um valor aceito.</value>
+  </data>
+  <data name="Goals.InvalidShape" xml:space="preserve">
+    <value>Uma meta recorrente precisa de período e da regra pelo menos, no máximo ou entre; uma meta com prazo precisa de prazo e da regra chegar a.</value>
+  </data>
+  <data name="Goals.InvalidDeadline" xml:space="preserve">
+    <value>O prazo precisa ser depois do início da meta.</value>
+  </data>
+  <data name="Goals.InvalidTarget" xml:space="preserve">
+    <value>O alvo não vale para esta meta.</value>
+  </data>
+  <data name="Goals.InvalidAppearance" xml:space="preserve">
+    <value>A unidade, a cor, o ícone ou os dias da semana não são válidos.</value>
+  </data>
+  <data name="Goals.EntryNotFound" xml:space="preserve">
+    <value>Registro não encontrado.</value>
+  </data>
+  <data name="Goals.InvalidEntryValue" xml:space="preserve">
+    <value>O valor não vale para esta meta.</value>
+  </data>
+  <data name="Goals.EntryInFuture" xml:space="preserve">
+    <value>Não dá para registrar num dia depois de hoje.</value>
+  </data>
+  <data name="Goals.InvalidRange" xml:space="preserve">
+    <value>O intervalo de datas é inválido ou longo demais.</value>
+  </data>
+  <data name="Goals.InvalidSource" xml:space="preserve">
+    <value>A fonte não existe, não está disponível ou não combina com este tipo de meta.</value>
+  </data>
+  <data name="Goals.SourceHasNoEntries" xml:space="preserve">
+    <value>Uma meta cujo número vem do Finances não aceita registros.</value>
+  </data>
+  <data name="Goals.AlreadyChecked" xml:space="preserve">
+    <value>Este dia já está marcado.</value>
+  </data>
 </root>
