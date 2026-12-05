@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
@@ -31,6 +32,13 @@ public static class InfrastructureDI
 
         return builder;
     }
+
+    /// <summary>
+    /// Records every request made with an API key (<see cref="ApiKeyUsageMiddleware"/>). Goes right after
+    /// authentication, before the rate limiter, so refused requests are recorded too.
+    /// </summary>
+    public static IApplicationBuilder UseIdentityApiKeyUsageLog(this IApplicationBuilder app) =>
+        app.UseMiddleware<ApiKeyUsageMiddleware>();
 
     private static IHostApplicationBuilder AddIdentityOptions(this IHostApplicationBuilder builder)
     {

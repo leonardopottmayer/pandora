@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.SignIn;
+using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Application.Devices;
 using Pottmayer.Pandora.Modules.Identity.Application.Options;
 using Pottmayer.Pandora.Modules.Identity.Application.Preferences;
@@ -22,6 +23,7 @@ public static class ApplicationDI
 
         // The port other modules consume to check a device is the user's (e.g. Files roots).
         services.AddScoped<IDeviceReader, DeviceReader>();
+        services.AddScoped<ApiKeyUsageRecorder>();
 
         // The port Admin consumes to find the accounts its bootstrap must promote.
         services.AddScoped<IUserDirectory, UserDirectory>();

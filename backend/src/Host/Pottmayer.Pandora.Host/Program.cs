@@ -238,6 +238,7 @@ if (app.Environment.IsDevelopment())
 app.UseCors("PandoraClient");
 
 app.UseAuthentication();
+app.UseIdentityApiKeyUsageLog();
 // After authentication, so the per-user limits know the user.
 app.UseRateLimiter();
 app.UseAuthorization();

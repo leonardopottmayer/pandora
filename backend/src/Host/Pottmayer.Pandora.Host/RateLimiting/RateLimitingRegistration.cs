@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Localization.Abstractions;
 using Pottmayer.Tars.Web.Http;
@@ -11,8 +12,8 @@ using Pottmayer.Tars.Web.Http.Abstractions;
 namespace Pottmayer.Pandora.Host.RateLimiting;
 
 /// <summary>
-/// ASP.NET Core's rate limiter, with Pandora's three limits: every <c>/api</c> request, the auth
-/// endpoints and the Assistant. Counters are per process, in memory: a restart resets them, and a
+/// ASP.NET Core's rate limiter, with Pandora's limits: every <c>/api</c> request (per API key when one
+/// is used, per user otherwise), the auth endpoints and the Assistant. Counters are per process, in memory: a restart resets them, and a
 /// second instance would count on its own.
 /// </summary>
 /// <remarks>
@@ -33,9 +34,9 @@ internal static class RateLimitingRegistration
             limiter.OnRejected = WriteRejectionAsync;
 
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
-                http.Request.Path.StartsWithSegments("/api")
-                    ? Partition(http, o => o.Api, $"api:{UserOrIp(http)}")
-                    : RateLimitPartition.GetNoLimiter("none"));
+                !http.Request.Path.StartsWithSegments("/api") ? RateLimitPartition.GetNoLimiter("none")
+                : http.User.FindFirstValue(ApiKeyClaims.KeyId) is { } keyId ? Partition(http, o => o.ApiKey, $"key:{keyId}")
+                : Partition(http, o => o.Api, $"api:{UserOrIp(http)}"));
 
             limiter.AddPolicy(RateLimitPolicies.Auth, http => Partition(http, o => o.Auth, $"auth:{Ip(http)}"));
             limiter.AddPolicy(RateLimitPolicies.Assistant, http => Partition(http, o => o.Assistant, $"assistant:{UserOrIp(http)}"));
