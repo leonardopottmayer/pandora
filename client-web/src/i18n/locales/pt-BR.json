@@ -2412,6 +2412,7 @@
     "icon": "Ícone da página",
     "iconPlaceholder": "Digite ou cole um emoji (Win+.)",
     "iconRemove": "Remover ícone",
+    "iconPicker": {"tabs":{"emoji":"Emoji","icons":"Ícones","image":"Imagem"},"search":"Buscar ícones (em inglês: home, star, book…)","emojiSearch":"Buscar emoji","libraries":{"all":"Todos","ant":"Ant","fa":"Font Awesome"},"color":"Cor","colors":{"none":"Cor do texto","gray":"Cinza","brown":"Marrom","orange":"Laranja","yellow":"Amarelo","green":"Verde","blue":"Azul","purple":"Roxo","pink":"Rosa","red":"Vermelho"},"count_one":"{{count}} ícone","count_other":"{{count}} ícones","none":"Nenhum ícone encontrado.","loading":"Carregando ícones…","chooseImage":"Escolher ou enviar imagem","imageHint":"Uma imagem da biblioteca do Notes, de preferência quadrada."},
     "searchByTag": "Filtrar por tag",
     "tagFilter": "Filtrar por tag",
     "tagFilterEmpty": "Nenhuma página tem todas as tags selecionadas.",

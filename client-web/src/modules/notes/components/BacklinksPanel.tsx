@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Collapse, Flex, Typography, theme } from 'antd'
 import { FileTextOutlined, LinkOutlined } from '@ant-design/icons'
 import { useBacklinks } from '../hooks/usePages'
+import { NotesIcon } from './NotesIcon'
 
 interface BacklinksPanelProps {
   pageId: string
@@ -41,7 +42,7 @@ export function BacklinksPanel({ pageId, onSelect }: BacklinksPanelProps) {
                     key={`${backlink.pageId}-${backlink.kind}`}
                     type="link"
                     size="small"
-                    icon={backlink.icon ? <span>{backlink.icon}</span> : <FileTextOutlined />}
+                    icon={<NotesIcon icon={backlink.icon} fallback={<FileTextOutlined />} />}
                     onClick={() => onSelect(backlink.pageId)}
                     style={{ opacity: backlink.isArchived ? 0.5 : 1 }}
                   >

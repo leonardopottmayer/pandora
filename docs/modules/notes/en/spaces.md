@@ -51,7 +51,7 @@ needs resolving.
 | Use case | Type | Notes |
 |---|---|---|
 | `CreateSpace` | Command | The user's first one becomes the default. |
-| `UpdateSpace` | Command | Name, emoji icon, hex color (`#rrggbb`) and description. |
+| `UpdateSpace` | Command | Name, icon (same kinds as a page's), hex color (`#rrggbb`) and description. |
 | `SetDefaultSpace` | Command | Two transactions, see §2. |
 | `SetSpaceArchived` | Command | Refuses the default. |
 | `DeleteSpace` | Command | Refuses the default and a space with pages. |

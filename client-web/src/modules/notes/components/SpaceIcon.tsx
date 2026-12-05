@@ -1,5 +1,6 @@
 import { theme } from 'antd'
 import type { SpaceDto } from '../models'
+import { NotesIcon } from './NotesIcon'
 
 /** A space's emoji on a faint fill of its color; with no emoji, the first letter of its name. */
 export function SpaceIcon({ space, size = 32 }: { space: Pick<SpaceDto, 'name' | 'icon' | 'color'>; size?: number }) {
@@ -18,7 +19,7 @@ export function SpaceIcon({ space, size = 32 }: { space: Pick<SpaceDto, 'name' |
         color: token.colorText,
       }}
     >
-      {space.icon ?? space.name.trim().charAt(0).toUpperCase()}
+      <NotesIcon icon={space.icon} fallback={space.name.trim().charAt(0).toUpperCase()} />
     </span>
   )
 }

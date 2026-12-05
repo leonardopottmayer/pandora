@@ -45,7 +45,7 @@ coluna nova entra no `CREATE TABLE` original da tabela.
 | `content` | jsonb | O [documento de blocos](blocks.md); padrão `{"version": 1, "blocks": []}` |
 | `content_text` | text | Texto de busca derivado dos blocos |
 | `search_vector` | tsvector, gerada | `to_tsvector('simple', title || ' ' || content_text)` |
-| `icon` | varchar(50) NULL | Um emoji |
+| `icon` | varchar(50) NULL | Um emoji, `ant:{Nome}[:{cor}]`, `fas:`, `far:` ou `fab:{nome}[:{cor}]` (Font Awesome Free) ou `media:{id}` (imagem da biblioteca, contada como uso dela). Mesmo formato para espaços e pastas; lido em `client-web` `lib/pageIcon.ts` |
 | `order_index` | int | Posição entre os irmãos |
 | `is_favorite`, `is_template` | boolean | |
 | `archived_at`, `deleted_at` | timestamptz NULL | Excluída = na lixeira |

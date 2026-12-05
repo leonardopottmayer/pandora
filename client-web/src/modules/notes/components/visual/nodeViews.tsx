@@ -11,6 +11,7 @@ import { timeAgo } from '../../lib/timeAgo'
 import { fileGlyph, mediaFileName, mediaPath } from '../../lib/media'
 import { downloadMedia } from '../../services/media.service'
 import { useVisualEditorContext } from './visualContext'
+import { NotesIcon } from '../NotesIcon'
 
 // How our own nodes draw inside the editor.
 
@@ -27,7 +28,7 @@ export function MentionView({ node }: NodeViewProps) {
       title={page ? page.title : t(publicView ? 'notes.public.privatePage' : 'notes.visual.missingPage')}
       onClick={() => page && onOpenPage(page.id)}
     >
-      <span className="notes-mention-icon" aria-hidden="true">{page?.icon ?? '📄'}</span>
+      <span className="notes-mention-icon" aria-hidden="true"><NotesIcon icon={page?.icon} fallback="📄" /></span>
       {page ? page.title || t('notes.untitled') : t(publicView ? 'notes.public.privatePage' : 'notes.visual.missingPage')}
     </NodeViewWrapper>
   )
@@ -171,7 +172,7 @@ export function PageLinkView({ node, selected, editor, getPos, updateAttributes 
         onClick={() => page && onOpenPage(page.id)}
         onKeyDown={(event) => event.key === 'Enter' && page && onOpenPage(page.id)}
       >
-        <span className="notes-page-link-icon" aria-hidden="true">{page?.icon ?? '📄'}</span>
+        <span className="notes-page-link-icon" aria-hidden="true"><NotesIcon icon={page?.icon} fallback="📄" /></span>
         <span className="notes-page-link-body">
           <span className="notes-page-link-title">{page ? page.title || t('notes.untitled') : t(publicView ? 'notes.public.privatePage' : 'notes.visual.missingPage')}</span>
           {page && (

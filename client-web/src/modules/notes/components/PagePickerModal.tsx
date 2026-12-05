@@ -8,6 +8,7 @@ import { buildTree } from '../lib/buildTree'
 import { filterPages } from '../lib/filterPages'
 import type { PageSummaryDto, PageTreeNode } from '../models'
 import { SpaceIcon } from './SpaceIcon'
+import { NotesIcon } from './NotesIcon'
 
 interface PagePickerModalProps {
   open: boolean
@@ -20,7 +21,7 @@ function PageLabel({ page }: { page: PageSummaryDto }) {
   const { t } = useTranslation()
   return (
     <span className="flex min-w-0 items-center gap-2" style={{ opacity: page.isArchived ? 0.5 : 1 }}>
-      <span className="shrink-0">{page.icon ?? <FileTextOutlined />}</span>
+      <span className="shrink-0"><NotesIcon icon={page.icon} fallback={<FileTextOutlined />} /></span>
       <span className="truncate">{page.title || t('notes.untitled')}</span>
     </span>
   )

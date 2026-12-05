@@ -4,6 +4,7 @@ import { DeleteOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { useTrash, useTrashAction } from '../hooks/usePages'
 import { timeAgo } from '../lib/timeAgo'
+import { NotesIcon } from './NotesIcon'
 
 interface TrashDrawerProps {
   open: boolean
@@ -57,7 +58,7 @@ export function TrashDrawer({ open, onClose, onRestored }: TrashDrawerProps) {
         <ul className="m-0 flex list-none flex-col p-0">
           {items.map((item) => (
             <li key={item.id} className="flex items-center gap-3 py-2.5" style={{ borderBottom: '1px solid var(--ant-color-border-secondary)' }}>
-              <span aria-hidden="true" className="text-lg">{item.icon ?? '📄'}</span>
+              <span aria-hidden="true" className="text-lg"><NotesIcon icon={item.icon} fallback="📄" /></span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <Typography.Text className="truncate">{item.title || t('notes.untitled')}</Typography.Text>
                 <Typography.Text type="secondary" className="text-xs">

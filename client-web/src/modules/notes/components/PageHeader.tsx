@@ -4,6 +4,7 @@ import type { TagDto } from '../models'
 import { tagSlug } from '../lib/tags'
 import { timeAgo } from '../lib/timeAgo'
 import { PageIconPicker } from './PageIconPicker'
+import { NotesIcon } from './NotesIcon'
 
 interface PageHeaderProps {
   icon: string | null
@@ -83,7 +84,7 @@ export function PageHeader({
           <PageIconPicker value={icon} onChange={onIconChange} size="large" />
         </div>
       ) : (
-        icon && <span className="text-4xl leading-none">{icon}</span>
+        icon && <NotesIcon icon={icon} className="text-4xl leading-none" />
       )}
 
       {editable ? (
