@@ -55,9 +55,6 @@ public static class IdentityErrors
     public static Error InvalidDeviceForm =>
         Error.Validation("Identity.InvalidDeviceForm", "The device form must be one of: desktop, headless, mobile.");
 
-    public static Error InvalidDeviceScope =>
-        Error.Validation("Identity.InvalidDeviceScope", "Device scopes are lower-case, dot-separated names such as 'files.agent'.");
-
     public static Error DeviceNotFound =>
         Error.NotFound("Identity.DeviceNotFound", "The device was not found.");
 }

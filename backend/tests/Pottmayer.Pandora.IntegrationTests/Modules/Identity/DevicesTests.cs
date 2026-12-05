@@ -35,7 +35,7 @@ public sealed class DevicesTests : IAsyncLifetime
     public async Task A_paired_key_reaches_device_endpoints_only_until_revoked()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
-        var paired = await PairAsync(scopes: ["files.agent"]);
+        var paired = await PairAsync();
         _device.DefaultRequestHeaders.Add("X-Api-Key", paired.Key);
 
         // The device sees itself.
@@ -43,7 +43,8 @@ public sealed class DevicesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         var device = (await me.Content.ReadFromJsonAsync<Envelope<DeviceData>>())!.Data;
         Assert.Equal(paired.Device.Id, device.Id);
-        Assert.Equal(["files.agent"], device.Scopes);
+        // A device key lists what the Files agent needs.
+        Assert.Equal(["files.roots.read", "files.scans.run"], device.Scopes);
         Assert.NotNull(device.LastSeenAt);
 
         // A device key is not a session: session endpoints reject it.
@@ -70,22 +71,20 @@ public sealed class DevicesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Pairing_validates_platform_and_scopes()
+    public async Task Pairing_validates_platform()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
 
-        var badPlatform = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "amiga", form = "desktop", scopes = Array.Empty<string>() });
-        var badScope = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "windows", form = "desktop", scopes = new[] { "Files Agent" } });
+        var badPlatform = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "amiga", form = "desktop" });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badPlatform.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, badScope.StatusCode);
     }
 
     [Fact]
     public async Task Another_users_device_cannot_be_revoked()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
-        var alices = await PairAsync(scopes: []);
+        var alices = await PairAsync();
 
         var bob = _factory.CreateClient();
         await IdentityHelper.AuthenticateAsync(bob, _factory.ConnectionString, "bob@example.com", "bob");
@@ -93,9 +92,9 @@ public sealed class DevicesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await bob.DeleteAsync($"{DevicesUrl}/{alices.Device.Id}")).StatusCode);
     }
 
-    private async Task<Registration> PairAsync(string[] scopes)
+    private async Task<Registration> PairAsync()
     {
-        var response = await _user.PostAsJsonAsync(DevicesUrl, new { name = "HOMELAB", platform = "windows", form = "desktop", scopes });
+        var response = await _user.PostAsJsonAsync(DevicesUrl, new { name = "HOMELAB", platform = "windows", form = "desktop" });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var registration = (await response.Content.ReadFromJsonAsync<Envelope<Registration>>())!.Data;
         Assert.StartsWith("pdk_", registration.Key);

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
-using Pottmayer.Pandora.Modules.Identity.Application.Devices;
+using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Services;
 using Pottmayer.Pandora.Modules.Identity.Infrastructure.Jobs;
 using Pottmayer.Pandora.Modules.Identity.Infrastructure.Security;
@@ -86,7 +86,7 @@ public static class InfrastructureDI
 
     private static IServiceCollection AddDeviceAuthorization(this IServiceCollection services)
     {
-        services.AddScoped<IApiKeyValidator, DeviceApiKeyValidator>();
+        services.AddScoped<IApiKeyValidator, ApiKeyValidator>();
         services.AddSingleton<IAuthorizationPolicyProvider, DevicePolicyProvider>();
 
         return services;

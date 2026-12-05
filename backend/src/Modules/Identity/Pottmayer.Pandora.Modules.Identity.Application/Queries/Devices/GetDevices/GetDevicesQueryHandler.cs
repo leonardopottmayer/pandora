@@ -12,10 +12,18 @@ public sealed class GetDevicesQueryHandler(IUnitOfWorkFactory factory)
 {
     protected override async Task<Result<IReadOnlyList<DeviceDto>>> HandleAsync(GetDevicesQuery request, CancellationToken cancellationToken)
     {
-        var devices = await factory.ExecuteAsync(IdentityModule.DatabaseKey, (ctx, ct) =>
-            ctx.AcquireRepository<IDeviceRepository>().ListActiveByUserAsync(request.Input.UserId, ct),
-            cancellationToken: cancellationToken);
+        var dtos = await factory.ExecuteAsync(IdentityModule.DatabaseKey, async (ctx, ct) =>
+        {
+            var devices = await ctx.AcquireRepository<IDeviceRepository>().ListActiveByUserAsync(request.Input.UserId, ct);
+            var keys = (await ctx.AcquireRepository<IApiKeyRepository>().ListActiveByUserAsync(request.Input.UserId, ct))
+                .ToDictionary(k => k.Id);
 
-        return Ok(devices.Select(DeviceDto.From).ToList());
+            return devices
+                .Where(d => keys.ContainsKey(d.ApiKeyId))
+                .Select(d => DeviceDto.From(d, keys[d.ApiKeyId]))
+                .ToList();
+        }, cancellationToken: cancellationToken);
+
+        return Ok(dtos);
     }
 }

@@ -9,8 +9,8 @@ namespace Pottmayer.Pandora.Modules.Identity.Persistence.Repositories;
 public sealed class DeviceRepository(IDataContextAccessor accessor)
     : StandardRepository<Device, Guid>(accessor), IDeviceRepository
 {
-    public Task<Device?> FindActiveByKeyHashAsync(string keyHash, CancellationToken ct = default)
-        => Queryable().FirstOrDefaultAsync(d => d.KeyHash == keyHash && d.RevokedAt == null, ct);
+    public Task<Device?> FindByApiKeyIdAsync(Guid apiKeyId, CancellationToken ct = default)
+        => Queryable().FirstOrDefaultAsync(d => d.ApiKeyId == apiKeyId, ct);
 
     public async Task<IReadOnlyList<Device>> ListActiveByUserAsync(Guid userId, CancellationToken ct = default)
         => await Queryable()

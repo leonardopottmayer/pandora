@@ -43,7 +43,7 @@ public sealed class DevicesController(
     {
         var userId = userContextAccessor.Context.User!.Id;
         var command = new RegisterDeviceCommand(new RegisterDeviceInput(
-            userId, request.Name, request.Platform, request.Form, request.Scopes));
+            userId, request.Name, request.Platform, request.Form));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
