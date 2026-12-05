@@ -6,7 +6,7 @@
 
 ## 1. Páginas, pastas e subpáginas
 
-- Uma **página** (`nte001`) tem um [documento de blocos](blocks.md), título, ícone emoji, slug e seu
+- Uma **página** (`nte001`) tem um [documento de blocos](blocks.md), título, ícone (emoji, ícone Ant ou Font Awesome, ou imagem da biblioteca), slug e seu
   lugar na árvore.
 - Uma **pasta** (`nte012`) contém pastas e páginas e fica num [espaço](spaces.md). Tem nome, ícone e
   descrição, editados no lugar na página dela (`/notes/f/:id`).

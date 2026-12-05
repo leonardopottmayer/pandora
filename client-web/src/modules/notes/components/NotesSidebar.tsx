@@ -45,6 +45,7 @@ import { usePermission } from '@/modules/identity/hooks/useAccess'
 import { TemplatePageModal } from './TemplatePageModal'
 import { TrashDrawer } from './TrashDrawer'
 import { markdownToBlocks } from '../lib/markdown'
+import { NotesIcon } from './NotesIcon'
 
 interface NotesSidebarProps {
   /** The space whose tree is shown; null shows every space's pages (the graph's "all spaces"). */
@@ -292,7 +293,7 @@ export function NotesSidebar({
     return (
       <Flex align="center" gap={6} className="group" style={{ width: '100%' }}>
         <span style={{ flexShrink: 0 }}>
-          {node.icon ? <span>{node.icon}</span> : <FileTextOutlined />}
+          <NotesIcon icon={node.icon} fallback={<FileTextOutlined />} />
         </span>
         <span
           style={{
@@ -339,7 +340,7 @@ export function NotesSidebar({
     const name = node.folder.name
     return (
       <Flex align="center" gap={6} className="group" style={{ width: '100%' }}>
-        <span style={{ flexShrink: 0 }}>{node.folder.icon ? <span>{node.folder.icon}</span> : <FolderOutlined />}</span>
+        <span style={{ flexShrink: 0 }}><NotesIcon icon={node.folder.icon} fallback={<FolderOutlined />} /></span>
         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
         {node.children.length > 0 && (
           <Typography.Text type="secondary" className="text-xs tabular-nums group-hover:hidden">{node.children.length}</Typography.Text>

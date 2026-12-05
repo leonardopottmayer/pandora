@@ -18,10 +18,11 @@ internal static class PageMediaSynchronizer
     public static async Task RebuildAsync(
         Page page, PageContent content, IMediaItemRepository media, IPageMediaRepository pageMedia, TimeProvider timeProvider, CancellationToken ct)
     {
-        // The blocks' items, and the cover's: a cover from the library is a use of it too.
-        IReadOnlyCollection<Guid> referenced = PageAppearance.Parse(page.Appearance).CoverMediaId is { } cover
-            ? [.. content.MediaIds.Append(cover).Distinct()]
-            : content.MediaIds;
+        // The blocks' items, the cover's and the icon's: a cover or an icon from the library is a use of it too.
+        IReadOnlyCollection<Guid> referenced = [.. content.MediaIds
+            .Concat(PageAppearance.Parse(page.Appearance).CoverMediaId is { } cover ? [cover] : [])
+            .Concat(IconMediaId(page.Icon) is { } icon ? [icon] : [])
+            .Distinct()];
         var owned = referenced.Count == 0
             ? []
             : (await media.GetByIdsForUserAsync(referenced, page.UserId, ct)).Select(m => m.Id).ToHashSet();
@@ -36,4 +37,8 @@ internal static class PageMediaSynchronizer
         foreach (var mediaId in owned.Where(id => !kept.Contains(id)))
             await pageMedia.AddAsync(PageMedia.Create(page.Id, mediaId, timeProvider), ct);
     }
+
+    /// <summary>The library item of an icon written as <c>media:{id}</c> (the front's <c>lib/pageIcon.ts</c>).</summary>
+    private static Guid? IconMediaId(string? icon) =>
+        icon is not null && icon.StartsWith("media:", StringComparison.Ordinal) && Guid.TryParse(icon.AsSpan(6), out var id) ? id : null;
 }

@@ -4,6 +4,7 @@ import { Typography, theme } from 'antd'
 import { FileTextOutlined, FolderOutlined, RightOutlined } from '@ant-design/icons'
 import { useNodeText } from '../hooks/useNodeText'
 import type { SpaceNode } from '../lib/spaceTree'
+import { NotesIcon } from './NotesIcon'
 
 // The folders and pages of a space as the overview and a folder page show them: rows, cards or a tree.
 
@@ -11,7 +12,7 @@ export function NodeIcon({ node, size = 16 }: { node: SpaceNode; size?: number }
   const icon = node.kind === 'folder' ? node.folder.icon : node.page.icon
   return (
     <span aria-hidden className="inline-flex shrink-0 items-center justify-center" style={{ fontSize: size, width: size + 4 }}>
-      {icon ?? (node.kind === 'folder' ? <FolderOutlined /> : <FileTextOutlined />)}
+      <NotesIcon icon={icon} fallback={node.kind === 'folder' ? <FolderOutlined /> : <FileTextOutlined />} />
     </span>
   )
 }

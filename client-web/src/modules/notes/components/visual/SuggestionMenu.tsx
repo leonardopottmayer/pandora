@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { theme } from 'antd'
 import type { MenuState } from './suggestions'
+import { NotesIcon } from '../NotesIcon'
 
 interface SuggestionMenuProps {
   menu: MenuState
@@ -54,7 +55,7 @@ export function SuggestionMenu({ menu, active, onHover }: SuggestionMenuProps) {
           }}
         >
           <span className="notes-suggestion-label">
-            {entry.icon && <span className="notes-suggestion-icon">{entry.icon}</span>}
+            {entry.icon && <span className="notes-suggestion-icon"><NotesIcon icon={entry.icon} /></span>}
             {entry.label}
           </span>
           {entry.hint && <span className="notes-suggestion-hint">{entry.hint}</span>}

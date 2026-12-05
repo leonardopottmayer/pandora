@@ -5,6 +5,7 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { useFolderProperties } from '../hooks/useFolders'
 import type { FolderPropertyPageDto } from '../models'
 import type { SpaceNode } from '../lib/spaceTree'
+import { NotesIcon } from './NotesIcon'
 
 interface FolderPropertiesTableProps {
   folderId: string
@@ -26,7 +27,7 @@ export function FolderPropertiesTable({ folderId, includeArchived, tagIds, onOpe
       key: 'page', title: t('notes.folderTable.page'), width: 260,
       render: (_, { page }) => (
         <Button type="link" className="!h-auto !max-w-full !whitespace-normal !p-0 !text-left" aria-label={page.title || t('notes.untitled')} onClick={() => onOpen({ kind: 'page', id: page.id, page, children: [] })}>
-          <span aria-hidden="true">{page.icon || <FileTextOutlined />}</span>
+          <span aria-hidden="true"><NotesIcon icon={page.icon} fallback={<FileTextOutlined />} /></span>
           <span>{page.title || t('notes.untitled')}</span>
         </Button>
       ),

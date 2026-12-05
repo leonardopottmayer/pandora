@@ -7,6 +7,7 @@ import type { SpaceDto } from '../models'
 import { useNodeText } from '../hooks/useNodeText'
 import { NodeIcon } from './SpaceItems'
 import { SpaceIcon } from './SpaceIcon'
+import { NotesIcon } from './NotesIcon'
 
 interface PageBreadcrumbProps {
   space: SpaceDto | undefined
@@ -96,7 +97,7 @@ export function PageBreadcrumb({ space, path, current, compact, onOpenSpace, onO
       crumb(
         'current',
         <>
-          {current.icon && <span>{current.icon}</span>}
+          <NotesIcon icon={current.icon} />
           <Typography.Text strong className="truncate">
             {current.name || t('notes.untitled')}
           </Typography.Text>

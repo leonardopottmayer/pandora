@@ -45,6 +45,8 @@ export const noteKeys = {
   // A media path addresses immutable bytes, so this entry is never invalidated — it is a download
   // cache, keyed by the path the markdown stores (or a thumbnail's).
   mediaBlob: (path: string) => [...noteKeys.all, 'media-blob', path] as const,
+  // An icon library (Ant, or a Font Awesome pack), loaded once per session.
+  iconPack: (pack: string) => [...noteKeys.all, 'icon-pack', pack] as const,
 
   // The library: its items per filter, and its folder tree with counts.
   media: () => [...noteKeys.all, 'media'] as const,

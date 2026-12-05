@@ -2412,6 +2412,7 @@
     "icon": "Page icon",
     "iconPlaceholder": "Type or paste an emoji (Win+.)",
     "iconRemove": "Remove icon",
+    "iconPicker": {"tabs":{"emoji":"Emoji","icons":"Icons","image":"Image"},"search":"Search icons (home, star, book…)","emojiSearch":"Search emoji","libraries":{"all":"All","ant":"Ant","fa":"Font Awesome"},"color":"Color","colors":{"none":"Text color","gray":"Gray","brown":"Brown","orange":"Orange","yellow":"Yellow","green":"Green","blue":"Blue","purple":"Purple","pink":"Pink","red":"Red"},"count_one":"{{count}} icon","count_other":"{{count}} icons","none":"No icon found.","loading":"Loading icons…","chooseImage":"Choose or upload an image","imageHint":"An image from the Notes library, square if possible."},
     "searchByTag": "Filter by tag",
     "tagFilter": "Filter by tag",
     "tagFilterEmpty": "No page carries every selected tag.",

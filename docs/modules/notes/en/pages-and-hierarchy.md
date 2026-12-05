@@ -6,7 +6,7 @@
 
 ## 1. Pages, folders and sub-pages
 
-- A **page** (`nte001`) holds a [block document](blocks.md), a title, an emoji icon, a slug and its place
+- A **page** (`nte001`) holds a [block document](blocks.md), a title, an icon (emoji, Ant or Font Awesome icon, or library image), a slug and its place
   in the tree.
 - A **folder** (`nte012`) holds folders and pages and lives in one [space](spaces.md). It has a name,
   an icon and a description, edited in place on its own page (`/notes/f/:id`).
