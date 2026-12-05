@@ -95,7 +95,7 @@ does not change.
 ### 5.2 Creating and editing
 
 - A `listed` key may only be given permissions the owner holds **at that moment**; anything else is
-  rejected with 400 (`identity.api-keys.permission-not-held`).
+  rejected with 422 (`Identity.ApiKeyPermissionNotHeld`).
 - If the owner later loses a permission, the key keeps it in its list but cannot use it; the screen
   shows it struck through as "you no longer have this".
 - `GET /identity/me` called with a key returns the **key's** effective permissions, so an agent can ask
@@ -274,7 +274,7 @@ key. Device scopes and the `device-scope:` policies are gone.
 | Permission missing (owner or key) | 403 `authorization.denied` |
 | Feature off | 404 |
 | Over the rate limit | 429 + `Retry-After` |
-| Creating/editing with a permission the owner lacks | 400 `identity.api-keys.permission-not-held` |
+| Creating/editing with a permission the owner lacks | 422 `Identity.ApiKeyPermissionNotHeld` |
 
 ---
 
@@ -293,7 +293,7 @@ key. Device scopes and the `device-scope:` policies are gone.
 
 - A key with access `full` gets 200 where its owner does; with `listed` it gets 403 outside its list.
 - Removing a permission from the owner's role makes the key get 403 at once (cache invalidation).
-- Creating a key with a permission the owner lacks → 400.
+- Creating a key with a permission the owner lacks → 422.
 - Expired, revoked and rotated-away keys → 401; the rotated key works.
 - Every session-only endpoint answers 401 to a key.
 - Every request with a key writes one usage row with the right operation and status; a session

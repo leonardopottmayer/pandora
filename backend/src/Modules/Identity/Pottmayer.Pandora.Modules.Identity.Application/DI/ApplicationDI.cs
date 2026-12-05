@@ -24,6 +24,7 @@ public static class ApplicationDI
         // The port other modules consume to check a device is the user's (e.g. Files roots).
         services.AddScoped<IDeviceReader, DeviceReader>();
         services.AddScoped<ApiKeyUsageRecorder>();
+        services.AddScoped<ApiKeyRules>();
 
         // The port Admin consumes to find the accounts its bootstrap must promote.
         services.AddScoped<IUserDirectory, UserDirectory>();

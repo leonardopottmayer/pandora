@@ -94,7 +94,7 @@ muda.
 ### 5.2 Criar e editar
 
 - Uma chave `listed` só pode receber permissões que o dono tem **naquele momento**; o resto é recusado
-  com 400 (`identity.api-keys.permission-not-held`).
+  com 422 (`Identity.ApiKeyPermissionNotHeld`).
 - Se depois o dono perder uma permissão, ela continua na lista da chave, mas não pode ser usada; a tela
   mostra riscada, com "você não tem mais esta".
 - `GET /identity/me` chamado com chave devolve as permissões efetivas **da chave**, para que um agente
@@ -275,7 +275,7 @@ deixam de existir.
 | Falta permissão (do dono ou da chave) | 403 `authorization.denied` |
 | Feature desligada | 404 |
 | Acima do limite de requisições | 429 + `Retry-After` |
-| Criar/editar com permissão que o dono não tem | 400 `identity.api-keys.permission-not-held` |
+| Criar/editar com permissão que o dono não tem | 422 `Identity.ApiKeyPermissionNotHeld` |
 
 ---
 
@@ -294,7 +294,7 @@ deixam de existir.
 
 - Chave com acesso `full` recebe 200 onde o dono recebe; com `listed`, recebe 403 fora da lista.
 - Tirar uma permissão do papel do dono faz a chave receber 403 na hora (invalidação do cache).
-- Criar chave com permissão que o dono não tem → 400.
+- Criar chave com permissão que o dono não tem → 422.
 - Chave vencida, revogada ou com segredo trocado → 401; a chave trocada funciona.
 - Todo endpoint só-sessão responde 401 para chave.
 - Cada requisição com chave grava uma linha de histórico com a operação e o status certos; requisição
