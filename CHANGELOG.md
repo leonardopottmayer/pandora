@@ -1,3 +1,11 @@
+## [1.10.0](https://github.com/leonardopottmayer/pandora/compare/v1.9.0...v1.10.0) (2026-12-05)
+
+### Features
+
+* **goals:** add the Goals module ([#89](https://github.com/leonardopottmayer/pandora/issues/89)) ([9ade0b0](https://github.com/leonardopottmayer/pandora/commit/9ade0b05035ae60328977f9813c16ae07a107467))
+* **goals:** follow Finances budgets, contributions and balances (G2) ([#90](https://github.com/leonardopottmayer/pandora/issues/90)) ([5435c38](https://github.com/leonardopottmayer/pandora/commit/5435c384b882769a5923690d52827a9940e54bb8))
+* **goals:** reminders, shortcuts and Assistant tools (G3) ([#91](https://github.com/leonardopottmayer/pandora/issues/91)) ([ee315b6](https://github.com/leonardopottmayer/pandora/commit/ee315b65ab4c9cccd7b0a55a9b656be66014ee39))
+
 ## [1.9.0](https://github.com/leonardopottmayer/pandora/compare/v1.8.0...v1.9.0) (2026-12-03)
 
 ### Features
