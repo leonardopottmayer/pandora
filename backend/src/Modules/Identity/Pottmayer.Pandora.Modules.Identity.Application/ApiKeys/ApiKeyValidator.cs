@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;

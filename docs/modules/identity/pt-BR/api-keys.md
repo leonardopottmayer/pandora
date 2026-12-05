@@ -86,10 +86,9 @@ acesso = listed → efetivas = permissões efetivas do dono ∩ chave.permission
 As permissões efetivas do dono são as que o módulo Admin já calcula (papéis ∪ permitidas − negadas,
 em cache e invalidadas a cada mudança). Feature flags valem antes das permissões, como na sessão.
 
-Quem aplica é um **decorator do `IPermissionChecker`** no Pandora: quando o principal atual tem a
+Quem aplica é o **limite de chave de API** do tars no `IPermissionChecker` (`AddTarsApiKeyPermissionBound`, `ApiKeyClaims` do tars): quando o principal atual tem a
 claim `api_key_id` e a chave é `listed`, o `HasAsync` também exige que a permissão esteja na lista da
-chave. Requisições sem chave (sessão, bot do Telegram, jobs em segundo plano) não mudam. O tars não
-muda.
+chave. Requisições sem chave (sessão, bot do Telegram, jobs em segundo plano) não mudam.
 
 ### 5.2 Criar e editar
 

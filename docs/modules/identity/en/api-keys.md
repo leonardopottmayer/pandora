@@ -87,10 +87,9 @@ access = listed → effective = owner's effective permissions ∩ key.permission
 The owner's effective permissions are the ones the Admin module already computes (roles ∪ allows −
 denies, cached and invalidated on change). Feature flags apply before permissions, as for a session.
 
-Enforcement is a **decorator on `IPermissionChecker`** in Pandora: when the current principal carries
+Enforcement is the tars **API key bound** on `IPermissionChecker` (`AddTarsApiKeyPermissionBound`, tars `ApiKeyClaims`): when the current principal carries
 an `api_key_id` claim and the key is `listed`, `HasAsync` also requires the permission to be in the
-key's list. Requests without a key (sessions, the Telegram bot, background jobs) are untouched. Tars
-does not change.
+key's list. Requests without a key (sessions, the Telegram bot, background jobs) are untouched.
 
 ### 5.2 Creating and editing
 

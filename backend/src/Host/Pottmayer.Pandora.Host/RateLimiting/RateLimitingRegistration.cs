@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
-using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Localization.Abstractions;
 using Pottmayer.Tars.Web.Http;

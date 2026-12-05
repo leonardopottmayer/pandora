@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 
 namespace Pottmayer.Pandora.Modules.Identity.Infrastructure.Security;
