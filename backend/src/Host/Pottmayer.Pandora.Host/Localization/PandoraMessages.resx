@@ -110,4 +110,40 @@
   <data name="Notes.InvalidPrompt" xml:space="preserve">
     <value>Enter a prompt of up to 8000 characters.</value>
   </data>
+  <data name="Goals.NotFound" xml:space="preserve">
+    <value>The goal was not found.</value>
+  </data>
+  <data name="Goals.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 80 characters.</value>
+  </data>
+  <data name="Goals.InvalidOption" xml:space="preserve">
+    <value>The kind, rule, period or display is not one of the supported values.</value>
+  </data>
+  <data name="Goals.InvalidShape" xml:space="preserve">
+    <value>A recurring goal needs a period and the rule at least, at most or between; a goal with a deadline needs a deadline and the rule reach.</value>
+  </data>
+  <data name="Goals.InvalidDeadline" xml:space="preserve">
+    <value>The deadline must come after the goal starts.</value>
+  </data>
+  <data name="Goals.InvalidTarget" xml:space="preserve">
+    <value>The target is not valid for this goal.</value>
+  </data>
+  <data name="Goals.InvalidAppearance" xml:space="preserve">
+    <value>The unit, color, icon or weekdays are not valid.</value>
+  </data>
+  <data name="Goals.EntryNotFound" xml:space="preserve">
+    <value>The entry was not found.</value>
+  </data>
+  <data name="Goals.InvalidEntryValue" xml:space="preserve">
+    <value>The value is not valid for this goal.</value>
+  </data>
+  <data name="Goals.EntryInFuture" xml:space="preserve">
+    <value>An entry cannot be on a day after today.</value>
+  </data>
+  <data name="Goals.InvalidRange" xml:space="preserve">
+    <value>The date range is invalid or too long.</value>
+  </data>
+  <data name="Goals.AlreadyChecked" xml:space="preserve">
+    <value>This day is already marked.</value>
+  </data>
 </root>

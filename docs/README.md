@@ -29,6 +29,7 @@ organized by module plus a few cross-cutting concerns.
   | [Assistant](modules/assistant/README.md) | Implemented (web + Telegram, text + voice, 26 tools) | Natural-language commands over the other modules (Gemini, tools per module) |
   | [Admin](modules/admin/README.md) | Built (A1–A4); browser check pending | Global feature flags, per-action permissions, master admin panel |
   | [Files](modules/files/README.md) | F1 (catalog) and F2 (metadata) implemented; F1 homelab check pending | Catalog of the user's disks, fed by the desktop agent |
+  | [Goals](modules/goals/README.md) | G1 (manual goals, Today, detail) implemented | Habits, limits and targets with a deadline: entries on any day, pace, streaks, history |
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
   | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
   | [Projects](modules/projects/README.md) | Designed (P1–P7), nothing built | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
@@ -62,7 +63,7 @@ Every implemented module follows the same shape — see [Finances](modules/finan
 - `product-plan.md` keeps only what is not built. Execution plans and build logs do not stay once the
   work is done.
 
-**Files and Admin are the exceptions**: they do not have the topic set yet — no `overview.md`,
+**Files, Admin and Goals are the exceptions**: they do not have the topic set yet — no `overview.md`,
 `architecture.md`, `data-model.md`, `api-reference.md` or `implementation-status.md` — only a product
 plan (en + pt-BR), which also records what was built. See [Files' README](modules/files/README.md) and
 [Admin's README](modules/admin/README.md). **Databases**,

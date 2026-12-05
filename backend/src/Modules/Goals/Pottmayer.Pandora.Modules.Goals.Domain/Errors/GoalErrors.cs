@@ -1,0 +1,42 @@
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+
+namespace Pottmayer.Pandora.Modules.Goals.Domain.Errors;
+
+public static class GoalErrors
+{
+    public static Error NotFound =>
+        Error.NotFound("Goals.NotFound", "The goal was not found.");
+
+    public static Error InvalidName =>
+        Error.Validation("Goals.InvalidName", "The name must have 1 to 80 characters.");
+
+    public static Error InvalidOption =>
+        Error.Validation("Goals.InvalidOption", "The kind, rule, period or display is not one of the supported values.");
+
+    public static Error InvalidShape =>
+        Error.Validation("Goals.InvalidShape", "A recurring goal needs a period and the rule at least, at most or between; a goal with a deadline needs a deadline and the rule reach.");
+
+    public static Error InvalidDeadline =>
+        Error.Validation("Goals.InvalidDeadline", "The deadline must come after the goal starts.");
+
+    public static Error InvalidTarget =>
+        Error.Validation("Goals.InvalidTarget", "The target is not valid for this goal.");
+
+    public static Error InvalidAppearance =>
+        Error.Validation("Goals.InvalidAppearance", "The unit, color, icon or weekdays are not valid.");
+
+    public static Error EntryNotFound =>
+        Error.NotFound("Goals.EntryNotFound", "The entry was not found.");
+
+    public static Error InvalidEntryValue =>
+        Error.Validation("Goals.InvalidEntryValue", "The value is not valid for this goal.");
+
+    public static Error EntryInFuture =>
+        Error.Validation("Goals.EntryInFuture", "An entry cannot be on a day after today.");
+
+    public static Error InvalidRange =>
+        Error.Validation("Goals.InvalidRange", "The date range is invalid or too long.");
+
+    public static Error AlreadyChecked =>
+        Error.Conflict("Goals.AlreadyChecked", "This day is already marked.");
+}
