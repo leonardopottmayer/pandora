@@ -765,7 +765,10 @@
       "rest": "Folga",
       "reached": "Alcançada",
       "passed": "Prazo vencido",
-      "no-trend": "Sem tendência"
+      "no-trend": "Sem tendência",
+      "no-budget": "Sem orçamento",
+      "unavailable": "Indisponível",
+      "missing": "Fonte removida"
     },
     "kinds": {
       "quantity": "Quantidade",
@@ -858,7 +861,13 @@
       "display": "Mostrar como",
       "color": "Cor",
       "targetChange": "Um alvo novo vale a partir de {{date}}; os períodos anteriores mantêm o deles.",
-      "fixedHint": "Tipo, forma, regra e período não mudam depois de criada."
+      "fixedHint": "Tipo, forma, regra e período não mudam depois de criada.",
+      "from_source": "De onde vem o número",
+      "source": "Fonte",
+      "budget": "Orçamento",
+      "currency": "Moeda",
+      "account": "Conta",
+      "sourceRequired": "Escolha de onde vem o número"
     },
     "entry": {
       "day": "Dia",
@@ -909,7 +918,12 @@
       "showOlder": "Ver anteriores",
       "showLess": "Ver menos",
       "noPeriodEntries": "Nada registrado neste período.",
-      "entry": "Registro"
+      "entry": "Registro",
+      "sourceEntry": {
+        "budget": "Gasto do dia",
+        "contributions": "Aportes do dia",
+        "balance": "Saldo"
+      }
     },
     "charts": {
       "target": "meta",
@@ -961,8 +975,32 @@
       "days": "Dias que contam",
       "since": "Desde",
       "targets": "Alvos",
-      "targetFrom": "{{target}} desde {{date}}"
-    }
+      "targetFrom": "{{target}} desde {{date}}",
+      "source": {
+        "manual": "Registro seu",
+        "budget": "Orçamento do Finances",
+        "contributions": "Aportes no Finances",
+        "balance": "Saldo da conta no Finances"
+      }
+    },
+    "sources": {
+      "manual": "Eu registro",
+      "budget": "Orçamento",
+      "contributions": "Aportes",
+      "balance": "Saldo de conta"
+    },
+    "sourceHints": {
+      "manual": "Você anota o valor no dia.",
+      "budget": "O gasto e o valor vêm do orçamento no Finances: mudou lá, muda aqui.",
+      "contributions": "A soma dos aportes na moeda escolhida, de todas as contas.",
+      "balance": "O saldo da conta, com as aplicações, até um prazo."
+    },
+    "sourceNotes": {
+      "unavailable": "Sem acesso a esta parte do Finances.",
+      "missing": "O orçamento ou a conta não existe mais no Finances."
+    },
+    "financesTag": "Finanças",
+    "seeInFinances": "Ver no Finances"
   },
   "finances": {
     "privacy": {

@@ -143,6 +143,12 @@
   <data name="Goals.InvalidRange" xml:space="preserve">
     <value>O intervalo de datas é inválido ou longo demais.</value>
   </data>
+  <data name="Goals.InvalidSource" xml:space="preserve">
+    <value>A fonte não existe, não está disponível ou não combina com este tipo de meta.</value>
+  </data>
+  <data name="Goals.SourceHasNoEntries" xml:space="preserve">
+    <value>Uma meta cujo número vem do Finances não aceita registros.</value>
+  </data>
   <data name="Goals.AlreadyChecked" xml:space="preserve">
     <value>Este dia já está marcado.</value>
   </data>

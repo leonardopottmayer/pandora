@@ -7,6 +7,11 @@ export function useGoals(archived = false) {
   return useQuery({ queryKey: goalKeys.goalList(archived), queryFn: () => service.listGoals(archived) })
 }
 
+/** What a goal can follow in Finances (G2); only fetched while the form is open. */
+export function useGoalSources(enabled: boolean) {
+  return useQuery({ queryKey: goalKeys.sources(), queryFn: service.listSources, enabled })
+}
+
 export function useGoalEntries(from: string, to: string, goalId?: string, enabled = true) {
   return useQuery({
     queryKey: goalKeys.entryList({ from, to, goalId }),

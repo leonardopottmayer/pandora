@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { App, Button, Progress, Rate, Typography, theme } from 'antd'
-import { CheckOutlined, PlusOutlined } from '@ant-design/icons'
+import { App, Button, Progress, Rate, Tag, Typography, theme } from 'antd'
+import { CheckOutlined, ExportOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { useAddEntry } from '../hooks/useGoals'
 import { useGoalFormat } from '../hooks/useGoalFormat'
-import { DAY, periodRange, targetOn, type GoalState, type Tone } from '../lib/goals'
+import { DAY, periodRange, sourceLink, targetOn, type GoalState, type Tone } from '../lib/goals'
 import type { GoalDto, GoalEntryDto } from '../models'
 import { GoalIcon } from './GoalIcon'
 import { GoalStatusTag } from './GoalStatusTag'
@@ -73,7 +73,10 @@ export function GoalCard({
   }
 
   let body: ReactNode
-  if (state.projection) {
+  if (!state.progress && !state.projection) {
+    // GO-14: the source cannot be read, or what it pointed to is gone.
+    body = <Typography.Text type="secondary" className="text-xs">{t(`goals.sourceNotes.${state.status}`)}</Typography.Text>
+  } else if (state.projection) {
     const p = state.projection
     const from = p.start ?? 0
     const span = p.target - from
@@ -212,9 +215,10 @@ export function GoalCard({
             {goal.name}
           </Typography.Text>
           <Typography.Text type="secondary" className="truncate text-xs">
-            {f.sentence(goal, target.target, target.targetMax)}
+            {f.sentence(goal, target?.target ?? null, target?.targetMax ?? null)}
           </Typography.Text>
         </div>
+        {goal.source !== 'manual' && <Tag className="!m-0">{t('goals.financesTag')}</Tag>}
         <GoalStatusTag status={state.status} />
       </div>
 
@@ -224,7 +228,11 @@ export function GoalCard({
         <Typography.Text type="secondary" className="truncate text-xs">
           {streakNote}
         </Typography.Text>
-        {goal.kind === 'check' ? (
+        {goal.source !== 'manual' ? (
+          <Button size="small" icon={<ExportOutlined />} onClick={() => navigate(sourceLink(goal)!)}>
+            {t('goals.seeInFinances')}
+          </Button>
+        ) : goal.kind === 'check' ? (
           loggedToday.length > 0 ? (
             <Button size="small" icon={<CheckOutlined />} disabled>
               {t('goals.done')}

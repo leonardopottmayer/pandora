@@ -76,7 +76,7 @@ export function GoalsAllPage() {
             <div className="flex min-w-0 flex-col">
               <span className="truncate">{g.name}</span>
               <Typography.Text type="secondary" className="truncate text-xs">
-                {`${t(`goals.kinds.${g.kind}`)} · ${f.sentence(g, target.target, target.targetMax)}`}
+                {`${t(`goals.kinds.${g.kind}`)} · ${f.sentence(g, target?.target ?? null, target?.targetMax ?? null)}`}
               </Typography.Text>
             </div>
           </div>

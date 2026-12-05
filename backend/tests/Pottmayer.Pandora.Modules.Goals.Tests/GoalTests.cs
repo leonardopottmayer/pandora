@@ -142,4 +142,38 @@ public sealed class GoalTests
 
         Assert.Equal((decimal?)expected, goal.EntryValue((decimal?)value));
     }
+
+    [Theory]
+    [InlineData("budget", "quantity", "recurring", "at-most", "month", true, "BRL", true)]
+    [InlineData("budget", "quantity", "recurring", "at-least", "month", true, "BRL", false)] // GO-10: a budget is an at-most
+    [InlineData("budget", "quantity", "recurring", "at-most", "week", true, "BRL", false)]   // and monthly
+    [InlineData("budget", "quantity", "recurring", "at-most", "month", false, "BRL", false)] // and needs its category
+    [InlineData("contributions", "quantity", "recurring", "at-least", "week", false, "USD", true)]
+    [InlineData("contributions", "quantity", "deadline", "reach", null, false, "BRL", true)]
+    [InlineData("contributions", "quantity", "recurring", "at-least", "month", false, null, false)] // needs a currency
+    [InlineData("balance", "value", "deadline", "reach", null, true, "BRL", true)]
+    [InlineData("balance", "quantity", "deadline", "reach", null, true, "BRL", false)]
+    [InlineData("manual", "quantity", "recurring", "at-least", "day", false, "BRL", false)] // a manual goal has no currency
+    public void A_source_fits_only_its_shape(string source, string kind, string shape, string rule, string? period, bool withRef, string? currency, bool fits)
+    {
+        var link = new GoalSourceLink(GoalSource.FromValue(source), withRef ? Guid.NewGuid() : null, currency);
+
+        Assert.Equal(fits, link.Fits(GoalKind.FromValue(kind), GoalShape.FromValue(shape), GoalRule.FromValue(rule),
+            period is null ? null : GoalPeriod.FromValue(period)));
+    }
+
+    [Fact]
+    public void A_budget_goal_keeps_no_target_and_no_weekdays()
+    {
+        var link = new GoalSourceLink(GoalSource.Budget, Guid.NewGuid(), "BRL");
+        var goal = Goal.Create(Guid.NewGuid(), GoalKind.Quantity, GoalShape.Recurring, GoalRule.AtMost, GoalPeriod.Month,
+            Settings(weekdays: 31), 0, null, Today, Clock, link).Value!;
+
+        Assert.Empty(goal.Targets);
+        Assert.Null(goal.Unit);
+        Assert.Equal(Goal.EveryDay, goal.Weekdays);
+        Assert.Null(goal.Update(Settings("Mercado"), 0, null, Today, Clock));
+        Assert.Empty(goal.Targets);
+        Assert.Equal("Mercado", goal.Name);
+    }
 }

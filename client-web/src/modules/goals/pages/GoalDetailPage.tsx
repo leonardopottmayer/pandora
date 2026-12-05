@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { App, Button, Dropdown, Empty, Segmented, Skeleton, Space, Typography, theme } from 'antd'
-import { EditOutlined, EllipsisOutlined, LeftOutlined, PlusOutlined } from '@ant-design/icons'
+import { EditOutlined, EllipsisOutlined, ExportOutlined, LeftOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { todayIn } from '@/lib/today'
@@ -15,7 +15,7 @@ import { GoalStatusTag } from '../components/GoalStatusTag'
 import { LogEntryModal } from '../components/LogEntryModal'
 import { useDeleteEntry, useDeleteGoal, useGoalEntries, useGoals, useSetGoalArchived } from '../hooks/useGoals'
 import { useGoalFormat } from '../hooks/useGoalFormat'
-import { DAY, entriesFrom, evaluate, history, isSum, targetOn } from '../lib/goals'
+import { DAY, entriesFrom, evaluate, history, isSum, sourceLink, targetOn } from '../lib/goals'
 import { EVERY_DAY, type GoalEntryDto } from '../models'
 
 const OLDER_SHOWN = 50
@@ -129,7 +129,16 @@ export function GoalDetailPage() {
   let tiles: ReactNode
   let chart: ReactNode
   let shown: GoalEntryDto[]
-  if (state.projection) {
+  if (!state.progress && !state.projection) {
+    // GO-14: the source cannot be read, or what it pointed to is gone.
+    tiles = null
+    chart = (
+      <Panel title={t('goals.detail.history')}>
+        <Empty className="py-6" image={Empty.PRESENTED_IMAGE_SIMPLE} description={t(`goals.sourceNotes.${state.status}`)} />
+      </Panel>
+    )
+    shown = []
+  } else if (state.projection) {
     const p = state.projection
     const from = p.start ?? 0
     const share = p.current === null || p.target === from ? 0 : Math.round(((p.current - from) / (p.target - from)) * 100)
@@ -232,18 +241,19 @@ export function GoalDetailPage() {
   }
 
   const howItWorks: [string, string][] = [
-    [t('goals.howItWorks.entersBy'), t('goals.howItWorks.manual')],
+    [t('goals.howItWorks.entersBy'), t(`goals.howItWorks.source.${g.source}`)],
     [t('goals.howItWorks.countsAsLabel'), t(`goals.howItWorks.countsAs.${g.kind}`)],
   ]
   if (g.shape === 'recurring' && g.period !== 'day' && isSum(g.kind))
     howItWorks.push([t('goals.howItWorks.pace'), t(g.pace ? 'goals.howItWorks.paceOn' : 'goals.howItWorks.paceOff')])
   if (g.period === 'day' && g.weekdays !== EVERY_DAY)
     howItWorks.push([t('goals.howItWorks.days'), [0, 1, 2, 3, 4, 5, 6].filter((i) => g.weekdays & (1 << i)).map((i) => t(`goals.wd.${i}`)).join(', ')])
+  if (g.currency) howItWorks.push([t('goals.form.currency'), g.currency])
   howItWorks.push([t('goals.howItWorks.since'), dayjs(g.startsOn).format('DD/MM/YYYY')])
   if (g.targets.length > 1)
     howItWorks.push([
       t('goals.howItWorks.targets'),
-      g.targets.map((x) => t('goals.howItWorks.targetFrom', { target: f.amount(g, x.target), date: dayjs(x.startsOn).format('DD/MM') })).join(' · '),
+      g.targets.map((x) => t('goals.howItWorks.targetFrom', { target: g.source === 'budget' && x.target === 0 ? t('goals.status.no-budget') : f.amount(g, x.target), date: dayjs(x.startsOn).format('DD/MM') })).join(' · '),
     ])
 
   return (
@@ -262,16 +272,22 @@ export function GoalDetailPage() {
                 </Typography.Title>
                 <GoalStatusTag status={state.status} />
               </div>
-              <Typography.Text type="secondary">{f.sentence(g, target.target, target.targetMax)}</Typography.Text>
+              <Typography.Text type="secondary">{f.sentence(g, target?.target ?? null, target?.targetMax ?? null)}</Typography.Text>
             </div>
           </div>
           <Space wrap>
             <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>
               {t('common.edit')}
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setLogging(true)}>
-              {t('goals.log')}
-            </Button>
+            {g.source === 'manual' ? (
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setLogging(true)}>
+                {t('goals.log')}
+              </Button>
+            ) : (
+              <Button type="primary" icon={<ExportOutlined />} onClick={() => navigate(sourceLink(g)!)}>
+                {t('goals.seeInFinances')}
+              </Button>
+            )}
             <Dropdown
               trigger={['click']}
               placement="bottomRight"
@@ -311,8 +327,13 @@ export function GoalDetailPage() {
                     {`${t(`goals.wd.${(dayjs(e.occurredOn).day() + 6) % 7}`)} ${dayjs(e.occurredOn).format('DD/MM')}`}
                     {e.occurredAt && ` · ${e.occurredAt.slice(0, 5)}`}
                   </Typography.Text>
-                  <span className="min-w-0 flex-1 truncate">{e.note ?? t(g.kind === 'check' ? 'goals.done' : 'goals.detail.entry')}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {e.note ?? t(e.computed ? `goals.detail.sourceEntry.${g.source}` : g.kind === 'check' ? 'goals.done' : 'goals.detail.entry')}
+                  </span>
                   <span className="font-semibold tabular-nums">{g.kind === 'check' ? '✓' : f.amount(g, e.value)}</span>
+                  {e.computed ? (
+                    <span className="w-6" />
+                  ) : (
                   <Dropdown
                     trigger={['click']}
                     placement="bottomRight"
@@ -320,6 +341,7 @@ export function GoalDetailPage() {
                   >
                     <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={t('goals.entryActions', { date: dayjs(e.occurredOn).format('DD/MM/YYYY') })} />
                   </Dropdown>
+                  )}
                 </div>
               ))
             )}

@@ -6,16 +6,21 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
-import { useCreateGoal, useUpdateGoal } from '../hooks/useGoals'
+import { useCreateGoal, useGoalSources, useUpdateGoal } from '../hooks/useGoals'
 import { GOAL_ICONS } from '../lib/icons'
 import { useGoalFormat } from '../hooks/useGoalFormat'
 import { DAY, isSum, targetFrom, targetOn } from '../lib/goals'
 import {
-  EVERY_DAY, GOAL_DISPLAYS, GOAL_KINDS, GOAL_PERIODS,
-  type GoalDisplay, type GoalDto, type GoalKind, type GoalPeriod, type GoalRule, type GoalShape,
+  EVERY_DAY, GOAL_DISPLAYS, GOAL_KINDS, GOAL_PERIODS, GOAL_SOURCES,
+  type GoalDisplay, type GoalDto, type GoalKind, type GoalPeriod, type GoalRule, type GoalShape, type GoalSource,
 } from '../models'
 
 interface GoalFormValues {
+  source: GoalSource
+  /** `categoryId|currency` of the budget a goal follows. */
+  budget?: string
+  account?: string
+  currency?: string
   name: string
   kind: GoalKind
   shape: GoalShape
@@ -69,6 +74,15 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
   const targetMax = Form.useWatch('targetMax', form)
   const deadline = Form.useWatch('deadline', form)
   const weekdays = Form.useWatch('weekdays', form) ?? ALL_DAYS
+  const source: GoalSource = Form.useWatch('source', form) ?? goal?.source ?? 'manual'
+  const budgetKey = Form.useWatch('budget', form)
+  const accountId = Form.useWatch('account', form)
+  const pickedCurrency = Form.useWatch('currency', form)
+  const { data: sources } = useGoalSources(open && !goal)
+  const budget = sources?.budgets.find((b) => `${b.categoryId}|${b.currency}` === budgetKey)
+  const linked = source !== 'manual'
+  // The currency the amounts are in: the goal's, or the source being picked (G2).
+  const currency = goal?.currency ?? (source === 'budget' ? budget?.currency : source === 'balance' ? sources?.accounts.find((a) => a.id === accountId)?.currency : source === 'contributions' ? pickedCurrency : undefined) ?? null
 
   const recurring = shape === 'recurring'
   const dailyCheck = recurring && kind === 'check' && period === 'day'
@@ -88,19 +102,29 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
     })
   }, [open, goal, form, timeZone])
 
+  /** GO-10: a source fixes the kind, the shape it allows, the rule and (a budget) the period. */
+  function pickSource(next: GoalSource) {
+    if (next === 'budget') form.setFieldsValue({ kind: 'quantity', shape: 'recurring', rule: 'at-most', period: 'month' })
+    if (next === 'contributions') form.setFieldsValue({ kind: 'quantity', rule: 'at-least', period: 'month', currency: sources?.currencies[0] })
+    if (next === 'balance') form.setFieldsValue({ kind: 'value', shape: 'deadline' })
+  }
+
   async function handleSubmit(v: GoalFormValues) {
     const rec = v.shape === 'recurring'
+    const src = goal?.source ?? v.source
+    const [budgetCategory, budgetCurrency] = v.budget?.split('|') ?? []
     const color = !v.color ? null : (typeof v.color === 'string' ? v.color : v.color.toHexString()).slice(0, 7)
     const settings = {
       name: v.name.trim(),
-      unit: v.kind === 'quantity' || v.kind === 'value' ? v.unit?.trim() || null : null,
+      unit: src === 'manual' && (v.kind === 'quantity' || v.kind === 'value') ? v.unit?.trim() || null : null,
       color,
       icon: v.icon ?? null,
-      weekdays: rec && v.period === 'day' ? v.weekdays.reduce((m, i) => m | (1 << i), 0) : EVERY_DAY,
+      weekdays: rec && v.period === 'day' && src === 'manual' ? v.weekdays.reduce((m, i) => m | (1 << i), 0) : EVERY_DAY,
       pace: v.pace,
       display: v.display,
       deadline: rec ? null : v.deadline!.format(DAY),
-      target: dailyCheck ? 1 : v.target!,
+      // A budget goal's target is the budget's (GO-11); the 1 is ignored.
+      target: dailyCheck || src === 'budget' ? 1 : v.target!,
       targetMax: rec && v.rule === 'between' ? v.targetMax! : null,
     }
     try {
@@ -112,6 +136,9 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
           shape: v.shape,
           rule: rec ? v.rule : 'reach',
           period: rec ? v.period : null,
+          source: v.source,
+          sourceRef: v.source === 'budget' ? budgetCategory : v.source === 'balance' ? v.account! : null,
+          currency: v.source === 'budget' ? budgetCurrency : v.source === 'contributions' ? v.currency! : null,
         })
       message.success(t(goal ? 'goals.saved' : 'goals.created'))
       onClose()
@@ -121,11 +148,12 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
   }
 
   const fixed = !!goal
+  const noTarget = dailyCheck || source === 'budget'
   const valueSuffix = kind === 'duration' ? 'min' : kind === 'check' ? t('goals.form.days') : kind === 'scale' ? '/5' : unit || undefined
-  const targetInput = <InputNumber className="!w-full" min={kind === 'scale' ? 1 : 0.0001} max={kind === 'scale' ? 5 : undefined} suffix={valueSuffix} />
+  const targetInput = <InputNumber className="!w-full" min={kind === 'scale' ? 1 : 0.0001} max={kind === 'scale' ? 5 : undefined} suffix={currency ?? valueSuffix} />
   const preview = f.sentence(
-    { kind, rule: recurring ? rule : 'reach', period: recurring ? period : null, unit: unit ?? null, deadline: deadline?.format(DAY) ?? null, weekdays: weekdays.reduce((m, i) => m | (1 << i), 0) || EVERY_DAY },
-    dailyCheck ? 1 : (target ?? null),
+    { kind, rule: recurring ? rule : 'reach', period: recurring ? period : null, unit: unit ?? null, deadline: deadline?.format(DAY) ?? null, weekdays: linked ? EVERY_DAY : weekdays.reduce((m, i) => m | (1 << i), 0) || EVERY_DAY, currency },
+    dailyCheck ? 1 : source === 'budget' ? (goal ? targetOn(goal, today.format(DAY))?.target ?? null : (budget?.amount ?? null)) : (target ?? null),
     targetMax ?? null,
   )
 
@@ -146,20 +174,63 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
         layout="vertical"
         onFinish={handleSubmit}
         requiredMark={false}
-        initialValues={{ kind: 'quantity', shape: 'recurring', rule: 'at-least', period: 'day', weekdays: ALL_DAYS, pace: true, display: 'ring' }}
+        initialValues={{ source: 'manual', kind: 'quantity', shape: 'recurring', rule: 'at-least', period: 'day', weekdays: ALL_DAYS, pace: true, display: 'ring' }}
       >
+        <FormGroup title={t('goals.form.from_source')}>
+          <Form.Item name="source" label={t('goals.form.source')} className="sm:col-span-2" extra={t(`goals.sourceHints.${source}`)}>
+            <Segmented
+              block
+              disabled={fixed}
+              onChange={(v) => pickSource(v as GoalSource)}
+              options={GOAL_SOURCES.map((s) => ({
+                value: s,
+                label: t(`goals.sources.${s}`),
+                disabled:
+                  !fixed &&
+                  ((s === 'budget' && !sources?.budgets.length) ||
+                    (s === 'contributions' && !sources?.currencies.length) ||
+                    (s === 'balance' && !sources?.accounts.length)),
+              }))}
+            />
+          </Form.Item>
+          {!fixed && source === 'budget' && (
+            <Form.Item name="budget" label={t('goals.form.budget')} rules={[{ required: true, message: t('goals.form.sourceRequired') }]}>
+              <Select
+                options={sources?.budgets.map((b) => ({
+                  value: `${b.categoryId}|${b.currency}`,
+                  label: `${b.name} · ${f.amount({ kind: 'quantity', unit: null, currency: b.currency }, b.amount)}`,
+                }))}
+                onChange={(key: string) => !form.getFieldValue('name') && form.setFieldValue('name', sources?.budgets.find((b) => `${b.categoryId}|${b.currency}` === key)?.name)}
+              />
+            </Form.Item>
+          )}
+          {!fixed && source === 'contributions' && (
+            <Form.Item name="currency" label={t('goals.form.currency')} rules={[{ required: true, message: t('goals.form.sourceRequired') }]}>
+              <Select options={sources?.currencies.map((c) => ({ value: c, label: c }))} />
+            </Form.Item>
+          )}
+          {!fixed && source === 'balance' && (
+            <Form.Item name="account" label={t('goals.form.account')} rules={[{ required: true, message: t('goals.form.sourceRequired') }]}>
+              <Select
+                options={sources?.accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }))}
+                onChange={(id: string) => !form.getFieldValue('name') && form.setFieldValue('name', sources?.accounts.find((a) => a.id === id)?.name)}
+              />
+            </Form.Item>
+          )}
+        </FormGroup>
+
         <FormGroup title={t('goals.form.what')}>
           <Form.Item name="name" label={t('goals.form.name')} rules={[{ required: true, whitespace: true, message: t('goals.form.nameRequired') }]}>
             <Input maxLength={80} placeholder={t('goals.form.namePlaceholder')} autoFocus />
           </Form.Item>
           <Form.Item name="kind" label={t('goals.form.kind')} extra={t(`goals.kindHints.${kind}`)}>
             <Select
-              disabled={fixed}
+              disabled={fixed || linked}
               options={GOAL_KINDS.map((k) => ({ value: k, label: t(`goals.kinds.${k}`) }))}
               onChange={(k: GoalKind) => k === 'scale' && form.setFieldValue('shape', 'recurring')}
             />
           </Form.Item>
-          {(kind === 'quantity' || kind === 'value') && (
+          {!linked && (kind === 'quantity' || kind === 'value') && (
             <Form.Item name="unit" label={t('goals.form.unit')}>
               <Input maxLength={20} placeholder={t('goals.form.unitPlaceholder')} />
             </Form.Item>
@@ -170,7 +241,7 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
           <Form.Item name="shape" label={t('goals.form.shape')}>
             <Segmented
               block
-              disabled={fixed}
+              disabled={fixed || source === 'budget' || source === 'balance'}
               options={[
                 { value: 'recurring', label: t('goals.shapes.recurring') },
                 { value: 'deadline', label: t('goals.shapes.deadline'), disabled: kind === 'scale' },
@@ -179,7 +250,7 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
           </Form.Item>
           {recurring ? (
             <Form.Item name="period" label={t('goals.form.period')}>
-              <Select disabled={fixed} options={GOAL_PERIODS.map((p) => ({ value: p, label: t(`goals.periods.${p}`) }))} />
+              <Select disabled={fixed || source === 'budget'} options={GOAL_PERIODS.map((p) => ({ value: p, label: t(`goals.periods.${p}`) }))} />
             </Form.Item>
           ) : (
             <Form.Item
@@ -193,12 +264,12 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
           {recurring && !dailyCheck && (
             <Form.Item name="rule" label={t('goals.form.ruleField')}>
               <Select
-                disabled={fixed}
+                disabled={fixed || linked}
                 options={(['at-least', 'at-most', 'between'] as const).map((r) => ({ value: r, label: t(`goals.rules.${r}`) }))}
               />
             </Form.Item>
           )}
-          {!dailyCheck && (
+          {!noTarget && (
             <Form.Item
               name="target"
               label={recurring && rule === 'between' ? t('goals.form.from') : t('goals.form.target')}
@@ -223,7 +294,7 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
               {targetInput}
             </Form.Item>
           )}
-          {recurring && period === 'day' && (
+          {recurring && period === 'day' && !linked && (
             <Form.Item
               name="weekdays"
               label={t('goals.form.weekdays')}

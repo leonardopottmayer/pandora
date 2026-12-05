@@ -2,14 +2,16 @@ import { useTranslation } from 'react-i18next'
 import dayjs, { type Dayjs } from 'dayjs'
 import { EVERY_DAY, type GoalDto } from '../models'
 
-type GoalShapeInfo = Pick<GoalDto, 'kind' | 'rule' | 'period' | 'unit' | 'weekdays' | 'deadline'>
+type GoalShapeInfo = Pick<GoalDto, 'kind' | 'rule' | 'period' | 'unit' | 'weekdays' | 'deadline'> & Partial<Pick<GoalDto, 'currency'>>
 
 /** Values in the goal's terms (minutes as hours, days marked, a grade out of 5) and the goal as a sentence. */
 export function useGoalFormat() {
   const { t, i18n } = useTranslation()
   const nf = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 })
 
-  function amount(goal: Pick<GoalDto, 'kind' | 'unit'>, value: number): string {
+  function amount(goal: Pick<GoalDto, 'kind' | 'unit'> & Partial<Pick<GoalDto, 'currency'>>, value: number): string {
+    // G2: a goal with a source is money in its currency.
+    if (goal.currency) return new Intl.NumberFormat(i18n.language, { style: 'currency', currency: goal.currency }).format(value)
     switch (goal.kind) {
       case 'duration': {
         const h = Math.floor(value / 60)

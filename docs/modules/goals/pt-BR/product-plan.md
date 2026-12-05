@@ -3,7 +3,7 @@
 [Módulo Metas](README.md) · [English](../en/product-plan.md)
 
 > **Status:** desenhado com o usuário em 2026-12-03 (protótipo clicável aprovado no mesmo dia).
-> **A G1 está construída**; G2–G4 não.
+> **A G1 está construída**; a G2 está em construção; G3–G4 não.
 
 ## Objetivo
 
@@ -135,11 +135,71 @@ feature flag `goals`. O papel `member` do Admin ganha `goals.*` numa migration.
   com a frase ao vivo ("Pelo menos 3 L por dia, de segunda a sexta").
 - **Todas as metas** (`/goals/all`): uma tabela, incluindo as arquivadas.
 
+## G2 — Metas do Finances
+
+> Desenhada com o usuário em 2026-12-05.
+
+Uma meta pode ter uma **fonte**: o número vem do Finances, não de registros. O usuário escolhe a fonte
+ao criar a meta, e ela preenche e trava o tipo, a forma, a regra e o período; nome, ícone, cor e exibição
+continuam livres.
+
+| Fonte | O usuário escolhe | A meta | Alvo |
+|---|---|---|---|
+| `manual` | — | Como na G1 | Do usuário |
+| `budget` (orçamento) | Categoria e moeda de um orçamento | `quantity`, recorrente, `at-most`, mensal | **Do orçamento** (sem cópia) |
+| `contributions` (aportes) | Moeda | `quantity`, recorrente `at-least` (qualquer período) ou com prazo `reach` (total acumulado) | Do usuário |
+| `balance` (saldo) | Uma conta; a moeda é a dela | `value`, com prazo, `reach` | Do usuário |
+
+### Decisões da G2
+
+| Tema | Decisão |
+|---|---|
+| Fontes | As três: orçamento, aportes e saldo de conta. |
+| Onde a conta é feita | **No backend.** Metas lê o Finances pela porta `IGoalSourceReader` (em `Finances.Abstractions/Ports`) e devolve registros calculados; o `lib/goals.ts` do front não muda. A G3 (lembrete "só enquanto não bateu") e a G4 reaproveitam. |
+| Orçamentos em Metas | **O usuário escolhe** quais viram meta; a meta guarda só o vínculo. |
+| Moeda | **A da fonte**: orçamento e conta já têm a sua; aportes, a escolhida. Moedas nunca se somam (GR-9). |
+| Aporte | **Bruto**: só `investment-contribution`; resgate não abate. A meta é o hábito de aportar. |
+| Saldo | **Uma conta** (patrimônio somado fica para depois). |
+
+### Regras da G2
+
+| # | Regra | Por quê |
+|---|---|---|
+| GO-10 | A **fonte** e o que ela aponta (categoria, moeda, conta) **não mudam** depois de criada. Uma meta com fonte **não aceita registros** e não tem dias da semana. | Como a GO-2: trocar a fonte é outra meta. |
+| GO-11 | **Orçamento**: o valor de cada dia é o gasto do orçamento (OR-2, OR-3: a filha soma na mãe, estorno abate). O alvo de cada mês é o valor do orçamento naquele mês (OR-6), devolvido como vigências; um mês sem orçamento não tem alvo e a meta fica *Sem orçamento*. O ritmo é o do OR-5, que é a GO-6. | O mesmo número nas duas telas, sem cópia que envelhece. |
+| GO-12 | **Aportes**: o valor de cada dia é a soma dos aportes (`investment-contribution`) na moeda, de todas as contas. | O aporte é o hábito; resgate é outra decisão. |
+| GO-13 | **Saldo**: um registro por fim de mês (saldo postado no último dia) e um hoje com o total da conta (postado + posições abertas, INV-7). | O mesmo número da tela de contas hoje; o histórico mensal basta para a tendência. |
+| GO-14 | Sem a permissão de leitura do Finances que a fonte usa (`finances.budgets.read`, `finances.investments.read`, `finances.accounts.read`), a meta vem com `sourceStatus = unavailable` e sem registros, sem erro. Se o orçamento ou a conta sumiu, `missing`. | Perder o acesso ao Finances não quebra a tela de Metas. |
+
+### Modelo de dados (G2)
+
+Migration `20261205120000-alter-table-goa001-goal-add-source`: `ALTER TABLE goa001_goal` com `source` varchar(20) not null default `'manual'`,
+`source_ref` uuid null (categoria do orçamento ou conta) e `currency` char(3) null. Uma meta de
+orçamento não tem linhas em `goa002`, e a combinação é garantida por `ck_goa001_source` (o alvo vem do Finances); nenhuma meta com fonte tem linhas em
+`goa003`.
+
+### API (G2)
+
+| Método | Rota | O quê |
+|---|---|---|
+| GET | `/goals/sources` | As opções do formulário: orçamentos (categoria, nome, moeda, valor atual), contas (id, nome, moeda) e as moedas com aportes |
+| POST | `/goals` | Aceita `source`, `sourceRef`, `currency` (GO-10); com `source = budget` o alvo é ignorado |
+| GET | `/goals` | Cada meta traz `source`, `sourceRef`, `currency` e `sourceStatus` (`ok`, `unavailable`, `missing`); a de orçamento traz as vigências do orçamento em `targets` (um mês sem orçamento vem com alvo 0) |
+| GET | `/goals/entries` | Junta os registros calculados das metas com fonte (`computed: true`, com `id` efêmero, sem apagar) |
+| POST | `/goals/{id}/entries` | Recusa meta com fonte (`Goals.SourceHasNoEntries`) |
+
+### Telas (G2)
+
+- **Formulário**: o primeiro bloco é "De onde vem o número" (Eu registro, Orçamento, Aportes, Saldo de
+  conta); escolher a fonte preenche e trava tipo, forma, regra e período.
+- **Cartão**: etiqueta "Finanças"; o botão de registro vira "Ver no Finances"; valores na moeda.
+- **Detalhe**: os registros calculados, só leitura; "Como funciona" diz de onde vem o número.
+
 ## Fases
 
 | Fase | O quê | Status |
 |---|---|---|
 | **G1** | Metas manuais (cinco tipos, duas formas), registros, Hoje, detalhe, formulário, arquivar | Construída |
-| **G2** | Metas vindas do Finances: aportes, gasto por categoria (orçamentos, sem cópia), saldo de conta; uma meta com fonte não tem registros | — |
+| **G2** | Metas vindas do Finances: aportes, gasto por categoria (orçamentos, sem cópia), saldo de conta; uma meta com fonte não tem registros | Em construção |
 | **G3** | Lembretes pelo Channels (horários, "só enquanto não bateu", botões de registro no Telegram); ferramenta do Assistant "registra 500 ml de água" | — |
 | **G4** | Agenda (tarefas concluídas) e Notes como fontes; os cartões das metas na tela Início | — |

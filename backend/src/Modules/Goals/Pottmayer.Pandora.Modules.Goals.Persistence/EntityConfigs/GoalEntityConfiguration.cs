@@ -28,6 +28,9 @@ internal sealed class GoalEntityConfiguration : IEntityTypeConfiguration<Goal>
         builder.Property(g => g.Weekdays).HasColumnName("weekdays").IsRequired();
         builder.Property(g => g.Pace).HasColumnName("pace").IsRequired();
         builder.Property(g => g.Display).HasColumnName("display").HasConversion(v => v.Value, v => GoalDisplay.FromValue(v)).HasMaxLength(20).IsRequired();
+        builder.Property(g => g.Source).HasColumnName("source").HasConversion(v => v.Value, v => GoalSource.FromValue(v)).HasMaxLength(20).IsRequired();
+        builder.Property(g => g.SourceRef).HasColumnName("source_ref");
+        builder.Property(g => g.Currency).HasColumnName("currency").HasMaxLength(3).IsFixedLength();
         builder.Property(g => g.StartsOn).HasColumnName("starts_on").IsRequired();
         builder.Property(g => g.Deadline).HasColumnName("deadline");
         builder.Property(g => g.ArchivedAt).HasColumnName("archived_at");

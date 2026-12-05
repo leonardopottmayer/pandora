@@ -41,7 +41,12 @@ export function daysIn(range: Range): number {
 }
 
 /** GO-5: a daily goal counts only on its weekdays (bit 0 = Monday … bit 6 = Sunday); longer periods always count. */
-export function countsOn(goal: Pick<GoalDto, 'period' | 'weekdays'>, day: Dayjs): boolean {
+export function countsOn(goal: Pick<GoalDto, 'period' | 'weekdays'> & Partial<Pick<GoalDto, 'source' | 'targets'>>, day: Dayjs): boolean {
+  // GO-11: a month without a budget (before the first one, or target 0) is not judged.
+  if (goal.source === 'budget' && goal.targets?.length) {
+    const d = day.format(DAY)
+    if (d < goal.targets[0].startsOn || targetOn({ targets: goal.targets }, d).target === 0) return false
+  }
   return goal.period !== 'day' || (goal.weekdays & (1 << ((day.day() + 6) % 7))) !== 0
 }
 
@@ -102,6 +107,7 @@ export type GoalStatus =
   | 'over' | 'near' | 'above-pace' | 'within'
   | 'above-range' | 'in-range' | 'below-range'
   | 'empty' | 'rest'
+  | 'no-budget' | 'unavailable' | 'missing'
 
 /** GO-7. `rest` is a day a daily goal does not count; `empty` a value or scale with nothing logged yet. */
 export function statusOf(rule: GoalRule, value: number | null, target: GoalTargetDto, expected: number | null, counts = true): GoalStatus {
@@ -148,9 +154,18 @@ export interface PeriodResult {
 }
 
 /** Up to `count` periods ending with the current one, oldest first, none before the goal started. */
+/**
+ * Where a recurring goal's past starts: the day it was created, or (G2) the year of history the screens load, since
+ * its source had numbers before the goal existed.
+ */
+export function historyStart(goal: GoalDto): Dayjs {
+  if (goal.source !== 'manual') return dayjs(goal.startsOn).subtract(1, 'year')
+  return dayjs(goal.startsOn)
+}
+
 export function history(goal: GoalDto, entries: GoalEntryDto[], today: Dayjs, weekStartsOn: WeekStartsOn, count: number): PeriodResult[] {
   const byDay = indexByDay(entries)
-  const started = dayjs(goal.startsOn)
+  const started = historyStart(goal)
   const out: PeriodResult[] = []
   for (let r = periodRange(goal.period!, today, weekStartsOn); out.length < count && !r.end.isBefore(started); r = previousRange(goal.period!, r, weekStartsOn)) {
     const value = aggregate(goal.kind, entriesIn(byDay, r))
@@ -168,7 +183,7 @@ export function history(goal: GoalDto, entries: GoalEntryDto[], today: Dayjs, we
 export function streaks(goal: GoalDto, entries: GoalEntryDto[], today: Dayjs, weekStartsOn: WeekStartsOn): { current: number; best: number } {
   if (goal.shape !== 'recurring') return { current: 0, best: 0 }
   const byDay = indexByDay(entries)
-  const started = dayjs(goal.startsOn)
+  const started = historyStart(goal)
   const period = goal.period!
   const judge = (r: Range) => meets(goal.rule, aggregate(goal.kind, entriesIn(byDay, r)), targetOn(goal, r.start.format(DAY)))
 
@@ -273,6 +288,14 @@ export function entriesFrom(goals: Pick<GoalDto, 'startsOn'>[], today: Dayjs): s
   return (from.isBefore(limit) ? limit : from).format(DAY)
 }
 
+/** Where a goal with a source is seen in Finances (G2). */
+export function sourceLink(goal: Pick<GoalDto, 'source' | 'sourceRef'>): string | null {
+  if (goal.source === 'budget') return '/finances/budgets'
+  if (goal.source === 'contributions') return '/finances/investments'
+  if (goal.source === 'balance') return `/finances/accounts/${goal.sourceRef}`
+  return null
+}
+
 /** How a status reads at a glance, in the budgets' colors: done, on its way, at risk, past it, or nothing to say. */
 export type Tone = 'ok' | 'info' | 'warn' | 'bad' | 'neutral'
 
@@ -282,6 +305,7 @@ const TONES: Record<GoalStatus | ProjectionStatus, Tone> = {
   behind: 'warn', near: 'warn', 'above-pace': 'warn', 'below-range': 'warn',
   over: 'bad', 'above-range': 'bad', passed: 'bad',
   open: 'neutral', empty: 'neutral', rest: 'neutral', 'no-trend': 'neutral',
+  'no-budget': 'neutral', unavailable: 'neutral', missing: 'neutral',
 }
 
 export const toneOf = (status: GoalStatus | ProjectionStatus): Tone => TONES[status]
@@ -296,10 +320,16 @@ export interface GoalState {
 }
 
 export function evaluate(goal: GoalDto, entries: GoalEntryDto[], today: Dayjs, weekStartsOn: WeekStartsOn): GoalState {
+  // GO-14: a source that cannot be read has nothing to judge.
+  if (goal.sourceStatus !== 'ok') {
+    const status = goal.sourceStatus
+    return { status, tone: toneOf(status), streak: { current: 0, best: 0 }, progress: null, projection: null }
+  }
   if (goal.shape === 'deadline') {
     const projectionResult = projection(goal, entries, today)
     return { status: projectionResult.status, tone: toneOf(projectionResult.status), streak: { current: 0, best: 0 }, progress: null, projection: projectionResult }
   }
   const progress = currentProgress(goal, entries, today, weekStartsOn)
+  if (goal.source === 'budget' && progress.target.target === 0) progress.status = 'no-budget'
   return { status: progress.status, tone: toneOf(progress.status), streak: streaks(goal, entries, today, weekStartsOn), progress, projection: null }
 }

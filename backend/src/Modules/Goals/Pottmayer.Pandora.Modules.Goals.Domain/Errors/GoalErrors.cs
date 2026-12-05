@@ -37,6 +37,12 @@ public static class GoalErrors
     public static Error InvalidRange =>
         Error.Validation("Goals.InvalidRange", "The date range is invalid or too long.");
 
+    public static Error InvalidSource =>
+        Error.Validation("Goals.InvalidSource", "The source does not exist, is not available, or does not fit this kind of goal.");
+
+    public static Error SourceHasNoEntries =>
+        Error.Validation("Goals.SourceHasNoEntries", "A goal whose number comes from Finances takes no entries.");
+
     public static Error AlreadyChecked =>
         Error.Conflict("Goals.AlreadyChecked", "This day is already marked.");
 }

@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Goals.Application.Commands.SetGoalArchived;
 using Pottmayer.Pandora.Modules.Goals.Application.Commands.UpdateGoal;
 using Pottmayer.Pandora.Modules.Goals.Application.Queries.GetEntries;
 using Pottmayer.Pandora.Modules.Goals.Application.Queries.GetGoals;
+using Pottmayer.Pandora.Modules.Goals.Application.Queries.GetSources;
 using Pottmayer.Pandora.Modules.Goals.Presentation.Requests;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -34,11 +35,16 @@ public sealed class GoalsController(
     public async Task<IActionResult> GetAsync([FromQuery] bool archived = false, CancellationToken ct = default)
         => (await sender.Send(new GetGoalsQuery(new GetGoalsInput(UserId, archived)), ct)).ToActionResult(errorMapper);
 
+    /// <summary>What a goal can follow in Finances (G2), each source empty when the user cannot read it.</summary>
+    [HttpGet("sources")]
+    public async Task<IActionResult> GetSourcesAsync(CancellationToken ct)
+        => (await sender.Send(new GetSourcesQuery(new GetSourcesInput(UserId)), ct)).ToActionResult(errorMapper);
+
     [HttpPost]
     public async Task<IActionResult> CreateAsync(CreateGoalRequest r, CancellationToken ct)
         => (await sender.Send(new CreateGoalCommand(new CreateGoalInput(
             UserId, r.Name, r.Kind, r.Shape, r.Rule, r.Period, r.Unit, r.Color, r.Icon, r.Weekdays, r.Pace, r.Display, r.Deadline,
-            r.Target, r.TargetMax)), ct)).ToActionResult(errorMapper);
+            r.Target, r.TargetMax, r.Source, r.SourceRef, r.Currency)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateGoalRequest r, CancellationToken ct)

@@ -24,6 +24,7 @@ public sealed class AddEntryCommandHandler(IUnitOfWorkFactory factory, IEffectiv
         {
             var goal = await ctx.AcquireRepository<IGoalRepository>().FindForUserAsync(input.GoalId, input.UserId, token);
             if (goal is null) return Result<GoalEntry>.Failure([GoalErrors.NotFound]);
+            if (goal.HasSource) return Result<GoalEntry>.Failure([GoalErrors.SourceHasNoEntries]);
             if (goal.EntryValue(input.Value) is not { } value) return Result<GoalEntry>.Failure([GoalErrors.InvalidEntryValue]);
 
             var entries = ctx.AcquireRepository<IGoalEntryRepository>();

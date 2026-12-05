@@ -1,5 +1,6 @@
 using Pottmayer.Pandora.Modules.Goals.Abstractions;
 using Pottmayer.Pandora.Modules.Goals.Application.Dtos;
+using Pottmayer.Pandora.Modules.Goals.Application.Services;
 using Pottmayer.Pandora.Modules.Goals.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Goals.Domain.Errors;
 using Pottmayer.Pandora.Modules.Goals.Domain.Ports.Repositories;
@@ -11,7 +12,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Goals.Application.Commands.UpdateGoal;
 
-public sealed class UpdateGoalCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, TimeProvider timeProvider)
+public sealed class UpdateGoalCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, GoalSourceFigures figures, TimeProvider timeProvider)
     : CommandHandlerBase<UpdateGoalCommand, GoalDto>
 {
     protected override async Task<Result<GoalDto>> HandleAsync(UpdateGoalCommand request, CancellationToken ct)
@@ -35,6 +36,6 @@ public sealed class UpdateGoalCommandHandler(IUnitOfWorkFactory factory, IEffect
             return Result<Goal>.Success(goal);
         }, cancellationToken: ct);
 
-        return result.IsFailure ? Fail([.. result.Errors]) : Ok(GoalDto.From(result.Value!));
+        return result.IsFailure ? Fail([.. result.Errors]) : Ok(await figures.DescribeAsync(result.Value!, today, null, ct));
     }
 }
