@@ -3,8 +3,8 @@
 # API documentation (OpenAPI)
 
 > **Status:** built (2026-12-06) on Tars 0.9.0. Project P2 of the MCP track: after
-> [API keys](../../modules/identity/en/api-keys.md) (P1), before the MCP server (P4). Not checked yet:
-> "Try it" with an API key in staging.
+> [API keys](../../modules/identity/en/api-keys.md) (P1), before the MCP server (P4). Checked in staging:
+> "Try it" with an API key returns 200.
 
 ## 1. Goal
 
@@ -43,6 +43,10 @@ in Development, did not know about `X-Api-Key` and described no response at all.
 All anonymous. Everything sits under `/api/`, which nginx already proxies to the backend and Vite
 proxies in development, so no proxy change is needed. They pass through the global `/api` rate limit
 like any request.
+
+The document declares no `servers`, so both screens call the origin they are served from. The
+generator would write the request's host, and nginx passes it without the port (staging got
+`http://localhost/` instead of `:8731`).
 
 ## 5. The document
 
@@ -140,7 +144,7 @@ key finds where to use it. No other screen changes.
 | Step | What | Done when | Status |
 |---|---|---|---|
 | **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` with tests and docs; PR, then the release bot publishes it | The published version is on the GitHub Packages feed | Done: Tars 0.9.0 |
-| **D1** | Generator switch, routes, security schemes, error responses (Tars version from T1), tags and operationIds; the link on Account › API keys | Both screens open in staging; "Try it" with an API key returns 200 | Built; both screens checked locally, staging not yet |
+| **D1** | Generator switch, routes, security schemes, error responses (Tars version from T1), tags and operationIds; the link on Account › API keys | Both screens open in staging; "Try it" with an API key returns 200 | Done: checked in staging |
 | **D2** | Success responses, module by module, with the script | Every operation has a 2xx schema (the integration test enforces it) | Done |
 | **D3** | Docs: this file's status, the architecture index, Tars wiring | — | Done |
 
