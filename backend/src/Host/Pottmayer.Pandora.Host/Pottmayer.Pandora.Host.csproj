@@ -93,4 +93,9 @@
     <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The topics of the pandora_guide MCP tool, read by name (Mcp/GuideTools.cs). -->
+    <EmbeddedResource Include="Mcp/Guide/*.md" LogicalName="mcp-guide/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

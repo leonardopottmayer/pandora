@@ -115,6 +115,25 @@ As tools são `openWorld: false` (só dados do Pandora), menos as que falam com 
 as de sincronização com o Google na Agenda, as de caixa de e-mail em Comunicações que falam com o
 provedor (inclusive enviar) e `channels_send_test`.
 
+### 5.4 O guia
+
+A descrição de uma tool cabe em uma ou duas frases, e o schema só diz que um parâmetro é texto ou
+objeto. O que o agente não aprende por eles (as convenções comuns, o documento de blocos de uma página
+do Notes, quais movimentos de investimento mexem no caixa) está na tool **`pandora_guide`**, para que o
+agente trabalhe sem ler o código do Pandora
+([projeto](../../projects/2026-12-06-mcp-agent-onboarding/README.pt-BR.md)):
+
+- `pandora_guide()` lista os tópicos; `pandora_guide("<tópico>")` devolve um, em Markdown. Um tópico
+  desconhecido é erro de tool que lista os válidos.
+- Tópicos: `overview`, `notes-blocks`, `finances-investments`. Cada um é um arquivo em
+  `Host/Mcp/Guide/<tópico>.md`, embutido no Host, e nomeado em `GuideTools.Topics` com seu resumo.
+- Não pede permissão: toda chave a vê.
+- As **instruções** do servidor (enviadas no `initialize`, que todo cliente lê) dizem em um parágrafo
+  o que é o Pandora, que as tools recebem ids e qual tópico ler antes de cada trabalho.
+
+Um tópico novo é um arquivo Markdown mais uma linha em `GuideTools.Topics`. Escreva para um agente: a
+regra, depois o JSON que ele envia; nada que a descrição de uma tool já diga.
+
 ## 6. Permissões
 
 - Cada método de tool declara as permissões que seus casos de uso exigem com `[RequiresPermission]` (o

@@ -22,18 +22,30 @@ internal static class McpRegistration
 {
     private const string Path = "/api/mcp";
 
+    // Sent with initialize, so every client starts with it; the details live in pandora_guide (GuideTools).
+    private const string Instructions =
+        "Pandora is the user's personal system: finances, agenda, notes, goals, email, notifications. "
+        + "Tools take ids, found with the list tools, never names. Before the first call read pandora_guide(\"overview\"); "
+        + "before writing Notes page content read pandora_guide(\"notes-blocks\"), and before investment positions "
+        + "pandora_guide(\"finances-investments\"). pandora_guide() lists every topic.";
+
     public static IServiceCollection AddPandoraMcp(this IServiceCollection services)
     {
-        services.AddMcpServer(options => options.ServerInfo = new Implementation
+        services.AddMcpServer(options =>
             {
-                Name = "pandora",
-                Version = typeof(McpRegistration).Assembly
-                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0",
+                options.ServerInfo = new Implementation
+                {
+                    Name = "pandora",
+                    Version = typeof(McpRegistration).Assembly
+                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0",
+                };
+                options.ServerInstructions = Instructions;
             })
             // One HTTP request per message: nothing to keep between requests, any instance answers.
             .WithHttpTransport(options => options.Stateless = true)
             .WithMessageFilters(filters => filters.AddIncomingFilter(NameTheOperation))
             .AddTarsMcpPermissions()
+            .WithTools<GuideTools>()
             .AddAgendaMcpTools()
             .AddChannelsMcpTools()
             .AddCommunicationsMcpTools()
