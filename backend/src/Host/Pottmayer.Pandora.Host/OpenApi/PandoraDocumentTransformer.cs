@@ -11,6 +11,10 @@ internal sealed class PandoraDocumentTransformer : IOpenApiDocumentTransformer
     {
         document.Info.Title = "Pandora API";
 
+        // The generator writes the request's host, which a proxy may pass without its port (nginx in
+        // staging). With no servers, Scalar and Swagger UI call the origin they are served from.
+        document.Servers = [];
+
         // The generator lists one tag per controller; operations carry their module's (PandoraOperationTransformer).
         var used = document.Paths.Values
             .SelectMany(path => path.Operations?.Values.AsEnumerable() ?? [])
