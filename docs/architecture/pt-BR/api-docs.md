@@ -2,16 +2,17 @@
 
 # Documentação da API (OpenAPI)
 
-> **Status:** desenho aprovado (2026-12-06), nada construído. Projeto P2 da trilha do MCP: depois das
-> [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1), antes do servidor MCP (P4).
+> **Status:** construído (2026-12-06) sobre o Tars 0.9.0. Projeto P2 da trilha do MCP: depois das
+> [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1), antes do servidor MCP (P4). Falta
+> conferir: "Testar" com uma chave de API no staging.
 
 ## 1. Objetivo
 
 Uma referência da API REST confiável e testável: um script, uma integração ou uma skill de agente (P5)
-lê, escolhe um endpoint e chama com uma chave de API. Hoje a referência só existe em Development, não
-conhece a `X-Api-Key` e não descreve nenhuma resposta.
+lê, escolhe um endpoint e chama com uma chave de API. Antes da P2 a referência só existia em Development, não
+conhecia a `X-Api-Key` e não descrevia nenhuma resposta.
 
-## 2. O que existe hoje
+## 2. O que existia antes
 
 - O Swashbuckle 10 gera o `swagger.json`; a Swagger UI fica na raiz do backend, **só em Development**.
 - O documento declara só o esquema Bearer (JWT).
@@ -34,9 +35,9 @@ conhece a `X-Api-Key` e não descreve nenhuma resposta.
 | Rota | O quê |
 |---|---|
 | `/api/docs/openapi/v1.json` | O documento OpenAPI da versão 1 |
-| `/api/docs/scalar` | Scalar |
+| `/api/docs/scalar/` | Scalar (só responde com a barra no final) |
 | `/api/docs/swagger` | Swagger UI |
-| `/api/docs` | Redireciona para `/api/docs/scalar` |
+| `/api/docs` | Redireciona para `/api/docs/scalar/` |
 
 Todas anônimas. Tudo fica sob `/api/`, que o nginx já encaminha ao backend e o Vite encaminha em
 desenvolvimento, então o proxy não muda. Passam pelo limite global de `/api` como qualquer requisição.
@@ -81,8 +82,10 @@ Corpos de sucesso usam o envelope do Tars `HttpResponse<T>` (`success`, `data`, 
 |---|---|---|
 | `ProducesEnvelopeAttribute<T>` | `Pottmayer.Tars.Web.Http.AspNetCore` (ao lado do `ToActionResult`) | Só precisa do MVC; qualquer app Tars que devolve o envelope usa |
 | `AddTarsEnvelopeErrors()` no `OpenApiOptions` (o transformer de erros e o schema `HttpErrorResponse`) | novo `Pottmayer.Tars.Web.Http.OpenApi` | Depende do `Microsoft.AspNetCore.OpenApi`, que apps sem OpenAPI não deveriam puxar |
-- Ações que não devolvem o envelope (downloads de arquivo, streams) declaram o content type real à mão;
-  o script lista essas em vez de adivinhar.
+- Ações que não devolvem o envelope declaram a resposta real à mão; o script lista essas em vez de
+  adivinhar. Downloads de arquivo (anexos, mídias, miniaturas) declaram
+  `[ProducesResponseType<Stream>(200, "application/octet-stream")]`, os streams de eventos do Assistant
+  `[ProducesResponseType<string>(200, "text/event-stream")]`, e o callback OAuth o seu `302`.
 
 ### 5.4 Nomes e agrupamento
 
@@ -90,6 +93,10 @@ Corpos de sucesso usam o envelope do Tars `HttpResponse<T>` (`success`, `data`, 
   (`Pottmayer.Pandora.Modules.<Module>.…`); os controllers do próprio Host ficam com `Platform`.
 - **operationId** = `<módulo>.<controller>.<ação>` em camelCase, sem `Controller`/`Async`
   (`goals.goals.create`). Estável entre builds; um repetido falha o teste de integração.
+- **Ids de schema** = o nome do tipo, como o gerador faz, exceto quando mais de um módulo declara um
+  tipo com esse nome: aí o módulo vai na frente (`NotesTagDto`, `FinancesTagDto`), também dentro de ids
+  genéricos (`HttpResponseOfIReadOnlyListOfNotesTagDto`). Sem isso os dois módulos dividiam um schema
+  (`SchemaIds` no Host).
 
 ### 5.5 O que fica de fora
 
@@ -99,15 +106,26 @@ Corpos de sucesso usam o envelope do Tars `HttpResponse<T>` (`success`, `data`, 
 
 ## 6. O script de respostas
 
-Um script avulso (em `backend/tools/`, fora do que vai para produção) que, para cada ação de controller:
+Um script avulso, `backend/tools/add-response-types.cs` (um app C# de arquivo único com Roslyn, fora
+do que vai para produção), rodado por módulo:
 
-1. Acha o `new <Nome>Query(`/`new <Nome>Command(` que a ação envia.
+```
+dotnet run backend/tools/add-response-types.cs -- <Módulo> [--dry-run]
+```
+
+Para cada ação de controller, ele:
+
+1. Acha o `new <Nome>Query(`/`new <Nome>Command(` que a ação envia: direto, por variáveis locais ou por
+   um método privado do mesmo controller (`=> ChangeAsync(...)`).
 2. Acha esse tipo no projeto `Application` do módulo e lê o `TOut` do seu
    `QueryBase<TIn, TOut>` / `CommandBase<TIn, TOut>`.
 3. Coloca `[ProducesEnvelope<TOut>]` acima da ação, com os usings necessários.
 4. Lista toda ação que não conseguiu resolver; essas são feitas à mão no mesmo commit.
 
-Roda módulo a módulo, um commit cada, para cada diff ser revisável.
+Ele também passa o projeto Presentation do módulo para a versão do `Web.Http` do Tars que traz o
+atributo. Rodou módulo a módulo, um commit cada: 365 das 374 ações resolvidas, as outras 9 são os
+downloads, streams e o callback acima. Uma ação nova coloca o atributo à mão (ou roda o script de
+novo); o teste da §9 pega o que faltar.
 
 ## 7. Frontend
 
@@ -116,12 +134,12 @@ tem uma chave achar onde usá-la. Nenhuma outra tela muda.
 
 ## 8. Etapas
 
-| Etapa | O quê | Pronto quando |
-|---|---|---|
-| **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` com testes e docs; PR, depois o robô de release publica | A versão publicada está no feed do GitHub Packages |
-| **D1** | Troca do gerador, rotas, esquemas de segurança, respostas de erro (versão do Tars da T1), tags e operationIds; o link em Conta › Chaves de API | As duas telas abrem no staging; "Testar" com uma chave de API devolve 200 |
-| **D2** | Respostas de sucesso, módulo a módulo, com o script | Toda operação tem um schema 2xx (o teste de integração garante) |
-| **D3** | Docs: status deste arquivo, índice de arquitetura, ligação com o Tars | — |
+| Etapa | O quê | Pronto quando | Status |
+|---|---|---|---|
+| **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` com testes e docs; PR, depois o robô de release publica | A versão publicada está no feed do GitHub Packages | Feita: Tars 0.9.0 |
+| **D1** | Troca do gerador, rotas, esquemas de segurança, respostas de erro (versão do Tars da T1), tags e operationIds; o link em Conta › Chaves de API | As duas telas abrem no staging; "Testar" com uma chave de API devolve 200 | Construída; telas conferidas localmente, staging ainda não |
+| **D2** | Respostas de sucesso, módulo a módulo, com o script | Toda operação tem um schema 2xx (o teste de integração garante) | Feita |
+| **D3** | Docs: status deste arquivo, índice de arquitetura, ligação com o Tars | — | Feita |
 
 ## 9. Testes
 
@@ -131,5 +149,6 @@ Testes de integração no host real:
   respondem 200; `/api/docs` redireciona.
 - O documento declara os esquemas `Bearer` e `ApiKey`; uma operação só de sessão lista só `Bearer`.
 - Toda operação tem `operationId` único e uma tag.
-- Depois da D2: toda operação tem uma resposta 2xx com schema, exceto uma lista explícita e curta
-  (downloads, streams). Um endpoint novo sem o tipo de resposta falha os testes.
+- Toda operação tem uma resposta 2xx com schema, exceto uma lista explícita e curta (hoje só o callback
+  OAuth, um redirect). Um endpoint novo sem o tipo de resposta falha os testes.
+- O `TagDto` de cada um dos dois módulos ganha o seu próprio schema.

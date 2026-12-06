@@ -2,16 +2,17 @@
 
 # API documentation (OpenAPI)
 
-> **Status:** design approved (2026-12-06), nothing built yet. Project P2 of the MCP track: after
-> [API keys](../../modules/identity/en/api-keys.md) (P1), before the MCP server (P4).
+> **Status:** built (2026-12-06) on Tars 0.9.0. Project P2 of the MCP track: after
+> [API keys](../../modules/identity/en/api-keys.md) (P1), before the MCP server (P4). Not checked yet:
+> "Try it" with an API key in staging.
 
 ## 1. Goal
 
 A reference of the REST API that someone can trust and try: a script, an integration or an agent
-skill (P5) reads it, picks an endpoint and calls it with an API key. Today the reference exists only
-in Development, does not know about `X-Api-Key` and describes no response at all.
+skill (P5) reads it, picks an endpoint and calls it with an API key. Before P2 the reference existed only
+in Development, did not know about `X-Api-Key` and described no response at all.
 
-## 2. What exists today
+## 2. What existed before
 
 - Swashbuckle 10 generates `swagger.json`; the Swagger UI is served at the backend root, **only in
   Development**.
@@ -35,9 +36,9 @@ in Development, does not know about `X-Api-Key` and describes no response at all
 | Route | What |
 |---|---|
 | `/api/docs/openapi/v1.json` | The OpenAPI document of version 1 |
-| `/api/docs/scalar` | Scalar |
+| `/api/docs/scalar/` | Scalar (it answers only with the trailing slash) |
 | `/api/docs/swagger` | Swagger UI |
-| `/api/docs` | Redirects to `/api/docs/scalar` |
+| `/api/docs` | Redirects to `/api/docs/scalar/` |
 
 All anonymous. Everything sits under `/api/`, which nginx already proxies to the backend and Vite
 proxies in development, so no proxy change is needed. They pass through the global `/api` rate limit
@@ -84,8 +85,10 @@ Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `trac
 |---|---|---|
 | `ProducesEnvelopeAttribute<T>` | `Pottmayer.Tars.Web.Http.AspNetCore` (next to `ToActionResult`) | Only needs MVC; any Tars app that returns the envelope uses it |
 | `AddTarsEnvelopeErrors()` on `OpenApiOptions` (the error transformer and the `HttpErrorResponse` schema) | new `Pottmayer.Tars.Web.Http.OpenApi` | Depends on `Microsoft.AspNetCore.OpenApi`, which apps without OpenAPI should not pull |
-- Actions that do not return the envelope (file downloads, streams) declare their real content type by
-  hand; the script lists them instead of guessing.
+- Actions that do not return the envelope declare their real response by hand; the script lists them
+  instead of guessing. File downloads (attachments, media, thumbnails) declare
+  `[ProducesResponseType<Stream>(200, "application/octet-stream")]`, the Assistant's event streams
+  `[ProducesResponseType<string>(200, "text/event-stream")]`, and the OAuth callback its `302`.
 
 ### 5.4 Names and grouping
 
@@ -93,6 +96,10 @@ Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `trac
   (`Pottmayer.Pandora.Modules.<Module>.…`); the Host's own controllers get `Platform`.
 - **operationId** = `<module>.<controller>.<action>` in camelCase, without `Controller`/`Async`
   (`goals.goals.create`). Stable across builds; a duplicate fails the integration test.
+- **Schema ids** = the type name, as the generator does, except when more than one module declares a
+  type with that name: then the module goes in front (`NotesTagDto`, `FinancesTagDto`), also inside
+  generic ids (`HttpResponseOfIReadOnlyListOfNotesTagDto`). Without it the two modules shared one
+  schema (`SchemaIds` in the Host).
 
 ### 5.5 What stays out
 
@@ -102,15 +109,26 @@ Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `trac
 
 ## 6. The response script
 
-A one-off script (kept in `backend/tools/`, not shipped) that, per controller action:
+A one-off script, `backend/tools/add-response-types.cs` (a file-based C# app on Roslyn, not shipped),
+run per module:
 
-1. Finds the `new <Name>Query(`/`new <Name>Command(` the action sends.
+```
+dotnet run backend/tools/add-response-types.cs -- <Module> [--dry-run]
+```
+
+Per controller action, it:
+
+1. Finds the `new <Name>Query(`/`new <Name>Command(` the action sends: directly, through locals, or
+   through a private helper of the same controller (`=> ChangeAsync(...)`).
 2. Finds that type in the module's `Application` project and reads `TOut` from its
    `QueryBase<TIn, TOut>` / `CommandBase<TIn, TOut>`.
 3. Adds `[ProducesEnvelope<TOut>]` above the action, with the usings it needs.
 4. Prints every action it could not resolve; those are done by hand in the same commit.
 
-It runs module by module, one commit each, so each diff can be reviewed.
+It also moves the module's Presentation project to the Tars `Web.Http` version that ships the
+attribute. It ran module by module, one commit each: 365 of the 374 actions resolved, the other 9 are
+the downloads, streams and callback above. A new action adds its attribute by hand (or by running the
+script again); the test in §9 catches a missing one.
 
 ## 7. Frontend
 
@@ -119,12 +137,12 @@ key finds where to use it. No other screen changes.
 
 ## 8. Steps
 
-| Step | What | Done when |
-|---|---|---|
-| **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` with tests and docs; PR, then the release bot publishes it | The published version is on the GitHub Packages feed |
-| **D1** | Generator switch, routes, security schemes, error responses (Tars version from T1), tags and operationIds; the link on Account › API keys | Both screens open in staging; "Try it" with an API key returns 200 |
-| **D2** | Success responses, module by module, with the script | Every operation has a 2xx schema (the integration test enforces it) |
-| **D3** | Docs: this file's status, the architecture index, Tars wiring | — |
+| Step | What | Done when | Status |
+|---|---|---|---|
+| **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` with tests and docs; PR, then the release bot publishes it | The published version is on the GitHub Packages feed | Done: Tars 0.9.0 |
+| **D1** | Generator switch, routes, security schemes, error responses (Tars version from T1), tags and operationIds; the link on Account › API keys | Both screens open in staging; "Try it" with an API key returns 200 | Built; both screens checked locally, staging not yet |
+| **D2** | Success responses, module by module, with the script | Every operation has a 2xx schema (the integration test enforces it) | Done |
+| **D3** | Docs: this file's status, the architecture index, Tars wiring | — | Done |
 
 ## 9. Tests
 
@@ -134,5 +152,6 @@ Integration tests on the real host:
   answer 200; `/api/docs` redirects.
 - The document declares the `Bearer` and `ApiKey` schemes; a session-only operation lists only `Bearer`.
 - Every operation has a unique `operationId` and a tag.
-- After D2: every operation has a 2xx response with a schema, except a short explicit allowlist (file
-  downloads, streams). A new endpoint without its response type fails the build's tests.
+- Every operation has a 2xx response with a schema, except a short explicit allowlist (today only the
+  OAuth callback, a redirect). A new endpoint without its response type fails the build's tests.
+- The two modules' `TagDto` get different schemas.
