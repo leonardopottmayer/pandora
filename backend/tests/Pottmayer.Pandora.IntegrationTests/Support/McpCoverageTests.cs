@@ -14,14 +14,18 @@ namespace Pottmayer.Pandora.IntegrationTests.Support;
 public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factory)
 {
     private static readonly string[] Modules =
-        ["finances", "notes", "goals", "communications", "files", "channels", "integrations"];
+        ["notes", "goals", "communications", "files", "channels", "integrations"];
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
-        ["finances", "notes", "communications", "files", "channels", "integrations"];
+        ["notes", "communications", "files", "channels", "integrations"];
 
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
-    private static readonly Dictionary<string, string> Exclusions = [];
+    private static readonly Dictionary<string, string> Exclusions = new()
+    {
+        ["finances.analytics.update"] = "How each chart card is drawn: layout of the web screen, not data.",
+        ["finances.attachments.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
+    };
 
     [Fact]
     public void Every_write_permission_has_a_tool()

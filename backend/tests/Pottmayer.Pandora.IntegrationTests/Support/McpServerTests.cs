@@ -124,6 +124,30 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Finances_tools_record_an_expense_and_list_it()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var account = await client.CallToolAsync("finances_create_account", new Dictionary<string, object?>
+        {
+            ["name"] = "Wallet", ["type"] = "cash", ["currency"] = "BRL",
+        });
+        var accountId = account.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var expense = await client.CallToolAsync("finances_create_transaction", new Dictionary<string, object?>
+        {
+            ["kind"] = "expense", ["amount"] = 12.5m, ["occurredOn"] = "2026-12-06", ["description"] = "Coffee",
+            ["accountId"] = accountId,
+        });
+        var listed = await client.CallToolAsync("finances_list_transactions", new Dictionary<string, object?>
+        {
+            ["accountId"] = accountId,
+        });
+
+        Assert.NotEqual(true, expense.IsError);
+        Assert.Contains("Coffee", Assert.Single(listed.StructuredContent!.Value.EnumerateArray()).GetRawText());
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

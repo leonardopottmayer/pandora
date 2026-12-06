@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Agenda.Presentation.DI;
+using Pottmayer.Pandora.Modules.Finances.Presentation.DI;
 using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Tars.Ai.Mcp.DI;
@@ -30,6 +31,7 @@ internal static class McpRegistration
             .WithMessageFilters(filters => filters.AddIncomingFilter(NameTheOperation))
             .AddTarsMcpPermissions()
             .AddAgendaMcpTools()
+            .AddFinancesMcpTools()
             .AddGoalsMcpTools();
         return services;
     }
