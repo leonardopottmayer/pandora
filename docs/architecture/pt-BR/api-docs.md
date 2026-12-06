@@ -1,0 +1,135 @@
+[← Voltar ao índice](../../README.md) · Relacionados: [Chaves de API](../../modules/identity/pt-BR/api-keys.md), [Como o Pandora está ligado ao Tars](tars-wiring.md)
+
+# Documentação da API (OpenAPI)
+
+> **Status:** desenho aprovado (2026-12-06), nada construído. Projeto P2 da trilha do MCP: depois das
+> [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1), antes do servidor MCP (P4).
+
+## 1. Objetivo
+
+Uma referência da API REST confiável e testável: um script, uma integração ou uma skill de agente (P5)
+lê, escolhe um endpoint e chama com uma chave de API. Hoje a referência só existe em Development, não
+conhece a `X-Api-Key` e não descreve nenhuma resposta.
+
+## 2. O que existe hoje
+
+- O Swashbuckle 10 gera o `swagger.json`; a Swagger UI fica na raiz do backend, **só em Development**.
+- O documento declara só o esquema Bearer (JWT).
+- As 377 ações dos 57 controllers retornam `IActionResult` sem `[ProducesResponseType]`: o documento
+  tem rotas e corpos de requisição, mas nenhum corpo de resposta, nem o envelope.
+- As operações não têm `operationId` e são agrupadas por controller.
+
+## 3. Decisões
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 1 | Onde a referência fica | **Em todos os ambientes**, em `/api/docs`. Descreve a API, não tem dados; todo endpoint continua exigindo sessão ou chave. |
+| 2 | Como documentar as respostas | **Um script coloca o tipo de resposta em cada ação**, lendo o tipo de retorno do comando ou query que a ação envia; um commit por módulo. |
+| 3 | Gerador | **`Microsoft.AspNetCore.OpenApi`** (nativo do .NET) substitui o gerador do Swashbuckle. |
+| — | Telas | **Swagger UI e Scalar juntos**, os dois lendo o mesmo documento. |
+| — | O que vai para o Tars | **As respostas do envelope** (§5.3): o Tars é dono do envelope e do mapa de erro para status, então ele também os documenta. O resto é do Pandora. |
+
+## 4. Rotas
+
+| Rota | O quê |
+|---|---|
+| `/api/docs/openapi/v1.json` | O documento OpenAPI da versão 1 |
+| `/api/docs/scalar` | Scalar |
+| `/api/docs/swagger` | Swagger UI |
+| `/api/docs` | Redireciona para `/api/docs/scalar` |
+
+Todas anônimas. Tudo fica sob `/api/`, que o nginx já encaminha ao backend e o Vite encaminha em
+desenvolvimento, então o proxy não muda. Passam pelo limite global de `/api` como qualquer requisição.
+
+## 5. O documento
+
+### 5.1 Gerador e versões
+
+`AddOpenApi("v1")` com um filtro que mantém as operações cujo grupo de versionamento é `v1`
+(`ApiDescription.GroupName`). Uma versão futura soma um `AddOpenApi("v2")`. Saem o pacote
+`Swashbuckle.AspNetCore` e o pin do `Microsoft.OpenApi`; entram `Swashbuckle.AspNetCore.SwaggerUI` (só a
+tela) e `Scalar.AspNetCore`. O `ConfigureSwaggerOptions` dá lugar aos transformers abaixo, no Host.
+
+### 5.2 Esquemas de segurança
+
+Dois esquemas, e toda operação que exige autenticação lista os dois como alternativas:
+
+- `Bearer` — HTTP bearer, JWT (a sessão do navegador).
+- `ApiKey` — chave de API no cabeçalho `X-Api-Key` ([Chaves de API](../../modules/identity/pt-BR/api-keys.md)).
+
+Operações anônimas (`[AllowAnonymous]`: login, cadastro e afins) não listam nenhum. Operações só de
+sessão (`SessionAuthorization.Scheme`, como a gestão de chaves) listam só `Bearer`, para a referência
+não prometer que uma chave funciona ali.
+
+### 5.3 Respostas
+
+Corpos de sucesso usam o envelope do Tars `HttpResponse<T>` (`success`, `data`, `traceId`); erros usam
+`HttpErrorResponse` (`success`, `errorCode`, `errorMessage`, `fieldErrors`, `traceId`).
+
+- **Sucesso**, por ação: `[ProducesEnvelope<TDto>]`, onde `TDto` é o tipo de retorno do comando ou
+  query que a ação envia. É um `ProducesResponseTypeAttribute` para `HttpResponse<TDto>` com status 200,
+  então o ApiExplorer (e qualquer gerador) o enxerga sem configuração extra.
+- **Erros**, por um transformer de operação, não por ação: todo status que o `IHttpErrorMapper`
+  registrado produz (`400`, `401`, `403`, `404`, `409`, `422`, `500` com o mapa padrão) em toda
+  operação, todos com `HttpErrorResponse`. Um mapa customizado muda a lista sozinho. O Pandora soma o
+  `429` (do seu rate limiter, não do Tars) com um transformer próprio pequeno. Listar um erro que a ação
+  nunca devolve não faz mal; faltar um é o que a referência precisa evitar.
+
+**No Tars** (publicado antes da D1, como a trava das chaves foi na P1):
+
+| Peça | Pacote | Por que ali |
+|---|---|---|
+| `ProducesEnvelopeAttribute<T>` | `Pottmayer.Tars.Web.Http.AspNetCore` (ao lado do `ToActionResult`) | Só precisa do MVC; qualquer app Tars que devolve o envelope usa |
+| `AddTarsEnvelopeErrors()` no `OpenApiOptions` (o transformer de erros e o schema `HttpErrorResponse`) | novo `Pottmayer.Tars.Web.Http.OpenApi` | Depende do `Microsoft.AspNetCore.OpenApi`, que apps sem OpenAPI não deveriam puxar |
+- Ações que não devolvem o envelope (downloads de arquivo, streams) declaram o content type real à mão;
+  o script lista essas em vez de adivinhar.
+
+### 5.4 Nomes e agrupamento
+
+- **Tag** = o módulo (`Finances`, `Notes`, …), lida do namespace do controller
+  (`Pottmayer.Pandora.Modules.<Module>.…`); os controllers do próprio Host ficam com `Platform`.
+- **operationId** = `<módulo>.<controller>.<ação>` em camelCase, sem `Controller`/`Async`
+  (`goals.goals.create`). Estável entre builds; um repetido falha o teste de integração.
+
+### 5.5 O que fica de fora
+
+- Descrição em texto por operação: as ações não têm comentários XML, e escrever 377 não é parte da P2.
+  Os summaries dos comandos e queries podem alimentar isso depois.
+- Qualquer coisa de MCP (P4).
+
+## 6. O script de respostas
+
+Um script avulso (em `backend/tools/`, fora do que vai para produção) que, para cada ação de controller:
+
+1. Acha o `new <Nome>Query(`/`new <Nome>Command(` que a ação envia.
+2. Acha esse tipo no projeto `Application` do módulo e lê o `TOut` do seu
+   `QueryBase<TIn, TOut>` / `CommandBase<TIn, TOut>`.
+3. Coloca `[ProducesEnvelope<TOut>]` acima da ação, com os usings necessários.
+4. Lista toda ação que não conseguiu resolver; essas são feitas à mão no mesmo commit.
+
+Roda módulo a módulo, um commit cada, para cada diff ser revisável.
+
+## 7. Frontend
+
+Conta › Chaves de API ganha um link "Documentação da API" (abre `/api/docs` numa nova aba), para quem
+tem uma chave achar onde usá-la. Nenhuma outra tela muda.
+
+## 8. Etapas
+
+| Etapa | O quê | Pronto quando |
+|---|---|---|
+| **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` com testes e docs; PR, depois o robô de release publica | A versão publicada está no feed do GitHub Packages |
+| **D1** | Troca do gerador, rotas, esquemas de segurança, respostas de erro (versão do Tars da T1), tags e operationIds; o link em Conta › Chaves de API | As duas telas abrem no staging; "Testar" com uma chave de API devolve 200 |
+| **D2** | Respostas de sucesso, módulo a módulo, com o script | Toda operação tem um schema 2xx (o teste de integração garante) |
+| **D3** | Docs: status deste arquivo, índice de arquitetura, ligação com o Tars | — |
+
+## 9. Testes
+
+Testes de integração no host real:
+
+- `/api/docs/openapi/v1.json` responde 200 sem autenticação; `/api/docs/scalar` e `/api/docs/swagger`
+  respondem 200; `/api/docs` redireciona.
+- O documento declara os esquemas `Bearer` e `ApiKey`; uma operação só de sessão lista só `Bearer`.
+- Toda operação tem `operationId` único e uma tag.
+- Depois da D2: toda operação tem uma resposta 2xx com schema, exceto uma lista explícita e curta
+  (downloads, streams). Um endpoint novo sem o tipo de resposta falha os testes.
