@@ -1,11 +1,12 @@
-# Módulo Projects — Plano de Produto
+# Módulo Projects: spec
 
-> **Status:** design registrado (2026-11-07); nada construído ainda. A entrega segue as etapas P1–P7 (§11).
-> 🇺🇸 [English version](../en/product-plan.md)
+[Resumo](README.pt-BR.md) · [English](spec.md)
+
+> Desenhado em 2026-11-07 como plano de produto do módulo; movido para cá em 2026-12-06. Etapas J1–J7 (§11).
 >
-> Relacionados: [Databases](../../databases/pt-BR/README.md) (tipos de campo, árvore de consulta) ·
-> [Notes](../../notes/README.md) (o editor) · [Channels](../../channels/README.md) ·
-> [Admin](../../admin/pt-BR/README.md) (flags e permissões)
+> Relacionados: [Databases](../../modules/databases/pt-BR/README.md) (tipos de campo, árvore de consulta) ·
+> [Notes](../../modules/notes/README.md) (o editor) · [Channels](../../modules/channels/README.md) ·
+> [Admin](../../modules/admin/pt-BR/README.md) (flags e permissões)
 
 ---
 
@@ -70,7 +71,7 @@ Projeto "Pandora" (chave PAN)
 6. **Tudo deixa rastro.** Toda mudança num item é uma entrada de histórico com campo, valor antigo, valor
    novo, quem e quando.
 7. **Peças compartilhadas.** Os campos customizados usam o mesmo motor de tipos de campo do
-   [Databases](../../databases/pt-BR/README.md) (`IFieldType`), e as consultas a mesma árvore de consulta.
+   [Databases](../../modules/databases/pt-BR/README.md) (`IFieldType`), e as consultas a mesma árvore de consulta.
    O módulo construído primeiro extrai o motor para um projeto compartilhado; o segundo reaproveita.
 
 ---
@@ -132,7 +133,7 @@ Listas que o usuário edita por projeto: prioridades, severidades, tags.
 ### 4.6 Rich text
 
 Descrição, critérios de aceite, passos para reproduzir e comentários usam o editor do
-[Notes](../../notes/README.md) e o formato de armazenamento dele. Os critérios de aceite também podem ser
+[Notes](../../modules/notes/README.md) e o formato de armazenamento dele. Os critérios de aceite também podem ser
 um checklist.
 
 ---
@@ -168,7 +169,9 @@ ligam a uma release.
 
 ### 6.1 A árvore de colunas
 
-As colunas de um board são uma árvore de qualquer profundidade (a tela suporta três níveis por enquanto):
+As colunas de um board são uma árvore **sem limite** de profundidade ou largura: um grupo pode ter quinze
+colunas, e uma coluna pode ficar dentro de uma coluna dentro de outra coluna. O usuário cria, renomeia,
+aninha, reordena e remove à vontade; a tela desenha todos os níveis.
 
 ```
 | Backlog | Dev                  | Rollout                                          | Done |
@@ -266,7 +269,10 @@ kanban.
 `UPDATE ... RETURNING`, então duas criações nunca pegam o mesmo. Itens removidos ficam (categoria
 `removed`); a exclusão definitiva é uma ação de admin.
 
-Tabelas para depois: anexos, reações a comentários, observadores, dashboards e widgets, apontamento de
+| `prj023_attachment` | Um arquivo num item ou num comentário | `id`, `item_id`, `comment_id` (opcional), `file_name`, `content_type`, `size`, `uploaded_by`, `created_at`, `deleted_at` |
+| `prj024_file_blob` | Os bytes do `prj023` | `attachment_id`, `content bytea`; a mesma separação do `fin017`/`fin018` do Finances |
+
+Tabelas para depois: reações a comentários, observadores, dashboards e widgets, apontamento de
 horas, regras de automação, templates de item.
 
 ### 8.2 Campos customizados
@@ -280,8 +286,18 @@ filtro, expressões SQL, import e export vêm do `IFieldType` de cada campo.
 - Filtros, ordenações e colunas são uma árvore de consulta (o formato do Databases), sobre campos de
   sistema, campos customizados e alguns calculados (`@me`, `@current-sprint`, `@today`, "tem filhos",
   "o pai é").
-- **Consultas salvas:** pessoais ou compartilhadas no projeto; resultado em lista simples ou em árvore.
-- **Sintaxe de texto** (depois): `type = Bug and state in category in-progress and assignee = @me`.
+- Operadores por tipo de campo: igual, diferente, em, não em, contém, começa com, maior/menor que, entre,
+  vazio, já foi (pelo histórico), mudou desde; grupos `e`/`ou` aninhados à vontade.
+- Sobre itens e suas relações: "o pai é", "tem filhos que atendem", "ligado por bloqueia a".
+- **Resultado:** colunas escolhidas, ordenação por vários campos, agrupamento por um campo com contagens
+  e somas, lista simples ou árvore, exportação em CSV.
+- **Consultas salvas:** pessoais ou compartilhadas no projeto; usáveis como filtro de board, widget de
+  dashboard ou gráfico.
+- **Sintaxe de texto:** `type = Bug and state in category in-progress and assignee = @me`, convertida na
+  mesma árvore de consulta. O montador de filtros da tela e a caixa de texto editam a mesma consulta, nos
+  dois sentidos.
+- **A mesma consulta em todo lugar:** a tela, `POST /{key}/query` (árvore ou texto), uma tool MCP e os
+  conjuntos OData do módulo (§8.7) rodam a consulta com as mesmas regras.
 
 ### 8.4 Edição em lote
 
@@ -306,12 +322,52 @@ O papel padrão `user` recebe todas. Dentro de um projeto, quem decide é o pape
 |---|---|---|
 | Projetos | `GET/POST /`, `GET/PUT/DELETE /{key}` | `projects` — lista; `projects/:key` — resumo |
 | Processo | `/{key}/process/types`, `/states`, `/transitions`, `/fields`, `/levels` | `projects/:key/settings/process` — tipos, campos, editor de workflow |
-| Itens | `POST /{key}/items`, `GET/PATCH/DELETE /items/{itemKey}`, `/items/{itemKey}/comments`, `/links`, `/history` | `projects/:key/items/:itemKey` — formulário completo; um drawer de qualquer lugar |
+| Itens | `POST /{key}/items`, `GET/PATCH/DELETE /items/{itemKey}`, `/items/{itemKey}/comments`, `/attachments`, `/links`, `/history` | `projects/:key/items/:itemKey` — formulário completo; um drawer de qualquer lugar |
 | Backlogs | `GET /{key}/backlogs/{levelId}`, `POST /items/{itemKey}/rank` | `projects/:key/backlog/:level` |
 | Sprints | `/{key}/iterations`, `/iterations/{id}/capacity`, `POST /iterations/{id}/close` | `projects/:key/sprints/:iterationId` — backlog, board, capacidade |
 | Boards | `/{key}/boards`, `/boards/{id}/columns`, `/lanes`, `POST /boards/{id}/move` | `projects/:key/boards/:boardId`, configurações do board |
 | Consultas | `POST /{key}/query`, `/{key}/queries` | `projects/:key/queries` |
 | Lote | `POST /{key}/items/bulk` | A partir das listas e dos boards |
+| Relatórios | `/{key}/reports/*`, `/{key}/dashboards` | `projects/:key/reports`, `projects/:key/dashboards/:id` |
+
+A tela do item tem abas: **Detalhes** (o formulário), **Discussão** (comentários no editor do Notes),
+**Anexos**, **Vínculos**, **Histórico** (cada mudança, da mais nova para a mais antiga, com filtro por
+campo).
+
+### 8.7 MCP e OData
+
+**Tudo no módulo é acessível pelo MCP**, para um agente tocar um projeto sem a tela. Cada etapa entrega
+as tools do que construiu, com as mesmas permissões e papéis no projeto:
+
+| Etapa | Tools |
+|---|---|
+| J1 | listar/ler/criar/editar/arquivar projetos; criar, ler, editar, mudar de pai e excluir itens; comentar; listar e remover anexos (o upload vai pelo endpoint REST, como a skill da P5 ensina); ler o histórico |
+| J2 | ler e editar o processo: níveis, tipos, pais permitidos, estados, transições, campos customizados |
+| J3 | listar boards e a árvore de colunas; criar, renomear, aninhar, reordenar e excluir colunas e raias; ligar colunas a estados; mover um card |
+| J4 | backlogs e rank; criar, iniciar e fechar sprints; capacidade |
+| J5 | rodar uma consulta (árvore ou texto), consultas salvas, edição em lote, vínculos |
+| J6 | ler qualquer relatório como números; listar dashboards |
+
+**OData** (só leitura, [projeto OData](../2026-12-06-odata/README.pt-BR.md)): Projects, Items (campos de
+sistema e os customizados como propriedades), Comments, Attachments (bytes só pelo `$value`), History,
+Links, Iterations, Areas, Releases, Boards, Columns, consultas salvas; cada conjunto exige a permissão de
+leitura correspondente. Entregue na J5, ou junto do projeto OData se ele vier depois.
+
+### 8.8 Relatórios e gráficos
+
+| Relatório | Mostra |
+|---|---|
+| Burndown / burnup | Trabalho restante e concluído (pontos ou horas) por dia de uma sprint ou release, com a linha ideal |
+| Velocidade | Pontos ou itens concluídos por sprint, nas últimas N sprints |
+| Fluxo cumulativo | Itens por categoria de estado (ou por coluna do board) por dia |
+| Lead time e cycle time | Dias de criado a concluído, e do primeiro "em andamento" a concluído, por item e em percentis |
+| Tendência de bugs | Abertos × fechados por semana |
+| Gráficos de consulta | Qualquer consulta salva como pizza, barras, barras empilhadas ou tabela dinâmica agrupada por qualquer campo, ou como tendência no tempo (pelo histórico) |
+
+Os relatórios leem as categorias de estado e o histórico, então funcionam com qualquer workflow.
+**Dashboards** são uma grade de widgets por projeto: qualquer relatório, um gráfico de consulta, uma
+contagem, uma lista. **Roadmap:** linha do tempo dos itens de portfólio com datas, dependências e
+releases.
 
 ---
 
@@ -320,18 +376,15 @@ O papel padrão `user` recebe todas. Dentro de um projeto, quem decide é o pape
 | Ponto | O que permite |
 |---|---|
 | Motor de campos (`IFieldType`) | Novos tipos de campo customizado, compartilhados com o Databases |
-| Árvore de consulta | Sintaxe de texto, widgets de dashboard, regras de estilo, condições de automação, filtros de board |
+| Árvore de consulta | Widgets de dashboard, regras de estilo, condições de automação, filtros de board |
 | Categorias de estado | Relatórios e automações que funcionam com qualquer workflow |
 | Tipos de board | Mais layouts sobre o mesmo motor de colunas |
 | Eventos de integração | `WorkItemCreated/Changed` pelo outbox, quando houver um consumidor |
 
 Planejados para depois, cada um com seu plano:
 
-- **Relatórios:** burndown/burnup da sprint, velocidade, fluxo cumulativo, lead time e cycle time, bugs
-  abertos × fechados. **Dashboards** por projeto com widgets. **Roadmap:** linha do tempo de epics e
-  features com dependências e releases.
 - **Colaboração:** membros e convites, @menções, reações, observadores, notificações pelo Channels
-  (atribuído, mencionado, item observado mudou, sprint começa/termina), anexos.
+  (atribuído, mencionado, item observado mudou, sprint começa/termina).
 - **Produtividade:** templates de item, atalhos de teclado, apontamento de horas, regras de automação
   ("quando todos os filhos estiverem concluídos, resolver o pai").
 - **Integrações:** o Assistant ("cria um bug no PAN: login falha com MFA"), datas de entrega e sprints no
@@ -352,6 +405,10 @@ Planejados para depois, cada um com seu plano:
 | 5 | Rich text | O editor do Notes | Markdown em textarea |
 | 6 | Colunas e estados | Árvore de colunas; folhas ligadas a estados; lugar guardado por board | Coluna = estado; colunas independentes dos estados |
 | 7 | Nome | `Projects` | `Work`; `Boards` |
+| 8 | Agentes | Cada etapa entrega as suas tools MCP | Uma etapa de MCP no fim |
+| 9 | Anexos | Junto dos itens na J1 | Numa etapa futura de colaboração |
+| 10 | Árvore de colunas | Sem limite de profundidade ou largura | Três níveis na tela |
+| 11 | Consulta em texto | Na J5, sobre a mesma árvore de consulta | Depois |
 
 ---
 
@@ -359,10 +416,13 @@ Planejados para depois, cada um com seu plano:
 
 | Etapa | Entrega | Pronto quando |
 |---|---|---|
-| **P1** | Projetos, chave e numeração, associação com o criador, templates, itens com campos de sistema, hierarquia, comentários, histórico | Um projeto do template Ágil tem uma árvore epic › feature › story › task com comentários e o histórico de cada mudança |
-| **P2** | Workflows (estados, categorias, transições, motivos), o editor de processo (tipos, campos customizados, níveis do backlog, layout do formulário) | Um tipo customizado "Spike" com estados próprios e dois campos customizados é criado e usado |
-| **P3** | O motor de boards (árvore de colunas, ligação com estados, WIP, raias, cards, estilos), kanban por nível e boards extras | O board "Rollout › Liberação em produção / Acompanhamento pós liberação" funciona, as duas compartilhando *Resolved* |
-| **P4** | Backlogs com rank, iterações e sprints, capacidade, o quadro da sprint com colunas próprias, fechamento da sprint | Uma sprint é planejada contra a capacidade, tocada no board dela e fechada, movendo o que sobrou |
-| **P5** | Consultas e consultas salvas, edição em lote, vínculos | "Meus bugs abertos na sprint atual" fica salva e é movida em lote para a próxima sprint |
-| **P6** | Relatórios, dashboards, roadmap | O burndown da sprint e a velocidade das últimas sprints aparecem num dashboard |
-| **P7+** | Membros e o resto do §9 | Uma de cada vez, cada uma com seu plano |
+| **J1** | Projetos, chave e numeração, associação com o criador, templates, itens com campos de sistema, hierarquia, comentários, anexos, histórico, as abas do item (§8.6) | Um projeto do template Ágil tem uma árvore epic › feature › story › task com comentários e o histórico de cada mudança |
+| **J2** | Workflows (estados, categorias, transições, motivos), o editor de processo (tipos, campos customizados, níveis do backlog, layout do formulário) | Um tipo customizado "Spike" com estados próprios e dois campos customizados é criado e usado |
+| **J3** | O motor de boards (árvore de colunas, ligação com estados, WIP, raias, cards, estilos), kanban por nível e boards extras | O board "Rollout › Liberação em produção / Acompanhamento pós liberação" funciona, as duas compartilhando *Resolved* |
+| **J4** | Backlogs com rank, iterações e sprints, capacidade, o quadro da sprint com colunas próprias, fechamento da sprint | Uma sprint é planejada contra a capacidade, tocada no board dela e fechada, movendo o que sobrou |
+| **J5** | Consultas (§8.3): montador de filtros, sintaxe de texto, consultas salvas, agrupamento, CSV; edição em lote; vínculos; conjuntos OData | "Meus bugs abertos na sprint atual" fica salva, escrita em texto, roda pelo MCP e pelo OData com o mesmo resultado e é movida em lote para a próxima sprint |
+| **J6** | Relatórios (§8.8), dashboards, roadmap | O burndown da sprint e a velocidade das últimas sprints aparecem num dashboard; um gráfico feito de uma consulta salva se atualiza quando os itens mudam |
+| **J7+** | Membros e o resto do §9 | Uma de cada vez, cada uma com seu plano |
+
+Toda etapa da J1 à J6 também entrega as suas tools MCP (§8.7), testadas como as outras tools MCP do
+módulo; uma etapa não está pronta enquanto um agente não consegue fazer pelo MCP o que a tela faz.

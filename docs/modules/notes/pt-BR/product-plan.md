@@ -14,7 +14,7 @@
 |---|---|
 | Um item do **Radar** salvo como página | [Radar](../../radar/pt-BR/README.md) |
 | Uma visão do **Databases** dentro de uma página | [Databases](../../databases/pt-BR/README.md) |
-| Um board ou lista de itens do **Projects** dentro de uma página | [Projects](../../projects/pt-BR/README.md) |
+| Um board ou lista de itens do **Projects** dentro de uma página | [Projects](../../../projects/2026-12-06-projects-module/README.pt-BR.md) |
 
 Eles entram no grupo **Dados** do menu `/`, como os blocos do Agenda e do Finances, e seguem a mesma
 regra: o bloco guarda só a configuração, lê os endpoints do próprio outro módulo, e uma página pública

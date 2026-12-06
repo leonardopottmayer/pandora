@@ -26,7 +26,7 @@ Fora, até haver necessidade:
 
 | Assunto | Decisão |
 |---|---|
-| Módulo | Módulo novo **Whiteboards** ("Quadros" na interface), prefixo de tabela `wbd`. Não "Boards": o módulo [Projects](../../modules/projects/README.md), planejado, usa essa palavra para os quadros Kanban. |
+| Módulo | Módulo novo **Whiteboards** ("Quadros" na interface), prefixo de tabela `wbd`. Não "Boards": o módulo [Projects](../2026-12-06-projects-module/README.pt-BR.md), planejado, usa essa palavra para os quadros Kanban. |
 | Desenho | **Canvas 2D, motor próprio.** Escolhido no lugar de SVG/HTML pelo espaço para crescer em quantidade de itens. Custos aceitos: saber o item sob o mouse, layout e edição de texto, telas de alta densidade e um segundo desenhador para exportar SVG, tudo nosso. |
 | Modelo primeiro | O quadro é um documento JSON (§4). O motor lê e muda o modelo por comandos; o canvas só desenha. O exportador SVG, o conversor de código e o MCP trabalham sobre o mesmo modelo. |
 | Rich text | Desde a primeira etapa de texto: negrito, itálico, sublinhado, tachado, código, link, cor e destaque em partes do texto, mais listas com marcador e numeradas. O formato inline reaproveita os trechos de texto do Notes (`{ text, marks }`, [blocos](../../modules/notes/pt-BR/blocks.md)), sem comentários. |

@@ -1,10 +1,11 @@
-# Projects Module — Product Plan
+# Projects module: spec
 
-> **Status:** design recorded (2026-11-07); nothing built yet. Delivery runs in steps P1–P7 (§11).
-> 🇧🇷 [Versão em português](../pt-BR/product-plan.md)
+[Summary](README.md) · [Português](spec.pt-BR.md)
+
+> Designed on 2026-11-07 as the module's product plan; moved here on 2026-12-06. Steps J1–J7 (§11).
 >
-> Related: [Databases](../../databases/README.md) (field types, query tree) · [Notes](../../notes/README.md)
-> (the editor) · [Channels](../../channels/README.md) · [Admin](../../admin/README.md) (flags and permissions)
+> Related: [Databases](../../modules/databases/README.md) (field types, query tree) · [Notes](../../modules/notes/README.md)
+> (the editor) · [Channels](../../modules/channels/README.md) · [Admin](../../modules/admin/README.md) (flags and permissions)
 
 ---
 
@@ -69,7 +70,7 @@ Project "Pandora" (key PAN)
 6. **Everything leaves a trail.** Every change to an item is a history entry with field, old value, new
    value, who and when.
 7. **Shared building blocks.** Custom fields use the same field type engine as
-   [Databases](../../databases/README.md) (`IFieldType`), and queries the same query tree. Whichever module
+   [Databases](../../modules/databases/README.md) (`IFieldType`), and queries the same query tree. Whichever module
    is built first extracts the engine to a shared project; the second one reuses it.
 
 ---
@@ -129,7 +130,7 @@ Lists the user edits per project: priorities, severities, tags.
 
 ### 4.6 Rich text
 
-Description, acceptance criteria, steps to reproduce and comments use the [Notes](../../notes/README.md)
+Description, acceptance criteria, steps to reproduce and comments use the [Notes](../../modules/notes/README.md)
 editor and its storage format. Acceptance criteria can also be a checklist.
 
 ---
@@ -163,7 +164,9 @@ one release.
 
 ### 6.1 The column tree
 
-A board's columns are a tree of any depth (the screen supports three levels for now):
+A board's columns are a tree with **no limit** on depth or width: a group can hold fifteen columns, and a
+column can sit inside a column inside a column. The user creates, renames, nests, reorders and removes
+them freely; the screen draws every level.
 
 ```
 | Backlog | Dev                  | Rollout                                          | Done |
@@ -258,7 +261,10 @@ Unique `prj012 (project_id, number)`. The next number comes from `prj001.item_se
 `UPDATE ... RETURNING`, so two creates never get the same one. Removed items stay (category `removed`);
 hard deletion is an admin action.
 
-Later tables: attachments, comment reactions, watchers, dashboards and widgets, worklogs, automation
+| `prj023_attachment` | A file on an item or a comment | `id`, `item_id`, `comment_id` (optional), `file_name`, `content_type`, `size`, `uploaded_by`, `created_at`, `deleted_at` |
+| `prj024_file_blob` | The bytes behind `prj023` | `attachment_id`, `content bytea`; same split as Finances' `fin017`/`fin018` |
+
+Later tables: comment reactions, watchers, dashboards and widgets, worklogs, automation
 rules, item templates.
 
 ### 8.2 Custom fields
@@ -271,8 +277,17 @@ expressions, import and export come from each field's `IFieldType`.
 
 - Filters, sorts and columns are a query tree (the Databases shape), over system fields, custom fields and
   a few computed ones (`@me`, `@current-sprint`, `@today`, "has children", "parent is").
-- **Saved queries:** personal or shared in the project; results as a flat list or a tree.
-- **Text syntax** (later): `type = Bug and state in category in-progress and assignee = @me`.
+- Operators per field type: equals, not equals, in, not in, contains, starts with, greater/less than,
+  between, is empty, was ever (from the history), changed since; `and`/`or` groups nested freely.
+- Over items and their relations: "parent is", "has children matching", "linked by blocks to".
+- **Results:** chosen columns, sort by several fields, group by a field with counts and sums, flat list
+  or tree, export to CSV.
+- **Saved queries:** personal or shared in the project; usable as a board filter, a dashboard widget
+  or a chart.
+- **Text syntax:** `type = Bug and state in category in-progress and assignee = @me`, parsed to the same
+  query tree. The screen's filter builder and the text box edit the same query, both ways.
+- **The same query everywhere:** the screen, `POST /{key}/query` (tree or text), an MCP tool and the
+  module's OData sets (§8.7) all run it with the same rules.
 
 ### 8.4 Bulk edit
 
@@ -297,12 +312,50 @@ The default `user` role gets all of them. Inside a project, the role of §7 deci
 |---|---|---|
 | Projects | `GET/POST /`, `GET/PUT/DELETE /{key}` | `projects` — list; `projects/:key` — summary |
 | Process | `/{key}/process/types`, `/states`, `/transitions`, `/fields`, `/levels` | `projects/:key/settings/process` — types, fields, workflow editor |
-| Items | `POST /{key}/items`, `GET/PATCH/DELETE /items/{itemKey}`, `/items/{itemKey}/comments`, `/links`, `/history` | `projects/:key/items/:itemKey` — full form; a drawer from anywhere |
+| Items | `POST /{key}/items`, `GET/PATCH/DELETE /items/{itemKey}`, `/items/{itemKey}/comments`, `/attachments`, `/links`, `/history` | `projects/:key/items/:itemKey` — full form; a drawer from anywhere |
 | Backlogs | `GET /{key}/backlogs/{levelId}`, `POST /items/{itemKey}/rank` | `projects/:key/backlog/:level` |
 | Sprints | `/{key}/iterations`, `/iterations/{id}/capacity`, `POST /iterations/{id}/close` | `projects/:key/sprints/:iterationId` — backlog, board, capacity |
 | Boards | `/{key}/boards`, `/boards/{id}/columns`, `/lanes`, `POST /boards/{id}/move` | `projects/:key/boards/:boardId`, board settings |
 | Queries | `POST /{key}/query`, `/{key}/queries` | `projects/:key/queries` |
 | Bulk | `POST /{key}/items/bulk` | From lists and boards |
+| Reports | `/{key}/reports/*`, `/{key}/dashboards` | `projects/:key/reports`, `projects/:key/dashboards/:id` |
+
+The item screen has tabs: **Details** (the form), **Discussion** (comments in the Notes editor),
+**Attachments**, **Links**, **History** (every change, newest first, filterable by field).
+
+### 8.7 MCP and OData
+
+**Everything in the module is reachable through MCP**, so an agent can run a project without the screen.
+Each step ships the tools for what it built, under the same permissions and project roles:
+
+| Step | Tools |
+|---|---|
+| J1 | list/get/create/update/archive projects; create, get, update, move to parent, delete items; comment; list and remove attachments (uploads go through the REST endpoint, as the P5 skill teaches); read history |
+| J2 | read and edit the process: levels, types, allowed parents, states, transitions, custom fields |
+| J3 | list boards and their column tree; create, rename, nest, reorder and delete columns and lanes; map columns to states; move a card |
+| J4 | backlogs and rank; create, start and close sprints; capacity |
+| J5 | run a query (tree or text), saved queries, bulk edit, links |
+| J6 | read any report as numbers; list dashboards |
+
+**OData** (read-only, [OData project](../2026-12-06-odata/README.md)): Projects, Items (system fields plus
+custom fields as properties), Comments, Attachments (bytes only through `$value`), History, Links,
+Iterations, Areas, Releases, Boards, Columns, saved queries; each set needs the matching read permission.
+Delivered in J5, or with the OData project if it lands later.
+
+### 8.8 Reports and charts
+
+| Report | Shows |
+|---|---|
+| Burndown / burnup | Remaining and completed work (points or hours) per day of a sprint or release, with the ideal line |
+| Velocity | Points or items completed per sprint, the last N sprints |
+| Cumulative flow | Items per state category (or per board column) per day |
+| Lead and cycle time | Days from created to completed, and from first in-progress to completed, per item and as percentiles |
+| Bugs trend | Opened vs closed per week |
+| Query charts | Any saved query as a pie, bar, stacked bar or pivot table grouped by any field, or as a trend over time (from the history) |
+
+Reports read state categories and the history, so they work with any workflow. **Dashboards** are a grid
+of widgets per project: any report, a query chart, a count, a list.
+**Roadmap:** a timeline of portfolio items with dates, dependencies and releases.
 
 ---
 
@@ -311,18 +364,15 @@ The default `user` role gets all of them. Inside a project, the role of §7 deci
 | Point | What it enables |
 |---|---|
 | Field engine (`IFieldType`) | New custom field types, shared with Databases |
-| Query tree | Text syntax, dashboard widgets, style rules, automation conditions, board filters |
+| Query tree | Dashboard widgets, style rules, automation conditions, board filters |
 | State categories | Reports and automations that work on any workflow |
 | Board kinds | More layouts on the same column engine |
 | Integration events | `WorkItemCreated/Changed` through the outbox, once a consumer exists |
 
 Planned later, each with its own plan:
 
-- **Reports:** sprint burndown/burnup, velocity, cumulative flow, lead and cycle time, bugs opened vs
-  closed. **Dashboards** per project with widgets. **Roadmap:** a timeline of epics and features with
-  dependencies and releases.
 - **Collaboration:** members and invitations, @mentions, reactions, watchers, notifications through
-  Channels (assigned, mentioned, watched item changed, sprint starts/ends), attachments.
+  Channels (assigned, mentioned, watched item changed, sprint starts/ends).
 - **Productivity:** item templates, keyboard shortcuts, worklogs, automation rules ("when all children are
   completed, resolve the parent").
 - **Integrations:** the Assistant ("cria um bug no PAN: login falha com MFA"), due dates and sprints in
@@ -342,6 +392,10 @@ Planned later, each with its own plan:
 | 5 | Rich text | The Notes editor | A markdown textarea |
 | 6 | Columns and states | A column tree; leaves map to states; place stored per board | Column = state; columns independent of states |
 | 7 | Name | `Projects` | `Work`; `Boards` |
+| 8 | Agents | Every step ships its MCP tools | One MCP step at the end |
+| 9 | Attachments | With items in J1 | A later collaboration step |
+| 10 | Column tree | No limit on depth or width | Three levels on screen |
+| 11 | Text query syntax | In J5, sharing the query tree | Later |
 
 ---
 
@@ -349,10 +403,13 @@ Planned later, each with its own plan:
 
 | Step | Delivers | Done when |
 |---|---|---|
-| **P1** | Projects, key and numbering, membership with the creator, templates, items with system fields, hierarchy, comments, history | A project from the Agile template has an epic › feature › story › task tree with comments and a history of every change |
-| **P2** | Workflows (states, categories, transitions, reasons), the process editor (types, custom fields, backlog levels, form layout) | A custom type "Spike" with its own states and two custom fields is created and used |
-| **P3** | The board engine (column tree, state mapping, WIP, lanes, cards, styles), kanban per level and extra boards | The "Rollout › Production release / Post-release monitoring" board works, both sharing *Resolved* |
-| **P4** | Backlogs with rank, iterations and sprints, capacity, the sprint board with its own columns, closing a sprint | A sprint is planned against capacity, run on its board and closed, moving what was left |
-| **P5** | Queries and saved queries, bulk edit, links | "My open bugs in the current sprint" is saved and bulk-moved to the next sprint |
-| **P6** | Reports, dashboards, roadmap | The sprint's burndown and the velocity of the last sprints show on a dashboard |
-| **P7+** | Members and the rest of §9 | One at a time, each with its own plan |
+| **J1** | Projects, key and numbering, membership with the creator, templates, items with system fields, hierarchy, comments, attachments, history, the item tabs (§8.6) | A project from the Agile template has an epic › feature › story › task tree with comments and a history of every change |
+| **J2** | Workflows (states, categories, transitions, reasons), the process editor (types, custom fields, backlog levels, form layout) | A custom type "Spike" with its own states and two custom fields is created and used |
+| **J3** | The board engine (column tree, state mapping, WIP, lanes, cards, styles), kanban per level and extra boards | The "Rollout › Production release / Post-release monitoring" board works, both sharing *Resolved* |
+| **J4** | Backlogs with rank, iterations and sprints, capacity, the sprint board with its own columns, closing a sprint | A sprint is planned against capacity, run on its board and closed, moving what was left |
+| **J5** | Queries (§8.3): filter builder, text syntax, saved queries, grouping, CSV; bulk edit; links; OData sets | "My open bugs in the current sprint" is saved, written as text, run through MCP and OData with the same result, and bulk-moved to the next sprint |
+| **J6** | Reports (§8.8), dashboards, roadmap | The sprint's burndown and the velocity of the last sprints show on a dashboard; a chart built from a saved query updates as items change |
+| **J7+** | Members and the rest of §9 | One at a time, each with its own plan |
+
+Every step from J1 to J6 also ships its MCP tools (§8.7), tested like the module's other MCP tools; a
+step is not done until an agent can do through MCP what the screen does.

@@ -26,7 +26,7 @@ Out, until there is a need:
 
 | Topic | Decision |
 |---|---|
-| Module | New module **Whiteboards** ("Quadros" in the UI), table prefix `wbd`. Not "Boards": the planned [Projects](../../modules/projects/README.md) module uses that word for its kanban boards. |
+| Module | New module **Whiteboards** ("Quadros" in the UI), table prefix `wbd`. Not "Boards": the planned [Projects](../2026-12-06-projects-module/README.md) module uses that word for its kanban boards. |
 | Rendering | **Canvas 2D, our own engine.** Chosen over SVG/HTML for the room to grow in item count. Accepted costs: our own hit-testing, text layout and editing, high-density screens, and a second renderer for SVG export. |
 | Model first | The board is a JSON document (§4). The engine reads and changes the model through commands; the canvas only draws it. The SVG exporter, the code converter and MCP work on the same model. |
 | Rich text | From the first text step: inline bold, italic, underline, strike, code, link, color and highlight, plus bulleted and numbered lists. The inline format reuses Notes' text runs (`{ text, marks }`, [blocks](../../modules/notes/en/blocks.md)), without comments. |
