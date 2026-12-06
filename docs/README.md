@@ -42,6 +42,10 @@ organized by module plus a few cross-cutting concerns.
   - [API documentation (OpenAPI)](architecture/en/api-docs.md) — the OpenAPI document, Swagger UI and Scalar under `/api/docs`, the security schemes and typed responses. Built (P2 of the MCP track).
   - [MCP server](architecture/en/mcp-server.md) — the `/api/mcp` endpoint agents connect to with an API key, the tools per module, the permission filter and the coverage test. Built (P4 of the MCP track); Files postponed.
 
+- **[Projects](projects/README.md)** — one folder per piece of work, in the order it started: its summary,
+  spec, decisions and extra material. A record of what was decided at the time; how Pandora works today
+  is in the module and architecture docs.
+
 - **Deployment**, not module behavior:
   - [Deployment](deployment/deployment.md)
   - [Homelab deploy](deployment/homelab-deploy.md)
@@ -62,8 +66,13 @@ Every implemented module follows the same shape — see [Finances](modules/finan
   per major capability, `api-reference.md`, `implementation-status.md`.
 - `modules/<name>/pt-BR/*.md` — a translation mirror of every `en/` file, same filenames, same section
   structure.
-- `product-plan.md` keeps only what is not built. Execution plans and build logs do not stay once the
-  work is done.
+- `product-plan.md` keeps only what is not built. Execution plans and build logs do not stay in the
+  module docs once the work is done.
+
+The module and architecture docs are the **stable** documentation: they describe all of Pandora as it
+works today, and every change to behavior, rules or the API updates them in the same piece of work.
+The spec of a piece of work, its decisions and its extra material go to a [project](projects/README.md)
+folder, which stays as the record of that time and is not kept up to date afterwards.
 
 **Files, Admin and Goals are the exceptions**: they do not have the topic set yet — no `overview.md`,
 `architecture.md`, `data-model.md`, `api-reference.md` or `implementation-status.md` — only a product
