@@ -21,6 +21,7 @@ using Pottmayer.Tars.Ai.Chat.Abstractions.Models;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Assistant.Presentation.Controllers;
@@ -36,6 +37,7 @@ public sealed class AssistantController(
     /// <summary>The user's assistant configuration. Returns defaults when none has been saved yet.</summary>
     [Authorize]
     [HttpGet("profile")]
+    [ProducesEnvelope<AssistantProfileDto>]
     public async Task<IActionResult> GetProfileAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetProfileQuery(new GetProfileInput(UserId)), ct);
@@ -45,6 +47,7 @@ public sealed class AssistantController(
     /// <summary>Creates or replaces the user's assistant configuration (provider, model, options).</summary>
     [Authorize]
     [HttpPost("profile")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> SaveProfileAsync([FromBody] SaveProfileRequest body, CancellationToken ct)
     {
         var command = new SaveProfileCommand(new SaveProfileInput(
@@ -60,6 +63,7 @@ public sealed class AssistantController(
     /// <summary>The chat providers the assistant supports and whether the user has a key stored for each.</summary>
     [Authorize]
     [HttpGet("providers")]
+    [ProducesEnvelope<IReadOnlyList<AssistantProviderDto>>]
     public async Task<IActionResult> GetProvidersAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetProvidersQuery(new GetProvidersInput(UserId)), ct);
@@ -73,6 +77,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("providers/{provider}/test")]
+    [ProducesEnvelope<ReachabilityResultDto>]
     public async Task<IActionResult> TestProviderAsync(string provider, [FromBody] TestProviderRequest? body, CancellationToken ct)
     {
         var command = new TestProviderCommand(new TestProviderInput(UserId, provider, body?.AccountId, body?.Model));
@@ -87,6 +92,7 @@ public sealed class AssistantController(
     [Authorize]
     [HttpPost("interpret")]
     [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [ProducesEnvelope<InterpretResultDto>]
     public async Task<IActionResult> InterpretAsync([FromBody] InterpretRequest body, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -102,6 +108,7 @@ public sealed class AssistantController(
     [Authorize]
     [HttpPost("interpret/stream")]
     [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [ProducesResponseType<string>(StatusCodes.Status200OK, "text/event-stream")]
     public async Task InterpretStreamAsync([FromBody] InterpretRequest body, CancellationToken ct)
     {
         Response.ContentType = "text/event-stream";
@@ -132,6 +139,7 @@ public sealed class AssistantController(
     [Consumes("multipart/form-data")]
     // A little above the pipeline's own cap, so a slightly long note gets its readable refusal, not a 413.
     [RequestSizeLimit(InterpretCommandHandler.MaxAudioBytes + 1024 * 1024)]
+    [ProducesEnvelope<InterpretResultDto>]
     public async Task<IActionResult> InterpretAudioAsync(IFormFile audio, [FromForm] Guid? conversationId, CancellationToken ct)
     {
         await using var stream = audio.OpenReadStream();
@@ -146,6 +154,7 @@ public sealed class AssistantController(
     /// <summary>Runs a tool call that was held for confirmation.</summary>
     [Authorize]
     [HttpPost("invocations/{id:guid}/confirm")]
+    [ProducesEnvelope<InvocationResultDto>]
     public async Task<IActionResult> ConfirmInvocationAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new ConfirmInvocationCommand(new ConfirmInvocationInput(UserId, id)), ct);
@@ -155,6 +164,7 @@ public sealed class AssistantController(
     /// <summary>Declines a tool call that was held for confirmation.</summary>
     [Authorize]
     [HttpPost("invocations/{id:guid}/cancel")]
+    [ProducesEnvelope<InvocationResultDto>]
     public async Task<IActionResult> CancelInvocationAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new CancelInvocationCommand(new CancelInvocationInput(UserId, id)), ct);
@@ -164,6 +174,7 @@ public sealed class AssistantController(
     /// <summary>The user's recent interpretations — the audit trail, showing the exact tool call produced.</summary>
     [Authorize]
     [HttpGet("invocations")]
+    [ProducesEnvelope<IReadOnlyList<InvocationDto>>]
     public async Task<IActionResult> GetInvocationsAsync([FromQuery] int limit, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -178,6 +189,7 @@ public sealed class AssistantController(
     [Authorize]
     [HttpPost("speech")]
     [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [ProducesEnvelope<SpeechDto>]
     public async Task<IActionResult> SpeakAsync([FromBody] SpeakRequest body, CancellationToken ct)
     {
         var result = await sender.Send(new SpeakCommand(new SpeakInput(UserId, body.Text, body.Voice)), ct);
@@ -192,6 +204,7 @@ public sealed class AssistantController(
     [Authorize]
     [HttpPost("speech/stream")]
     [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [ProducesResponseType<string>(StatusCodes.Status200OK, "text/event-stream")]
     public async Task SpeakStreamAsync([FromBody] SpeakRequest body, CancellationToken ct)
     {
         Response.ContentType = "text/event-stream";
@@ -215,6 +228,7 @@ public sealed class AssistantController(
     /// <summary>The voices the assistant can speak with.</summary>
     [Authorize]
     [HttpGet("voices")]
+    [ProducesEnvelope<IReadOnlyList<VoiceDto>>]
     public async Task<IActionResult> GetVoicesAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetVoicesQuery(new GetVoicesInput(UserId)), ct);
@@ -224,6 +238,7 @@ public sealed class AssistantController(
     /// <summary>This month's assistant usage, in tokens, against the user's budget.</summary>
     [Authorize]
     [HttpGet("usage")]
+    [ProducesEnvelope<AssistantUsageDto>]
     public async Task<IActionResult> GetUsageAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetUsageQuery(new GetUsageInput(UserId)), ct);
