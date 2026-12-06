@@ -40,6 +40,7 @@ organized by module plus a few cross-cutting concerns.
   - [Pandora Desktop](architecture/en/desktop-client.md) — the Windows app that wraps `client-web`: shell (implemented, [`client-desktop/`](../client-desktop/README.md)), bridge, desktop modules, device credentials.
   - [Telegram flow — notification and assistant](architecture/en/telegram-assistant-flow.md) — the two end-to-end paths (outbound notification, and inbound message → AI → reply), handler by handler.
   - [API documentation (OpenAPI)](architecture/en/api-docs.md) — the OpenAPI document, Swagger UI and Scalar under `/api/docs`, the security schemes and typed responses. Built (P2 of the MCP track).
+  - [MCP server](architecture/en/mcp-server.md) — the `/api/mcp` endpoint agents connect to with an API key, the tools per module, the permission filter and the coverage test. Designed (P4 of the MCP track), nothing built.
 
 - **Deployment**, not module behavior:
   - [Deployment](deployment/deployment.md)
