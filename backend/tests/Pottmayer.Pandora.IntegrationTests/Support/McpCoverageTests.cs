@@ -18,7 +18,7 @@ public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factor
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
-        ["communications", "files", "channels", "integrations"];
+        ["files", "channels", "integrations"];
 
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
     private static readonly Dictionary<string, string> Exclusions = new()

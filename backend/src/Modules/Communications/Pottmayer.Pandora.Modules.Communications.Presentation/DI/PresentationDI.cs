@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Communications.Presentation.Mcp;
 
 namespace Pottmayer.Pandora.Modules.Communications.Presentation.DI;
 
@@ -10,4 +11,8 @@ public static class PresentationDI
         builder.AddApplicationPart(typeof(PresentationDI).Assembly);
         return builder;
     }
+
+    /// <summary>The module's MCP tools (docs/architecture/en/mcp-server.md).</summary>
+    public static IMcpServerBuilder AddCommunicationsMcpTools(this IMcpServerBuilder builder) =>
+        builder.WithTools<MailboxTools>().WithTools<MessageTools>().WithTools<LabelTools>().WithTools<RuleTools>();
 }
