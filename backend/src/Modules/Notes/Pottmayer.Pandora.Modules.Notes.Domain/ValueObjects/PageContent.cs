@@ -7,9 +7,10 @@ namespace Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
 
 /// <summary>
 /// A page's body: a document of blocks (<c>{ "version": 1, "blocks": [...] }</c>). The shape is checked
-/// here; what each block type's props mean belongs to the editor, so a new block type needs nothing
-/// from the backend unless it carries derived data. What the backend derives from it — search text,
-/// page links, tags, media use — is read here once, on parse.
+/// on parse; a page sent to be saved also has its props checked (<see cref="PropsProblem"/>), against
+/// the block types the editor knows. A new block type needs nothing from the backend unless it carries
+/// derived data. What the backend derives from it — search text, page links, tags, media use — is read
+/// here once, on parse.
 /// </summary>
 public sealed partial class PageContent
 {
@@ -145,6 +146,13 @@ public sealed partial class PageContent
         content = Build(blocks);
         return true;
     }
+
+    /// <summary>
+    /// The first prop of a known block type that the type does not take, or whose value is wrong; null
+    /// when all are right. For what a user or an agent sends to be saved: stored pages are not held to
+    /// it, so a page saved before a rule existed still opens, restores and serves as a template.
+    /// </summary>
+    public string? PropsProblem() => BlockProps.Check(Blocks);
 
     /// <summary>For content that has passed validation before (a stored page or version).</summary>
     public static PageContent Parse(string? json) =>

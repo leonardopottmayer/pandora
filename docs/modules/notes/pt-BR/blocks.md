@@ -28,9 +28,15 @@
 
 - **Bloco:** `id` (único na página), `type` (`[a-z][a-z0-9-]*`), `props` opcionais, `content`
   (inlines) e `children` (blocos).
-- **O backend confere só a forma** (`PageContent`): JSON válido, uma lista `blocks`, id e tipo válidos
+- **O backend confere a forma** (`PageContent`): JSON válido, uma lista `blocks`, id e tipo válidos
   em todo bloco, ids únicos, `content` como lista de objetos, no máximo 2 MB, 10.000 blocos e 24
-  níveis. O que as props de cada tipo significam é com o frontend.
+  níveis.
+- **E, ao criar e atualizar, as props** (`BlockProps`): um tipo listado nesta página aceita só as suas
+  props, com os valores listados (uma cor conhecida, `level` de 1 a 3, um id onde vai id); o resto é
+  recusado com `Pages.InvalidContent`, citando o bloco e a prop. Prop nula conta como ausente. Páginas
+  já gravadas não são cobradas: uma página salva antes de uma regra abre, é restaurada e serve de
+  template como está. Prop ou tipo novo no editor precisa da sua linha em `BlockProps` também, senão o
+  salvamento falha.
 - **Um tipo desconhecido sobrevive.** O editor mantém um bloco que não conhece do jeito que veio e o
   salva de volta intacto.
 

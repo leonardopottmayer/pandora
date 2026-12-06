@@ -41,6 +41,8 @@ is a reported value, not an `income` movement.
 - Built: `pandora_guide` (`Host/Mcp/GuideTools.cs`), the three topics, the server instructions, and a
   test that the instructions name the guide, the index lists the topics, a topic is served and an
   unknown one is a tool error.
-- Left for later: checking the props of known Notes block types on the server (a wrong prop is still
-  saved), a media upload tool, page appearance (width, cover), more topics as agents need them.
+- Follow-up the same day (branch `feat/notes-block-props`): create and update refuse a prop a known
+  Notes block type does not take, or a wrong value (`BlockProps`,
+  [blocks §1](../../modules/notes/en/blocks.md)); the `notes-blocks` topic says so.
+- Left for later: a media upload tool, page appearance (width, cover), more topics as agents need them.
 - Stable docs updated: [MCP server §5.4](../../architecture/en/mcp-server.md#54-the-guide).
