@@ -21,6 +21,8 @@ public sealed class ApiDocsTests(PandoraWebApplicationFactory factory)
     {
         using var document = await GetDocumentAsync();
         Assert.Contains(Paths(document).Select(p => p.Name), path => path.Contains("agenda/preferences", StringComparison.Ordinal));
+        // No server: the screens call the origin they are served from, whatever the proxy passes as host.
+        Assert.False(document.RootElement.TryGetProperty("servers", out var servers) && servers.GetArrayLength() > 0);
 
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/api/docs/scalar/")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/api/docs/swagger/index.html")).StatusCode);
