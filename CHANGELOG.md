@@ -1,3 +1,47 @@
+## [1.11.0](https://github.com/leonardopottmayer/pandora/compare/v1.10.0...v1.11.0) (2026-12-06)
+
+### Features
+
+* **admin:** API keys view for administrators ([70df3a5](https://github.com/leonardopottmayer/pandora/commit/70df3a5474a18df9a3c23be5f3f53e7718ec76f8))
+* **admin:** document the response of every endpoint ([da1ccba](https://github.com/leonardopottmayer/pandora/commit/da1ccba92c67ed7ef11b79a8d18fa7268388f982))
+* **agenda:** document the response of every endpoint ([9006b84](https://github.com/leonardopottmayer/pandora/commit/9006b84b6975ab1cadb9b74e19cda74cf383c0b2))
+* **agenda:** expose Agenda as MCP tools (M2) ([9c77df7](https://github.com/leonardopottmayer/pandora/commit/9c77df7b1412915f0a035a28d9405e366d6e12c7))
+* **assistant:** document the response of every endpoint ([4eaba22](https://github.com/leonardopottmayer/pandora/commit/4eaba229d941538bb1127a1daf40c8c2ff7baf76))
+* **channels:** document the response of every endpoint ([35d00a6](https://github.com/leonardopottmayer/pandora/commit/35d00a64c40329d89e042836d576bda82b8e0b8e))
+* **channels:** expose Channels as MCP tools (M7) ([155e7db](https://github.com/leonardopottmayer/pandora/commit/155e7db9f2b83774ea9fa064e3f1e8504f0ad240))
+* **communications:** document the response of every endpoint ([cfa11c6](https://github.com/leonardopottmayer/pandora/commit/cfa11c68686f09b4831353f7b31ab0e9c47986fb))
+* **communications:** expose Communications as MCP tools (M5) ([41ddbc9](https://github.com/leonardopottmayer/pandora/commit/41ddbc950e25da2260f2870d07a8fe797682a367))
+* **files:** document the response of every endpoint ([45273bb](https://github.com/leonardopottmayer/pandora/commit/45273bb37922a2cd7d8a3a249807dda89d935bc6))
+* **finances:** document the response of every endpoint ([d5663e0](https://github.com/leonardopottmayer/pandora/commit/d5663e02d963be4710328131a66025310834ed93))
+* **finances:** expose Finances as MCP tools (M3) ([cca1252](https://github.com/leonardopottmayer/pandora/commit/cca1252e7552395d2764839b272612a0918ea371))
+* **goals:** allow up to 24 reminder times per goal ([#96](https://github.com/leonardopottmayer/pandora/issues/96)) ([99b4f28](https://github.com/leonardopottmayer/pandora/commit/99b4f285948986f1803e911883249ec26fd139a4))
+* **goals:** document the response of every endpoint ([ae64537](https://github.com/leonardopottmayer/pandora/commit/ae64537cbd7f26f3f17a6f02a2d6bb1b30829d44))
+* **identity:** accept API keys on every endpoint, bounded by their permissions ([b54e117](https://github.com/leonardopottmayer/pandora/commit/b54e1173d13f40da2fb02f7d89caa91e0f300282))
+* **identity:** API keys screen with devices folded in ([1656c6a](https://github.com/leonardopottmayer/pandora/commit/1656c6a5ead733774b970afe5ad3d6c5d4138ff0))
+* **identity:** document the response of every endpoint ([1e59d12](https://github.com/leonardopottmayer/pandora/commit/1e59d120792f3675151a52292539d59e80307ff3))
+* **identity:** endpoints to create, edit, rotate, revoke and audit API keys ([98075cd](https://github.com/leonardopottmayer/pandora/commit/98075cdb476af9fa37a230373fd66006d7cb4750))
+* **identity:** record every API key request and give each key its own rate limit ([4143907](https://github.com/leonardopottmayer/pandora/commit/4143907c50829aeb8d8a6d84b2a6644d13d25dd9))
+* **identity:** store keys in idt010 and move device keys there ([f8daa2c](https://github.com/leonardopottmayer/pandora/commit/f8daa2c4200a792cf9b929e18c0e854b35dcb292))
+* **integrations:** document the response of every endpoint ([beb3b0f](https://github.com/leonardopottmayer/pandora/commit/beb3b0f3d40980fb41ad8b641242c69a753da3f6))
+* **integrations:** expose Integrations as read-only MCP tools (M8) ([c03675e](https://github.com/leonardopottmayer/pandora/commit/c03675ed36ee463e5a70d7d328cffaaf0feceb91))
+* **notes:** check block props on create and update ([d3f82c3](https://github.com/leonardopottmayer/pandora/commit/d3f82c3c4c15882b0515368bf3fdc928c9f66431))
+* **notes:** document the response of every endpoint ([83f932e](https://github.com/leonardopottmayer/pandora/commit/83f932ead7742c6812bdd0ec1e3d687c74bada0a))
+* **notes:** expose Notes as MCP tools (M4) ([eb49d5c](https://github.com/leonardopottmayer/pandora/commit/eb49d5cd020b0896365766cf33c5ce4209be3dbb))
+* **notes:** Notion-style to-do checkbox ([#97](https://github.com/leonardopottmayer/pandora/issues/97)) ([d0775d8](https://github.com/leonardopottmayer/pandora/commit/d0775d803d7c3c6f13f10650d15c2fff6e6956ac))
+* **notes:** richer icons for pages, spaces and folders ([#98](https://github.com/leonardopottmayer/pandora/issues/98)) ([478ad4d](https://github.com/leonardopottmayer/pandora/commit/478ad4d54278870535681e2cfb2aebcae3bea4b4))
+* **platform:** add the pandora_guide MCP tool and server instructions ([b8f612b](https://github.com/leonardopottmayer/pandora/commit/b8f612b8fd459ecfc52a9461fc33bf701062470d))
+* **platform:** MCP server at /api/mcp with the Goals tools ([4022904](https://github.com/leonardopottmayer/pandora/commit/402290436bd522e3f10690e39af1f9e1d715a40d))
+* **platform:** per-module schema ids and a success-body check ([eb6e027](https://github.com/leonardopottmayer/pandora/commit/eb6e02717a5acaee2e0d3513b15d24eb2ba681c4))
+* **platform:** serve the API reference with Scalar and Swagger UI ([32a1593](https://github.com/leonardopottmayer/pandora/commit/32a15934bc7cf8a524f64ee42068f0f82ad150b7))
+
+### Bug Fixes
+
+* **deps-dev:** bump minimatch from 11.0.9 to 11.0.10 in /client-web ([#95](https://github.com/leonardopottmayer/pandora/issues/95)) ([c5c1925](https://github.com/leonardopottmayer/pandora/commit/c5c19252eb78ecec8cb9a8cf89b94503092baeb1))
+* **goals:** add the module's connection string to appsettings ([76581c1](https://github.com/leonardopottmayer/pandora/commit/76581c1d217f7ed9aff3230a0b1365a21a773cda))
+* **notes:** keep Mermaid node labels in flowchart, ER and state diagrams ([55d1d47](https://github.com/leonardopottmayer/pandora/commit/55d1d47928c5498ad56b9c3cb4f12c876059b26d))
+* **platform:** keep null fields in MCP tool results ([f778eda](https://github.com/leonardopottmayer/pandora/commit/f778edaeb1004a08530d9826c4d61661bfd96239))
+* **platform:** leave servers out of the API document ([c5d3519](https://github.com/leonardopottmayer/pandora/commit/c5d3519ae1157d3069ef9edd23f31571a5708691))
+
 ## [1.10.0](https://github.com/leonardopottmayer/pandora/compare/v1.9.0...v1.10.0) (2026-12-05)
 
 ### Features
