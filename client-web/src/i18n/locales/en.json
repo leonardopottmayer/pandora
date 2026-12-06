@@ -602,6 +602,7 @@
     "title": "API keys",
     "subtitle": "Agents, scripts and your computers reach Pandora with a key of their own instead of your session. A key does at most what you can do, and stops working the moment you revoke it.",
     "new": "New key",
+    "docs": "API documentation",
     "empty": "No keys yet. Create one to let an agent or a script use your Pandora.",
     "kind": {
       "agent": "Agent",

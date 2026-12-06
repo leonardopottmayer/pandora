@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Alert, App, Button, Dropdown, Empty, Skeleton, Space, Tag } from 'antd'
-import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiKeyUsageDrawer } from '@/components/apiKeys/ApiKeyUsageDrawer'
 import { expiryTag } from '@/components/apiKeys/expiryTag'
@@ -124,9 +124,14 @@ export function ApiKeysPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('apiKeys.title')} description={t('apiKeys.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing(null)}>
-          {t('apiKeys.new')}
-        </Button>
+        <Space wrap>
+          <Button icon={<ReadOutlined />} href="/api/docs" target="_blank" rel="noreferrer">
+            {t('apiKeys.docs')}
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing(null)}>
+            {t('apiKeys.new')}
+          </Button>
+        </Space>
       </div>
 
       {desktop && desktopSettings.data && devices.data && (

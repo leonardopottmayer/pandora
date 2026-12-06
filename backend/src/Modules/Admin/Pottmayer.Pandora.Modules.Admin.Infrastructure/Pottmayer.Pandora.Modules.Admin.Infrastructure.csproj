@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Admin.Application/Pottmayer.Pandora.Modules.Admin.Application.csproj" />
-    <PackageReference Include="Pottmayer.Tars.Security.Authorization.AspNetCore" Version="0.8.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization.AspNetCore" Version="0.9.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.15" />
