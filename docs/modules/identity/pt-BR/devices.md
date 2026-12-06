@@ -26,7 +26,7 @@ POST /identity/devices  { name, platform, form }
 - A chave nasce com `access = listed` e as permissões que os comandos do agente do Files pedem:
   `files.roots.read`, `files.scans.run`. Como qualquer chave, nunca faz mais do que o dono pode.
 
-Dentro do Pandora Desktop, **Conta → Dispositivos** mostra "Conectar este computador": a página registra
+Dentro do Pandora Desktop, **Conta → Chaves de API** mostra "Conectar este computador": a página registra
 o dispositivo com o nome do computador e entrega a chave ao app pela bridge
 (`desktop.storeCredential`), que a criptografa com DPAPI. Ver
 [desktop-client §4.5](../../../architecture/pt-BR/desktop-client.md).

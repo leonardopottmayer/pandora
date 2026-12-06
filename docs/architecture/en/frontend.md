@@ -12,7 +12,7 @@ TanStack Query, react-router and i18next. The Pandora Desktop shell wraps the sa
 ```
 client-web/src/
   app/            providers, router, theme (theme.ts holds every color decision)
-  components/     UI shared by more than one module (settings/: PageHeading, SettingsSection, SettingRow)
+  components/     UI shared by more than one module (settings/: PageHeading, SettingsSection, SettingRow; permissions/: PermissionMatrix and permission labels)
   i18n/           i18next setup and locales/en.json, locales/pt-BR.json
   layouts/        AppLayout (header, sidebar) and navigation.tsx (the sidebar's entries)
   lib/            app-wide helpers; lib/api has the HTTP client and the Tars envelope

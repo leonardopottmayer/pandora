@@ -15,7 +15,7 @@ import {
   useSetUserDisabled,
   useSetUserExceptions,
 } from '../../hooks/useAdmin'
-import { moduleLabel, permissionLabel } from '../../lib/labels'
+import { moduleLabel, permissionLabel } from '@/components/permissions/labels'
 
 interface UserDetailDrawerProps {
   userId: string | null

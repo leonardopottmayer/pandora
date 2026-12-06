@@ -13,7 +13,6 @@ export async function registerDevice(input: {
   name: string
   platform: Device['platform']
   form: Device['form']
-  scopes: string[]
 }): Promise<DeviceRegistration> {
   const { data } = await apiClient.post<DeviceRegistration>(DEVICES_BASE, input)
   return data

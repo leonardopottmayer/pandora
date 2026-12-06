@@ -3,7 +3,7 @@
 [← Back to index](../README.md) · Related: [Devices](devices.md), [Authentication](authentication.md), [Admin product plan](../../admin/en/product-plan.md)
 · 🇧🇷 [Versão em português](../pt-BR/api-keys.md)
 
-> **Status:** design approved (2026-12-05); K1 (backend) built. K2 (screen) and K3 (admin view) to come — §11.
+> **Status:** design approved (2026-12-05); K1 (backend) and K2 (screen, `/account/api-keys`) built. K3 (admin view) to come — §11.
 
 ---
 
@@ -156,7 +156,7 @@ One list for all of the user's keys, Desktop included.
 | Expires | date, "never", or a warning tag within 7 days |
 | Actions | Usage · Edit · Rotate · Revoke |
 
-**Create** (drawer):
+**Create** (modal, as every form in Pandora; built in Account › API keys, `/account/api-keys`):
 
 1. Name and kind (Agent or Integration; Desktop is created only by pairing).
 2. Expiry.
@@ -168,8 +168,8 @@ One list for all of the user's keys, Desktop included.
 
 **Edit**: name, expiry, access and permissions. The secret is not editable: use Rotate.
 
-**Usage** (drawer): the key's log, newest first, filtered by period and by status (all · errors ·
-denied), paged.
+**Usage** (drawer): the key's log, newest first, filtered by status (all · errors ·
+denied), paged with "load older". A period filter waits for a need.
 
 The current **Devices** page is folded into this screen. Pandora Desktop's "Connect this computer"
 flow stays as it is; it now creates a `desktop` key.

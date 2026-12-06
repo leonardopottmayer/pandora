@@ -7,7 +7,7 @@ import { isFeatureOn } from '@/modules/identity/lib/access'
 import type { RoleDto } from '../../models'
 import { useCatalog, useCreateRole, useUpdateRole } from '../../hooks/useAdmin'
 import { coveredKeys, toPatterns } from '../../lib/patterns'
-import { PermissionMatrix } from './PermissionMatrix'
+import { PermissionMatrix } from '@/components/permissions/PermissionMatrix'
 
 interface RoleFormModalProps {
   open: boolean

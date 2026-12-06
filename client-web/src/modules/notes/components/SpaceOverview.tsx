@@ -5,7 +5,7 @@ import { AppstoreOutlined, ApartmentOutlined, FolderAddOutlined, PlusOutlined } 
 import { useFolders } from '../hooks/useFolders'
 import { usePageTree } from '../hooks/usePages'
 import { buildSpaceTree, walkSpace, type SpaceNode } from '../lib/spaceTree'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import type { PageSummaryDto, SpaceDto } from '../models'
 import { ItemCards, ItemTree, NodeIcon } from './SpaceItems'
 import { SpaceIcon } from './SpaceIcon'

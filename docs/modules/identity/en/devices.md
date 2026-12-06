@@ -26,7 +26,7 @@ POST /identity/devices  { name, platform, form }
 - The key is created with `access = listed` and the permissions the Files agent's commands need:
   `files.roots.read`, `files.scans.run`. Like any key, it never does more than its owner may.
 
-Inside Pandora Desktop, **Account → Devices** shows "Connect this computer": the page registers the
+Inside Pandora Desktop, **Account → API keys** shows "Connect this computer": the page registers the
 device with the computer's name and hands the key to the app through the bridge
 (`desktop.storeCredential`), which encrypts it with DPAPI. See
 [desktop-client §4.5](../../../architecture/en/desktop-client.md#45-device-credential-phase-d2-needed-by-files).

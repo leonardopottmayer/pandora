@@ -27,7 +27,7 @@ import {
   BellOutlined,
   NotificationOutlined,
   ApiOutlined,
-  LaptopOutlined,
+  KeyOutlined,
   FolderOpenOutlined,
   HddOutlined,
   FilterOutlined,
@@ -190,7 +190,7 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'profile', labelKey: 'nav.profile', path: '/account', icon: <HomeOutlined /> },
       { key: 'security', labelKey: 'nav.security', path: '/account/security', icon: <SafetyOutlined /> },
-      { key: 'devices', labelKey: 'nav.devices', path: '/account/devices', icon: <LaptopOutlined /> },
+      { key: 'api-keys', labelKey: 'nav.apiKeys', path: '/account/api-keys', icon: <KeyOutlined /> },
       { key: 'settings', labelKey: 'nav.settings', path: '/settings', icon: <SettingOutlined /> },
     ],
   },

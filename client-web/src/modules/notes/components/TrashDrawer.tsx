@@ -3,7 +3,7 @@ import { App, Button, Drawer, Empty, Spin, Typography } from 'antd'
 import { DeleteOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { useTrash, useTrashAction } from '../hooks/usePages'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import { NotesIcon } from './NotesIcon'
 
 interface TrashDrawerProps {

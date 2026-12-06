@@ -81,3 +81,52 @@ export interface DeviceRegistration {
   device: Device
   key: string
 }
+
+export type ApiKeyKind = 'agent' | 'integration' | 'desktop' | 'app'
+export type ApiKeyAccess = 'full' | 'listed'
+
+/** A key as the keys screen shows it (GET /identity/api-keys). The secret is never part of it. */
+export interface ApiKey {
+  id: string
+  name: string
+  kind: ApiKeyKind
+  /** First and last characters of the secret, to tell keys apart. */
+  keyHint: string
+  access: ApiKeyAccess
+  /** The listed permissions; empty for a `full` key. */
+  permissions: string[]
+  expiresAt: string | null
+  lastUsedAt: string | null
+  createdAt: string
+}
+
+/** Creating or rotating a key: the only time its secret is returned. */
+export interface ApiKeySecret {
+  key: ApiKey
+  secret: string
+}
+
+export interface ApiKeyInput {
+  name: string
+  access: ApiKeyAccess
+  permissions: string[]
+  expiresAt: string | null
+}
+
+export interface CreateApiKeyInput extends ApiKeyInput {
+  kind: 'agent' | 'integration'
+}
+
+/** One row of a key's usage log. */
+export interface ApiKeyRequest {
+  method: string
+  operation: string
+  status: number
+  durationMs: number
+  ip: string | null
+  userAgent: string | null
+  occurredAt: string
+}
+
+/** `errors` = 4xx and 5xx; `denied` = 403 (a permission the key or its owner lacks). */
+export type ApiKeyRequestStatus = 'errors' | 'denied'

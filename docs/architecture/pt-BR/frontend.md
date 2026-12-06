@@ -12,7 +12,7 @@ Tailwind, TanStack Query, react-router e i18next. O Pandora Desktop envolve o me
 ```
 client-web/src/
   app/            providers, router, tema (theme.ts guarda toda decisão de cor)
-  components/     UI usada por mais de um módulo (settings/: PageHeading, SettingsSection, SettingRow)
+  components/     UI usada por mais de um módulo (settings/: PageHeading, SettingsSection, SettingRow; permissions/: PermissionMatrix e rótulos de permissão)
   i18n/           setup do i18next e locales/en.json, locales/pt-BR.json
   layouts/        AppLayout (cabeçalho, menu lateral) e navigation.tsx (as entradas do menu)
   lib/            auxiliares do app; lib/api tem o cliente HTTP e o envelope do Tars

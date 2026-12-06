@@ -1,24 +1,6 @@
 // Mirrors of the Admin module's DTOs (backend/src/Modules/Admin/...Application/Dtos).
 
-export interface CatalogAction {
-  /** Full key, `module.resource.action`. */
-  key: string
-  action: string
-  /** Keys this one depends on (the resource's `read`). */
-  requires: string[]
-}
-
-export interface CatalogResource {
-  key: string
-  /** The flag that gates the resource, if any. */
-  feature: string | null
-  actions: CatalogAction[]
-}
-
-export interface CatalogModule {
-  key: string
-  resources: CatalogResource[]
-}
+export type { CatalogAction, CatalogModule, CatalogResource } from '@/components/permissions/catalog'
 
 export interface FeatureDto {
   key: string

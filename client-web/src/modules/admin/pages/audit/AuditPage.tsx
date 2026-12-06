@@ -7,7 +7,7 @@ import { formatDateTime } from '@/modules/finances/lib/format'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import type { AuditEntryDto } from '../../models'
 import { useAudit } from '../../hooks/useAdmin'
-import { featureLabel } from '../../lib/labels'
+import { featureLabel } from '@/components/permissions/labels'
 import { AdminError } from '../../components/AdminError'
 
 const TARGETS = ['', 'user', 'role', 'feature'] as const

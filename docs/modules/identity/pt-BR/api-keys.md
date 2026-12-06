@@ -3,7 +3,7 @@
 [← Voltar ao índice](README.md) · Relacionados: [Dispositivos](devices.md), [Autenticação](authentication.md), [Plano do Admin](../../admin/pt-BR/product-plan.md)
 · 🇺🇸 [English version](../en/api-keys.md)
 
-> **Status:** desenho aprovado (2026-12-05); K1 (backend) pronta. Faltam K2 (tela) e K3 (visão do admin) — §11.
+> **Status:** desenho aprovado (2026-12-05); K1 (backend) e K2 (tela, `/account/api-keys`) prontas. Falta a K3 (visão do admin) — §11.
 
 ---
 
@@ -156,7 +156,7 @@ Uma lista só com todas as chaves do usuário, Desktop incluído.
 | Expira | data, "nunca", ou uma tag de aviso nos últimos 7 dias |
 | Ações | Uso · Editar · Trocar · Revogar |
 
-**Criar** (drawer):
+**Criar** (modal, como todo formulário do Pandora; construída em Conta › Chaves de API, `/account/api-keys`):
 
 1. Nome e tipo (Agente ou Integração; Desktop só nasce pelo pareamento).
 2. Validade.
@@ -168,8 +168,8 @@ Uma lista só com todas as chaves do usuário, Desktop incluído.
 
 **Editar**: nome, validade, acesso e permissões. O segredo não se edita: use Trocar.
 
-**Uso** (drawer): o histórico da chave, do mais novo para o mais antigo, com filtro de período e de
-status (todos · erros · negados), paginado.
+**Uso** (drawer): o histórico da chave, do mais novo para o mais antigo, com filtro de
+status (todos · erros · negados), paginado com "carregar mais antigas". O filtro de período espera uma necessidade.
 
 A página atual de **Dispositivos** entra nesta tela. O fluxo "Conectar este computador" do Pandora
 Desktop continua igual; ele passa a criar uma chave `desktop`.

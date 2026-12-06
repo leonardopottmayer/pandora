@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { ProtectedRoute, PublicOnlyRoute } from '@/modules/identity/components/RouteGuards'
 import { LoginPage } from '@/modules/identity/pages/LoginPage'
 import { RegisterPage } from '@/modules/identity/pages/RegisterPage'
@@ -36,7 +36,9 @@ export const router = createBrowserRouter([
       { path: 'account', lazy: page(() => import('@/modules/identity/pages/ProfilePage'), 'ProfilePage') },
       { path: 'account/security', lazy: page(() => import('@/modules/identity/pages/SecurityPage'), 'SecurityPage') },
       { path: 'account/password', lazy: page(() => import('@/modules/identity/pages/ChangePasswordPage'), 'ChangePasswordPage') },
-      { path: 'account/devices', lazy: page(() => import('@/modules/identity/pages/DevicesPage'), 'DevicesPage') },
+      { path: 'account/api-keys', lazy: page(() => import('@/modules/identity/pages/apiKeys/ApiKeysPage'), 'ApiKeysPage') },
+      // Devices became API keys (2026-12).
+      { path: 'account/devices', element: <Navigate to="/account/api-keys" replace /> },
       { path: 'settings', lazy: page(() => import('@/modules/identity/pages/SettingsPage'), 'SettingsPage') },
       { path: 'settings/assistant', lazy: page(() => import('@/modules/assistant/pages/AssistantSettingsPage'), 'AssistantSettingsPage') },
       { path: 'assistant', lazy: page(() => import('@/modules/assistant/pages/AssistantPage'), 'AssistantPage') },

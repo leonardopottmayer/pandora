@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Input, Select, Tag, Typography, theme } from 'antd'
 import type { TagDto } from '../models'
 import { tagSlug } from '../lib/tags'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import { PageIconPicker } from './PageIconPicker'
 import { NotesIcon } from './NotesIcon'
 

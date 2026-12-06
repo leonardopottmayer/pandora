@@ -6,7 +6,7 @@ import { SettingRow } from '@/components/settings/SettingRow'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { FeatureDto } from '../../models'
 import { useFeatures, useSetFeature } from '../../hooks/useAdmin'
-import { featureLabel } from '../../lib/labels'
+import { featureLabel } from '@/components/permissions/labels'
 import { AdminError } from '../../components/AdminError'
 
 /** The flags as a tree: a child sits under its parent and is off whenever the parent is. */

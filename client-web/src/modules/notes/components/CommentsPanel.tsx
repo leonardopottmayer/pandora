@@ -6,7 +6,7 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import type { CommentDto } from '../models'
 import * as commentsService from '../services/comments.service'
 import { useCommentChange } from '../hooks/useComments'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 
 interface CommentsPanelProps {
   pageId: string
