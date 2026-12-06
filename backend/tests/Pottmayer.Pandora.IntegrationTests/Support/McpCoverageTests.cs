@@ -18,7 +18,7 @@ public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factor
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
-        ["files", "integrations"];
+        ["files"];
 
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
     private static readonly Dictionary<string, string> Exclusions = new()
@@ -26,6 +26,9 @@ public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factor
         ["finances.analytics.update"] = "How each chart card is drawn: layout of the web screen, not data.",
         ["finances.attachments.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
         ["notes.media.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
+        ["integrations.accounts.create"] = "Connecting an account is OAuth in the browser, or a secret typed into the screen.",
+        ["integrations.accounts.update"] = "Renaming or replacing a secret: account settings stay on the screen.",
+        ["integrations.accounts.delete"] = "Disconnecting an account cuts every module that uses it: done on the screen.",
     };
 
     [Fact]
