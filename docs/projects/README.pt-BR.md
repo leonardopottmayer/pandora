@@ -14,6 +14,7 @@ Do mais antigo ao mais novo.
 
 | Início | Projeto | Status | Resumo |
 |---|---|---|---|
+| 2026-12-06 | [Onboarding de agentes no MCP (P5)](2026-12-06-mcp-agent-onboarding/README.pt-BR.md) | planejado | Plugin do Claude Code com a config do MCP e a skill `pandora`; abas do Conectar agente no modal do segredo da chave. |
 
 ## Convenções
 
