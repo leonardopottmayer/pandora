@@ -2,7 +2,8 @@
 
 # Servidor MCP
 
-> **Status:** desenho aprovado (2026-12-06), nada construído. Projeto P4 da trilha do MCP: depois das
+> **Status:** construído (2026-12-06): 241 tools em Agenda, Finanças, Notas, Metas, Comunicações, Canais
+> e Integrações (só leitura); Arquivos adiado (§8). Ainda não conferido em staging. Projeto P4 da trilha do MCP: depois das
 > [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1) e da [Documentação da API](api-docs.md)
 > (P2), antes das skills, do plugin e da tela "Conectar agente" (P5) e do OAuth (P6).
 
@@ -35,7 +36,7 @@ Fora da P4:
 
 | # | Decisão | Escolha |
 |---|---|---|
-| 1 | Quais módulos | **Os dados do usuário:** Agenda, Finanças, Notas, Metas, Comunicações, Arquivos, Canais e Integrações (só leitura). Fora: Admin, Identity (a segurança da conta já recusa chaves) e Assistente. |
+| 1 | Quais módulos | **Os dados do usuário:** Agenda, Finanças, Notas, Metas, Comunicações, Arquivos, Canais e Integrações (só leitura). Arquivos foi adiado depois (§8). Fora: Admin, Identity (a segurança da conta já recusa chaves) e Assistente. |
 | 2 | Como uma tool é definida | **Os atributos do SDK oficial:** uma classe por recurso na Presentation do módulo, métodos `[McpServerTool]` que enviam o comando ou a query do módulo e devolvem o DTO. As tools compartilham os casos de uso com o Assistente, não as definições. |
 | 3 | O que o `tools/list` mostra | **Só o que a chave pode usar:** filtrado pelas permissões efetivas da chave e pelas flags. |
 | 4 | Tools que alteram ou apagam dados | **Anotações MCP** (`readOnly`, `destructive`, `idempotent`); o cliente decide quando perguntar ao usuário. Sem argumento `confirm` extra. |
@@ -98,8 +99,8 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
   mesmos filtros e a mesma paginação do endpoint REST.
 - Integrações: só leitura (quais contas estão conectadas). Conectar uma conta é um fluxo OAuth no
   navegador e fica lá.
-- Arquivos: o catálogo do usuário. As chamadas do agente desktop (envio de varreduras) ficam na API
-  REST de dispositivo.
+- Arquivos: adiado (§8). Quando vier, o catálogo do usuário; as chamadas do agente desktop (envio de
+  varreduras) ficam na API REST de dispositivo.
 
 ### 5.3 Anotações
 
@@ -110,7 +111,9 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
 | Alterar, arquivar, mover | `idempotent` quando enviar duas vezes deixa o mesmo estado |
 | Excluir, revogar, esvaziar lixeira | `destructive`, mais `idempotent` |
 
-Toda tool é `openWorld: false`: mexe só nos dados do Pandora.
+As tools são `openWorld: false` (só dados do Pandora), menos as que falam com um provedor de fora:
+as de sincronização com o Google na Agenda, as de caixa de e-mail em Comunicações que falam com o
+provedor (inclusive enviar) e `channels_send_test`.
 
 ## 6. Permissões
 
@@ -148,7 +151,7 @@ Branch `feat/mcp-server`; este spec é o primeiro commit; um commit por etapa.
 | M3 | Finanças |
 | M4 | Notas |
 | M5 | Comunicações |
-| M6 | Arquivos |
+| M6 | Arquivos: **adiado**, o módulo ainda não está consolidado. Fora do teste de cobertura até voltar. |
 | M7 | Canais |
 | M8 | Integrações (leitura) |
 | M9 | Docs: status aqui, índice, tars-wiring e o spec das chaves de API apontando para cá |
@@ -170,6 +173,7 @@ snippets na tela "Conectar agente".
 ## 10. Fora da P4
 
 - Tools de Admin, Identity e Assistente.
+- Tools de Arquivos (M6 adiada).
 - Resources MCP (páginas como documentos) e prompts.
 - Sessões com estado, notificações do servidor para o cliente e progresso.
 - Uma visão de uso por tool: o log de uso da chave já mostra `mcp <tool>`.

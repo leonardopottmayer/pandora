@@ -14,11 +14,11 @@ namespace Pottmayer.Pandora.IntegrationTests.Support;
 public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factory)
 {
     private static readonly string[] Modules =
-        ["notes", "goals", "communications", "files", "channels", "integrations"];
+        ["agenda", "finances", "notes", "goals", "communications", "channels", "integrations"];
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
-        ["files"];
+        [];
 
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
     private static readonly Dictionary<string, string> Exclusions = new()

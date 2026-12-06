@@ -2,7 +2,8 @@
 
 # MCP server
 
-> **Status:** design approved (2026-12-06), nothing built yet. Project P4 of the MCP track: after
+> **Status:** built (2026-12-06): 241 tools in Agenda, Finances, Notes, Goals, Communications, Channels
+> and Integrations (read only); Files postponed (§8). Not yet checked in staging. Project P4 of the MCP track: after
 > [API keys](../../modules/identity/en/api-keys.md) (P1) and the [API documentation](api-docs.md) (P2),
 > before the skills, plugin and "Connect agent" screen (P5) and OAuth (P6).
 
@@ -35,7 +36,7 @@ Out of P4:
 
 | # | Decision | Chosen |
 |---|---|---|
-| 1 | Which modules | **The user's data:** Agenda, Finances, Notes, Goals, Communications, Files, Channels, and Integrations (read only). Out: Admin, Identity (account security already refuses keys) and Assistant. |
+| 1 | Which modules | **The user's data:** Agenda, Finances, Notes, Goals, Communications, Files, Channels, and Integrations (read only). Files was later postponed (§8). Out: Admin, Identity (account security already refuses keys) and Assistant. |
 | 2 | How a tool is defined | **The official SDK's attributes:** one class per resource in the module's Presentation, `[McpServerTool]` methods that send the module's command or query and return its DTO. The tools share the use cases with the Assistant, not its definitions. |
 | 3 | What `tools/list` shows | **Only what the key may use:** filtered by the key's effective permissions and the feature flags. |
 | 4 | Tools that change or delete data | **MCP annotations** (`readOnly`, `destructive`, `idempotent`); the client decides when to ask the user. No extra `confirm` argument. |
@@ -97,7 +98,8 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
   paging as their REST endpoint.
 - Integrations: read only (which accounts are connected). Connecting an account is an OAuth flow in
   the browser and stays there.
-- Files: the user's catalog. The desktop agent's calls (scan uploads) stay on the device REST API.
+- Files: postponed (§8). When it comes, the user's catalog; the desktop agent's calls (scan uploads)
+  stay on the device REST API.
 
 ### 5.3 Annotations
 
@@ -108,7 +110,9 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
 | Update, archive, move | `idempotent` when sending it twice leaves the same state |
 | Delete, revoke, empty trash | `destructive`, plus `idempotent` |
 
-Every tool is `openWorld: false`: it works on Pandora's data only.
+Tools are `openWorld: false` (Pandora's data only), except those that reach an outside provider:
+the Google sync tools in Agenda, the mailbox tools in Communications that talk to the mail
+provider (sending included) and `channels_send_test`.
 
 ## 6. Permissions
 
@@ -145,7 +149,7 @@ Branch `feat/mcp-server`; this spec is the first commit; one commit per step.
 | M3 | Finances |
 | M4 | Notes |
 | M5 | Communications |
-| M6 | Files |
+| M6 | Files: **postponed**, the module is not settled yet. Out of the coverage test until it comes back. |
 | M7 | Channels |
 | M8 | Integrations (read) |
 | M9 | Docs: status here, index, tars-wiring, and the API keys spec pointing here |
@@ -167,6 +171,7 @@ Any client that speaks Streamable HTTP takes the same URL and header. P5 puts th
 ## 10. Not in P4
 
 - Tools for Admin, Identity and the Assistant.
+- Tools for Files (M6 postponed).
 - MCP resources (pages as documents) and prompts.
 - Stateful sessions, server-to-client notifications and progress.
 - A per-tool usage view: the key's usage log already shows `mcp <tool>`.
