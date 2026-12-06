@@ -92,6 +92,38 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Agenda_tools_take_kebab_case_values_and_refuse_unknown_ones()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var list = await client.CallToolAsync("agenda_create_task_list", new Dictionary<string, object?> { ["name"] = "MCP" });
+        var listId = list.StructuredContent!.Value.GetProperty("id").GetGuid();
+        await client.CallToolAsync("agenda_create_task", new Dictionary<string, object?>
+        {
+            ["listId"] = listId, ["title"] = "Via agent", ["priority"] = "high",
+        });
+
+        var todo = await client.CallToolAsync("agenda_list_tasks", new Dictionary<string, object?>
+        {
+            ["listId"] = listId, ["status"] = "todo",
+        });
+        var inProgress = await client.CallToolAsync("agenda_list_tasks", new Dictionary<string, object?>
+        {
+            ["listId"] = listId, ["status"] = "in-progress",
+        });
+        var unknown = await client.CallToolAsync("agenda_list_tasks", new Dictionary<string, object?> { ["status"] = "later" });
+        var badScope = await client.CallToolAsync("agenda_delete_event", new Dictionary<string, object?>
+        {
+            ["id"] = Guid.NewGuid(), ["scope"] = "some",
+        });
+
+        Assert.Contains("Via agent", todo.StructuredContent!.Value.GetRawText());
+        Assert.Equal(0, inProgress.StructuredContent!.Value.GetArrayLength());
+        Assert.True(unknown.IsError);
+        Assert.True(badScope.IsError);
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));
