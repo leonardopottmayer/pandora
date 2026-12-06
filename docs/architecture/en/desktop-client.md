@@ -175,6 +175,11 @@ not on the notebook's, and not in the browser.
 
 ### 4.5 Device credential *(phase D2, needed by Files)*
 
+> **Since 2026-12-08** a device's key is an [API key](../../modules/identity/en/api-keys.md) of kind
+> `desktop` (`idt010`): scopes are gone, the key lists the permissions the Files agent needs, and like
+> any key it reaches every endpoint those permissions allow, never the session-only ones. The text below
+> is the D2 design as built then; [Devices](../../modules/identity/en/devices.md) describes it today.
+
 Background work cannot ride on the user's session: it expires, and it has the user's full reach. A
 module that needs to call the API from the background uses a device credential instead.
 

@@ -7,7 +7,7 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { useGenerateText } from '../../hooks/useGenerateText'
 import { AI_EDIT_META } from '../../lib/aiText'
 import { plainText, type Inline } from '../../lib/blocks'
-import { timeAgo } from '../../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import { useVisualEditorContext } from './visualContext'
 
 /** An AI block keeps its accepted output while another generation waits for review. */

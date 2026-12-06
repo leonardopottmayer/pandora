@@ -20,7 +20,9 @@ As migrations ficam em `migrations/migrations/identity/`.
 | idt006 | `mfa_credential` | Segredo TOTP encriptado |
 | idt007 | `mfa_recovery_code` | Códigos de backup de uso único |
 | idt008 | `mfa_challenge` | Tokens de challenge de step-up no login |
-| idt009 | `device` | Dispositivos pareados e o hash das chaves |
+| idt009 | `device` | Computadores pareados (cada um aponta para a sua chave) |
+| idt010 | `api_key` | Chaves de API: hash, tipo, acesso, permissões, validade |
+| idt011 | `api_key_request` | Histórico de cada requisição feita com chave |
 
 ---
 
@@ -112,7 +114,7 @@ Mesma forma — um token de uso único, hasheado, com expiração, ligado a um u
 
 ## idt009_device
 
-Um cliente pareado que chama a API com chave própria — ver [Dispositivos](devices.md).
+Um computador pareado; a chave dele fica na idt010 — ver [Dispositivos](devices.md).
 
 | Coluna | Tipo | Notas |
 |---|---|---|
@@ -121,8 +123,43 @@ Um cliente pareado que chama a API com chave própria — ver [Dispositivos](dev
 | `name` | varchar(100) NOT NULL | ex. o nome do computador |
 | `platform` | varchar(20) NOT NULL | `chk_idt009_platform`: `windows` \| `linux` \| `macos` \| `android` \| `ios` |
 | `form` | varchar(20) NOT NULL | `chk_idt009_form`: `desktop` \| `headless` \| `mobile` |
-| `key_hash` | varchar(64) NOT NULL | SHA-256 da chave; **único** |
-| `scopes` | text[] NOT NULL | escopos concedidos (`files.agent`); padrão `{}` |
+| `api_key_id` | uuid NULL | FK → idt010 `ON DELETE CASCADE`; único `uq_idt009_api_key_id`; a chave `desktop` do dispositivo (preenchida em toda linha) |
 | `created_at` | timestamptz NOT NULL | |
-| `last_seen_at` | timestamptz NULL | última requisição autenticada, atualizada no máximo a cada 5 min |
-| `revoked_at` | timestamptz NULL | preenchido ao revogar; a chave para de funcionar |
+| `revoked_at` | timestamptz NULL | preenchido ao revogar, junto com o da chave |
+| `key_hash`, `scopes`, `last_seen_at` | — | **sem uso** desde a mudança para a idt010 (2026-12-08); `key_hash` passou a aceitar nulo. Removidas uma release depois. |
+
+## idt010_api_key
+
+Uma chave que chama a API em nome do dono — ver [Chaves de API](api-keys.md).
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid NOT NULL | dono; FK → idt001 `ON DELETE CASCADE`; índice `ix_idt010_user_id_active` (não revogadas) |
+| `name` | varchar(100) NOT NULL | |
+| `kind` | varchar(20) NOT NULL | `chk_idt010_kind`: `agent` \| `integration` \| `desktop` \| `app` |
+| `key_hash` | varchar(64) NOT NULL | SHA-256 do segredo; **único** |
+| `key_hint` | varchar(20) NOT NULL | `pdk_a1B2…x9Yz`; `pdk_…` nas chaves vindas da idt009 |
+| `access` | varchar(10) NOT NULL | `chk_idt010_access`: `full` \| `listed` |
+| `permissions` | text[] NOT NULL | a lista de uma chave `listed`; vazia na `full`; padrão `{}` |
+| `expires_at` | timestamptz NULL | nulo = nunca |
+| `last_used_at` | timestamptz NULL | atualizado no máximo a cada 5 min |
+| `revoked_at` | timestamptz NULL | a chave para de funcionar |
+| `created_at`, `updated_at` | timestamptz NOT NULL | |
+
+## idt011_api_key_request
+
+O histórico de uso: uma linha por requisição feita com chave, mantida para sempre.
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `api_key_id` | uuid NOT NULL | FK → idt010 `ON DELETE CASCADE`; índice `ix_idt011_api_key_id_occurred_at` (`occurred_at DESC`) |
+| `user_id` | uuid NOT NULL | o dono, para a visão do admin |
+| `method` | varchar(10) NOT NULL | |
+| `operation` | varchar(200) NOT NULL | template da rota (`/api/v{version:apiVersion}/goals`) |
+| `status` | smallint NOT NULL | |
+| `duration_ms` | integer NOT NULL | |
+| `ip` | varchar(45) NULL | |
+| `user_agent` | varchar(300) NULL | truncado |
+| `occurred_at` | timestamptz NOT NULL | |

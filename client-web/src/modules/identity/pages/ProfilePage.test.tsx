@@ -34,7 +34,7 @@ describe('ProfilePage', () => {
 
     expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/account/security')
     expect(screen.getByRole('link', { name: 'Change password' })).toHaveAttribute('href', '/account/password')
-    expect(screen.getByRole('link', { name: 'Devices' })).toHaveAttribute('href', '/account/devices')
+    expect(screen.getByRole('link', { name: 'API keys' })).toHaveAttribute('href', '/account/api-keys')
   })
 
   it('falls back to the login identifier without user data', () => {

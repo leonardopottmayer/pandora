@@ -37,11 +37,4 @@ export function toPatterns(keys: ReadonlySet<string>, catalog: CatalogModule[]):
   return patterns
 }
 
-/** Keys in the set whose dependency (the resource's `read`) is not in it. */
-export function missingDependencies(keys: ReadonlySet<string>, catalog: CatalogModule[]): string[] {
-  return catalog.flatMap((m) =>
-    m.resources.flatMap((r) =>
-      r.actions.filter((a) => keys.has(a.key) && a.requires.some((dep) => !keys.has(dep))).map((a) => a.key),
-    ),
-  )
-}
+export { missingDependencies } from '@/components/permissions/catalog'

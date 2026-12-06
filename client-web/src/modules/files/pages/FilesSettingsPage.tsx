@@ -90,7 +90,7 @@ function ThisComputer({ desktop }: { desktop: PandoraDesktop }) {
           type="warning"
           showIcon
           title={t('files.settings.notPaired')}
-          description={<Link to="/account/devices">{t('files.settings.pairAction')}</Link>}
+          description={<Link to="/account/api-keys">{t('files.settings.pairAction')}</Link>}
         />
       )}
     </>

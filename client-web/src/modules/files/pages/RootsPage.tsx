@@ -62,14 +62,14 @@ function Roots() {
           type="info"
           showIcon
           title={t('files.roots.noDevices')}
-          description={<Link to="/account/devices">{t('files.roots.noDevicesAction')}</Link>}
+          description={<Link to="/account/api-keys">{t('files.roots.noDevicesAction')}</Link>}
         />
       )}
       {desktop && !agent && (
         <Alert type="info" showIcon title={t('files.roots.agentOff')} description={<Link to="/files/settings">{t('files.roots.agentOffAction')}</Link>} />
       )}
       {status?.paired === false && (
-        <Alert type="warning" showIcon title={t('files.settings.notPaired')} description={<Link to="/account/devices">{t('files.settings.pairAction')}</Link>} />
+        <Alert type="warning" showIcon title={t('files.settings.notPaired')} description={<Link to="/account/api-keys">{t('files.settings.pairAction')}</Link>} />
       )}
       {status?.paired && status.lastError && <Alert type="warning" showIcon title={t('files.roots.agentError')} description={status.lastError} />}
 

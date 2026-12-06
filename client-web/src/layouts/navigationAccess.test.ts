@@ -19,7 +19,7 @@ describe('visibleModules', () => {
       ['dashboard', ['home']],
       ['finances', ['fin-accounts', 'fin-calculator']],
       ['notes', ['notes-spaces', 'notes-library']],
-      ['account', ['profile', 'security', 'devices', 'settings']],
+      ['account', ['profile', 'security', 'api-keys', 'settings']],
     ])
   })
 

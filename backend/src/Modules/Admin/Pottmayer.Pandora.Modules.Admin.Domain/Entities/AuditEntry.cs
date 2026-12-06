@@ -17,10 +17,12 @@ public sealed class AuditEntry
     public const string UserApproved = "user.approved";
     public const string SessionsRevoked = "user.sessions-revoked";
     public const string FeatureChanged = "feature.changed";
+    public const string ApiKeyRevoked = "api-key.revoked";
 
     public const string UserTarget = "user";
     public const string RoleTarget = "role";
     public const string FeatureTarget = "feature";
+    public const string ApiKeyTarget = "api-key";
 
     public Guid Id { get; private set; }
     public Guid? ActorId { get; private set; }

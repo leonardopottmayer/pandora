@@ -40,7 +40,7 @@ export function ProfilePage() {
   const shortcuts = [
     { to: '/account/security', label: t('nav.security'), description: t('profile.securityDesc') },
     { to: '/account/password', label: t('nav.changePassword'), description: t('profile.passwordDesc') },
-    { to: '/account/devices', label: t('nav.devices'), description: t('profile.devicesDesc') },
+    { to: '/account/api-keys', label: t('nav.apiKeys'), description: t('profile.apiKeysDesc') },
   ]
 
   return (

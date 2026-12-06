@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Typography, theme } from 'antd'
 import { FileTextOutlined } from '@ant-design/icons'
 import { useBacklinks } from '../hooks/usePages'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import type { PageSummaryDto } from '../models'
 import { NotesIcon } from './NotesIcon'
 

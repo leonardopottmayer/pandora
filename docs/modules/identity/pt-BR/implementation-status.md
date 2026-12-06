@@ -11,7 +11,7 @@ Um retrato do que está construído no código versus o que está desenhado mas 
 | Área | Notas |
 |---|---|
 | **Revisão do frontend** | Segurança e troca de senha seguem PageHeading/SettingsSection, com quebra de linha nas ações dos códigos de recuperação. Dispositivos distinguem falhas de consulta de resultados vazios e formatam o último acesso com idioma e fuso do aplicativo. Alertas e espaçamentos usam a API atual do Ant Design. |
-| **Scaffold do módulo** | Sete projetos por camada; schema `identity`; `idt001`–`idt009`. |
+| **Scaffold do módulo** | Sete projetos por camada; schema `identity`; `idt001`–`idt011`. |
 | **Usuário + senha** | Agregado `User`; hash Argon2id (`Argon2PasswordHasher`); username/e-mail únicos. |
 | **Cadastro + ativação** | `SignUp`; `AccountActivationRequested` → e-mail; `activate` consome `idt004`; `AccountActivated`. |
 | **Login** | Verificação Argon2id; falha uniforme; JWT access token + refresh rotativo (`idt002`), via Tars. |
@@ -20,7 +20,8 @@ Um retrato do que está construído no código versus o que está desenhado mas 
 | **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; segredo encriptado (`idt006`, `ISecretProtector`); códigos de recuperação hasheados de uso único (`idt007`); challenge de login (`idt008`); `MfaEnabled`/`MfaDisabled`. |
 | **Preferências** | `idt003` — tema, idioma, **fuso, início da semana**; `GET`/`PUT` com validação. |
 | **Contratos** | Seis eventos de segurança consumidos pelos subscribers do Channels. |
-| **Dispositivos** | `idt009`; parear/listar/revogar + `devices/me`; chaves hasheadas, esquema `X-Api-Key` (Tars) ao lado do JWT; `DeviceAuthorization` + políticas de escopo sob demanda para outros módulos. Ver [Dispositivos](devices.md). |
+| **Dispositivos** | `idt009`; parear/listar/revogar + `devices/me`; cada dispositivo tem uma chave de API `desktop`; `DeviceAuthorization.Policy` para endpoints que pedem um computador. Ver [Dispositivos](devices.md). |
+| **Chaves de API (K1, backend)** | Chaves na `idt010` (tipo, acesso total ou listado, validade, troca, revogação) e histórico de cada requisição na `idt011`; um `[Authorize]` simples aceita sessão ou `X-Api-Key`, limitado às permissões do dono e à lista da chave (`AddTarsApiKeyPermissionBound` do tars no Admin); endpoints só de sessão declaram `SessionAuthorization.Scheme`; limite por chave; endpoints `/identity/api-keys`. Tela (K2): Conta › Chaves de API, com Dispositivos incorporado. Visão do admin (K3): Admin › Chaves de API lista toda chave ativa, abre o uso e revoga (auditado como `api-key.revoked`). Ver [Chaves de API](api-keys.md). |
 | **Frontend** | `client-web/src/modules/identity` — login, cadastro, MFA, preferências, dispositivos conectados (pareia este computador dentro do Pandora Desktop). |
 
 ## Fatos notáveis para outros módulos

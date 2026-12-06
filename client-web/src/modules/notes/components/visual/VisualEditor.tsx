@@ -30,7 +30,7 @@ import { filterCommands, SLASH_COMMANDS, slashLabel, type SlashCommand, type Sla
 import { filterPages } from '../../lib/filterPages'
 import { visualExtensions } from '../../lib/visualSchema'
 import type { BlockStampDto, FolderDto, MediaItemDto, PageSummaryDto, TextAction } from '../../models'
-import { timeAgo } from '../../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import { TableSizeModal } from '../TableSizeModal'
 import { MediaPickerModal } from '../library/MediaPickerModal'
 import { PagePickerModal } from '../PagePickerModal'

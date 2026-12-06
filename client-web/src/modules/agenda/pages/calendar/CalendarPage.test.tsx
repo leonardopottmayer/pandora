@@ -77,9 +77,11 @@ describe('CalendarPage', () => {
   })
 
   it('renders the timed event in the week view', async () => {
-    mockBase([occurrence])
+    // A fixed day: "today" differs between the test process (UTC in CI) and the user's time zone
+    // for a few hours every night, which would put the event outside the week on screen.
+    mockBase([{ ...occurrence, startsAt: '2026-11-10T13:00:00Z', endsAt: '2026-11-10T14:00:00Z' }])
     const user = userEvent.setup()
-    renderWithProviders(<CalendarPage />)
+    renderWithProviders(<CalendarPage />, { route: '/?date=2026-11-10' })
 
     await screen.findByText('Standup')
     await user.click(screen.getByText('Week'))

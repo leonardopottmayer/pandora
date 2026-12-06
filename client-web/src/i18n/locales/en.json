@@ -220,7 +220,7 @@
     "account": "Account",
     "profile": "Profile",
     "security": "Security",
-    "devices": "Devices",
+    "apiKeys": "API keys",
     "settings": "Preferences",
     "notifications": "Notifications",
     "connections": "Connections",
@@ -268,6 +268,7 @@
     "adminUsers": "Users",
     "adminRoles": "Roles",
     "adminFeatures": "Features",
+    "adminApiKeys": "API keys",
     "adminAudit": "Audit"
   },
   "search": {
@@ -368,7 +369,7 @@
     "open": "Open",
     "securityDesc": "Two-factor authentication and recovery codes.",
     "passwordDesc": "Change the password you sign in with.",
-    "devicesDesc": "The devices connected to your account.",
+    "apiKeysDesc": "Keys for agents, scripts and your computers.",
     "unavailableTitle": "Profile data unavailable",
     "unavailableDesc": "The backend does not expose user data yet. Showing the identifier used at login: {{label}}."
   },
@@ -586,11 +587,7 @@
     }
   },
   "devices": {
-    "title": "Connected devices",
-    "subtitle": "Computers and apps that reach your Pandora with their own key instead of your session. Each key is limited to what the device needs and stops working the moment you revoke it.",
     "groupThisComputer": "This computer",
-    "groupConnected": "Connected",
-    "empty": "No devices connected.",
     "notPaired": "Not connected",
     "notPairedDesc": "Connect this computer so desktop features can work in the background, even with the window closed.",
     "pairedAs": "Connected as {{name}}",
@@ -599,19 +596,81 @@
     "connected": "Computer connected.",
     "connectError": "Could not connect this computer.",
     "disconnect": "Disconnect",
-    "thisComputer": "this computer",
+    "thisComputer": "this computer"
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "subtitle": "Agents, scripts and your computers reach Pandora with a key of their own instead of your session. A key does at most what you can do, and stops working the moment you revoke it.",
+    "new": "New key",
+    "empty": "No keys yet. Create one to let an agent or a script use your Pandora.",
+    "kind": {
+      "agent": "Agent",
+      "integration": "Integration",
+      "desktop": "Desktop",
+      "app": "App"
+    },
+    "access": {
+      "full": "Everything I have",
+      "read": "Read only",
+      "choose": "Choose"
+    },
+    "permissionCount_one": "{{count}} permission",
+    "permissionCount_other": "{{count}} permissions",
+    "lastUsed": "used {{when}}",
+    "neverUsed": "never used",
+    "expiresOn": "expires {{date}}",
+    "expired": "expired",
+    "expiresIn_one": "expires in {{count}} day",
+    "expiresIn_other": "expires in {{count}} days",
+    "moreActions": "More actions for {{name}}",
+    "edit": "Edit",
+    "rotate": "New secret",
     "revoke": "Revoke",
-    "revokeConfirm": "Revoke {{name}}? Its key stops working right away.",
-    "revoked": "Device revoked.",
-    "revokeError": "Could not revoke the device.",
-    "lastSeen": "last seen {{when}}",
-    "neverSeen": "never seen",
-    "platform": {
-      "windows": "Windows",
-      "linux": "Linux",
-      "macos": "macOS",
-      "android": "Android",
-      "ios": "iOS"
+    "rotateTitle": "New secret for {{name}}?",
+    "rotateDesc": "The current secret stops working right away; whatever uses it needs the new one.",
+    "rotateError": "Could not create a new secret.",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeDesc": "The key stops working right away. This cannot be undone.",
+    "revokeDesktop": "The computer is disconnected and its key stops working right away.",
+    "revoked": "Key revoked.",
+    "revokeError": "Could not revoke the key.",
+    "saved": "Key saved.",
+    "saveError": "Could not save the key.",
+    "form": {
+      "newTitle": "New API key",
+      "editTitle": "Edit API key",
+      "create": "Create key",
+      "name": "Name",
+      "namePlaceholder": "Claude on my notebook",
+      "nameRequired": "Enter a name.",
+      "expiresAt": "Expires",
+      "expiresAtHint": "Empty: never expires.",
+      "kind": "For",
+      "kindHint": "Only a label for the list and the usage log; it does not change what the key can do.",
+      "access": "Access",
+      "accessHint": {
+        "full": "Follows you: whatever you can do, the key can, now and later.",
+        "read": "Every permission to read that you have today, and nothing that changes data.",
+        "choose": "Only what you tick. You can only give what you have."
+      },
+      "noPermissions": "Choose at least one permission.",
+      "lost": "You no longer have these; the key keeps them but cannot use them. Saving drops them."
+    },
+    "secret": {
+      "title": "Key for {{name}}",
+      "once": "Copy it now: it is not shown again.",
+      "done": "Done",
+      "howTo": "Send it in the X-Api-Key header of every request."
+    },
+    "usage": {
+      "open": "Usage",
+      "title": "Usage of {{name}}",
+      "all": "All",
+      "errors": "Errors",
+      "denied": "Denied",
+      "empty": "No requests yet.",
+      "emptyFiltered": "No requests match this filter.",
+      "more": "Load older"
     }
   },
   "security": {
@@ -3777,6 +3836,19 @@
       "rejectConfirm": "Reject this account?",
       "rejectContent": "{{name}} won't be able to sign in. The account is disabled, so the address can't sign up again; you can enable it later."
     },
+    "apiKeys": {
+      "subtitle": "Every active key of every account. Revoking one stops it at once.",
+      "key": "Key",
+      "access": "Access",
+      "lastUsed": "Last used",
+      "search": "Search by key or owner",
+      "anyKind": "Any kind",
+      "filterByKind": "Filter by kind",
+      "empty": "No active keys.",
+      "count_one": "{{count}} key",
+      "count_other": "{{count}} keys",
+      "revokeDesc": "The key of {{owner}} stops working at once. This can't be undone."
+    },
     "audit": {
       "subtitle": "Every change made in the panel, and the ones the system makes on its own.",
       "when": "When",
@@ -3789,7 +3861,8 @@
         "all": "All",
         "user": "Users",
         "role": "Roles",
-        "feature": "Features"
+        "feature": "Features",
+        "api-key": "API keys"
       },
       "roleAssigned": "given the role {{role}}",
       "roleRemoved": "lost the role {{role}}",
@@ -3803,7 +3876,8 @@
         "role_deleted": "role deleted",
         "user_disabled": "account disabled",
         "user_enabled": "account enabled",
-        "user_sessions-revoked": "sessions ended"
+        "user_sessions-revoked": "sessions ended",
+        "api-key_revoked": "API key revoked"
       }
     },
     "actions": {
@@ -3882,6 +3956,7 @@
         "users": "Users",
         "roles": "Roles",
         "features": "Features",
+        "keys": "API keys",
         "audit": "Audit"
       }
     }

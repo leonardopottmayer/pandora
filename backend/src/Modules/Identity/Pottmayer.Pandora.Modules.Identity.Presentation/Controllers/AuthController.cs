@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Activation;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.ChangePassword;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.PasswordReset;
@@ -77,7 +78,7 @@ public sealed class AuthController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("password/change")]
     [EnableRateLimiting(RateLimitPolicies.Auth)]
     public async Task<IActionResult> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct)
@@ -99,7 +100,7 @@ public sealed class AuthController(
         return result.ToActionResult(errorMapper);
     }
 
-    [Authorize]
+    [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("signout")]
     public async Task<IActionResult> SignOutAsync(RefreshRequest request, CancellationToken ct)
     {

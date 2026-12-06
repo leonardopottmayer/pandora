@@ -4,6 +4,7 @@ using Pottmayer.Pandora.Modules.Admin.Abstractions;
 using Pottmayer.Pandora.Modules.Admin.Application.Authorization;
 using Pottmayer.Pandora.Modules.Admin.Infrastructure.Jobs;
 using Pottmayer.Tars.FeatureFlags.DI;
+using Pottmayer.Tars.Security.Authorization.AspNetCore.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
 
 namespace Pottmayer.Pandora.Modules.Admin.Infrastructure.DI;
@@ -23,6 +24,7 @@ public static class InfrastructureDI
         builder.Services.AddTarsFeatureFlagService();
         builder.Services.AddTarsPermissionCatalog();
         builder.Services.AddTarsPermissionChecker();
+        builder.Services.AddTarsApiKeyPermissionBound();
         builder.Services.AddTarsAuthorizationGate();
         builder.Services.AddTarsAuthorizationActorResolver<InputUserIdActorResolver>();
         builder.Services.AddTarsAuthorizationBehavior();

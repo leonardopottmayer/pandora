@@ -1,13 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Pottmayer.Pandora.Modules.Identity.Application.Devices;
+namespace Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 
 /// <summary>
-/// Device keys: opaque, shown once at pairing, stored only as SHA-256. The <c>pdk_</c> prefix makes a
-/// leaked key recognizable (in logs, in a secret scanner).
+/// API key secrets: opaque, shown once, stored only as SHA-256. The <c>pdk_</c> prefix (from the first
+/// device keys, kept so paired computers keep working) makes a leaked key recognizable in logs and
+/// secret scanners.
 /// </summary>
-internal static class DeviceKeys
+internal static class ApiKeySecrets
 {
     private const string Prefix = "pdk_";
 
@@ -17,4 +18,7 @@ internal static class DeviceKeys
     /// <summary>SHA-256 of the key, hex-encoded (64 chars). Deterministic, so it can be looked up.</summary>
     public static string Hash(string key) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key))).ToLowerInvariant();
+
+    /// <summary>What the screen shows to tell keys apart: <c>pdk_a1B2…x9Yz</c>.</summary>
+    public static string Hint(string key) => $"{key[..8]}…{key[^4..]}";
 }

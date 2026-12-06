@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Checkbox, Input, Tag, theme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
-import type { CatalogModule } from '../../models'
-import { actionLabel, moduleLabel, permissionLabel, resourceLabel } from '../../lib/labels'
-import { missingDependencies } from '../../lib/patterns'
+import { missingDependencies, type CatalogModule } from './catalog'
+import { actionLabel, moduleLabel, permissionLabel, resourceLabel } from './labels'
 
 interface PermissionMatrixProps {
   catalog: CatalogModule[]

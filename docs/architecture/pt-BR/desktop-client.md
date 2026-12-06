@@ -180,6 +180,12 @@ homelab, não no do notebook, e não no navegador.
 
 ### 4.5 Credencial de dispositivo *(fase D2, necessária para o Files)*
 
+> **Desde 2026-12-08** a chave de um dispositivo é uma [chave de API](../../modules/identity/pt-BR/api-keys.md)
+> do tipo `desktop` (`idt010`): os escopos deixaram de existir, a chave lista as permissões que o agente do
+> Files precisa e, como qualquer chave, alcança todo endpoint que essas permissões permitem, nunca os só de
+> sessão. O texto abaixo é o desenho da D2 como foi construído na época; [Dispositivos](../../modules/identity/pt-BR/devices.md)
+> descreve como é hoje.
+
 Trabalho em segundo plano não pode depender da sessão do usuário: ela expira, e tem todo o alcance do
 usuário. Um módulo que precisa chamar a API em segundo plano usa uma credencial de dispositivo.
 

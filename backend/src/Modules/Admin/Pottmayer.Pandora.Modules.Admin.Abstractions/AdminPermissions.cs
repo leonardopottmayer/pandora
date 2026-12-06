@@ -40,6 +40,14 @@ public static class AdminPermissions
         public const string Manage = Module + "." + Resource + "." + Actions.Manage;
     }
 
+    public static class Keys
+    {
+        public const string Resource = "keys";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Manage = Module + "." + Resource + "." + Actions.Manage;
+    }
+
     public static class Audit
     {
         public const string Resource = "audit";
