@@ -15,6 +15,7 @@ Oldest first.
 | Started | Project | Status | Summary |
 |---|---|---|---|
 | 2026-12-06 | [MCP agent onboarding (P5)](2026-12-06-mcp-agent-onboarding/README.md) | planned | Claude Code plugin with the MCP config and a `pandora` skill; Connect agent tabs in the API key secret modal. |
+| 2026-12-06 | [Internet exposure](2026-12-06-internet-exposure/README.md) | paused | Pandora reachable over HTTPS through a Cloudflare Tunnel (homelab phase 2); needed by OAuth for agents (P6). |
 
 ## Conventions
 
@@ -50,7 +51,7 @@ spec to know what happened:
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** planned | in progress | done | dropped, with dates (started, finished).
+> **Status:** planned | in progress | paused | done | dropped, with dates (started, finished).
 
 ## Goal
 One or two sentences: what the user gets.

@@ -15,6 +15,7 @@ Do mais antigo ao mais novo.
 | Início | Projeto | Status | Resumo |
 |---|---|---|---|
 | 2026-12-06 | [Onboarding de agentes no MCP (P5)](2026-12-06-mcp-agent-onboarding/README.pt-BR.md) | planejado | Plugin do Claude Code com a config do MCP e a skill `pandora`; abas do Conectar agente no modal do segredo da chave. |
+| 2026-12-06 | [Exposição à internet](2026-12-06-internet-exposure/README.pt-BR.md) | pausado | Pandora acessível por HTTPS via Cloudflare Tunnel (fase 2 do homelab); necessário para o OAuth de agentes (P6). |
 
 ## Convenções
 
@@ -50,7 +51,7 @@ a spec para saber o que aconteceu:
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** planejado | em andamento | concluído | abandonado, com datas (início, fim).
+> **Status:** planejado | em andamento | pausado | concluído | abandonado, com datas (início, fim).
 
 ## Objetivo
 Uma ou duas frases: o que o usuário ganha.
