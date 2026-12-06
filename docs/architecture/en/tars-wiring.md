@@ -98,7 +98,8 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
 - **MCP server:** [`Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs)
   calls `AddTarsMcpPermissions()` (`Pottmayer.Tars.Ai.Mcp`), so `/api/mcp` lists and runs only the tools
   whose `[RequiresPermission]` the key holds; each module's tools answer through `Unwrap()`. Each module
-  adds its tools with `Add<Module>McpTools()` from its Presentation's `PresentationDI`. See
+  adds its tools with `Add<Module>McpTools()` from its Presentation's `PresentationDI`, passing
+  `TarsMcpJson.SerializerOptions` so null fields stay in the result the output schema requires. See
   [MCP server](mcp-server.md).
 
 ### Feature Flags and Security / Authorization

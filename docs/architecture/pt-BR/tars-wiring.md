@@ -99,7 +99,8 @@ e `app.UseTarsUserContext()`.
 - **Servidor MCP:** [`Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs)
   chama `AddTarsMcpPermissions()` (`Pottmayer.Tars.Ai.Mcp`), então o `/api/mcp` lista e executa só as tools
   cujo `[RequiresPermission]` a chave tem; as tools de cada módulo respondem pelo `Unwrap()`. Cada módulo
-  soma suas tools com `Add<Módulo>McpTools()` no `PresentationDI` da sua Presentation. Veja
+  soma suas tools com `Add<Módulo>McpTools()` no `PresentationDI` da sua Presentation, passando
+  `TarsMcpJson.SerializerOptions` para os campos nulos ficarem no resultado que o schema de saída exige. Veja
   [Servidor MCP](mcp-server.md).
 
 ### Feature Flags e Security / Authorization

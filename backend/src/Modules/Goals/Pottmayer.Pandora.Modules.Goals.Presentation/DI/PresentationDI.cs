@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Tars.Ai.Mcp;
 using Pottmayer.Pandora.Modules.Goals.Presentation.Controllers;
 using Pottmayer.Pandora.Modules.Goals.Presentation.Mcp;
 
@@ -14,5 +15,5 @@ public static class PresentationDI
 
     /// <summary>The module's MCP tools (docs/architecture/en/mcp-server.md).</summary>
     public static IMcpServerBuilder AddGoalsMcpTools(this IMcpServerBuilder builder) =>
-        builder.WithTools<GoalTools>().WithTools<GoalEntryTools>();
+        builder.WithTools<GoalTools>(TarsMcpJson.SerializerOptions).WithTools<GoalEntryTools>(TarsMcpJson.SerializerOptions);
 }
