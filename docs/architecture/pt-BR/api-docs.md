@@ -3,8 +3,8 @@
 # Documentação da API (OpenAPI)
 
 > **Status:** construído (2026-12-06) sobre o Tars 0.9.0. Projeto P2 da trilha do MCP: depois das
-> [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1), antes do servidor MCP (P4). Falta
-> conferir: "Testar" com uma chave de API no staging.
+> [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1), antes do servidor MCP (P4). Conferido
+> no staging: "Testar" com uma chave de API devolve 200.
 
 ## 1. Objetivo
 
@@ -41,6 +41,10 @@ conhecia a `X-Api-Key` e não descrevia nenhuma resposta.
 
 Todas anônimas. Tudo fica sob `/api/`, que o nginx já encaminha ao backend e o Vite encaminha em
 desenvolvimento, então o proxy não muda. Passam pelo limite global de `/api` como qualquer requisição.
+
+O documento não declara `servers`, então as duas telas chamam a origem de onde são servidas. O gerador
+escreveria o host da requisição, e o nginx o repassa sem a porta (o staging recebia `http://localhost/`
+em vez de `:8731`).
 
 ## 5. O documento
 
@@ -137,7 +141,7 @@ tem uma chave achar onde usá-la. Nenhuma outra tela muda.
 | Etapa | O quê | Pronto quando | Status |
 |---|---|---|---|
 | **T1** | Tars: `ProducesEnvelopeAttribute<T>`, `AddTarsEnvelopeErrors()` com testes e docs; PR, depois o robô de release publica | A versão publicada está no feed do GitHub Packages | Feita: Tars 0.9.0 |
-| **D1** | Troca do gerador, rotas, esquemas de segurança, respostas de erro (versão do Tars da T1), tags e operationIds; o link em Conta › Chaves de API | As duas telas abrem no staging; "Testar" com uma chave de API devolve 200 | Construída; telas conferidas localmente, staging ainda não |
+| **D1** | Troca do gerador, rotas, esquemas de segurança, respostas de erro (versão do Tars da T1), tags e operationIds; o link em Conta › Chaves de API | As duas telas abrem no staging; "Testar" com uma chave de API devolve 200 | Feita: conferida no staging |
 | **D2** | Respostas de sucesso, módulo a módulo, com o script | Toda operação tem um schema 2xx (o teste de integração garante) | Feita |
 | **D3** | Docs: status deste arquivo, índice de arquitetura, ligação com o Tars | — | Feita |
 
