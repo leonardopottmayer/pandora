@@ -1,4 +1,5 @@
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Domain.Errors;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Repositories;
 using Pottmayer.Tars.Core.Cqrs.Commands;
@@ -16,20 +17,10 @@ public sealed class RevokeApiKeyCommandHandler(IUnitOfWorkFactory factory, TimeP
 
         var revoked = await factory.ExecuteAsync(IdentityModule.DatabaseKey, async (ctx, token) =>
         {
-            var keys = ctx.AcquireRepository<IApiKeyRepository>();
-            var key = await keys.FindActiveForUserAsync(input.ApiKeyId, input.UserId, token);
+            var key = await ctx.AcquireRepository<IApiKeyRepository>().FindActiveForUserAsync(input.ApiKeyId, input.UserId, token);
             if (key is null) return false;
 
-            var now = timeProvider.GetUtcNow();
-            key.Revoke(now);
-            await keys.UpdateAsync(key, token);
-
-            var devices = ctx.AcquireRepository<IDeviceRepository>();
-            if (await devices.FindByApiKeyIdAsync(key.Id, token) is { } device)
-            {
-                device.Revoke(now);
-                await devices.UpdateAsync(device, token);
-            }
+            await ApiKeyRevocation.RevokeAsync(ctx, key, timeProvider.GetUtcNow(), token);
             return true;
         }, cancellationToken: ct);
 

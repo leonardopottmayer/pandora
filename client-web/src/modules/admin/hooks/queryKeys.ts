@@ -6,5 +6,7 @@ export const adminKeys = {
   roles: () => [...adminKeys.all, 'roles'] as const,
   users: () => [...adminKeys.all, 'users'] as const,
   user: (id: string) => [...adminKeys.users(), 'detail', id] as const,
+  apiKeys: () => [...adminKeys.all, 'api-keys'] as const,
+  apiKeyRequests: (id: string, status: string | undefined) => [...adminKeys.apiKeys(), 'requests', id, status ?? 'all'] as const,
   audit: (targetType: string) => [...adminKeys.all, 'audit', targetType] as const,
 }

@@ -15,6 +15,10 @@ public sealed class ApiKeyRepository(IDataContextAccessor accessor)
     public Task<ApiKey?> FindActiveForUserAsync(Guid id, Guid userId, CancellationToken ct = default)
         => Queryable().FirstOrDefaultAsync(k => k.Id == id && k.UserId == userId && k.RevokedAt == null, ct);
 
+    // ponytail: every key in one read, like the user list; page it when an install has thousands.
+    public async Task<IReadOnlyList<ApiKey>> ListActiveAsync(CancellationToken ct = default)
+        => await Queryable().Where(k => k.RevokedAt == null).OrderByDescending(k => k.CreatedAt).ToListAsync(ct);
+
     public async Task<IReadOnlyList<ApiKey>> ListActiveByUserAsync(Guid userId, CancellationToken ct = default)
         => await Queryable()
             .Where(k => k.UserId == userId && k.RevokedAt == null)

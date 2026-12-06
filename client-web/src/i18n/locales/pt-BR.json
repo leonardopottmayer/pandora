@@ -268,6 +268,7 @@
     "adminUsers": "Usuários",
     "adminRoles": "Papéis",
     "adminFeatures": "Funcionalidades",
+    "adminApiKeys": "Chaves de API",
     "adminAudit": "Auditoria"
   },
   "search": {
@@ -3835,6 +3836,19 @@
       "rejectConfirm": "Recusar esta conta?",
       "rejectContent": "{{name}} não poderá entrar. A conta fica desativada, então o endereço não consegue se cadastrar de novo; dá para reativá-la depois."
     },
+    "apiKeys": {
+      "subtitle": "Todas as chaves ativas de todas as contas. Revogar uma a desliga na hora.",
+      "key": "Chave",
+      "access": "Acesso",
+      "lastUsed": "Último uso",
+      "search": "Buscar por chave ou dono",
+      "anyKind": "Qualquer tipo",
+      "filterByKind": "Filtrar por tipo",
+      "empty": "Nenhuma chave ativa.",
+      "count_one": "{{count}} chave",
+      "count_other": "{{count}} chaves",
+      "revokeDesc": "A chave de {{owner}} para de funcionar na hora. Não dá para desfazer."
+    },
     "audit": {
       "subtitle": "Toda alteração feita no painel, e as que o sistema faz sozinho.",
       "when": "Quando",
@@ -3847,7 +3861,8 @@
         "all": "Todas",
         "user": "Usuários",
         "role": "Papéis",
-        "feature": "Funcionalidades"
+        "feature": "Funcionalidades",
+        "api-key": "Chaves de API"
       },
       "roleAssigned": "recebeu o papel {{role}}",
       "roleRemoved": "perdeu o papel {{role}}",
@@ -3861,7 +3876,8 @@
         "role_deleted": "papel excluído",
         "user_disabled": "conta desativada",
         "user_enabled": "conta reativada",
-        "user_sessions-revoked": "sessões encerradas"
+        "user_sessions-revoked": "sessões encerradas",
+        "api-key_revoked": "chave de API revogada"
       }
     },
     "actions": {
@@ -3940,6 +3956,7 @@
         "users": "Usuários",
         "roles": "Papéis",
         "features": "Funcionalidades",
+        "keys": "Chaves de API",
         "audit": "Auditoria"
       }
     }

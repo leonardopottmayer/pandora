@@ -1,4 +1,5 @@
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Application.Dtos;
 using Pottmayer.Pandora.Modules.Identity.Domain.Errors;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Repositories;
@@ -18,8 +19,7 @@ public sealed class GetApiKeyRequestsQueryHandler(IUnitOfWorkFactory factory)
     {
         var input = request.Input;
         var limit = Math.Clamp(input.Limit ?? DefaultLimit, 1, MaxLimit);
-        int? minStatus = input.Status == "errors" ? 400 : null;
-        int? status = input.Status == "denied" ? 403 : null;
+        var (minStatus, status) = ApiKeyRevocation.RequestFilter(input.Status);
 
         var rows = await factory.ExecuteAsync(IdentityModule.DatabaseKey, async (ctx, ct) =>
         {

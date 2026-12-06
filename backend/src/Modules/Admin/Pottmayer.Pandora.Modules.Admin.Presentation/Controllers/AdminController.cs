@@ -5,11 +5,14 @@ using Pottmayer.Pandora.Modules.Admin.Application.Commands.ApproveUsers;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.ChangeUserRoles;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.CreateRole;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.DeleteRole;
+using Pottmayer.Pandora.Modules.Admin.Application.Commands.RevokeApiKey;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.RevokeUserSessions;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.SetFeature;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.SetUserDisabled;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.SetUserExceptions;
 using Pottmayer.Pandora.Modules.Admin.Application.Commands.UpdateRole;
+using Pottmayer.Pandora.Modules.Admin.Application.Queries.GetApiKeyRequests;
+using Pottmayer.Pandora.Modules.Admin.Application.Queries.GetApiKeys;
 using Pottmayer.Pandora.Modules.Admin.Application.Queries.GetAudit;
 using Pottmayer.Pandora.Modules.Admin.Application.Queries.GetCatalog;
 using Pottmayer.Pandora.Modules.Admin.Application.Queries.GetFeatures;
@@ -141,6 +144,29 @@ public sealed class AdminController(
     public async Task<IActionResult> RevokeUserSessionsAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new RevokeUserSessionsCommand(new RevokeUserSessionsInput(UserId, id)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [HttpGet("api-keys")]
+    public async Task<IActionResult> GetApiKeysAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new GetApiKeysQuery(new GetApiKeysInput(UserId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [HttpGet("api-keys/{id:guid}/requests")]
+    public async Task<IActionResult> GetApiKeyRequestsAsync(
+        Guid id, [FromQuery] string? status, [FromQuery] DateTimeOffset? before, [FromQuery] int? limit, CancellationToken ct)
+    {
+        var query = new GetApiKeyRequestsQuery(new GetApiKeyRequestsInput(UserId, id, status, before, limit));
+        var result = await sender.Send(query, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [HttpDelete("api-keys/{id:guid}")]
+    public async Task<IActionResult> RevokeApiKeyAsync(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new RevokeApiKeyCommand(new RevokeApiKeyInput(UserId, id)), ct);
         return result.ToActionResult(errorMapper);
     }
 

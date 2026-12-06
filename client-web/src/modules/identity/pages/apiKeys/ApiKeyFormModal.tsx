@@ -44,6 +44,12 @@ export function ApiKeyFormModal({ open, apiKey, onClose, onCreated }: ApiKeyForm
   const catalog = useMemo(() => catalogFromKeys(held), [held])
   const heldReads = useMemo(() => held.filter((k) => k.endsWith('.read')), [held])
   const [chosen, setChosen] = useState<Set<string>>(new Set())
+  // Reset on open, during render rather than in the effect (react-hooks/set-state-in-effect).
+  const [prevOpen, setPrevOpen] = useState(false)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) setChosen(new Set(apiKey ? apiKey.permissions.filter((k) => held.includes(k)) : []))
+  }
   const access = Form.useWatch('access', form)
 
   // Listed on the key but no longer held: kept by the backend, unusable, dropped on save.
@@ -59,10 +65,8 @@ export function ApiKeyFormModal({ open, apiKey, onClose, onCreated }: ApiKeyForm
         expiresAt: apiKey.expiresAt ? dayjs(apiKey.expiresAt) : null,
         access: apiKey.access === 'full' ? 'full' : sameSet(kept, heldReads) ? 'read' : 'choose',
       })
-      setChosen(new Set(kept))
     } else {
       form.setFieldsValue({ kind: 'agent', access: 'read' })
-      setChosen(new Set())
     }
   }, [open, apiKey, form, held, heldReads])
 

@@ -1,6 +1,7 @@
 // Mirrors of the Admin module's DTOs (backend/src/Modules/Admin/...Application/Dtos).
 
 export type { CatalogAction, CatalogModule, CatalogResource } from '@/components/permissions/catalog'
+import type { ApiKeyAccess, ApiKeyKind } from '@/modules/identity/models'
 
 export interface FeatureDto {
   key: string
@@ -71,7 +72,7 @@ export interface AuditEntryDto {
   actorId: string | null
   actorName: string | null
   action: string
-  targetType: 'user' | 'role' | 'feature'
+  targetType: 'user' | 'role' | 'feature' | 'api-key'
   targetId: string
   targetName: string | null
   /** JSON. */
@@ -88,3 +89,20 @@ export interface AuditFilter {
 
 /** The backend's answer when the caller's account has no two-step verification. */
 export const MFA_REQUIRED = 'Admin.MfaRequired'
+
+/** An active API key of any account, as the admin list shows it. */
+export interface AdminApiKeyDto {
+  id: string
+  ownerId: string
+  /** `null` when the account no longer exists. */
+  ownerName: string | null
+  ownerEmail: string | null
+  name: string
+  kind: ApiKeyKind
+  keyHint: string
+  access: ApiKeyAccess
+  permissions: string[]
+  expiresAt: string | null
+  lastUsedAt: string | null
+  createdAt: string
+}

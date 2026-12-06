@@ -10,7 +10,7 @@ import { useAudit } from '../../hooks/useAdmin'
 import { featureLabel } from '@/components/permissions/labels'
 import { AdminError } from '../../components/AdminError'
 
-const TARGETS = ['', 'user', 'role', 'feature'] as const
+const TARGETS = ['', 'user', 'role', 'feature', 'api-key'] as const
 
 /** What the change did, in one line, from the before/after JSON the backend recorded. */
 function useDescribe() {

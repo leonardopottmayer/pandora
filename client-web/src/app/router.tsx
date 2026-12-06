@@ -107,6 +107,7 @@ export const router = createBrowserRouter([
       { path: 'admin/users', lazy: page(() => import('@/modules/admin/pages/users/UsersPage'), 'UsersPage') },
       { path: 'admin/roles', lazy: page(() => import('@/modules/admin/pages/roles/RolesPage'), 'RolesPage') },
       { path: 'admin/features', lazy: page(() => import('@/modules/admin/pages/features/FeaturesPage'), 'FeaturesPage') },
+      { path: 'admin/api-keys', lazy: page(() => import('@/modules/admin/pages/apiKeys/AdminApiKeysPage'), 'AdminApiKeysPage') },
       { path: 'admin/audit', lazy: page(() => import('@/modules/admin/pages/audit/AuditPage'), 'AuditPage') },
     ],
   },

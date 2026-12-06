@@ -28,6 +28,7 @@ public static class ApplicationDI
 
         // The port Admin consumes to find the accounts its bootstrap must promote.
         services.AddScoped<IUserDirectory, UserDirectory>();
+        services.AddScoped<IApiKeyDirectory, ApiKeyDirectory>();
 
         // The effective-zone resolver other modules consume so a missing preference resolves to the
         // configured default instead of UTC.

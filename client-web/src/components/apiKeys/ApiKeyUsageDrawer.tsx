@@ -1,17 +1,35 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query'
 import { Alert, Button, Drawer, Empty, Segmented, Spin, Tag, Typography, theme } from 'antd'
-import { usePreferences } from '../../context/preferences-context'
-import { useApiKeyRequests } from '../../hooks/useApiKeys'
-import type { ApiKey, ApiKeyRequest, ApiKeyRequestStatus } from '../../models'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import type { ApiKeyRequest, ApiKeyRequestStatus } from './models'
 
-/** A key's usage log, newest first, a page at a time. */
-export function ApiKeyUsageDrawer({ apiKey, onClose }: { apiKey: ApiKey | null; onClose: () => void }) {
+const PAGE = 50
+
+export interface ApiKeyUsageDrawerProps {
+  apiKey: { id: string; name: string } | null
+  onClose: () => void
+  /** The cache key of one filtered log; each screen keeps it under its own module's keys. */
+  queryKey: (id: string, status: ApiKeyRequestStatus | undefined) => QueryKey
+  /** A page of the log, newest first; `before` is the last row's time of the previous page. */
+  load: (id: string, params: { status?: ApiKeyRequestStatus; before?: string; limit?: number }) => Promise<ApiKeyRequest[]>
+}
+
+/** A key's usage log, newest first, a page at a time. Used by the owner's screen and the admin's. */
+export function ApiKeyUsageDrawer({ apiKey, onClose, queryKey, load }: ApiKeyUsageDrawerProps) {
   const { t, i18n } = useTranslation()
   const { token } = theme.useToken()
   const { timeZone } = usePreferences()
   const [status, setStatus] = useState<ApiKeyRequestStatus | 'all'>('all')
-  const requests = useApiKeyRequests(apiKey?.id ?? null, status === 'all' ? undefined : status)
+  const filter = status === 'all' ? undefined : status
+  const requests = useInfiniteQuery({
+    queryKey: queryKey(apiKey?.id ?? '', filter),
+    queryFn: ({ pageParam }) => load(apiKey!.id, { status: filter, before: pageParam, limit: PAGE }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => (page.length < PAGE ? undefined : page[page.length - 1].occurredAt),
+    enabled: apiKey !== null,
+  })
   const rows = requests.data?.pages.flat() ?? []
   const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'medium', timeZone })
 

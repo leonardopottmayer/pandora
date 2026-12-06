@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as apiKeysService from '../services/apiKeys.service'
 import type { ApiKeyInput, ApiKeyRequestStatus, CreateApiKeyInput } from '../models'
 
@@ -10,8 +10,6 @@ export const identityKeys = {
   apiKeyRequests: (id: string, status: ApiKeyRequestStatus | undefined) =>
     [...identityKeys.apiKeys(), 'requests', id, status ?? 'all'] as const,
 }
-
-const REQUESTS_PAGE = 50
 
 export function useApiKeys() {
   return useQuery({ queryKey: identityKeys.apiKeys(), queryFn: apiKeysService.listApiKeys })
@@ -50,16 +48,5 @@ export function useRevokeApiKey() {
       void client.invalidateQueries({ queryKey: identityKeys.apiKeys() })
       void client.invalidateQueries({ queryKey: identityKeys.devices() })
     },
-  })
-}
-
-/** The usage log, a page at a time; the next page starts before the last row shown. */
-export function useApiKeyRequests(id: string | null, status: ApiKeyRequestStatus | undefined) {
-  return useInfiniteQuery({
-    queryKey: identityKeys.apiKeyRequests(id ?? '', status),
-    queryFn: ({ pageParam }) => apiKeysService.listApiKeyRequests(id!, { status, before: pageParam, limit: REQUESTS_PAGE }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (page) => (page.length < REQUESTS_PAGE ? undefined : page[page.length - 1].occurredAt),
-    enabled: id !== null,
   })
 }

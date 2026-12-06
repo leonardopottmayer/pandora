@@ -52,7 +52,7 @@ request ──► 1. Is the feature on in the system?          no ► 404 (nobod
 | Table prefix | `admXXX_`, PK `uuid_generate_v7()` |
 | Options section | `Pandora:Admin` |
 | API base | `/api/v{version}/admin`, JWT, each endpoint guarded by an `admin.*` permission |
-| Frontend | `client-web/src/modules/admin`, routes `admin/users`, `admin/roles`, `admin/features`, `admin/audit` |
+| Frontend | `client-web/src/modules/admin`, routes `admin/users`, `admin/roles`, `admin/features`, `admin/api-keys`, `admin/audit` |
 | Migrations | `migrations/migrations/admin/` |
 
 ---
@@ -230,6 +230,8 @@ effective keys, wildcards expanded). The rest is under `/api/v{version}/admin`:
 | PUT | `/users/{id}/exceptions` | Replace the user's allow/deny exceptions |
 | PUT | `/users/{id}/disabled` | Disable or enable the user |
 | POST | `/users/{id}/revoke-sessions` | Sign the user out everywhere |
+| GET | `/api-keys` · `/api-keys/{id}/requests` | Every active API key; one key's usage ([API keys](../../identity/en/api-keys.md) §7.2) |
+| DELETE | `/api-keys/{id}` | Revoke any user's key |
 | GET | `/audit` | Paged list, filtered by actor, target and period |
 
 Every write goes into `adm006` with the before and after state.
@@ -307,7 +309,7 @@ The catalog as declared:
 | `files` | `roots`: CRUD · `scans`: read, run · `entries`: read · `review`: read, update · `filters`: read, update, delete · `preferences`: read, update |
 | `integrations` | `accounts`: CRUD |
 | `assistant` | `commands`: read, run · `profile`: read, update |
-| — (no flag) | `admin.users`, `admin.roles`: read, manage · `admin.features`: manage · `admin.audit`: read |
+| — (no flag) | `admin.users`, `admin.roles`: read, manage · `admin.features`: manage · `admin.keys`: read, manage · `admin.audit`: read |
 
 Decisions taken while building:
 

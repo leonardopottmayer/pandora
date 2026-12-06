@@ -3,7 +3,7 @@
 [← Voltar ao índice](README.md) · Relacionados: [Dispositivos](devices.md), [Autenticação](authentication.md), [Plano do Admin](../../admin/pt-BR/product-plan.md)
 · 🇺🇸 [English version](../en/api-keys.md)
 
-> **Status:** desenho aprovado (2026-12-05); K1 (backend) e K2 (tela, `/account/api-keys`) prontas. Falta a K3 (visão do admin) — §11.
+> **Status:** desenho aprovado (2026-12-05); K1 (backend), K2 (tela, `/account/api-keys`) e K3 (Admin › Chaves de API, `/admin/api-keys`) prontas — §11.
 
 ---
 
@@ -199,7 +199,7 @@ Em `/api/v{n}/admin`:
 
 | Método | Rota | Permissão |
 |---|---|---|
-| GET | `/api-keys?userId&kind` | `admin.keys.read` |
+| GET | `/api-keys` | `admin.keys.read` |
 | GET | `/api-keys/{id}/requests` | `admin.keys.read` |
 | DELETE | `/api-keys/{id}` | `admin.keys.manage` |
 

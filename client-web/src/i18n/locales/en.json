@@ -268,6 +268,7 @@
     "adminUsers": "Users",
     "adminRoles": "Roles",
     "adminFeatures": "Features",
+    "adminApiKeys": "API keys",
     "adminAudit": "Audit"
   },
   "search": {
@@ -3835,6 +3836,19 @@
       "rejectConfirm": "Reject this account?",
       "rejectContent": "{{name}} won't be able to sign in. The account is disabled, so the address can't sign up again; you can enable it later."
     },
+    "apiKeys": {
+      "subtitle": "Every active key of every account. Revoking one stops it at once.",
+      "key": "Key",
+      "access": "Access",
+      "lastUsed": "Last used",
+      "search": "Search by key or owner",
+      "anyKind": "Any kind",
+      "filterByKind": "Filter by kind",
+      "empty": "No active keys.",
+      "count_one": "{{count}} key",
+      "count_other": "{{count}} keys",
+      "revokeDesc": "The key of {{owner}} stops working at once. This can't be undone."
+    },
     "audit": {
       "subtitle": "Every change made in the panel, and the ones the system makes on its own.",
       "when": "When",
@@ -3847,7 +3861,8 @@
         "all": "All",
         "user": "Users",
         "role": "Roles",
-        "feature": "Features"
+        "feature": "Features",
+        "api-key": "API keys"
       },
       "roleAssigned": "given the role {{role}}",
       "roleRemoved": "lost the role {{role}}",
@@ -3861,7 +3876,8 @@
         "role_deleted": "role deleted",
         "user_disabled": "account disabled",
         "user_enabled": "account enabled",
-        "user_sessions-revoked": "sessions ended"
+        "user_sessions-revoked": "sessions ended",
+        "api-key_revoked": "API key revoked"
       }
     },
     "actions": {
@@ -3940,6 +3956,7 @@
         "users": "Users",
         "roles": "Roles",
         "features": "Features",
+        "keys": "API keys",
         "audit": "Audit"
       }
     }

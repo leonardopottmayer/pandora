@@ -1,5 +1,7 @@
 import { apiClient } from '@/lib/api/client'
+import type { ApiKeyRequest, ApiKeyRequestStatus } from '@/components/apiKeys/models'
 import type {
+  AdminApiKeyDto,
   AdminUserDetailDto,
   AdminUserDto,
   AuditEntryDto,
@@ -79,6 +81,24 @@ export async function setUserDisabled(id: string, disabled: boolean): Promise<vo
 
 export async function revokeUserSessions(id: string): Promise<void> {
   await apiClient.post(`${BASE}/users/${id}/revoke-sessions`)
+}
+
+export async function listApiKeys(): Promise<AdminApiKeyDto[]> {
+  const { data } = await apiClient.get<AdminApiKeyDto[]>(`${BASE}/api-keys`)
+  return data
+}
+
+/** A page of any account's key usage log, newest first. */
+export async function listApiKeyRequests(
+  id: string,
+  params: { status?: ApiKeyRequestStatus; before?: string; limit?: number },
+): Promise<ApiKeyRequest[]> {
+  const { data } = await apiClient.get<ApiKeyRequest[]>(`${BASE}/api-keys/${id}/requests`, { params })
+  return data
+}
+
+export async function revokeApiKey(id: string): Promise<void> {
+  await apiClient.delete(`${BASE}/api-keys/${id}`)
 }
 
 export async function listAudit(filter: AuditFilter = {}): Promise<AuditEntryDto[]> {

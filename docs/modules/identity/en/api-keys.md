@@ -3,7 +3,7 @@
 [← Back to index](../README.md) · Related: [Devices](devices.md), [Authentication](authentication.md), [Admin product plan](../../admin/en/product-plan.md)
 · 🇧🇷 [Versão em português](../pt-BR/api-keys.md)
 
-> **Status:** design approved (2026-12-05); K1 (backend) and K2 (screen, `/account/api-keys`) built. K3 (admin view) to come — §11.
+> **Status:** design approved (2026-12-05); K1 (backend), K2 (screen, `/account/api-keys`) and K3 (Admin › API keys, `/admin/api-keys`) built — §11.
 
 ---
 
@@ -199,7 +199,7 @@ Under `/api/v{n}/admin`:
 
 | Method | Route | Permission |
 |---|---|---|
-| GET | `/api-keys?userId&kind` | `admin.keys.read` |
+| GET | `/api-keys` | `admin.keys.read` |
 | GET | `/api-keys/{id}/requests` | `admin.keys.read` |
 | DELETE | `/api-keys/{id}` | `admin.keys.manage` |
 

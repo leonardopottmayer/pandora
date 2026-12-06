@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next'
 import { Alert, App, Button, Dropdown, Empty, Skeleton, Space, Tag } from 'antd'
 import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiKeyUsageDrawer } from '@/components/apiKeys/ApiKeyUsageDrawer'
+import { expiryTag } from '@/components/apiKeys/expiryTag'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingRow } from '@/components/settings/SettingRow'
 import { SettingsSection } from '@/components/settings/SettingsSection'
@@ -12,13 +14,11 @@ import { timeAgo } from '@/lib/timeAgo'
 import { desktopSettingsKey, useDesktop, type DesktopSettings, type PandoraDesktop } from '@/lib/desktop'
 import { usePreferences } from '../../context/preferences-context'
 import { identityKeys, useApiKeys, useRevokeApiKey, useRotateApiKey } from '../../hooks/useApiKeys'
+import * as apiKeysService from '../../services/apiKeys.service'
 import * as devicesService from '../../services/devices.service'
 import type { ApiKey, ApiKeySecret, Device } from '../../models'
 import { ApiKeyFormModal } from './ApiKeyFormModal'
 import { ApiKeySecretModal } from './ApiKeySecretModal'
-import { ApiKeyUsageDrawer } from './ApiKeyUsageDrawer'
-
-const DAY = 24 * 3600 * 1000
 
 /**
  * Every key of the user, the paired computers' included. Inside Pandora Desktop the page also pairs
@@ -88,7 +88,7 @@ export function ApiKeysPage() {
             <Space size={8} wrap>
               <span>{key.name}</span>
               <Tag>{t(`apiKeys.kind.${key.kind}`)}</Tag>
-              {expiryTag(key, t)}
+              {expiryTag(key.expiresAt, t)}
             </Space>
           }
           description={describe(key, t, i18n.language, timeZone)}
@@ -157,17 +157,14 @@ export function ApiKeysPage() {
         }}
       />
       <ApiKeySecretModal secret={secret} onClose={() => setSecret(null)} />
-      <ApiKeyUsageDrawer apiKey={usageOf} onClose={() => setUsageOf(null)} />
+      <ApiKeyUsageDrawer
+        apiKey={usageOf}
+        onClose={() => setUsageOf(null)}
+        queryKey={identityKeys.apiKeyRequests}
+        load={apiKeysService.listApiKeyRequests}
+      />
     </div>
   )
-}
-
-function expiryTag(key: ApiKey, t: TFunction) {
-  if (!key.expiresAt) return null
-  const left = new Date(key.expiresAt).getTime() - Date.now()
-  if (left <= 0) return <Tag color="red">{t('apiKeys.expired')}</Tag>
-  if (left <= 7 * DAY) return <Tag color="gold">{t('apiKeys.expiresIn', { count: Math.ceil(left / DAY) })}</Tag>
-  return null
 }
 
 function describe(key: ApiKey, t: TFunction, language: string, timeZone: string): string {

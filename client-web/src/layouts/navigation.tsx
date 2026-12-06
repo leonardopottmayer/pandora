@@ -203,6 +203,7 @@ export const navigationModules: NavModule[] = [
       { key: 'admin-users', labelKey: 'nav.adminUsers', path: '/admin/users', icon: <TeamOutlined />, permission: 'admin.users.read' },
       { key: 'admin-roles', labelKey: 'nav.adminRoles', path: '/admin/roles', icon: <SafetyCertificateOutlined />, permission: 'admin.roles.read' },
       { key: 'admin-features', labelKey: 'nav.adminFeatures', path: '/admin/features', icon: <ControlOutlined />, permission: 'admin.features.manage' },
+      { key: 'admin-api-keys', labelKey: 'nav.adminApiKeys', path: '/admin/api-keys', icon: <KeyOutlined />, permission: 'admin.keys.read' },
       { key: 'admin-audit', labelKey: 'nav.adminAudit', path: '/admin/audit', icon: <HistoryOutlined />, permission: 'admin.audit.read' },
     ],
   },
