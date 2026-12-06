@@ -5,6 +5,7 @@ using Pottmayer.Pandora.Modules.Agenda.Application.Commands;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.CreateEvent;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.DeleteEvent;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.UpdateEvent;
+using Pottmayer.Pandora.Modules.Agenda.Application.Dtos;
 using Pottmayer.Pandora.Modules.Agenda.Application.Errors;
 using Pottmayer.Pandora.Modules.Agenda.Application.Queries.GetEvent;
 using Pottmayer.Pandora.Modules.Agenda.Application.Queries.GetEvents;
@@ -13,6 +14,7 @@ using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Agenda.Presentation.Controllers;
@@ -28,6 +30,7 @@ public sealed class EventsController(
 {
     /// <summary>Expanded occurrences overlapping <c>[from, to]</c>, optionally limited to some calendars.</summary>
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<EventOccurrenceDto>>]
     public async Task<IActionResult> GetAsync(
         [FromQuery] DateTimeOffset from,
         [FromQuery] DateTimeOffset to,
@@ -40,6 +43,7 @@ public sealed class EventsController(
 
     /// <summary>The event <em>row</em> (series), including its rrule/recurrence — the occurrence reads omit these.</summary>
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<EventDto>]
     public async Task<IActionResult> GetByIdAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetEventQuery(new GetEventInput(UserId, id)), ct);
@@ -48,6 +52,7 @@ public sealed class EventsController(
 
     /// <summary>Creates an event (a single occurrence, or a series when <c>Rrule</c> is set).</summary>
     [HttpPost]
+    [ProducesEnvelope<EventDto>]
     public async Task<IActionResult> CreateAsync([FromBody] CreateEventRequest body, CancellationToken ct)
     {
         var command = new CreateEventCommand(new CreateEventInput(
@@ -59,6 +64,7 @@ public sealed class EventsController(
 
     /// <summary>Edits an event within a scope (<c>this</c> | <c>this-and-future</c> | <c>all</c>, default <c>all</c>).</summary>
     [HttpPatch("{id:guid}")]
+    [ProducesEnvelope<EventDto>]
     public async Task<IActionResult> UpdateAsync(
         Guid id,
         [FromQuery] string? scope,
@@ -78,6 +84,7 @@ public sealed class EventsController(
 
     /// <summary>Deletes an event within a scope (<c>this</c> | <c>this-and-future</c> | <c>all</c>, default <c>all</c>).</summary>
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(
         Guid id,
         [FromQuery] string? scope,

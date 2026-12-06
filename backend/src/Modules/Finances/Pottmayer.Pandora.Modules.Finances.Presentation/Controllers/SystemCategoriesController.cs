@@ -1,9 +1,11 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetSystemCategories;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -15,6 +17,7 @@ namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
 public sealed class SystemCategoriesController(ISender sender, IHttpErrorMapper errorMapper) : ControllerBase
 {
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<SystemCategoryDto>>]
     public async Task<IActionResult> GetAsync(
         [FromQuery] string? nature,
         [FromQuery] bool includeInactive = false,

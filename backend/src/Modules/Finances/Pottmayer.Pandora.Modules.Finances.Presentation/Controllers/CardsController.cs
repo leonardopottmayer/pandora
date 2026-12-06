@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetCardArchived;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetEntityTags;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateCard;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateCardNumber;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCard;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCardAvailableLimit;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetCardInstallmentPlans;
@@ -20,6 +21,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -36,6 +38,7 @@ public sealed class CardsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<CardDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] bool includeArchived = false,
         [FromQuery] Guid[]? tags = null,
@@ -46,6 +49,7 @@ public sealed class CardsController(
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<CardDto>]
     public async Task<IActionResult> GetAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetCardQuery(new GetCardInput(UserId, id)), ct);
@@ -53,6 +57,7 @@ public sealed class CardsController(
     }
 
     [HttpPost]
+    [ProducesEnvelope<CardDto>]
     public async Task<IActionResult> CreateAsync(CreateCardRequest request, CancellationToken ct)
     {
         var command = new CreateCardCommand(new CreateCardInput(
@@ -63,6 +68,7 @@ public sealed class CardsController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<CardDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateCardRequest request, CancellationToken ct)
     {
         var command = new UpdateCardCommand(new UpdateCardInput(
@@ -73,6 +79,7 @@ public sealed class CardsController(
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteCardCommand(new DeleteCardInput(UserId, id)), ct);
@@ -80,6 +87,7 @@ public sealed class CardsController(
     }
 
     [HttpPost("{id:guid}/archive")]
+    [ProducesEnvelope<CardDto>]
     public async Task<IActionResult> ArchiveAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new SetCardArchivedCommand(new SetCardArchivedInput(UserId, id, true)), ct);
@@ -87,6 +95,7 @@ public sealed class CardsController(
     }
 
     [HttpPost("{id:guid}/unarchive")]
+    [ProducesEnvelope<CardDto>]
     public async Task<IActionResult> UnarchiveAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new SetCardArchivedCommand(new SetCardArchivedInput(UserId, id, false)), ct);
@@ -94,6 +103,7 @@ public sealed class CardsController(
     }
 
     [HttpPost("{id:guid}/numbers")]
+    [ProducesEnvelope<CardNumberDto>]
     public async Task<IActionResult> CreateNumberAsync(Guid id, CardNumberRequest request, CancellationToken ct)
     {
         var command = new CreateCardNumberCommand(new CreateCardNumberInput(
@@ -103,6 +113,7 @@ public sealed class CardsController(
     }
 
     [HttpPut("{id:guid}/numbers/{numberId:guid}")]
+    [ProducesEnvelope<CardNumberDto>]
     public async Task<IActionResult> UpdateNumberAsync(Guid id, Guid numberId, CardNumberRequest request, CancellationToken ct)
     {
         var command = new UpdateCardNumberCommand(new UpdateCardNumberInput(
@@ -112,6 +123,7 @@ public sealed class CardsController(
     }
 
     [HttpDelete("{id:guid}/numbers/{numberId:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteNumberAsync(Guid id, Guid numberId, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteCardNumberCommand(new DeleteCardNumberInput(UserId, id, numberId)), ct);
@@ -119,6 +131,7 @@ public sealed class CardsController(
     }
 
     [HttpGet("{id:guid}/statements")]
+    [ProducesEnvelope<IReadOnlyList<CardStatementDto>>]
     public async Task<IActionResult> GetStatementsAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetCardStatementsQuery(new GetCardStatementsInput(UserId, id)), ct);
@@ -126,6 +139,7 @@ public sealed class CardsController(
     }
 
     [HttpGet("{id:guid}/installment-plans")]
+    [ProducesEnvelope<IReadOnlyList<InstallmentPlanDto>>]
     public async Task<IActionResult> GetInstallmentPlansAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetCardInstallmentPlansQuery(new GetCardInstallmentPlansInput(UserId, id)), ct);
@@ -133,6 +147,7 @@ public sealed class CardsController(
     }
 
     [HttpGet("{id:guid}/available-limit")]
+    [ProducesEnvelope<CardAvailableLimitDto>]
     public async Task<IActionResult> GetAvailableLimitAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetCardAvailableLimitQuery(new GetCardAvailableLimitInput(UserId, id)), ct);
@@ -140,6 +155,7 @@ public sealed class CardsController(
     }
 
     [HttpPut("{id:guid}/tags")]
+    [ProducesEnvelope<IReadOnlyList<TagDto>>]
     public async Task<IActionResult> SetTagsAsync(Guid id, SetEntityTagsRequest request, CancellationToken ct)
     {
         var command = new SetEntityTagsCommand(new SetEntityTagsInput(

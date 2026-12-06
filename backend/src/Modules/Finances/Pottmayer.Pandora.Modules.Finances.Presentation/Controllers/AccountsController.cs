@@ -6,6 +6,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAccount;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetAccountArchived;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetEntityTags;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateAccount;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccount;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccountBalance;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAccounts;
@@ -16,6 +17,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -32,6 +34,7 @@ public sealed class AccountsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<AccountDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] bool includeArchived = false,
         [FromQuery] Guid[]? tags = null,
@@ -42,6 +45,7 @@ public sealed class AccountsController(
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<AccountDto>]
     public async Task<IActionResult> GetAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetAccountQuery(new GetAccountInput(UserId, id)), ct);
@@ -49,6 +53,7 @@ public sealed class AccountsController(
     }
 
     [HttpPost]
+    [ProducesEnvelope<AccountDto>]
     public async Task<IActionResult> CreateAsync(CreateAccountRequest request, CancellationToken ct)
     {
         var command = new CreateAccountCommand(new CreateAccountInput(
@@ -60,6 +65,7 @@ public sealed class AccountsController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<AccountDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateAccountRequest request, CancellationToken ct)
     {
         var command = new UpdateAccountCommand(new UpdateAccountInput(
@@ -71,6 +77,7 @@ public sealed class AccountsController(
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteAccountCommand(new DeleteAccountInput(UserId, id)), ct);
@@ -78,6 +85,7 @@ public sealed class AccountsController(
     }
 
     [HttpPost("{id:guid}/archive")]
+    [ProducesEnvelope<AccountDto>]
     public async Task<IActionResult> ArchiveAsync(Guid id, CancellationToken ct)
     {
         var command = new SetAccountArchivedCommand(new SetAccountArchivedInput(UserId, id, Archived: true));
@@ -86,6 +94,7 @@ public sealed class AccountsController(
     }
 
     [HttpPost("{id:guid}/unarchive")]
+    [ProducesEnvelope<AccountDto>]
     public async Task<IActionResult> UnarchiveAsync(Guid id, CancellationToken ct)
     {
         var command = new SetAccountArchivedCommand(new SetAccountArchivedInput(UserId, id, Archived: false));
@@ -94,6 +103,7 @@ public sealed class AccountsController(
     }
 
     [HttpGet("{id:guid}/balance")]
+    [ProducesEnvelope<AccountBalanceDto>]
     public async Task<IActionResult> GetBalanceAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetAccountBalanceQuery(new GetAccountBalanceInput(UserId, id)), ct);
@@ -101,6 +111,7 @@ public sealed class AccountsController(
     }
 
     [HttpGet("{id:guid}/transactions")]
+    [ProducesEnvelope<IReadOnlyList<TransactionDto>>]
     public async Task<IActionResult> GetTransactionsAsync(
         Guid id,
         [FromQuery] DateOnly? from,
@@ -120,6 +131,7 @@ public sealed class AccountsController(
     }
 
     [HttpPut("{id:guid}/tags")]
+    [ProducesEnvelope<IReadOnlyList<TagDto>>]
     public async Task<IActionResult> SetTagsAsync(Guid id, SetEntityTagsRequest request, CancellationToken ct)
     {
         var command = new SetEntityTagsCommand(new SetEntityTagsInput(

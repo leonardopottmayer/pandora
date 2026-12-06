@@ -602,6 +602,7 @@
     "title": "Chaves de API",
     "subtitle": "Agentes, scripts e seus computadores acessam o Pandora com uma chave própria em vez da sua sessão. Uma chave faz no máximo o que você pode fazer e para de funcionar no momento em que você a revoga.",
     "new": "Nova chave",
+    "docs": "Documentação da API",
     "empty": "Nenhuma chave ainda. Crie uma para deixar um agente ou um script usar o seu Pandora.",
     "kind": {
       "agent": "Agente",

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Notes.Application.Commands.ManageMedia;
+using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Queries.GetMedia;
 using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
 using Pottmayer.Pandora.Modules.Notes.Presentation.Requests;
@@ -11,6 +12,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Notes.Presentation.Controllers;
@@ -32,6 +34,7 @@ public sealed class MediaController(
     /// <c>unused</c> keeps the ones no page shows.
     /// </summary>
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<MediaItemDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] Guid? folderId,
         [FromQuery] bool unsorted = false,
@@ -46,6 +49,7 @@ public sealed class MediaController(
 
     /// <summary>The items behind these ids, deleted ones included — for a page drawing what it embeds.</summary>
     [HttpGet("lookup")]
+    [ProducesEnvelope<IReadOnlyList<MediaItemDto>>]
     public async Task<IActionResult> LookupAsync([FromQuery] Guid[] ids, CancellationToken ct)
     {
         var result = await sender.Send(new LookupMediaQuery(new LookupMediaInput(UserId, ids)), ct);
@@ -54,6 +58,7 @@ public sealed class MediaController(
 
     /// <summary>The pages that show an item.</summary>
     [HttpGet("{id:guid}/usages")]
+    [ProducesEnvelope<IReadOnlyList<MediaUsageDto>>]
     public async Task<IActionResult> UsagesAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetMediaUsagesQuery(new GetMediaUsagesInput(UserId, id)), ct);
@@ -62,6 +67,7 @@ public sealed class MediaController(
 
     [HttpPost]
     [Consumes("multipart/form-data")]
+    [ProducesEnvelope<MediaItemDto>]
     public async Task<IActionResult> UploadAsync(IFormFile file, [FromForm] Guid? folderId, CancellationToken ct)
     {
         await using var stream = file.OpenReadStream();
@@ -75,21 +81,26 @@ public sealed class MediaController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<MediaItemDto>]
     public Task<IActionResult> RenameAsync(Guid id, RenameMediaRequest request, CancellationToken ct)
         => ChangeAsync(id, new MediaChange.Rename(request.Name), ct);
 
     [HttpPost("{id:guid}/move")]
+    [ProducesEnvelope<MediaItemDto>]
     public Task<IActionResult> MoveAsync(Guid id, MoveMediaRequest request, CancellationToken ct)
         => ChangeAsync(id, new MediaChange.Move(request.FolderId), ct);
 
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<MediaItemDto>]
     public Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
         => ChangeAsync(id, new MediaChange.Delete(), ct);
 
     [HttpGet("{id:guid}")]
+    [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public Task<IActionResult> ContentAsync(Guid id, CancellationToken ct) => ServeAsync(id, purpose: null, ct);
 
     [HttpGet("{id:guid}/thumbnail")]
+    [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public Task<IActionResult> ThumbnailAsync(Guid id, CancellationToken ct) => ServeAsync(id, RenditionPurpose.Thumbnail, ct);
 
     private async Task<IActionResult> ChangeAsync(Guid id, MediaChange change, CancellationToken ct)
@@ -131,6 +142,7 @@ public sealed class MediaFoldersController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<MediaFoldersDto>]
     public async Task<IActionResult> ListAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetMediaFoldersQuery(new GetMediaFoldersInput(UserId)), ct);
@@ -138,19 +150,23 @@ public sealed class MediaFoldersController(
     }
 
     [HttpPost]
+    [ProducesEnvelope<MediaFolderDto>]
     public Task<IActionResult> CreateAsync(CreateMediaFolderRequest request, CancellationToken ct)
         => ChangeAsync(null, new FolderChange.Create(request.Name, request.ParentId), ct);
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<MediaFolderDto>]
     public Task<IActionResult> RenameAsync(Guid id, RenameMediaFolderRequest request, CancellationToken ct)
         => ChangeAsync(id, new FolderChange.Rename(request.Name), ct);
 
     [HttpPost("{id:guid}/move")]
+    [ProducesEnvelope<MediaFolderDto>]
     public Task<IActionResult> MoveAsync(Guid id, MoveMediaFolderRequest request, CancellationToken ct)
         => ChangeAsync(id, new FolderChange.Move(request.ParentId), ct);
 
     /// <summary>What the folder holds moves up a level; nothing is deleted with it.</summary>
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<MediaFolderDto>]
     public Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
         => ChangeAsync(id, new FolderChange.Delete(), ct);
 

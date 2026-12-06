@@ -24,7 +24,7 @@ calls, in this order:
 3. Per module, in this fixed order — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin, Goals** — three calls each: `Add<Module>Persistence()`, `Add<Module>Infrastructure()`, `Add<Module>Application()` (Goals has no Infrastructure project, so two).
 4. `builder.AddPandoraOutbox()` — the Messaging family (in-process outbox). Registered **after** every module, because it needs every module's contracts assembly and database key already known.
 5. `AddTarsLocalization()` + module-level localization (`AddPandoraLocalization()`, `AddFinancesLocalization()`) and `AddTarsProblemDetails()` — Web/error-mapping concerns.
-6. Presentation: `AddControllers()` followed by one `Add<Module>PresentationPart()` per module, in the same order; then API versioning, Swagger, forwarded headers, CORS — not Tars, but downstream of it.
+6. Presentation: `AddControllers()` followed by one `Add<Module>PresentationPart()` per module, in the same order; then API versioning, the API reference (`AddPandoraOpenApi()`, which adds Tars' `AddTarsEnvelopeErrors()`; see [API documentation](api-docs.md)), forwarded headers, CORS — mostly not Tars, but downstream of it.
 
 A new module adds its three calls at the end of step 3 and its presentation part at the end of step 6.
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Devices.RegisterDevice;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Devices.RevokeDevice;
+using Pottmayer.Pandora.Modules.Identity.Application.Dtos;
 using Pottmayer.Pandora.Modules.Identity.Application.Queries.Devices.GetDevice;
 using Pottmayer.Pandora.Modules.Identity.Application.Queries.Devices.GetDevices;
 using Pottmayer.Pandora.Modules.Identity.Presentation.Requests;
@@ -11,6 +12,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Identity.Presentation.Controllers;
@@ -29,6 +31,7 @@ public sealed class DevicesController(
 {
     [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<DeviceDto>>]
     public async Task<IActionResult> ListAsync(CancellationToken ct)
     {
         var userId = userContextAccessor.Context.User!.Id;
@@ -39,6 +42,7 @@ public sealed class DevicesController(
     /// <summary>Pairs a device. The response carries its key — the only time it is ever returned.</summary>
     [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost]
+    [ProducesEnvelope<DeviceRegistrationDto>]
     public async Task<IActionResult> RegisterAsync(RegisterDeviceRequest request, CancellationToken ct)
     {
         var userId = userContextAccessor.Context.User!.Id;
@@ -50,6 +54,7 @@ public sealed class DevicesController(
 
     [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> RevokeAsync(Guid id, CancellationToken ct)
     {
         var userId = userContextAccessor.Context.User!.Id;
@@ -59,6 +64,7 @@ public sealed class DevicesController(
 
     [Authorize(AuthenticationSchemes = DeviceAuthorization.Scheme, Policy = DeviceAuthorization.Policy)]
     [HttpGet("me")]
+    [ProducesEnvelope<DeviceDto>]
     public async Task<IActionResult> MeAsync(CancellationToken ct)
     {
         var deviceId = Guid.Parse(User.FindFirst(DeviceAuthorization.DeviceIdClaim)!.Value);
