@@ -6,12 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadAttachment;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachmentContent;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachments;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -36,6 +38,7 @@ public sealed class AttachmentsController(
     /// <c>queued=true</c> (pass exactly one) — oldest first.
     /// </summary>
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<AttachmentDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] Guid? transactionId, [FromQuery] Guid? pendingTransactionId, [FromQuery] Guid? cardStatementId,
         [FromQuery] bool queued, CancellationToken ct)
@@ -51,6 +54,7 @@ public sealed class AttachmentsController(
     /// </summary>
     [HttpPost]
     [Consumes("multipart/form-data")]
+    [ProducesEnvelope<AttachmentDto>]
     public async Task<IActionResult> UploadAsync(
         IFormFile file,
         [FromForm] string kind,
@@ -75,6 +79,7 @@ public sealed class AttachmentsController(
 
     /// <summary>Files a queued attachment under one transaction, pending transaction or card statement.</summary>
     [HttpPost("{id:guid}/assign")]
+    [ProducesEnvelope<AttachmentDto>]
     public async Task<IActionResult> AssignAsync(Guid id, [FromBody] AssignAttachmentRequest request, CancellationToken ct)
     {
         var result = await sender.Send(new AssignAttachmentCommand(new AssignAttachmentInput(
@@ -84,6 +89,7 @@ public sealed class AttachmentsController(
 
     /// <summary>Serves the attachment's bytes inline, with its stored content type and file name.</summary>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public async Task<IActionResult> DownloadAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetAttachmentContentQuery(new GetAttachmentContentInput(UserId, id)), ct);
@@ -103,6 +109,7 @@ public sealed class AttachmentsController(
 
     /// <summary>Removes an attachment and its bytes.</summary>
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteAttachmentCommand(new DeleteAttachmentInput(UserId, id)), ct);

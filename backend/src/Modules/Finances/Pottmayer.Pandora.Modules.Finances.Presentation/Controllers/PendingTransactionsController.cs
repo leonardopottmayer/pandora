@@ -7,6 +7,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransferFrom
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.LinkPendingTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RejectPendingTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdatePendingTransaction;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetPendingTransactions;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Presentation.Requests;
@@ -14,6 +15,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -30,6 +32,7 @@ public sealed class PendingTransactionsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<PendingTransactionDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] string? source,
         [FromQuery] Guid? accountId,
@@ -46,6 +49,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<PendingTransactionDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdatePendingTransactionRequest request, CancellationToken ct)
     {
         var command = new UpdatePendingTransactionCommand(new UpdatePendingTransactionInput(
@@ -65,6 +69,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPost("{id:guid}/approve")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> ApproveAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -73,6 +78,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPost("{id:guid}/reject")]
+    [ProducesEnvelope<PendingTransactionDto>]
     public async Task<IActionResult> RejectAsync(Guid id, RejectPendingTransactionRequest request, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -81,6 +87,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPost("approve-batch")]
+    [ProducesEnvelope<int>]
     public async Task<IActionResult> ApproveBatchAsync(ApprovePendingTransactionBatchRequest request, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -89,6 +96,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPost("{id:guid}/link")]
+    [ProducesEnvelope<PendingTransactionDto>]
     public async Task<IActionResult> LinkAsync(Guid id, LinkPendingTransactionRequest request, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -97,6 +105,7 @@ public sealed class PendingTransactionsController(
     }
 
     [HttpPost("transfer")]
+    [ProducesEnvelope<IReadOnlyList<TransactionDto>>]
     public async Task<IActionResult> TransferAsync(CreateTransferFromPendingRequest request, CancellationToken ct)
     {
         var result = await sender.Send(new CreateTransferFromPendingCommand(new CreateTransferFromPendingInput(

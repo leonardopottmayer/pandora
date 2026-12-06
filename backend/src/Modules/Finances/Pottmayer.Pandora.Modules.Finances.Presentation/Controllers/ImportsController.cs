@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AbortImportFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RetryImportFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadImportFile;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetImportFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetImportFiles;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetImportRows;
@@ -13,6 +14,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -30,6 +32,7 @@ public sealed class ImportsController(
 
     [HttpPost]
     [Consumes("multipart/form-data")]
+    [ProducesEnvelope<ImportFileDto>]
     public async Task<IActionResult> UploadAsync(
         IFormFile file,
         [FromForm] Guid? accountId,
@@ -49,6 +52,7 @@ public sealed class ImportsController(
     }
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<ImportFileDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] int skip = 0,
         [FromQuery] int take = 20,
@@ -60,6 +64,7 @@ public sealed class ImportsController(
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<ImportFileDto>]
     public async Task<IActionResult> GetAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetImportFileQuery(new GetImportFileInput(UserId, id)), ct);
@@ -67,6 +72,7 @@ public sealed class ImportsController(
     }
 
     [HttpGet("{id:guid}/rows")]
+    [ProducesEnvelope<IReadOnlyList<ImportRowDto>>]
     public async Task<IActionResult> GetRowsAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetImportRowsQuery(new GetImportRowsInput(UserId, id)), ct);
@@ -74,6 +80,7 @@ public sealed class ImportsController(
     }
 
     [HttpPost("{id:guid}/abort")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> AbortAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -82,6 +89,7 @@ public sealed class ImportsController(
     }
 
     [HttpPost("{id:guid}/retry")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> RetryAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(

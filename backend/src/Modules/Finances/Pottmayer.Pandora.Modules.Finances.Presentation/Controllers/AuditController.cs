@@ -1,11 +1,13 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAuditTimeline;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -20,6 +22,7 @@ public sealed class AuditController(
     IUserContextAccessor<UserData> userContextAccessor) : ControllerBase
 {
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<AuditEventDto>>]
     public async Task<IActionResult> GetAsync(
         [FromQuery] string? entityType,
         [FromQuery] Guid? entityId,
