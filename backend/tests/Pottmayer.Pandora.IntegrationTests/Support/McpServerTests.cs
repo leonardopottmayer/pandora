@@ -124,6 +124,19 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Structured_content_keeps_null_fields_the_output_schema_requires()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        await client.CallToolAsync("agenda_create_task_list", new Dictionary<string, object?> { ["name"] = "Nulls" });
+
+        var lists = await client.CallToolAsync("agenda_list_task_lists");
+
+        // Claude Code validates results against the output schema, which lists archivedAt as required.
+        var list = lists.StructuredContent!.Value.EnumerateArray().First();
+        Assert.Equal(JsonValueKind.Null, list.GetProperty("archivedAt").ValueKind);
+    }
+
+    [Fact]
     public async Task Finances_tools_record_an_expense_and_list_it()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

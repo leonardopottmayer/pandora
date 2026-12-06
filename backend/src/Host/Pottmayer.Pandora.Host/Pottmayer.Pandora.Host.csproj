@@ -90,7 +90,7 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
     <!-- MCP server (docs/architecture/en/mcp-server.md): the HTTP transport, and the Tars permission filter. -->
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
-    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.0" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.1" />
   </ItemGroup>
 
 </Project>

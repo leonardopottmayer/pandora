@@ -18,7 +18,7 @@
     <PackageReference Include="Pottmayer.Tars.Web.Http.Abstractions" Version="0.9.0" />
     <PackageReference Include="Pottmayer.Tars.Web.Http.AspNetCore" Version="0.9.0" />
     <!-- Tars: Ai (MCP tools) -->
-    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.0" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.1" />
     <!-- Tars: UserContext -->
     <PackageReference Include="Pottmayer.Tars.UserContext.Abstractions" Version="0.1.0" />
   </ItemGroup>
