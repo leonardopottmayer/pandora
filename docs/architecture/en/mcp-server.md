@@ -114,6 +114,25 @@ Tools are `openWorld: false` (Pandora's data only), except those that reach an o
 the Google sync tools in Agenda, the mailbox tools in Communications that talk to the mail
 provider (sending included) and `channels_send_test`.
 
+### 5.4 The guide
+
+A tool's description holds a sentence or two, and its schema says a parameter is a string or an
+object. What the agent cannot learn from them (the shared conventions, a Notes page's block document,
+which investment movements move cash) is in the **`pandora_guide`** tool, so an agent works without
+reading Pandora's code
+([project](../../projects/2026-12-06-mcp-agent-onboarding/README.md)):
+
+- `pandora_guide()` lists the topics; `pandora_guide("<topic>")` returns one, as Markdown. An unknown
+  topic is a tool error that lists the valid ones.
+- Topics: `overview`, `notes-blocks`, `finances-investments`. Each is a file in
+  `Host/Mcp/Guide/<topic>.md`, embedded in the Host, and named in `GuideTools.Topics` with its summary.
+- It needs no permission: every key sees it.
+- The server's **instructions** (sent with `initialize`, which every client reads) say in a paragraph
+  what Pandora is, that tools take ids, and which topic to read before which work.
+
+A new topic is a Markdown file plus a line in `GuideTools.Topics`. Write it for an agent: the rule,
+then the JSON it sends; nothing a tool's description already says.
+
 ## 6. Permissions
 
 - Each tool method declares the permissions its use cases require with `[RequiresPermission]` (the
