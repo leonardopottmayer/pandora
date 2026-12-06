@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Projects.Abstractions/Pottmayer.Pandora.Modules.Projects.Abstractions.csproj" />
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Projects.Domain/Pottmayer.Pandora.Modules.Projects.Domain.csproj" />
+    <!-- Tars: Core -->
+    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.1.0" />
+    <!-- Tars: Data -->
+    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.1.0" />
+    <!-- Tars: Feature flags and authorization -->
+    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.1.0" />
+  </ItemGroup>
+</Project>

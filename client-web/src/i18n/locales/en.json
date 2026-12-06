@@ -210,6 +210,7 @@
   "nav": {
     "goals": "Goals",
     "goalsToday": "Today",
+    "projects": "Projects",
     "goalsAll": "All goals",
     "assistant": "Assistant",
     "sectionDaily": "Day to day",
@@ -720,6 +721,149 @@
   "notFound": {
     "subtitle": "Page not found.",
     "back": "Back to home"
+  },
+  "projects": {
+    "templates": {
+      "basic": "Basic",
+      "agile": "Agile",
+      "scrum": "Scrum"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Member",
+      "reader": "Reader"
+    },
+    "priorities": {
+      "1": "1 · Critical",
+      "2": "2 · High",
+      "3": "3 · Medium",
+      "4": "4 · Low"
+    },
+    "projects": {
+      "subtitle": "Work items in a tree, with their discussion, files and history.",
+      "new": "New project",
+      "edit": "Edit project",
+      "project": "Project",
+      "role": "Your role",
+      "key": "Key",
+      "keyHint": "Item keys start with it (PAN-12). Fixed once created.",
+      "keyRequired": "Use 2 to 10 letters or digits, starting with a letter.",
+      "name": "Name",
+      "nameRequired": "Enter the name.",
+      "description": "Description",
+      "template": "Process",
+      "templateHint": "The item types and states the project starts with.",
+      "created": "Project created.",
+      "updated": "Project saved.",
+      "saveError": "Couldn't save the project.",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "archived": "Project archived.",
+      "unarchived": "Project unarchived.",
+      "archivedStatus": "Archived",
+      "showArchived": "Show archived",
+      "deleteConfirm": "Delete this project and all its items?",
+      "deleted": "Project deleted.",
+      "deleteError": "Couldn't delete the project.",
+      "moreActions": "More actions for {{name}}",
+      "empty": "No projects yet.",
+      "notFound": "Project not found."
+    },
+    "items": {
+      "new": "New item",
+      "created": "{{key}} created.",
+      "updated": "Item saved.",
+      "saveError": "Couldn't save the item.",
+      "deleteConfirm": "Delete this item?",
+      "deleted": "Item deleted.",
+      "deleteError": "Couldn't delete the item.",
+      "moreActions": "More actions for {{name}}",
+      "addChild": "Add child",
+      "type": "Type",
+      "title": "Title",
+      "titleRequired": "Enter the title.",
+      "state": "State",
+      "parent": "Parent",
+      "noParent": "This type has no parent",
+      "priority": "Priority",
+      "storyPoints": "Points",
+      "originalWork": "Estimate (h)",
+      "remainingWork": "Remaining (h)",
+      "completedWork": "Completed (h)",
+      "startDate": "Start",
+      "dueDate": "Due",
+      "targetDate": "Target",
+      "tags": "Tags",
+      "description": "Description",
+      "acceptanceCriteria": "Acceptance criteria",
+      "children": "Children",
+      "search": "Search title or key",
+      "allTypes": "All types",
+      "empty": "No items yet. Start with an epic.",
+      "noMatch": "No item matches the filters.",
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} items",
+      "notFound": "Item not found."
+    },
+    "tabs": {
+      "details": "Details",
+      "discussion": "Discussion",
+      "attachments": "Attachments",
+      "links": "Links",
+      "history": "History"
+    },
+    "comments": {
+      "post": "Comment",
+      "you": "You",
+      "someone": "A member",
+      "edited": "edited",
+      "deleted": "Comment deleted.",
+      "empty": "No comments yet.",
+      "saveError": "Couldn't save the comment.",
+      "deleteConfirm": "Delete this comment?",
+      "deleteError": "Couldn't delete the comment."
+    },
+    "attachments": {
+      "upload": "Add files",
+      "uploaded": "{{name}} added.",
+      "uploadError": "Couldn't add the file.",
+      "tooLarge": "{{name}} is larger than 25 MB.",
+      "openError": "Couldn't open the file.",
+      "deleteConfirm": "Remove this file?",
+      "deleteNamed": "Remove {{name}}",
+      "deleteError": "Couldn't remove the file.",
+      "empty": "No files yet."
+    },
+    "links": {
+      "soon": "Links between items come in a later version."
+    },
+    "history": {
+      "empty": "No changes yet.",
+      "comment": {
+        "added": "added",
+        "deleted": "deleted"
+      }
+    },
+    "fields": {
+      "type": "Type",
+      "parent": "Parent",
+      "title": "Title",
+      "state": "State",
+      "description": "Description",
+      "acceptanceCriteria": "Acceptance criteria",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "storyPoints": "Story points",
+      "originalWork": "Original estimate",
+      "remainingWork": "Remaining",
+      "completedWork": "Completed",
+      "startDate": "Start",
+      "dueDate": "Due",
+      "targetDate": "Target",
+      "tags": "Tags",
+      "comment": "Comment",
+      "attachment": "Attachment"
+    }
   },
   "goals": {
     "subtitle": "What you measure, day by day.",

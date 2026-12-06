@@ -1,0 +1,133 @@
+using Pottmayer.Pandora.Modules.Projects.Domain.Errors;
+using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
+using Pottmayer.Tars.Core.Ddd;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+
+namespace Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
+
+/// <summary>The fields of a work item that a create or an edit sets, all at once.</summary>
+public sealed record WorkItemFields(
+    string Title,
+    string? Description,
+    string? AcceptanceCriteria,
+    short? Priority,
+    Guid? AssigneeId,
+    decimal? StoryPoints,
+    decimal? OriginalWork,
+    decimal? RemainingWork,
+    decimal? CompletedWork,
+    DateOnly? StartDate,
+    DateOnly? DueDate,
+    DateOnly? TargetDate,
+    IReadOnlyList<string> Tags);
+
+/// <summary>
+/// A work item (prj012). The handler checks type, state and parent against the project's process; the item
+/// checks its own values. <see cref="Version"/> goes up on every change (optimistic concurrency).
+/// </summary>
+public sealed class WorkItem : AggregateRoot<Guid>
+{
+    public const int TitleMaxLength = 255;
+    public const int TagMaxLength = 40;
+
+    public Guid ProjectId { get; private set; }
+    public int Number { get; private set; }
+    public Guid ItemTypeId { get; private set; }
+    public Guid? ParentId { get; private set; }
+    public string Title { get; private set; } = string.Empty;
+    public string? Description { get; private set; }
+    public string? AcceptanceCriteria { get; private set; }
+    public Guid StateId { get; private set; }
+    public short? Priority { get; private set; }
+    public Guid? AssigneeId { get; private set; }
+    public Guid? ReporterId { get; private set; }
+    public decimal? StoryPoints { get; private set; }
+    public decimal? OriginalWork { get; private set; }
+    public decimal? RemainingWork { get; private set; }
+    public decimal? CompletedWork { get; private set; }
+    public DateOnly? StartDate { get; private set; }
+    public DateOnly? DueDate { get; private set; }
+    public DateOnly? TargetDate { get; private set; }
+    public string[] Tags { get; private set; } = [];
+    public int Version { get; private set; } = 1;
+    public Guid CreatedBy { get; private set; }
+    public DateTimeOffset StateChangedAt { get; private set; }
+    public DateTimeOffset? ClosedAt { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset? UpdatedAt { get; private set; }
+
+    private WorkItem() { }
+
+    public static Result<WorkItem> Create(
+        Guid projectId, int number, Guid itemTypeId, Guid? parentId, WorkflowState state, WorkItemFields fields, Guid userId,
+        TimeProvider timeProvider)
+    {
+        var now = timeProvider.GetUtcNow();
+        var item = new WorkItem
+        {
+            Id = Guid.CreateVersion7(), ProjectId = projectId, Number = number, ItemTypeId = itemTypeId, ParentId = parentId,
+            StateId = state.Id, ReporterId = userId, CreatedBy = userId, StateChangedAt = now, CreatedAt = now,
+            ClosedAt = state.Category == StateCategory.Completed ? now : null,
+        };
+        return item.Apply(fields) is { } error ? Result<WorkItem>.Failure([error]) : Result<WorkItem>.Success(item);
+    }
+
+    /// <summary>Sets every field of an edit. Returns an error and changes nothing when a value is invalid.</summary>
+    public Error? Edit(Guid itemTypeId, Guid? parentId, WorkflowState state, WorkItemFields fields, TimeProvider timeProvider)
+    {
+        var snapshot = (Title, Description, AcceptanceCriteria, Priority, AssigneeId, StoryPoints, OriginalWork,
+            RemainingWork, CompletedWork, StartDate, DueDate, TargetDate, Tags);
+        if (Apply(fields) is { } error)
+        {
+            (Title, Description, AcceptanceCriteria, Priority, AssigneeId, StoryPoints, OriginalWork, RemainingWork,
+                CompletedWork, StartDate, DueDate, TargetDate, Tags) = snapshot;
+            return error;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        if (state.Id != StateId)
+        {
+            StateId = state.Id;
+            StateChangedAt = now;
+            ClosedAt = state.Category == StateCategory.Completed ? now : null;
+        }
+        ItemTypeId = itemTypeId;
+        ParentId = parentId;
+        UpdatedAt = now;
+        return null;
+    }
+
+    /// <summary>Marks a change that is not a field of the item itself (a comment, an attachment).</summary>
+    public void Touch(TimeProvider timeProvider) => UpdatedAt = timeProvider.GetUtcNow();
+
+    public void BumpVersion() => Version++;
+
+    private Error? Apply(WorkItemFields fields)
+    {
+        var title = fields.Title?.Trim() ?? string.Empty;
+        if (title.Length is 0 or > TitleMaxLength) return ItemErrors.InvalidTitle;
+        if (fields.Description is { } d && !RichText.IsValid(d)) return ItemErrors.InvalidRichText;
+        if (fields.AcceptanceCriteria is { } a && !RichText.IsValid(a)) return ItemErrors.InvalidRichText;
+        if (fields.Priority is < 1 or > 4) return ItemErrors.InvalidValue;
+        if (new[] { fields.StoryPoints, fields.OriginalWork, fields.RemainingWork, fields.CompletedWork }.Any(v => v is < 0))
+            return ItemErrors.InvalidValue;
+
+        var tags = fields.Tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (tags.Any(t => t.Length > TagMaxLength)) return ItemErrors.InvalidValue;
+
+        Title = title;
+        Description = fields.Description;
+        AcceptanceCriteria = fields.AcceptanceCriteria;
+        Priority = fields.Priority;
+        AssigneeId = fields.AssigneeId;
+        StoryPoints = fields.StoryPoints;
+        OriginalWork = fields.OriginalWork;
+        RemainingWork = fields.RemainingWork;
+        CompletedWork = fields.CompletedWork;
+        StartDate = fields.StartDate;
+        DueDate = fields.DueDate;
+        TargetDate = fields.TargetDate;
+        Tags = tags;
+        return null;
+    }
+}

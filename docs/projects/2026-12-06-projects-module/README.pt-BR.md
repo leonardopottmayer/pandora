@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.pt-BR.md)
 
-> **Status:** planejado. Início em 2026-12-06.
+> **Status:** em andamento. Início em 2026-12-06; J1 construída na `feat/projects-module`.
 
 ## Objetivo
 
@@ -23,12 +23,21 @@ ser construído, para o resto do plano ser acompanhado nele.
 - Itens com abas de Discussão, Anexos, Vínculos e Histórico desde a J1.
 - Um só motor de consulta para a tela, a API, o MCP e o OData, com sintaxe de texto na J5; relatórios e
   gráficos de consulta na J6.
+- **A J1 cria só as tabelas que usa** (`prj001`–`prj005`, `prj012`, `prj014`, `prj015`, `prj023`,
+  `prj024`); as demais tabelas da spec vêm com as etapas delas, em migrations novas.
+- **Anexos usam o armazenamento compartilhado**: `prj024_file_blob` tem o mesmo formato das tabelas de
+  blob dos outros módulos (`MapFileBlobs`), não o `(attachment_id, content)` da spec.
+- **Editar um item é um `PUT` com todos os campos e a versão** com que foi carregado, não o `PATCH` da
+  spec; a tool MCP `projects_update_item` junta os argumentos recebidos ao item atual.
+- **O papel member recebe `projects.*`** por uma migration em `admin`, como no Goals.
+- **Rich text para agentes é texto simples**: as tools MCP recebem e devolvem texto (`#`, `-`, `1.`),
+  convertido em blocos do Notes.
 
 ## Etapas
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| J1 | Projetos, numeração, membros, templates, itens, hierarquia, comentários, anexos, histórico | planejada |
+| J1 | Projetos, numeração, membros, templates, itens, hierarquia, comentários, anexos, histórico | construída (sem commit) |
 | J2 | Workflows e o editor de processo | planejada |
 | J3 | O motor de boards, boards kanban | planejada |
 | J4 | Backlogs, sprints, capacidade, o board da sprint | planejada |

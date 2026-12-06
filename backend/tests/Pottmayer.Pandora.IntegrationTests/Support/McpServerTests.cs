@@ -187,6 +187,40 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Projects_tools_create_a_tree_and_comment_in_text()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        await client.CallToolAsync("projects_create_project", new Dictionary<string, object?>
+        {
+            ["key"] = "AGT", ["name"] = "Agent", ["template"] = "basic",
+        });
+        var project = await client.CallToolAsync("projects_get_project", new Dictionary<string, object?> { ["key"] = "AGT" });
+        var types = project.StructuredContent!.Value.GetProperty("types").EnumerateArray().ToList();
+        Guid TypeId(string name) => types.Single(t => t.GetProperty("name").GetString() == name).GetProperty("id").GetGuid();
+
+        await client.CallToolAsync("projects_create_item", new Dictionary<string, object?>
+        {
+            ["projectKey"] = "AGT", ["itemTypeId"] = TypeId("Epic"), ["title"] = "Launch",
+        });
+        var issue = await client.CallToolAsync("projects_create_item", new Dictionary<string, object?>
+        {
+            ["projectKey"] = "AGT", ["itemTypeId"] = TypeId("Issue"), ["title"] = "Landing page", ["parentKey"] = "AGT-1",
+            ["description"] = "# Scope\n- hero",
+        });
+        var comment = await client.CallToolAsync("projects_add_comment", new Dictionary<string, object?>
+        {
+            ["itemKey"] = "AGT-2", ["text"] = "Looks good",
+        });
+
+        Assert.NotEqual(true, issue.IsError);
+        var item = issue.StructuredContent!.Value;
+        Assert.Equal("AGT-1", item.GetProperty("parentKey").GetString());
+        Assert.Equal("# Scope\n- hero", item.GetProperty("descriptionText").GetString());
+        Assert.Equal("Looks good", comment.StructuredContent!.Value.GetProperty("bodyText").GetString());
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

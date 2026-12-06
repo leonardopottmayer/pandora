@@ -56,7 +56,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres,
-            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals"],
+            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals", "projects"],
             TablesToIgnore =
             [
                 new Respawn.Graph.Table("finances", "fin002_system_category"),
@@ -84,6 +84,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 ["Tars:Data:Connections:agenda:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:integrations:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:goals:ConnectionString"] = ConnectionString,
+                ["Tars:Data:Connections:projects:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:assistant:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:files:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:communications:ConnectionString"] = ConnectionString,

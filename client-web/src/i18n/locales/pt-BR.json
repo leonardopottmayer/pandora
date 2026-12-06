@@ -210,6 +210,7 @@
   "nav": {
     "goals": "Metas",
     "goalsToday": "Hoje",
+    "projects": "Projetos",
     "goalsAll": "Todas as metas",
     "assistant": "Assistente",
     "sectionDaily": "Dia a dia",
@@ -720,6 +721,149 @@
   "notFound": {
     "subtitle": "Pagina nao encontrada.",
     "back": "Voltar ao inicio"
+  },
+  "projects": {
+    "templates": {
+      "basic": "Básico",
+      "agile": "Ágil",
+      "scrum": "Scrum"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Membro",
+      "reader": "Leitor"
+    },
+    "priorities": {
+      "1": "1 · Crítica",
+      "2": "2 · Alta",
+      "3": "3 · Média",
+      "4": "4 · Baixa"
+    },
+    "projects": {
+      "subtitle": "Itens de trabalho em árvore, com discussão, arquivos e histórico.",
+      "new": "Novo projeto",
+      "edit": "Editar projeto",
+      "project": "Projeto",
+      "role": "Seu papel",
+      "key": "Chave",
+      "keyHint": "Prefixo das chaves dos itens (PAN-12). Não muda depois.",
+      "keyRequired": "Use de 2 a 10 letras ou dígitos, começando com letra.",
+      "name": "Nome",
+      "nameRequired": "Informe o nome.",
+      "description": "Descrição",
+      "template": "Processo",
+      "templateHint": "Os tipos de item e estados com que o projeto começa.",
+      "created": "Projeto criado.",
+      "updated": "Projeto salvo.",
+      "saveError": "Não foi possível salvar o projeto.",
+      "archive": "Arquivar",
+      "unarchive": "Desarquivar",
+      "archived": "Projeto arquivado.",
+      "unarchived": "Projeto desarquivado.",
+      "archivedStatus": "Arquivado",
+      "showArchived": "Mostrar arquivados",
+      "deleteConfirm": "Excluir este projeto e todos os itens dele?",
+      "deleted": "Projeto excluído.",
+      "deleteError": "Não foi possível excluir o projeto.",
+      "moreActions": "Mais ações para {{name}}",
+      "empty": "Nenhum projeto ainda.",
+      "notFound": "Projeto não encontrado."
+    },
+    "items": {
+      "new": "Novo item",
+      "created": "{{key}} criado.",
+      "updated": "Item salvo.",
+      "saveError": "Não foi possível salvar o item.",
+      "deleteConfirm": "Excluir este item?",
+      "deleted": "Item excluído.",
+      "deleteError": "Não foi possível excluir o item.",
+      "moreActions": "Mais ações para {{name}}",
+      "addChild": "Adicionar filho",
+      "type": "Tipo",
+      "title": "Título",
+      "titleRequired": "Informe o título.",
+      "state": "Estado",
+      "parent": "Pai",
+      "noParent": "Este tipo não tem pai",
+      "priority": "Prioridade",
+      "storyPoints": "Pontos",
+      "originalWork": "Estimativa (h)",
+      "remainingWork": "Restante (h)",
+      "completedWork": "Concluído (h)",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "targetDate": "Meta",
+      "tags": "Tags",
+      "description": "Descrição",
+      "acceptanceCriteria": "Critérios de aceite",
+      "children": "Filhos",
+      "search": "Buscar título ou chave",
+      "allTypes": "Todos os tipos",
+      "empty": "Nenhum item ainda. Comece por um épico.",
+      "noMatch": "Nenhum item bate com os filtros.",
+      "count_one": "{{count}} item",
+      "count_other": "{{count}} itens",
+      "notFound": "Item não encontrado."
+    },
+    "tabs": {
+      "details": "Detalhes",
+      "discussion": "Discussão",
+      "attachments": "Anexos",
+      "links": "Vínculos",
+      "history": "Histórico"
+    },
+    "comments": {
+      "post": "Comentar",
+      "you": "Você",
+      "someone": "Um membro",
+      "edited": "editado",
+      "deleted": "Comentário excluído.",
+      "empty": "Nenhum comentário ainda.",
+      "saveError": "Não foi possível salvar o comentário.",
+      "deleteConfirm": "Excluir este comentário?",
+      "deleteError": "Não foi possível excluir o comentário."
+    },
+    "attachments": {
+      "upload": "Adicionar arquivos",
+      "uploaded": "{{name}} adicionado.",
+      "uploadError": "Não foi possível adicionar o arquivo.",
+      "tooLarge": "{{name}} passa de 25 MB.",
+      "openError": "Não foi possível abrir o arquivo.",
+      "deleteConfirm": "Remover este arquivo?",
+      "deleteNamed": "Remover {{name}}",
+      "deleteError": "Não foi possível remover o arquivo.",
+      "empty": "Nenhum arquivo ainda."
+    },
+    "links": {
+      "soon": "Vínculos entre itens chegam numa versão futura."
+    },
+    "history": {
+      "empty": "Nenhuma alteração ainda.",
+      "comment": {
+        "added": "adicionado",
+        "deleted": "excluído"
+      }
+    },
+    "fields": {
+      "type": "Tipo",
+      "parent": "Pai",
+      "title": "Título",
+      "state": "Estado",
+      "description": "Descrição",
+      "acceptanceCriteria": "Critérios de aceite",
+      "priority": "Prioridade",
+      "assignee": "Responsável",
+      "storyPoints": "Story points",
+      "originalWork": "Estimativa inicial",
+      "remainingWork": "Restante",
+      "completedWork": "Concluído",
+      "startDate": "Início",
+      "dueDate": "Prazo",
+      "targetDate": "Meta",
+      "tags": "Tags",
+      "comment": "Comentário",
+      "attachment": "Anexo"
+    }
   },
   "goals": {
     "subtitle": "O que você mede, dia a dia.",

@@ -152,4 +152,67 @@
   <data name="Goals.AlreadyChecked" xml:space="preserve">
     <value>Este dia já está marcado.</value>
   </data>
+  <data name="Projects.NotFound" xml:space="preserve">
+    <value>Projeto não encontrado.</value>
+  </data>
+  <data name="Projects.Forbidden" xml:space="preserve">
+    <value>O seu papel neste projeto não permite isso.</value>
+  </data>
+  <data name="Projects.InvalidKey" xml:space="preserve">
+    <value>A chave precisa ter de 2 a 10 letras ou números e começar com uma letra.</value>
+  </data>
+  <data name="Projects.KeyTaken" xml:space="preserve">
+    <value>Outro projeto já usa essa chave.</value>
+  </data>
+  <data name="Projects.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 120 caracteres.</value>
+  </data>
+  <data name="Projects.InvalidTemplate" xml:space="preserve">
+    <value>O modelo precisa ser básico, ágil ou scrum.</value>
+  </data>
+  <data name="Items.NotFound" xml:space="preserve">
+    <value>Item não encontrado.</value>
+  </data>
+  <data name="Items.InvalidTitle" xml:space="preserve">
+    <value>O título precisa ter de 1 a 255 caracteres.</value>
+  </data>
+  <data name="Items.InvalidType" xml:space="preserve">
+    <value>O tipo de item não existe neste projeto ou está desativado.</value>
+  </data>
+  <data name="Items.InvalidState" xml:space="preserve">
+    <value>O estado não pertence ao tipo do item.</value>
+  </data>
+  <data name="Items.InvalidParent" xml:space="preserve">
+    <value>O pai precisa ser um item do mesmo projeto cujo tipo aceite este, e não um dos próprios filhos.</value>
+  </data>
+  <data name="Items.InvalidValue" xml:space="preserve">
+    <value>A prioridade vai de 1 a 4, as estimativas são zero ou mais, e uma tag tem no máximo 40 caracteres.</value>
+  </data>
+  <data name="Items.InvalidRichText" xml:space="preserve">
+    <value>O texto não é um documento de blocos válido.</value>
+  </data>
+  <data name="Items.Stale" xml:space="preserve">
+    <value>O item mudou desde que foi aberto. Recarregue e tente de novo.</value>
+  </data>
+  <data name="Items.HasChildren" xml:space="preserve">
+    <value>O item tem filhos. Mova ou exclua os filhos antes.</value>
+  </data>
+  <data name="Items.CommentNotFound" xml:space="preserve">
+    <value>Comentário não encontrado.</value>
+  </data>
+  <data name="Items.InvalidComment" xml:space="preserve">
+    <value>O comentário não pode ficar vazio.</value>
+  </data>
+  <data name="Items.NotCommentAuthor" xml:space="preserve">
+    <value>Só o autor pode mudar um comentário.</value>
+  </data>
+  <data name="Items.AttachmentNotFound" xml:space="preserve">
+    <value>Anexo não encontrado.</value>
+  </data>
+  <data name="Items.EmptyFile" xml:space="preserve">
+    <value>O arquivo está vazio.</value>
+  </data>
+  <data name="Items.FileTooLarge" xml:space="preserve">
+    <value>O arquivo passa de 25 MB.</value>
+  </data>
 </root>

@@ -1,0 +1,43 @@
+using Microsoft.EntityFrameworkCore;
+using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Projects.Domain.Ports.Repositories;
+using Pottmayer.Tars.Data.Abstractions.DataContext;
+using Pottmayer.Tars.Data.Relational.Repositories;
+
+namespace Pottmayer.Pandora.Modules.Projects.Persistence.Repositories;
+
+public sealed class WorkItemRepository(IDataContextAccessor accessor) : StandardRepository<WorkItem, Guid>(accessor), IWorkItemRepository
+{
+    public Task<WorkItem?> FindByNumberAsync(Guid projectId, int number, CancellationToken ct = default) =>
+        Set.FirstOrDefaultAsync(i => i.ProjectId == projectId && i.Number == number, ct);
+
+    public Task<WorkItem?> FindInProjectAsync(Guid projectId, Guid id, CancellationToken ct = default) =>
+        Set.FirstOrDefaultAsync(i => i.ProjectId == projectId && i.Id == id, ct);
+
+    public async Task<IReadOnlyList<WorkItem>> ListAsync(Guid projectId, Guid? itemTypeId, Guid? parentId, CancellationToken ct = default) =>
+        await Set.AsNoTracking()
+                 .Where(i => i.ProjectId == projectId
+                             && (itemTypeId == null || i.ItemTypeId == itemTypeId)
+                             && (parentId == null || i.ParentId == parentId))
+                 .OrderBy(i => i.Number)
+                 .ToListAsync(ct);
+
+    public Task<bool> HasChildrenAsync(Guid itemId, CancellationToken ct = default) =>
+        Set.AnyAsync(i => i.ParentId == itemId, ct);
+
+    public async Task<IReadOnlyList<Guid>> AncestorIdsAsync(Guid itemId, CancellationToken ct = default) =>
+        await DbContext.Database.SqlQuery<Guid>($"""
+            WITH RECURSIVE up AS (
+                SELECT parent_id, 1 AS depth FROM projects.prj012_item WHERE id = {itemId}
+                UNION ALL
+                SELECT i.parent_id, up.depth + 1 FROM projects.prj012_item i JOIN up ON i.id = up.parent_id
+                WHERE up.depth < 100)
+            SELECT parent_id AS "Value" FROM up WHERE parent_id IS NOT NULL ORDER BY depth
+            """).ToListAsync(ct);
+
+    public async Task<IReadOnlyDictionary<Guid, int>> NumbersAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    {
+        var list = ids.Distinct().ToList();
+        return await Set.Where(i => list.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Number, ct);
+    }
+}

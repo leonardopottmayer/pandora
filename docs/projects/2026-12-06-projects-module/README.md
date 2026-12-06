@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** planned. Started 2026-12-06.
+> **Status:** in progress. Started 2026-12-06; J1 built on `feat/projects-module`.
 
 ## Goal
 
@@ -23,12 +23,21 @@ rest of the plan can be tracked in it.
 - Items have Discussion, Attachments, Links and History tabs from J1.
 - One query engine for the screen, the API, MCP and OData, with a text syntax in J5; reports and
   query charts in J6.
+- **J1 creates only the tables it uses** (`prj001`–`prj005`, `prj012`, `prj014`, `prj015`, `prj023`,
+  `prj024`); the rest of the spec's tables come with their steps, as new migrations.
+- **Attachments use the shared file store**: `prj024_file_blob` has the same shape as the other modules'
+  blob tables (`MapFileBlobs`), not the spec's `(attachment_id, content)`.
+- **Item edits are a `PUT` with every field and the version** it was loaded with, not the spec's
+  `PATCH`; the MCP tool `projects_update_item` merges the arguments it gets into the current item.
+- **The member role gets `projects.*`** through a migration in `admin`, like Goals.
+- **Rich text for agents is plain text**: MCP tools take and return text (`#`, `-`, `1.`), turned into
+  Notes blocks.
 
 ## Steps
 
 | Step | What | State |
 |---|---|---|
-| J1 | Projects, numbering, membership, templates, items, hierarchy, comments, attachments, history | planned |
+| J1 | Projects, numbering, membership, templates, items, hierarchy, comments, attachments, history | built (uncommitted) |
 | J2 | Workflows and the process editor | planned |
 | J3 | The board engine, kanban boards | planned |
 | J4 | Backlogs, sprints, capacity, the sprint board | planned |
