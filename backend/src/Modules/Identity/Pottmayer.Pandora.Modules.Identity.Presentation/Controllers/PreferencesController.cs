@@ -2,12 +2,14 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.UpsertPreferences;
+using Pottmayer.Pandora.Modules.Identity.Application.Dtos;
 using Pottmayer.Pandora.Modules.Identity.Application.Queries.GetPreferences;
 using Pottmayer.Pandora.Modules.Identity.Presentation.Requests;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Identity.Presentation.Controllers;
@@ -22,6 +24,7 @@ public sealed class PreferencesController(
     IUserContextAccessor<UserData> userContextAccessor) : ControllerBase
 {
     [HttpGet]
+    [ProducesEnvelope<UserPreferencesDto>]
     public async Task<IActionResult> GetAsync(CancellationToken ct)
     {
         var userId = userContextAccessor.Context.User!.Id;
@@ -31,6 +34,7 @@ public sealed class PreferencesController(
     }
 
     [HttpPut]
+    [ProducesEnvelope<UserPreferencesDto>]
     public async Task<IActionResult> UpsertAsync(UpsertPreferencesRequest request, CancellationToken ct)
     {
         var userId = userContextAccessor.Context.User!.Id;
