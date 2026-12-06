@@ -41,7 +41,9 @@ investimentos para saber que é um valor reportado, não um movimento `income`.
 - Construído: `pandora_guide` (`Host/Mcp/GuideTools.cs`), os três tópicos, as instruções do servidor e
   um teste de que as instruções citam o guia, o índice lista os tópicos, um tópico é servido e um
   desconhecido vira erro de tool.
-- Para depois: conferir no servidor as props dos tipos de bloco conhecidos do Notes (uma prop errada
-  ainda é salva), uma tool de upload de mídia, a aparência da página (largura, capa) e mais tópicos
+- Continuação no mesmo dia (branch `feat/notes-block-props`): criar e atualizar recusam uma prop que
+  um tipo de bloco conhecido do Notes não aceita, ou um valor errado (`BlockProps`,
+  [blocos §1](../../modules/notes/pt-BR/blocks.md)); o tópico `notes-blocks` diz isso.
+- Para depois: uma tool de upload de mídia, a aparência da página (largura, capa) e mais tópicos
   conforme os agentes precisarem.
 - Docs estáveis atualizadas: [Servidor MCP §5.4](../../architecture/pt-BR/mcp-server.md#54-o-guia).

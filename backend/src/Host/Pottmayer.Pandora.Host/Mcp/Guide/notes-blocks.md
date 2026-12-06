@@ -14,8 +14,10 @@ become headings, lists, to-dos and quotes) or `content`, a block document:
 
 - A block: `id` (unique in the page; 12 lowercase hex characters is what the editor makes), `type`,
   optional `props`, `content` (inlines) and `children` (blocks).
-- The server checks the **shape only**: valid JSON, ids unique, at most 2 MB, 10,000 blocks, 24 levels.
-  Wrong props are saved as sent and show up broken on screen, so follow the catalog below exactly.
+- The server checks the shape (valid JSON, ids unique, at most 2 MB, 10,000 blocks, 24 levels) and the
+  props of every type in the catalog below: a prop the type does not take, or a wrong value, is a
+  `Pages.InvalidContent` error that names the block and the prop. A null prop counts as absent. A type
+  not in the catalog is saved as sent.
 - **Updating:** `notes_update_page` replaces every block. Read with `notes_get_page`, keep the ids
   (comments and synced copies point at them), send everything back.
 - **Tags:** a `tags` block, first in the page: `{ "type": "tags", "props": { "tags": ["dotnet"] } }`
