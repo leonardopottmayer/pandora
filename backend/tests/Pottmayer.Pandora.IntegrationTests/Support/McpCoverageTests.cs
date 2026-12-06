@@ -18,13 +18,14 @@ public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factor
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
-        ["notes", "communications", "files", "channels", "integrations"];
+        ["communications", "files", "channels", "integrations"];
 
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
     private static readonly Dictionary<string, string> Exclusions = new()
     {
         ["finances.analytics.update"] = "How each chart card is drawn: layout of the web screen, not data.",
         ["finances.attachments.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
+        ["notes.media.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
     };
 
     [Fact]

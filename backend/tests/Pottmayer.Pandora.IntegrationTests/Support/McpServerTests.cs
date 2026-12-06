@@ -148,6 +148,32 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Notes_tools_write_text_and_a_title_edit_keeps_the_blocks()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var created = await client.CallToolAsync("notes_create_page", new Dictionary<string, object?>
+        {
+            ["title"] = "Trip", ["text"] = "# Plan\n- book the flight",
+        });
+        var pageId = created.StructuredContent!.Value.GetProperty("id").GetGuid();
+        await client.CallToolAsync("notes_append_to_page", new Dictionary<string, object?>
+        {
+            ["id"] = pageId, ["text"] = "- pack",
+        });
+        var renamed = await client.CallToolAsync("notes_update_page", new Dictionary<string, object?>
+        {
+            ["id"] = pageId, ["title"] = "Trip to Lisbon",
+        });
+
+        var page = renamed.StructuredContent!.Value;
+        Assert.Equal("Trip to Lisbon", page.GetProperty("title").GetString());
+        var blocks = page.GetProperty("content").GetProperty("blocks").GetRawText();
+        Assert.Contains("book the flight", blocks);
+        Assert.Contains("pack", blocks);
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

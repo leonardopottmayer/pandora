@@ -6,6 +6,7 @@ using Pottmayer.Pandora.Modules.Agenda.Presentation.DI;
 using Pottmayer.Pandora.Modules.Finances.Presentation.DI;
 using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Pandora.Modules.Notes.Presentation.DI;
 using Pottmayer.Tars.Ai.Mcp.DI;
 
 namespace Pottmayer.Pandora.Host.Mcp;
@@ -32,7 +33,8 @@ internal static class McpRegistration
             .AddTarsMcpPermissions()
             .AddAgendaMcpTools()
             .AddFinancesMcpTools()
-            .AddGoalsMcpTools();
+            .AddGoalsMcpTools()
+            .AddNotesMcpTools();
         return services;
     }
 
