@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Pottmayer.Tars.Security.Authorization.Abstractions;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 
 namespace Pottmayer.Pandora.Modules.Identity.Infrastructure.Security;
@@ -31,8 +32,10 @@ internal sealed class ApiKeyUsageMiddleware(
     {
         try
         {
-            // The route template, so the log reads as what was done ("/api/v{version}/notes/pages/{id}"), not which id.
-            var operation = http.GetEndpoint() is RouteEndpoint route ? "/" + route.RoutePattern.RawText : http.Request.Path.Value ?? "/";
+            // The route template, so the log reads as what was done ("/api/v{version}/notes/pages/{id}"), not which id,
+            // unless the endpoint named the operation (the MCP tool called).
+            var operation = http.Items[ApiKeyUsageLog.OperationItem] as string
+                ?? (http.GetEndpoint() is RouteEndpoint route ? "/" + route.RoutePattern.RawText : http.Request.Path.Value ?? "/");
             var durationMs = (int)timeProvider.GetElapsedTime(started).TotalMilliseconds;
 
             await using var scope = scopes.CreateAsyncScope();

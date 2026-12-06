@@ -10,7 +10,7 @@
 ## 1. What it is
 
 An **API key** lets something other than the user's browser session call Pandora **on the user's
-behalf**: an AI agent through the MCP server, a script or integration calling the REST API, an OData
+behalf**: an AI agent through the [MCP server](../../../architecture/en/mcp-server.md), a script or integration calling the REST API, an OData
 client, and Pandora Desktop. Every one of them uses the **same kind of key**, managed on **one screen**.
 
 A key:
@@ -129,7 +129,7 @@ with `Retry-After`. Sessions keep the per-user `/api` limit.
 
 Every request authenticated with a key writes one row: method, **operation**, status, duration, IP,
 user agent, time. *Operation* is the route template (`GET /notes/pages/{id}`) or, for the MCP endpoint,
-the tool name (`mcp notes.edit_page`), so the log reads as "what the agent did", not as a wall of
+the tool name (`mcp notes_update_page`), so the log reads as "what the agent did", not as a wall of
 `POST /mcp`.
 
 - Written **after** the response is sent (`Response.OnCompleted`), in a scope of its own: the client

@@ -10,7 +10,7 @@
 ## 1. O que é
 
 Uma **chave de API** permite que algo que não seja a sessão do navegador chame o Pandora **em nome do
-usuário**: um agente de IA pelo servidor MCP, um script ou integração chamando a API REST, um cliente
+usuário**: um agente de IA pelo [servidor MCP](../../../architecture/pt-BR/mcp-server.md), um script ou integração chamando a API REST, um cliente
 OData e o Pandora Desktop. Todos usam o **mesmo tipo de chave**, gerenciado em **uma tela só**.
 
 Uma chave:
@@ -129,7 +129,7 @@ do usuário. Acima do limite: **429** com `Retry-After`. Sessões continuam com 
 
 Cada requisição autenticada com chave grava uma linha: método, **operação**, status, duração, IP, user
 agent e horário. *Operação* é o template da rota (`GET /notes/pages/{id}`) ou, no endpoint do MCP, o
-nome da ferramenta (`mcp notes.edit_page`). Assim o histórico mostra "o que o agente fez", e não uma
+nome da ferramenta (`mcp notes_update_page`). Assim o histórico mostra "o que o agente fez", e não uma
 parede de `POST /mcp`.
 
 - Gravado **depois** que a resposta sai (`Response.OnCompleted`), num escopo próprio: o cliente nunca

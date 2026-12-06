@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.HttpOverrides;
 using Pottmayer.Pandora.Host;
 using Pottmayer.Pandora.Host.Localization;
+using Pottmayer.Pandora.Host.Mcp;
 using Pottmayer.Pandora.Host.OpenApi;
 using Pottmayer.Pandora.Host.RateLimiting;
 using Pottmayer.Pandora.Modules.Identity.Application.DI;
@@ -152,6 +153,9 @@ builder.Services.AddApiVersioning(options =>
 // API reference: the OpenAPI document, Scalar and Swagger UI under /api/docs.
 builder.Services.AddPandoraOpenApi();
 
+// MCP server: the modules' tools for agents, under /api/mcp with an API key.
+builder.Services.AddPandoraMcp();
+
 // Forwarded headers (running behind a reverse proxy: nginx now, Cloudflare in phase 2).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -226,6 +230,7 @@ app.UseTarsUserContext();
 // Controllers
 app.MapControllers();
 app.MapPandoraApiDocs();
+app.MapPandoraMcp();
 
 app.Run();
 
