@@ -38,6 +38,10 @@ public sealed class WorkItem : AggregateRoot<Guid>
     public string? Description { get; private set; }
     public string? AcceptanceCriteria { get; private set; }
     public Guid StateId { get; private set; }
+
+    /// <summary>Why the item got to its state, one of the transition's reasons; null when none was given.</summary>
+    public string? Reason { get; private set; }
+
     public short? Priority { get; private set; }
     public Guid? AssigneeId { get; private set; }
     public Guid? ReporterId { get; private set; }
@@ -49,6 +53,10 @@ public sealed class WorkItem : AggregateRoot<Guid>
     public DateOnly? DueDate { get; private set; }
     public DateOnly? TargetDate { get; private set; }
     public string[] Tags { get; private set; } = [];
+
+    /// <summary>The custom field values as a JSON object keyed by field id (prj007), already checked against the fields.</summary>
+    public string Custom { get; private set; } = "{}";
+
     public int Version { get; private set; } = 1;
     public Guid CreatedBy { get; private set; }
     public DateTimeOffset StateChangedAt { get; private set; }
@@ -95,6 +103,23 @@ public sealed class WorkItem : AggregateRoot<Guid>
         ParentId = parentId;
         UpdatedAt = now;
         return null;
+    }
+
+    /// <summary>Sets the reason of the item's state; the handler checks it against the workflow first.</summary>
+    public void SetReason(string? reason) => Reason = reason;
+
+    /// <summary>Sets the custom field values; the handler checks them against the type's fields first.</summary>
+    public void SetCustom(string custom) => Custom = custom;
+
+    /// <summary>Moves the item to another state of its type, as when its state is removed from the workflow.</summary>
+    public void MoveToState(WorkflowState state, TimeProvider timeProvider)
+    {
+        var now = timeProvider.GetUtcNow();
+        StateId = state.Id;
+        Reason = null;
+        StateChangedAt = now;
+        ClosedAt = state.Category == StateCategory.Completed ? now : null;
+        UpdatedAt = now;
     }
 
     /// <summary>Marks a change that is not a field of the item itself (a comment, an attachment).</summary>

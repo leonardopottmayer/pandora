@@ -33,16 +33,30 @@ public sealed class CreateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             if (await ItemRules.CheckParentAsync(ctx, project.Id, type, input.ParentId, null, token) is { } parentError)
                 return Result<WorkItemDto>.Failure([parentError]);
 
+            var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
+            var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
+            var custom = await CustomValues.ApplyAsync(
+                ctx, project.Id, type, fields, await fieldRepository.ListTypeFieldsAsync(project.Id, token), null, input.Custom, token);
+            if (custom.IsFailure) return Result<WorkItemDto>.Failure([.. custom.Errors]);
+            if (WorkflowRules.CheckTransition(type, null, state, input.Reason) is { } transitionError)
+                return Result<WorkItemDto>.Failure([transitionError]);
+            // A new item's description starts from its type's template when none was given.
+            var itemFields = input.Fields.Description is null && type.DescriptionTemplate is { } template
+                ? input.Fields with { Description = template }
+                : input.Fields;
+
             var items = ctx.AcquireRepository<IWorkItemRepository>();
             var number = await ctx.AcquireRepository<IProjectRepository>().NextItemNumberAsync(project.Id, token);
-            var created = WorkItem.Create(project.Id, number, type.Id, input.ParentId, state, input.Fields, input.UserId, timeProvider);
+            var created = WorkItem.Create(project.Id, number, type.Id, input.ParentId, state, itemFields, input.UserId, timeProvider);
             if (created.IsFailure) return Result<WorkItemDto>.Failure([.. created.Errors]);
             var item = created.Value!;
+            item.SetReason(input.Reason);
+            item.SetCustom(custom.Value!);
             await items.AddAsync(item, token);
 
             var parentNumber = input.ParentId is { } pid ? (await items.NumbersAsync([pid], token))[pid] : (int?)null;
             var parentKey = parentNumber is { } n ? $"{project.Key}-{n}" : null;
-            var changes = ItemChanges.Diff(null, ItemChanges.Snapshot(item, types, parentKey));
+            var changes = ItemChanges.Diff(null, ItemChanges.Snapshot(item, types, parentKey, fields));
             await ctx.AcquireRepository<IItemRevisionRepository>().AddAsync(ItemRevision.Create(item.Id, input.UserId, changes, timeProvider), token);
 
             return Result<WorkItemDto>.Success(WorkItemDto.From(item, project.Key, parentNumber));

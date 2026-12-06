@@ -6,19 +6,21 @@ namespace Pottmayer.Pandora.Modules.Projects.Application.Services;
 
 /// <summary>
 /// What a revision records: the item's fields as readable text before and after a change (a state's name, a parent's
-/// key, rich text as plain text), and the fields that differ.
+/// key, rich text as plain text), and the fields that differ. A custom field's key is <c>custom:{fieldId}</c>.
 /// </summary>
 public static class ItemChanges
 {
-    public static IReadOnlyDictionary<string, string?> Snapshot(WorkItem item, IReadOnlyList<ItemType> types, string? parentKey)
+    public static IReadOnlyDictionary<string, string?> Snapshot(
+        WorkItem item, IReadOnlyList<ItemType> types, string? parentKey, IReadOnlyList<CustomField>? fields = null)
     {
         var type = types.FirstOrDefault(t => t.Id == item.ItemTypeId);
-        return new Dictionary<string, string?>
+        var snapshot = new Dictionary<string, string?>
         {
             ["type"] = type?.Name,
             ["parent"] = parentKey,
             ["title"] = item.Title,
             ["state"] = type?.FindState(item.StateId)?.Name,
+            ["reason"] = item.Reason,
             ["description"] = Text(RichText.ToText(item.Description)),
             ["acceptanceCriteria"] = Text(RichText.ToText(item.AcceptanceCriteria)),
             ["priority"] = item.Priority?.ToString(CultureInfo.InvariantCulture),
@@ -32,6 +34,14 @@ public static class ItemChanges
             ["targetDate"] = item.TargetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ["tags"] = item.Tags.Length == 0 ? null : string.Join(", ", item.Tags),
         };
+        AddCustom(snapshot, item, fields ?? []);
+        return snapshot;
+    }
+
+    /// <summary>Adds each custom value as readable text under <c>custom:{fieldId}</c>.</summary>
+    private static void AddCustom(Dictionary<string, string?> snapshot, WorkItem item, IReadOnlyList<CustomField> fields)
+    {
+        // J2 contract stub: the custom fields agent fills this in.
     }
 
     /// <summary>The fields whose value differs, in the snapshot's order. With no <paramref name="before"/>, every set field.</summary>

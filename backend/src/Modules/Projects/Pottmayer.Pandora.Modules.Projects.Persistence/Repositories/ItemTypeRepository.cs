@@ -9,5 +9,5 @@ namespace Pottmayer.Pandora.Modules.Projects.Persistence.Repositories;
 public sealed class ItemTypeRepository(IDataContextAccessor accessor) : StandardRepository<ItemType, Guid>(accessor), IItemTypeRepository
 {
     public async Task<IReadOnlyList<ItemType>> ListForProjectAsync(Guid projectId, CancellationToken ct = default) =>
-        await Set.Include(t => t.States).Where(t => t.ProjectId == projectId).OrderBy(t => t.Position).ToListAsync(ct);
+        await Set.Include(t => t.States).Include(t => t.Transitions).Where(t => t.ProjectId == projectId).OrderBy(t => t.Position).ToListAsync(ct);
 }

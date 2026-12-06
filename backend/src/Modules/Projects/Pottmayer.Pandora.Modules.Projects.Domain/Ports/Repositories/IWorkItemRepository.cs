@@ -18,4 +18,9 @@ public interface IWorkItemRepository : IStandardRepository<WorkItem, Guid>
     Task<IReadOnlyList<Guid>> AncestorIdsAsync(Guid itemId, CancellationToken ct = default);
 
     Task<IReadOnlyDictionary<Guid, int>> NumbersAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+
+    /// <summary>The items in one workflow state, tracked so they can be moved.</summary>
+    Task<IReadOnlyList<WorkItem>> ListInStateAsync(Guid stateId, CancellationToken ct = default);
+
+    Task<bool> AnyOfTypeAsync(Guid itemTypeId, CancellationToken ct = default);
 }

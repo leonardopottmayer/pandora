@@ -35,14 +35,25 @@ public sealed class UpdateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             if (await ItemRules.CheckParentAsync(ctx, project.Id, type, input.ParentId, item.Id, token) is { } parentError)
                 return Result<WorkItemDto>.Failure([parentError]);
 
+            var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
+            var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
+            var custom = await CustomValues.ApplyAsync(
+                ctx, project.Id, type, fields, await fieldRepository.ListTypeFieldsAsync(project.Id, token), item.Custom, input.Custom, token);
+            if (custom.IsFailure) return Result<WorkItemDto>.Failure([.. custom.Errors]);
+            var reason = WorkflowRules.NextReason(item.StateId, state, input.Reason, item.Reason);
+            if (WorkflowRules.CheckTransition(type, item.StateId, state, reason) is { } transitionError)
+                return Result<WorkItemDto>.Failure([transitionError]);
+
             var items = ctx.AcquireRepository<IWorkItemRepository>();
             var numbers = await items.NumbersAsync(new[] { item.ParentId, input.ParentId }.OfType<Guid>(), token);
             string? KeyOf(Guid? id) => id is { } x && numbers.TryGetValue(x, out var n) ? $"{project.Key}-{n}" : null;
 
-            var before = ItemChanges.Snapshot(item, types, KeyOf(item.ParentId));
+            var before = ItemChanges.Snapshot(item, types, KeyOf(item.ParentId), fields);
             if (item.Edit(type.Id, input.ParentId, state, input.Fields, timeProvider) is { } error)
                 return Result<WorkItemDto>.Failure([error]);
-            var changes = ItemChanges.Diff(before, ItemChanges.Snapshot(item, types, KeyOf(item.ParentId)));
+            item.SetReason(reason);
+            item.SetCustom(custom.Value!);
+            var changes = ItemChanges.Diff(before, ItemChanges.Snapshot(item, types, KeyOf(item.ParentId), fields));
 
             if (changes.Count > 0)
             {

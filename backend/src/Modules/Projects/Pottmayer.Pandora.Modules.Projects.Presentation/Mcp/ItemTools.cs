@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
@@ -33,6 +34,10 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
 {
     private const string TextHint = "Plain text: one line per paragraph; # for headings, - or 1. for lists.";
 
+    private const string ReasonHint = "One of the reasons of the transition into the state, from the type's transitions in projects_get_project.";
+
+    private const string CustomHint = "Custom field values keyed by field id, from the type's fields in projects_get_project.";
+
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "projects_list_items", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
@@ -61,12 +66,14 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
         [Description("1 (highest) to 4.")] short? priority = null,
         decimal? storyPoints = null, decimal? originalWork = null, decimal? remainingWork = null, decimal? completedWork = null,
         DateOnly? startDate = null, DateOnly? dueDate = null, DateOnly? targetDate = null, string[]? tags = null,
+        [Description(ReasonHint)] string? reason = null,
+        [Description(CustomHint)] Dictionary<Guid, JsonElement>? custom = null,
         CancellationToken ct = default)
     {
         var parentId = parentKey is null ? null : (Guid?)(await GetItemAsync(parentKey, ct)).Id;
         var fields = new WorkItemFields(title, Blocks(description), Blocks(acceptanceCriteria), priority, null, storyPoints, originalWork,
             remainingWork, completedWork, startDate, dueDate, targetDate, tags ?? []);
-        return (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, projectKey, itemTypeId, parentId, stateId, fields)), ct)).Unwrap();
+        return (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, projectKey, itemTypeId, parentId, stateId, fields, reason, custom)), ct)).Unwrap();
     }
 
     [McpServerTool(Name = "projects_update_item", OpenWorld = false, UseStructuredContent = true)]
@@ -83,6 +90,8 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
         decimal? storyPoints = null, decimal? originalWork = null, decimal? remainingWork = null, decimal? completedWork = null,
         DateOnly? startDate = null, DateOnly? dueDate = null, DateOnly? targetDate = null,
         [Description("Replaces every tag; an empty list clears them.")] string[]? tags = null,
+        [Description(ReasonHint + " Without a state change, leaving it out keeps the current reason.")] string? reason = null,
+        [Description(CustomHint + " Only the fields given change; null clears one.")] Dictionary<Guid, JsonElement>? custom = null,
         CancellationToken ct = default)
     {
         var item = await GetItemAsync(itemKey, ct);
@@ -100,7 +109,7 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
             remainingWork ?? item.RemainingWork, completedWork ?? item.CompletedWork, startDate ?? item.StartDate,
             dueDate ?? item.DueDate, targetDate ?? item.TargetDate, tags ?? [.. item.Tags]);
         return (await sender.Send(new UpdateItemCommand(new UpdateItemInput(
-            UserId, itemKey, item.Version, itemTypeId ?? item.ItemTypeId, parentId, stateId ?? item.StateId, fields)), ct)).Unwrap();
+            UserId, itemKey, item.Version, itemTypeId ?? item.ItemTypeId, parentId, stateId ?? item.StateId, fields, reason, custom)), ct)).Unwrap();
     }
 
     [McpServerTool(Name = "projects_delete_item", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]

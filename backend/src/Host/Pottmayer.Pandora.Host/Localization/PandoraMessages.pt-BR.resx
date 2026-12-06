@@ -215,4 +215,76 @@
   <data name="Items.FileTooLarge" xml:space="preserve">
     <value>O arquivo passa de 25 MB.</value>
   </data>
+  <data name="Process.LevelNotFound" xml:space="preserve">
+    <value>O nível de backlog não foi encontrado.</value>
+  </data>
+  <data name="Process.TypeNotFound" xml:space="preserve">
+    <value>O tipo de item não foi encontrado.</value>
+  </data>
+  <data name="Process.StateNotFound" xml:space="preserve">
+    <value>O estado do fluxo não foi encontrado.</value>
+  </data>
+  <data name="Process.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Process.InvalidColor" xml:space="preserve">
+    <value>A cor precisa ser hexadecimal, como #3366FF.</value>
+  </data>
+  <data name="Process.InvalidLevel" xml:space="preserve">
+    <value>Só níveis de portfólio podem ser criados ou removidos; o projeto mantém um nível de requisito e um de tarefa.</value>
+  </data>
+  <data name="Process.LevelInUse" xml:space="preserve">
+    <value>Ainda há tipos de item neste nível. Mova ou exclua os tipos antes.</value>
+  </data>
+  <data name="Process.TypeInUse" xml:space="preserve">
+    <value>Existem itens deste tipo. Desative o tipo ou mova os itens para outro tipo.</value>
+  </data>
+  <data name="Process.InvalidParents" xml:space="preserve">
+    <value>Os pais permitidos precisam ser outros tipos do mesmo projeto.</value>
+  </data>
+  <data name="Process.InvalidHiddenField" xml:space="preserve">
+    <value>Só campos de sistema opcionais podem ser ocultados; título, estado e pai sempre aparecem.</value>
+  </data>
+  <data name="Process.CategoryRequired" xml:space="preserve">
+    <value>O fluxo precisa de pelo menos um estado em cada categoria, de proposto a concluído.</value>
+  </data>
+  <data name="Process.InvalidTargetState" xml:space="preserve">
+    <value>Os itens precisam ir para outro estado do mesmo tipo.</value>
+  </data>
+  <data name="Process.InvalidTransition" xml:space="preserve">
+    <value>Uma transição liga dois estados diferentes do tipo, uma única vez, e cada motivo tem de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Fields.NotFound" xml:space="preserve">
+    <value>O campo personalizado não foi encontrado.</value>
+  </data>
+  <data name="Fields.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Fields.NameTaken" xml:space="preserve">
+    <value>Outro campo deste projeto já usa este nome.</value>
+  </data>
+  <data name="Fields.InvalidType" xml:space="preserve">
+    <value>O tipo de campo não é suportado.</value>
+  </data>
+  <data name="Fields.InvalidConfig" xml:space="preserve">
+    <value>As configurações do campo não combinam com o tipo dele.</value>
+  </data>
+  <data name="Fields.InvalidDefault" xml:space="preserve">
+    <value>O valor padrão não combina com o campo.</value>
+  </data>
+  <data name="Items.TransitionNotAllowed" xml:space="preserve">
+    <value>O fluxo não permite mover o item do estado atual para esse.</value>
+  </data>
+  <data name="Items.InvalidReason" xml:space="preserve">
+    <value>O motivo não é um dos motivos desta transição.</value>
+  </data>
+  <data name="Items.UnknownField" xml:space="preserve">
+    <value>Um campo personalizado não pertence ao tipo do item.</value>
+  </data>
+  <data name="Items.FieldRequired" xml:space="preserve">
+    <value>Um campo personalizado obrigatório está sem valor.</value>
+  </data>
+  <data name="Items.InvalidFieldValue" xml:space="preserve">
+    <value>O valor de um campo personalizado não combina com o campo.</value>
+  </data>
 </root>

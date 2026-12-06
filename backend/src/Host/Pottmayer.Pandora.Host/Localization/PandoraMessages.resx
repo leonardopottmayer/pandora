@@ -215,4 +215,76 @@
   <data name="Items.FileTooLarge" xml:space="preserve">
     <value>The file is larger than 25 MB.</value>
   </data>
+  <data name="Process.LevelNotFound" xml:space="preserve">
+    <value>The backlog level was not found.</value>
+  </data>
+  <data name="Process.TypeNotFound" xml:space="preserve">
+    <value>The item type was not found.</value>
+  </data>
+  <data name="Process.StateNotFound" xml:space="preserve">
+    <value>The workflow state was not found.</value>
+  </data>
+  <data name="Process.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Process.InvalidColor" xml:space="preserve">
+    <value>The color must be a hex color such as #3366FF.</value>
+  </data>
+  <data name="Process.InvalidLevel" xml:space="preserve">
+    <value>Only portfolio levels can be added or removed; a project keeps one requirement and one task level.</value>
+  </data>
+  <data name="Process.LevelInUse" xml:space="preserve">
+    <value>Item types still belong to this level. Move or delete them first.</value>
+  </data>
+  <data name="Process.TypeInUse" xml:space="preserve">
+    <value>Items of this type exist. Disable the type instead, or move its items to another type.</value>
+  </data>
+  <data name="Process.InvalidParents" xml:space="preserve">
+    <value>Allowed parents must be other types of the same project.</value>
+  </data>
+  <data name="Process.InvalidHiddenField" xml:space="preserve">
+    <value>Only optional system fields can be hidden; title, state and parent are always shown.</value>
+  </data>
+  <data name="Process.CategoryRequired" xml:space="preserve">
+    <value>A workflow needs at least one state in each category from proposed to completed.</value>
+  </data>
+  <data name="Process.InvalidTargetState" xml:space="preserve">
+    <value>The items must move to another state of the same type.</value>
+  </data>
+  <data name="Process.InvalidTransition" xml:space="preserve">
+    <value>A transition joins two different states of the type, once, and each reason has 1 to 60 characters.</value>
+  </data>
+  <data name="Fields.NotFound" xml:space="preserve">
+    <value>The custom field was not found.</value>
+  </data>
+  <data name="Fields.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Fields.NameTaken" xml:space="preserve">
+    <value>Another field of this project already uses this name.</value>
+  </data>
+  <data name="Fields.InvalidType" xml:space="preserve">
+    <value>The field type is not supported.</value>
+  </data>
+  <data name="Fields.InvalidConfig" xml:space="preserve">
+    <value>The field settings do not fit its type.</value>
+  </data>
+  <data name="Fields.InvalidDefault" xml:space="preserve">
+    <value>The default value does not fit the field.</value>
+  </data>
+  <data name="Items.TransitionNotAllowed" xml:space="preserve">
+    <value>The workflow does not allow moving the item from its state to that one.</value>
+  </data>
+  <data name="Items.InvalidReason" xml:space="preserve">
+    <value>The reason is not one of the reasons of this transition.</value>
+  </data>
+  <data name="Items.UnknownField" xml:space="preserve">
+    <value>A custom field is not on the item's type.</value>
+  </data>
+  <data name="Items.FieldRequired" xml:space="preserve">
+    <value>A required custom field has no value.</value>
+  </data>
+  <data name="Items.InvalidFieldValue" xml:space="preserve">
+    <value>A custom field value does not fit its field.</value>
+  </data>
 </root>

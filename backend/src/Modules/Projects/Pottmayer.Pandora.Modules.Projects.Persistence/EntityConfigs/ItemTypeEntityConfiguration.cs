@@ -19,10 +19,14 @@ internal sealed class ItemTypeEntityConfiguration : IEntityTypeConfiguration<Ite
         builder.Property(t => t.Icon).HasColumnName("icon").HasMaxLength(40);
         builder.Property(t => t.Color).HasColumnName("color").HasMaxLength(7).IsRequired();
         builder.Property(t => t.AllowedParentTypeIds).HasColumnName("allowed_parent_type_ids").HasColumnType("uuid[]").IsRequired();
+        builder.Property(t => t.DescriptionTemplate).HasColumnName("description_template");
+        builder.Property(t => t.HiddenSystemFields).HasColumnName("hidden_system_fields").HasColumnType("text[]").IsRequired();
         builder.Property(t => t.IsEnabled).HasColumnName("is_enabled").IsRequired();
         builder.Property(t => t.Position).HasColumnName("position").IsRequired();
 
         builder.HasMany(t => t.States).WithOne().HasForeignKey(s => s.ItemTypeId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(t => t.States).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(t => t.Transitions).WithOne().HasForeignKey(x => x.ItemTypeId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(t => t.Transitions).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

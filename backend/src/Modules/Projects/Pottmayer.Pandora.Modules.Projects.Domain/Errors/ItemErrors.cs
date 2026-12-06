@@ -48,4 +48,19 @@ public static class ItemErrors
 
     public static Error FileTooLarge =>
         Error.Validation("Items.FileTooLarge", "The file is larger than 25 MB.");
+
+    public static Error TransitionNotAllowed =>
+        Error.Validation("Items.TransitionNotAllowed", "The workflow does not allow moving the item from its state to that one.");
+
+    public static Error InvalidReason =>
+        Error.Validation("Items.InvalidReason", "The reason is not one of the reasons of this transition.");
+
+    public static Error UnknownField =>
+        Error.Validation("Items.UnknownField", "A custom field is not on the item's type.");
+
+    public static Error FieldRequired =>
+        Error.Validation("Items.FieldRequired", "A required custom field has no value.");
+
+    public static Error InvalidFieldValue =>
+        Error.Validation("Items.InvalidFieldValue", "A custom field value does not fit its field.");
 }

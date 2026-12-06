@@ -21,6 +21,7 @@ internal sealed class WorkItemEntityConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(i => i.Description).HasColumnName("description").HasColumnType("jsonb");
         builder.Property(i => i.AcceptanceCriteria).HasColumnName("acceptance_criteria").HasColumnType("jsonb");
         builder.Property(i => i.StateId).HasColumnName("state_id").IsRequired();
+        builder.Property(i => i.Reason).HasColumnName("reason").HasMaxLength(60);
         builder.Property(i => i.Priority).HasColumnName("priority");
         builder.Property(i => i.AssigneeId).HasColumnName("assignee_id");
         builder.Property(i => i.ReporterId).HasColumnName("reporter_id");
@@ -32,6 +33,7 @@ internal sealed class WorkItemEntityConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(i => i.DueDate).HasColumnName("due_date");
         builder.Property(i => i.TargetDate).HasColumnName("target_date");
         builder.Property(i => i.Tags).HasColumnName("tags").HasColumnType("text[]").IsRequired();
+        builder.Property(i => i.Custom).HasColumnName("custom").HasColumnType("jsonb").IsRequired();
         builder.Property(i => i.Version).HasColumnName("version").IsConcurrencyToken().IsRequired();
         builder.Property(i => i.CreatedBy).HasColumnName("created_by").IsRequired();
         builder.Property(i => i.StateChangedAt).HasColumnName("state_changed_at").IsRequired();

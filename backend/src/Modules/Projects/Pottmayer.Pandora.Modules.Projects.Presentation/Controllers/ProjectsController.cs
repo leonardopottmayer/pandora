@@ -97,5 +97,5 @@ public sealed class ProjectsController(
     public async Task<IActionResult> CreateItemAsync(string key, CreateItemRequest r, CancellationToken ct)
         => (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, key, r.ItemTypeId, r.ParentId, r.StateId, new WorkItemFields(
             r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork, r.RemainingWork,
-            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []))), ct)).ToActionResult(errorMapper);
+            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom)), ct)).ToActionResult(errorMapper);
 }

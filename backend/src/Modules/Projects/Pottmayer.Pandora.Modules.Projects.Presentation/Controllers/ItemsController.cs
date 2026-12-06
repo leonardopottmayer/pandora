@@ -58,7 +58,7 @@ public sealed class ItemsController(
     public async Task<IActionResult> UpdateAsync(string itemKey, UpdateItemRequest r, CancellationToken ct)
         => (await sender.Send(new UpdateItemCommand(new UpdateItemInput(UserId, itemKey, r.Version, r.ItemTypeId, r.ParentId, r.StateId,
             new WorkItemFields(r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork,
-                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []))), ct)).ToActionResult(errorMapper);
+                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom)), ct)).ToActionResult(errorMapper);
 
     [HttpDelete]
     [ProducesEnvelope<bool>]

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
 using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
@@ -9,8 +10,11 @@ namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 
 /// <param name="Fields">Description and acceptance criteria are block documents (<c>{ "version": 1, "blocks": [...] }</c>).</param>
 /// <param name="StateId">Null starts the item in its type's first state.</param>
+/// <param name="Reason">One of the reasons of the move into the first state, when the workflow lists any.</param>
+/// <param name="Custom">Custom field values by field id; fields left out start with the type's default.</param>
 public sealed record CreateItemInput(
-    Guid UserId, string ProjectKey, Guid ItemTypeId, Guid? ParentId, Guid? StateId, WorkItemFields Fields);
+    Guid UserId, string ProjectKey, Guid ItemTypeId, Guid? ParentId, Guid? StateId, WorkItemFields Fields, string? Reason = null,
+    IReadOnlyDictionary<Guid, JsonElement>? Custom = null);
 
 /// <summary>Creates a work item with the project's next number, and its first revision.</summary>
 [RequiresPermission(ProjectsPermissions.Items.Create)]

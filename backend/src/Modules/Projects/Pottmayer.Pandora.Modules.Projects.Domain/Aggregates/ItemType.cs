@@ -3,7 +3,7 @@ using Pottmayer.Tars.Core.Ddd;
 
 namespace Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
 
-/// <summary>A work item type of a project (prj004) with its workflow states (prj005).</summary>
+/// <summary>A work item type of a project (prj004) with its workflow states (prj005) and transitions (prj006).</summary>
 public sealed class ItemType : AggregateRoot<Guid>
 {
     public Guid ProjectId { get; private set; }
@@ -15,11 +15,22 @@ public sealed class ItemType : AggregateRoot<Guid>
     /// <summary>The types an item of this type may sit under; empty means it sits at the top.</summary>
     public Guid[] AllowedParentTypeIds { get; private set; } = [];
 
+    /// <summary>The block document a new item's description starts with; null starts it empty.</summary>
+    public string? DescriptionTemplate { get; private set; }
+
+    /// <summary>The system fields the type's form hides (<see cref="ValueObjects.SystemFields.Hideable"/>).</summary>
+    public string[] HiddenSystemFields { get; private set; } = [];
+
     public bool IsEnabled { get; private set; } = true;
     public int Position { get; private set; }
 
     private readonly List<WorkflowState> _states = [];
     public IReadOnlyList<WorkflowState> States => _states;
+
+    private readonly List<Transition> _transitions = [];
+
+    /// <summary>The allowed moves between the type's states; none means any state can go to any state.</summary>
+    public IReadOnlyList<Transition> Transitions => _transitions;
 
     private ItemType() { }
 

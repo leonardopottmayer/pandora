@@ -40,4 +40,10 @@ public sealed class WorkItemRepository(IDataContextAccessor accessor) : Standard
         var list = ids.Distinct().ToList();
         return await Set.Where(i => list.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Number, ct);
     }
+
+    public async Task<IReadOnlyList<WorkItem>> ListInStateAsync(Guid stateId, CancellationToken ct = default) =>
+        await Set.Where(i => i.StateId == stateId).OrderBy(i => i.Number).ToListAsync(ct);
+
+    public Task<bool> AnyOfTypeAsync(Guid itemTypeId, CancellationToken ct = default) =>
+        Set.AnyAsync(i => i.ItemTypeId == itemTypeId, ct);
 }

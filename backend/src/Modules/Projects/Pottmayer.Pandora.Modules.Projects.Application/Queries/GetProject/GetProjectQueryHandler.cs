@@ -27,8 +27,12 @@ public sealed class GetProjectQueryHandler(IUnitOfWorkFactory factory) : QueryHa
             var project = access.Value!;
             var levels = await ctx.AcquireRepository<IBacklogLevelRepository>().ListForProjectAsync(project.Id, token);
             var types = await ctx.AcquireRepository<IItemTypeRepository>().ListForProjectAsync(project.Id, token);
+            var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
+            var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
+            var typeFields = await fieldRepository.ListTypeFieldsAsync(project.Id, token);
             return Result<ProjectDetailDto>.Success(new ProjectDetailDto(
-                ProjectDto.From(project, input.UserId), [.. levels.Select(BacklogLevelDto.From)], [.. types.Select(ItemTypeDto.From)]));
+                ProjectDto.From(project, input.UserId), [.. levels.Select(BacklogLevelDto.From)],
+                [.. types.Select(t => ItemTypeDto.From(t, typeFields))], [.. fields.Select(CustomFieldDto.From)]));
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);
