@@ -2,8 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { Typography, theme } from 'antd'
 import { FileTextOutlined } from '@ant-design/icons'
 import { useBacklinks } from '../hooks/usePages'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import type { PageSummaryDto } from '../models'
+import { NotesIcon } from './NotesIcon'
 
 interface PageFooterProps {
   pageId: string
@@ -34,7 +35,7 @@ export function PageFooter({ pageId, pages, onOpenPage }: PageFooterProps) {
             style={{ border: 0, background: 'transparent' }}
             onClick={() => onOpenPage(row.id)}
           >
-            <span className="w-5 shrink-0 text-center">{row.icon ?? <FileTextOutlined />}</span>
+            <span className="w-5 shrink-0 text-center"><NotesIcon icon={row.icon} fallback={<FileTextOutlined />} /></span>
             <Typography.Text className="flex-1 truncate">{row.title || t('notes.untitled')}</Typography.Text>
             {row.hint && <Typography.Text type="secondary" className="shrink-0 text-xs">{row.hint}</Typography.Text>}
           </button>

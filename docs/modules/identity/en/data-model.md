@@ -20,7 +20,9 @@ Migrations live in `migrations/migrations/identity/`.
 | idt006 | `mfa_credential` | Encrypted TOTP secret |
 | idt007 | `mfa_recovery_code` | Single-use backup codes |
 | idt008 | `mfa_challenge` | Sign-in step-up challenge tokens |
-| idt009 | `device` | Paired devices and their key hashes |
+| idt009 | `device` | Paired computers (each points to its key) |
+| idt010 | `api_key` | API keys: hash, kind, access, permissions, expiry |
+| idt011 | `api_key_request` | Usage log of every request made with a key |
 
 ---
 
@@ -112,7 +114,7 @@ Same shape — a single-use, hashed, expiring token tied to a user.
 
 ## idt009_device
 
-A paired client calling the API with its own key — see [Devices](devices.md).
+A paired computer; its key lives in idt010 — see [Devices](devices.md).
 
 | Column | Type | Notes |
 |---|---|---|
@@ -121,8 +123,43 @@ A paired client calling the API with its own key — see [Devices](devices.md).
 | `name` | varchar(100) NOT NULL | e.g. the computer's name |
 | `platform` | varchar(20) NOT NULL | `chk_idt009_platform`: `windows` \| `linux` \| `macos` \| `android` \| `ios` |
 | `form` | varchar(20) NOT NULL | `chk_idt009_form`: `desktop` \| `headless` \| `mobile` |
-| `key_hash` | varchar(64) NOT NULL | SHA-256 of the key; **unique** |
-| `scopes` | text[] NOT NULL | granted scopes (`files.agent`); default `{}` |
+| `api_key_id` | uuid NULL | FK → idt010 `ON DELETE CASCADE`; unique `uq_idt009_api_key_id`; the device's `desktop` key (set for every row) |
 | `created_at` | timestamptz NOT NULL | |
-| `last_seen_at` | timestamptz NULL | last authenticated request, refreshed at most every 5 min |
-| `revoked_at` | timestamptz NULL | set on revoke; the key stops working |
+| `revoked_at` | timestamptz NULL | set on revoke, together with the key's |
+| `key_hash`, `scopes`, `last_seen_at` | — | **unused** since the move to idt010 (2026-12-08); `key_hash` became nullable. Dropped one release later. |
+
+## idt010_api_key
+
+A key that calls the API on its owner's behalf — see [API Keys](api-keys.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid NOT NULL | owner; FK → idt001 `ON DELETE CASCADE`; index `ix_idt010_user_id_active` (non-revoked) |
+| `name` | varchar(100) NOT NULL | |
+| `kind` | varchar(20) NOT NULL | `chk_idt010_kind`: `agent` \| `integration` \| `desktop` \| `app` |
+| `key_hash` | varchar(64) NOT NULL | SHA-256 of the secret; **unique** |
+| `key_hint` | varchar(20) NOT NULL | `pdk_a1B2…x9Yz`; `pdk_…` for keys moved from idt009 |
+| `access` | varchar(10) NOT NULL | `chk_idt010_access`: `full` \| `listed` |
+| `permissions` | text[] NOT NULL | the list of a `listed` key; empty for `full`; default `{}` |
+| `expires_at` | timestamptz NULL | null = never |
+| `last_used_at` | timestamptz NULL | refreshed at most every 5 min |
+| `revoked_at` | timestamptz NULL | the key stops working |
+| `created_at`, `updated_at` | timestamptz NOT NULL | |
+
+## idt011_api_key_request
+
+The usage log: one row per request made with a key, kept forever.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `api_key_id` | uuid NOT NULL | FK → idt010 `ON DELETE CASCADE`; index `ix_idt011_api_key_id_occurred_at` (`occurred_at DESC`) |
+| `user_id` | uuid NOT NULL | the owner, for the admin view |
+| `method` | varchar(10) NOT NULL | |
+| `operation` | varchar(200) NOT NULL | route template (`/api/v{version:apiVersion}/goals`) |
+| `status` | smallint NOT NULL | |
+| `duration_ms` | integer NOT NULL | |
+| `ip` | varchar(45) NULL | |
+| `user_agent` | varchar(300) NULL | truncated |
+| `occurred_at` | timestamptz NOT NULL | |

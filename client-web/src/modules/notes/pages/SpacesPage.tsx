@@ -10,7 +10,7 @@ import type { SpaceDto } from '../models'
 import { useDeleteSpace, useSetDefaultSpace, useSetSpaceArchived, useSpaces } from '../hooks/useSpaces'
 import { SpaceFormModal } from '../components/SpaceFormModal'
 import { SpaceIcon } from '../components/SpaceIcon'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 
 /** Where Notes opens: the spaces as cards, each leading to its own tree. */
 export function SpacesPage() {

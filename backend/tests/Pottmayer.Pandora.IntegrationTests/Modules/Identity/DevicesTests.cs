@@ -7,8 +7,8 @@ using Xunit;
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Identity;
 
 /// <summary>
-/// Device keys (D2): pairing with the session returns a key once; the key authenticates only on the
-/// endpoints that opt in to the device scheme, never on session endpoints, and dies with revocation.
+/// Device keys: pairing with the session returns a key once; the key is an API key bounded by its list,
+/// never reaches what stays with the session, and dies with revocation.
 /// </summary>
 [Collection("Integration")]
 public sealed class DevicesTests : IAsyncLifetime
@@ -16,6 +16,7 @@ public sealed class DevicesTests : IAsyncLifetime
     private const string DevicesUrl = "/api/v1/identity/devices";
     private const string DeviceMeUrl = "/api/v1/identity/devices/me";
     private const string UserMeUrl = "/api/v1/identity/me";
+    private const string GoalsUrl = "/api/v1/goals";
 
     private readonly PandoraWebApplicationFactory _factory;
     private readonly HttpClient _user;   // signed-in session
@@ -35,7 +36,7 @@ public sealed class DevicesTests : IAsyncLifetime
     public async Task A_paired_key_reaches_device_endpoints_only_until_revoked()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
-        var paired = await PairAsync(scopes: ["files.agent"]);
+        var paired = await PairAsync();
         _device.DefaultRequestHeaders.Add("X-Api-Key", paired.Key);
 
         // The device sees itself.
@@ -43,12 +44,24 @@ public sealed class DevicesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         var device = (await me.Content.ReadFromJsonAsync<Envelope<DeviceData>>())!.Data;
         Assert.Equal(paired.Device.Id, device.Id);
-        Assert.Equal(["files.agent"], device.Scopes);
+        // A device key lists what the Files agent needs.
+        Assert.Equal(["files.roots.read", "files.scans.run"], device.Scopes);
         Assert.NotNull(device.LastSeenAt);
 
-        // A device key is not a session: session endpoints reject it.
-        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync(UserMeUrl)).StatusCode);
+        // A device key is an API key: it reaches ordinary endpoints, and /me answers with the key's permissions...
+        var userMe = await _device.GetAsync(UserMeUrl);
+        Assert.Equal(HttpStatusCode.OK, userMe.StatusCode);
+        var permissions = (await userMe.Content.ReadFromJsonAsync<Envelope<UserMe>>())!.Data.Permissions;
+        Assert.Equal(["files.roots.read", "files.scans.run"], permissions);
+
+        // ...but nothing its list leaves out, though its owner may do it...
+        Assert.Equal(HttpStatusCode.OK, (await _user.GetAsync(GoalsUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _device.GetAsync(GoalsUrl)).StatusCode);
+
+        // ...and never what stays with the session: managing devices and keys, MFA, the password.
         Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync(DevicesUrl)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.GetAsync("/api/v1/identity/mfa/status")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _device.PostAsJsonAsync("/api/v1/identity/auth/password/change", new { })).StatusCode);
 
         // And a session is not a device: the device endpoint rejects the user's token.
         Assert.Equal(HttpStatusCode.Unauthorized, (await _user.GetAsync(DeviceMeUrl)).StatusCode);
@@ -70,22 +83,20 @@ public sealed class DevicesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Pairing_validates_platform_and_scopes()
+    public async Task Pairing_validates_platform()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
 
-        var badPlatform = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "amiga", form = "desktop", scopes = Array.Empty<string>() });
-        var badScope = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "windows", form = "desktop", scopes = new[] { "Files Agent" } });
+        var badPlatform = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "amiga", form = "desktop" });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badPlatform.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, badScope.StatusCode);
     }
 
     [Fact]
     public async Task Another_users_device_cannot_be_revoked()
     {
         await IdentityHelper.AuthenticateAsync(_user, _factory.ConnectionString, "alice@example.com", "alice");
-        var alices = await PairAsync(scopes: []);
+        var alices = await PairAsync();
 
         var bob = _factory.CreateClient();
         await IdentityHelper.AuthenticateAsync(bob, _factory.ConnectionString, "bob@example.com", "bob");
@@ -93,9 +104,9 @@ public sealed class DevicesTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await bob.DeleteAsync($"{DevicesUrl}/{alices.Device.Id}")).StatusCode);
     }
 
-    private async Task<Registration> PairAsync(string[] scopes)
+    private async Task<Registration> PairAsync()
     {
-        var response = await _user.PostAsJsonAsync(DevicesUrl, new { name = "HOMELAB", platform = "windows", form = "desktop", scopes });
+        var response = await _user.PostAsJsonAsync(DevicesUrl, new { name = "HOMELAB", platform = "windows", form = "desktop" });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var registration = (await response.Content.ReadFromJsonAsync<Envelope<Registration>>())!.Data;
         Assert.StartsWith("pdk_", registration.Key);
@@ -103,6 +114,7 @@ public sealed class DevicesTests : IAsyncLifetime
     }
 
     private sealed record Envelope<T>(T Data);
+    private sealed record UserMe(string[] Permissions);
     private sealed record Registration(DeviceData Device, string Key);
     private sealed record DeviceData(Guid Id, string Name, string Platform, string Form, string[] Scopes, DateTimeOffset? LastSeenAt);
 }

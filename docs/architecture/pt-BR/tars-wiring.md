@@ -25,7 +25,7 @@ chama, nesta ordem:
 3. Por módulo, nesta ordem fixa — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin, Goals** — três chamadas cada: `Add<Módulo>Persistence()`, `Add<Módulo>Infrastructure()`, `Add<Módulo>Application()` (o Goals não tem projeto Infrastructure, então duas).
 4. `builder.AddPandoraOutbox()` — a família Messaging (outbox in-process). Registrado **depois** de todos os módulos, porque precisa do assembly de contratos e da chave de banco de cada um já conhecidos.
 5. `AddTarsLocalization()` + localização por módulo (`AddPandoraLocalization()`, `AddFinancesLocalization()`) e `AddTarsProblemDetails()` — preocupações da família Web/error-mapping.
-6. Presentation: `AddControllers()` seguido de um `Add<Módulo>PresentationPart()` por módulo, na mesma ordem; depois API versioning, Swagger, forwarded headers, CORS — não é Tars, mas vem depois dele.
+6. Presentation: `AddControllers()` seguido de um `Add<Módulo>PresentationPart()` por módulo, na mesma ordem; depois API versioning, a referência da API (`AddPandoraOpenApi()`, que soma o `AddTarsEnvelopeErrors()` do Tars; veja [Documentação da API](api-docs.md)), o servidor MCP (`AddPandoraMcp()`, veja a família AI abaixo), forwarded headers, CORS — quase tudo não é Tars, mas vem depois dele.
 
 Um módulo novo adiciona as três chamadas no fim do passo 3 e a presentation part no fim do passo 6.
 
@@ -56,7 +56,7 @@ e `app.UseTarsUserContext()`.
 ### Security / Identity
 
 - **Arquivo:** [`Modules/Identity/Pottmayer.Pandora.Modules.Identity.Infrastructure/DI/InfrastructureDI.cs`](../../../backend/src/Modules/Identity/Pottmayer.Pandora.Modules.Identity.Infrastructure/DI/InfrastructureDI.cs)
-- **Chamadas:** `AddTarsIdentityOptions`, `AddTarsIdentityAspNetCoreOptions`, `AddTarsIdentityJwtTokenIssuer`, `AddTarsIdentityJwtTokenValidator`, `AddTarsIdentityRefreshTokenService`, `AddTarsIdentityInMemoryTokenRevocationStore`, `AddTarsIdentityTokenRevocationService`, `AddTarsIdentityTokenDeliveryPolicy`, `AddTarsIdentityAspNetCoreTokenTransport`, `AddTarsIdentityAspNetCoreJwtBearer` e `AddTarsIdentityApiKey(DeviceAuthorization.Scheme)` — as chaves de dispositivo (`X-Api-Key`) do Pandora Desktop, um esquema que só os endpoints que o nomeiam aceitam.
+- **Chamadas:** `AddTarsIdentityOptions`, `AddTarsIdentityAspNetCoreOptions`, `AddTarsIdentityJwtTokenIssuer`, `AddTarsIdentityJwtTokenValidator`, `AddTarsIdentityRefreshTokenService`, `AddTarsIdentityInMemoryTokenRevocationStore`, `AddTarsIdentityTokenRevocationService`, `AddTarsIdentityTokenDeliveryPolicy`, `AddTarsIdentityAspNetCoreTokenTransport`, `AddTarsIdentityAspNetCoreJwtBearer` e `AddTarsIdentityApiKey(DeviceAuthorization.Scheme)` — as [chaves de API](../../modules/identity/pt-BR/api-keys.md) (`X-Api-Key`, `idt010`), inclusive as de dispositivos. Um policy scheme escolhe esse esquema no lugar do JWT quando o header vem, então todo endpoint `[Authorize]` aceita uma chave; o Admin envolve o `IPermissionChecker` com `AddTarsApiKeyPermissionBound` para a chave `listed` fazer só o que lista.
 - Só o módulo Identity mexe nessa família — ele é dono da emissão/validação de JWT e das chaves de dispositivo de ponta a ponta. Ver [docs do módulo Identity](../../modules/identity/pt-BR/README.md).
 
 ### Security / DataProtection
@@ -96,6 +96,12 @@ e `app.UseTarsUserContext()`.
   `AddAssistantApplication`. A implementação passa pelo comando autorizado `CompleteTextCommand`;
   Notes não registra outro provider nem referencia `Assistant.Application`. Só a seleção ou o
   contexto anterior limitado da prévia é enviado ao provider.
+- **Servidor MCP:** [`Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs)
+  chama `AddTarsMcpPermissions()` (`Pottmayer.Tars.Ai.Mcp`), então o `/api/mcp` lista e executa só as tools
+  cujo `[RequiresPermission]` a chave tem; as tools de cada módulo respondem pelo `Unwrap()`. Cada módulo
+  soma suas tools com `Add<Módulo>McpTools()` no `PresentationDI` da sua Presentation, passando
+  `TarsMcpJson.SerializerOptions` para os campos nulos ficarem no resultado que o schema de saída exige. Veja
+  [Servidor MCP](mcp-server.md).
 
 ### Feature Flags e Security / Authorization
 

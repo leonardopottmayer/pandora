@@ -9,6 +9,7 @@ import { SpaceIcon } from './SpaceIcon'
 import { TagFilter } from './TagFilter'
 import { SearchHighlight } from './SearchHighlight'
 import { AskNotesPanel } from './AskNotesPanel'
+import { NotesIcon } from './NotesIcon'
 
 interface SearchPaletteProps {
   open: boolean
@@ -169,7 +170,7 @@ export function SearchPalette({ open, onOpenChange, onSelect, spaceId = null }: 
               }}
             >
               <Flex align="center" gap={8}>
-                {result.icon ? <span>{result.icon}</span> : <FileTextOutlined />}
+                <NotesIcon icon={result.icon} fallback={<FileTextOutlined />} />
                 <Typography.Text strong ellipsis className="flex-1">
                   <SearchHighlight text={result.title || t('notes.untitled')} term={highlightTerm} />
                 </Typography.Text>

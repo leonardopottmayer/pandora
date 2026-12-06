@@ -1,9 +1,9 @@
 namespace Pottmayer.Pandora.Modules.Identity.Abstractions;
 
 /// <summary>
-/// How an endpoint opts in to device keys (see docs/architecture/en/desktop-client.md §4.5). The default
-/// policy stays JWT-only: a device key reaches an endpoint only when the endpoint asks for it, e.g.
-/// <code>[Authorize(AuthenticationSchemes = DeviceAuthorization.Scheme, Policy = DeviceAuthorization.ScopePolicyPrefix + "files.agent")]</code>
+/// How an endpoint asks for a paired device's key (see docs/architecture/en/desktop-client.md §4.5):
+/// <code>[Authorize(AuthenticationSchemes = DeviceAuthorization.Scheme, Policy = DeviceAuthorization.Policy)]</code>
+/// What the device may do there is decided by its key's permissions, like any API key.
 /// </summary>
 public static class DeviceAuthorization
 {
@@ -13,9 +13,5 @@ public static class DeviceAuthorization
     /// <summary>Any paired, non-revoked device.</summary>
     public const string Policy = "device";
 
-    /// <summary>Prefix of the policy requiring one scope: <c>device-scope:files.agent</c>.</summary>
-    public const string ScopePolicyPrefix = "device-scope:";
-
     public const string DeviceIdClaim = "device_id";
-    public const string ScopeClaim = "scope";
 }

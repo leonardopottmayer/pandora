@@ -11,6 +11,7 @@ import { folderOptions, fromFolderOption, toFolderOption } from '../../lib/media
 import { downloadMedia } from '../../services/media.service'
 import { MediaPicture } from './MediaCard'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { NotesIcon } from '../NotesIcon'
 
 interface MediaDetailDrawerProps {
   item: MediaItemDto | null
@@ -140,7 +141,7 @@ export function MediaDetailDrawer({ item, folders, onClose }: MediaDetailDrawerP
                 style={{ opacity: usage.isArchived ? 0.6 : 1 }}
                 onClick={() => navigate(`/notes/${usage.pageId}`)}
               >
-                <span className="w-5 text-center">{usage.icon ?? <FileTextOutlined />}</span>
+                <span className="w-5 text-center"><NotesIcon icon={usage.icon} fallback={<FileTextOutlined />} /></span>
                 <Typography.Text className="truncate">{usage.title || t('notes.untitled')}</Typography.Text>
               </button>
             ))}

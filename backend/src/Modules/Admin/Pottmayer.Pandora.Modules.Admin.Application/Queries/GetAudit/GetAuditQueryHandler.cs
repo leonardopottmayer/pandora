@@ -39,6 +39,7 @@ public sealed class GetAuditQueryHandler(IUnitOfWorkFactory factory, IUserDirect
         {
             AuditEntry.UserTarget when Guid.TryParse(e.TargetId, out var id) => users.GetValueOrDefault(id),
             AuditEntry.RoleTarget => roles.GetValueOrDefault(e.TargetId),
+            AuditEntry.ApiKeyTarget => ApiKeyName(e.Before),
             _ => null,
         };
 
@@ -46,4 +47,9 @@ public sealed class GetAuditQueryHandler(IUnitOfWorkFactory factory, IUserDirect
             e.Id, e.ActorId, e.ActorId is { } actor ? users.GetValueOrDefault(actor) : null,
             e.Action, e.TargetType, e.TargetId, TargetName(e), e.Before, e.After, e.OccurredAt)).ToList());
     }
+
+    // A revoked key no longer exists anywhere to look up, so its name comes from the audit snapshot.
+    private static string? ApiKeyName(string? before) =>
+        before is null ? null
+        : JsonDocument.Parse(before).RootElement.TryGetProperty("name", out var name) ? name.GetString() : null;
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { countBelow, lastEdited, type SpaceNode } from '../lib/spaceTree'
-import { timeAgo } from '../lib/timeAgo'
+import { timeAgo } from '@/lib/timeAgo'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
 /** How a folder or page reads in lists: its name, what it holds, when it last changed. */

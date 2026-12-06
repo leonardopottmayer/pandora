@@ -13,6 +13,7 @@ using Pottmayer.Pandora.Modules.Communications.Application.Commands.SaveMessageT
 using Pottmayer.Pandora.Modules.Communications.Application.Commands.SendMessage;
 using Pottmayer.Pandora.Modules.Communications.Application.Commands.SyncMailboxNow;
 using Pottmayer.Pandora.Modules.Communications.Application.Commands.UpdateMailbox;
+using Pottmayer.Pandora.Modules.Communications.Application.Dtos;
 using Pottmayer.Pandora.Modules.Communications.Application.Mime;
 using Pottmayer.Pandora.Modules.Communications.Application.Queries.GetAttachment;
 using Pottmayer.Pandora.Modules.Communications.Application.Queries.GetComposeDraft;
@@ -25,6 +26,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Communications.Presentation.Controllers;
@@ -49,6 +51,7 @@ public sealed class CommunicationsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpPost("messages/{id:guid}/notes")]
+    [ProducesEnvelope<Guid>]
     public async Task<IActionResult> SaveToNotesAsync(Guid id, SaveMessageToNotesRequest request, CancellationToken ct) =>
         (await sender.Send(new SaveMessageToNotesCommand(new SaveMessageToNotesInput(
             UserId, id, request.Title, request.SpaceId, request.FolderId)), ct)).ToActionResult(errorMapper);
@@ -56,11 +59,13 @@ public sealed class CommunicationsController(
     // ── Mailboxes ──
 
     [HttpGet("mailboxes")]
+    [ProducesEnvelope<IReadOnlyList<MailboxDto>>]
     public async Task<IActionResult> GetMailboxesAsync(CancellationToken ct) =>
         (await sender.Send(new GetMailboxesQuery(new GetMailboxesInput(UserId)), ct)).ToActionResult(errorMapper);
 
     /// <summary>Tests the connection first; a refused test is a 422 with the provider's message.</summary>
     [HttpPost("mailboxes")]
+    [ProducesEnvelope<MailboxDto>]
     public async Task<IActionResult> ConnectMailboxAsync(ConnectMailboxRequest body, CancellationToken ct) =>
         (await sender.Send(new ConnectMailboxCommand(new ConnectMailboxInput(
             UserId, body.Provider, body.ExternalAccountId, body.Address, body.DisplayName,
@@ -68,6 +73,7 @@ public sealed class CommunicationsController(
         .ToActionResult(errorMapper);
 
     [HttpPatch("mailboxes/{id:guid}")]
+    [ProducesEnvelope<MailboxDto>]
     public async Task<IActionResult> UpdateMailboxAsync(Guid id, UpdateMailboxRequest body, CancellationToken ct) =>
         (await sender.Send(new UpdateMailboxCommand(new UpdateMailboxInput(
             UserId, id, body.DisplayName, body.ImapHost, body.ImapPort, body.SmtpHost, body.SmtpPort)), ct))
@@ -75,55 +81,66 @@ public sealed class CommunicationsController(
 
     /// <summary>Deletes the local copy only; the credential stays in Integrations.</summary>
     [HttpDelete("mailboxes/{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteMailboxAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new DeleteMailboxCommand(new DeleteMailboxInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     /// <summary>One sync cycle, then the mailbox. A mailbox waiting for a reconnect is tested first.</summary>
     [HttpPost("mailboxes/{id:guid}/sync")]
+    [ProducesEnvelope<MailboxDto>]
     public async Task<IActionResult> SyncMailboxAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new SyncMailboxNowCommand(new SyncMailboxNowInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("mailboxes/{id:guid}/labels")]
+    [ProducesEnvelope<IReadOnlyList<LabelDto>>]
     public async Task<IActionResult> GetLabelsAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new GetLabelsQuery(new GetLabelsInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     [HttpPost("mailboxes/{id:guid}/labels")]
+    [ProducesEnvelope<IReadOnlyList<LabelDto>>]
     public async Task<IActionResult> CreateLabelAsync(Guid id, LabelNameRequest body, CancellationToken ct) =>
         (await sender.Send(new CreateLabelCommand(new CreateLabelInput(UserId, id, body.Name)), ct)).ToActionResult(errorMapper);
 
     [HttpPatch("labels/{id:guid}")]
+    [ProducesEnvelope<IReadOnlyList<LabelDto>>]
     public async Task<IActionResult> RenameLabelAsync(Guid id, LabelNameRequest body, CancellationToken ct) =>
         (await sender.Send(new RenameLabelCommand(new RenameLabelInput(UserId, id, body.Name)), ct)).ToActionResult(errorMapper);
 
     /// <summary>On IMAP only an empty folder can go, since what is inside goes with it (409 otherwise).</summary>
     [HttpDelete("labels/{id:guid}")]
+    [ProducesEnvelope<IReadOnlyList<LabelDto>>]
     public async Task<IActionResult> DeleteLabelAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new DeleteLabelCommand(new DeleteLabelInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     // ── Rules ──
 
     [HttpGet("mailboxes/{id:guid}/rules")]
+    [ProducesEnvelope<IReadOnlyList<RuleDto>>]
     public async Task<IActionResult> GetRulesAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new GetRulesQuery(new GetRulesInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     /// <summary>On Gmail it goes to Gmail first, and writing filters can answer <c>MissingFilterScope</c>.</summary>
     [HttpPost("mailboxes/{id:guid}/rules")]
+    [ProducesEnvelope<IReadOnlyList<RuleDto>>]
     public async Task<IActionResult> CreateRuleAsync(Guid id, CreateRuleRequest body, CancellationToken ct) =>
         (await sender.Send(new CreateRuleCommand(new CreateRuleInput(UserId, id, body.Name, body.Conditions ?? [], body.Actions ?? [])), ct))
         .ToActionResult(errorMapper);
 
     [HttpPut("mailboxes/{id:guid}/rules/order")]
+    [ProducesEnvelope<IReadOnlyList<RuleDto>>]
     public async Task<IActionResult> ReorderRulesAsync(Guid id, ReorderRulesRequest body, CancellationToken ct) =>
         (await sender.Send(new ReorderRulesCommand(new ReorderRulesInput(UserId, id, body.RuleIds ?? [])), ct)).ToActionResult(errorMapper);
 
     /// <summary>Disabling on Gmail deletes the filter. A filter a rule cannot hold is refused: it is edited in Gmail.</summary>
     [HttpPut("rules/{id:guid}")]
+    [ProducesEnvelope<IReadOnlyList<RuleDto>>]
     public async Task<IActionResult> UpdateRuleAsync(Guid id, UpdateRuleRequest body, CancellationToken ct) =>
         (await sender.Send(new UpdateRuleCommand(new UpdateRuleInput(UserId, id, body.Name, body.Conditions ?? [], body.Actions ?? [], body.IsEnabled)), ct))
         .ToActionResult(errorMapper);
 
     /// <summary>On Gmail this deletes the filter too, for good.</summary>
     [HttpDelete("rules/{id:guid}")]
+    [ProducesEnvelope<IReadOnlyList<RuleDto>>]
     public async Task<IActionResult> DeleteRuleAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new DeleteRuleCommand(new DeleteRuleInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
@@ -131,6 +148,7 @@ public sealed class CommunicationsController(
 
     /// <summary>One action on up to 100 messages of one mailbox; returns them as they are now.</summary>
     [HttpPost("messages/actions")]
+    [ProducesEnvelope<IReadOnlyList<MessageSummaryDto>>]
     public async Task<IActionResult> ApplyMessageActionAsync(MessageActionRequest body, CancellationToken ct) =>
         (await sender.Send(new ApplyMessageActionCommand(new ApplyMessageActionInput(
             UserId, body.MailboxId, body.MessageIds ?? [], body.Action, body.LabelId)), ct))
@@ -138,6 +156,7 @@ public sealed class CommunicationsController(
 
     /// <summary>Newest first; <paramref name="before"/> is the previous page's <c>nextCursor</c>.</summary>
     [HttpGet("messages")]
+    [ProducesEnvelope<MessagePageDto>]
     public async Task<IActionResult> ListMessagesAsync(
         [FromQuery] Guid? mailboxId, [FromQuery] Guid? labelId, [FromQuery] bool? unread, [FromQuery] string? q,
         [FromQuery] string? threadKey, [FromQuery] string? before, [FromQuery] int limit = 50, CancellationToken ct = default) =>
@@ -147,11 +166,13 @@ public sealed class CommunicationsController(
 
     /// <summary>The message with its body, fetched and cached on the first open.</summary>
     [HttpGet("messages/{id:guid}")]
+    [ProducesEnvelope<MessageDto>]
     public async Task<IActionResult> OpenMessageAsync(Guid id, CancellationToken ct) =>
         (await sender.Send(new OpenMessageCommand(new OpenMessageInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     /// <summary>The form for a reply or a forward: <c>reply</c>, <c>reply-all</c> or <c>forward</c>.</summary>
     [HttpGet("messages/{id:guid}/compose")]
+    [ProducesEnvelope<ComposeDraft>]
     public async Task<IActionResult> GetComposeDraftAsync(Guid id, [FromQuery] string? mode, CancellationToken ct) =>
         (await sender.Send(new GetComposeDraftQuery(new GetComposeDraftInput(UserId, id, mode)), ct)).ToActionResult(errorMapper);
 
@@ -163,6 +184,7 @@ public sealed class CommunicationsController(
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(SendRequestLimit)]
     [RequestFormLimits(MultipartBodyLengthLimit = SendRequestLimit)]
+    [ProducesEnvelope<SentMessageDto>]
     public async Task<IActionResult> SendMessageAsync(
         [FromForm] SendMessageRequest body, [FromForm] List<IFormFile>? files, CancellationToken ct)
     {
@@ -183,6 +205,7 @@ public sealed class CommunicationsController(
     }
 
     [HttpGet("messages/{id:guid}/attachments/{attachmentId}")]
+    [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public async Task<IActionResult> GetAttachmentAsync(Guid id, string attachmentId, CancellationToken ct)
     {
         var result = await sender.Send(new GetAttachmentQuery(new GetAttachmentInput(UserId, id, attachmentId)), ct);

@@ -7,6 +7,7 @@ using Pottmayer.Pandora.Modules.Channels.Application.Commands.SendTestNotificati
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.SetNotificationPreference;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.SetNotificationSettings;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.UnlinkChannel;
+using Pottmayer.Pandora.Modules.Channels.Application.Dtos;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetDeliveryHistory;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetNotificationPreferences;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetNotificationSettings;
@@ -15,6 +16,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Channels.Presentation.Controllers;
@@ -30,6 +32,7 @@ public sealed class ChannelsController(
 {
     /// <summary>The user's addresses, linked or disabled, for the settings screen.</summary>
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<UserChannelDto>>]
     public async Task<IActionResult> GetAsync(CancellationToken ct)
     {
         var query = new GetUserChannelsQuery(new GetUserChannelsInput(UserId));
@@ -42,6 +45,7 @@ public sealed class ChannelsController(
     /// Telegram, carrying the code this issued.
     /// </summary>
     [HttpPost("{channel}/link")]
+    [ProducesEnvelope<ChannelLinkDto>]
     public async Task<IActionResult> LinkAsync(string channel, CancellationToken ct)
     {
         var command = new CreateChannelLinkCommand(
@@ -52,6 +56,7 @@ public sealed class ChannelsController(
 
     /// <summary>Forgets the address on this channel.</summary>
     [HttpDelete("{channel}/link")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> UnlinkAsync(string channel, CancellationToken ct)
     {
         var command = new UnlinkChannelCommand(new UnlinkChannelInput(UserId, channel));
@@ -61,6 +66,7 @@ public sealed class ChannelsController(
 
     /// <summary>Queues a test message to the user's own address on this channel.</summary>
     [HttpPost("{channel}/test")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> TestAsync(string channel, CancellationToken ct)
     {
         var command = new SendTestNotificationCommand(new SendTestNotificationInput(UserId, channel));
@@ -73,6 +79,7 @@ public sealed class ChannelsController(
     /// go out?" — filterable by status, channel, category and date, paged with skip/take.
     /// </summary>
     [HttpGet("notifications")]
+    [ProducesEnvelope<IReadOnlyList<NotificationHistoryDto>>]
     public async Task<IActionResult> GetHistoryAsync(
         [FromQuery] string? status,
         [FromQuery] string? channel,
@@ -91,6 +98,7 @@ public sealed class ChannelsController(
 
     /// <summary>The user's channel choices per category, for the settings screen.</summary>
     [HttpGet("preferences")]
+    [ProducesEnvelope<IReadOnlyList<NotificationPreferenceDto>>]
     public async Task<IActionResult> GetPreferencesAsync(CancellationToken ct)
     {
         var query = new GetNotificationPreferencesQuery(new GetNotificationPreferencesInput(UserId));
@@ -103,6 +111,7 @@ public sealed class ChannelsController(
     /// are rejected.
     /// </summary>
     [HttpPut("preferences/{category}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> SetPreferenceAsync(
         string category, [FromBody] SetPreferenceRequest body, CancellationToken ct)
     {
@@ -114,6 +123,7 @@ public sealed class ChannelsController(
 
     /// <summary>The user's cross-category delivery settings (quiet hours), for the settings screen.</summary>
     [HttpGet("notification-settings")]
+    [ProducesEnvelope<NotificationSettingsDto>]
     public async Task<IActionResult> GetSettingsAsync(CancellationToken ct)
     {
         var query = new GetNotificationSettingsQuery(new GetNotificationSettingsInput(UserId));
@@ -127,6 +137,7 @@ public sealed class ChannelsController(
     /// and <c>quietHoursBehaviour</c> is <c>suppress</c> or <c>deliver-anyway</c>.
     /// </summary>
     [HttpPut("notification-settings")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> SetSettingsAsync([FromBody] SetSettingsRequest body, CancellationToken ct)
     {
         var command = new SetNotificationSettingsCommand(new SetNotificationSettingsInput(

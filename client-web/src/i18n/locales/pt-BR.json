@@ -220,7 +220,7 @@
     "account": "Conta",
     "profile": "Perfil",
     "security": "Segurança",
-    "devices": "Dispositivos",
+    "apiKeys": "Chaves de API",
     "settings": "Preferências",
     "notifications": "Notificações",
     "connections": "Conexões",
@@ -268,6 +268,7 @@
     "adminUsers": "Usuários",
     "adminRoles": "Papéis",
     "adminFeatures": "Funcionalidades",
+    "adminApiKeys": "Chaves de API",
     "adminAudit": "Auditoria"
   },
   "search": {
@@ -368,7 +369,7 @@
     "open": "Abrir",
     "securityDesc": "Autenticação em duas etapas e códigos de recuperação.",
     "passwordDesc": "Troque a senha que você usa para entrar.",
-    "devicesDesc": "Os dispositivos conectados à sua conta.",
+    "apiKeysDesc": "Chaves para agentes, scripts e seus computadores.",
     "unavailableTitle": "Dados do perfil indisponiveis",
     "unavailableDesc": "O backend ainda nao expoe os dados do usuario. Exibindo o identificador usado no login: {{label}}."
   },
@@ -586,11 +587,7 @@
     }
   },
   "devices": {
-    "title": "Dispositivos conectados",
-    "subtitle": "Computadores e apps que acessam o seu Pandora com chave propria, em vez da sua sessao. Cada chave e limitada ao que o dispositivo precisa e para de funcionar no momento em que voce a revoga.",
     "groupThisComputer": "Este computador",
-    "groupConnected": "Conectados",
-    "empty": "Nenhum dispositivo conectado.",
     "notPaired": "Nao conectado",
     "notPairedDesc": "Conecte este computador para que os recursos do desktop funcionem em segundo plano, mesmo com a janela fechada.",
     "pairedAs": "Conectado como {{name}}",
@@ -599,19 +596,82 @@
     "connected": "Computador conectado.",
     "connectError": "Nao foi possivel conectar este computador.",
     "disconnect": "Desconectar",
-    "thisComputer": "este computador",
+    "thisComputer": "este computador"
+  },
+  "apiKeys": {
+    "title": "Chaves de API",
+    "subtitle": "Agentes, scripts e seus computadores acessam o Pandora com uma chave própria em vez da sua sessão. Uma chave faz no máximo o que você pode fazer e para de funcionar no momento em que você a revoga.",
+    "new": "Nova chave",
+    "docs": "Documentação da API",
+    "empty": "Nenhuma chave ainda. Crie uma para deixar um agente ou um script usar o seu Pandora.",
+    "kind": {
+      "agent": "Agente",
+      "integration": "Integração",
+      "desktop": "Desktop",
+      "app": "App"
+    },
+    "access": {
+      "full": "Tudo que eu tenho",
+      "read": "Só leitura",
+      "choose": "Escolher"
+    },
+    "permissionCount_one": "{{count}} permissão",
+    "permissionCount_other": "{{count}} permissões",
+    "lastUsed": "usada {{when}}",
+    "neverUsed": "nunca usada",
+    "expiresOn": "expira em {{date}}",
+    "expired": "expirada",
+    "expiresIn_one": "expira em {{count}} dia",
+    "expiresIn_other": "expira em {{count}} dias",
+    "moreActions": "Mais ações para {{name}}",
+    "edit": "Editar",
+    "rotate": "Novo segredo",
     "revoke": "Revogar",
-    "revokeConfirm": "Revogar {{name}}? A chave dele para de funcionar na hora.",
-    "revoked": "Dispositivo revogado.",
-    "revokeError": "Nao foi possivel revogar o dispositivo.",
-    "lastSeen": "visto por ultimo em {{when}}",
-    "neverSeen": "nunca visto",
-    "platform": {
-      "windows": "Windows",
-      "linux": "Linux",
-      "macos": "macOS",
-      "android": "Android",
-      "ios": "iOS"
+    "rotateTitle": "Gerar novo segredo para {{name}}?",
+    "rotateDesc": "O segredo atual para de funcionar na hora; quem usa a chave vai precisar do novo.",
+    "rotateError": "Não foi possível gerar um novo segredo.",
+    "revokeTitle": "Revogar {{name}}?",
+    "revokeDesc": "A chave para de funcionar na hora. Não dá para desfazer.",
+    "revokeDesktop": "O computador é desconectado e a chave dele para de funcionar na hora.",
+    "revoked": "Chave revogada.",
+    "revokeError": "Não foi possível revogar a chave.",
+    "saved": "Chave salva.",
+    "saveError": "Não foi possível salvar a chave.",
+    "form": {
+      "newTitle": "Nova chave de API",
+      "editTitle": "Editar chave de API",
+      "create": "Criar chave",
+      "name": "Nome",
+      "namePlaceholder": "Claude no meu notebook",
+      "nameRequired": "Informe um nome.",
+      "expiresAt": "Validade",
+      "expiresAtHint": "Vazio: não expira.",
+      "kind": "Para",
+      "kindHint": "Só um rótulo para a lista e o histórico; não muda o que a chave pode fazer.",
+      "access": "Acesso",
+      "accessHint": {
+        "full": "Acompanha você: o que você puder fazer, a chave pode, agora e depois.",
+        "read": "Todas as permissões de leitura que você tem hoje, e nada que altere dados.",
+        "choose": "Só o que você marcar. Você só pode dar o que tem."
+      },
+      "noPermissions": "Escolha pelo menos uma permissão.",
+      "lost": "Você não tem mais estas; a chave continua com elas, mas não consegue usar. Ao salvar, elas saem."
+    },
+    "secret": {
+      "title": "Chave de {{name}}",
+      "once": "Copie agora: ela não é mostrada de novo.",
+      "done": "Pronto",
+      "howTo": "Envie no header X-Api-Key de cada requisição."
+    },
+    "usage": {
+      "open": "Uso",
+      "title": "Uso de {{name}}",
+      "all": "Todas",
+      "errors": "Erros",
+      "denied": "Negadas",
+      "empty": "Nenhuma requisição ainda.",
+      "emptyFiltered": "Nenhuma requisição com esse filtro.",
+      "more": "Carregar mais antigas"
     }
   },
   "security": {
@@ -871,7 +931,7 @@
       "sourceRequired": "Escolha de onde vem o número",
       "remind": "Lembretes e atalhos",
       "reminderTimes": "Lembrar às",
-      "reminderTimesExtra": "Até 6 horários. Pelo Telegram, só nos dias da meta e só enquanto ela não foi batida.",
+      "reminderTimesExtra": "Até 24 horários. Pelo Telegram, só nos dias da meta e só enquanto ela não foi batida.",
       "reminderTimesPlaceholder": "Nenhum lembrete",
       "reminderTimesInvalid": "Use horários no formato 14:30",
       "quickValues": "Atalhos",
@@ -2412,6 +2472,7 @@
     "icon": "Ícone da página",
     "iconPlaceholder": "Digite ou cole um emoji (Win+.)",
     "iconRemove": "Remover ícone",
+    "iconPicker": {"tabs":{"emoji":"Emoji","icons":"Ícones","image":"Imagem"},"search":"Buscar ícones (em inglês: home, star, book…)","emojiSearch":"Buscar emoji","libraries":{"all":"Todos","ant":"Ant","fa":"Font Awesome"},"color":"Cor","colors":{"none":"Cor do texto","gray":"Cinza","brown":"Marrom","orange":"Laranja","yellow":"Amarelo","green":"Verde","blue":"Azul","purple":"Roxo","pink":"Rosa","red":"Vermelho"},"count_one":"{{count}} ícone","count_other":"{{count}} ícones","none":"Nenhum ícone encontrado.","loading":"Carregando ícones…","chooseImage":"Escolher ou enviar imagem","imageHint":"Uma imagem da biblioteca do Notes, de preferência quadrada."},
     "searchByTag": "Filtrar por tag",
     "tagFilter": "Filtrar por tag",
     "tagFilterEmpty": "Nenhuma página tem todas as tags selecionadas.",
@@ -3776,6 +3837,19 @@
       "rejectConfirm": "Recusar esta conta?",
       "rejectContent": "{{name}} não poderá entrar. A conta fica desativada, então o endereço não consegue se cadastrar de novo; dá para reativá-la depois."
     },
+    "apiKeys": {
+      "subtitle": "Todas as chaves ativas de todas as contas. Revogar uma a desliga na hora.",
+      "key": "Chave",
+      "access": "Acesso",
+      "lastUsed": "Último uso",
+      "search": "Buscar por chave ou dono",
+      "anyKind": "Qualquer tipo",
+      "filterByKind": "Filtrar por tipo",
+      "empty": "Nenhuma chave ativa.",
+      "count_one": "{{count}} chave",
+      "count_other": "{{count}} chaves",
+      "revokeDesc": "A chave de {{owner}} para de funcionar na hora. Não dá para desfazer."
+    },
     "audit": {
       "subtitle": "Toda alteração feita no painel, e as que o sistema faz sozinho.",
       "when": "Quando",
@@ -3788,7 +3862,8 @@
         "all": "Todas",
         "user": "Usuários",
         "role": "Papéis",
-        "feature": "Funcionalidades"
+        "feature": "Funcionalidades",
+        "api-key": "Chaves de API"
       },
       "roleAssigned": "recebeu o papel {{role}}",
       "roleRemoved": "perdeu o papel {{role}}",
@@ -3802,7 +3877,8 @@
         "role_deleted": "papel excluído",
         "user_disabled": "conta desativada",
         "user_enabled": "conta reativada",
-        "user_sessions-revoked": "sessões encerradas"
+        "user_sessions-revoked": "sessões encerradas",
+        "api-key_revoked": "chave de API revogada"
       }
     },
     "actions": {
@@ -3881,6 +3957,7 @@
         "users": "Usuários",
         "roles": "Papéis",
         "features": "Funcionalidades",
+        "keys": "Chaves de API",
         "audit": "Auditoria"
       }
     }

@@ -334,7 +334,7 @@ export function GoalFormModal({ open, goal, onClose }: { open: boolean; goal: Go
               extra={t('goals.form.reminderTimesExtra')}
               rules={[{ validator: (_, v?: string[]) => (!v || v.every((x) => TIME.test(x)) ? Promise.resolve() : Promise.reject(new Error(t('goals.form.reminderTimesInvalid')))) }]}
             >
-              <Select mode="tags" maxCount={6} options={TIME_OPTIONS} placeholder={t('goals.form.reminderTimesPlaceholder')} tokenSeparators={[' ', ',']} />
+              <Select mode="tags" maxCount={24} options={TIME_OPTIONS} placeholder={t('goals.form.reminderTimesPlaceholder')} tokenSeparators={[' ', ',']} />
             </Form.Item>
             {hasShortcuts(kind) && (
               <Form.Item

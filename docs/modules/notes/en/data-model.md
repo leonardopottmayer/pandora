@@ -45,7 +45,7 @@ column goes into the table's original `CREATE TABLE`.
 | `content` | jsonb | The [block document](blocks.md); default `{"version": 1, "blocks": []}` |
 | `content_text` | text | Search text derived from the blocks |
 | `search_vector` | tsvector, generated | `to_tsvector('simple', title || ' ' || content_text)` |
-| `icon` | varchar(50) NULL | One emoji |
+| `icon` | varchar(50) NULL | An emoji, `ant:{Name}[:{color}]`, `fas:`, `far:` or `fab:{name}[:{color}]` (Font Awesome Free) or `media:{id}` (a library image, counted as a use of it). Same format for spaces and folders; parsed in `client-web` `lib/pageIcon.ts` |
 | `order_index` | int | Position among siblings |
 | `is_favorite`, `is_template` | boolean | |
 | `archived_at`, `deleted_at` | timestamptz NULL | Deleted = in the trash |

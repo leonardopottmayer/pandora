@@ -188,6 +188,20 @@ public sealed class MediaTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_page_icon_from_the_library_is_a_use_until_the_icon_changes()
+    {
+        await AuthAsync("media-icon");
+        var logo = await UploadAsync(Png(10, 10), "logo.png", "image/png");
+        var page = await CreatePageAsync("Brand", NoteBlocks.Text("No pictures."));
+
+        await _client.PutAsJsonAsync($"{PagesUrl}/{page}", new { title = "Brand", icon = $"media:{logo.Id}", content = NoteBlocks.Text("No pictures.") });
+        Assert.Equal(1, (await ListAsync("")).Single(i => i.Id == logo.Id).UsageCount);
+
+        await _client.PutAsJsonAsync($"{PagesUrl}/{page}", new { title = "Brand", icon = "fas:house:blue", content = NoteBlocks.Text("No pictures.") });
+        Assert.Equal(0, (await ListAsync("")).Single(i => i.Id == logo.Id).UsageCount);
+    }
+
+    [Fact]
     public async Task Lookup_answers_the_users_items_by_id_deleted_ones_included()
     {
         await AuthAsync("media9");

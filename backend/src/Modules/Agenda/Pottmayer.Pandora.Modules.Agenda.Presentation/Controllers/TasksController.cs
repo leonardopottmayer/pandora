@@ -6,12 +6,14 @@ using Pottmayer.Pandora.Modules.Agenda.Application.Commands.CreateTask;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.DeleteTask;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.ReopenTask;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.UpdateTask;
+using Pottmayer.Pandora.Modules.Agenda.Application.Dtos;
 using Pottmayer.Pandora.Modules.Agenda.Application.Queries.GetTasks;
 using Pottmayer.Pandora.Modules.Agenda.Domain.ValueObjects;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Agenda.Presentation.Controllers;
@@ -27,6 +29,7 @@ public sealed class TasksController(
 {
     /// <summary>The user's tasks, optionally filtered by list, status and a coarse due bucket.</summary>
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<TaskDto>>]
     public async Task<IActionResult> GetAsync(
         [FromQuery] Guid? listId,
         [FromQuery] TaskItemStatus? status,
@@ -39,6 +42,7 @@ public sealed class TasksController(
 
     /// <summary>Creates a task (or a subtask when <c>ParentTaskId</c> is given).</summary>
     [HttpPost]
+    [ProducesEnvelope<TaskDto>]
     public async Task<IActionResult> CreateAsync([FromBody] CreateTaskRequest body, CancellationToken ct)
     {
         var command = new CreateTaskCommand(new CreateTaskInput(
@@ -50,6 +54,7 @@ public sealed class TasksController(
 
     /// <summary>Edits a task's core fields.</summary>
     [HttpPatch("{id:guid}")]
+    [ProducesEnvelope<TaskDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UpdateTaskRequest body, CancellationToken ct)
     {
         var command = new UpdateTaskCommand(new UpdateTaskInput(
@@ -60,6 +65,7 @@ public sealed class TasksController(
 
     /// <summary>Completes a task; a recurring task also spawns its next instance.</summary>
     [HttpPost("{id:guid}/complete")]
+    [ProducesEnvelope<TaskDto>]
     public async Task<IActionResult> CompleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new CompleteTaskCommand(new CompleteTaskInput(UserId, id)), ct);
@@ -68,6 +74,7 @@ public sealed class TasksController(
 
     /// <summary>Reopens a completed task.</summary>
     [HttpPost("{id:guid}/reopen")]
+    [ProducesEnvelope<TaskDto>]
     public async Task<IActionResult> ReopenAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new ReopenTaskCommand(new ReopenTaskInput(UserId, id)), ct);
@@ -76,6 +83,7 @@ public sealed class TasksController(
 
     /// <summary>Soft-deletes a task.</summary>
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteTaskCommand(new DeleteTaskInput(UserId, id)), ct);

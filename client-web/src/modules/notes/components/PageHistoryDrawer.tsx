@@ -11,6 +11,7 @@ import { groupVersions } from '../lib/pageHistory'
 import { documentLines, type BlockDocument } from '../lib/blocks'
 import { VisualEditor } from './visual/VisualEditor'
 import type { PageDto, PageSnapshot } from '../models'
+import { NotesIcon } from './NotesIcon'
 
 interface PageHistoryDrawerProps {
   pageId: string
@@ -147,7 +148,7 @@ export function PageHistoryDrawer({ pageId, onClose, onRestored }: PageHistoryDr
         </table>
         {mode === 'preview' ? (
           <div className="notes-doc">
-            <h2>{to.icon} {to.title}</h2>
+            <h2><NotesIcon icon={to.icon} /> {to.title}</h2>
             <VisualEditor
               key={targetNumber}
               docId={`${pageId}-v${targetNumber}`}

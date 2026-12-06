@@ -12,6 +12,8 @@ import { plainText } from '../../lib/blocks'
 import { loadKatex, loadMermaid } from '../../lib/lazyRenderers'
 import { useVisualEditorContext } from './visualContext'
 import { VisualEditor } from './VisualEditor'
+import { NotesIcon } from '../NotesIcon'
+import { iconText } from '../../lib/pageIcon'
 
 // The advanced blocks: diagrams and formulas, a synced block and its copies, a template button, a
 // decision, and the blocks that list pages (breadcrumb, sub-pages, pages by tag) or describe this one
@@ -52,7 +54,9 @@ export function MermaidBlock({ props, editable, selected, update }: { props: Pro
       try {
         const mermaid = await loadMermaid()
         // Strict: no scripts, no clicks to run code; labels as SVG text, so nothing needs HTML inside.
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', flowchart: { htmlLabels: false } })
+        // htmlLabels at the top: Mermaid 11+ ignores flowchart.htmlLabels and writes labels in foreignObject,
+        // which the sanitizer below drops, leaving flowchart, ER and state nodes empty.
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', htmlLabels: false })
         const { svg } = await mermaid.render(`mermaid-${id}-${Date.now()}`, code)
         if (current) setDrawn({ svg: DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } }), error: null })
       } catch (error) {
@@ -254,7 +258,7 @@ function PageRow({ id }: { id: string }) {
   return (
     <li>
       <button type="button" className="notes-page-row" onClick={() => onOpenPage(id)}>
-        <span aria-hidden="true">{page.icon ?? '📄'}</span>
+        <span aria-hidden="true"><NotesIcon icon={page.icon} fallback="📄" /></span>
         <span className="notes-page-row-title">{page.title || t('notes.untitled')}</span>
       </button>
     </li>
@@ -272,19 +276,19 @@ export function BreadcrumbBlock() {
   let top = page
   while (parent) {
     const above = parent
-    crumbs.unshift({ key: above.id, label: `${above.icon ?? '📄'} ${above.title || t('notes.untitled')}`, open: () => onOpenPage(above.id) })
+    crumbs.unshift({ key: above.id, label: `${iconText(above.icon) ?? '📄'} ${above.title || t('notes.untitled')}`, open: () => onOpenPage(above.id) })
     top = above
     parent = above.parentId ? pagesById.get(above.parentId) : undefined
   }
   let folder = top?.folderId ? foldersById.get(top.folderId) : undefined
   while (folder) {
     const above = folder
-    crumbs.unshift({ key: above.id, label: `${above.icon ?? '📁'} ${above.name}`, open: onOpenFolder && (() => onOpenFolder(above.id)) })
+    crumbs.unshift({ key: above.id, label: `${iconText(above.icon) ?? '📁'} ${above.name}`, open: onOpenFolder && (() => onOpenFolder(above.id)) })
     folder = above.parentId ? foldersById.get(above.parentId) : undefined
   }
   const space = spaces?.find((candidate) => candidate.id === page?.spaceId)
   if (space) crumbs.unshift({ key: space.id, label: space.name })
-  if (page) crumbs.push({ key: page.id, label: `${page.icon ?? '📄'} ${page.title || t('notes.untitled')}` })
+  if (page) crumbs.push({ key: page.id, label: `${iconText(page.icon) ?? '📄'} ${page.title || t('notes.untitled')}` })
 
   return (
     <nav className="notes-breadcrumb-block" aria-label={t('notes.breadcrumb')} contentEditable={false}>

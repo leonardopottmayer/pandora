@@ -41,26 +41,18 @@ internal sealed class DeviceEntityConfiguration : IEntityTypeConfiguration<Devic
                .HasMaxLength(20)
                .IsRequired();
 
-        builder.Property(d => d.KeyHash)
-               .HasColumnName("key_hash")
-               .HasMaxLength(64)
+        // key_hash, scopes and last_seen_at stay in the table for one release, unused: the key lives in idt010.
+        builder.Property(d => d.ApiKeyId)
+               .HasColumnName("api_key_id")
                .IsRequired();
 
-        builder.HasIndex(d => d.KeyHash)
-               .HasDatabaseName("uq_idt009_key_hash")
+        builder.HasIndex(d => d.ApiKeyId)
+               .HasDatabaseName("uq_idt009_api_key_id")
                .IsUnique();
-
-        builder.Property(d => d.Scopes)
-               .HasColumnName("scopes")
-               .HasColumnType("text[]")
-               .IsRequired();
 
         builder.Property(d => d.CreatedAt)
                .HasColumnName("created_at")
                .IsRequired();
-
-        builder.Property(d => d.LastSeenAt)
-               .HasColumnName("last_seen_at");
 
         builder.Property(d => d.RevokedAt)
                .HasColumnName("revoked_at");
@@ -69,6 +61,12 @@ internal sealed class DeviceEntityConfiguration : IEntityTypeConfiguration<Devic
                .WithMany()
                .HasForeignKey(d => d.UserId)
                .HasConstraintName("fk_idt009_user_id")
+               .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<ApiKey>()
+               .WithOne()
+               .HasForeignKey<Device>(d => d.ApiKeyId)
+               .HasConstraintName("fk_idt009_api_key_id")
                .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Modules.Integrations.Abstractions;
@@ -10,6 +11,7 @@ using Pottmayer.Pandora.Modules.Integrations.Application.Commands.ReplaceSecret;
 using Pottmayer.Pandora.Modules.Integrations.Application.Commands.SaveApiKey;
 using Pottmayer.Pandora.Modules.Integrations.Application.Commands.SavePassword;
 using Pottmayer.Pandora.Modules.Integrations.Application.Commands.StartConnection;
+using Pottmayer.Pandora.Modules.Integrations.Application.Dtos;
 using Pottmayer.Pandora.Modules.Integrations.Application.Queries.GetAccounts;
 using Pottmayer.Pandora.Modules.Integrations.Application.Queries.GetEvents;
 using Pottmayer.Pandora.Modules.Integrations.Application.Queries.GetProviders;
@@ -17,6 +19,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Integrations.Presentation.Controllers;
@@ -33,6 +36,7 @@ public sealed class IntegrationsController(
     /// <summary>Available providers and how many accounts the user has at each, for the settings catalog.</summary>
     [Authorize]
     [HttpGet("providers")]
+    [ProducesEnvelope<IReadOnlyList<ProviderCatalogItemDto>>]
     public async Task<IActionResult> GetProvidersAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetProvidersQuery(new GetProvidersInput(UserId)), ct);
@@ -42,6 +46,7 @@ public sealed class IntegrationsController(
     /// <summary>The user's connected accounts, with status, last error and where each is used.</summary>
     [Authorize]
     [HttpGet("accounts")]
+    [ProducesEnvelope<IReadOnlyList<ExternalAccountDto>>]
     public async Task<IActionResult> GetAccountsAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetAccountsQuery(new GetAccountsInput(UserId)), ct);
@@ -51,6 +56,7 @@ public sealed class IntegrationsController(
     /// <summary>The recent connection event log (connect/refresh-failure/revoke/disconnect), newest first.</summary>
     [Authorize]
     [HttpGet("events")]
+    [ProducesEnvelope<IReadOnlyList<IntegrationEventDto>>]
     public async Task<IActionResult> GetEventsAsync([FromQuery] int limit = 50, CancellationToken ct = default)
     {
         var result = await sender.Send(new GetIntegrationEventsQuery(new GetIntegrationEventsInput(UserId, limit)), ct);
@@ -64,6 +70,7 @@ public sealed class IntegrationsController(
     /// </summary>
     [Authorize]
     [HttpPost("{provider}/connect")]
+    [ProducesEnvelope<string>]
     public async Task<IActionResult> ConnectAsync(string provider, [FromBody] ConnectRequest body, CancellationToken ct)
     {
         var command = new StartConnectionCommand(
@@ -78,6 +85,7 @@ public sealed class IntegrationsController(
     /// </summary>
     [AllowAnonymous]
     [HttpGet("{provider}/callback")]
+    [ProducesResponseType(StatusCodes.Status302Found)]
     public async Task<IActionResult> CallbackAsync(
         string provider,
         [FromQuery] string? code,
@@ -101,6 +109,7 @@ public sealed class IntegrationsController(
     /// </summary>
     [Authorize]
     [HttpPut("{provider}/api-key")]
+    [ProducesEnvelope<Guid>]
     public async Task<IActionResult> SaveApiKeyAsync(string provider, [FromBody] SaveApiKeyRequest body, CancellationToken ct)
     {
         var command = new SaveApiKeyCommand(new SaveApiKeyInput(UserId, provider, body.ApiKey, body.Label));
@@ -114,6 +123,7 @@ public sealed class IntegrationsController(
     /// </summary>
     [Authorize]
     [HttpPut("{provider}/password")]
+    [ProducesEnvelope<Guid>]
     public async Task<IActionResult> SavePasswordAsync(string provider, [FromBody] SavePasswordRequest body, CancellationToken ct)
     {
         var command = new SavePasswordCommand(
@@ -125,6 +135,7 @@ public sealed class IntegrationsController(
     /// <summary>Replaces the API key or password of one account.</summary>
     [Authorize]
     [HttpPut("accounts/{id:guid}/secret")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> ReplaceSecretAsync(Guid id, [FromBody] ReplaceSecretRequest body, CancellationToken ct)
     {
         var result = await sender.Send(new ReplaceSecretCommand(new ReplaceSecretInput(UserId, id, body.Secret)), ct);
@@ -134,6 +145,7 @@ public sealed class IntegrationsController(
     /// <summary>Renames one account.</summary>
     [Authorize]
     [HttpPatch("accounts/{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> RenameAsync(Guid id, [FromBody] RenameAccountRequest body, CancellationToken ct)
     {
         var result = await sender.Send(new RenameAccountCommand(new RenameAccountInput(UserId, id, body.Label)), ct);
@@ -143,6 +155,7 @@ public sealed class IntegrationsController(
     /// <summary>Revokes the connection at the provider and deletes it locally.</summary>
     [Authorize]
     [HttpDelete("accounts/{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DisconnectAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DisconnectAccountCommand(new DisconnectAccountInput(UserId, id)), ct);

@@ -1,9 +1,9 @@
 using Asp.Versioning;
-using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Host;
 using Pottmayer.Pandora.Host.Localization;
+using Pottmayer.Pandora.Host.Mcp;
+using Pottmayer.Pandora.Host.OpenApi;
 using Pottmayer.Pandora.Host.RateLimiting;
 using Pottmayer.Pandora.Modules.Identity.Application.DI;
 using Pottmayer.Pandora.Modules.Identity.Infrastructure.DI;
@@ -55,7 +55,6 @@ using Pottmayer.Tars.Core.Localization.DI;
 using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
-using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -151,10 +150,11 @@ builder.Services.AddApiVersioning(options =>
     options.SubstituteApiVersionInUrl = true;
 });
 
-// Swagger
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
-builder.Services.AddSwaggerGen();
+// API reference: the OpenAPI document, Scalar and Swagger UI under /api/docs.
+builder.Services.AddPandoraOpenApi();
+
+// MCP server: the modules' tools for agents, under /api/mcp with an API key.
+builder.Services.AddPandoraMcp();
 
 // Forwarded headers (running behind a reverse proxy: nginx now, Cloudflare in phase 2).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -201,23 +201,6 @@ app.UseForwardedHeaders();
 if (builder.Configuration.GetValue("Tars:Observability:Enabled", true))
     app.UseTarsCorrelationId();
 
-// Swagger UI
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(options =>
-    {
-        var provider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
-        foreach (var description in provider.ApiVersionDescriptions)
-        {
-            options.SwaggerEndpoint(
-                $"/swagger/{description.GroupName}/swagger.json",
-                $"Pandora API {description.GroupName.ToUpperInvariant()}");
-        }
-        options.RoutePrefix = string.Empty;
-    });
-}
-
 // Localization
 app.UseRequestLocalization(options =>
 {
@@ -238,6 +221,7 @@ if (app.Environment.IsDevelopment())
 app.UseCors("PandoraClient");
 
 app.UseAuthentication();
+app.UseIdentityApiKeyUsageLog();
 // After authentication, so the per-user limits know the user.
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -245,6 +229,8 @@ app.UseTarsUserContext();
 
 // Controllers
 app.MapControllers();
+app.MapPandoraApiDocs();
+app.MapPandoraMcp();
 
 app.Run();
 

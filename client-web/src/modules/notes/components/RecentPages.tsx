@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ClockCircleOutlined } from '@ant-design/icons'
 import { useRecentPages } from '../hooks/usePages'
+import { NotesIcon } from './NotesIcon'
 
 /** The pages opened last, any space, a click away above the tree. */
 export function RecentPages({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string) => void }) {
@@ -23,7 +24,7 @@ export function RecentPages({ selectedId, onSelect }: { selectedId: string | nul
               style={{ border: 0, background: 'transparent', color: 'inherit' }}
               onClick={() => onSelect(page.id)}
             >
-              <span aria-hidden="true">{page.icon ?? '📄'}</span>
+              <span aria-hidden="true"><NotesIcon icon={page.icon} fallback="📄" /></span>
               <span className="truncate">{page.title || t('notes.untitled')}</span>
             </button>
           </li>

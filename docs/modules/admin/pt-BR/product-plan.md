@@ -52,7 +52,7 @@ requisição ──► 1. A feature está ligada no sistema?        não ► 404
 | Prefixo de tabela | `admXXX_`, PK `uuid_generate_v7()` |
 | Seção de options | `Pandora:Admin` |
 | Base da API | `/api/v{version}/admin`, JWT, cada endpoint protegido por uma permissão `admin.*` |
-| Frontend | `client-web/src/modules/admin`, rotas `admin/users`, `admin/roles`, `admin/features`, `admin/audit` |
+| Frontend | `client-web/src/modules/admin`, rotas `admin/users`, `admin/roles`, `admin/features`, `admin/api-keys`, `admin/audit` |
 | Migrations | `migrations/migrations/admin/` |
 
 ---
@@ -233,6 +233,8 @@ efetivas do usuário, com os coringas expandidos). O resto fica em `/api/v{versi
 | PUT | `/users/{id}/exceptions` | Substitui as exceções allow/deny do usuário |
 | PUT | `/users/{id}/disabled` | Desativa ou ativa o usuário |
 | POST | `/users/{id}/revoke-sessions` | Derruba as sessões do usuário em todo lugar |
+| GET | `/api-keys` · `/api-keys/{id}/requests` | Toda chave de API ativa; o uso de uma chave ([Chaves de API](../../identity/pt-BR/api-keys.md) §7.2) |
+| DELETE | `/api-keys/{id}` | Revoga a chave de qualquer usuário |
 | GET | `/audit` | Lista paginada, filtrada por ator, alvo e período |
 
 Toda escrita vai para o `adm006` com o estado de antes e de depois.
@@ -311,7 +313,7 @@ O catálogo como foi declarado:
 | `files` | `roots`: CRUD · `scans`: read, run · `entries`: read · `review`: read, update · `filters`: read, update, delete · `preferences`: read, update |
 | `integrations` | `accounts`: CRUD |
 | `assistant` | `commands`: read, run · `profile`: read, update |
-| — (sem flag) | `admin.users`, `admin.roles`: read, manage · `admin.features`: manage · `admin.audit`: read |
+| — (sem flag) | `admin.users`, `admin.roles`: read, manage · `admin.features`: manage · `admin.keys`: read, manage · `admin.audit`: read |
 
 Decisões tomadas na construção:
 

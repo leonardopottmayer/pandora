@@ -188,6 +188,21 @@ public sealed class PagesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_prop_the_block_type_does_not_take_is_refused_on_create_and_update()
+    {
+        await AuthAsync("notes-props");
+        var wrong = NoteBlocks.Doc(new { id = "c1", type = "callout", props = new { calloutType = "info" } });
+
+        var created = await _client.PostAsJsonAsync(Url, new { title = "Props", content = wrong });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, created.StatusCode);
+        Assert.Contains("takes no prop \\\"calloutType\\\"", await created.Content.ReadAsStringAsync());
+
+        var page = await CreateAsync(new { title = "Props", content = NoteBlocks.Text("corpo") });
+        var updated = await _client.PutAsJsonAsync($"{Url}/{page.dto!.Id}", new { title = "Props", content = wrong });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, updated.StatusCode);
+    }
+
+    [Fact]
     public async Task Foreign_page_returns_not_found()
     {
         await AuthAsync("notes-owner2");

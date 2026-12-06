@@ -38,6 +38,7 @@ public static class ApplicationDI
                 .Resource(AdminPermissions.Users.Resource).Read().Actions(AdminPermissions.Actions.Manage)
                 .Resource(AdminPermissions.Roles.Resource).Read().Actions(AdminPermissions.Actions.Manage)
                 .Resource(AdminPermissions.Features.Resource).Actions(AdminPermissions.Actions.Manage)
+                .Resource(AdminPermissions.Keys.Resource).Read().Actions(AdminPermissions.Actions.Manage)
                 .Resource(AdminPermissions.Audit.Resource).Read());
 
         // Integration-event subscribers (dispatched by the in-process IIntegrationEventBus).

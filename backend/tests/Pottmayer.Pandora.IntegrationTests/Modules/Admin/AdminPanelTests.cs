@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Admin;
 
-/// <summary>The panel's endpoints: the MFA gate, flags, roles, grants, the last-admin guard and the audit.</summary>
+/// <summary>The panel's endpoints: the MFA gate, flags, roles, grants, the last-admin guard, API keys and the audit.</summary>
 [Collection("Integration")]
 public sealed class AdminPanelTests : IAsyncLifetime
 {
@@ -167,6 +167,55 @@ public sealed class AdminPanelTests : IAsyncLifetime
         Assert.Equal(1L, await ScalarAsync("SELECT count(*) FROM admin.adm006_audit_entry WHERE action = 'user.approved'"));
     }
 
+    [Fact]
+    public async Task Only_an_admin_sees_every_accounts_keys()
+    {
+        await AdminAsync();
+        var memberId = await AuthenticateMemberWithMfaAsync();
+        var key = await CreateMemberKeyAsync();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await _member.GetAsync($"{Admin}/api-keys")).StatusCode);
+
+        var listed = Assert.Single((await _boss.GetFromJsonAsync<Envelope<AdminKey[]>>($"{Admin}/api-keys"))!.Data);
+        Assert.Equal((key.Id, memberId, "member@pandora.test"), (listed.Id, listed.OwnerId, listed.OwnerEmail));
+    }
+
+    [Fact]
+    public async Task An_admin_reads_and_revokes_another_accounts_key()
+    {
+        await AdminAsync();
+        await AuthenticateMemberWithMfaAsync();
+        var key = await CreateMemberKeyAsync();
+        var agent = _factory.CreateClient();
+        agent.DefaultRequestHeaders.Add("X-Api-Key", key.Secret);
+        Assert.Equal(HttpStatusCode.OK, (await agent.GetAsync("/api/v1/identity/me")).StatusCode);
+
+        // Rows are written after the response is sent, so they may land a moment later.
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var rows = (await _boss.GetFromJsonAsync<Envelope<object[]>>($"{Admin}/api-keys/{key.Id}/requests"))!.Data;
+            if (rows.Length == 1) break;
+            await Task.Delay(100);
+        }
+        Assert.Single((await _boss.GetFromJsonAsync<Envelope<object[]>>($"{Admin}/api-keys/{key.Id}/requests"))!.Data);
+
+        Assert.Equal(HttpStatusCode.OK, (await _boss.DeleteAsync($"{Admin}/api-keys/{key.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await agent.GetAsync("/api/v1/identity/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _boss.DeleteAsync($"{Admin}/api-keys/{key.Id}")).StatusCode);
+
+        var audit = Assert.Single((await _boss.GetFromJsonAsync<Envelope<AuditRow[]>>($"{Admin}/audit?targetType=api-key"))!.Data);
+        Assert.Equal(("api-key.revoked", "Agent"), (audit.Action, audit.TargetName));
+    }
+
+    private async Task<(Guid Id, string Secret)> CreateMemberKeyAsync()
+    {
+        var response = await _member.PostAsJsonAsync("/api/v1/identity/api-keys",
+            new { name = "Agent", kind = "agent", access = "full", permissions = Array.Empty<string>() });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var created = (await response.Content.ReadFromJsonAsync<Envelope<CreatedKey>>())!.Data;
+        return (created.Key.Id, created.Secret);
+    }
+
     /// <summary>The bootstrap admin, signed in on <see cref="_boss"/> with MFA on.</summary>
     private async Task<Guid> AdminAsync()
     {
@@ -224,4 +273,7 @@ public sealed class AdminPanelTests : IAsyncLifetime
     private sealed record UserDetail(Permission[] Permissions);
     private sealed record Permission(string Key, bool Granted, string[] Roles, bool Allowed, bool Denied);
     private sealed record AuditRow(string Action, string? TargetName);
+    private sealed record AdminKey(Guid Id, Guid OwnerId, string? OwnerEmail);
+    private sealed record KeyId(Guid Id);
+    private sealed record CreatedKey(KeyId Key, string Secret);
 }

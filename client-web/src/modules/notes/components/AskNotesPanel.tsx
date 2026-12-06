@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, Button, Input, Segmented } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { useAskNotes } from '../hooks/useAskNotes'
+import { NotesIcon } from './NotesIcon'
 
 interface AskNotesPanelProps {
   spaceId: string | null
@@ -70,7 +71,7 @@ export function AskNotesPanel({ spaceId, onSelect }: AskNotesPanelProps) {
               {mutation.data.sources.map((source) => (
                 <div key={source.pageId} className="rounded-lg border border-solid border-[var(--ant-color-border-secondary)] p-3">
                   <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-[var(--ant-color-link)]" onClick={() => onSelect(source.pageId)}>
-                    {source.icon ?? '📄'} {source.title}
+                    <NotesIcon icon={source.icon} fallback="📄" /> {source.title}
                   </button>
                   <p className="mb-0 mt-1 whitespace-pre-wrap break-words text-xs text-[var(--ant-color-text-secondary)]">{source.excerpt}</p>
                 </div>

@@ -5,9 +5,8 @@ using Pottmayer.Pandora.Modules.Identity.Abstractions;
 namespace Pottmayer.Pandora.Modules.Identity.Infrastructure.Security;
 
 /// <summary>
-/// Builds the device policies on demand, so a module asks for a scope by name
-/// (<c>device-scope:files.agent</c>) without registering anything. Every other policy name falls
-/// through to the default provider.
+/// Builds the device policy on demand, so a module names it without registering anything. Every other
+/// policy name falls through to the default provider.
 /// </summary>
 internal sealed class DevicePolicyProvider(IOptions<AuthorizationOptions> options)
     : DefaultAuthorizationPolicyProvider(options)
@@ -16,13 +15,6 @@ internal sealed class DevicePolicyProvider(IOptions<AuthorizationOptions> option
     {
         if (policyName == DeviceAuthorization.Policy)
             return Task.FromResult<AuthorizationPolicy?>(DevicePolicy().Build());
-
-        if (policyName.StartsWith(DeviceAuthorization.ScopePolicyPrefix, StringComparison.Ordinal))
-        {
-            var scope = policyName[DeviceAuthorization.ScopePolicyPrefix.Length..];
-            return Task.FromResult<AuthorizationPolicy?>(
-                DevicePolicy().RequireClaim(DeviceAuthorization.ScopeClaim, scope).Build());
-        }
 
         return base.GetPolicyAsync(policyName);
     }

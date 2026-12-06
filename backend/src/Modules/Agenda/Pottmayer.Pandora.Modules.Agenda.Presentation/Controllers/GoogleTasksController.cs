@@ -4,12 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.BindGoogleTaskLists;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.SyncTaskListBinding;
 using Pottmayer.Pandora.Modules.Agenda.Application.Commands.UnlinkTaskList;
+using Pottmayer.Pandora.Modules.Agenda.Application.Dtos;
 using Pottmayer.Pandora.Modules.Agenda.Application.Queries.GetGoogleTaskLists;
 using Pottmayer.Pandora.Modules.Agenda.Application.Queries.GetTaskListBindings;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Agenda.Presentation.Controllers;
@@ -26,6 +28,7 @@ public sealed class GoogleTasksController(
 {
     /// <summary>The task lists of a connected Google account, marking those already linked.</summary>
     [HttpGet("task-lists")]
+    [ProducesEnvelope<IReadOnlyList<GoogleTaskListDto>>]
     public async Task<IActionResult> GetTaskListsAsync([FromQuery] Guid accountId, CancellationToken ct)
     {
         var result = await sender.Send(new GetGoogleTaskListsQuery(new GetGoogleTaskListsInput(UserId, accountId)), ct);
@@ -34,6 +37,7 @@ public sealed class GoogleTasksController(
 
     /// <summary>The user's Google task list links, with their sync status.</summary>
     [HttpGet("task-list-bindings")]
+    [ProducesEnvelope<IReadOnlyList<TaskListBindingDto>>]
     public async Task<IActionResult> GetBindingsAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetTaskListBindingsQuery(new GetTaskListBindingsInput(UserId)), ct);
@@ -42,6 +46,7 @@ public sealed class GoogleTasksController(
 
     /// <summary>Syncs Google task lists with Pandora, each as its own list. Their tasks arrive on the first sync.</summary>
     [HttpPost("task-list-bindings")]
+    [ProducesEnvelope<IReadOnlyList<TaskListBindingDto>>]
     public async Task<IActionResult> BindAsync([FromBody] BindTaskListsRequest body, CancellationToken ct)
     {
         var command = new BindGoogleTaskListsCommand(new BindGoogleTaskListsInput(UserId, body.AccountId, body.ListIds ?? []));
@@ -51,6 +56,7 @@ public sealed class GoogleTasksController(
 
     /// <summary>Syncs a link now, resuming it if it had stopped.</summary>
     [HttpPost("task-list-bindings/{id:guid}/sync")]
+    [ProducesEnvelope<TaskListBindingDto>]
     public async Task<IActionResult> SyncAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new SyncTaskListBindingNowCommand(new SyncTaskListBindingNowInput(UserId, id)), ct);
@@ -59,6 +65,7 @@ public sealed class GoogleTasksController(
 
     /// <summary>Stops syncing; the list and its tasks stay.</summary>
     [HttpDelete("task-list-bindings/{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> UnlinkAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new UnlinkTaskListCommand(new UnlinkTaskListInput(UserId, id)), ct);

@@ -51,7 +51,7 @@ nunca precisa ser resolvido.
 | Caso de uso | Tipo | Notas |
 |---|---|---|
 | `CreateSpace` | Command | O primeiro do usuário vira o padrão. |
-| `UpdateSpace` | Command | Nome, ícone emoji, cor hex (`#rrggbb`) e descrição. |
+| `UpdateSpace` | Command | Nome, ícone (os mesmos tipos da página), cor hex (`#rrggbb`) e descrição. |
 | `SetDefaultSpace` | Command | Duas transações, ver §2. |
 | `SetSpaceArchived` | Command | Recusa o padrão. |
 | `DeleteSpace` | Command | Recusa o padrão e um espaço com pages. |

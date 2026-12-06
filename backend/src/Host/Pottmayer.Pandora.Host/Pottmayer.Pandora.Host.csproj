@@ -66,10 +66,11 @@
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Persistence/Pottmayer.Pandora.Modules.Admin.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Presentation/Pottmayer.Pandora.Modules.Admin.Presentation.csproj" />
     <!-- Tars: Core -->
-    <PackageReference Include="Pottmayer.Tars.Core.Localization" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Localization" Version="0.9.0" />
     <!-- Tars: Web -->
-    <PackageReference Include="Pottmayer.Tars.Web.Http" Version="0.1.0" />
-    <PackageReference Include="Pottmayer.Tars.Web.Http.AspNetCore" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http" Version="0.9.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.AspNetCore" Version="0.9.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.OpenApi" Version="0.9.0" />
     <!-- Tars: UserContext -->
     <PackageReference Include="Pottmayer.Tars.UserContext.AspNetCore" Version="0.1.0" />
     <!-- Tars: Observability â€” DI wiring lives in Shared.Infrastructure; the host only needs the
@@ -83,9 +84,18 @@
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Mvc" Version="8.1.1" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.1" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.2" />
-    <!-- Pins Swashbuckle's transitive Microsoft.OpenApi past GHSA-v5pm-xwqc-g5wc (fixed in 2.7.5). -->
-    <PackageReference Include="Microsoft.OpenApi" Version="2.7.6" />
+    <!-- API docs (docs/architecture/en/api-docs.md): the document, and the two screens reading it. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
+    <!-- MCP server (docs/architecture/en/mcp-server.md): the HTTP transport, and the Tars permission filter. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.10.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The topics of the pandora_guide MCP tool, read by name (Mcp/GuideTools.cs). -->
+    <EmbeddedResource Include="Mcp/Guide/*.md" LogicalName="mcp-guide/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

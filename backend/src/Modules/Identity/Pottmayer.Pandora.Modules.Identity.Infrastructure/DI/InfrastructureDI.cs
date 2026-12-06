@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
-using Pottmayer.Pandora.Modules.Identity.Application.Devices;
+using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Services;
 using Pottmayer.Pandora.Modules.Identity.Infrastructure.Jobs;
 using Pottmayer.Pandora.Modules.Identity.Infrastructure.Security;
@@ -31,6 +32,13 @@ public static class InfrastructureDI
 
         return builder;
     }
+
+    /// <summary>
+    /// Records every request made with an API key (<see cref="ApiKeyUsageMiddleware"/>). Goes right after
+    /// authentication, before the rate limiter, so refused requests are recorded too.
+    /// </summary>
+    public static IApplicationBuilder UseIdentityApiKeyUsageLog(this IApplicationBuilder app) =>
+        app.UseMiddleware<ApiKeyUsageMiddleware>();
 
     private static IHostApplicationBuilder AddIdentityOptions(this IHostApplicationBuilder builder)
     {
@@ -61,14 +69,23 @@ public static class InfrastructureDI
         return services;
     }
 
+    private const string SessionOrApiKeyScheme = "SessionOrApiKey";
+    private const string ApiKeyHeader = "X-Api-Key";
+
     private static IServiceCollection AddIdentityAuthentication(this IServiceCollection services)
     {
         services.AddAuthentication(options =>
         {
-            options.DefaultAuthenticateScheme = IdentityJwtBearerExtensions.DefaultJwtScheme;
-            options.DefaultChallengeScheme    = IdentityJwtBearerExtensions.DefaultJwtScheme;
+            options.DefaultAuthenticateScheme = SessionOrApiKeyScheme;
+            options.DefaultChallengeScheme    = SessionOrApiKeyScheme;
             options.DefaultSignInScheme       = IdentityJwtBearerExtensions.DefaultJwtScheme;
         })
+        // A plain [Authorize] accepts a session or an API key: the key's permissions decide what it reaches.
+        // Endpoints that must stay with the session name the JWT scheme (api-keys.md §5.3).
+        .AddPolicyScheme(SessionOrApiKeyScheme, SessionOrApiKeyScheme, options =>
+            options.ForwardDefaultSelector = http => http.Request.Headers.ContainsKey(ApiKeyHeader)
+                ? DeviceAuthorization.Scheme
+                : IdentityJwtBearerExtensions.DefaultJwtScheme)
         .AddJwtBearer(IdentityJwtBearerExtensions.DefaultJwtScheme, options =>
         {
             options.ConfigureTarsIdentityJwtBearerEvents();
@@ -76,7 +93,6 @@ public static class InfrastructureDI
                 unauthorizedError: Error.Unauthorized("Identity.NotAuthenticated", "Authentication required."),
                 forbiddenError:    Error.Forbidden("Identity.AccessDenied", "Access denied."));
         })
-        // Device keys (X-Api-Key). Not a default scheme: only endpoints that name it accept a device key.
         .AddTarsIdentityApiKey(DeviceAuthorization.Scheme);
 
         services.AddAuthorization();
@@ -86,7 +102,7 @@ public static class InfrastructureDI
 
     private static IServiceCollection AddDeviceAuthorization(this IServiceCollection services)
     {
-        services.AddScoped<IApiKeyValidator, DeviceApiKeyValidator>();
+        services.AddScoped<IApiKeyValidator, ApiKeyValidator>();
         services.AddSingleton<IAuthorizationPolicyProvider, DevicePolicyProvider>();
 
         return services;

@@ -1,4 +1,5 @@
 import type { GraphEdgeDto, PageGraphDto } from '../models'
+import { iconText } from './pageIcon'
 
 /** A node as the force simulation wants it: `id` plus whatever we draw with. */
 export interface ForceNode {
@@ -77,7 +78,8 @@ export function buildAdjacency(graph: PageGraphDto | undefined): Map<string, Set
 
 /** How a node reads on the canvas: the page's emoji, when it has one, then its title. */
 export function nodeLabel(icon: unknown, title: unknown): string {
-  return [icon, title].filter(Boolean).join(' ').trim()
+  // Drawn as text on a canvas: only an emoji has a text form.
+  return [typeof icon === 'string' ? iconText(icon) : icon, title].filter(Boolean).join(' ').trim()
 }
 
 /**

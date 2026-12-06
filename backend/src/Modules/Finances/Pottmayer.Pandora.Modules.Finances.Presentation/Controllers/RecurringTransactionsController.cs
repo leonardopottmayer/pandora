@@ -7,6 +7,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.GenerateRecurringT
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.PauseRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ResumeRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateRecurringTransaction;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetRecurringTransactions;
 using Pottmayer.Pandora.Modules.Finances.Presentation.Requests;
@@ -14,6 +15,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -30,6 +32,7 @@ public sealed class RecurringTransactionsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<RecurringTransactionDto>>]
     public async Task<IActionResult> ListAsync(CancellationToken ct)
     {
         var result = await sender.Send(new GetRecurringTransactionsQuery(new GetRecurringTransactionsInput(UserId)), ct);
@@ -37,6 +40,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<RecurringTransactionDto>]
     public async Task<IActionResult> GetAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetRecurringTransactionQuery(new GetRecurringTransactionInput(UserId, id)), ct);
@@ -44,6 +48,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpPost]
+    [ProducesEnvelope<RecurringTransactionDto>]
     public async Task<IActionResult> CreateAsync(CreateRecurringTransactionRequest request, CancellationToken ct)
     {
         var command = new CreateRecurringTransactionCommand(new CreateRecurringTransactionInput(
@@ -73,6 +78,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<RecurringTransactionDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateRecurringTransactionRequest request, CancellationToken ct)
     {
         var command = new UpdateRecurringTransactionCommand(new UpdateRecurringTransactionInput(
@@ -94,6 +100,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -102,6 +109,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpPost("{id:guid}/pause")]
+    [ProducesEnvelope<RecurringTransactionDto>]
     public async Task<IActionResult> PauseAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -110,6 +118,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpPost("{id:guid}/resume")]
+    [ProducesEnvelope<RecurringTransactionDto>]
     public async Task<IActionResult> ResumeAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(
@@ -118,6 +127,7 @@ public sealed class RecurringTransactionsController(
     }
 
     [HttpPost("{id:guid}/generate")]
+    [ProducesEnvelope<GeneratedOccurrenceDto>]
     public async Task<IActionResult> GenerateAsync(Guid id, GenerateRecurringTransactionOccurrenceRequest request, CancellationToken ct)
     {
         var command = new GenerateRecurringTransactionOccurrenceCommand(new GenerateRecurringTransactionOccurrenceInput(

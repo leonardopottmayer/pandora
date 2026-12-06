@@ -55,9 +55,27 @@ public static class IdentityErrors
     public static Error InvalidDeviceForm =>
         Error.Validation("Identity.InvalidDeviceForm", "The device form must be one of: desktop, headless, mobile.");
 
-    public static Error InvalidDeviceScope =>
-        Error.Validation("Identity.InvalidDeviceScope", "Device scopes are lower-case, dot-separated names such as 'files.agent'.");
-
     public static Error DeviceNotFound =>
         Error.NotFound("Identity.DeviceNotFound", "The device was not found.");
+
+    public static Error InvalidApiKeyName =>
+        Error.Validation("Identity.InvalidApiKeyName", "The key name is required and must be at most 100 characters.");
+
+    public static Error InvalidApiKeyKind =>
+        Error.Validation("Identity.InvalidApiKeyKind", "The key kind must be agent or integration.");
+
+    public static Error InvalidApiKeyAccess =>
+        Error.Validation("Identity.InvalidApiKeyAccess", "The key access must be full or listed.");
+
+    public static Error ApiKeyWithoutPermissions =>
+        Error.Validation("Identity.ApiKeyWithoutPermissions", "A key with listed access needs at least one permission.");
+
+    public static Error ApiKeyPermissionNotHeld =>
+        Error.Validation("Identity.ApiKeyPermissionNotHeld", "A key cannot hold a permission you do not have.");
+
+    public static Error ApiKeyExpiryInPast =>
+        Error.Validation("Identity.ApiKeyExpiryInPast", "The key's expiry must be in the future.");
+
+    public static Error ApiKeyNotFound =>
+        Error.NotFound("Identity.ApiKeyNotFound", "The key was not found.");
 }

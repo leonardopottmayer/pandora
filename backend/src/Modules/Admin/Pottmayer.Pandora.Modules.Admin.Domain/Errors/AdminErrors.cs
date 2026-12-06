@@ -34,6 +34,9 @@ public static class AdminErrors
     public static Error UserNotFound =>
         Error.NotFound("Admin.UserNotFound", "User not found.");
 
+    public static Error ApiKeyNotFound =>
+        Error.NotFound("Admin.ApiKeyNotFound", "API key not found.");
+
     public static Error LastAdmin =>
         Error.Conflict("Admin.LastAdmin", "At least one active account must keep the admin role.");
 }

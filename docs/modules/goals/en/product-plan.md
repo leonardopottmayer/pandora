@@ -215,7 +215,7 @@ Assistant logs and answers about goals. It reuses what Agenda already has: the b
 
 | # | Rule | Why |
 |---|---|---|
-| GO-15 | A **manual** goal has 0 to 6 **reminder times** (hour and minute, in the user's time zone). A reminder goes out only on a day that counts (GO-5), between the goal's start and deadline, and never for an archived goal or one with a source (GO-10). | A reminder is for logging; a Finances goal has nothing to log. |
+| GO-15 | A **manual** goal has 0 to 24 **reminder times** (hour and minute, in the user's time zone). A reminder goes out only on a day that counts (GO-5), between the goal's start and deadline, and never for an archived goal or one with a source (GO-10). | A reminder is for logging; a Finances goal has nothing to log. |
 | GO-16 | The reminder **is skipped when the goal is already done**: `at-least` with the period's target met; the other rules (`at-most`, `between`, `reach`), with any entry today. | "Only while not met"; for a limit or a measure, logging today is the task. |
 | GO-17 | A missed time (server down) still goes out up to **30 min** late; with several late, only the latest goes. Each time goes out once a day. | A 10:00 reminder at 15:00 does not help; three in a row annoy. |
 | GO-18 | A manual `quantity` or `duration` goal has up to **3 shortcuts** (values > 0, in the goal's unit; minutes for duration). | The real amounts ("a glass", "a bottle"). |
@@ -234,7 +234,7 @@ New migration `ALTER TABLE goa001_goal`:
 | `quick_values` | numeric(18,4)[] not null default `'{}'` | the shortcuts (GO-18) |
 | `last_reminded_at` | timestamptz null | the slot of the last reminder sent (GO-17) |
 
-Migrations `20261206120000-alter-table-goa001-goal-add-reminders` and `20261206120001-create-table-goals-tars-outbox-message` (Goals now publishes events, through the outbox); `ck_goa001_reminders` keeps up to 6 times, up to 3 shortcuts and neither on a goal with a source.
+Migrations `20261206120000-alter-table-goa001-goal-add-reminders` and `20261206120001-create-table-goals-tars-outbox-message` (Goals now publishes events, through the outbox); `ck_goa001_reminders` keeps up to 24 times (raised from 6 by `20261207120000-alter-table-goa001-goal-reminders-limit`), up to 3 shortcuts and neither on a goal with a source.
 
 ### Backend (G3)
 
@@ -260,7 +260,7 @@ Migrations `20261206120000-alter-table-goa001-goal-add-reminders` and `202612061
 
 ### Screens (G3)
 
-- **Form**: "Reminders" (up to 6 times) and "Shortcuts" (up to 3 values, `quantity` and `duration`
+- **Form**: "Reminders" (up to 24 times) and "Shortcuts" (up to 3 values, `quantity` and `duration`
   only) blocks; hidden on a goal with a source.
 - **Today**: the shortcuts become buttons ("+250 ml") on the card, next to log.
 - **Detail**: "How it works" shows the times.

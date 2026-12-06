@@ -28,9 +28,14 @@
 
 - **Block:** `id` (unique in the page), `type` (`[a-z][a-z0-9-]*`), optional `props`, `content`
   (inlines) and `children` (blocks).
-- **The backend checks the shape only** (`PageContent`): valid JSON, a `blocks` list, an id and a
+- **The backend checks the shape** (`PageContent`): valid JSON, a `blocks` list, an id and a
   valid type on every block, unique ids, `content` as a list of objects, at most 2 MB, 10,000 blocks
-  and 24 levels. What each type's props mean is the frontend's business.
+  and 24 levels.
+- **And, on create and update, the props** (`BlockProps`): a type this page lists takes only its props,
+  with the values listed (a known color, `level` 1 to 3, an id where an id goes); anything else is
+  refused with `Pages.InvalidContent` naming the block and the prop. A null prop counts as absent.
+  Stored pages are not held to it: a page saved before a rule opens, restores and serves as a template
+  as it is. A new prop or type in the editor needs its line in `BlockProps` too, or the save fails.
 - **An unknown type survives.** The editor keeps a block it does not know as-is and saves it back
   untouched.
 

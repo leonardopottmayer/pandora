@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetEntityTags;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UnvoidTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.VoidTransaction;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTransactions;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
@@ -17,6 +18,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Presentation.Controllers;
@@ -33,6 +35,7 @@ public sealed class TransactionsController(
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [HttpGet]
+    [ProducesEnvelope<IReadOnlyList<TransactionDto>>]
     public async Task<IActionResult> ListAsync(
         [FromQuery] Guid? accountId,
         [FromQuery] DateOnly? from,
@@ -55,6 +58,7 @@ public sealed class TransactionsController(
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> GetAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new GetTransactionQuery(new GetTransactionInput(UserId, id)), ct);
@@ -62,6 +66,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> CreateAsync(CreateTransactionRequest request, CancellationToken ct)
     {
         var command = new CreateTransactionCommand(new CreateTransactionInput(
@@ -72,6 +77,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost("transfer")]
+    [ProducesEnvelope<IReadOnlyList<TransactionDto>>]
     public async Task<IActionResult> TransferAsync(CreateTransferRequest request, CancellationToken ct)
     {
         var command = new CreateTransferCommand(new CreateTransferInput(
@@ -82,6 +88,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateTransactionRequest request, CancellationToken ct)
     {
         var command = new UpdateTransactionCommand(new UpdateTransactionInput(
@@ -92,6 +99,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost("{id:guid}/post")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> PostAsync(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new PostTransactionCommand(new PostTransactionInput(UserId, id)), ct);
@@ -99,6 +107,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost("{id:guid}/void")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> VoidAsync(Guid id, VoidTransactionRequest? request, CancellationToken ct)
     {
         var command = new VoidTransactionCommand(new VoidTransactionInput(UserId, id, request?.Reason, request?.VoidEntirePlan ?? false));
@@ -107,6 +116,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost("{id:guid}/unvoid")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> UnvoidAsync(Guid id, UnvoidTransactionRequest? request, CancellationToken ct)
     {
         var command = new UnvoidTransactionCommand(new UnvoidTransactionInput(UserId, id, request?.UnvoidEntirePlan ?? false));
@@ -115,6 +125,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPost("{id:guid}/reverse")]
+    [ProducesEnvelope<TransactionDto>]
     public async Task<IActionResult> ReverseAsync(Guid id, ReverseTransactionRequest? request, CancellationToken ct)
     {
         var command = new ReverseTransactionCommand(new ReverseTransactionInput(UserId, id, request?.Description));
@@ -123,6 +134,7 @@ public sealed class TransactionsController(
     }
 
     [HttpPut("{id:guid}/tags")]
+    [ProducesEnvelope<IReadOnlyList<TagDto>>]
     public async Task<IActionResult> SetTagsAsync(Guid id, SetEntityTagsRequest request, CancellationToken ct)
     {
         var command = new SetEntityTagsCommand(new SetEntityTagsInput(

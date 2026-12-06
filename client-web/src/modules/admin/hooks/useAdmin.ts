@@ -29,6 +29,10 @@ export function useAdminUser(id: string | null) {
   })
 }
 
+export function useAdminApiKeys() {
+  return useQuery({ queryKey: adminKeys.apiKeys(), queryFn: adminService.listApiKeys })
+}
+
 const AUDIT_PAGE = 100
 
 /** Newest first; each next page starts before the oldest entry loaded. */
@@ -95,4 +99,8 @@ export function useSetUserDisabled() {
 
 export function useRevokeUserSessions() {
   return useAdminMutation((id: string) => adminService.revokeUserSessions(id))
+}
+
+export function useRevokeAdminApiKey() {
+  return useAdminMutation((id: string) => adminService.revokeApiKey(id))
 }
