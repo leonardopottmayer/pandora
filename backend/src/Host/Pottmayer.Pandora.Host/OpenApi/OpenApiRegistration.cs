@@ -18,6 +18,7 @@ internal static class OpenApiRegistration
         // The default filter keeps the operations whose API-versioning group is the document name.
         services.AddOpenApi(Version, options =>
         {
+            options.CreateSchemaReferenceId = SchemaIds.Create;
             options.AddDocumentTransformer<PandoraDocumentTransformer>();
             options.AddOperationTransformer<PandoraOperationTransformer>();
             options.AddTarsEnvelopeErrors();

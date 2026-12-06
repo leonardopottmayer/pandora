@@ -74,11 +74,50 @@ public sealed class ApiDocsTests(PandoraWebApplicationFactory factory)
         });
     }
 
+    /// <summary>A new action without [ProducesEnvelope&lt;T&gt;] (or its real content type) fails here.</summary>
+    [Fact]
+    public async Task Every_operation_documents_its_success_body()
+    {
+        // Redirects answer with no body.
+        string[] withoutBody = ["integrations.integrations.callback"];
+
+        using var document = await GetDocumentAsync();
+        var missing = Paths(document)
+            .SelectMany(path => path.Value.EnumerateObject().Where(o => o.Value.TryGetProperty("responses", out _)))
+            .Select(o => o.Value)
+            .Where(operation => !operation.GetProperty("responses").EnumerateObject().Any(response =>
+                response.Name.StartsWith('2')
+                && response.Value.TryGetProperty("content", out var content)
+                && content.EnumerateObject().Any(media => media.Value.TryGetProperty("schema", out _))))
+            .Select(operation => operation.GetProperty("operationId").GetString())
+            .Except(withoutBody)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public async Task Same_named_types_of_two_modules_get_their_own_schema()
+    {
+        using var document = await GetDocumentAsync();
+
+        // Notes and Finances both declare a TagDto, with different fields.
+        Assert.NotEqual(DataSchema(document, "/api/v1/notes/tags"), DataSchema(document, "/api/v1/finances/tags"));
+    }
+
     private async Task<JsonDocument> GetDocumentAsync()
     {
         var response = await _client.GetAsync(DocumentUrl);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+    }
+
+    private static string DataSchema(JsonDocument document, string path)
+    {
+        var envelope = Operation(document, "get", path).GetProperty("responses").GetProperty("200")
+            .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString()!;
+        return document.RootElement.GetProperty("components").GetProperty("schemas")
+            .GetProperty(envelope.Split('/')[^1]).GetProperty("properties").GetProperty("data").GetRawText();
     }
 
     private static IEnumerable<JsonProperty> Paths(JsonDocument document) =>
