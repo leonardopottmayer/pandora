@@ -18,7 +18,8 @@ pedido.
 - **Uma skill `pandora`** com as regras comuns e uma referência por módulo, lida só quando precisa.
 - O **Conectar agente** fica no modal do segredo da chave (comandos preenchidos para chaves de agente),
   mais um botão na página de chaves com a chave de exemplo.
-- Upload de arquivos pelo MCP é um projeto próprio, logo depois deste.
+- Arquivos são anexados com `curl` nos endpoints REST de upload que já existem, ensinado pela skill; sem
+  tool de upload no MCP. Só funciona com o plugin.
 
 ## Etapas
 

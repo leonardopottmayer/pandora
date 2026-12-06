@@ -18,7 +18,8 @@ the first request.
 - **One `pandora` skill** with the shared rules, and one reference per module read only when needed.
 - **Connect agent** lives in the API key secret modal (filled-in commands for agent keys), plus a button
   on the API keys page with a placeholder key.
-- File upload through MCP is its own project, right after this one.
+- Files are attached with `curl` to the existing REST upload endpoints, taught by the skill; no upload
+  tool in MCP. Works only with the plugin.
 
 ## Steps
 

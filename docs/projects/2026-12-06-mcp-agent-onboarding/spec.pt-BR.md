@@ -21,11 +21,14 @@ Dentro:
   com os conceitos e receitas.
 - **Conectar agente** no web: o modal do segredo da chave mostra os comandos preenchidos; um botão na
   página de chaves mostra as mesmas instruções para uma chave que já existe.
+- **Anexar arquivos**: o MCP não carrega arquivos, então a skill ensina o agente a enviá-los com `curl`
+  para os endpoints de upload que o web já usa, que aceitam a mesma chave. Só com o plugin, que deixa a
+  URL e a chave no ambiente do agente.
 
 Fora:
 
-- Upload de arquivos pelo MCP: projeto próprio, logo depois da P5 (uma tool devolve uma URL de upload
-  temporária e de uso único).
+- Uma tool de upload no MCP (por exemplo uma URL de upload temporária e de uso único): só se anexar
+  fizer falta sem o plugin.
 - OAuth, e com ele o Claude Desktop e o claude.ai, que não mandam header próprio (P6).
 - Tools ou conteúdo de skill para Arquivos (M6 do MCP adiada).
 - Qualquer mudança no servidor MCP ou nas tools.
@@ -86,6 +89,8 @@ todos os módulos compartilham:
 - Uma chamada que falha volta como erro de tool com o código do caso de uso (`Goals.NotFound`); ler,
   corrigir a entrada, não repetir às cegas.
 - Tools marcadas como destrutivas (excluir, enviar) são confirmadas com o usuário antes.
+- A chave está em `PANDORA_API_KEY`: usar só como `$PANDORA_API_KEY` dentro de um comando, nunca
+  imprimir.
 - A chave pode não permitir todas as tools: uma tool que não aparece na lista não é permitida, não está
   quebrada.
 - Qual referência ler para cada módulo, e lê-la antes da primeira escrita naquele módulo.
@@ -103,8 +108,8 @@ Conteúdo mínimo, a conferir contra as tools ao escrever:
 | Módulo | Precisa cobrir |
 |---|---|
 | Agenda | Listas e tarefas; valores de status e prioridade; lembretes × eventos; eventos recorrentes e o escopo de edição/exclusão (`this`, `this-and-future`, `all`; o MCP usa `all` por padrão). |
-| Finances | Contas, cartões e faturas; despesa, receita e transferência; parcelamento como uma compra; categorias e tags; recorrências e a caixa de entrada; investimentos; por que os valores são positivos com um tipo. |
-| Notes | Espaços, pastas, páginas; conteúdo como texto (markdown) ou blocos; acrescentar × atualizar (atualizar sem conteúdo mantém os blocos); links e tags. |
+| Finances | Contas, cartões e faturas; despesa, receita e transferência; parcelamento como uma compra; categorias e tags; recorrências e a caixa de entrada; investimentos; por que os valores são positivos com um tipo. Anexar um recibo: `curl -H "X-Api-Key: $PANDORA_API_KEY" -F file=@<caminho> -F kind=<tipo> -F transactionId=<id> "$PANDORA_URL/api/v1/finances/attachments"` (ou `pendingTransactionId`, `cardStatementId`, ou nenhum para ir para a fila); limite de 25 MB. |
+| Notes | Espaços, pastas, páginas; conteúdo como texto (markdown) ou blocos; acrescentar × atualizar (atualizar sem conteúdo mantém os blocos); links e tags. Subir uma imagem: `curl` para `$PANDORA_URL/api/v1/notes/media` com `file` e `folderId` opcional, depois usar a mídia devolvida num bloco. |
 | Goals | Tipos, formatos, regras e períodos; registros em qualquer dia passado; metas vindas do Finances são só leitura. |
 | Communications | Contas e pastas; ler e buscar; rascunho × enviar (enviar é destrutivo e chega ao provedor); regras. |
 | Channels | O que é um canal; preferências e horário de silêncio; `channels_send_test` envia de verdade. |
@@ -145,7 +150,7 @@ As abas são um componente só, usado pelos dois modais. Os textos passam pelo i
 | Etapa | O quê | Pronta quando |
 |---|---|---|
 | S1 | Marketplace, manifesto do plugin, `.mcp.json`, README do plugin | Em staging, o Claude Code instala o plugin pelo repositório, conecta com as duas variáveis e lista as tools. Confirma que as variáveis são expandidas na URL e no header; se não forem, parar e rever a decisão. |
-| S2 | `SKILL.md` e as sete referências | Em staging, pedidos reais saem certos sem corrigir o agente: uma compra parcelada no cartão, uma página com títulos e checklist, um registro de meta de ontem, mover uma tarefa para em andamento. |
+| S2 | `SKILL.md` e as sete referências | Em staging, pedidos reais saem certos sem corrigir o agente: uma compra parcelada no cartão, uma página com títulos e checklist, um registro de meta de ontem, mover uma tarefa para em andamento, anexar um PDF local a uma transação. |
 | S3 | Abas do Conectar agente no modal do segredo e o botão da página | Testes de front das abas (agente × integração, trechos preenchidos, chave de exemplo na página); conferido no navegador. |
 | S4 | Docs estáveis | Ver §8. |
 

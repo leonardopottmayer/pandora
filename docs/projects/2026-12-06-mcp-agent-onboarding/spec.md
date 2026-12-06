@@ -22,11 +22,14 @@ In:
   and recipes.
 - **Connect agent** in the web app: the API key secret modal shows the commands, filled in; a button on
   the API keys page shows the same instructions for an existing key.
+- **Attaching files**: MCP carries no files, so the skill teaches the agent to send them with `curl` to
+  the upload endpoints the web app already uses, which take the same key. Only with the plugin, which
+  puts the URL and the key in the agent's environment.
 
 Out:
 
-- File upload through MCP: its own project, right after P5 (a tool returns a temporary, single-use
-  upload URL).
+- An upload tool in MCP (for example a temporary, single-use upload URL): only if attaching is needed
+  without the plugin.
 - OAuth, and with it Claude Desktop and claude.ai, which do not send a custom header (P6).
 - Tools or skill content for Files (MCP M6 postponed).
 - Any change to the MCP server or the tools.
@@ -89,6 +92,7 @@ module shares:
 - A failed call returns a tool error with the use case's code (`Goals.NotFound`); read it, fix the
   input, do not retry blindly.
 - Tools marked destructive (delete, send) are confirmed with the user first.
+- The key is in `PANDORA_API_KEY`: use it only as `$PANDORA_API_KEY` in a command, never print it.
 - The key may not allow every tool: a tool missing from the list is not allowed, not broken.
 - Which reference to read for which module, and to read it before the first write in that module.
 
@@ -105,8 +109,8 @@ Minimum content, to be checked against the tools while writing:
 | Module | Must cover |
 |---|---|
 | Agenda | Task lists and tasks; status and priority values; reminders vs events; recurring events and the delete scope (`this`, `this-and-future`, `all`; MCP defaults to `all`). |
-| Finances | Accounts, cards and statements; expense, income and transfer; installments as one purchase; categories and tags; recurrences and the inbox; investments; why amounts are positive with a kind. |
-| Notes | Spaces, folders, pages; content as text (markdown) or blocks; append vs update (update without content keeps the blocks); links and tags. |
+| Finances | Accounts, cards and statements; expense, income and transfer; installments as one purchase; categories and tags; recurrences and the inbox; investments; why amounts are positive with a kind. Attaching a receipt: `curl -H "X-Api-Key: $PANDORA_API_KEY" -F file=@<path> -F kind=<kind> -F transactionId=<id> "$PANDORA_URL/api/v1/finances/attachments"` (or `pendingTransactionId`, `cardStatementId`, or none to queue it); limit 25 MB. |
+| Notes | Spaces, folders, pages; content as text (markdown) or blocks; append vs update (update without content keeps the blocks); links and tags. Uploading an image: `curl` to `$PANDORA_URL/api/v1/notes/media` with `file` and optional `folderId`, then use the returned media in a block. |
 | Goals | Kinds, shapes, rules and periods; entries on any past day; Finances-sourced goals are read-only. |
 | Communications | Accounts and folders; reading and searching; drafts vs send (send is destructive and reaches the provider); rules. |
 | Channels | What a channel is; preferences and quiet hours; `channels_send_test` really sends. |
@@ -147,7 +151,7 @@ The tabs are one component used by both modals. Texts go through i18n (pt-BR and
 | Step | What | Done when |
 |---|---|---|
 | S1 | Marketplace, plugin manifest, `.mcp.json`, plugin README | In staging, Claude Code installs the plugin from the repository, connects with the two variables and lists the tools. Confirms the variables are expanded in the URL and the header; if not, stop and revisit the decision. |
-| S2 | `SKILL.md` and the seven references | In staging, real requests come out right without correcting the agent: an installment purchase on a card, a page with headings and a checklist, a goal entry for yesterday, moving a task to in progress. |
+| S2 | `SKILL.md` and the seven references | In staging, real requests come out right without correcting the agent: an installment purchase on a card, a page with headings and a checklist, a goal entry for yesterday, moving a task to in progress, attaching a local PDF to a transaction. |
 | S3 | Connect agent tabs in the secret modal and the page button | Frontend tests for the tabs (agent vs integration, filled snippets, placeholder on the page); checked in the browser. |
 | S4 | Stable docs | See §8. |
 
