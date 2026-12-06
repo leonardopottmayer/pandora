@@ -24,7 +24,7 @@ calls, in this order:
 3. Per module, in this fixed order — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin, Goals** — three calls each: `Add<Module>Persistence()`, `Add<Module>Infrastructure()`, `Add<Module>Application()` (Goals has no Infrastructure project, so two).
 4. `builder.AddPandoraOutbox()` — the Messaging family (in-process outbox). Registered **after** every module, because it needs every module's contracts assembly and database key already known.
 5. `AddTarsLocalization()` + module-level localization (`AddPandoraLocalization()`, `AddFinancesLocalization()`) and `AddTarsProblemDetails()` — Web/error-mapping concerns.
-6. Presentation: `AddControllers()` followed by one `Add<Module>PresentationPart()` per module, in the same order; then API versioning, the API reference (`AddPandoraOpenApi()`, which adds Tars' `AddTarsEnvelopeErrors()`; see [API documentation](api-docs.md)), forwarded headers, CORS — mostly not Tars, but downstream of it.
+6. Presentation: `AddControllers()` followed by one `Add<Module>PresentationPart()` per module, in the same order; then API versioning, the API reference (`AddPandoraOpenApi()`, which adds Tars' `AddTarsEnvelopeErrors()`; see [API documentation](api-docs.md)), the MCP server (`AddPandoraMcp()`, see the AI family below), forwarded headers, CORS — mostly not Tars, but downstream of it.
 
 A new module adds its three calls at the end of step 3 and its presentation part at the end of step 6.
 
@@ -95,6 +95,11 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   `AddAssistantApplication`. Its implementation sends the authorized `CompleteTextCommand`; Notes
   registers no provider and never references `Assistant.Application`. Only the preview's selected
   text or bounded preceding context is sent to the provider.
+- **MCP server:** [`Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/Mcp/McpRegistration.cs)
+  calls `AddTarsMcpPermissions()` (`Pottmayer.Tars.Ai.Mcp`), so `/api/mcp` lists and runs only the tools
+  whose `[RequiresPermission]` the key holds; each module's tools answer through `Unwrap()`. Each module
+  adds its tools with `Add<Module>McpTools()` from its Presentation's `PresentationDI`. See
+  [MCP server](mcp-server.md).
 
 ### Feature Flags and Security / Authorization
 

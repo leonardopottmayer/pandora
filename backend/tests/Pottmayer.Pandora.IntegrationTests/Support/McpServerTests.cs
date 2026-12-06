@@ -1,0 +1,154 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using ModelContextProtocol;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Npgsql;
+using Xunit;
+
+namespace Pottmayer.Pandora.IntegrationTests.Support;
+
+/// <summary>The MCP server (docs/architecture/en/mcp-server.md), through the SDK's own client.</summary>
+[Collection("Integration")]
+public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyncLifetime
+{
+    private const string McpPath = "/api/mcp";
+    private const string Initialize = """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"tests","version":"1"}}}""";
+
+    private readonly HttpClient _user = factory.CreateClient();
+    private readonly List<McpClient> _clients = [];
+
+    public async Task InitializeAsync()
+    {
+        await factory.ResetDatabaseAsync();
+        await IdentityHelper.AuthenticateAsync(_user, factory.ConnectionString, "alice@example.com", "alice");
+    }
+
+    public async Task DisposeAsync()
+    {
+        foreach (var client in _clients)
+            await client.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Only_an_api_key_reaches_the_endpoint()
+    {
+        // No key, and a browser session: both refused.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().SendAsync(InitializeRequest())).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _user.SendAsync(InitializeRequest())).StatusCode);
+
+        var key = factory.CreateClient();
+        key.DefaultRequestHeaders.Add("X-Api-Key", await CreateKeyAsync("full"));
+        Assert.Equal(HttpStatusCode.OK, (await key.SendAsync(InitializeRequest())).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_listed_key_sees_only_its_tools_and_cannot_call_the_others()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("listed", ["goals.goals.read"]));
+
+        var tools = await client.ListToolsAsync();
+
+        Assert.Equal(["goals_get_today", "goals_list_goals", "goals_list_sources"], tools.Select(t => t.Name).Order());
+        var refused = await Assert.ThrowsAsync<McpProtocolException>(() => client.CallToolAsync(
+            "goals_create_goal", new Dictionary<string, object?> { ["name"] = "Read" }).AsTask());
+        Assert.Contains("Unknown tool: 'goals_create_goal'", refused.Message);
+    }
+
+    [Fact]
+    public async Task A_tool_call_creates_data_and_answers_with_it()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var created = await client.CallToolAsync("goals_create_goal", new Dictionary<string, object?>
+        {
+            ["name"] = "Read", ["kind"] = "quantity", ["shape"] = "recurring", ["rule"] = "at-least",
+            ["period"] = "day", ["target"] = 10, ["unit"] = "pages",
+        });
+
+        Assert.NotEqual(true, created.IsError);
+        var goal = created.StructuredContent!.Value;
+        Assert.Equal("Read", goal.GetProperty("name").GetString());
+
+        var listed = await client.CallToolAsync("goals_list_goals");
+        var goals = listed.StructuredContent!.Value;
+        Assert.Equal(goal.GetProperty("id").GetString(), Assert.Single(goals.EnumerateArray()).GetProperty("id").GetString());
+    }
+
+    [Fact]
+    public async Task A_failed_use_case_comes_back_as_a_tool_error_with_its_code()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var result = await client.CallToolAsync("goals_add_entry", new Dictionary<string, object?>
+        {
+            ["goalId"] = Guid.NewGuid(), ["occurredOn"] = "2026-12-06",
+        });
+
+        Assert.True(result.IsError);
+        Assert.Contains("Goals.NotFound", Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text);
+    }
+
+    [Fact]
+    public async Task The_usage_log_names_the_tool_called()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        await client.CallToolAsync("goals_list_goals");
+
+        var operations = await WaitForOperationsAsync("mcp goals_list_goals");
+
+        // Never POST /api/mcp: the tool called, or the protocol method (server/discover, tools/list) for the rest.
+        Assert.Contains("mcp goals_list_goals", operations);
+        Assert.All(operations, operation => Assert.StartsWith("mcp ", operation));
+    }
+
+    private static HttpRequestMessage InitializeRequest() => new(HttpMethod.Post, McpPath)
+    {
+        Content = new StringContent(Initialize, Encoding.UTF8, "application/json"),
+        Headers = { { "Accept", "application/json, text/event-stream" } },
+    };
+
+    private async Task<string> CreateKeyAsync(string access, string[]? permissions = null)
+    {
+        var response = await _user.PostAsJsonAsync("/api/v1/identity/api-keys",
+            new { name = "Agent", kind = "agent", access, permissions = permissions ?? [] });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return body.RootElement.GetProperty("data").GetProperty("secret").GetString()!;
+    }
+
+    private async Task<McpClient> ConnectAsync(string key)
+    {
+        var http = factory.CreateClient();
+        var transport = new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(http.BaseAddress!, McpPath),
+            TransportMode = HttpTransportMode.StreamableHttp,
+            AdditionalHeaders = new Dictionary<string, string> { ["X-Api-Key"] = key },
+        }, http);
+        var client = await McpClient.CreateAsync(transport);
+        _clients.Add(client);
+        return client;
+    }
+
+    // Rows are written after the response is sent, so they may land a moment later.
+    private async Task<List<string>> WaitForOperationsAsync(string last)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var operations = new List<string>();
+            await using (var conn = new NpgsqlConnection(factory.ConnectionString))
+            {
+                await conn.OpenAsync();
+                await using var cmd = new NpgsqlCommand("SELECT operation FROM identity.idt011_api_key_request", conn);
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                    operations.Add(reader.GetString(0));
+            }
+            if (operations.Contains(last) || attempt == 50) return operations;
+            await Task.Delay(100);
+        }
+    }
+}
