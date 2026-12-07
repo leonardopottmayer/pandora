@@ -43,4 +43,7 @@ public static class ProcessErrors
 
     public static Error InvalidTransition =>
         Error.Validation("Process.InvalidTransition", "A transition joins two different states of the type, once, and each reason has 1 to 60 characters.");
+
+    public static Error InvalidCategory =>
+        Error.Validation("Process.InvalidCategory", "The category must be proposed, in-progress, resolved, completed or removed.");
 }

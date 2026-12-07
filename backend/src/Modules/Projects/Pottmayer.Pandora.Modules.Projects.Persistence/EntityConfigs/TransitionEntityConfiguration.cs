@@ -16,5 +16,9 @@ internal sealed class TransitionEntityConfiguration : IEntityTypeConfiguration<T
         builder.Property(t => t.FromStateId).HasColumnName("from_state_id").IsRequired();
         builder.Property(t => t.ToStateId).HasColumnName("to_state_id").IsRequired();
         builder.Property(t => t.Reasons).HasColumnName("reasons").HasColumnType("text[]").IsRequired();
+
+        // Mapped so EF deletes a transition before the state it joins (the database cascades too).
+        builder.HasOne<WorkflowState>().WithMany().HasForeignKey(t => t.FromStateId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<WorkflowState>().WithMany().HasForeignKey(t => t.ToStateId).OnDelete(DeleteBehavior.Cascade);
     }
 }

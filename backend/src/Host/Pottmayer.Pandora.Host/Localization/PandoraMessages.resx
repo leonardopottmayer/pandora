@@ -287,4 +287,7 @@
   <data name="Items.InvalidFieldValue" xml:space="preserve">
     <value>A custom field value does not fit its field.</value>
   </data>
+  <data name="Process.InvalidCategory" xml:space="preserve">
+    <value>The category must be proposed, in-progress, resolved, completed or removed.</value>
+  </data>
 </root>

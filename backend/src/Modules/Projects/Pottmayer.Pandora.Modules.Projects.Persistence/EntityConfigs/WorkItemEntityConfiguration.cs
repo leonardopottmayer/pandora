@@ -21,6 +21,8 @@ internal sealed class WorkItemEntityConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(i => i.Description).HasColumnName("description").HasColumnType("jsonb");
         builder.Property(i => i.AcceptanceCriteria).HasColumnName("acceptance_criteria").HasColumnType("jsonb");
         builder.Property(i => i.StateId).HasColumnName("state_id").IsRequired();
+        // Mapped so EF moves an item out of a state before deleting the state (process editor).
+        builder.HasOne<WorkflowState>().WithMany().HasForeignKey(i => i.StateId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(i => i.Reason).HasColumnName("reason").HasMaxLength(60);
         builder.Property(i => i.Priority).HasColumnName("priority");
         builder.Property(i => i.AssigneeId).HasColumnName("assignee_id");

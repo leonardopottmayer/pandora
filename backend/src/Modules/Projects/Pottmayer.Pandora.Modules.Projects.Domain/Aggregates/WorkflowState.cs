@@ -16,4 +16,8 @@ public sealed class WorkflowState
 
     internal static WorkflowState Create(Guid itemTypeId, string name, string color, StateCategory category, int position) =>
         new() { Id = Guid.CreateVersion7(), ItemTypeId = itemTypeId, Name = name, Color = color, Category = category, Position = position };
+
+    internal void Edit(string name, string color, StateCategory category) => (Name, Color, Category) = (name, color, category);
+
+    internal void MoveTo(int position) => Position = position;
 }
