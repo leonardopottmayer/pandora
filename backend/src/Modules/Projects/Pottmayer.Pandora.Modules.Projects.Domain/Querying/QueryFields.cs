@@ -50,17 +50,31 @@ public sealed record QueryField(string Id, string Label, QueryFieldKind Kind, Fu
 
     public bool Sorted { get; init; } = true;
 
+    /// <summary>The value a result shows and sorts by when it differs from <see cref="Value"/> (a select's labels for its option ids).</summary>
+    public Func<QueryRow, object?>? Display { get; init; }
+
+    /// <summary>A select's option: the id for a given id or label (ignoring case); null when there is no such option.</summary>
+    public Func<string, string?>? Option { get; init; }
+
+    /// <summary>The field reads the project's links, so the rows must carry them.</summary>
+    public bool ReadsLinks { get; init; }
+
     /// <summary>Summed in a group (priority is a number but not an amount).</summary>
     public bool Summed => Kind == QueryFieldKind.Number && Id != "priority";
 }
 
 /// <summary>
 /// The fields a query can name. System fields are fixed; each custom field is <c>custom:{fieldId}</c> with the kind its
-/// type gives. A new field is one entry here (areas, releases and links come this way).
+/// type gives; select fields compare option ids. A new field is one entry here.
 /// </summary>
 public static class QueryFields
 {
     public const string CustomPrefix = "custom:";
+    public const string LinkedPrefix = "linked:";
+
+    /// <summary>The link kinds as read from an item: the stored ones (prj013) and their inverses.</summary>
+    public static readonly IReadOnlyList<string> LinkKinds =
+        ["related", "blocks", "blocked-by", "duplicates", "duplicated-by", "predecessor", "successor"];
 
     private static readonly IReadOnlyList<QueryField> System =
     [
@@ -89,6 +103,8 @@ public static class QueryFields
         new("changedAt", "Changed", QueryFieldKind.Date, r => Day(r.Item.UpdatedAt ?? r.Item.CreatedAt)),
         new("closedAt", "Closed", QueryFieldKind.Date, r => r.Item.ClosedAt is { } at ? Day(at) : null),
         new("iteration", "Iteration", QueryFieldKind.Path, r => r.IterationPath) { HistoryKey = "iteration", WasEver = true },
+        new("area", "Area", QueryFieldKind.Path, r => r.AreaPath) { HistoryKey = "area" },
+        new("release", "Release", QueryFieldKind.Text, r => r.ReleaseName) { HistoryKey = "release" },
         new("parent", "Parent", QueryFieldKind.Text, r => r.Parent?.Key)
         {
             HistoryKey = "parent", Related = r => r.Parent is null ? [] : [r.Parent],
@@ -96,6 +112,10 @@ public static class QueryFields
         new("hasChildren", "Has children", QueryFieldKind.Boolean, r => r.Children.Count > 0),
         new("rank", "Rank", QueryFieldKind.Text, r => r.Item.Rank) { Shown = false, Filtered = false },
         new("children", "Children", QueryFieldKind.Relation, _ => null) { Related = r => r.Children, Shown = false, Sorted = false },
+        .. LinkKinds.Select(kind => new QueryField(LinkedPrefix + kind, $"Linked ({kind})", QueryFieldKind.Relation, _ => null)
+        {
+            Related = r => r.Links.Where(l => l.Kind == kind).Select(l => l.Item), Shown = false, Sorted = false, ReadsLinks = true,
+        }),
     ];
 
     /// <summary>The system field ids, in their canonical case.</summary>
@@ -130,24 +150,41 @@ public static class QueryFields
             _ when type == FieldType.Boolean => (QueryFieldKind.Boolean, r => Raw(r) is { ValueKind: JsonValueKind.True }),
             _ when type == FieldType.MultiSelect =>
                 (QueryFieldKind.List, r => Raw(r) is { ValueKind: JsonValueKind.Array } v
-                    ? v.EnumerateArray().Select(o => Label(field, o.GetString()!)).ToList() : Array.Empty<string>()),
+                    ? v.EnumerateArray().Select(o => o.GetString()!).ToList() : Array.Empty<string>()),
             _ when type == FieldType.SingleSelect =>
-                (QueryFieldKind.Text, r => Raw(r) is { ValueKind: JsonValueKind.String } v ? Label(field, v.GetString()!) : null),
+                (QueryFieldKind.Text, r => Raw(r) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null),
             _ when type == FieldType.User => (QueryFieldKind.User, r => Raw(r)?.GetString()),
             _ => (QueryFieldKind.Text, r => Raw(r)?.ToString()),
         };
-        return new QueryField(id, field.Name, kind, read) { HistoryKey = id };
+        if (type != FieldType.SingleSelect && type != FieldType.MultiSelect) return new QueryField(id, field.Name, kind, read) { HistoryKey = id };
+
+        // Conditions carry option ids; results show and sort by labels.
+        var options = Options(field);
+        return new QueryField(id, field.Name, kind, read)
+        {
+            HistoryKey = id,
+            Option = given => options.FirstOrDefault(o => o.Id == given || string.Equals(o.Label, given, StringComparison.OrdinalIgnoreCase)).Id,
+            Display = r => read(r) switch
+            {
+                string optionId => Label(field, optionId),
+                IEnumerable<string> ids => ids.Select(o => Label(field, o)).ToList(),
+                _ => null,
+            },
+        };
     }
 
     /// <summary>An option's label; an option removed since reads as its id.</summary>
-    private static string Label(CustomField field, string optionId)
+    public static string Label(CustomField field, string optionId) =>
+        Options(field).FirstOrDefault(o => o.Id == optionId).Label ?? optionId;
+
+    /// <summary>A select field's options, in order; none for other fields.</summary>
+    public static IReadOnlyList<(string Id, string Label)> Options(CustomField field)
     {
         using var config = JsonDocument.Parse(field.Config);
-        if (config.RootElement.ValueKind == JsonValueKind.Object && config.RootElement.TryGetProperty("options", out var options)
-            && options.ValueKind == JsonValueKind.Array)
-            foreach (var option in options.EnumerateArray())
-                if (option.GetProperty("id").GetString() == optionId) return option.GetProperty("label").GetString()!;
-        return optionId;
+        return config.RootElement.ValueKind == JsonValueKind.Object && config.RootElement.TryGetProperty("options", out var options)
+               && options.ValueKind == JsonValueKind.Array
+            ? [.. options.EnumerateArray().Select(o => (o.GetProperty("id").GetString()!, o.GetProperty("label").GetString()!))]
+            : [];
     }
 
     private static DateOnly Day(DateTimeOffset at) => DateOnly.FromDateTime(at.UtcDateTime);

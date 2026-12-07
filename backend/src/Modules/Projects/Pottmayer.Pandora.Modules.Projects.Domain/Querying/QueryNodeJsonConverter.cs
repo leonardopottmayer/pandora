@@ -15,10 +15,10 @@ public sealed class QueryNodeJsonConverter : JsonConverter<QueryNode>
         if (Find(element, "and") is { } and) return new AndNode(ReadList(and));
         if (Find(element, "or") is { } or) return new OrNode(ReadList(or));
         if (Find(element, "not") is { } not) return new NotNode(ReadNode(not));
-        if (Find(element, "field") is not { ValueKind: JsonValueKind.String } field)
-            throw new JsonException("A query node has and, or, not, or a field with an op.");
+        // A condition still being written (no field or op yet) reads as one; checking it is the compiler's job.
+        var field = Find(element, "field") is { ValueKind: JsonValueKind.String } f ? f.GetString()! : string.Empty;
         var op = Find(element, "op") is { ValueKind: JsonValueKind.String } o ? o.GetString()! : string.Empty;
-        return new ConditionNode(field.GetString()!, op, Find(element, "value") is { } value ? ReadValue(value, nested: false) : null);
+        return new ConditionNode(field, op, Find(element, "value") is { } value ? ReadValue(value, nested: false) : null);
     }
 
     private static List<QueryNode> ReadList(JsonElement element) =>

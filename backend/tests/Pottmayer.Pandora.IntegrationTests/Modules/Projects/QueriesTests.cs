@@ -194,6 +194,55 @@ public sealed class QueriesTests : IAsyncLifetime
         Assert.Empty(board.StyleRules);
     }
 
+    [Fact]
+    public async Task Area_release_and_links_are_query_fields()
+    {
+        var (_, _, feature, myBug, otherBug, story) = await SeedAsync("query-links");
+        var web = await SendAsync<IdNode>(HttpMethod.Post, $"{Url}/PAN/areas", new { name = "Web" });
+        var login = await SendAsync<IdNode>(HttpMethod.Post, $"{Url}/PAN/areas", new { parentId = web.Id, name = "Login" });
+        var v1 = await SendAsync<IdNode>(HttpMethod.Post, $"{Url}/PAN/releases", new { name = "v1.0" });
+        var detail = await GetAsync<DetailNode>($"{Url}/PAN");
+        var task = detail.Types.Single(t => t.Name == "Task").Id;
+        var inArea = await SendAsync<ItemNode>(HttpMethod.Post, $"{Url}/PAN/items", new { itemTypeId = task, title = "Form", areaId = login.Id, releaseId = v1.Id });
+
+        // My bug blocks the other bug; the story is related to my bug (stored once, from the story).
+        await SendAsync<JsonElement>(HttpMethod.Post, $"{Url}/items/{myBug.Key}/links", new { kind = "blocks", targetKey = otherBug.Key });
+        await SendAsync<JsonElement>(HttpMethod.Post, $"{Url}/items/{story.Key}/links", new { kind = "related", targetKey = myBug.Key });
+
+        async Task<IEnumerable<string>> Keys(string text) =>
+            (await SendAsync<ResultNode>(HttpMethod.Post, $"{Url}/PAN/query", new { text })).Rows.Select(r => r.Key);
+        Assert.Equal([inArea.Key], await Keys("area under Web"));
+        Assert.Equal([inArea.Key], await Keys("release = 'v1.0'"));
+        Assert.Equal([myBug.Key], await Keys("linked:blocks matches (title = 'Slow page')"));
+        Assert.Equal([otherBug.Key], await Keys($"linked:blocked-by matches (key = {myBug.Key})"));
+        Assert.Equal([myBug.Key], await Keys($"linked:related matches (key = {story.Key})"));
+        Assert.Equal([story.Key], await Keys($"linked:related matches (key = {myBug.Key})"));
+        Assert.DoesNotContain(feature.Key, await Keys("linked:related matches ()"));
+
+        // An editor's half-filled condition formats instead of failing.
+        var half = await SendAsync<FormattedNode>(HttpMethod.Post, $"{Url}/PAN/query/format",
+            new { query = new { filter = new { and = new object[] { new { field = "type", op = "eq", value = (string?)null }, new { field = "children", op = "match", value = new { and = Array.Empty<object>() } } } } } });
+        Assert.Equal("type = \"\" and children matches ()", half.Text);
+    }
+
+    [Fact]
+    public async Task A_moved_card_comes_back_with_its_style_color()
+    {
+        var (detail, _, _, _, _, story) = await SeedAsync("query-move");
+        var boardId = (await GetAsync<IReadOnlyList<SummaryNode>>($"{Url}/PAN/boards")).Single(b => b.Name == "Stories").Id;
+        var boardUrl = $"{Url}/PAN/boards/{boardId}";
+        var board = await SendAsync<BoardNode>(HttpMethod.Put, boardUrl, new
+        {
+            name = "Stories",
+            styleRules = new[] { new { filter = new { field = "state", op = "eq", value = "Resolved" }, color = "#00aa00" } },
+        });
+        Assert.Null(board.Cards.Single(c => c.Key == story.Key).StyleColor);
+        var resolved = board.Columns.Single(c => c.Name == "Resolved").Id;
+
+        var moved = await SendAsync<CardNode>(HttpMethod.Post, $"{boardUrl}/move", new { itemId = story.Id, version = story.Version, columnId = resolved });
+        Assert.Equal("#00AA00", moved.StyleColor);
+    }
+
     private static async Task<JsonElement> ErrorAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -249,5 +298,6 @@ public sealed class QueriesTests : IAsyncLifetime
     private sealed record SavedNode(Guid Id, string Name, JsonElement Query, bool IsShared, bool IsMine);
     private sealed record SummaryNode(Guid Id, string Name);
     private sealed record CardNode(string Key, string? StyleColor);
-    private sealed record BoardNode(IReadOnlyList<CardNode> Cards, JsonElement? Filter, IReadOnlyList<JsonElement> StyleRules);
+    private sealed record ColumnNode(Guid Id, string Name);
+    private sealed record BoardNode(IReadOnlyList<ColumnNode> Columns, IReadOnlyList<CardNode> Cards, JsonElement? Filter, IReadOnlyList<JsonElement> StyleRules);
 }

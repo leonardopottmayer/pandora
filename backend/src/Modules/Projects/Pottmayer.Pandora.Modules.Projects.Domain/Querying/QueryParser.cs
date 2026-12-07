@@ -124,7 +124,19 @@ public sealed partial class QueryParser
             ExpectSymbol(")");
             return inner;
         }
-        return ParseCondition();
+        return OptionIds(ParseCondition());
+    }
+
+    /// <summary>A select field's values as option ids: the text names options by label.</summary>
+    private QueryNode OptionIds(QueryNode node)
+    {
+        if (node is not ConditionNode { Value: not null } c || !c.Field.StartsWith(QueryFields.CustomPrefix, StringComparison.Ordinal)
+            || _customFields.FirstOrDefault(f => QueryFields.CustomPrefix + f.Id == c.Field) is not { } field
+            || QueryFields.Options(field) is not { Count: > 0 } options)
+            return node;
+        object? Id(object? value) => value is string s && options.FirstOrDefault(o => string.Equals(o.Label, s, StringComparison.OrdinalIgnoreCase)) is { Id: { } id }
+            ? id : value;
+        return c with { Value = c.Value is List<object?> list ? list.Select(Id).ToList() : Id(c.Value) };
     }
 
     private QueryNode ParseCondition()
@@ -174,7 +186,8 @@ public sealed partial class QueryParser
         {
             Next();
             ExpectSymbol("(");
-            var inner = ParseOr();
+            // matches () is any related item.
+            var inner = Peek.IsSymbol(")") ? new AndNode([]) : ParseOr();
             ExpectSymbol(")");
             return new ConditionNode(field, "match", inner);
         }

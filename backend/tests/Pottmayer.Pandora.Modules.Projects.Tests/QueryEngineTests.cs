@@ -26,6 +26,9 @@ public sealed class QueryEngineTests
     private readonly List<CustomField> _fields = [];
     private readonly List<WorkItem> _items = [];
     private readonly List<ItemRevision> _revisions = [];
+    private readonly List<Area> _areas = [];
+    private readonly List<Release> _releases = [];
+    private readonly List<ItemLink> _links = [];
     private readonly Iteration _sprint;
     private readonly CustomField _timebox;
     private readonly CustomField _severity;
@@ -70,7 +73,7 @@ public sealed class QueryEngineTests
         return item;
     }
 
-    private QueryScope Scope() => new(Me, Today, _types, _iterations, _fields);
+    private QueryScope Scope() => new(Me, Today, _types, _iterations, _fields, _areas, _releases);
 
     private Domain.Querying.Query Text(string text) => QueryParser.Parse(text, _fields).Value!;
 
@@ -83,7 +86,7 @@ public sealed class QueryEngineTests
         var scope = Scope();
         var compiled = QueryCompiler.Compile(query, scope);
         Assert.True(compiled.IsSuccess, string.Join("; ", compiled.Errors.Select(e => e.Message)));
-        var rows = QueryRow.Build("PAN", _items, scope, compiled.Value!.NeedsHistory ? _revisions : null);
+        var rows = QueryRow.Build("PAN", _items, scope, compiled.Value!.NeedsHistory ? _revisions : null, compiled.Value!.NeedsLinks ? _links : null);
         return QueryRunner.Run(query, compiled.Value!, scope, rows);
     }
 
@@ -216,6 +219,63 @@ public sealed class QueryEngineTests
         Assert.Equal("Bug", row.Values["type"]);
         Assert.Equal(Me.ToString(), row.Values["assignee"]);
         Assert.Equal("key = PAN-2", result.Text);
+    }
+
+    [Fact]
+    public void Area_matches_by_path_and_under_and_release_by_name()
+    {
+        var web = Area.Create(ProjectId, null, "Web", 0).Value!;
+        var login = Area.Create(ProjectId, web.Id, "Login", 0).Value!;
+        _areas.AddRange([web, login]);
+        var v1 = Release.Create(ProjectId, "v1.0", null, null, null, Clock).Value!;
+        _releases.Add(v1);
+        _bug.SetArea(login.Id);
+        _feature.SetArea(web.Id);
+        _story.SetRelease(v1.Id);
+
+        Assert.Equal(["PAN-1", "PAN-2"], Keys("area under Web"));
+        Assert.Equal(["PAN-2"], Keys("area = 'Web › Login'"));
+        Assert.Equal(["PAN-3", "PAN-4"], Keys("area is empty"));
+        Assert.Equal(["PAN-4"], Keys("release = V1.0"));
+        Assert.Equal(["PAN-1", "PAN-2", "PAN-3"], Keys("release != 'v1.0'"));
+        Assert.Equal("Web › Login", Run(new Domain.Querying.Query(Text("key = PAN-2").Filter, Columns: ["area"])).Rows.Single().Values["area"]);
+    }
+
+    [Fact]
+    public void Linked_kinds_read_both_sides_and_related_both_ways()
+    {
+        // PAN-2 blocks PAN-3; PAN-4 is related to PAN-2 (stored once, from PAN-4).
+        _links.Add(ItemLink.Create(_bug.Id, _otherBug.Id, ItemLink.Blocks, Me, Clock).Value!);
+        _links.Add(ItemLink.Create(_story.Id, _bug.Id, ItemLink.Related, Me, Clock).Value!);
+
+        Assert.Equal(["PAN-2"], Keys("linked:blocks matches (state = New)"));
+        Assert.Equal(["PAN-3"], Keys("linked:blocked-by matches (key = PAN-2)"));
+        Assert.Empty(Keys("linked:blocked-by matches (key = PAN-3)"));
+        Assert.Equal(["PAN-2", "PAN-4"], Keys("linked:related matches ()"));
+        Assert.Equal(["PAN-2"], Keys("linked:related matches (key = PAN-4)"));
+        Assert.Equal(["PAN-4"], Keys("linked:related matches (key = PAN-2)"));
+        Assert.Equal(["PAN-1", "PAN-3", "PAN-4"], Keys("not linked:blocks matches ()"));
+    }
+
+    [Fact]
+    public void Select_conditions_hold_the_option_id_and_show_the_label()
+    {
+        var parsed = Text("severity = critical");
+        var condition = Assert.IsType<ConditionNode>(parsed.Filter);
+        Assert.Equal("crit", Assert.IsType<string>(condition.Value));
+        Assert.Equal("Severity = Critical", QueryFormatter.Format(parsed, _fields));
+        // The tree with the id runs as well; an unknown option is refused.
+        Assert.Equal(["PAN-2"], Keys("severity = crit"));
+        Assert.Equal("Queries.Invalid", Error("severity = medium"));
+        Assert.Equal("Critical", Run(new Domain.Querying.Query(parsed.Filter, Columns: [$"custom:{_severity.Id}"])).Rows.Single().Values[$"custom:{_severity.Id}"]);
+    }
+
+    [Fact]
+    public void A_group_value_is_its_rows_display_text()
+    {
+        _bug.SetCustom($$"""{"{{_timebox.Id}}":3.50,"{{_severity.Id}}":"crit"}""");
+        Assert.Contains(Run(new Domain.Querying.Query(GroupBy: $"custom:{_severity.Id}")).Groups!, g => g.Value == "Critical");
+        Assert.Contains(Run(new Domain.Querying.Query(GroupBy: $"custom:{_timebox.Id}")).Groups!, g => g.Value == "3.5");
     }
 
     [Fact]

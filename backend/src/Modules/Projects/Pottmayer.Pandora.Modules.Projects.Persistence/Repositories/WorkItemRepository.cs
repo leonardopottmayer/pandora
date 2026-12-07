@@ -79,6 +79,12 @@ public sealed class WorkItemRepository(IDataContextAccessor accessor) : Standard
     public async Task<IReadOnlyList<ItemLink>> ListLinksAsync(Guid itemId, CancellationToken ct = default) =>
         await DbContext.Set<ItemLink>().Where(l => l.FromItemId == itemId || l.ToItemId == itemId).OrderBy(l => l.CreatedAt).ToListAsync(ct);
 
+    public async Task<IReadOnlyList<ItemLink>> ListProjectLinksAsync(Guid projectId, CancellationToken ct = default) =>
+        await (from l in DbContext.Set<ItemLink>().AsNoTracking()
+               join i in Set on l.FromItemId equals i.Id
+               where i.ProjectId == projectId
+               select l).ToListAsync(ct);
+
     public async Task AddLinkAsync(ItemLink link, CancellationToken ct = default) => await DbContext.Set<ItemLink>().AddAsync(link, ct);
 
     public void RemoveLink(ItemLink link) => DbContext.Set<ItemLink>().Remove(link);

@@ -8,9 +8,10 @@ namespace Pottmayer.Pandora.Modules.Projects.Domain.Querying;
 
 /// <summary>A checked query: the filter as a predicate over rows, and the fields of its columns, sort and grouping.</summary>
 /// <param name="NeedsHistory">The filter reads the history, so the rows must carry it.</param>
+/// <param name="NeedsLinks">The filter reads links (<c>linked:*</c>), so the rows must carry them.</param>
 public sealed record CompiledQuery(
     Func<QueryRow, bool> Matches, bool NeedsHistory, IReadOnlyList<QueryField> Columns,
-    IReadOnlyList<(QueryField Field, bool Descending)> Sort, QueryField? GroupBy, bool Tree);
+    IReadOnlyList<(QueryField Field, bool Descending)> Sort, QueryField? GroupBy, bool Tree, bool NeedsLinks = false);
 
 /// <summary>
 /// Checks a query against a project's fields and turns it into a predicate: an unknown field, an operator the field
@@ -51,6 +52,7 @@ public sealed partial class QueryCompiler
     private readonly QueryScope _scope;
     private int _conditions;
     private bool _history;
+    private bool _links;
 
     private QueryCompiler(QueryScope scope) => _scope = scope;
 
@@ -65,7 +67,7 @@ public sealed partial class QueryCompiler
             var groupBy = string.IsNullOrWhiteSpace(query.GroupBy) ? null : compiler.Shown(query.GroupBy, "group by");
             var mode = query.Mode?.Trim().ToLowerInvariant();
             if (mode is not (null or "" or Query.Flat or Query.Tree)) throw new QueryException(QueryErrors.Invalid($"mode {query.Mode}", "the mode is flat or tree"));
-            return Result<CompiledQuery>.Success(new CompiledQuery(matches, compiler._history, columns, sort, groupBy, mode == Query.Tree));
+            return Result<CompiledQuery>.Success(new CompiledQuery(matches, compiler._history, columns, sort, groupBy, mode == Query.Tree, compiler._links));
         }
         catch (QueryException e)
         {
@@ -113,6 +115,7 @@ public sealed partial class QueryCompiler
         if (++_conditions > MaxConditions) throw new QueryException(QueryErrors.TooComplex);
         if (!_scope.Fields.TryGetValue(c.Field?.Trim() ?? string.Empty, out var f) || !f.Filtered) throw Invalid(c, $"there is no field {c.Field}");
         var op = c.Op?.Trim().ToLowerInvariant() ?? string.Empty;
+        _links |= f.ReadsLinks;
         if (!AllOperators.Contains(op)) throw Invalid(c, $"there is no operator {c.Op}");
 
         switch (op)
@@ -139,7 +142,7 @@ public sealed partial class QueryCompiler
         if (op is "in" or "not-in")
         {
             if (c.Value is not IEnumerable<object?> list || c.Value is string) throw Invalid(c, $"{op} takes a list of values");
-            var targets = list.Select(v => Coerce(c, f.Kind, v)).ToList();
+            var targets = list.Select(v => CoerceFor(c, f, v)).ToList();
             if (targets.Count == 0) throw Invalid(c, $"{op} takes a list of values");
             return op == "in"
                 ? r => targets.Any(t => Equal(f.Kind, f.Value(r), t))
@@ -148,11 +151,11 @@ public sealed partial class QueryCompiler
         if (op == "between")
         {
             if (c.Value is not IReadOnlyList<object?> { Count: 2 } range) throw Invalid(c, "between takes two values");
-            var (from, to) = (Coerce(c, f.Kind, range[0])!, Coerce(c, f.Kind, range[1])!);
+            var (from, to) = (CoerceFor(c, f, range[0])!, CoerceFor(c, f, range[1])!);
             return r => f.Value(r) is { } v && Compare(v, from) >= 0 && Compare(v, to) <= 0;
         }
 
-        var target = Coerce(c, f.Kind, Single(c));
+        var target = CoerceFor(c, f, Single(c));
         return op switch
         {
             "eq" => r => Equal(f.Kind, f.Value(r), target),
@@ -161,7 +164,7 @@ public sealed partial class QueryCompiler
             "not-contains" => r => !Contains(f.Value(r), (string?)target),
             "starts-with" => r => StartsWith(f.Value(r), (string?)target),
             "under" => r => f.Value(r) is string path && target is string t
-                            && (Same(path, t) || path.StartsWith(t + Iteration.PathSeparator, StringComparison.OrdinalIgnoreCase)),
+                            && (Same(path, t) || path.StartsWith(t + QueryScope.PathSeparator, StringComparison.OrdinalIgnoreCase)),
             "lt" => r => f.Value(r) is { } v && Compare(v, target!) < 0,
             "lte" => r => f.Value(r) is { } v && Compare(v, target!) <= 0,
             "gt" => r => f.Value(r) is { } v && Compare(v, target!) > 0,
@@ -173,7 +176,7 @@ public sealed partial class QueryCompiler
     private Func<QueryRow, bool> WasEver(ConditionNode c, QueryField f)
     {
         if (!f.WasEver || f.HistoryKey is not { } key) throw Invalid(c, $"{f.Id} does not take was-ever");
-        var target = (string?)Coerce(c, f.Kind, Single(c));
+        var target = (string?)CoerceFor(c, f, Single(c));
         _history = true;
         return r => Equal(f.Kind, f.Value(r), target)
                      || r.History.Where(h => h.Change.Field == key)
@@ -264,10 +267,18 @@ public sealed partial class QueryCompiler
             case QueryFieldKind.Path:
                 if (Same(text, "@current-sprint"))
                     return _scope.CurrentSprint is { } sprint ? _scope.IterationPaths[sprint.Id] : null;
-                return string.Join(Iteration.PathSeparator, text.Split('›').Select(part => part.Trim()));
+                return string.Join(QueryScope.PathSeparator, text.Split('›').Select(part => part.Trim()));
             default:
                 return text;
         }
+    }
+
+    /// <summary>The value as the field's kind; a select's label or id becomes the option id.</summary>
+    private object? CoerceFor(ConditionNode c, QueryField f, object? value)
+    {
+        var coerced = Coerce(c, f.Kind, value);
+        if (f.Option is not { } option || coerced is not string text) return coerced;
+        return option(text) ?? throw Invalid(c, $"{f.Label} has no option {text}");
     }
 
     private QueryException Invalid(ConditionNode c, string reason) =>

@@ -63,6 +63,7 @@ public static class QueryFormatter
             return $"state in category {(op == "in" ? List(c.Value) : Value(c.Value))}";
 
         var field = Field(c.Field, fields);
+        c = OptionLabels(c, fields);
         return op switch
         {
             "empty" => $"{field} is empty",
@@ -73,6 +74,16 @@ public static class QueryFormatter
             _ when Symbols.TryGetValue(op, out var symbol) => $"{field} {symbol} {Value(c.Value)}",
             _ => $"{field} {op} {Value(c.Value)}".TrimEnd(),
         };
+    }
+
+    /// <summary>A select field's option ids as their labels, so the text reads as the screen does.</summary>
+    private static ConditionNode OptionLabels(ConditionNode c, IReadOnlyList<CustomField> fields)
+    {
+        if (fields.FirstOrDefault(f => string.Equals(QueryFields.CustomPrefix + f.Id, c.Field, StringComparison.OrdinalIgnoreCase)) is not { } field
+            || QueryFields.Options(field).Count == 0)
+            return c;
+        object? Label(object? value) => value is string id ? QueryFields.Label(field, id) : value;
+        return c with { Value = c.Value is IEnumerable<object?> list ? list.Select(Label).ToList() : Label(c.Value) };
     }
 
     private static string Field(string id, IReadOnlyList<CustomField> fields)

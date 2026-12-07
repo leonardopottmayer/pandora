@@ -25,15 +25,19 @@ public static class QueryRunner
         var types = await ctx.AcquireRepository<IItemTypeRepository>().ListForProjectAsync(project.Id, ct);
         var iterations = await ctx.AcquireRepository<IIterationRepository>().ListForProjectAsync(project.Id, ct);
         var fields = await ctx.AcquireRepository<ICustomFieldRepository>().ListForProjectAsync(project.Id, ct);
-        return new QueryScope(userId, today, types, iterations, fields);
+        var areas = await ctx.AcquireRepository<IAreaRepository>().ListForProjectAsync(project.Id, ct);
+        var releases = await ctx.AcquireRepository<IReleaseRepository>().ListForProjectAsync(project.Id, ct);
+        return new QueryScope(userId, today, types, iterations, fields, areas, releases);
     }
 
     public static async Task<IReadOnlyList<QueryRow>> LoadRowsAsync(
-        IDataContext ctx, Project project, QueryScope scope, bool history, CancellationToken ct)
+        IDataContext ctx, Project project, QueryScope scope, bool history, bool links, CancellationToken ct, WorkItem? changed = null)
     {
-        var items = await ctx.AcquireRepository<IWorkItemRepository>().ListAsync(project.Id, null, null, ct);
+        var repository = ctx.AcquireRepository<IWorkItemRepository>();
+        var items = await repository.ListAsync(project.Id, null, null, ct);
+        if (changed is not null) items = [.. items.Select(i => i.Id == changed.Id ? changed : i)];
         var revisions = history ? await ctx.AcquireRepository<IItemRevisionRepository>().ListForProjectAsync(project.Id, ct) : null;
-        return QueryRow.Build(project.Key, items, scope, revisions);
+        return QueryRow.Build(project.Key, items, scope, revisions, links ? await repository.ListProjectLinksAsync(project.Id, ct) : null);
     }
 
     /// <summary>Reads, checks and runs a query given as a tree or as text (exactly one).</summary>
@@ -51,7 +55,7 @@ public static class QueryRunner
 
         var compiled = QueryCompiler.Compile(query!, scope);
         if (compiled.IsFailure) return Result<QueryResultDto>.Failure([.. compiled.Errors]);
-        var rows = await LoadRowsAsync(ctx, project, scope, compiled.Value!.NeedsHistory, ct);
+        var rows = await LoadRowsAsync(ctx, project, scope, compiled.Value!.NeedsHistory, compiled.Value!.NeedsLinks, ct);
         return Result<QueryResultDto>.Success(Run(query!, compiled.Value!, scope, rows));
     }
 
@@ -83,13 +87,13 @@ public static class QueryRunner
             var flat = matched.Order(order);
             // Rows come grouped, so a table can draw each group's header once.
             ordered = compiled.GroupBy is { } g
-                ? [.. flat.GroupBy(r => Display(g, r)).OrderBy(x => x.First(), Comparer<QueryRow>.Create((a, b) => CompareValues(g.Value(a), g.Value(b)))).SelectMany(x => x)]
+                ? [.. flat.GroupBy(r => Display(g, r)).OrderBy(x => x.First(), Comparer<QueryRow>.Create((a, b) => CompareValues(Sortable(g, a), Sortable(g, b)))).SelectMany(x => x)]
                 : [.. flat];
         }
 
         var summed = compiled.Columns.Where(c => c.Summed).ToList();
         var groups = compiled.GroupBy is { } group
-            ? ordered.Where(matched.Contains).GroupBy(r => Display(group, r) is { } v ? Convert.ToString(v, CultureInfo.InvariantCulture) : null)
+            ? ordered.Where(matched.Contains).GroupBy(r => GroupValue(Display(group, r)))
                 .Select(x => new QueryGroupDto(x.Key, x.Count(),
                     summed.ToDictionary(c => c.Id, c => x.Sum(r => c.Value(r) as decimal? ?? 0))))
                 .ToList()
@@ -105,7 +109,21 @@ public static class QueryRunner
     }
 
     /// <summary>A field's value as a result shows it: numbers as numbers, everything else as text, empty as null.</summary>
-    public static object? Display(QueryField field, QueryRow row) => field.Value(row) switch
+    /// <summary>
+    /// A group's value: the rows' display value as text, a number written as a client reads it from the rows' JSON
+    /// (3.50 is "3.5"), so a group and its rows compare equal.
+    /// </summary>
+    private static string? GroupValue(object? display) => display switch
+    {
+        null => null,
+        decimal d => d.ToString("0.############", CultureInfo.InvariantCulture),
+        _ => Convert.ToString(display, CultureInfo.InvariantCulture),
+    };
+
+    /// <summary>What a field sorts by: the shown value (a select's labels), else the stored one.</summary>
+    private static object? Sortable(QueryField field, QueryRow row) => field.Display is { } display ? display(row) : field.Value(row);
+
+    public static object? Display(QueryField field, QueryRow row) => Sortable(field, row) switch
     {
         null => null,
         decimal d => d,
@@ -123,7 +141,7 @@ public static class QueryRunner
         {
             var result = field.Id == "rank"
                 ? string.CompareOrdinal(a.Item.Rank, b.Item.Rank)
-                : CompareValues(field.Value(a), field.Value(b), descending);
+                : CompareValues(Sortable(field, a), Sortable(field, b), descending);
             if (field.Id == "rank" && descending) result = -result;
             if (result != 0) return result;
         }

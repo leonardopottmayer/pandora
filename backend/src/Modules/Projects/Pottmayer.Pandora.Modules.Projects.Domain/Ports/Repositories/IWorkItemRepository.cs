@@ -51,6 +51,9 @@ public interface IWorkItemRepository : IStandardRepository<WorkItem, Guid>
     /// <summary>Every link from or to the item (prj013), tracked.</summary>
     Task<IReadOnlyList<ItemLink>> ListLinksAsync(Guid itemId, CancellationToken ct = default);
 
+    /// <summary>Every link between the project's items, read only (queries over <c>linked:*</c>).</summary>
+    Task<IReadOnlyList<ItemLink>> ListProjectLinksAsync(Guid projectId, CancellationToken ct = default);
+
     Task AddLinkAsync(ItemLink link, CancellationToken ct = default);
 
     void RemoveLink(ItemLink link);

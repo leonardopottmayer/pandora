@@ -81,8 +81,11 @@ public sealed class MoveCardCommandHandler(IUnitOfWorkFactory factory, TimeProvi
             }
             await boards.PlaceAsync(board.Id, item.Id, target.Id, lane.Id, token);
             var children = await boards.ChildStatesAsync([item.Id], token);
+            // ponytail: a style rule on changed-since / was-ever does not see this move's own revision (not saved yet).
+            var (_, styleColor) = await BoardEditor.QueriesAsync(ctx, project, null, BoardEditor.ReadStyleRules(board), input.UserId, token, item);
             return Result<BoardCardDto>.Success(BoardEditor.Card(
-                board, item, BoardItem.Create(board.Id, item.Id, target.Id, lane.Id), categories, children.Select(c => c.Category), project.Key));
+                board, item, BoardItem.Create(board.Id, item.Id, target.Id, lane.Id), categories, children.Select(c => c.Category), project.Key,
+                styleColor(item.Id)));
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);

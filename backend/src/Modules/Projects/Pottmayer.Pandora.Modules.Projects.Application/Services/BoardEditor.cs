@@ -77,19 +77,8 @@ public static class BoardEditor
 
         var filter = ReadFilter(board);
         var rules = ReadStyleRules(board);
-        Func<Guid, string?> styleColor = _ => null;
-        if (filter is not null || rules.Count > 0)
-        {
-            // ponytail: a stored condition that no longer compiles (its custom field was deleted) is skipped, not an error.
-            var scope = await QueryRunner.LoadScopeAsync(ctx, project, userId, QueryRunner.Today(TimeProvider.System), ct);
-            var compiledFilter = filter is null ? null : QueryCompiler.Compile(new Query(filter), scope).Value;
-            var styles = rules.Select(r => (Compiled: QueryCompiler.Compile(new Query(r.Filter), scope).Value, r.Color))
-                              .Where(r => r.Compiled is not null).ToList();
-            var history = compiledFilter?.NeedsHistory == true || styles.Any(s => s.Compiled!.NeedsHistory);
-            var rows = (await QueryRunner.LoadRowsAsync(ctx, project, scope, history, ct)).ToDictionary(r => r.Item.Id);
-            if (compiledFilter is not null) items = [.. items.Where(i => rows.TryGetValue(i.Id, out var row) && compiledFilter.Matches(row))];
-            styleColor = id => rows.TryGetValue(id, out var row) ? styles.FirstOrDefault(s => s.Compiled!.Matches(row)).Color : null;
-        }
+        var (shown, styleColor) = await QueriesAsync(ctx, project, filter, rules, userId, ct);
+        if (shown is not null) items = [.. items.Where(i => shown(i.Id))];
         var placed = (await boards.ListItemsAsync(board.Id, ct)).ToDictionary(p => p.ItemId);
         var children = (await boards.ChildStatesAsync([.. items.Select(i => i.Id)], ct)).ToLookup(c => c.ParentId, c => c.Category);
         var cards = items.Select(i => Card(board, i, placed.GetValueOrDefault(i.Id), categories, children[i.Id], project.Key, styleColor(i.Id))).ToList();
@@ -110,6 +99,27 @@ public static class BoardEditor
             cards,
             [.. board.UnmappedStates(levelTypes).Select(u => new BoardStateRefDto(u.ItemTypeId, u.StateId))],
             filter, rules);
+    }
+
+    /// <summary>
+    /// The board's filter (null when it has none) and the color its style rules give each item.
+    /// <paramref name="changed"/> stands in for its stored copy (an item changed in this unit of work, not saved yet).
+    /// </summary>
+    public static async Task<(Func<Guid, bool>? Shown, Func<Guid, string?> StyleColor)> QueriesAsync(
+        IDataContext ctx, Project project, QueryNode? filter, IReadOnlyList<StyleRuleDto> rules, Guid userId, CancellationToken ct,
+        WorkItem? changed = null)
+    {
+        if (filter is null && rules.Count == 0) return (null, _ => null);
+        // ponytail: a stored condition that no longer compiles (its custom field was deleted) is skipped, not an error.
+        var scope = await QueryRunner.LoadScopeAsync(ctx, project, userId, QueryRunner.Today(TimeProvider.System), ct);
+        var compiledFilter = filter is null ? null : QueryCompiler.Compile(new Query(filter), scope).Value;
+        var styles = rules.Select(r => (Compiled: QueryCompiler.Compile(new Query(r.Filter), scope).Value, r.Color))
+                          .Where(r => r.Compiled is not null).ToList();
+        var compiled = styles.Select(s => s.Compiled!).Append(compiledFilter).OfType<CompiledQuery>().ToList();
+        var rows = (await QueryRunner.LoadRowsAsync(
+            ctx, project, scope, compiled.Any(c => c.NeedsHistory), compiled.Any(c => c.NeedsLinks), ct, changed)).ToDictionary(r => r.Item.Id);
+        Func<Guid, bool>? shown = compiledFilter is null ? null : id => rows.TryGetValue(id, out var row) && compiledFilter.Matches(row);
+        return (shown, id => rows.TryGetValue(id, out var row) ? styles.FirstOrDefault(s => s.Compiled!.Matches(row)).Color : null);
     }
 
     public static QueryNode? ReadFilter(Board board) =>

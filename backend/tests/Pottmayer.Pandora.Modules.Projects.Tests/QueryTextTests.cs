@@ -143,6 +143,18 @@ public sealed class QueryTextTests
     }
 
     [Fact]
+    public void Empty_matches_and_incomplete_conditions_read_and_format()
+    {
+        Assert.Equal("""{"filter":{"field":"children","op":"match","value":{"and":[]}}}""", Json(Parse("children matches ()")));
+        Assert.Equal("children matches ()", Format(Parse("children matches ()")));
+        Assert.Equal("linked:blocked-by matches (state = New)", Format(Parse("linked:blocked-by matches (state = New)")));
+
+        // An editor's half-filled condition still formats, as it is.
+        var half = Query.FromJson("""{"filter":{"and":[{"field":"type","op":"eq","value":""},{"field":"state"},{}]}}""");
+        Assert.StartsWith("type = \"\"", Format(half));
+    }
+
+    [Fact]
     public void The_json_tree_reads_and_writes_by_shape()
     {
         const string json = """{"filter":{"or":[{"not":{"field":"tags","op":"contains","value":"wontfix"}},{"field":"children","op":"match","value":{"field":"state","op":"eq","value":"Active"}},{"field":"dueDate","op":"empty"}]},"sort":[{"field":"priority","dir":"asc"}],"columns":["key","title"],"groupBy":"state","mode":"tree"}""";
@@ -150,6 +162,6 @@ public sealed class QueryTextTests
         var query = Query.FromJson(json);
 
         Assert.Equal(json, query.ToJson());
-        Assert.Throws<JsonException>(() => Query.FromJson("""{"filter":{"nothing":1}}"""));
+        Assert.Throws<JsonException>(() => Query.FromJson("""{"filter":{"and":[1]}}"""));
     }
 }
