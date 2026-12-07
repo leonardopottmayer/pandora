@@ -42,6 +42,7 @@ ser construído, para o resto do plano ser acompanhado nele.
 - **J5** por três agentes (itens, consultas, frontend); registro de decisão [0006 — consultas](adr/0006-queries.md) (em inglês). O OData espera o projeto de OData.
 - **Status do desenvolvimento e passagem de bastão** (onde parou, como retomar, pendências): [STATUS.md](STATUS.md) (em inglês). Contratos das etapas: [contracts/](contracts/).
 - **J6** construída nesta sessão, em sequência (sem agentes); registro de decisão [0007 — relatórios a partir do histórico](adr/0007-reports-from-history.md) (em inglês).
+- **Troca de chave** depois da J6: a chave do projeto pode mudar, as antigas viram apelidos; [0008 — apelidos de chave](adr/0008-project-key-aliases.md) (em inglês).
 
 ## Etapas
 

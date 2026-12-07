@@ -34,16 +34,16 @@ public sealed class BulkEditItemsCommandHandler(IUnitOfWorkFactory factory, Time
             var repository = ctx.AcquireRepository<IWorkItemRepository>();
 
             var parsed = keys.Select(k => (Key: k, Parsed: ItemKey.TryParse(k))).ToList();
-            var numbers = parsed.Where(p => p.Parsed?.ProjectKey == project.Key).Select(p => p.Parsed!.Number).ToList();
+            var numbers = parsed.Where(p => project.Owns(p.Parsed?.ProjectKey)).Select(p => p.Parsed!.Number).ToList();
             var byNumber = (await repository.ListByNumbersAsync(project.Id, numbers, token)).ToDictionary(i => i.Number);
-            if (parsed.FirstOrDefault(p => p.Parsed?.ProjectKey != project.Key || !byNumber.ContainsKey(p.Parsed.Number)) is { Key: { } missing })
+            if (parsed.FirstOrDefault(p => !project.Owns(p.Parsed?.ProjectKey) || !byNumber.ContainsKey(p.Parsed.Number)) is { Key: { } missing })
                 return Failed(missing, ItemErrors.NotFound);
             var items = parsed.Select(p => byNumber[p.Parsed!.Number]).ToList();
 
             Guid? parentId = null;
             if (input.Changes.ParentKey is { } parentKey)
             {
-                var parentNumber = ItemKey.TryParse(parentKey) is { } pk && pk.ProjectKey == project.Key ? pk.Number : 0;
+                var parentNumber = ItemKey.TryParse(parentKey) is { } pk && project.Owns(pk.ProjectKey) ? pk.Number : 0;
                 if (await repository.FindByNumberAsync(project.Id, parentNumber, token) is not { } parent)
                     return Result<BulkEditResultDto>.Failure([ItemErrors.InvalidParent]);
                 parentId = parent.Id;

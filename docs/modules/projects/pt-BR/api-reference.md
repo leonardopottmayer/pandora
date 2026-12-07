@@ -11,7 +11,7 @@ Base `api/v1/projects`. Campos de rich text vão como documento de blocos numa s
 | GET | `/?archived=` | projects.read | Os projetos de que o usuário participa, com o papel |
 | POST | `/` | projects.create | Criar (`key`, `name`, `description`, `template`); quem cria é admin |
 | GET | `/{key}` | projects.read | O projeto e o processo: níveis, tipos com estados, transições e campos, e os campos customizados |
-| PUT | `/{key}` | projects.update | Renomear, mudar a descrição (admin) |
+| PUT | `/{key}` | projects.update | Renomear, mudar a descrição ou a chave (`key`; a antiga vira apelido) (admin) |
 | POST | `/{key}/archive`, `/{key}/unarchive` | projects.update | (admin) |
 | DELETE | `/{key}` | projects.delete | O projeto, os itens e os arquivos (admin) |
 | GET | `/{key}/items?typeId=&parentId=` | items.read | Os itens, em resumo |
@@ -136,7 +136,7 @@ simples, convertidos em blocos.
 | Tool | O quê |
 |---|---|
 | `projects_list_projects`, `projects_get_project` | Projetos; um com o processo (os ids que as tools de item e de processo usam) |
-| `projects_create_project`, `projects_update_project`, `projects_set_project_archived`, `projects_delete_project` | Gerenciar projetos (template padrão agile) |
+| `projects_create_project`, `projects_update_project`, `projects_set_project_archived`, `projects_delete_project` | Gerenciar projetos (template padrão agile; `newKey` muda a chave) |
 | `projects_list_items`, `projects_get_item` | Itens de um projeto (por tipo ou pai); um item |
 | `projects_create_item`, `projects_update_item`, `projects_delete_item` | Criar (com `parentKey`, `reason`, `custom`); atualizar só os argumentos passados (`parentKey` vazio tira o pai); excluir |
 | `projects_get_item_history` | As revisões |

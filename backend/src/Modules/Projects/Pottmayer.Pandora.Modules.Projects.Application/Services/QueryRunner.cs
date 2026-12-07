@@ -37,7 +37,11 @@ public static class QueryRunner
         var fields = await ctx.AcquireRepository<ICustomFieldRepository>().ListForProjectAsync(project.Id, ct);
         var areas = await ctx.AcquireRepository<IAreaRepository>().ListForProjectAsync(project.Id, ct);
         var releases = await ctx.AcquireRepository<IReleaseRepository>().ListForProjectAsync(project.Id, ct);
-        return new QueryScope(userId, today, types, iterations, fields, areas, releases);
+        return new QueryScope(userId, today, types, iterations, fields, areas, releases)
+        {
+            ProjectKey = project.Key,
+            PreviousKeys = project.KeyAliases.Select(a => a.Key).ToHashSet(),
+        };
     }
 
     public static async Task<IReadOnlyList<QueryRow>> LoadRowsAsync(

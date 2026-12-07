@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Projects.Domain.Errors;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
 
 namespace Pottmayer.Pandora.Modules.Projects.Domain.Querying;
 
@@ -277,6 +278,9 @@ public sealed partial class QueryCompiler
     private object? CoerceFor(ConditionNode c, QueryField f, object? value)
     {
         var coerced = Coerce(c, f.Kind, value);
+        // An item key written with a key the project had before a rename reads as today's key.
+        if (f.Id is "key" or "parent" && coerced is string written && ItemKey.TryParse(written) is { } old && _scope.PreviousKeys.Contains(old.ProjectKey))
+            return $"{_scope.ProjectKey}-{old.Number}";
         if (f.Option is not { } option || coerced is not string text) return coerced;
         return option(text) ?? throw Invalid(c, $"{f.Label} has no option {text}");
     }

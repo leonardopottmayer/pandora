@@ -42,6 +42,7 @@ rest of the plan can be tracked in it.
 - **J5** by three agents (items, queries, frontend); decision record [0006 — queries](adr/0006-queries.md). OData waits for the OData project.
 - **Development status and handoff** (where the work stopped, how to resume, known gaps): [STATUS.md](STATUS.md). Step contracts: [contracts/](contracts/).
 - **J6** built in this session, step by step (no agents); decision record [0007 — reports from the history](adr/0007-reports-from-history.md).
+- **Key rename** after J6: the project key can change, old keys stay aliases; [0008 — key aliases](adr/0008-project-key-aliases.md).
 
 ## Steps
 

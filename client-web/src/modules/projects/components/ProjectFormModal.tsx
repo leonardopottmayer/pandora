@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Form, Input, Modal, Radio } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -12,13 +13,15 @@ interface ProjectForm {
   template: ProcessTemplate
 }
 
-/** Creates a project (key and template are fixed after that) or renames one. */
+/** Creates a project (the template is fixed after that) or edits one, its key included: the old key keeps working. */
 export function ProjectFormModal({ open, project, onClose }: { open: boolean; project: ProjectDto | null; onClose: () => void }) {
   const { t } = useTranslation()
   const { message } = App.useApp()
   const [form] = Form.useForm<ProjectForm>()
   const create = useCreateProject()
   const update = useUpdateProject()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   useEffect(() => {
     if (!open) return
@@ -30,8 +33,14 @@ export function ProjectFormModal({ open, project, onClose }: { open: boolean; pr
     const description = values.description?.trim() || null
     try {
       if (project) {
-        await update.mutateAsync({ key: project.key, body: { name: values.name.trim(), description } })
+        const key = values.key.trim().toUpperCase()
+        const changed = key !== project.key
+        await update.mutateAsync({ key: project.key, body: { name: values.name.trim(), description, ...(changed ? { key } : {}) } })
         message.success(t('projects.projects.updated'))
+        // The old address still works, but the page should show the new key.
+        const prefix = `/projects/${project.key}`
+        if (changed && (location.pathname === prefix || location.pathname.startsWith(`${prefix}/`)))
+          navigate(`/projects/${key}${location.pathname.slice(prefix.length)}${location.search}`, { replace: true })
       } else {
         await create.mutateAsync({ key: values.key.trim().toUpperCase(), name: values.name.trim(), description, template: values.template })
         message.success(t('projects.projects.created'))
@@ -58,11 +67,17 @@ export function ProjectFormModal({ open, project, onClose }: { open: boolean; pr
           <Form.Item
             name="key"
             label={t('projects.projects.key')}
-            extra={project ? undefined : t('projects.projects.keyHint')}
+            extra={
+              project
+                ? [t('projects.projects.keyChangeHint'), project.previousKeys.length ? t('projects.projects.previousKeys', { keys: project.previousKeys.join(', ') }) : '']
+                    .filter(Boolean)
+                    .join(' ')
+                : t('projects.projects.keyHint')
+            }
             normalize={(v: string) => v.toUpperCase()}
             rules={[{ required: true, pattern: /^[A-Z][A-Z0-9]{1,9}$/, message: t('projects.projects.keyRequired') }]}
           >
-            <Input maxLength={10} disabled={!!project} />
+            <Input maxLength={10} />
           </Form.Item>
           <Form.Item name="name" label={t('projects.projects.name')} rules={[{ required: true, whitespace: true, message: t('projects.projects.nameRequired') }]}>
             <Input maxLength={120} />

@@ -21,7 +21,8 @@
 
 ## Regras
 
-- **Chaves.** A chave do projeto nunca muda; a chave de um item é a do projeto mais o número. O número
+- **Chaves.** Um admin pode mudar a chave do projeto; a antiga vira um apelido que continua resolvendo
+  (links, `OLD-12`, consultas) e fica reservada. A chave de um item é a do projeto mais o número. O número
   vem de um contador no projeto, pego na mesma transação do item.
 - **Hierarquia.** O pai de um item é um item do mesmo projeto cujo tipo o tipo do item permite, e nunca
   o próprio item nem um descendente dele. Item com filhos não pode ser excluído.

@@ -8,10 +8,13 @@ namespace Pottmayer.Pandora.Modules.Projects.Persistence.Repositories;
 
 public sealed class ProjectRepository(IDataContextAccessor accessor) : StandardRepository<Project, Guid>(accessor), IProjectRepository
 {
-    private IQueryable<Project> WithMembers => Set.Include(p => p.Members);
+    private IQueryable<Project> WithMembers => Set.Include(p => p.Members).Include(p => p.KeyAliases);
 
-    public Task<Project?> FindByKeyAsync(string key, CancellationToken ct = default) =>
-        WithMembers.FirstOrDefaultAsync(p => p.Key == key.ToUpper(), ct);
+    public Task<Project?> FindByKeyAsync(string key, CancellationToken ct = default)
+    {
+        var k = Project.NormalizeKey(key);
+        return WithMembers.FirstOrDefaultAsync(p => p.Key == k || p.KeyAliases.Any(a => a.Key == k), ct);
+    }
 
     public Task<Project?> FindByIdAsync(Guid id, CancellationToken ct = default) =>
         WithMembers.FirstOrDefaultAsync(p => p.Id == id, ct);
@@ -21,8 +24,11 @@ public sealed class ProjectRepository(IDataContextAccessor accessor) : StandardR
                          .OrderBy(p => p.Name)
                          .ToListAsync(ct);
 
-    public Task<bool> KeyExistsAsync(string key, CancellationToken ct = default) =>
-        Set.AnyAsync(p => p.Key == key.ToUpper(), ct);
+    public Task<bool> KeyExistsAsync(string key, Guid? exceptProjectId = null, CancellationToken ct = default)
+    {
+        var k = Project.NormalizeKey(key);
+        return Set.AnyAsync(p => p.Id != exceptProjectId && (p.Key == k || p.KeyAliases.Any(a => a.Key == k)), ct);
+    }
 
     public async Task<int> NextItemNumberAsync(Guid projectId, CancellationToken ct = default) =>
         await DbContext.Database

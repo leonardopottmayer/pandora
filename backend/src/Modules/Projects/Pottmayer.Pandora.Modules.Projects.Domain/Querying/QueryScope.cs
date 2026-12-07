@@ -24,6 +24,10 @@ public sealed class QueryScope
     /// <summary>The active sprint containing today, else the first active one, else null (<c>@current-sprint</c> matches nothing).</summary>
     public Iteration? CurrentSprint { get; }
 
+    /// <summary>The project's key now, and the keys it had before (ADR 0008): an old item key in a query means the item.</summary>
+    public string ProjectKey { get; init; } = string.Empty;
+    public IReadOnlySet<string> PreviousKeys { get; init; } = new HashSet<string>();
+
     /// <summary>The fields a query can name, by id (ignoring case).</summary>
     public IReadOnlyDictionary<string, QueryField> Fields { get; }
 

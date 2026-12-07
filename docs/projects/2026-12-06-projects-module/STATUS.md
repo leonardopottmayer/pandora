@@ -10,8 +10,8 @@
 | Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
 | Built | J1, J2, J3, J4, J5, J6 |
 | Next | **J7+**: members, then the rest of spec §9 |
-| Migrations | J1–J6 applied **only on the local DB**; staging and prod receive them at release time |
-| Last commit | the J6 commit (after `c714a85a`, the J6 contract and ADR 0007) |
+| Migrations | J1–J6 and `prj026` applied **only on the local DB**; staging and prod receive them at release time |
+| Last commit | the key rename commit (ADR 0008), after J6 `0e0df4fc` |
 
 ### Commits per step
 
@@ -23,6 +23,7 @@
 | J4 | `9fa89a04` (backend), `e34b3bc8` (frontend), `02998504`, `e2199aed` (merges), `5cabe60c` (docs, ADR 0005) | Backlog rank, sprints (iterations with dates), capacity, sprint board, start/close |
 | J5 | `8d15a1d7` (items), `6ce3ca8c`, `5602a695`, `ce912489` (queries), `fd5fbcb3` (frontend), `ab57ccf5`, `c5326986` (merges), `d3a16114` (finish) | Links, areas, releases, query language and builder, saved queries, bulk edit, board filter and style rules |
 | J6 | `c714a85a` (contract, ADR 0007), then one commit for the whole step | Reports from the history, query charts, dashboards, roadmap |
+| Key rename | one commit | The project key can change; old keys stay aliases (`prj026`, ADR 0008) |
 
 `5602a695` is a merge that does not build on its own; the commits after it do.
 
@@ -58,6 +59,7 @@ not started yet), Sprint 3 planned; PAN-7 in Sprint 2; PAN-1 dated 01/12–20/01
 | [0005](adr/0005-planning-scope.md) | Rank format; sprints are iterations with dates; one sprint board per project on the requirement level; capacity = weekdays minus team and member days off; closing moves unfinished items |
 | [0006](adr/0006-queries.md) | One query tree with parser and formatter on the backend; in-memory evaluation capped at 1000 rows; all-or-nothing bulk edit; OData deferred |
 | [0007](adr/0007-reports-from-history.md) | J6: reports replay the item history (no snapshots); days in the caller's zone; done = `completed`; query trend narrowed; dashboards in one table; read-only roadmap |
+| [0008](adr/0008-project-key-aliases.md) | The project key can change; old keys stay reserved aliases that keep resolving |
 
 The [contracts](contracts/) folder holds the J2–J6 contracts handed to the build agents: every route, DTO, rule and MCP
 tool of each step. The module docs in [docs/modules/projects](../../modules/projects/) describe the result.

@@ -27,11 +27,15 @@ public sealed partial class Project : AggregateRoot<Guid>
     private readonly List<ProjectMember> _members = [];
     public IReadOnlyList<ProjectMember> Members => _members;
 
+    private readonly List<ProjectKeyAlias> _keyAliases = [];
+    /// <summary>The keys the project had before (ADR 0008): they still resolve to it.</summary>
+    public IReadOnlyList<ProjectKeyAlias> KeyAliases => _keyAliases;
+
     private Project() { }
 
     public static Result<Project> Create(string key, string name, string? description, ProcessTemplate template, Guid userId, TimeProvider timeProvider)
     {
-        key = key.Trim().ToUpperInvariant();
+        key = NormalizeKey(key);
         if (!KeyPattern().IsMatch(key)) return Result<Project>.Failure([ProjectErrors.InvalidKey]);
         if (CleanName(name) is not { } clean) return Result<Project>.Failure([ProjectErrors.InvalidName]);
 
@@ -53,6 +57,32 @@ public sealed partial class Project : AggregateRoot<Guid>
         UpdatedAt = timeProvider.GetUtcNow();
         return null;
     }
+
+    /// <summary>
+    /// Gives the project a new key. The old one becomes an alias, so <c>PAN-7</c> and old URLs keep working; going
+    /// back to an old key takes it out of the aliases. Whether another project holds the key is the caller's check.
+    /// </summary>
+    public Error? ChangeKey(string key, TimeProvider timeProvider)
+    {
+        key = NormalizeKey(key);
+        if (!KeyPattern().IsMatch(key)) return ProjectErrors.InvalidKey;
+        if (key == Key) return null;
+
+        var now = timeProvider.GetUtcNow();
+        _keyAliases.RemoveAll(a => a.Key == key);
+        _keyAliases.Add(ProjectKeyAlias.Create(Key, Id, now));
+        Key = key;
+        UpdatedAt = now;
+        return null;
+    }
+
+    /// <summary>Whether <paramref name="key"/> is this project's key or one it had before.</summary>
+    public bool Owns(string? key) =>
+        key is not null && (NormalizeKey(key) is var k && (k == Key || _keyAliases.Any(a => a.Key == k)));
+
+    public static string NormalizeKey(string key) => key.Trim().ToUpperInvariant();
+
+    public static bool IsValidKey(string key) => KeyPattern().IsMatch(NormalizeKey(key));
 
     public void SetArchived(bool archived, TimeProvider timeProvider)
     {

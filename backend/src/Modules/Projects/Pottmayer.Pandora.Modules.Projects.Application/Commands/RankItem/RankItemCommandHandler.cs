@@ -27,7 +27,7 @@ public sealed class RankItemCommandHandler(IUnitOfWorkFactory factory) : Command
             {
                 if (string.IsNullOrWhiteSpace(key)) return (true, null);
                 // A key of another project never resolves here, so it is refused like an unknown one.
-                if (ItemKey.TryParse(key) is not { } parsed || parsed.ProjectKey != project.Key) return (false, null);
+                if (ItemKey.TryParse(key) is not { } parsed || !project.Owns(parsed.ProjectKey)) return (false, null);
                 var found = await items.FindByNumberAsync(project.Id, parsed.Number, token);
                 return (found is not null, found);
             }

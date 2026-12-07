@@ -28,6 +28,32 @@ public sealed class BoardsMcpTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Update_project_gives_a_new_key_and_the_old_item_keys_still_resolve()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync());
+        await client.CallToolAsync("projects_create_project", new Dictionary<string, object?>
+        {
+            ["key"] = "OLDK", ["name"] = "Agent", ["template"] = "basic",
+        });
+        var project = (await client.CallToolAsync("projects_get_project", new Dictionary<string, object?> { ["key"] = "OLDK" })).StructuredContent!.Value;
+        var issue = project.GetProperty("types").EnumerateArray().Single(t => t.GetProperty("name").GetString() == "Issue");
+        await client.CallToolAsync("projects_create_item", new Dictionary<string, object?>
+        {
+            ["projectKey"] = "OLDK", ["itemTypeId"] = issue.GetProperty("id").GetGuid(), ["title"] = "Keep me",
+        });
+
+        var updated = (await client.CallToolAsync("projects_update_project", new Dictionary<string, object?>
+        {
+            ["key"] = "OLDK", ["name"] = "Agent", ["newKey"] = "NEWK",
+        })).StructuredContent!.Value;
+        Assert.Equal("NEWK", updated.GetProperty("key").GetString());
+        Assert.Equal("OLDK", updated.GetProperty("previousKeys")[0].GetString());
+
+        var item = (await client.CallToolAsync("projects_get_item", new Dictionary<string, object?> { ["itemKey"] = "OLDK-1" })).StructuredContent!.Value;
+        Assert.Equal("NEWK-1", item.GetProperty("key").GetString());
+    }
+
+    [Fact]
     public async Task Board_tools_shape_a_board_and_move_a_card()
     {
         var client = await ConnectAsync(await CreateKeyAsync());

@@ -27,5 +27,8 @@ internal sealed class ProjectEntityConfiguration : IEntityTypeConfiguration<Proj
 
         builder.HasMany(p => p.Members).WithOne().HasForeignKey(m => m.ProjectId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(p => p.Members).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(p => p.KeyAliases).WithOne().HasForeignKey(a => a.ProjectId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.KeyAliases).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

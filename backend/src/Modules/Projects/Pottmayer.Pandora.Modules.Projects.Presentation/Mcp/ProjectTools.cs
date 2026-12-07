@@ -46,10 +46,13 @@ public sealed class ProjectTools(ISender sender, IUserContextAccessor<UserData> 
         (await sender.Send(new CreateProjectCommand(new CreateProjectInput(UserId, key, name, description, template)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_update_project", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Renames a project or changes its description. The key cannot change.")]
+    [Description("Renames a project, changes its description or gives it a new key (admins). The old key keeps working: it opens the project and its item keys (PAN-7) and stays reserved.")]
     [RequiresPermission(ProjectsPermissions.Projects.Update)]
-    public async Task<ProjectDto> UpdateAsync(string key, string name, string? description = null, CancellationToken ct = default) =>
-        (await sender.Send(new UpdateProjectCommand(new UpdateProjectInput(UserId, key, name, description)), ct)).Unwrap();
+    public async Task<ProjectDto> UpdateAsync(
+        string key, string name, string? description = null,
+        [Description("A new key (2 to 10 letters or digits, starting with a letter); omit to keep it.")] string? newKey = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new UpdateProjectCommand(new UpdateProjectInput(UserId, key, name, description, newKey)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_set_project_archived", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Archives a project (it leaves the list; nothing is lost) or brings it back.")]

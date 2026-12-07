@@ -73,7 +73,7 @@ public sealed class QueryEngineTests
         return item;
     }
 
-    private QueryScope Scope() => new(Me, Today, _types, _iterations, _fields, _areas, _releases);
+    private QueryScope Scope() => new(Me, Today, _types, _iterations, _fields, _areas, _releases) { ProjectKey = "PAN", PreviousKeys = new HashSet<string> { "OLD" } };
 
     private Domain.Querying.Query Text(string text) => QueryParser.Parse(text, _fields).Value!;
 
@@ -96,6 +96,14 @@ public sealed class QueryEngineTests
         if (parsed.IsFailure) return parsed.Errors.Single().Code;
         var compiled = QueryCompiler.Compile(parsed.Value!, Scope());
         return Assert.Single(compiled.Errors).Code;
+    }
+
+    [Fact]
+    public void An_item_key_with_a_former_project_key_means_the_item()
+    {
+        Assert.Equal(["PAN-1"], Keys("key = OLD-1"));
+        Assert.Equal(Keys("parent = PAN-1"), Keys("parent = old-1"));
+        Assert.Empty(Keys("key = XYZ-1"));
     }
 
     [Fact]

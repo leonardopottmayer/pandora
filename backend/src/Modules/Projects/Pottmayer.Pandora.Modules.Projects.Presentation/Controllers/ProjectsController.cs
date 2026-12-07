@@ -70,7 +70,7 @@ public sealed class ProjectsController(
     [HttpPut("{key}")]
     [ProducesEnvelope<ProjectDto>]
     public async Task<IActionResult> UpdateAsync(string key, UpdateProjectRequest r, CancellationToken ct)
-        => (await sender.Send(new UpdateProjectCommand(new UpdateProjectInput(UserId, key, r.Name, r.Description)), ct))
+        => (await sender.Send(new UpdateProjectCommand(new UpdateProjectInput(UserId, key, r.Name, r.Description, r.Key)), ct))
             .ToActionResult(errorMapper);
 
     [HttpPost("{key}/archive")]

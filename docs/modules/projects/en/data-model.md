@@ -21,6 +21,7 @@ spec's other tables (areas, iterations, links, boards, queries…) come with the
 | `prj013_item_link` | A link | PK (`from_item_id`, `to_item_id`, `kind`: related/blocks/duplicates/predecessor); `related` stored once |
 | `prj022_saved_query` | A saved query | `project_id`, `owner_id`, `name`, `query` jsonb, `is_shared` |
 | `prj025_dashboard` | A dashboard | `project_id` (cascade), `owner_id`, `name` (unique per owner and project ignoring case), `is_shared`, `widgets` jsonb (`[{ id, kind, title, x, y, w, h, config }]`) |
+| `prj026_project_key_alias` | A former project key | PK `key`, `project_id` (cascade), `created_at`; reserved across projects |
 | `prj010_iteration` | An iteration (a sprint when it has dates) | `project_id`, `parent_id` (the tree), `name`, `start_date`, `end_date`, `goal`, `state` (planned/active/closed), `days_off` date[] (team), `position` |
 | `prj021_capacity` | A member's capacity in a sprint | PK (`iteration_id`, `user_id`), `hours_per_day`, `days_off` date[] |
 | `prj016_board` | A board | `project_id`, `backlog_level_id`, `kind` (kanban/sprint; one sprint board per project), `name`, `card_fields` text[], `filter` jsonb, `style_rules` jsonb, `is_default` (one per level), `position` |

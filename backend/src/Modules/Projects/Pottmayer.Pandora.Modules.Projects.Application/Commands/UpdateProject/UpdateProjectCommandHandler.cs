@@ -25,8 +25,16 @@ public sealed class UpdateProjectCommandHandler(IUnitOfWorkFactory factory, Time
             var access = await ProjectAccess.RequireAsync(ctx, input.Key, input.UserId, ProjectRole.Admin, token);
             if (access.IsFailure) return access;
             var project = access.Value!;
+            var projects = ctx.AcquireRepository<IProjectRepository>();
+            // Checked before anything changes: the unit of work commits even when the handler fails.
+            if (input.NewKey is { } newKey)
+            {
+                if (!Project.IsValidKey(newKey)) return Result<Project>.Failure([ProjectErrors.InvalidKey]);
+                if (await projects.KeyExistsAsync(newKey, project.Id, token)) return Result<Project>.Failure([ProjectErrors.KeyTaken]);
+            }
             if (project.Rename(input.Name, input.Description, timeProvider) is { } error) return Result<Project>.Failure([error]);
-            await ctx.AcquireRepository<IProjectRepository>().UpdateAsync(project, token);
+            if (input.NewKey is { } key) project.ChangeKey(key, timeProvider);
+            await projects.UpdateAsync(project, token);
             return Result<Project>.Success(project);
         }, cancellationToken: ct);
 

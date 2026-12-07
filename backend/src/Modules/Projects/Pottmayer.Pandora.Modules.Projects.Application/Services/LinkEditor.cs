@@ -18,7 +18,7 @@ public static class LinkEditor
         IDataContext ctx, Project project, WorkItem item, string? targetKey, CancellationToken ct)
     {
         var key = ItemKey.TryParse(targetKey);
-        var target = key is not null && string.Equals(key.ProjectKey, project.Key, StringComparison.OrdinalIgnoreCase)
+        var target = key is not null && project.Owns(key.ProjectKey)
             ? await ctx.AcquireRepository<IWorkItemRepository>().FindByNumberAsync(project.Id, key.Number, ct)
             : null;
         if (target is null) return Result<WorkItem>.Failure([LinkErrors.InvalidTarget]);

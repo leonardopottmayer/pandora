@@ -21,7 +21,8 @@
 
 ## Rules
 
-- **Keys.** The project key never changes; an item's key is the project key and its number. The
+- **Keys.** An admin can change the project key; the old one stays an alias that keeps resolving (links,
+  `OLD-12`, queries) and stays reserved. An item's key is the project key and its number. The
   number comes from a counter on the project, taken in the same transaction as the item.
 - **Hierarchy.** An item's parent is an item of the same project whose type the item's type allows,
   and never the item itself or one of its descendants. An item with children cannot be deleted.

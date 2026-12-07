@@ -11,7 +11,7 @@ Base `api/v1/projects`. Rich-text fields travel as a block document in a JSON st
 | GET | `/?archived=` | projects.read | The projects the user belongs to, with their role |
 | POST | `/` | projects.create | Create (`key`, `name`, `description`, `template`); the creator is admin |
 | GET | `/{key}` | projects.read | The project and its process: levels, types with their states, transitions and fields, and the custom fields |
-| PUT | `/{key}` | projects.update | Rename, change the description (admin) |
+| PUT | `/{key}` | projects.update | Rename, change the description or the key (`key`; the old key stays an alias) (admin) |
 | POST | `/{key}/archive`, `/{key}/unarchive` | projects.update | (admin) |
 | DELETE | `/{key}` | projects.delete | The project, its items and files (admin) |
 | GET | `/{key}/items?typeId=&parentId=` | items.read | The items, as summaries |
@@ -136,7 +136,7 @@ turned into blocks.
 | Tool | What |
 |---|---|
 | `projects_list_projects`, `projects_get_project` | Projects; one with its process (the ids the item and process tools take) |
-| `projects_create_project`, `projects_update_project`, `projects_set_project_archived`, `projects_delete_project` | Manage projects (template defaults to agile) |
+| `projects_create_project`, `projects_update_project`, `projects_set_project_archived`, `projects_delete_project` | Manage projects (template defaults to agile; `newKey` changes the key) |
 | `projects_list_items`, `projects_get_item` | Items of a project (by type or parent); one item |
 | `projects_create_item`, `projects_update_item`, `projects_delete_item` | Create (with `parentKey`, `reason`, `custom`); update only the arguments given (an empty `parentKey` clears the parent); delete |
 | `projects_get_item_history` | The revisions |

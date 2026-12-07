@@ -7,8 +7,9 @@ using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.UpdateProject;
 
-public sealed record UpdateProjectInput(Guid UserId, string Key, string Name, string? Description);
+/// <param name="NewKey">A new key, or null to keep it; the old key stays as an alias (ADR 0008).</param>
+public sealed record UpdateProjectInput(Guid UserId, string Key, string Name, string? Description, string? NewKey = null);
 
-/// <summary>Renames a project or changes its description. The key never changes: it is in every item's key.</summary>
+/// <summary>Renames a project, changes its description or its key (admins).</summary>
 [RequiresPermission(ProjectsPermissions.Projects.Update)]
 public sealed class UpdateProjectCommand(UpdateProjectInput input) : CommandBase<UpdateProjectInput, ProjectDto>(input);

@@ -29,7 +29,7 @@ public sealed class CreateProjectCommandHandler(IUnitOfWorkFactory factory, Time
         var result = await factory.ExecuteAsync(ProjectsModule.DatabaseKey, async (ctx, token) =>
         {
             var projects = ctx.AcquireRepository<IProjectRepository>();
-            if (await projects.KeyExistsAsync(project.Key, token)) return Result<Project>.Failure([ProjectErrors.KeyTaken]);
+            if (await projects.KeyExistsAsync(project.Key, ct: token)) return Result<Project>.Failure([ProjectErrors.KeyTaken]);
 
             await projects.AddAsync(project, token);
             var (levels, types) = ProcessTemplates.Build(project.Template, project.Id);

@@ -36,6 +36,8 @@ export interface ProjectDto {
   archivedAt: string | null
   createdAt: string
   updatedAt: string | null
+  /** Keys the project had before a rename; they still open it and its items. */
+  previousKeys: string[]
 }
 
 export interface BacklogLevelDto {
@@ -200,6 +202,8 @@ export interface CreateProjectRequest {
 export interface UpdateProjectRequest {
   name: string
   description?: string | null
+  /** A new key; the old one keeps working as an alias. */
+  key?: string
 }
 
 /** The item's editable fields; rich text travels as a block document in a JSON string. */

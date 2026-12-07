@@ -75,6 +75,43 @@ public sealed class ProjectsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_new_key_keeps_the_old_one_working_and_reserved()
+    {
+        await AuthAsync("prj-key");
+        var detail = await CreateProjectAsync("PAN");
+        var epic = await CreateItemAsync("PAN", Type(detail, "Epic"), "Platform");
+        await CreateProjectAsync("QQQ");
+
+        // Another project's key is taken; a bad one is refused; neither changes the name.
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Renamed", key = "QQQ" })).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Renamed", key = "1" })).StatusCode);
+
+        var renamed = await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Pandora", key = "pdr" });
+        Assert.True(renamed.IsSuccessStatusCode);
+        var project = (await renamed.Content.ReadFromJsonAsync<Envelope<KeyedProjectNode>>())!.Data;
+        Assert.Equal(("PDR", "Pandora"), (project.Key, project.Name));
+        Assert.Equal(["PAN"], project.PreviousKeys);
+
+        // The old key still opens the project and its items, which answer with the new key.
+        var byOld = (await _client.GetFromJsonAsync<Envelope<DetailNode>>($"{Url}/PAN"))!.Data;
+        Assert.Equal("PDR", byOld.Project.Key);
+        Assert.Equal("PDR-1", (await GetItemAsync("PAN-1")).Key);
+        var query = await _client.PostAsJsonAsync($"{Url}/PDR/query", new { text = $"key = {epic.Key}" });
+        Assert.Contains("\"PDR-1\"", await query.Content.ReadAsStringAsync());
+
+        // The old key stays reserved, for new projects and renames alike.
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await _client.PostAsJsonAsync(Url, new { key = "PAN", name = "Again", template = "basic" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.PutAsJsonAsync($"{Url}/QQQ", new { name = "Q", key = "PAN" })).StatusCode);
+
+        // The project itself can go back to it.
+        var back = await _client.PutAsJsonAsync($"{Url}/PDR", new { name = "Pandora", key = "PAN" });
+        var restored = (await back.Content.ReadFromJsonAsync<Envelope<KeyedProjectNode>>())!.Data;
+        Assert.Equal("PAN", restored.Key);
+        Assert.Equal(["PDR"], restored.PreviousKeys);
+    }
+
+    [Fact]
     public async Task An_edit_records_history_and_a_stale_version_conflicts()
     {
         await AuthAsync("prj3");
@@ -172,6 +209,7 @@ public sealed class ProjectsTests : IAsyncLifetime
 
     private sealed record Envelope<T>(T Data);
     private sealed record ProjectNode(string Key, string Role);
+    private sealed record KeyedProjectNode(string Key, string Name, IReadOnlyList<string> PreviousKeys);
     private sealed record DetailNode(ProjectNode Project, IReadOnlyList<TypeNode> Types);
     private sealed record TypeNode(Guid Id, string Name, IReadOnlyList<StateNode> States);
     private sealed record StateNode(Guid Id, string Name);
