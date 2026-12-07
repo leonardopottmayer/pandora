@@ -87,10 +87,26 @@ Items take `iterationId` on create and update (a closed iteration is refused, ex
 `GET /{key}/boards/{boardId}?iterationId=` fills the sprint board; a card move may carry `afterItemId` /
 `beforeItemId` to set the rank.
 
+### Queries, links, areas, releases, bulk (J5)
+
+| Method | Route | What |
+|---|---|---|
+| POST | `/{key}/query` | Run a query (`query` tree or `text`): columns, rows, groups, total, truncated |
+| POST | `/{key}/query/parse`, `/{key}/query/format` | Text → tree; tree → text |
+| GET, POST, PUT, DELETE | `/{key}/queries[/{id}]` | Saved queries (mine and shared; the owner edits, owner or admin deletes) |
+| POST | `/{key}/items/bulk` | Bulk edit (`itemKeys`, `changes`, `clear`); all or nothing |
+| GET, POST, DELETE | `/items/{itemKey}/links` | An item's links both ways; add (`kind`, `targetKey`); remove (`?kind=&targetKey=`) |
+| GET, POST, PUT, DELETE | `/{key}/areas[/{id}]`, POST `/{key}/areas/{id}/move` | The area tree (admin edits) |
+| GET, POST, PUT, DELETE | `/{key}/releases[/{id}]` | Releases (admin edits) |
+
+Items take `areaId` and `releaseId`; `PUT /{key}/boards/{boardId}` takes `filter` and `styleRules`, and cards carry
+`styleColor`. The query tree, fields, operators and text syntax are in
+[ADR 0006](../../../projects/2026-12-06-projects-module/adr/0006-queries.md) and the J5 contract.
+
 Errors: `Projects.NotFound` (also for a non-member), `Projects.Forbidden` (role too low),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*`, `Boards.*` and `Iterations.*` errors
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*`, `Boards.*`, `Iterations.*`, `Queries.*`, `Links.*`, `Areas.*` and `Releases.*` errors
 (`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) and the validation
 errors of each field. Validation errors answer 422, conflicts 409.
 
@@ -121,3 +137,6 @@ turned into blocks.
 | `projects_get_backlog`, `projects_rank_item` | A level's backlog; place an item between neighbours |
 | `projects_list_iterations`, `projects_create_iteration`, `projects_update_iteration`, `projects_move_iteration`, `projects_delete_iteration` | The iteration tree |
 | `projects_start_sprint`, `projects_close_sprint`, `projects_get_sprint`, `projects_set_capacity` | Run a sprint; its capacity and planned work |
+| `projects_run_query`, `projects_parse_query`, `projects_list_saved_queries`, `projects_run_saved_query`, `projects_save_query`, `projects_update_saved_query`, `projects_delete_saved_query` | Queries by tree or text; saved queries |
+| `projects_bulk_edit`, `projects_list_links`, `projects_add_link`, `projects_remove_link` | Bulk edit; links |
+| `projects_list_areas`, `projects_create_area`, `projects_update_area`, `projects_move_area`, `projects_delete_area`, `projects_list_releases`, `projects_create_release`, `projects_update_release`, `projects_delete_release` | Areas and releases |

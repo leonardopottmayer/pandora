@@ -365,6 +365,7 @@ function QueryWorkspace({ detail, saved, onOpen }: { detail: ProjectDetailDto; s
         onSelect={setSelected}
         meId={user?.id}
         meName={user?.name}
+        labels={Object.fromEntries(fieldOptions.map((o) => [o.value, o.label]))}
         onOpen={onOpen}
         toolbar={
           result && (
@@ -422,15 +423,17 @@ interface ResultsPanelProps {
   onSelect: (ids: string[]) => void
   meId: string | undefined
   meName: string | undefined
+  /** The screen's labels by field, so system columns follow the UI language. */
+  labels: Record<string, string>
   onOpen: (key: string) => void
   toolbar: ReactNode
 }
 
-function ResultsPanel({ result, loading, selected, onSelect, meId, meName, onOpen, toolbar }: ResultsPanelProps) {
+function ResultsPanel({ result, loading, selected, onSelect, meId, meName, labels, onOpen, toolbar }: ResultsPanelProps) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const entries = result ? resultEntries(result, result.query.groupBy) : []
-  const resultColumns = result?.columns ?? []
+  const resultColumns = (result?.columns ?? []).map((c) => ({ ...c, label: labels[c.field] ?? c.label }))
   const groupLabel = resultColumns.find((c) => c.field === result?.query.groupBy)?.label ?? result?.query.groupBy
   const display = (field: string, v: unknown) => (v == null ? '' : field === 'assignee' && v === meId ? meName : String(v))
 

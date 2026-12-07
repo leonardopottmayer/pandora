@@ -54,6 +54,9 @@
   minus their own days off. Planned work is the remaining work of the sprint's open items. Closing a sprint moves
   every item not completed or removed to the chosen iteration or the backlog, each with a history entry. The
   sprint board is one board per project showing the chosen sprint's items.
+- **Queries.** One query tree for the screen, the text box, the API, MCP and board filters and styles; values by
+  name (types, states, iterations, areas, releases), custom fields by id. Evaluated in memory, up to 1000 rows.
+  Bulk edit applies the single-item rules to every item first and changes nothing if one fails.
 - **Concurrency.** Every item has a `version`. An edit sends the version it was loaded with; if the
   item changed meanwhile, the edit is refused with 409 and nothing is saved.
 - **History.** Creating an item and every edit that changes something write a revision with the fields
@@ -91,6 +94,8 @@ no screen to add members yet (J7).
   "Move to sprint", show completed.
 - **Sprints** (`/projects/:key/sprints/:iterationId`): the sprint picker, Start / Close, and the tabs Backlog
   (planned against capacity), Board and Capacity. Iterations are managed in Process › Iterations.
+- **Queries** (`/projects/:key/queries`): saved queries, the filter builder and the text box, results with
+  grouping, CSV and bulk edit. Areas and Releases are tabs of the Process screen; the item drawer's Links tab is live.
 - **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
   Transitions and Fields), Fields and Levels.
 - **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the

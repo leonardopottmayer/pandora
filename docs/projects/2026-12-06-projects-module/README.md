@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress. Started 2026-12-06; J1 to J4 built on `feat/projects-module`.
+> **Status:** in progress. Started 2026-12-06; J1 to J5 built on `feat/projects-module`.
 
 ## Goal
 
@@ -39,6 +39,7 @@ rest of the plan can be tracked in it.
 - **J3 was built by two agents** (backend, frontend) against a markdown contract; decision record
   [0004 — what the boards leave for later](adr/0004-boards-scope.md).
 - **J4 was built the same way**; decision record [0005 — rank, sprints and what J4 leaves out](adr/0005-planning-scope.md).
+- **J5** by three agents (items, queries, frontend); decision record [0006 — queries](adr/0006-queries.md). OData waits for the OData project.
 
 ## Steps
 
@@ -48,7 +49,7 @@ rest of the plan can be tracked in it.
 | J2 | Workflows and the process editor | built |
 | J3 | The board engine, kanban boards | built |
 | J4 | Backlogs, sprints, capacity, the sprint board | built |
-| J5 | Queries (filter builder, text syntax), bulk edit, links, OData | planned |
+| J5 | Queries (filter builder, text syntax), bulk edit, links, OData | built |
 | J6 | Reports, query charts, dashboards, roadmap | planned |
 | J7+ | Members and later features | planned |
 

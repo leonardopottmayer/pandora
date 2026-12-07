@@ -50,14 +50,26 @@
   sprint goal (plan against capacity, run on the board, close moving what was left), plus the MCP tools; frontend
   tests of the planning helpers, backlog reorder, the close dialog and in-column reorder.
 
+## Built — J5 (2026-12-07)
+
+- Queries (`/projects/:key/queries`): a filter builder and a text syntax editing the same query tree (parsed and
+  formatted by the backend), columns, sort, group by with counts and sums, flat or tree, CSV export; saved
+  queries, personal or shared. Run through REST and MCP with the same rules (in memory, up to 1000 rows).
+- Bulk edit from query results and the backlog: all or nothing, one history entry per changed item.
+- Links between items (related, blocks, duplicates, predecessor) and the Links tab; areas (tree) and releases on
+  items; board filters and style rules as query trees.
+- 20 more MCP tools (82 in the module).
+- Tests: unit tests of the parser, formatter and evaluator; integration tests of queries (the "my open bugs in the
+  current sprint" goal through REST and MCP), saved queries, board filters and styles, areas, releases, links and
+  bulk edit; frontend tests of the query and bulk helpers, the filter builder and the bulk edit drawer.
+
 ## Not yet
 
 | Step | What |
 |---|---|
-| J5 | Queries (filter builder and text syntax), saved queries, bulk edit, links, OData |
 | J6 | Reports, charts, dashboards, roadmap |
 | J7 | Members: inviting people, assignees from the members |
 
-Board style rules and filters, areas and releases come with J5
+OData sets for the module come with the OData project
 ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),
 [ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.

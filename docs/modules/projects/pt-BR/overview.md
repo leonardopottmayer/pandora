@@ -53,6 +53,9 @@
   as folgas dele. Trabalho planejado é o trabalho restante dos itens abertos da sprint. Encerrar a sprint leva todo
   item não concluído nem removido para a iteração escolhida ou para o backlog, com histórico em cada um. O board de
   sprint é um por projeto e mostra os itens da sprint escolhida.
+- **Consultas.** Uma árvore de consulta para a tela, a caixa de texto, a API, o MCP e os filtros e estilos dos
+  boards; valores por nome (tipos, estados, iterações, áreas, releases), campos customizados por id. Avaliada em
+  memória, até 1000 linhas. A edição em massa aplica as regras de um item a todos antes e não muda nada se um falhar.
 - **Concorrência.** Todo item tem `version`. Uma edição manda a versão com que foi carregada; se o item
   mudou nesse meio-tempo, a edição é recusada com 409 e nada é salvo.
 - **Histórico.** Criar um item e toda edição que muda algo gravam uma revisão com os campos alterados,
@@ -90,6 +93,9 @@ para adicionar membros (J7).
   rápida, "Mover para sprint", mostrar concluídos.
 - **Sprints** (`/projects/:key/sprints/:iterationId`): o seletor de sprint, Iniciar / Encerrar e as abas Backlog
   (planejado contra capacidade), Quadro e Capacidade. As iterações ficam em Processo › Iterações.
+- **Consultas** (`/projects/:key/queries`): consultas salvas, o construtor de filtro e a caixa de texto,
+  resultados com agrupamento, CSV e edição em massa. Áreas e Releases são abas da tela Processo; a aba Vínculos do
+  item funciona.
 - **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
   Transições e Campos), Campos e Níveis.
 - **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo

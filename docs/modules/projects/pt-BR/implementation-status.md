@@ -52,16 +52,29 @@
   testes do frontend dos helpers de planejamento, da reordenação do backlog, do diálogo de encerrar e da
   reordenação dentro da coluna.
 
+## Construído — J5 (2026-12-07)
+
+- Consultas (`/projects/:key/queries`): construtor de filtro e sintaxe de texto editando a mesma árvore (o backend
+  interpreta e formata), colunas, ordenação, agrupamento com contagens e somas, lista ou árvore, exportar CSV;
+  consultas salvas, pessoais ou compartilhadas. Rodam por REST e MCP com as mesmas regras (em memória, até 1000
+  linhas).
+- Edição em massa a partir dos resultados e do backlog: tudo ou nada, um registro no histórico por item alterado.
+- Vínculos entre itens (relacionado, bloqueia, duplica, predecessor) e a aba Vínculos; áreas (árvore) e releases
+  nos itens; filtro e regras de estilo dos boards como árvores de consulta.
+- Mais 20 tools MCP (82 no módulo).
+- Testes: unitários do parser, do formatador e do avaliador; de integração das consultas (o objetivo "meus bugs
+  abertos na sprint atual" por REST e MCP), consultas salvas, filtros e estilos de board, áreas, releases,
+  vínculos e edição em massa; testes do frontend dos helpers de consulta e de massa, do construtor e do drawer.
+
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J5 | Consultas (filtros e sintaxe de texto), consultas salvas, edição em massa, vínculos, OData |
 | J6 | Relatórios, gráficos, dashboards, roadmap |
 | J7 | Membros: convidar pessoas, responsáveis a partir dos membros |
 
 A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor até a J7.
 
-Regras de estilo e filtros dos boards, áreas e releases chegam na J5
+Os conjuntos OData do módulo chegam com o projeto de OData
 ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md) e
 [ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md), em inglês).

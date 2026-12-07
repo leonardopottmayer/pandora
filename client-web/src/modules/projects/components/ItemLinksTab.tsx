@@ -27,7 +27,12 @@ export function ItemLinksTab({ itemKey, detail, items, readOnly, onOpen }: ItemL
   const [target, setTarget] = useState<string | undefined>()
   const lookup = processLookup(detail)
   const groups = new Map<string, ItemLinkDto[]>()
-  for (const l of links) groups.set(l.label, [...(groups.get(l.label) ?? []), l])
+  // Grouped by the translated relation as seen from this item ("blocked by" for an incoming "blocks").
+  const inverse: Record<LinkKind, string> = { related: 'related', blocks: 'blocked-by', duplicates: 'duplicated-by', predecessor: 'successor' }
+  for (const l of links) {
+    const label = t(`projects.links.relations.${l.direction === 'incoming' ? inverse[l.kind as LinkKind] : l.kind}`, { defaultValue: l.label })
+    groups.set(label, [...(groups.get(label) ?? []), l])
+  }
 
   async function addLink() {
     if (!target) return

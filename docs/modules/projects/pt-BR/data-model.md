@@ -16,10 +16,14 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj006_transition` | Uma mudança permitida | PK (`from_state_id`, `to_state_id`), `item_type_id`, `reasons` text[]; CHECK de ≠ para |
 | `prj007_field` | Um campo customizado | `project_id`, `name` (único no projeto, sem diferenciar maiúsculas), `type`, `config` jsonb, `position` |
 | `prj008_item_type_field` | Um campo num tipo | PK (`item_type_id`, `field_id`), `is_required`, `default_value` jsonb, `position` |
-| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `rank` (`COLLATE "C"`), `iteration_id` (SET NULL), `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
+| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `rank` (`COLLATE "C"`), `iteration_id`, `area_id`, `release_id` (SET NULL), `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
+| `prj009_area` | Uma área | `project_id`, `parent_id` (a árvore), `name`, `position` |
+| `prj011_release` | Uma release | `project_id`, `name` (único ignorando maiúsculas), `target_date`, `state` (planned/released/archived), `description` |
+| `prj013_item_link` | Um vínculo | PK (`from_item_id`, `to_item_id`, `kind`: related/blocks/duplicates/predecessor); `related` guardado uma vez |
+| `prj022_saved_query` | Uma consulta salva | `project_id`, `owner_id`, `name`, `query` jsonb, `is_shared` |
 | `prj010_iteration` | Uma iteração (sprint quando tem datas) | `project_id`, `parent_id` (a árvore), `name`, `start_date`, `end_date`, `goal`, `state` (planned/active/closed), `days_off` date[] (equipe), `position` |
 | `prj021_capacity` | A capacidade de um membro numa sprint | PK (`iteration_id`, `user_id`), `hours_per_day`, `days_off` date[] |
-| `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban/sprint; um board de sprint por projeto), `name`, `card_fields` text[], `is_default` (um por nível), `position` |
+| `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban/sprint; um board de sprint por projeto), `name`, `card_fields` text[], `filter` jsonb, `style_rules` jsonb, `is_default` (um por nível), `position` |
 | `prj017_board_column` | Uma coluna | `board_id`, `parent_id` (a árvore; nulo no topo), `name`, `color`, `wip_limit`, `definition_of_done`, `position` |
 | `prj018_board_column_state` | O estado de uma folha por tipo | PK (`column_id`, `item_type_id`), `state_id` |
 | `prj019_board_lane` | Uma raia | `board_id`, `name`, `is_default` (uma por board), `position` |
