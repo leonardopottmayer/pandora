@@ -7,4 +7,7 @@ public interface IItemRevisionRepository : IStandardRepository<ItemRevision, Gui
 {
     /// <summary>An item's revisions, newest first.</summary>
     Task<IReadOnlyList<ItemRevision>> ListForItemAsync(Guid itemId, CancellationToken ct = default);
+
+    /// <summary>Every revision of the project's items, for queries that read the history.</summary>
+    Task<IReadOnlyList<ItemRevision>> ListForProjectAsync(Guid projectId, CancellationToken ct = default);
 }

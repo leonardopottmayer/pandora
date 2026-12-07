@@ -63,7 +63,7 @@ public sealed class BoardsController(
     [HttpPut("{boardId:guid}")]
     [ProducesEnvelope<BoardDto>]
     public async Task<IActionResult> UpdateAsync(string key, Guid boardId, UpdateBoardRequest r, CancellationToken ct)
-        => (await sender.Send(new UpdateBoardCommand(new UpdateBoardInput(UserId, key, boardId, r.Name, r.CardFields ?? [])), ct))
+        => (await sender.Send(new UpdateBoardCommand(new UpdateBoardInput(UserId, key, boardId, r.Name, r.CardFields ?? [], r.Filter, r.StyleRules)), ct))
             .ToActionResult(errorMapper);
 
     /// <summary>Deletes an extra board; 409 for the default board of a level and for the sprint board.</summary>

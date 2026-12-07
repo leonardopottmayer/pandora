@@ -24,7 +24,7 @@ public sealed class DeleteLaneCommandHandler(IUnitOfWorkFactory factory) : Comma
             // Moved before the lane's row goes, so its cards keep their columns instead of cascading away.
             await ctx.AcquireRepository<IBoardRepository>().MoveLaneItemsAsync(input.LaneId, board.DefaultLane.Id, token);
             var types = await ctx.AcquireRepository<IItemTypeRepository>().ListForProjectAsync(project.Id, token);
-            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, board, types, token));
+            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, board, types, input.UserId, token));
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);

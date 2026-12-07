@@ -9,6 +9,7 @@ using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddComment;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.BulkEditItems;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteComment;
@@ -37,6 +38,10 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
     private const string ReasonHint = "One of the reasons of the transition into the state, from the type's transitions in projects_get_project.";
 
     private const string IterationHint = "The iteration (sprint) id, from projects_list_iterations; it must not be closed.";
+
+    private const string AreaHint = "The area id, from projects_list_areas.";
+
+    private const string ReleaseHint = "The release id, from projects_list_releases.";
 
     private const string CustomHint = "Custom field values keyed by field id, from the type's fields in projects_get_project.";
 
@@ -71,12 +76,14 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
         [Description(ReasonHint)] string? reason = null,
         [Description(CustomHint)] Dictionary<Guid, JsonElement>? custom = null,
         [Description(IterationHint)] Guid? iterationId = null,
+        [Description(AreaHint)] Guid? areaId = null,
+        [Description(ReleaseHint)] Guid? releaseId = null,
         CancellationToken ct = default)
     {
         var parentId = parentKey is null ? null : (Guid?)(await GetItemAsync(parentKey, ct)).Id;
         var fields = new WorkItemFields(title, Blocks(description), Blocks(acceptanceCriteria), priority, null, storyPoints, originalWork,
             remainingWork, completedWork, startDate, dueDate, targetDate, tags ?? []);
-        return (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, projectKey, itemTypeId, parentId, stateId, fields, reason, custom, iterationId)), ct)).Unwrap();
+        return (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, projectKey, itemTypeId, parentId, stateId, fields, reason, custom, iterationId, areaId, releaseId)), ct)).Unwrap();
     }
 
     [McpServerTool(Name = "projects_update_item", OpenWorld = false, UseStructuredContent = true)]
@@ -96,6 +103,8 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
         [Description(ReasonHint + " Without a state change, leaving it out keeps the current reason.")] string? reason = null,
         [Description(CustomHint + " Only the fields given change; null clears one.")] Dictionary<Guid, JsonElement>? custom = null,
         [Description(IterationHint + " An empty string puts the item back in the backlog.")] string? iterationId = null,
+        [Description(AreaHint + " An empty string clears it.")] string? areaId = null,
+        [Description(ReleaseHint + " An empty string clears it.")] string? releaseId = null,
         CancellationToken ct = default)
     {
         var item = await GetItemAsync(itemKey, ct);
@@ -114,8 +123,29 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
             dueDate ?? item.DueDate, targetDate ?? item.TargetDate, tags ?? [.. item.Tags]);
         return (await sender.Send(new UpdateItemCommand(new UpdateItemInput(
             UserId, itemKey, item.Version, itemTypeId ?? item.ItemTypeId, parentId, stateId ?? item.StateId, fields, reason, custom,
-            iterationId switch { null => item.IterationId, "" => null, _ => Guid.Parse(iterationId) })), ct)).Unwrap();
+            OrKeep(iterationId, item.IterationId), OrKeep(areaId, item.AreaId), OrKeep(releaseId, item.ReleaseId))), ct)).Unwrap();
     }
+
+    [McpServerTool(Name = "projects_bulk_edit", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Changes up to 500 items of a project at once, all or nothing: every item passes the same checks as projects_update_item (workflow, parent, closed iteration, custom fields of its type) before any changes. Only the arguments given change. Each changed item gets one history entry; items that already have the values are skipped. Returns how many changed.")]
+    [RequiresPermission(ProjectsPermissions.Items.Update)]
+    public async Task<BulkEditResultDto> BulkEditAsync(
+        string projectKey, [Description("The items' keys, such as PAN-12.")] string[] itemKeys,
+        [Description("A state of the items' type (they must share a type), reached through the workflow.")] Guid? stateId = null,
+        [Description(ReasonHint)] string? reason = null,
+        [Description("A project member's user id.")] Guid? assigneeId = null,
+        [Description(IterationHint)] Guid? iterationId = null,
+        [Description(AreaHint)] Guid? areaId = null,
+        [Description(ReleaseHint)] Guid? releaseId = null,
+        [Description("1 (highest) to 4.")] short? priority = null,
+        [Description("The new parent's key (PAN-3).")] string? parentKey = null,
+        string[]? addTags = null, string[]? removeTags = null,
+        [Description(CustomHint + " Every item's type must have the field; null clears one.")] Dictionary<Guid, JsonElement>? custom = null,
+        [Description("Fields to empty: assignee, iteration, area, release, parent, priority.")] string[]? clear = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new BulkEditItemsCommand(new BulkEditItemsInput(UserId, projectKey, itemKeys,
+            new BulkChanges(stateId, reason, assigneeId, iterationId, areaId, releaseId, priority, parentKey, addTags, removeTags, custom),
+            clear)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_delete_item", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Deletes an item with its comments, history and attachments. Refused while it has children. Prefer moving it to a removed state unless the user asked to delete.")]
@@ -167,6 +197,9 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
 
     private async Task<WorkItemDto> GetItemAsync(string itemKey, CancellationToken ct) =>
         (await sender.Send(new GetItemQuery(new GetItemInput(UserId, itemKey)), ct)).Unwrap();
+
+    /// <summary>An id argument of an update: null keeps the current value, an empty string clears it.</summary>
+    private static Guid? OrKeep(string? value, Guid? current) => value switch { null => current, "" => null, _ => Guid.Parse(value) };
 
     private static string? Blocks(string? text) => string.IsNullOrWhiteSpace(text) ? null : RichText.FromText(text);
 }

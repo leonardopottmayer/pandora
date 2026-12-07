@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddComment;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.BulkEditItems;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateProject;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteAttachment;
@@ -99,7 +100,15 @@ public sealed class ProjectsController(
     public async Task<IActionResult> CreateItemAsync(string key, CreateItemRequest r, CancellationToken ct)
         => (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, key, r.ItemTypeId, r.ParentId, r.StateId, new WorkItemFields(
             r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork, r.RemainingWork,
-            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId)), ct)).ToActionResult(errorMapper);
+            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId, r.AreaId, r.ReleaseId)), ct))
+            .ToActionResult(errorMapper);
+
+    /// <summary>Changes up to 500 items at once, all or nothing; returns how many changed.</summary>
+    [HttpPost("{key}/items/bulk")]
+    [ProducesEnvelope<BulkEditResultDto>]
+    public async Task<IActionResult> BulkEditAsync(string key, BulkEditRequest r, CancellationToken ct)
+        => (await sender.Send(new BulkEditItemsCommand(new BulkEditItemsInput(UserId, key, r.ItemKeys ?? [], r.Changes ?? new BulkChanges(), r.Clear)), ct))
+            .ToActionResult(errorMapper);
 
     /// <summary>
     /// A backlog level's items by rank. Completed items show only with showCompleted; iterationId filters by

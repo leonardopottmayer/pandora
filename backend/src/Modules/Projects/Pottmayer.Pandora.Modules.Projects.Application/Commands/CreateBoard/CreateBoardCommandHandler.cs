@@ -33,7 +33,7 @@ public sealed class CreateBoardCommandHandler(IUnitOfWorkFactory factory, TimePr
             if (created.IsFailure) return Result<BoardDto>.Failure([.. created.Errors]);
 
             await repository.AddAsync(created.Value!, token);
-            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, created.Value!, types, token));
+            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, created.Value!, types, input.UserId, token));
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);

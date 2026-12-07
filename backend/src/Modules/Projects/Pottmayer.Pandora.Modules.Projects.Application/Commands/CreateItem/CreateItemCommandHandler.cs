@@ -38,6 +38,12 @@ public sealed class CreateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
                 : await ctx.AcquireRepository<IIterationRepository>().ListForProjectAsync(project.Id, token);
             if (IterationEditor.CheckItemIteration(iterations, null, input.IterationId) is { } iterationError)
                 return Result<WorkItemDto>.Failure([iterationError]);
+            IReadOnlyList<Area> areas = input.AreaId is null ? [] : await ctx.AcquireRepository<IAreaRepository>().ListForProjectAsync(project.Id, token);
+            if (input.AreaId is { } areaId && areas.All(a => a.Id != areaId)) return Result<WorkItemDto>.Failure([AreaErrors.NotFound]);
+            var release = input.ReleaseId is { } releaseId
+                ? (await ctx.AcquireRepository<IReleaseRepository>().ListForProjectAsync(project.Id, token)).FirstOrDefault(r => r.Id == releaseId)
+                : null;
+            if (input.ReleaseId is not null && release is null) return Result<WorkItemDto>.Failure([ReleaseErrors.NotFound]);
 
             var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
             var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
@@ -60,12 +66,15 @@ public sealed class CreateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             item.SetCustom(custom.Value!);
             item.SetRank(await ItemRanking.AppendAsync(ctx, project.Id, token));
             item.SetIteration(input.IterationId);
+            item.SetArea(input.AreaId);
+            item.SetRelease(input.ReleaseId);
             await items.AddAsync(item, token);
 
             var parentNumber = input.ParentId is { } pid ? (await items.NumbersAsync([pid], token))[pid] : (int?)null;
             var parentKey = parentNumber is { } n ? $"{project.Key}-{n}" : null;
             var changes = ItemChanges.Diff(null, ItemChanges.Snapshot(
-                item, types, parentKey, fields, IterationEditor.PathOf(iterations, item.IterationId)));
+                item, types, parentKey, fields, TreeNodes.PathOf(iterations, item.IterationId), TreeNodes.PathOf(areas, item.AreaId),
+                release?.Name));
             await ctx.AcquireRepository<IItemRevisionRepository>().AddAsync(ItemRevision.Create(item.Id, input.UserId, changes, timeProvider), token);
 
             return Result<WorkItemDto>.Success(WorkItemDto.From(item, project.Key, parentNumber));
