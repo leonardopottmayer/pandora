@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Form, Input, Modal, Result, Skeleton, Table, Tabs, Tag, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -14,13 +14,15 @@ import { RowMenu } from '../components/process/RowMenu'
 import { useProcessActions } from '../components/process/useProcessActions'
 import { TypeEditorDrawer } from '../components/process/TypeEditorDrawer'
 import { FieldsTab } from '../components/process/FieldsTab'
+import { IterationsTab } from '../components/process/IterationsTab'
 
 const byPosition = <T extends { position: number }>(list: T[]) => [...list].sort((a, b) => a.position - b.position)
 
-/** A project's process, for its admins: item types and their workflows, custom fields and backlog levels. */
+/** A project's process, for its admins: item types and their workflows, custom fields, backlog levels and iterations. */
 export function ProcessSettingsPage() {
   const { key = '' } = useParams()
   const { t } = useTranslation()
+  const [params] = useSearchParams()
   const { data: detail, isLoading, isError } = useProject(key)
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
@@ -36,10 +38,12 @@ export function ProcessSettingsPage() {
         <PageHeading title={t('projects.process.title')} description={t('projects.process.subtitle')} />
       </div>
       <Tabs
+        defaultActiveKey={params.get('tab') ?? undefined}
         items={[
           { key: 'types', label: t('projects.process.types'), children: <TypesTab detail={detail} /> },
           { key: 'fields', label: t('projects.process.fields'), children: <FieldsTab detail={detail} /> },
           { key: 'levels', label: t('projects.process.levels'), children: <LevelsTab detail={detail} /> },
+          { key: 'iterations', label: t('projects.process.iterations'), children: <IterationsTab detail={detail} /> },
         ]}
       />
     </div>

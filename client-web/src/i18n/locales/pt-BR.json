@@ -867,11 +867,14 @@
       "targetDate": "Meta",
       "tags": "Tags",
       "comment": "Comentário",
-      "attachment": "Anexo"
+      "attachment": "Anexo",
+      "iteration": "Iteração"
     },
     "views": {
       "items": "Itens",
-      "boards": "Quadros"
+      "backlog": "Backlog",
+      "boards": "Quadros",
+      "sprints": "Sprints"
     },
     "boards": {
       "board": "Quadro",
@@ -928,13 +931,75 @@
       "deleteLane": "Excluir esta raia?",
       "deleteLaneHint": "Os cartões de {{name}} vão para a raia padrão."
     },
+    "backlog": {
+      "backlog": "Backlog",
+      "showCompleted": "Mostrar concluídos",
+      "empty": "Nenhum item neste backlog.",
+      "effort": "Esforço",
+      "open": "Abrir",
+      "moveToSprint": "Mover para sprint…",
+      "moved": "{{key}} movido.",
+      "rankError": "Não foi possível reordenar o item.",
+      "newTitle": "Título do novo item",
+      "add": "Adicionar item"
+    },
+    "sprints": {
+      "sprint": "Sprint",
+      "start": "Iniciar sprint",
+      "started": "Sprint iniciada.",
+      "close": "Encerrar sprint",
+      "closeTitle": "Encerrar {{name}}?",
+      "closeHint": "Para onde vão os itens não concluídos?",
+      "closed_one": "Sprint encerrada. {{count}} item movido.",
+      "closed_other": "Sprint encerrada. {{count}} itens movidos.",
+      "none": "Ainda não há sprints. Um admin as cria em Processo › Iterações.",
+      "notFound": "Sprint não encontrada.",
+      "backlog": "Backlog",
+      "board": "Quadro",
+      "capacity": "Capacidade",
+      "workingDays_one": "{{count}} dia útil",
+      "workingDays_other": "{{count}} dias úteis",
+      "total": "Equipe",
+      "unassigned": "Sem responsável",
+      "member": "Membro {{id}}",
+      "memberColumn": "Membro",
+      "plannedOf": "{{planned}} de {{capacity}} h",
+      "points_one": "{{count}} story point planejado",
+      "points_other": "{{count}} story points planejados",
+      "empty": "Nenhum item nesta sprint.",
+      "teamDaysOff": "Folgas da equipe",
+      "hoursPerDay": "Horas por dia",
+      "hoursFor": "Horas por dia de {{name}}",
+      "daysOff": "Folgas",
+      "hours": "Capacidade",
+      "capacitySaved": "Capacidade salva."
+    },
+    "iterations": {
+      "new": "Nova iteração",
+      "edit": "Editar iteração",
+      "addChild": "Adicionar iteração filha",
+      "indent": "Mover para dentro da iteração acima",
+      "outdent": "Mover para fora da iteração pai",
+      "deleteConfirm": "Excluir esta iteração?",
+      "deleteHint": "{{name}} e todas as iterações abaixo dela. Os itens voltam para o backlog.",
+      "empty": "Ainda não há iterações.",
+      "dates": "Datas",
+      "datesHint": "Com datas, a iteração é uma sprint.",
+      "goal": "Objetivo",
+      "states": {
+        "planned": "Planejada",
+        "active": "Ativa",
+        "closed": "Encerrada"
+      }
+    },
     "process": {
       "title": "Processo",
-      "subtitle": "Tipos de item e seus fluxos, campos personalizados e níveis do backlog.",
+      "subtitle": "Tipos de item e seus fluxos, campos personalizados, níveis do backlog e iterações.",
       "adminOnly": "Só os admins do projeto editam o processo.",
       "types": "Tipos",
       "fields": "Campos",
       "levels": "Níveis",
+      "iterations": "Iterações",
       "type": "Tipo",
       "disabled": "Desativado",
       "moreActions": "Mais ações para {{name}}",

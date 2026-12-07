@@ -146,6 +146,9 @@ export interface WorkItemDto extends WorkItemSummaryDto {
   reason: string | null
   custom: Record<string, CustomValue>
   version: number
+  /** Fractional rank: backlogs and board columns sort by it. */
+  rank: string
+  iterationId: string | null
   createdBy: string
   stateChangedAt: string
   closedAt: string | null
@@ -216,6 +219,7 @@ export interface ItemFields {
   targetDate: string | null
   tags: string[]
   reason: string | null
+  iterationId: string | null
   /** Field id → value; on update only the keys sent change, null clears. */
   custom: Record<string, CustomValue | null>
 }
@@ -260,7 +264,7 @@ export interface TypeFieldRequest {
 }
 
 // Boards (J3): kanban boards per backlog level, with a column tree, lanes and cards.
-export type BoardKind = 'kanban'
+export type BoardKind = 'kanban' | 'sprint'
 
 /** The system fields a card can show; custom field ids go in the same list. */
 export const CARD_FIELDS = ['id', 'assignee', 'tags', 'storyPoints', 'remainingWork', 'childrenProgress', 'dueDate'] as const
@@ -310,6 +314,7 @@ export interface BoardCardDto {
   columnId: string
   laneId: string
   version: number
+  rank: string
   assigneeId: string | null
   tags: string[]
   storyPoints: number | null
@@ -348,4 +353,91 @@ export interface MoveCardRequest {
   columnId: string
   laneId: string | null
   reason: string | null
+  /** Sets the card's rank in the same call: it goes right after / right before these items. */
+  afterItemId?: string
+  beforeItemId?: string
+}
+
+// Planning (J4): backlogs by rank, iterations (a sprint is one with dates) and capacity.
+export type IterationState = 'planned' | 'active' | 'closed'
+
+export interface IterationDto {
+  id: string
+  parentId: string | null
+  name: string
+  startDate: string | null
+  endDate: string | null
+  goal: string | null
+  state: IterationState
+  /** The team's days off. */
+  daysOff: string[]
+  position: number
+  /** "2026 › Q4 › Sprint 23". */
+  path: string
+  isSprint: boolean
+  children: IterationDto[]
+}
+
+export interface IterationRequest {
+  name: string
+  startDate: string | null
+  endDate: string | null
+  goal: string | null
+}
+
+export interface BacklogItemDto {
+  id: string
+  key: string
+  title: string
+  itemTypeId: string
+  stateId: string
+  rank: string
+  iterationId: string | null
+  assigneeId: string | null
+  storyPoints: number | null
+  remainingWork: number | null
+  parentId: string | null
+  parentKey: string | null
+  version: number
+}
+
+export interface BacklogDto {
+  levelId: string
+  items: BacklogItemDto[]
+}
+
+export interface CapacityRowDto {
+  userId: string
+  hoursPerDay: number
+  daysOff: string[]
+  capacityHours: number
+}
+
+export interface PlannedRowDto {
+  /** Null: the work nobody is assigned to. */
+  userId: string | null
+  remainingWork: number
+}
+
+export interface SprintDto {
+  iteration: IterationDto
+  workingDays: number
+  capacity: CapacityRowDto[]
+  planned: PlannedRowDto[]
+  totalCapacityHours: number
+  totalRemainingWork: number
+  totalStoryPoints: number
+  items: BacklogItemDto[]
+}
+
+export interface CapacityRequest {
+  userId: string
+  hoursPerDay: number
+  daysOff: string[]
+}
+
+export interface MemberDto {
+  userId: string
+  role: ProjectRole
+  isMe: boolean
 }

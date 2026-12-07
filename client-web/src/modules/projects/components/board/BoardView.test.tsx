@@ -76,11 +76,11 @@ const board: BoardDto = {
   cards: [
     {
       itemId: 'i1', key: 'PAN-1', title: 'Ship the cache', itemTypeId: 'story', stateId: 'resolved', columnId: 'release', laneId: 'lane',
-      version: 3, assigneeId: null, tags: [], storyPoints: 5, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
+      version: 3, rank: '1', assigneeId: null, tags: [], storyPoints: 5, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
     },
     {
       itemId: 'i2', key: 'PAN-2', title: 'Warm the cache', itemTypeId: 'story', stateId: 'resolved', columnId: 'release', laneId: 'lane',
-      version: 1, assigneeId: null, tags: [], storyPoints: null, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
+      version: 1, rank: '2', assigneeId: null, tags: [], storyPoints: null, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
     },
   ],
   unmappedStates: [],
@@ -116,6 +116,19 @@ describe('BoardView', () => {
     fireEvent.drop(screen.getByTestId('cell-monitoring-lane'))
 
     await waitFor(() => expect(sent).toEqual([{ itemId: 'i1', version: 3, columnId: 'monitoring', laneId: 'lane', reason: null }]))
+  })
+
+  it('reorders a card within its column by dropping it on another card', async () => {
+    const sent = captureMove()
+    renderWithProviders(<BoardView board={board} detail={detail} onOpen={() => {}} />)
+
+    fireEvent.dragStart(screen.getByText('Warm the cache'), { dataTransfer: { setData: () => {} } })
+    fireEvent.dragOver(screen.getByText('Ship the cache'))
+    fireEvent.drop(screen.getByText('Ship the cache'))
+
+    await waitFor(() =>
+      expect(sent).toEqual([{ itemId: 'i2', version: 1, columnId: 'release', laneId: 'lane', reason: null, beforeItemId: 'i1' }]),
+    )
   })
 
   it('asks for the reason the transition offers through the Move to menu', async () => {

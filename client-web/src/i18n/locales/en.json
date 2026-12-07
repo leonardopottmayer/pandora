@@ -867,11 +867,14 @@
       "targetDate": "Target",
       "tags": "Tags",
       "comment": "Comment",
-      "attachment": "Attachment"
+      "attachment": "Attachment",
+      "iteration": "Iteration"
     },
     "views": {
       "items": "Items",
-      "boards": "Boards"
+      "backlog": "Backlog",
+      "boards": "Boards",
+      "sprints": "Sprints"
     },
     "boards": {
       "board": "Board",
@@ -928,13 +931,75 @@
       "deleteLane": "Delete this lane?",
       "deleteLaneHint": "The cards in {{name}} go to the default lane."
     },
+    "backlog": {
+      "backlog": "Backlog",
+      "showCompleted": "Show completed",
+      "empty": "No items in this backlog.",
+      "effort": "Effort",
+      "open": "Open",
+      "moveToSprint": "Move to sprint…",
+      "moved": "{{key}} moved.",
+      "rankError": "Couldn't reorder the item.",
+      "newTitle": "New item title",
+      "add": "Add item"
+    },
+    "sprints": {
+      "sprint": "Sprint",
+      "start": "Start sprint",
+      "started": "Sprint started.",
+      "close": "Close sprint",
+      "closeTitle": "Close {{name}}?",
+      "closeHint": "Where should the unfinished items go?",
+      "closed_one": "Sprint closed. {{count}} item moved.",
+      "closed_other": "Sprint closed. {{count}} items moved.",
+      "none": "No sprints yet. An admin creates them under Process › Iterations.",
+      "notFound": "Sprint not found.",
+      "backlog": "Backlog",
+      "board": "Board",
+      "capacity": "Capacity",
+      "workingDays_one": "{{count}} working day",
+      "workingDays_other": "{{count}} working days",
+      "total": "Team",
+      "unassigned": "Unassigned",
+      "member": "Member {{id}}",
+      "memberColumn": "Member",
+      "plannedOf": "{{planned}} of {{capacity}} h",
+      "points_one": "{{count}} story point planned",
+      "points_other": "{{count}} story points planned",
+      "empty": "No items in this sprint.",
+      "teamDaysOff": "Team days off",
+      "hoursPerDay": "Hours per day",
+      "hoursFor": "Hours per day for {{name}}",
+      "daysOff": "Days off",
+      "hours": "Capacity",
+      "capacitySaved": "Capacity saved."
+    },
+    "iterations": {
+      "new": "New iteration",
+      "edit": "Edit iteration",
+      "addChild": "Add child iteration",
+      "indent": "Move into the iteration above",
+      "outdent": "Move out of the parent",
+      "deleteConfirm": "Delete this iteration?",
+      "deleteHint": "{{name}} and every iteration under it. Their items go back to the backlog.",
+      "empty": "No iterations yet.",
+      "dates": "Dates",
+      "datesHint": "With dates, the iteration is a sprint.",
+      "goal": "Goal",
+      "states": {
+        "planned": "Planned",
+        "active": "Active",
+        "closed": "Closed"
+      }
+    },
     "process": {
       "title": "Process",
-      "subtitle": "Item types and their workflows, custom fields and backlog levels.",
+      "subtitle": "Item types and their workflows, custom fields, backlog levels and iterations.",
       "adminOnly": "Only the project's admins edit its process.",
       "types": "Types",
       "fields": "Fields",
       "levels": "Levels",
+      "iterations": "Iterations",
       "type": "Type",
       "disabled": "Disabled",
       "moreActions": "More actions for {{name}}",

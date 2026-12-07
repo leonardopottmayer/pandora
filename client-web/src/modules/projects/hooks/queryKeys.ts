@@ -5,5 +5,10 @@ export const projectKeys = {
   items: (projectKey: string) => [...projectKeys.all, 'items', projectKey] as const,
   item: (key: string) => [...projectKeys.all, 'item', key] as const,
   boards: (projectKey: string) => [...projectKeys.all, 'boards', projectKey] as const,
-  board: (projectKey: string, id: string) => [...projectKeys.boards(projectKey), id] as const,
+  board: (projectKey: string, id: string, iterationId?: string) => [...projectKeys.boards(projectKey), id, iterationId ?? null] as const,
+  backlog: (projectKey: string, levelId: string, showCompleted: boolean) =>
+    [...projectKeys.all, 'backlog', projectKey, levelId, showCompleted] as const,
+  iterations: (projectKey: string) => [...projectKeys.all, 'iterations', projectKey] as const,
+  sprint: (projectKey: string, id: string) => [...projectKeys.iterations(projectKey), 'sprint', id] as const,
+  members: (projectKey: string) => [...projectKeys.all, 'members', projectKey] as const,
 }

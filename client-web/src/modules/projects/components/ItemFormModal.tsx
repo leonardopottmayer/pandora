@@ -4,6 +4,8 @@ import { App, Form, Input, Modal, Select } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { ProjectDetailDto, WorkItemSummaryDto } from '../models'
 import { useCreateItem } from '../hooks/useProjects'
+import { useIterations } from '../hooks/usePlanning'
+import { iterationOptions } from '../lib/planning'
 import { processLookup } from '../lib/process'
 import { fromFormValue, toFormValue, typeFields, type CustomFormValue } from '../lib/customFields'
 import { ItemTypeMark } from './ProcessMarks'
@@ -13,6 +15,7 @@ interface ItemForm {
   itemTypeId: string
   title: string
   parentId?: string
+  iterationId?: string
   custom?: Record<string, CustomFormValue>
 }
 
@@ -32,6 +35,7 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
   const { message } = App.useApp()
   const [form] = Form.useForm<ItemForm>()
   const create = useCreateItem()
+  const { data: iterations = [] } = useIterations(detail.project.key)
   const lookup = processLookup(detail)
   const enabledTypes = detail.types.filter((type) => type.isEnabled)
   const typeId = Form.useWatch('itemTypeId', form)
@@ -60,6 +64,7 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
           itemTypeId: values.itemTypeId,
           title: values.title.trim(),
           parentId: values.parentId ?? null,
+          iterationId: values.iterationId ?? null,
           // The type's description template is where a new item's description starts.
           description: lookup.types.get(values.itemTypeId)?.descriptionTemplate ?? null,
           custom: customValues,
@@ -115,6 +120,11 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
               optionFilterProp="label"
               options={parents.map((p) => ({ value: p.id, label: `${p.key} · ${p.title}` }))}
             />
+          </Form.Item>
+        )}
+        {iterations.length > 0 && (
+          <Form.Item name="iterationId" label={t('projects.fields.iteration')}>
+            <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={iterationOptions(iterations, null)} />
           </Form.Item>
         )}
         {custom.map((tf) => (

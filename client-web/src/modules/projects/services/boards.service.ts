@@ -15,8 +15,9 @@ export async function createBoard(key: string, body: { backlogLevelId: string; n
   return data
 }
 
-export async function getBoard(key: string, id: string): Promise<BoardDto> {
-  const { data } = await apiClient.get<BoardDto>(board(key, id))
+/** A sprint board shows the items of `iterationId` (none without it); kanban boards ignore it. */
+export async function getBoard(key: string, id: string, iterationId?: string): Promise<BoardDto> {
+  const { data } = await apiClient.get<BoardDto>(board(key, id), { params: { iterationId } })
   return data
 }
 

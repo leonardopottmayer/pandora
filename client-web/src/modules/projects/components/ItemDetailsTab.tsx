@@ -5,6 +5,8 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { CustomValue, ItemTypeDto, ProjectDetailDto, WorkItemDto, WorkItemSummaryDto } from '../models'
 import { useUpdateItem } from '../hooks/useProjects'
+import { useIterations } from '../hooks/usePlanning'
+import { iterationOptions } from '../lib/planning'
 import { allowedStates, processLookup, reasonsFor } from '../lib/process'
 import { changedCustom, fromFormValue, toFormValue, typeFields, type CustomFormValue } from '../lib/customFields'
 import { subtreeIds } from '../lib/tree'
@@ -18,6 +20,7 @@ interface DetailsForm {
   stateId: string
   reason?: string | null
   parentId?: string | null
+  iterationId?: string | null
   priority?: number | null
   storyPoints?: number | null
   originalWork?: number | null
@@ -46,6 +49,7 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
   const { message } = App.useApp()
   const [form] = Form.useForm<DetailsForm>()
   const update = useUpdateItem()
+  const { data: iterations = [] } = useIterations(detail.project.key)
   const lookup = processLookup(detail)
   const description = useRef(item.description)
   const criteria = useRef(item.acceptanceCriteria)
@@ -71,6 +75,7 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
       stateId: item.stateId,
       reason: null,
       parentId: item.parentId,
+      iterationId: item.iterationId,
       priority: item.priority,
       storyPoints: item.storyPoints,
       originalWork: item.originalWork,
@@ -99,6 +104,7 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
           // The same state keeps its reason; a move with reasons sends the chosen one.
           reason: v.stateId === item.stateId && v.itemTypeId === item.itemTypeId ? item.reason : (v.reason ?? null),
           parentId: v.parentId ?? null,
+          iterationId: v.iterationId ?? null,
           title: v.title.trim(),
           description: description.current,
           acceptanceCriteria: criteria.current,
@@ -181,6 +187,9 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
             placeholder={parents.length ? undefined : t('projects.items.noParent')}
             options={parents.map((p) => ({ value: p.id, label: `${p.key} · ${p.title}` }))}
           />
+        </Form.Item>
+        <Form.Item name="iterationId" label={t('projects.fields.iteration')}>
+          <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={iterationOptions(iterations, item.iterationId)} />
         </Form.Item>
         {shows('priority') && (
           <Form.Item name="priority" label={t('projects.items.priority')}>
