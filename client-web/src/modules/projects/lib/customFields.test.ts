@@ -60,5 +60,6 @@ describe('historyLabel', () => {
 
   it('uses the system field keys otherwise', () => {
     expect(historyLabel('reason', [], t)).toBe('reason')
+    expect(historyLabel('board:123', [], t)).toBe('projects.history.boardColumn')
   })
 })
