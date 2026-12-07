@@ -9,7 +9,7 @@
 |---|---|
 | Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
 | Built | J1, J2, J3, J4, J5, J6 |
-| Next | **J7+**: members, then the rest of spec §9 |
+| Next | **J7**: integrations with the Assistant, Agenda and Notes (the rest of spec §9 dropped) |
 | Migrations | J1–J6 and `prj026` applied **only on the local DB**; staging and prod receive them at release time |
 | Last commit | the key rename commit (ADR 0008), after J6 `0e0df4fc` |
 
@@ -148,7 +148,7 @@ Scope deviations from the spec:
 
 - The sprint board works on the requirement level, not task children per parent (spec §6.4; ADR 0005).
 - OData is deferred to the OData project (ADR 0006).
-- Members have no display names until J7.
+- Members have no display names (members are not planned).
 
 J6 deviations from its contract:
 
@@ -185,9 +185,9 @@ UI nits:
 - "Tirar do grupo" is enabled on top-level columns.
 - The sprint header layout shifts after the sprint starts.
 
-## 7. Next step: J7+
+## 7. Next step: J7
 
-Spec §11 (row J7+): members and the rest of §9, one at a time, each with its own plan. Members come first (inviting
-people, roles in the UI, assignees picked from the members, display names). Start with its contract
+Spec §9: integrations with the Assistant, Agenda and Notes, one at a time, each with its own plan. Members, the
+other collaboration and productivity features, GitHub and CSV were dropped on 2026-12-07. Start with the contract
 (`contracts/j7-contract.md`) and follow the loop in section 3; since J6 the steps are built in this session, one part
 after the other, without agents or worktrees.

@@ -381,16 +381,16 @@ releases.
 | Tipos de board | Mais layouts sobre o mesmo motor de colunas |
 | Eventos de integração | `WorkItemCreated/Changed` pelo outbox, quando houver um consumidor |
 
-Planejados para depois, cada um com seu plano:
+Planejados (J7, decidido em 2026-12-07), cada um com seu plano:
 
-- **Colaboração:** membros e convites, @menções, reações, observadores, notificações pelo Channels
-  (atribuído, mencionado, item observado mudou, sprint começa/termina).
-- **Produtividade:** templates de item, atalhos de teclado, apontamento de horas, regras de automação
-  ("quando todos os filhos estiverem concluídos, resolver o pai").
-- **Integrações:** o Assistant ("cria um bug no PAN: login falha com MFA"), datas de entrega e sprints no
-  calendário do Agenda, wiki do projeto e vínculo item ↔ página no Notes, GitHub (um `PAN-123` num commit
-  ou PR cria o vínculo; um PR mergeado pode mover o estado), import e export CSV/Excel, import de CSV do
-  Jira e do Azure.
+- **Assistant:** criar e mudar itens por voz ou texto ("cria um bug no PAN: login falha com MFA").
+- **Agenda:** datas de entrega e sprints no calendário do Agenda.
+- **Notes:** wiki do projeto e vínculo item ↔ página.
+
+Descartados em 2026-12-07 (fora do plano): membros e convites, menções, reações, observadores, notificações,
+templates de item, atalhos de teclado, apontamento de horas, regras de automação, GitHub, import e export CSV/Excel,
+import do Jira e do Azure. A tabela de membros e a checagem única de acesso ficam, então membros ainda podem vir
+depois sem refactor.
 
 ---
 
@@ -422,7 +422,7 @@ Planejados para depois, cada um com seu plano:
 | **J4** | Backlogs com rank, iterações e sprints, capacidade, o quadro da sprint com colunas próprias, fechamento da sprint | Uma sprint é planejada contra a capacidade, tocada no board dela e fechada, movendo o que sobrou |
 | **J5** | Consultas (§8.3): montador de filtros, sintaxe de texto, consultas salvas, agrupamento, CSV; edição em lote; vínculos; conjuntos OData | "Meus bugs abertos na sprint atual" fica salva, escrita em texto, roda pelo MCP e pelo OData com o mesmo resultado e é movida em lote para a próxima sprint |
 | **J6** | Relatórios (§8.8), dashboards, roadmap | O burndown da sprint e a velocidade das últimas sprints aparecem num dashboard; um gráfico feito de uma consulta salva se atualiza quando os itens mudam |
-| **J7+** | Membros e o resto do §9 | Uma de cada vez, cada uma com seu plano |
+| **J7** | Integrações (§9): Assistant, Agenda, Notes | Uma de cada vez, cada uma com seu plano |
 
 Toda etapa da J1 à J6 também entrega as suas tools MCP (§8.7), testadas como as outras tools MCP do
 módulo; uma etapa não está pronta enquanto um agente não consegue fazer pelo MCP o que a tela faz.

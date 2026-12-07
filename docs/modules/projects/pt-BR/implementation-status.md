@@ -85,9 +85,9 @@
 
 | Etapa | O quê |
 |---|---|
-| J7 | Membros: convidar pessoas, responsáveis a partir dos membros |
+| J7 | Integrações: o Assistant, o calendário do Agenda, páginas do Notes |
 
-A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor até a J7.
+A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor (membros fora do plano).
 
 Os conjuntos OData do módulo chegam com o projeto de OData
 ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md) e

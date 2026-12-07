@@ -81,8 +81,8 @@
 
 | Step | What |
 |---|---|
-| J7 | Members: inviting people, assignees from the members |
+| J7 | Integrations: the Assistant, the Agenda calendar, Notes pages |
 
 OData sets for the module come with the OData project
 ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),
-[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.
+[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker (members are not planned).

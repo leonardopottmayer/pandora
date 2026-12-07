@@ -369,15 +369,15 @@ of widgets per project: any report, a query chart, a count, a list.
 | Board kinds | More layouts on the same column engine |
 | Integration events | `WorkItemCreated/Changed` through the outbox, once a consumer exists |
 
-Planned later, each with its own plan:
+Planned (J7, decided 2026-12-07), each with its own plan:
 
-- **Collaboration:** members and invitations, @mentions, reactions, watchers, notifications through
-  Channels (assigned, mentioned, watched item changed, sprint starts/ends).
-- **Productivity:** item templates, keyboard shortcuts, worklogs, automation rules ("when all children are
-  completed, resolve the parent").
-- **Integrations:** the Assistant ("cria um bug no PAN: login falha com MFA"), due dates and sprints in
-  the Agenda calendar, a project wiki and item ↔ page links in Notes, GitHub (a `PAN-123` in a commit or
-  PR links it; a merged PR can move the state), CSV/Excel import and export, Jira and Azure CSV import.
+- **Assistant:** create and change items by voice or text ("cria um bug no PAN: login falha com MFA").
+- **Agenda:** due dates and sprints in the Agenda calendar.
+- **Notes:** a project wiki and item ↔ page links.
+
+Dropped on 2026-12-07 (not planned): members and invitations, mentions, reactions, watchers, notifications, item
+templates, keyboard shortcuts, worklogs, automation rules, GitHub, CSV/Excel import and export, Jira and Azure import.
+The member table and the single access check stay, so members can still come later without a refactor.
 
 ---
 
@@ -409,7 +409,7 @@ Planned later, each with its own plan:
 | **J4** | Backlogs with rank, iterations and sprints, capacity, the sprint board with its own columns, closing a sprint | A sprint is planned against capacity, run on its board and closed, moving what was left |
 | **J5** | Queries (§8.3): filter builder, text syntax, saved queries, grouping, CSV; bulk edit; links; OData sets | "My open bugs in the current sprint" is saved, written as text, run through MCP and OData with the same result, and bulk-moved to the next sprint |
 | **J6** | Reports (§8.8), dashboards, roadmap | The sprint's burndown and the velocity of the last sprints show on a dashboard; a chart built from a saved query updates as items change |
-| **J7+** | Members and the rest of §9 | One at a time, each with its own plan |
+| **J7** | Integrations (§9): Assistant, Agenda, Notes | One at a time, each with its own plan |
 
 Every step from J1 to J6 also ships its MCP tools (§8.7), tested like the module's other MCP tools; a
 step is not done until an agent can do through MCP what the screen does.

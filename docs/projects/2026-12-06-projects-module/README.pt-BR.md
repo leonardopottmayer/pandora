@@ -54,7 +54,7 @@ ser construído, para o resto do plano ser acompanhado nele.
 | J4 | Backlogs, sprints, capacidade, o board da sprint | construída |
 | J5 | Consultas (montador de filtros, sintaxe de texto), edição em lote, vínculos, OData | construída |
 | J6 | Relatórios, gráficos de consulta, dashboards, roadmap | construída |
-| J7+ | Membros e as funcionalidades futuras | planejada |
+| J7 | Integrações: Assistant, Agenda, Notes (o resto do §9 descartado) | planejada |
 
 ## Resultado
 

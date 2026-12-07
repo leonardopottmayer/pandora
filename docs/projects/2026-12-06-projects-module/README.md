@@ -54,7 +54,7 @@ rest of the plan can be tracked in it.
 | J4 | Backlogs, sprints, capacity, the sprint board | built |
 | J5 | Queries (filter builder, text syntax), bulk edit, links, OData | built |
 | J6 | Reports, query charts, dashboards, roadmap | built |
-| J7+ | Members and later features | planned |
+| J7 | Integrations: Assistant, Agenda, Notes (the rest of §9 dropped) | planned |
 
 ## Outcome
 
