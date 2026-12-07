@@ -60,6 +60,12 @@ public sealed class WorkItem : AggregateRoot<Guid>
     /// <summary>The iteration (sprint) the item is planned in; null is the backlog.</summary>
     public Guid? IterationId { get; private set; }
 
+    /// <summary>The area of the project the item belongs to (prj009).</summary>
+    public Guid? AreaId { get; private set; }
+
+    /// <summary>The release the item ships in (prj011).</summary>
+    public Guid? ReleaseId { get; private set; }
+
     /// <summary>The custom field values as a JSON object keyed by field id (prj007), already checked against the fields.</summary>
     public string Custom { get; private set; } = "{}";
 
@@ -120,6 +126,12 @@ public sealed class WorkItem : AggregateRoot<Guid>
     /// <summary>Sets the iteration; the handler checks it belongs to the project and is not closed.</summary>
     public void SetIteration(Guid? iterationId) => IterationId = iterationId;
 
+    /// <summary>Sets the area; the handler checks it belongs to the project.</summary>
+    public void SetArea(Guid? areaId) => AreaId = areaId;
+
+    /// <summary>Sets the release; the handler checks it belongs to the project.</summary>
+    public void SetRelease(Guid? releaseId) => ReleaseId = releaseId;
+
     /// <summary>Sets the custom field values; the handler checks them against the type's fields first.</summary>
     public void SetCustom(string custom) => Custom = custom;
 
@@ -139,7 +151,8 @@ public sealed class WorkItem : AggregateRoot<Guid>
 
     public void BumpVersion() => Version++;
 
-    private Error? Apply(WorkItemFields fields)
+    /// <summary>The error <see cref="Edit"/> would give for <paramref name="fields"/>, without changing anything.</summary>
+    public static Error? Check(WorkItemFields fields)
     {
         var title = fields.Title?.Trim() ?? string.Empty;
         if (title.Length is 0 or > TitleMaxLength) return ItemErrors.InvalidTitle;
@@ -148,11 +161,17 @@ public sealed class WorkItem : AggregateRoot<Guid>
         if (fields.Priority is < 1 or > 4) return ItemErrors.InvalidValue;
         if (new[] { fields.StoryPoints, fields.OriginalWork, fields.RemainingWork, fields.CompletedWork }.Any(v => v is < 0))
             return ItemErrors.InvalidValue;
+        return CleanTags(fields.Tags).Any(t => t.Length > TagMaxLength) ? ItemErrors.InvalidValue : null;
+    }
 
-        var tags = fields.Tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        if (tags.Any(t => t.Length > TagMaxLength)) return ItemErrors.InvalidValue;
+    private static string[] CleanTags(IReadOnlyList<string> tags) =>
+        tags.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-        Title = title;
+    private Error? Apply(WorkItemFields fields)
+    {
+        if (Check(fields) is { } error) return error;
+
+        Title = fields.Title.Trim();
         Description = fields.Description;
         AcceptanceCriteria = fields.AcceptanceCriteria;
         Priority = fields.Priority;
@@ -164,7 +183,7 @@ public sealed class WorkItem : AggregateRoot<Guid>
         StartDate = fields.StartDate;
         DueDate = fields.DueDate;
         TargetDate = fields.TargetDate;
-        Tags = tags;
+        Tags = CleanTags(fields.Tags);
         return null;
     }
 }

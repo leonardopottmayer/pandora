@@ -35,4 +35,23 @@ public interface IWorkItemRepository : IStandardRepository<WorkItem, Guid>
 
     /// <summary>The items planned in any of <paramref name="iterationIds"/>, by rank, tracked.</summary>
     Task<IReadOnlyList<WorkItem>> ListInIterationsAsync(IReadOnlyCollection<Guid> iterationIds, CancellationToken ct = default);
+
+    /// <summary>The items in any of <paramref name="areaIds"/>, tracked.</summary>
+    Task<IReadOnlyList<WorkItem>> ListInAreasAsync(IReadOnlyCollection<Guid> areaIds, CancellationToken ct = default);
+
+    /// <summary>The items of a release, tracked.</summary>
+    Task<IReadOnlyList<WorkItem>> ListInReleaseAsync(Guid releaseId, CancellationToken ct = default);
+
+    /// <summary>The project's items with these numbers, tracked; numbers with no item are left out.</summary>
+    Task<IReadOnlyList<WorkItem>> ListByNumbersAsync(Guid projectId, IReadOnlyCollection<int> numbers, CancellationToken ct = default);
+
+    /// <summary>The items with these ids, read only.</summary>
+    Task<IReadOnlyList<WorkItem>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
+    /// <summary>Every link from or to the item (prj013), tracked.</summary>
+    Task<IReadOnlyList<ItemLink>> ListLinksAsync(Guid itemId, CancellationToken ct = default);
+
+    Task AddLinkAsync(ItemLink link, CancellationToken ct = default);
+
+    void RemoveLink(ItemLink link);
 }

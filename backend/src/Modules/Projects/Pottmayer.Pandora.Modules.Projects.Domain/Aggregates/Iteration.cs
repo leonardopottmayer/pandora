@@ -12,13 +12,12 @@ public sealed record CapacityEntry(Guid UserId, decimal HoursPerDay, IReadOnlyLi
 /// a sprint: planned, then active, then closed for good. The tree rules (sibling names, no move under itself) need the
 /// other nodes, so the handlers check them.
 /// </summary>
-public sealed class Iteration : AggregateRoot<Guid>
+public sealed class Iteration : AggregateRoot<Guid>, ITreeNode
 {
     public const string Planned = "planned";
     public const string Active = "active";
     public const string Closed = "closed";
     public const int GoalMaxLength = 500;
-    public const string PathSeparator = " › ";
 
     public Guid ProjectId { get; private set; }
     public Guid? ParentId { get; private set; }

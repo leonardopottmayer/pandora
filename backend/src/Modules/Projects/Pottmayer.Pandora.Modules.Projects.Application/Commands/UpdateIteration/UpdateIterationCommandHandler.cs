@@ -21,7 +21,7 @@ public sealed class UpdateIterationCommandHandler(IUnitOfWorkFactory factory) : 
             var loaded = await IterationEditor.RequireAsync(ctx, input.Key, input.UserId, input.IterationId, ProjectRole.Admin, token);
             if (loaded.IsFailure) return Result<IterationDto>.Failure([.. loaded.Errors]);
             var (_, all, iteration) = loaded.Value;
-            if (Iteration.CleanName(input.Name) is { } name && IterationEditor.NameTaken(all, iteration.ParentId, name, iteration.Id))
+            if (Iteration.CleanName(input.Name) is { } name && TreeNodes.NameTaken(all, iteration.ParentId, name, iteration.Id))
                 return Result<IterationDto>.Failure([IterationErrors.NameTaken]);
             if (iteration.Edit(input.Name, input.StartDate, input.EndDate, input.Goal, input.DaysOff) is { } error)
                 return Result<IterationDto>.Failure([error]);

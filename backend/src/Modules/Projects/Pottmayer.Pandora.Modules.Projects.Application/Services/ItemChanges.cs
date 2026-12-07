@@ -14,7 +14,7 @@ public static class ItemChanges
 {
     public static IReadOnlyDictionary<string, string?> Snapshot(
         WorkItem item, IReadOnlyList<ItemType> types, string? parentKey, IReadOnlyList<CustomField>? fields = null,
-        string? iterationPath = null)
+        string? iterationPath = null, string? areaPath = null, string? releaseName = null)
     {
         var type = types.FirstOrDefault(t => t.Id == item.ItemTypeId);
         var snapshot = new Dictionary<string, string?>
@@ -22,6 +22,8 @@ public static class ItemChanges
             ["type"] = type?.Name,
             ["parent"] = parentKey,
             ["iteration"] = iterationPath,
+            ["area"] = areaPath,
+            ["release"] = releaseName,
             ["title"] = item.Title,
             ["state"] = type?.FindState(item.StateId)?.Name,
             ["reason"] = item.Reason,
