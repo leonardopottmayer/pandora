@@ -149,6 +149,8 @@ export interface WorkItemDto extends WorkItemSummaryDto {
   /** Fractional rank: backlogs and board columns sort by it. */
   rank: string
   iterationId: string | null
+  areaId: string | null
+  releaseId: string | null
   createdBy: string
   stateChangedAt: string
   closedAt: string | null
@@ -220,6 +222,8 @@ export interface ItemFields {
   tags: string[]
   reason: string | null
   iterationId: string | null
+  areaId: string | null
+  releaseId: string | null
   /** Field id → value; on update only the keys sent change, null clears. */
   custom: Record<string, CustomValue | null>
 }
@@ -324,6 +328,8 @@ export interface BoardCardDto {
   /** Children in a completed-category state. */
   childDoneCount: number
   custom: Record<string, CustomValue>
+  /** The first matching style rule's color. */
+  styleColor: string | null
 }
 
 export interface BoardDto {
@@ -338,6 +344,22 @@ export interface BoardDto {
   lanes: BoardLaneDto[]
   cards: BoardCardDto[]
   unmappedStates: ColumnStateMapping[]
+  /** Only the cards matching it show; null shows them all. */
+  filter: QueryNode | null
+  styleRules: StyleRule[]
+}
+
+/** A card matching `filter` gets `color`; the first matching rule wins. */
+export interface StyleRule {
+  filter: QueryNode
+  color: string
+}
+
+export interface UpdateBoardRequest {
+  name: string
+  cardFields: string[]
+  filter: QueryNode | null
+  styleRules: StyleRule[]
 }
 
 export interface ColumnRequest {
@@ -440,4 +462,143 @@ export interface MemberDto {
   userId: string
   role: ProjectRole
   isMe: boolean
+}
+
+// Areas, releases, links, queries and bulk edit (J5).
+export interface AreaDto {
+  id: string
+  parentId: string | null
+  name: string
+  position: number
+  /** "Backend › Identity". */
+  path: string
+  children: AreaDto[]
+}
+
+export type ReleaseState = 'planned' | 'released' | 'archived'
+export const RELEASE_STATES: ReleaseState[] = ['planned', 'released', 'archived']
+
+export interface ReleaseDto {
+  id: string
+  name: string
+  targetDate: string | null
+  state: ReleaseState
+  description: string | null
+}
+
+export interface ReleaseRequest {
+  name: string
+  targetDate: string | null
+  state: ReleaseState
+  description: string | null
+}
+
+export type LinkKind = 'related' | 'blocks' | 'duplicates' | 'predecessor'
+export const LINK_KINDS: LinkKind[] = ['related', 'blocks', 'duplicates', 'predecessor']
+/** The kinds a relation condition can follow: the stored ones and their inverses. */
+export const LINK_RELATION_KINDS = [...LINK_KINDS, 'blocked-by', 'duplicated-by', 'successor'] as const
+
+export interface ItemLinkDto {
+  kind: LinkKind
+  direction: 'outgoing' | 'incoming'
+  /** "blocks", "blocked by". */
+  label: string
+  item: { id: string; key: string; title: string; itemTypeId: string; stateId: string }
+}
+
+export type QueryOp =
+  | 'eq' | 'neq' | 'in' | 'not-in' | 'contains' | 'not-contains' | 'starts-with'
+  | 'lt' | 'lte' | 'gt' | 'gte' | 'between' | 'empty' | 'not-empty'
+  | 'under' | 'was-ever' | 'changed-since' | 'match'
+
+export type QueryScalar = string | number | boolean | null
+export interface QueryCondition {
+  field: string
+  op: QueryOp
+  value?: QueryScalar | QueryScalar[] | QueryNode
+}
+export type QueryNode = { and: QueryNode[] } | { or: QueryNode[] } | { not: QueryNode } | QueryCondition
+
+export interface QuerySort {
+  field: string
+  dir: 'asc' | 'desc'
+}
+
+export type QueryMode = 'flat' | 'tree'
+
+export interface QueryDto {
+  filter?: QueryNode | null
+  sort?: QuerySort[]
+  columns?: string[]
+  groupBy?: string | null
+  mode?: QueryMode
+}
+
+export interface QueryColumnDto {
+  field: string
+  label: string
+}
+
+export type QueryCell = string | number | null
+
+export interface QueryRowDto {
+  id: string
+  key: string
+  parentId: string | null
+  /** False for an ancestor shown only to place a match in tree mode. */
+  matched: boolean
+  values: Record<string, QueryCell>
+}
+
+export interface QueryGroupDto {
+  value: QueryCell
+  count: number
+  sums: Record<string, number>
+}
+
+export interface QueryResultDto {
+  query: QueryDto
+  text: string
+  columns: QueryColumnDto[]
+  rows: QueryRowDto[]
+  groups: QueryGroupDto[] | null
+  total: number
+  truncated: boolean
+}
+
+export interface SavedQueryDto {
+  id: string
+  name: string
+  query: QueryDto
+  isShared: boolean
+  ownerId: string
+  isMine: boolean
+}
+
+export interface SavedQueryRequest {
+  name: string
+  query: QueryDto
+  isShared: boolean
+}
+
+export type BulkClear = 'assignee' | 'iteration' | 'area' | 'release' | 'parent' | 'priority'
+
+export interface BulkChanges {
+  stateId?: string
+  reason?: string
+  assigneeId?: string
+  iterationId?: string
+  areaId?: string
+  releaseId?: string
+  priority?: number
+  parentKey?: string
+  addTags?: string[]
+  removeTags?: string[]
+  custom?: Record<string, CustomValue | null>
+}
+
+export interface BulkEditRequest {
+  itemKeys: string[]
+  changes: BulkChanges
+  clear?: BulkClear[]
 }

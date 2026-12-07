@@ -6,7 +6,9 @@ import type {
   CustomFieldDto,
   FieldConfig,
   FieldRequest,
+  ItemLinkDto,
   ItemTypeDto,
+  LinkKind,
   ItemTypeFieldDto,
   StateRequest,
   TransitionDto,
@@ -134,6 +136,19 @@ export async function openAttachment(key: string, id: string): Promise<void> {
     tab?.close()
     throw err
   }
+}
+
+export async function listLinks(key: string): Promise<ItemLinkDto[]> {
+  const { data } = await apiClient.get<ItemLinkDto[]>(`${item(key)}/links`)
+  return data
+}
+
+export async function addLink(key: string, body: { kind: LinkKind; targetKey: string }): Promise<void> {
+  await apiClient.post(`${item(key)}/links`, body)
+}
+
+export async function removeLink(key: string, kind: LinkKind, targetKey: string): Promise<void> {
+  await apiClient.delete(`${item(key)}/links`, { params: { kind, targetKey } })
 }
 
 // Process (levels, types, states, transitions, custom fields); every route needs the project's admin role.

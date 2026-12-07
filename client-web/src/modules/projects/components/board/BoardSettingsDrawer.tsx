@@ -2,8 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Checkbox, ColorPicker, Drawer, Form, Grid, Input, InputNumber, Modal, Select, Tabs, Typography, theme } from 'antd'
 import type { Color } from 'antd/es/color-picker'
-import { PlusOutlined } from '@ant-design/icons'
+import { CloseOutlined, PlusOutlined } from '@ant-design/icons'
 import { CARD_FIELDS, type BoardColumnDto, type BoardDto, type BoardLaneDto, type ProjectDetailDto } from '../../models'
+import { useSavedQueries } from '../../hooks/useQueries'
+import { asGroup, toFilter, type GroupNode } from '../../lib/queries'
+import { FilterBuilder } from '../queries/FilterBuilder'
+import { useFilterContext } from '../queries/filterContext'
 import {
   useAddColumn,
   useAddLane,
@@ -31,7 +35,7 @@ interface Props {
   onDeleted: () => void
 }
 
-/** A board's settings, for the project's admins: name and card fields, the column tree, the lanes. */
+/** A board's settings, for the project's admins: name and card fields, the column tree, the lanes, the filter and style rules. */
 export function BoardSettingsDrawer({ board, detail, open, onClose, onDeleted }: Props) {
   const { t } = useTranslation()
   const screens = Grid.useBreakpoint()
@@ -42,6 +46,7 @@ export function BoardSettingsDrawer({ board, detail, open, onClose, onDeleted }:
           { key: 'general', label: t('projects.process.general'), children: <GeneralTab board={board} detail={detail} onDeleted={onDeleted} /> },
           { key: 'columns', label: t('projects.boards.columns'), children: <ColumnsTab board={board} detail={detail} /> },
           { key: 'lanes', label: t('projects.boards.lanes'), children: <LanesTab board={board} /> },
+          { key: 'filter', label: t('projects.boardFilter.tab'), children: <FilterTab board={board} detail={detail} /> },
         ]}
       />
     </Drawer>
@@ -69,7 +74,7 @@ function GeneralTab({ board, detail, onDeleted }: { board: BoardDto; detail: Pro
       layout="vertical"
       initialValues={{ name: board.name, cardFields: board.cardFields }}
       onFinish={(v: { name: string; cardFields: string[] }) =>
-        run(() => update.mutateAsync({ key, id: board.id, body: { name: v.name.trim(), cardFields: v.cardFields } }), t('projects.process.saved'))
+        run(() => update.mutateAsync({ key, id: board.id, body: { name: v.name.trim(), cardFields: v.cardFields, filter: board.filter, styleRules: board.styleRules } }), t('projects.process.saved'))
       }
     >
       <Form.Item name="name" label={t('projects.process.name')} rules={[{ required: true, whitespace: true, message: t('projects.process.nameRequired') }]}>
@@ -349,6 +354,96 @@ function LanesTab({ board }: { board: BoardDto }) {
           </Form.Item>
         </Form>
       </Modal>
+    </div>
+  )
+}
+
+/** Which cards the board shows, and the color rules: the same query trees as the queries screen. */
+function FilterTab({ board, detail }: { board: BoardDto; detail: ProjectDetailDto }) {
+  const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const { run } = useProcessActions()
+  const update = useUpdateBoard()
+  const ctx = useFilterContext(detail)
+  const { data: saved = [] } = useSavedQueries(board.projectKey)
+  const [filter, setFilter] = useState<GroupNode>(asGroup(board.filter))
+  const [rules, setRules] = useState(board.styleRules.map((r) => ({ color: r.color, filter: asGroup(r.filter) })))
+  const setRule = (i: number, patch: Partial<(typeof rules)[number]>) => setRules(rules.map((r, j) => (j === i ? { ...r, ...patch } : r)))
+
+  const save = () =>
+    run(
+      () =>
+        update.mutateAsync({
+          key: board.projectKey,
+          id: board.id,
+          body: {
+            name: board.name,
+            cardFields: board.cardFields,
+            filter: toFilter(filter),
+            styleRules: rules.map((r) => ({ color: r.color, filter: toFilter(r.filter) ?? { and: [] } })),
+          },
+        }),
+      t('projects.process.saved'),
+    )
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Typography.Text strong>{t('projects.boardFilter.filter')}</Typography.Text>
+        <Typography.Text type="secondary" className="text-xs">{t('projects.boardFilter.filterHint')}</Typography.Text>
+        {saved.length > 0 && (
+          <Select
+            className="w-full sm:w-72"
+            aria-label={t('projects.boardFilter.useSaved')}
+            placeholder={t('projects.boardFilter.useSaved')}
+            value={null}
+            onChange={(id: string) => setFilter(asGroup(saved.find((q) => q.id === id)?.query.filter))}
+            options={saved.map((q) => ({ value: q.id, label: q.name }))}
+          />
+        )}
+        <FilterBuilder value={filter} onChange={setFilter} ctx={ctx} />
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <Typography.Text strong>{t('projects.boardFilter.styles')}</Typography.Text>
+          <Button
+            size="small"
+            icon={<PlusOutlined />}
+            disabled={rules.length >= 20}
+            onClick={() => setRules([...rules, { color: token.colorWarning, filter: { and: [] } }])}
+          >
+            {t('projects.boardFilter.addRule')}
+          </Button>
+        </div>
+        <Typography.Text type="secondary" className="text-xs">{t('projects.boardFilter.stylesHint')}</Typography.Text>
+        {rules.map((rule, i) => (
+          <div key={i} className="flex flex-col gap-2 rounded-lg p-2" style={{ border: `1px solid ${token.colorBorderSecondary}` }}>
+            <div className="flex items-center gap-2">
+              <span className="flex-1 text-sm">{t('projects.boardFilter.rule', { n: i + 1 })}</span>
+              <ColorPicker
+                size="small"
+                format="hex"
+                aria-label={t('projects.boardFilter.color')}
+                value={rule.color}
+                onChange={(c) => setRule(i, { color: c.toHexString() })}
+              />
+              <Button
+                size="small"
+                type="text"
+                icon={<CloseOutlined />}
+                aria-label={t('projects.boardFilter.removeRule', { n: i + 1 })}
+                onClick={() => setRules(rules.filter((_, j) => j !== i))}
+              />
+            </div>
+            <FilterBuilder value={rule.filter} onChange={(f) => setRule(i, { filter: f })} ctx={ctx} />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end">
+        <Button type="primary" loading={update.isPending} onClick={() => void save()}>
+          {t('common.save')}
+        </Button>
+      </div>
     </div>
   )
 }

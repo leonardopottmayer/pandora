@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Input, Result, Select, Skeleton, Space, Switch, theme } from 'antd'
-import { PlusOutlined } from '@ant-design/icons'
+import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { ProjectDetailDto } from '../models'
@@ -12,6 +12,7 @@ import { ProjectViews } from '../components/ProjectViews'
 import { ItemDrawer } from '../components/ItemDrawer'
 import { BacklogList } from '../components/BacklogList'
 import { ItemTypeMark } from '../components/ProcessMarks'
+import { BulkEditDrawer } from '../components/BulkEditDrawer'
 
 /** A backlog level's items by rank: `projects/:key/backlog` opens the requirement level. */
 export function BacklogPage() {
@@ -22,6 +23,8 @@ export function BacklogPage() {
   const [params, setParams] = useSearchParams()
   const openKey = params.get('item')
   const [showCompleted, setShowCompleted] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
+  const [bulkOpen, setBulkOpen] = useState(false)
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: backlog, isLoading: backlogLoading } = useBacklog(key, levelId, showCompleted)
   const { data: iterations = [] } = useIterations(key)
@@ -52,6 +55,11 @@ export function BacklogPage() {
           <ProjectViews projectKey={key} current="backlog" />
         </div>
         <Space wrap>
+          {selected.length > 0 && (
+            <Button icon={<EditOutlined />} onClick={() => setBulkOpen(true)}>
+              {t('projects.queries.bulkEdit', { count: selected.length })}
+            </Button>
+          )}
           <Select
             className="w-full sm:w-56"
             aria-label={t('projects.process.level')}
@@ -78,6 +86,7 @@ export function BacklogPage() {
             loading={backlogLoading}
             emptyText={t('projects.backlog.empty')}
             onOpen={openItem}
+            selection={detail.project.role !== 'reader' ? { ids: selected, onChange: setSelected } : undefined}
           />
         </div>
         {detail.project.role !== 'reader' && levelId && <QuickCreate detail={detail} levelId={levelId} />}
@@ -87,6 +96,16 @@ export function BacklogPage() {
       </div>
 
       <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
+      <BulkEditDrawer
+        open={bulkOpen}
+        detail={detail}
+        items={rows.filter((r) => selected.includes(r.id)).map((r) => ({ key: r.key, itemTypeId: r.itemTypeId }))}
+        onClose={() => setBulkOpen(false)}
+        onDone={() => {
+          setBulkOpen(false)
+          setSelected([])
+        }}
+      />
     </div>
   )
 }

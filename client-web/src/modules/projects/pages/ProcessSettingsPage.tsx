@@ -15,10 +15,12 @@ import { useProcessActions } from '../components/process/useProcessActions'
 import { TypeEditorDrawer } from '../components/process/TypeEditorDrawer'
 import { FieldsTab } from '../components/process/FieldsTab'
 import { IterationsTab } from '../components/process/IterationsTab'
+import { AreasTab } from '../components/process/AreasTab'
+import { ReleasesTab } from '../components/process/ReleasesTab'
 
 const byPosition = <T extends { position: number }>(list: T[]) => [...list].sort((a, b) => a.position - b.position)
 
-/** A project's process, for its admins: item types and their workflows, custom fields, backlog levels and iterations. */
+/** A project's process, for its admins: item types and their workflows, custom fields, backlog levels, iterations, areas and releases. */
 export function ProcessSettingsPage() {
   const { key = '' } = useParams()
   const { t } = useTranslation()
@@ -44,6 +46,8 @@ export function ProcessSettingsPage() {
           { key: 'fields', label: t('projects.process.fields'), children: <FieldsTab detail={detail} /> },
           { key: 'levels', label: t('projects.process.levels'), children: <LevelsTab detail={detail} /> },
           { key: 'iterations', label: t('projects.process.iterations'), children: <IterationsTab detail={detail} /> },
+          { key: 'areas', label: t('projects.areas.tab'), children: <AreasTab detail={detail} /> },
+          { key: 'releases', label: t('projects.releases.tab'), children: <ReleasesTab detail={detail} /> },
         ]}
       />
     </div>

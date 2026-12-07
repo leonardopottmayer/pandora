@@ -96,6 +96,7 @@ const card = (extra: Partial<BoardCardDto> = {}): BoardCardDto => ({
   dueDate: null,
   childCount: 0,
   childDoneCount: 0,
+  styleColor: null,
   custom: {},
   ...extra,
 })

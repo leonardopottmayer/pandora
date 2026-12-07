@@ -2,13 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Segmented } from 'antd'
 
-type View = 'items' | 'backlog' | 'boards' | 'sprints'
+type View = 'items' | 'backlog' | 'boards' | 'sprints' | 'queries'
 
-/** The project's sub-navigation: its items as a tree, its backlogs, its boards or its sprints. */
+/** The project's sub-navigation: its items as a tree, its backlogs, its boards, its sprints or its queries. */
 export function ProjectViews({ projectKey, current }: { projectKey: string; current: View }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const views: View[] = ['items', 'backlog', 'boards', 'sprints']
+  const views: View[] = ['items', 'backlog', 'boards', 'sprints', 'queries']
   return (
     <Segmented
       className="w-fit"

@@ -11,4 +11,7 @@ export const projectKeys = {
   iterations: (projectKey: string) => [...projectKeys.all, 'iterations', projectKey] as const,
   sprint: (projectKey: string, id: string) => [...projectKeys.iterations(projectKey), 'sprint', id] as const,
   members: (projectKey: string) => [...projectKeys.all, 'members', projectKey] as const,
+  areas: (projectKey: string) => [...projectKeys.all, 'areas', projectKey] as const,
+  releases: (projectKey: string) => [...projectKeys.all, 'releases', projectKey] as const,
+  savedQueries: (projectKey: string) => [...projectKeys.all, 'savedQueries', projectKey] as const,
 }

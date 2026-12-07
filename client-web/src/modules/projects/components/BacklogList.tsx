@@ -17,10 +17,12 @@ interface BacklogListProps {
   loading?: boolean
   emptyText: ReactNode
   onOpen: (itemKey: string) => void
+  /** Row checkboxes, for bulk edit: the selected item ids. */
+  selection?: { ids: string[]; onChange: (ids: string[]) => void }
 }
 
 /** Rows by rank: drag one onto another to take its place; the `⋯` menu moves it to a sprint or back to the backlog. */
-export function BacklogList({ items, detail, iterations, loading, emptyText, onOpen }: BacklogListProps) {
+export function BacklogList({ items, detail, iterations, loading, emptyText, onOpen, selection }: BacklogListProps) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { message } = App.useApp()
@@ -136,6 +138,7 @@ export function BacklogList({ items, detail, iterations, loading, emptyText, onO
       dataSource={items}
       columns={columns}
       locale={{ emptyText }}
+      rowSelection={selection && { selectedRowKeys: selection.ids, onChange: (keys) => selection.onChange(keys.map(String)) }}
       onRow={(item, index = 0) => ({
         onClick: () => onOpen(item.key),
         className: 'cursor-pointer',

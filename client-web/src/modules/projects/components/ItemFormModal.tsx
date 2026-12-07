@@ -4,8 +4,9 @@ import { App, Form, Input, Modal, Select } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { ProjectDetailDto, WorkItemSummaryDto } from '../models'
 import { useCreateItem } from '../hooks/useProjects'
-import { useIterations } from '../hooks/usePlanning'
+import { useAreas, useIterations, useReleases } from '../hooks/usePlanning'
 import { iterationOptions } from '../lib/planning'
+import { flattenColumns } from '../lib/boards'
 import { processLookup } from '../lib/process'
 import { fromFormValue, toFormValue, typeFields, type CustomFormValue } from '../lib/customFields'
 import { ItemTypeMark } from './ProcessMarks'
@@ -16,6 +17,8 @@ interface ItemForm {
   title: string
   parentId?: string
   iterationId?: string
+  areaId?: string
+  releaseId?: string
   custom?: Record<string, CustomFormValue>
 }
 
@@ -36,6 +39,8 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
   const [form] = Form.useForm<ItemForm>()
   const create = useCreateItem()
   const { data: iterations = [] } = useIterations(detail.project.key)
+  const { data: areas = [] } = useAreas(detail.project.key)
+  const { data: releases = [] } = useReleases(detail.project.key)
   const lookup = processLookup(detail)
   const enabledTypes = detail.types.filter((type) => type.isEnabled)
   const typeId = Form.useWatch('itemTypeId', form)
@@ -65,6 +70,8 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
           title: values.title.trim(),
           parentId: values.parentId ?? null,
           iterationId: values.iterationId ?? null,
+          areaId: values.areaId ?? null,
+          releaseId: values.releaseId ?? null,
           // The type's description template is where a new item's description starts.
           description: lookup.types.get(values.itemTypeId)?.descriptionTemplate ?? null,
           custom: customValues,
@@ -125,6 +132,16 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
         {iterations.length > 0 && (
           <Form.Item name="iterationId" label={t('projects.fields.iteration')}>
             <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={iterationOptions(iterations, null)} />
+          </Form.Item>
+        )}
+        {areas.length > 0 && (
+          <Form.Item name="areaId" label={t('projects.fields.area')}>
+            <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={flattenColumns(areas).map(({ column: a }) => ({ value: a.id, label: a.path }))} />
+          </Form.Item>
+        )}
+        {releases.length > 0 && (
+          <Form.Item name="releaseId" label={t('projects.fields.release')}>
+            <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={releases.map((r) => ({ value: r.id, label: r.name }))} />
           </Form.Item>
         )}
         {custom.map((tf) => (
