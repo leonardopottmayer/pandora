@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Text.Json;
 using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Projects.Domain.Fields;
 using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Services;
@@ -41,7 +43,12 @@ public static class ItemChanges
     /// <summary>Adds each custom value as readable text under <c>custom:{fieldId}</c>.</summary>
     private static void AddCustom(Dictionary<string, string?> snapshot, WorkItem item, IReadOnlyList<CustomField> fields)
     {
-        // J2 contract stub: the custom fields agent fills this in.
+        // Every field gets a key, null when empty, so clearing a value shows up in the diff.
+        using var document = JsonDocument.Parse(item.Custom);
+        foreach (var field in fields)
+            snapshot[$"custom:{field.Id}"] = document.RootElement.TryGetProperty(field.Id.ToString(), out var value)
+                ? FieldRules.ToText(field, value)
+                : null;
     }
 
     /// <summary>The fields whose value differs, in the snapshot's order. With no <paramref name="before"/>, every set field.</summary>

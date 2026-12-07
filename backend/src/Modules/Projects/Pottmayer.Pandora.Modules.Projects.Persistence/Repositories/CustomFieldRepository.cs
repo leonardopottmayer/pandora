@@ -16,4 +16,15 @@ public sealed class CustomFieldRepository(IDataContextAccessor accessor) : Stand
                        .Where(tf => DbContext.Set<ItemType>().Any(t => t.Id == tf.ItemTypeId && t.ProjectId == projectId))
                        .OrderBy(tf => tf.Position)
                        .ToListAsync(ct);
+
+    public async Task ReplaceTypeFieldsAsync(Guid itemTypeId, IReadOnlyList<ItemTypeField> fields, CancellationToken ct = default)
+    {
+        // The old rows go in one statement, so no tracked row clashes with a new one of the same key.
+        await DbContext.Set<ItemTypeField>().Where(tf => tf.ItemTypeId == itemTypeId).ExecuteDeleteAsync(ct);
+        await DbContext.Set<ItemTypeField>().AddRangeAsync(fields, ct);
+    }
+
+    public async Task RemoveValuesAsync(Guid projectId, Guid fieldId, CancellationToken ct = default) =>
+        await DbContext.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE projects.prj012_item SET custom = custom - {fieldId.ToString()} WHERE project_id = {projectId}", ct);
 }
