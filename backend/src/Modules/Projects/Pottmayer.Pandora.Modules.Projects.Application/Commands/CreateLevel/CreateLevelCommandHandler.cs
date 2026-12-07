@@ -11,7 +11,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateLevel;
 
-public sealed class CreateLevelCommandHandler(IUnitOfWorkFactory factory) : CommandHandlerBase<CreateLevelCommand, BacklogLevelDto>
+public sealed class CreateLevelCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider) : CommandHandlerBase<CreateLevelCommand, BacklogLevelDto>
 {
     protected override async Task<Result<BacklogLevelDto>> HandleAsync(CreateLevelCommand request, CancellationToken ct)
     {
@@ -29,6 +29,8 @@ public sealed class CreateLevelCommandHandler(IUnitOfWorkFactory factory) : Comm
                                 .Concat(levels.Where(l => l.Kind != LevelKind.Portfolio)).ToList();
             for (var i = 0; i < ordered.Count; i++) ordered[i].MoveTo(i);
             await repository.AddAsync(level, token);
+            await ctx.AcquireRepository<IBoardRepository>().AddRangeAsync(
+                BoardEditor.MissingDefaultBoards(access.Value!.Id, [level], [], [], timeProvider), token);
             return Result<BacklogLevelDto>.Success(BacklogLevelDto.From(level));
         }, cancellationToken: ct);
 

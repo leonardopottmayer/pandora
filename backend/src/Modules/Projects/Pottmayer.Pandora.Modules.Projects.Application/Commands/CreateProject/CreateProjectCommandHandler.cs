@@ -35,6 +35,8 @@ public sealed class CreateProjectCommandHandler(IUnitOfWorkFactory factory, Time
             var (levels, types) = ProcessTemplates.Build(project.Template, project.Id);
             await ctx.AcquireRepository<IBacklogLevelRepository>().AddRangeAsync(levels, token);
             await ctx.AcquireRepository<IItemTypeRepository>().AddRangeAsync(types, token);
+            await ctx.AcquireRepository<IBoardRepository>().AddRangeAsync(
+                BoardEditor.MissingDefaultBoards(project.Id, levels, types, [], timeProvider), token);
             return Result<Project>.Success(project);
         }, cancellationToken: ct);
 
