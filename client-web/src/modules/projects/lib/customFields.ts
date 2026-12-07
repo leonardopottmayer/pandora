@@ -50,5 +50,7 @@ export function historyLabel(field: string, fields: CustomFieldDto[], t: TFuncti
     const id = field.slice('custom:'.length)
     return fields.find((f) => f.id === id)?.name ?? t('projects.history.removedField')
   }
+  // A move between board columns sharing a state comes as `board:{boardId}`.
+  if (field.startsWith('board:')) return t('projects.history.boardColumn')
   return t(`projects.fields.${field}`, { defaultValue: field })
 }

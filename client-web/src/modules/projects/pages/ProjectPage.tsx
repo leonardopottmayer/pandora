@@ -13,6 +13,7 @@ import { processLookup } from '../lib/process'
 import { ItemTypeMark, StateLabel } from '../components/ProcessMarks'
 import { ItemFormModal } from '../components/ItemFormModal'
 import { ItemDrawer } from '../components/ItemDrawer'
+import { ProjectViews } from '../components/ProjectViews'
 
 /** A project's items as a tree (epic › feature › story › task); a row opens the item in a drawer. */
 export function ProjectPage() {
@@ -128,7 +129,10 @@ export function ProjectPage() {
   return (
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
-        <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
+        <div className="flex flex-col gap-3">
+          <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
+          <ProjectViews projectKey={key} current="items" />
+        </div>
         <Space wrap>
           {detail.project.role === 'admin' && (
             <Link to={`/projects/${key}/settings/process`}>

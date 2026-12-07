@@ -258,3 +258,94 @@ export interface TypeFieldRequest {
   isRequired: boolean
   defaultValue: CustomValue | null
 }
+
+// Boards (J3): kanban boards per backlog level, with a column tree, lanes and cards.
+export type BoardKind = 'kanban'
+
+/** The system fields a card can show; custom field ids go in the same list. */
+export const CARD_FIELDS = ['id', 'assignee', 'tags', 'storyPoints', 'remainingWork', 'childrenProgress', 'dueDate'] as const
+
+export interface BoardSummaryDto {
+  id: string
+  backlogLevelId: string
+  kind: BoardKind
+  name: string
+  isDefault: boolean
+  position: number
+}
+
+export interface ColumnStateMapping {
+  itemTypeId: string
+  stateId: string
+}
+
+export interface BoardColumnDto {
+  id: string
+  parentId: string | null
+  name: string
+  color: string | null
+  wipLimit: number | null
+  definitionOfDone: string | null
+  position: number
+  isLeaf: boolean
+  mappings: ColumnStateMapping[]
+  /** Cards in the column's whole subtree. */
+  cardCount: number
+  children: BoardColumnDto[]
+}
+
+export interface BoardLaneDto {
+  id: string
+  name: string
+  isDefault: boolean
+  position: number
+}
+
+export interface BoardCardDto {
+  itemId: string
+  key: string
+  title: string
+  itemTypeId: string
+  stateId: string
+  columnId: string
+  laneId: string
+  version: number
+  assigneeId: string | null
+  tags: string[]
+  storyPoints: number | null
+  remainingWork: number | null
+  dueDate: string | null
+  childCount: number
+  /** Children in a completed-category state. */
+  childDoneCount: number
+  custom: Record<string, CustomValue>
+}
+
+export interface BoardDto {
+  id: string
+  projectKey: string
+  backlogLevelId: string
+  kind: BoardKind
+  name: string
+  isDefault: boolean
+  cardFields: string[]
+  columns: BoardColumnDto[]
+  lanes: BoardLaneDto[]
+  cards: BoardCardDto[]
+  unmappedStates: ColumnStateMapping[]
+}
+
+export interface ColumnRequest {
+  name: string
+  color: string | null
+  wipLimit: number | null
+  definitionOfDone: string | null
+}
+
+export interface MoveCardRequest {
+  itemId: string
+  version: number
+  columnId: string
+  laneId: string | null
+  reason: string | null
+}
