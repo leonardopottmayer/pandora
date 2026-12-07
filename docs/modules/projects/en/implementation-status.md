@@ -77,11 +77,20 @@
   through REST and MCP (same numbers), the goal dashboard (burndown + velocity, a query chart that changes when an
   item moves), sharing, duplicate, roadmap; frontend tests of the report helpers, the widget editor and the grid.
 
+## Built — J7, Assistant (2026-12-07)
+
+- Four Assistant tools ([contract](../../../projects/2026-12-06-projects-module/contracts/j7-assistant-contract.md)):
+  `create_work_item`, `list_work_items` (open, in a running sprint, or done), `update_work_item` (state by name or
+  by todo/doing/resolved/done/removed, title, priority) and `comment_work_item`. Projects is an assistant area not
+  shared with the model: names are resolved locally and results go only to the user.
+- Tests: an integration test runs every tool (default project and type, names, keys, a pinned target, refusals);
+  checked with the real model in the local Assistant ("cria um bug no PAN: …", "fecha o PAN-10", "comenta no 1: …").
+
 ## Not yet
 
 | Step | What |
 |---|---|
-| J7 | Integrations: the Assistant, the Agenda calendar, Notes pages |
+| J7 | Integrations: the Agenda calendar, Notes pages |
 
 OData sets for the module come with the OData project
 ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),

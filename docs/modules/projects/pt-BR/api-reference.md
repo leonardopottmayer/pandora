@@ -14,7 +14,7 @@ Base `api/v1/projects`. Campos de rich text vão como documento de blocos numa s
 | PUT | `/{key}` | projects.update | Renomear, mudar a descrição ou a chave (`key`; a antiga vira apelido) (admin) |
 | POST | `/{key}/archive`, `/{key}/unarchive` | projects.update | (admin) |
 | DELETE | `/{key}` | projects.delete | O projeto, os itens e os arquivos (admin) |
-| GET | `/{key}/items?typeId=&parentId=` | items.read | Os itens, em resumo |
+| GET | `/{key}/items?typeId=&parentId=` | items.read | Os itens, em resumo (com `iterationId`) |
 | POST | `/{key}/items` | items.create | Criar (`itemTypeId`, `parentId`, `stateId`, `title`, campos, `reason`, `custom`); member |
 | GET | `/items/{itemKey}` | items.read | Um item (`PAN-12`), com a descrição também em texto |
 | PUT | `/items/{itemKey}` | items.update | Todos os campos e a `version` com que foi carregado; 409 se desatualizado. `custom` muda só as chaves enviadas (null limpa) |

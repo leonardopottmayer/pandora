@@ -14,7 +14,7 @@ Base `api/v1/projects`. Rich-text fields travel as a block document in a JSON st
 | PUT | `/{key}` | projects.update | Rename, change the description or the key (`key`; the old key stays an alias) (admin) |
 | POST | `/{key}/archive`, `/{key}/unarchive` | projects.update | (admin) |
 | DELETE | `/{key}` | projects.delete | The project, its items and files (admin) |
-| GET | `/{key}/items?typeId=&parentId=` | items.read | The items, as summaries |
+| GET | `/{key}/items?typeId=&parentId=` | items.read | The items, as summaries (with `iterationId`) |
 | POST | `/{key}/items` | items.create | Create (`itemTypeId`, `parentId`, `stateId`, `title`, fields, `reason`, `custom`); member |
 | GET | `/items/{itemKey}` | items.read | One item (`PAN-12`), with its description as text too |
 | PUT | `/items/{itemKey}` | items.update | Every field and the `version` it was loaded with; 409 when stale. `custom` changes only the keys given (null clears one) |

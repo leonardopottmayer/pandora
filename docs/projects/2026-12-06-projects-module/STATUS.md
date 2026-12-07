@@ -9,9 +9,9 @@
 |---|---|
 | Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
 | Built | J1, J2, J3, J4, J5, J6 |
-| Next | **J7**: integrations with the Assistant, Agenda and Notes (the rest of spec §9 dropped) |
+| Next | **J7**: Agenda, then Notes (Assistant done; the rest of spec §9 dropped) |
 | Migrations | J1–J6 and `prj026` applied **only on the local DB**; staging and prod receive them at release time |
-| Last commit | the key rename commit (ADR 0008), after J6 `0e0df4fc` |
+| Last commit | the J7 Assistant commit |
 
 ### Commits per step
 
@@ -23,7 +23,8 @@
 | J4 | `9fa89a04` (backend), `e34b3bc8` (frontend), `02998504`, `e2199aed` (merges), `5cabe60c` (docs, ADR 0005) | Backlog rank, sprints (iterations with dates), capacity, sprint board, start/close |
 | J5 | `8d15a1d7` (items), `6ce3ca8c`, `5602a695`, `ce912489` (queries), `fd5fbcb3` (frontend), `ab57ccf5`, `c5326986` (merges), `d3a16114` (finish) | Links, areas, releases, query language and builder, saved queries, bulk edit, board filter and style rules |
 | J6 | `c714a85a` (contract, ADR 0007), then one commit for the whole step | Reports from the history, query charts, dashboards, roadmap |
-| Key rename | one commit | The project key can change; old keys stay aliases (`prj026`, ADR 0008) |
+| Key rename | `b287f089` | The project key can change; old keys stay aliases (`prj026`, ADR 0008) |
+| J7 Assistant | one commit (contract in `contracts/j7-assistant-contract.md`) | Assistant tools to create, list, change and comment on work items |
 
 `5602a695` is a merge that does not build on its own; the commits after it do.
 
@@ -187,7 +188,7 @@ UI nits:
 
 ## 7. Next step: J7
 
-Spec §9: integrations with the Assistant, Agenda and Notes, one at a time, each with its own plan. Members, the
-other collaboration and productivity features, GitHub and CSV were dropped on 2026-12-07. Start with the contract
-(`contracts/j7-contract.md`) and follow the loop in section 3; since J6 the steps are built in this session, one part
+Spec §9: integrations with the Assistant (done, see `contracts/j7-assistant-contract.md`), then the Agenda and Notes, one at a time, each with its own plan. Members, the
+other collaboration and productivity features, GitHub and CSV were dropped on 2026-12-07. Each one starts with its contract
+(`contracts/j7-<name>-contract.md`) and follows the loop in section 3; since J6 the steps are built in this session, one part
 after the other, without agents or worktrees.

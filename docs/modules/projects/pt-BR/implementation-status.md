@@ -81,11 +81,21 @@
   que muda quando um item se move), compartilhamento, duplicar, roadmap; testes do frontend dos helpers de
   relatório, do editor de widget e da grade.
 
+## Construído — J7, Assistant (2026-12-07)
+
+- Quatro ferramentas do Assistant ([contrato](../../../projects/2026-12-06-projects-module/contracts/j7-assistant-contract.md), em inglês):
+  `create_work_item`, `list_work_items` (abertos, numa sprint em andamento ou concluídos), `update_work_item`
+  (estado pelo nome ou por todo/doing/resolved/done/removed, título, prioridade) e `comment_work_item`. Projects é
+  uma área do Assistant não compartilhada com o modelo: os nomes são resolvidos localmente e os resultados vão só
+  para o usuário.
+- Testes: um teste de integração roda todas as ferramentas (projeto e tipo padrão, nomes, chaves, alvo fixado,
+  recusas); conferido com o modelo real no Assistant local ("cria um bug no PAN: …", "fecha o PAN-10", "comenta no 1: …").
+
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J7 | Integrações: o Assistant, o calendário do Agenda, páginas do Notes |
+| J7 | Integrações: o calendário do Agenda, páginas do Notes |
 
 A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor (membros fora do plano).
 
