@@ -46,4 +46,21 @@ public sealed class WorkItemRepository(IDataContextAccessor accessor) : Standard
 
     public Task<bool> AnyOfTypeAsync(Guid itemTypeId, CancellationToken ct = default) =>
         Set.AnyAsync(i => i.ItemTypeId == itemTypeId, ct);
+
+    // The rank column is COLLATE "C", so these comparisons and orderings are ordinal, like Rank.Between.
+    public Task<string?> LastRankAsync(Guid projectId, CancellationToken ct = default) =>
+        Set.Where(i => i.ProjectId == projectId).OrderByDescending(i => i.Rank).Select(i => i.Rank).FirstOrDefaultAsync(ct);
+
+    public Task<string?> NeighbourRankAsync(Guid projectId, string rank, bool above, Guid exceptItemId, CancellationToken ct = default)
+    {
+        var others = Set.Where(i => i.ProjectId == projectId && i.Id != exceptItemId);
+        return above
+            ? others.Where(i => string.Compare(i.Rank, rank) > 0).OrderBy(i => i.Rank).Select(i => i.Rank).FirstOrDefaultAsync(ct)
+            : others.Where(i => string.Compare(i.Rank, rank) < 0).OrderByDescending(i => i.Rank).Select(i => i.Rank).FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<WorkItem>> ListInIterationsAsync(IReadOnlyCollection<Guid> iterationIds, CancellationToken ct = default) =>
+        await Set.Where(i => i.IterationId != null && iterationIds.Contains(i.IterationId.Value))
+                 .OrderBy(i => i.Rank).ThenBy(i => i.Number)
+                 .ToListAsync(ct);
 }

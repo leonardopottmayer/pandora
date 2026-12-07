@@ -37,6 +37,18 @@ public sealed class MoveCardCommandHandler(IUnitOfWorkFactory factory, TimeProvi
             if (input.LaneId is { } laneId && (lane = board.FindLane(laneId)) is null)
                 return Result<BoardCardDto>.Failure([BoardErrors.LaneNotFound]);
 
+            string? rank = null;
+            if (input.AfterItemId is not null || input.BeforeItemId is not null)
+            {
+                var after = input.AfterItemId is { } afterId ? await items.FindInProjectAsync(project.Id, afterId, token) : null;
+                var before = input.BeforeItemId is { } beforeId ? await items.FindInProjectAsync(project.Id, beforeId, token) : null;
+                if ((input.AfterItemId is not null && after is null) || (input.BeforeItemId is not null && before is null))
+                    return Result<BoardCardDto>.Failure([ItemErrors.InvalidRankNeighbour]);
+                var ranked = await ItemRanking.BetweenAsync(ctx, item, after, before, token);
+                if (ranked.IsFailure) return Result<BoardCardDto>.Failure([.. ranked.Errors]);
+                rank = ranked.Value;
+            }
+
             var boards = ctx.AcquireRepository<IBoardRepository>();
             var categories = BoardEditor.Categories(types);
             var placed = (await boards.ListItemsAsync(board.Id, token)).FirstOrDefault(p => p.ItemId == item.Id);
@@ -62,6 +74,11 @@ public sealed class MoveCardCommandHandler(IUnitOfWorkFactory factory, TimeProvi
                 await AddRevisionAsync(ctx, item, [new FieldChange($"board:{board.Id}", current.Name, target.Name)], input.UserId, token);
             }
 
+            if (rank is not null)
+            {
+                item.SetRank(rank);
+                await items.UpdateAsync(item, token);
+            }
             await boards.PlaceAsync(board.Id, item.Id, target.Id, lane.Id, token);
             var children = await boards.ChildStatesAsync([item.Id], token);
             return Result<BoardCardDto>.Success(BoardEditor.Card(

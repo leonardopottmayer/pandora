@@ -10,8 +10,8 @@ using Pottmayer.Tars.Data.Abstractions.DataContext;
 namespace Pottmayer.Pandora.Modules.Projects.Application.Services;
 
 /// <summary>
-/// What the board use cases share: loading a board with the user's role checked, the default boards of the levels,
-/// and building a board's DTO with its cards placed (<see cref="Board.PlaceCard"/>).
+/// What the board use cases share: loading a board with the user's role checked, the default boards of the levels and
+/// the sprint board, and building a board's DTO with its cards placed (<see cref="Board.PlaceCard"/>).
 /// </summary>
 public static class BoardEditor
 {
@@ -50,14 +50,26 @@ public static class BoardEditor
                   .Select(l => Board.CreateKanban(projectId, l.Id, l.Name, isDefault: true, 0,
                       types.Where(t => t.BacklogLevelId == l.Id), timeProvider).Value!)];
 
+    /// <param name="iterationId">
+    /// The sprint whose items a sprint board shows; a sprint board without one shows no cards. Kanbans ignore it.
+    /// </param>
+    /// <summary>The project's sprint board when it has none yet and has a requirement level; else null.</summary>
+    public static Board? MissingSprintBoard(
+        Guid projectId, IEnumerable<BacklogLevel> levels, IReadOnlyList<ItemType> types, IReadOnlyList<Board> boards,
+        TimeProvider timeProvider) =>
+        boards.Any(b => b.IsSprint) || levels.FirstOrDefault(l => l.Kind == LevelKind.Requirement) is not { } level
+            ? null
+            : Board.CreateSprint(projectId, level.Id, types.Where(t => t.BacklogLevelId == level.Id), timeProvider);
+
     public static async Task<BoardDto> ToDtoAsync(
-        IDataContext ctx, Project project, Board board, IReadOnlyList<ItemType> types, CancellationToken ct)
+        IDataContext ctx, Project project, Board board, IReadOnlyList<ItemType> types, CancellationToken ct, Guid? iterationId = null)
     {
         var boards = ctx.AcquireRepository<IBoardRepository>();
         var levelTypes = types.Where(t => t.BacklogLevelId == board.BacklogLevelId).ToList();
         var categories = Categories(types);
         var items = (await boards.ListItemsOfTypesAsync(project.Id, [.. levelTypes.Select(t => t.Id)], ct))
             .Where(i => categories.GetValueOrDefault(i.StateId) != StateCategory.Removed)
+            .Where(i => !board.IsSprint || (iterationId is not null && i.IterationId == iterationId))
             .ToList();
         var placed = (await boards.ListItemsAsync(board.Id, ct)).ToDictionary(p => p.ItemId);
         var children = (await boards.ChildStatesAsync([.. items.Select(i => i.Id)], ct)).ToLookup(c => c.ParentId, c => c.Category);
@@ -94,6 +106,6 @@ public static class BoardEditor
         return new BoardCardDto(
             item.Id, $"{projectKey}-{item.Number}", item.Title, item.ItemTypeId, item.StateId, column.Id, lane.Id, item.Version,
             item.AssigneeId, item.Tags, item.StoryPoints, item.RemainingWork, item.DueDate, children.Count,
-            children.Count(c => c == StateCategory.Completed), JsonSerializer.Deserialize<JsonElement>(item.Custom));
+            children.Count(c => c == StateCategory.Completed), JsonSerializer.Deserialize<JsonElement>(item.Custom), item.Rank);
     }
 }

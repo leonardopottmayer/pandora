@@ -23,4 +23,16 @@ public interface IWorkItemRepository : IStandardRepository<WorkItem, Guid>
     Task<IReadOnlyList<WorkItem>> ListInStateAsync(Guid stateId, CancellationToken ct = default);
 
     Task<bool> AnyOfTypeAsync(Guid itemTypeId, CancellationToken ct = default);
+
+    /// <summary>The highest rank in the project, or null when it has no items.</summary>
+    Task<string?> LastRankAsync(Guid projectId, CancellationToken ct = default);
+
+    /// <summary>
+    /// The rank right above <paramref name="rank"/> in the project (or right below, when <paramref name="above"/> is
+    /// false), leaving <paramref name="exceptItemId"/> out; null when there is none.
+    /// </summary>
+    Task<string?> NeighbourRankAsync(Guid projectId, string rank, bool above, Guid exceptItemId, CancellationToken ct = default);
+
+    /// <summary>The items planned in any of <paramref name="iterationIds"/>, by rank, tracked.</summary>
+    Task<IReadOnlyList<WorkItem>> ListInIterationsAsync(IReadOnlyCollection<Guid> iterationIds, CancellationToken ct = default);
 }

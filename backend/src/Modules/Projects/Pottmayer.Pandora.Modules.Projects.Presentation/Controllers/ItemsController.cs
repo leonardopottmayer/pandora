@@ -11,6 +11,7 @@ using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteComment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteProject;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.EditComment;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.RankItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.SetProjectArchived;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.UpdateItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.UpdateProject;
@@ -58,7 +59,13 @@ public sealed class ItemsController(
     public async Task<IActionResult> UpdateAsync(string itemKey, UpdateItemRequest r, CancellationToken ct)
         => (await sender.Send(new UpdateItemCommand(new UpdateItemInput(UserId, itemKey, r.Version, r.ItemTypeId, r.ParentId, r.StateId,
             new WorkItemFields(r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork,
-                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom)), ct)).ToActionResult(errorMapper);
+                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Puts the item right after afterKey and/or right before beforeKey; no version, no history.</summary>
+    [HttpPost("rank")]
+    [ProducesEnvelope<RankDto>]
+    public async Task<IActionResult> RankAsync(string itemKey, RankItemRequest r, CancellationToken ct)
+        => (await sender.Send(new RankItemCommand(new RankItemInput(UserId, itemKey, r.AfterKey, r.BeforeKey)), ct)).ToActionResult(errorMapper);
 
     [HttpDelete]
     [ProducesEnvelope<bool>]

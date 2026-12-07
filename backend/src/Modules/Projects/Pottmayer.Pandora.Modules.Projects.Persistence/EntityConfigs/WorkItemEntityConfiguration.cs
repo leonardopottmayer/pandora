@@ -35,6 +35,10 @@ internal sealed class WorkItemEntityConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(i => i.DueDate).HasColumnName("due_date");
         builder.Property(i => i.TargetDate).HasColumnName("target_date");
         builder.Property(i => i.Tags).HasColumnName("tags").HasColumnType("text[]").IsRequired();
+        builder.Property(i => i.Rank).HasColumnName("rank").HasMaxLength(64).IsRequired();
+        builder.Property(i => i.IterationId).HasColumnName("iteration_id");
+        // Mapped so EF clears the items' iteration before deleting it.
+        builder.HasOne<Iteration>().WithMany().HasForeignKey(i => i.IterationId).OnDelete(DeleteBehavior.SetNull);
         builder.Property(i => i.Custom).HasColumnName("custom").HasColumnType("jsonb").IsRequired();
         builder.Property(i => i.Version).HasColumnName("version").IsConcurrencyToken().IsRequired();
         builder.Property(i => i.CreatedBy).HasColumnName("created_by").IsRequired();

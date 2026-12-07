@@ -9,7 +9,7 @@ public sealed record GetBoardsInput(Guid UserId, string Key);
 
 /// <summary>
 /// A project's boards, by level, the default one of each level first. Creates the default boards a level lacks (projects
-/// made before boards existed).
+/// made before boards existed) and the project's sprint board on its first read.
 /// </summary>
 [RequiresPermission(ProjectsPermissions.Projects.Read)]
 public sealed class GetBoardsQuery(GetBoardsInput input) : QueryBase<GetBoardsInput, IReadOnlyList<BoardSummaryDto>>(input);

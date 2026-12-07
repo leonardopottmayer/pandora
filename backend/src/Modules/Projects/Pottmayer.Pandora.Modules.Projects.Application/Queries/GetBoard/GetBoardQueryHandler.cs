@@ -20,7 +20,7 @@ public sealed class GetBoardQueryHandler(IUnitOfWorkFactory factory) : QueryHand
             if (loaded.IsFailure) return Result<BoardDto>.Failure([.. loaded.Errors]);
             var (project, board) = loaded.Value;
             var types = await ctx.AcquireRepository<IItemTypeRepository>().ListForProjectAsync(project.Id, token);
-            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, board, types, token));
+            return Result<BoardDto>.Success(await BoardEditor.ToDtoAsync(ctx, project, board, types, token, input.IterationId));
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);

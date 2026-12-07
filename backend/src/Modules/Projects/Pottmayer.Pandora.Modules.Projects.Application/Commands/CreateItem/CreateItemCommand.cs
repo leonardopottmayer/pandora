@@ -12,10 +12,11 @@ namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 /// <param name="StateId">Null starts the item in its type's first state.</param>
 /// <param name="Reason">One of the reasons of the move into the first state, when the workflow lists any.</param>
 /// <param name="Custom">Custom field values by field id; fields left out start with the type's default.</param>
+/// <param name="IterationId">An iteration of the project that is not closed; null leaves the item in the backlog.</param>
 public sealed record CreateItemInput(
     Guid UserId, string ProjectKey, Guid ItemTypeId, Guid? ParentId, Guid? StateId, WorkItemFields Fields, string? Reason = null,
-    IReadOnlyDictionary<Guid, JsonElement>? Custom = null);
+    IReadOnlyDictionary<Guid, JsonElement>? Custom = null, Guid? IterationId = null);
 
-/// <summary>Creates a work item with the project's next number, and its first revision.</summary>
+/// <summary>Creates a work item with the project's next number, ranked last, and its first revision.</summary>
 [RequiresPermission(ProjectsPermissions.Items.Create)]
 public sealed class CreateItemCommand(CreateItemInput input) : CommandBase<CreateItemInput, WorkItemDto>(input);

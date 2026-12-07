@@ -34,8 +34,11 @@ public sealed class BoardsTests : IAsyncLifetime
         var detail = await CreateProjectAsync("PAN");
 
         var boards = await GetAsync<IReadOnlyList<SummaryNode>>($"{Url}/PAN/boards");
-        Assert.Equal(["Epics", "Features", "Stories", "Tasks"], boards.Select(b => b.Name));
-        Assert.All(boards, b => Assert.True(b.IsDefault));
+        Assert.Equal(["Epics", "Features", "Stories", "Tasks"], boards.Where(b => b.Kind == "kanban").Select(b => b.Name));
+        Assert.All(boards.Where(b => b.Kind == "kanban"), b => Assert.True(b.IsDefault));
+        // The sprint board (J4) comes on the first read, on the requirement level, and cannot be deleted.
+        var sprintBoard = Assert.Single(boards, b => b.Kind == "sprint");
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync($"{Url}/PAN/boards/{sprintBoard.Id}")).StatusCode);
 
         // A new level gets its board at once, with columns waiting for its types' states.
         var level = await SendAsync<LevelNode>(HttpMethod.Post, $"{Url}/PAN/process/levels", new { name = "Initiatives" });
@@ -47,7 +50,8 @@ public sealed class BoardsTests : IAsyncLifetime
         // A project from before boards gets them on the first read of the list.
         await ExecuteSqlAsync("DELETE FROM projects.prj016_board");
         boards = await GetAsync<IReadOnlyList<SummaryNode>>($"{Url}/PAN/boards");
-        Assert.Equal(["Epics", "Features", "Initiatives", "Stories", "Tasks"], boards.Select(b => b.Name));
+        Assert.Equal(["Epics", "Features", "Initiatives", "Stories", "Tasks"], boards.Where(b => b.Kind == "kanban").Select(b => b.Name));
+        Assert.Single(boards, b => b.Kind == "sprint");
         Assert.Equal(boards.Count, (await GetAsync<IReadOnlyList<SummaryNode>>($"{Url}/PAN/boards")).Count);
 
         // Extra boards go; the default one stays.

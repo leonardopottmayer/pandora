@@ -35,6 +35,12 @@ public sealed class UpdateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             if (await ItemRules.CheckParentAsync(ctx, project.Id, type, input.ParentId, item.Id, token) is { } parentError)
                 return Result<WorkItemDto>.Failure([parentError]);
 
+            IReadOnlyList<Iteration> iterations = item.IterationId is null && input.IterationId is null
+                ? []
+                : await ctx.AcquireRepository<IIterationRepository>().ListForProjectAsync(project.Id, token);
+            if (IterationEditor.CheckItemIteration(iterations, item.IterationId, input.IterationId) is { } iterationError)
+                return Result<WorkItemDto>.Failure([iterationError]);
+
             var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
             var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
             var custom = await CustomValues.ApplyAsync(
@@ -48,12 +54,14 @@ public sealed class UpdateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             var numbers = await items.NumbersAsync(new[] { item.ParentId, input.ParentId }.OfType<Guid>(), token);
             string? KeyOf(Guid? id) => id is { } x && numbers.TryGetValue(x, out var n) ? $"{project.Key}-{n}" : null;
 
-            var before = ItemChanges.Snapshot(item, types, KeyOf(item.ParentId), fields);
+            var before = ItemChanges.Snapshot(item, types, KeyOf(item.ParentId), fields, IterationEditor.PathOf(iterations, item.IterationId));
             if (item.Edit(type.Id, input.ParentId, state, input.Fields, timeProvider) is { } error)
                 return Result<WorkItemDto>.Failure([error]);
             item.SetReason(reason);
             item.SetCustom(custom.Value!);
-            var changes = ItemChanges.Diff(before, ItemChanges.Snapshot(item, types, KeyOf(item.ParentId), fields));
+            item.SetIteration(input.IterationId);
+            var changes = ItemChanges.Diff(before, ItemChanges.Snapshot(
+                item, types, KeyOf(item.ParentId), fields, IterationEditor.PathOf(iterations, item.IterationId)));
 
             if (changes.Count > 0)
             {

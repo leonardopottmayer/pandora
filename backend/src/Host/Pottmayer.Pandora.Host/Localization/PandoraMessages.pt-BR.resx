@@ -338,4 +338,46 @@
   <data name="Boards.ItemNotOnBoard" xml:space="preserve">
     <value>O item não está neste quadro: o tipo dele é de outro nível, ou ele foi removido.</value>
   </data>
+  <data name="Items.InvalidRankNeighbour" xml:space="preserve">
+    <value>Informe o item que fica antes, o que fica depois, ou os dois: outros itens do mesmo projeto, nessa ordem.</value>
+  </data>
+  <data name="Boards.SprintBoard" xml:space="preserve">
+    <value>O quadro da sprint de um projeto não pode ser excluído.</value>
+  </data>
+  <data name="Iterations.NotFound" xml:space="preserve">
+    <value>A iteração não foi encontrada.</value>
+  </data>
+  <data name="Iterations.InvalidName" xml:space="preserve">
+    <value>O nome deve ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Iterations.NameTaken" xml:space="preserve">
+    <value>Já existe outra iteração com esse nome no mesmo lugar.</value>
+  </data>
+  <data name="Iterations.InvalidDates" xml:space="preserve">
+    <value>Informe as duas datas ou nenhuma, com o fim igual ou depois do início; uma sprint iniciada mantém as datas.</value>
+  </data>
+  <data name="Iterations.InvalidGoal" xml:space="preserve">
+    <value>O objetivo tem no máximo 500 caracteres.</value>
+  </data>
+  <data name="Iterations.InvalidParent" xml:space="preserve">
+    <value>O pai deve ser uma iteração do projeto, e não a própria iteração nem uma abaixo dela.</value>
+  </data>
+  <data name="Iterations.NotASprint" xml:space="preserve">
+    <value>Só uma iteração com data de início e de fim é uma sprint.</value>
+  </data>
+  <data name="Iterations.InvalidState" xml:space="preserve">
+    <value>Só uma sprint planejada pode ser iniciada, e uma sprint encerrada não muda de estado.</value>
+  </data>
+  <data name="Iterations.Closed" xml:space="preserve">
+    <value>A iteração está encerrada: itens não podem entrar nela.</value>
+  </data>
+  <data name="Iterations.InvalidMoveTarget" xml:space="preserve">
+    <value>Os itens inacabados vão para outra iteração do projeto que não esteja encerrada, ou para o backlog.</value>
+  </data>
+  <data name="Iterations.InvalidCapacity" xml:space="preserve">
+    <value>As horas por dia vão de 0 a 24, uma linha por membro.</value>
+  </data>
+  <data name="Iterations.NotAMember" xml:space="preserve">
+    <value>A capacidade só pode ser definida para membros do projeto.</value>
+  </data>
 </root>

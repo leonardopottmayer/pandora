@@ -20,6 +20,7 @@ public sealed class DeleteBoardCommandHandler(IUnitOfWorkFactory factory) : Comm
             if (loaded.IsFailure) return Result<bool>.Failure([.. loaded.Errors]);
             var board = loaded.Value.Board;
             if (board.IsDefault) return Result<bool>.Failure([BoardErrors.DefaultBoard]);
+            if (board.IsSprint) return Result<bool>.Failure([BoardErrors.SprintBoard]);
 
             await ctx.AcquireRepository<IBoardRepository>().RemoveAsync(board, token);
             return Result<bool>.Success(true);
