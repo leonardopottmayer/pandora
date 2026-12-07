@@ -21,7 +21,9 @@ using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetAttachments;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetComments;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetItemHistory;
+using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetBacklog;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetItems;
+using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetMembers;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetProject;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetProjects;
 using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
@@ -97,5 +99,23 @@ public sealed class ProjectsController(
     public async Task<IActionResult> CreateItemAsync(string key, CreateItemRequest r, CancellationToken ct)
         => (await sender.Send(new CreateItemCommand(new CreateItemInput(UserId, key, r.ItemTypeId, r.ParentId, r.StateId, new WorkItemFields(
             r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork, r.RemainingWork,
-            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom)), ct)).ToActionResult(errorMapper);
+            r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>
+    /// A backlog level's items by rank. Completed items show only with showCompleted; iterationId filters by
+    /// iteration, and <c>none</c> keeps the items in no iteration.
+    /// </summary>
+    [HttpGet("{key}/backlogs/{levelId:guid}")]
+    [ProducesEnvelope<BacklogDto>]
+    public async Task<IActionResult> BacklogAsync(
+        string key, Guid levelId, [FromQuery] bool showCompleted = false, [FromQuery] string? iterationId = null, CancellationToken ct = default)
+        => (await sender.Send(new GetBacklogQuery(new GetBacklogInput(UserId, key, levelId, showCompleted,
+            Guid.TryParse(iterationId, out var id) ? id : null, string.Equals(iterationId, "none", StringComparison.OrdinalIgnoreCase))), ct))
+            .ToActionResult(errorMapper);
+
+    /// <summary>The project's members with their roles (for capacity rows).</summary>
+    [HttpGet("{key}/members")]
+    [ProducesEnvelope<IReadOnlyList<MemberDto>>]
+    public async Task<IActionResult> MembersAsync(string key, CancellationToken ct)
+        => (await sender.Send(new GetMembersQuery(new GetMembersInput(UserId, key)), ct)).ToActionResult(errorMapper);
 }

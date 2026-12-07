@@ -33,6 +33,12 @@ public sealed class CreateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             if (await ItemRules.CheckParentAsync(ctx, project.Id, type, input.ParentId, null, token) is { } parentError)
                 return Result<WorkItemDto>.Failure([parentError]);
 
+            IReadOnlyList<Iteration> iterations = input.IterationId is null
+                ? []
+                : await ctx.AcquireRepository<IIterationRepository>().ListForProjectAsync(project.Id, token);
+            if (IterationEditor.CheckItemIteration(iterations, null, input.IterationId) is { } iterationError)
+                return Result<WorkItemDto>.Failure([iterationError]);
+
             var fieldRepository = ctx.AcquireRepository<ICustomFieldRepository>();
             var fields = await fieldRepository.ListForProjectAsync(project.Id, token);
             var custom = await CustomValues.ApplyAsync(
@@ -52,11 +58,14 @@ public sealed class CreateItemCommandHandler(IUnitOfWorkFactory factory, TimePro
             var item = created.Value!;
             item.SetReason(input.Reason);
             item.SetCustom(custom.Value!);
+            item.SetRank(await ItemRanking.AppendAsync(ctx, project.Id, token));
+            item.SetIteration(input.IterationId);
             await items.AddAsync(item, token);
 
             var parentNumber = input.ParentId is { } pid ? (await items.NumbersAsync([pid], token))[pid] : (int?)null;
             var parentKey = parentNumber is { } n ? $"{project.Key}-{n}" : null;
-            var changes = ItemChanges.Diff(null, ItemChanges.Snapshot(item, types, parentKey, fields));
+            var changes = ItemChanges.Diff(null, ItemChanges.Snapshot(
+                item, types, parentKey, fields, IterationEditor.PathOf(iterations, item.IterationId)));
             await ctx.AcquireRepository<IItemRevisionRepository>().AddAsync(ItemRevision.Create(item.Id, input.UserId, changes, timeProvider), token);
 
             return Result<WorkItemDto>.Success(WorkItemDto.From(item, project.Key, parentNumber));

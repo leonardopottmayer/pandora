@@ -54,6 +54,12 @@ public sealed class WorkItem : AggregateRoot<Guid>
     public DateOnly? TargetDate { get; private set; }
     public string[] Tags { get; private set; } = [];
 
+    /// <summary>The item's place in the backlogs and on the boards (<see cref="ValueObjects.Rank"/>).</summary>
+    public string Rank { get; private set; } = string.Empty;
+
+    /// <summary>The iteration (sprint) the item is planned in; null is the backlog.</summary>
+    public Guid? IterationId { get; private set; }
+
     /// <summary>The custom field values as a JSON object keyed by field id (prj007), already checked against the fields.</summary>
     public string Custom { get; private set; } = "{}";
 
@@ -107,6 +113,12 @@ public sealed class WorkItem : AggregateRoot<Guid>
 
     /// <summary>Sets the reason of the item's state; the handler checks it against the workflow first.</summary>
     public void SetReason(string? reason) => Reason = reason;
+
+    /// <summary>Sets the item's place; ordering is not a field change, so no version and no history.</summary>
+    public void SetRank(string rank) => Rank = rank;
+
+    /// <summary>Sets the iteration; the handler checks it belongs to the project and is not closed.</summary>
+    public void SetIteration(Guid? iterationId) => IterationId = iterationId;
 
     /// <summary>Sets the custom field values; the handler checks them against the type's fields first.</summary>
     public void SetCustom(string custom) => Custom = custom;

@@ -21,7 +21,7 @@ public interface IBoardRepository : IStandardRepository<Board, Guid>
     /// <summary>Moves the cards stored in one lane to another.</summary>
     Task MoveLaneItemsAsync(Guid fromLaneId, Guid toLaneId, CancellationToken ct = default);
 
-    /// <summary>The project's items of <paramref name="itemTypeIds"/>, by number, untracked.</summary>
+    /// <summary>The project's items of <paramref name="itemTypeIds"/>, by rank, untracked.</summary>
     Task<IReadOnlyList<WorkItem>> ListItemsOfTypesAsync(Guid projectId, IReadOnlyCollection<Guid> itemTypeIds, CancellationToken ct = default);
 
     /// <summary>The state category of every child of <paramref name="parentIds"/>, by parent.</summary>

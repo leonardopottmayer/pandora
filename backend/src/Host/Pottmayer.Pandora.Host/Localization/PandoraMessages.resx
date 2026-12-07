@@ -338,4 +338,46 @@
   <data name="Boards.ItemNotOnBoard" xml:space="preserve">
     <value>The item is not on this board: its type belongs to another level, or it was removed.</value>
   </data>
+  <data name="Items.InvalidRankNeighbour" xml:space="preserve">
+    <value>Give the item to go after, the item to go before, or both: other items of the same project, in that order.</value>
+  </data>
+  <data name="Boards.SprintBoard" xml:space="preserve">
+    <value>The sprint board of a project cannot be deleted.</value>
+  </data>
+  <data name="Iterations.NotFound" xml:space="preserve">
+    <value>The iteration was not found.</value>
+  </data>
+  <data name="Iterations.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Iterations.NameTaken" xml:space="preserve">
+    <value>Another iteration at the same place already has this name.</value>
+  </data>
+  <data name="Iterations.InvalidDates" xml:space="preserve">
+    <value>Give both dates or none, with the end on or after the start; a started sprint keeps its dates.</value>
+  </data>
+  <data name="Iterations.InvalidGoal" xml:space="preserve">
+    <value>The goal has at most 500 characters.</value>
+  </data>
+  <data name="Iterations.InvalidParent" xml:space="preserve">
+    <value>The parent must be an iteration of the project, and not the iteration itself or one below it.</value>
+  </data>
+  <data name="Iterations.NotASprint" xml:space="preserve">
+    <value>Only an iteration with a start and an end date is a sprint.</value>
+  </data>
+  <data name="Iterations.InvalidState" xml:space="preserve">
+    <value>Only a planned sprint starts, and a closed sprint cannot change state.</value>
+  </data>
+  <data name="Iterations.Closed" xml:space="preserve">
+    <value>The iteration is closed: items cannot go into it.</value>
+  </data>
+  <data name="Iterations.InvalidMoveTarget" xml:space="preserve">
+    <value>Unfinished items go to another iteration of the project that is not closed, or to the backlog.</value>
+  </data>
+  <data name="Iterations.InvalidCapacity" xml:space="preserve">
+    <value>Hours per day go from 0 to 24, one row per member.</value>
+  </data>
+  <data name="Iterations.NotAMember" xml:space="preserve">
+    <value>Capacity is set only for members of the project.</value>
+  </data>
 </root>

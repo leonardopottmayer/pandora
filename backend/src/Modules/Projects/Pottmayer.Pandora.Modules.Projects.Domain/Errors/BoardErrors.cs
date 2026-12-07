@@ -52,4 +52,7 @@ public static class BoardErrors
 
     public static Error ItemNotOnBoard =>
         Error.Validation("Boards.ItemNotOnBoard", "The item is not on this board: its type belongs to another level, or it was removed.");
+
+    public static Error SprintBoard =>
+        Error.Conflict("Boards.SprintBoard", "The sprint board of a project cannot be deleted.");
 }

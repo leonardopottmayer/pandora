@@ -50,10 +50,13 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardsQuery(new GetBoardsInput(UserId, key)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_get_board", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Reads a board: its column tree (leaves map a state per item type), lanes, and its cards, each with its columnId and laneId. Type and state names come from projects_get_project.")]
+    [Description("Reads a board: its column tree (leaves map a state per item type), lanes, and its cards by rank, each with its columnId and laneId. The sprint board (kind sprint) shows the items of the sprint given in iterationId. Type and state names come from projects_get_project.")]
     [RequiresPermission(ProjectsPermissions.Projects.Read)]
-    public async Task<BoardDto> GetBoardAsync([Description(KeyHint)] string key, Guid boardId, CancellationToken ct = default) =>
-        (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, key, boardId)), ct)).Unwrap();
+    public async Task<BoardDto> GetBoardAsync(
+        [Description(KeyHint)] string key, Guid boardId,
+        [Description("For the sprint board: the sprint whose items to show. Kanbans ignore it.")] Guid? iterationId = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, key, boardId, iterationId)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_create_board", OpenWorld = false, UseStructuredContent = true)]
     [Description("Adds an extra kanban board to a backlog level, with one column per state of the level's types and a default lane.")]

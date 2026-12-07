@@ -9,8 +9,11 @@ namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.MoveCard;
 /// <param name="ColumnId">A leaf of the board that maps a state for the item's type.</param>
 /// <param name="LaneId">Null keeps the card's lane.</param>
 /// <param name="Reason">One of the transition's reasons; required when the transition has any.</param>
+/// <param name="AfterItemId">The card to go right after in the column; with <paramref name="BeforeItemId"/> null too, the rank stays.</param>
+/// <param name="BeforeItemId">The card to go right before in the column.</param>
 public sealed record MoveCardInput(
-    Guid UserId, string Key, Guid BoardId, Guid ItemId, int Version, Guid ColumnId, Guid? LaneId, string? Reason);
+    Guid UserId, string Key, Guid BoardId, Guid ItemId, int Version, Guid ColumnId, Guid? LaneId, string? Reason,
+    Guid? AfterItemId = null, Guid? BeforeItemId = null);
 
 /// <summary>
 /// Puts a card in a leaf and lane. A leaf with another state moves the item through its workflow, like an edit; a

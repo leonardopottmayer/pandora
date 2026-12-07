@@ -23,6 +23,7 @@ internal sealed class BoardEntityConfiguration : IEntityTypeConfiguration<Board>
         builder.Property(b => b.CreatedAt).HasColumnName("created_at").IsRequired();
 
         builder.Ignore(b => b.DefaultLane);
+        builder.Ignore(b => b.IsSprint);
         builder.HasMany(b => b.Columns).WithOne().HasForeignKey(c => c.BoardId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(b => b.Columns).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasMany(b => b.Lanes).WithOne().HasForeignKey(l => l.BoardId).OnDelete(DeleteBehavior.Cascade);

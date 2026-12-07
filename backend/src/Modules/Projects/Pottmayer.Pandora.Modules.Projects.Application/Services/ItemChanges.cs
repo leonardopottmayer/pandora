@@ -8,18 +8,20 @@ namespace Pottmayer.Pandora.Modules.Projects.Application.Services;
 
 /// <summary>
 /// What a revision records: the item's fields as readable text before and after a change (a state's name, a parent's
-/// key, rich text as plain text), and the fields that differ. A custom field's key is <c>custom:{fieldId}</c>.
+/// key, an iteration's path, rich text as plain text), and the fields that differ. A custom field's key is <c>custom:{fieldId}</c>.
 /// </summary>
 public static class ItemChanges
 {
     public static IReadOnlyDictionary<string, string?> Snapshot(
-        WorkItem item, IReadOnlyList<ItemType> types, string? parentKey, IReadOnlyList<CustomField>? fields = null)
+        WorkItem item, IReadOnlyList<ItemType> types, string? parentKey, IReadOnlyList<CustomField>? fields = null,
+        string? iterationPath = null)
     {
         var type = types.FirstOrDefault(t => t.Id == item.ItemTypeId);
         var snapshot = new Dictionary<string, string?>
         {
             ["type"] = type?.Name,
             ["parent"] = parentKey,
+            ["iteration"] = iterationPath,
             ["title"] = item.Title,
             ["state"] = type?.FindState(item.StateId)?.Name,
             ["reason"] = item.Reason,

@@ -12,6 +12,8 @@ namespace Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
 public sealed class Board : AggregateRoot<Guid>
 {
     public const string KanbanKind = "kanban";
+    public const string SprintKind = "sprint";
+    public const string SprintBoardName = "Sprint";
     public const int DefinitionOfDoneMaxLength = 1000;
     public const string DefaultLaneName = "Default";
 
@@ -63,6 +65,19 @@ public sealed class Board : AggregateRoot<Guid>
         board._lanes.Add(BoardLane.Create(board.Id, DefaultLaneName, isDefault: true, 0));
         return Result<Board>.Success(board);
     }
+
+    /// <summary>
+    /// The project's one sprint board, on its requirement level: the J3 engine, but its cards are the items of the
+    /// sprint chosen when it is read.
+    /// </summary>
+    public static Board CreateSprint(Guid projectId, Guid requirementLevelId, IEnumerable<ItemType> levelTypes, TimeProvider timeProvider)
+    {
+        var board = CreateKanban(projectId, requirementLevelId, SprintBoardName, isDefault: false, 0, levelTypes, timeProvider).Value!;
+        board.Kind = SprintKind;
+        return board;
+    }
+
+    public bool IsSprint => Kind == SprintKind;
 
     /// <summary>
     /// One leaf per distinct state name (case-insensitive) of the types, removed states left out, in category then

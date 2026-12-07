@@ -63,4 +63,7 @@ public static class ItemErrors
 
     public static Error InvalidFieldValue =>
         Error.Validation("Items.InvalidFieldValue", "A custom field value does not fit its field.");
+
+    public static Error InvalidRankNeighbour =>
+        Error.Validation("Items.InvalidRankNeighbour", "Give the item to go after, the item to go before, or both: other items of the same project, in that order.");
 }

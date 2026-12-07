@@ -33,7 +33,7 @@ public sealed class BoardRepository(IDataContextAccessor accessor) : StandardRep
         Guid projectId, IReadOnlyCollection<Guid> itemTypeIds, CancellationToken ct = default) =>
         await DbContext.Set<WorkItem>().AsNoTracking()
                        .Where(i => i.ProjectId == projectId && itemTypeIds.Contains(i.ItemTypeId))
-                       .OrderBy(i => i.Number)
+                       .OrderBy(i => i.Rank).ThenBy(i => i.Number)
                        .ToListAsync(ct);
 
     public async Task<IReadOnlyList<(Guid ParentId, StateCategory Category)>> ChildStatesAsync(

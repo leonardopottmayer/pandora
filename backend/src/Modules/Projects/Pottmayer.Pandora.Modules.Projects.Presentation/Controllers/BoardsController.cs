@@ -28,7 +28,7 @@ using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 namespace Pottmayer.Pandora.Modules.Projects.Presentation.Controllers;
 
 /// <summary>
-/// A project's kanban boards: the column tree and its state mappings, lanes, and moving cards. Reading needs a reader;
+/// A project's boards (kanbans and the sprint board): the column tree and its state mappings, lanes, and moving cards. Reading needs a reader;
 /// editing a board, an admin; moving a card, a member.
 /// </summary>
 [ApiController]
@@ -54,10 +54,11 @@ public sealed class BoardsController(
     public async Task<IActionResult> CreateAsync(string key, CreateBoardRequest r, CancellationToken ct)
         => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, key, r.BacklogLevelId, r.Name)), ct)).ToActionResult(errorMapper);
 
+    /// <summary>A board with its cards by rank; a sprint board shows the items of <paramref name="iterationId"/>, none without it.</summary>
     [HttpGet("{boardId:guid}")]
     [ProducesEnvelope<BoardDto>]
-    public async Task<IActionResult> GetAsync(string key, Guid boardId, CancellationToken ct)
-        => (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, key, boardId)), ct)).ToActionResult(errorMapper);
+    public async Task<IActionResult> GetAsync(string key, Guid boardId, [FromQuery] Guid? iterationId, CancellationToken ct)
+        => (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, key, boardId, iterationId)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("{boardId:guid}")]
     [ProducesEnvelope<BoardDto>]
@@ -65,7 +66,7 @@ public sealed class BoardsController(
         => (await sender.Send(new UpdateBoardCommand(new UpdateBoardInput(UserId, key, boardId, r.Name, r.CardFields ?? [])), ct))
             .ToActionResult(errorMapper);
 
-    /// <summary>Deletes an extra board; 409 for the default board of a level.</summary>
+    /// <summary>Deletes an extra board; 409 for the default board of a level and for the sprint board.</summary>
     [HttpDelete("{boardId:guid}")]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(string key, Guid boardId, CancellationToken ct)
@@ -126,10 +127,13 @@ public sealed class BoardsController(
     public async Task<IActionResult> DeleteLaneAsync(string key, Guid boardId, Guid laneId, CancellationToken ct)
         => (await sender.Send(new DeleteLaneCommand(new DeleteLaneInput(UserId, key, boardId, laneId)), ct)).ToActionResult(errorMapper);
 
-    /// <summary>Puts a card in a leaf and lane; a leaf with another state moves the item through its workflow.</summary>
+    /// <summary>
+    /// Puts a card in a leaf and lane; a leaf with another state moves the item through its workflow. afterItemId /
+    /// beforeItemId set its rank in the same call.
+    /// </summary>
     [HttpPost("{boardId:guid}/move")]
     [ProducesEnvelope<BoardCardDto>]
     public async Task<IActionResult> MoveCardAsync(string key, Guid boardId, MoveCardRequest r, CancellationToken ct)
         => (await sender.Send(new MoveCardCommand(new MoveCardInput(
-            UserId, key, boardId, r.ItemId, r.Version, r.ColumnId, r.LaneId, r.Reason)), ct)).ToActionResult(errorMapper);
+            UserId, key, boardId, r.ItemId, r.Version, r.ColumnId, r.LaneId, r.Reason, r.AfterItemId, r.BeforeItemId)), ct)).ToActionResult(errorMapper);
 }

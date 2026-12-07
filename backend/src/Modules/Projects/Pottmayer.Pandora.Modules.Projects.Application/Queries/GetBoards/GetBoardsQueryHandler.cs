@@ -25,7 +25,8 @@ public sealed class GetBoardsQueryHandler(IUnitOfWorkFactory factory, TimeProvid
             var repository = ctx.AcquireRepository<IBoardRepository>();
             var boards = (await repository.ListForProjectAsync(project.Id, token)).ToList();
 
-            var missing = BoardEditor.MissingDefaultBoards(project.Id, levels, types, boards, timeProvider);
+            var missing = BoardEditor.MissingDefaultBoards(project.Id, levels, types, boards, timeProvider).ToList();
+            if (BoardEditor.MissingSprintBoard(project.Id, levels, types, boards, timeProvider) is { } sprintBoard) missing.Add(sprintBoard);
             if (missing.Count > 0) await repository.AddRangeAsync(missing, token);
             boards.AddRange(missing);
 
