@@ -16,8 +16,10 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj006_transition` | Uma mudança permitida | PK (`from_state_id`, `to_state_id`), `item_type_id`, `reasons` text[]; CHECK de ≠ para |
 | `prj007_field` | Um campo customizado | `project_id`, `name` (único no projeto, sem diferenciar maiúsculas), `type`, `config` jsonb, `position` |
 | `prj008_item_type_field` | Um campo num tipo | PK (`item_type_id`, `field_id`), `is_required`, `default_value` jsonb, `position` |
-| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
-| `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban), `name`, `card_fields` text[], `is_default` (um por nível), `position` |
+| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `rank` (`COLLATE "C"`), `iteration_id` (SET NULL), `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
+| `prj010_iteration` | Uma iteração (sprint quando tem datas) | `project_id`, `parent_id` (a árvore), `name`, `start_date`, `end_date`, `goal`, `state` (planned/active/closed), `days_off` date[] (equipe), `position` |
+| `prj021_capacity` | A capacidade de um membro numa sprint | PK (`iteration_id`, `user_id`), `hours_per_day`, `days_off` date[] |
+| `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban/sprint; um board de sprint por projeto), `name`, `card_fields` text[], `is_default` (um por nível), `position` |
 | `prj017_board_column` | Uma coluna | `board_id`, `parent_id` (a árvore; nulo no topo), `name`, `color`, `wip_limit`, `definition_of_done`, `position` |
 | `prj018_board_column_state` | O estado de uma folha por tipo | PK (`column_id`, `item_type_id`), `state_id` |
 | `prj019_board_lane` | Uma raia | `board_id`, `name`, `is_default` (uma por board), `position` |
@@ -41,3 +43,7 @@ O lugar de um cartão é calculado na leitura do board: a folha guardada em `prj
 estado do item; senão a primeira folha mapeada para esse estado; senão a primeira da mesma categoria; senão a
 primeira folha. A raia guardada, senão a padrão. Editar um item nunca mexe em `prj020`. Excluir uma raia leva os
 cartões dela para a raia padrão; remover um estado ou um tipo apaga em cascata os mapeamentos que o usam.
+
+O `rank` de um item é uma string fracionária sobre `0-9a-z`, comparada byte a byte; reordenar um item regrava só
+a linha dele. Itens anteriores à J4 receberam o número com zeros à esquerda. Excluir uma iteração remove a
+subárvore e limpa o `iteration_id` dos itens dela (com histórico).

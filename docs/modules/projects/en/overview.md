@@ -15,6 +15,8 @@
 | **Transition** | An allowed move between two states of a type, with optional reasons. A type with no transitions allows any move. |
 | **Custom field** | Defined once per project (text, long text, number, decimal, date, date-time, boolean, single or multi select, URL, user) and placed on types, required or not, with a default. |
 | **Board** | A kanban view of one backlog level: a tree of columns (groups over leaves), lanes and cards. Each level has a default board; more can be added. |
+| **Iteration** | A node of the iteration tree (`2026 › Q4 › Sprint 23`). With a start and an end date it is a sprint: planned, active, closed. |
+| **Rank** | An item's place in the backlog and in board columns, a string between its neighbours. |
 | **Work item** | Numbered per project (`PAN-12`, never reused). Title, rich-text description and acceptance criteria, priority 1–4, story points, original / remaining / completed work, start, due and target dates, tags. |
 
 ## Rules
@@ -47,6 +49,11 @@
   moving between leaves of the same state only records the column change in the history (`board:{boardId}`).
   Adding a column under a leaf turns it into a group and hands it the leaf's states. WIP limits are shown, never
   enforced. Removed items stay off boards. The default board and lane cannot be deleted.
+- **Sprints.** An item belongs to at most one iteration; a closed one takes no new items. Working days are the
+  weekdays of the sprint minus the team's days off; a member's capacity is hours per day times their working days
+  minus their own days off. Planned work is the remaining work of the sprint's open items. Closing a sprint moves
+  every item not completed or removed to the chosen iteration or the backlog, each with a history entry. The
+  sprint board is one board per project showing the chosen sprint's items.
 - **Concurrency.** Every item has a `version`. An edit sends the version it was loaded with; if the
   item changed meanwhile, the edit is refused with 409 and nothing is saved.
 - **History.** Creating an item and every edit that changes something write a revision with the fields
@@ -80,6 +87,10 @@ no screen to add members yet (J7).
 - **Boards** (`/projects/:key/boards/:boardId`): the board picker grouped by level, the board with nested column
   headers, WIP badges, definition of done, collapsible lanes and cards; drag and drop or each card's "Move to" menu.
   Admins get the settings drawer (General, Columns, Lanes) and New board.
+- **Backlog** (`/projects/:key/backlog/:levelId`): the level's items by rank, drag to reorder, quick create,
+  "Move to sprint", show completed.
+- **Sprints** (`/projects/:key/sprints/:iterationId`): the sprint picker, Start / Close, and the tabs Backlog
+  (planned against capacity), Board and Capacity. Iterations are managed in Process › Iterations.
 - **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
   Transitions and Fields), Fields and Levels.
 - **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the

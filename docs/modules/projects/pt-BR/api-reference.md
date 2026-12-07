@@ -69,16 +69,34 @@ Em `/{key}/boards`. Ler pede `projects.read` (reader); editar boards, colunas e 
 | PUT | `/{boardId}/lanes/order` | Ordena as raias |
 | POST | `/{boardId}/move` | Move um cartão (`itemId`, `version`, `columnId`, `laneId?`, `reason?`); mudar de estado passa pelo fluxo e pede a `version` atual |
 
+### Planejamento (J4)
+
+| Método | Rota | Permissão (papel) | O quê |
+|---|---|---|---|
+| GET | `/{key}/backlogs/{levelId}?showCompleted=&iterationId=` | read (reader) | Os itens do nível pelo rank (`iterationId=none`: sem iteração) |
+| POST | `/items/{itemKey}/rank` | items.update (member) | Põe o item depois de `afterKey` e/ou antes de `beforeKey`; sem versão, sem histórico |
+| GET | `/{key}/members` | read (reader) | Os membros e seus papéis |
+| GET, POST | `/{key}/iterations` | read / update (admin) | A árvore de iterações; adicionar (`parentId?`, `name`, `startDate?`, `endDate?`, `goal?`) |
+| PUT, DELETE | `/{key}/iterations/{id}` | update (admin) | Editar (inclusive as folgas `daysOff` da equipe); excluir com a subárvore, limpando a iteração dos itens |
+| POST | `/{key}/iterations/{id}/move` | update (admin) | Mover (`parentId?`, `position`) |
+| POST | `/{key}/iterations/{id}/start`, `/close` | update (admin) | Iniciar uma sprint planejada; encerrar, levando os não concluídos para `moveTo` (ou o backlog) |
+| GET | `/{key}/iterations/{id}/sprint` | read (reader) | Dias úteis, capacidade, trabalho planejado e os itens da sprint |
+| PUT | `/{key}/iterations/{id}/capacity` | update (admin) | Troca as linhas de capacidade (`[{ userId, hoursPerDay, daysOff }]`) |
+
+Itens recebem `iterationId` ao criar e editar (iteração encerrada é recusada, menos a que o item já tem);
+`GET /{key}/boards/{boardId}?iterationId=` preenche o board de sprint; mover um cartão pode levar `afterItemId` /
+`beforeItemId` para definir o rank.
+
 Erros: `Projects.NotFound` (também para quem não é membro), `Projects.Forbidden` (papel insuficiente),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, os erros `Process.*`, `Fields.*` e `Boards.*`
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, os erros `Process.*`, `Fields.*`, `Boards.*` e `Iterations.*`
 (`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) e os erros de
 validação de cada campo. Erros de validação respondem 422; conflitos, 409.
 
 ## Tools MCP
 
-Em `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`); argumentos de texto são texto
+Em `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`, `PlanningTools`); argumentos de texto são texto
 simples, convertidos em blocos.
 
 | Tool | O quê |
@@ -100,3 +118,6 @@ simples, convertidos em blocos.
 | `projects_add_column`, `projects_update_column`, `projects_move_column`, `projects_delete_column`, `projects_map_column_states` | A árvore de colunas e os estados de cada folha |
 | `projects_add_lane`, `projects_update_lane`, `projects_reorder_lanes`, `projects_delete_lane` | Raias |
 | `projects_move_card` | Move um cartão pela chave do item (lê a versão sozinha) |
+| `projects_get_backlog`, `projects_rank_item` | O backlog de um nível; pôr um item entre vizinhos |
+| `projects_list_iterations`, `projects_create_iteration`, `projects_update_iteration`, `projects_move_iteration`, `projects_delete_iteration` | A árvore de iterações |
+| `projects_start_sprint`, `projects_close_sprint`, `projects_get_sprint`, `projects_set_capacity` | Tocar uma sprint; capacidade e trabalho planejado |

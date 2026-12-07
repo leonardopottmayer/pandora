@@ -36,14 +36,28 @@
 - Tests: unit tests of the column tree and card placement, integration tests of the boards, the "Rollout" goal
   (two leaves sharing *Resolved*), lanes, roles and the MCP tools; frontend tests of the board helpers and view.
 
+## Built — J4 (2026-12-07)
+
+- Rank: every item has a fractional rank; backlogs and board columns follow it; dragging changes one row.
+- Backlogs per level (`/projects/:key/backlog/:levelId`): rank order, completed hidden by default, quick create,
+  "Move to sprint".
+- Iterations as a tree (Process › Iterations); an iteration with dates is a sprint, planned → active → closed.
+- Sprints (`/projects/:key/sprints/:iterationId`): the sprint's backlog with planned work against capacity, its board
+  (the project's sprint board filtered to the sprint) and capacity (hours per day, member and team days off).
+  Closing moves the unfinished items to another sprint or the backlog, with history.
+- 11 more MCP tools (62 in the module); item and board tools take `iterationId`.
+- Tests: unit tests of the rank and the capacity math; integration tests of rank, the iteration tree and the
+  sprint goal (plan against capacity, run on the board, close moving what was left), plus the MCP tools; frontend
+  tests of the planning helpers, backlog reorder, the close dialog and in-column reorder.
+
 ## Not yet
 
 | Step | What |
 |---|---|
-| J4 | Backlogs and rank, sprints, capacity |
 | J5 | Queries (filter builder and text syntax), saved queries, bulk edit, links, OData |
 | J6 | Reports, charts, dashboards, roadmap |
 | J7 | Members: inviting people, assignees from the members |
 
-Board style rules and filters come with J5, the sprint board and ordering inside a column with J4
-([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.
+Board style rules and filters, areas and releases come with J5
+([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),
+[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.

@@ -15,6 +15,8 @@
 | **Transição** | Uma mudança permitida entre dois estados de um tipo, com motivos opcionais. Um tipo sem transições permite qualquer mudança. |
 | **Campo customizado** | Definido uma vez por projeto (texto, texto longo, número, decimal, data, data e hora, sim/não, escolha única ou múltipla, URL, usuário) e colocado nos tipos, obrigatório ou não, com valor padrão. |
 | **Board** | Uma visão kanban de um nível de backlog: árvore de colunas (grupos sobre folhas), raias e cartões. Cada nível tem um board padrão; dá para criar outros. |
+| **Iteração** | Um nó da árvore de iterações (`2026 › T4 › Sprint 23`). Com data de início e fim é uma sprint: planejada, ativa, encerrada. |
+| **Rank** | O lugar do item no backlog e nas colunas dos boards, uma string entre os vizinhos. |
 | **Item de trabalho** | Numerado por projeto (`PAN-12`, número nunca reaproveitado). Título, descrição e critérios de aceite em rich text, prioridade 1–4, story points, trabalho original / restante / concluído, datas de início, prazo e meta, tags. |
 
 ## Regras
@@ -46,6 +48,11 @@
   estado só registra a troca de coluna no histórico (`board:{boardId}`). Adicionar coluna embaixo de uma folha a
   vira grupo e passa os estados dela para a nova. Limites de WIP aparecem, nunca bloqueiam. Itens removidos não
   aparecem nos boards. O board e a raia padrão não podem ser excluídos.
+- **Sprints.** Um item fica em no máximo uma iteração; uma encerrada não recebe itens novos. Dias úteis são os dias
+  de semana da sprint menos as folgas da equipe; a capacidade de um membro é horas por dia vezes os dias úteis menos
+  as folgas dele. Trabalho planejado é o trabalho restante dos itens abertos da sprint. Encerrar a sprint leva todo
+  item não concluído nem removido para a iteração escolhida ou para o backlog, com histórico em cada um. O board de
+  sprint é um por projeto e mostra os itens da sprint escolhida.
 - **Concorrência.** Todo item tem `version`. Uma edição manda a versão com que foi carregada; se o item
   mudou nesse meio-tempo, a edição é recusada com 409 e nada é salvo.
 - **Histórico.** Criar um item e toda edição que muda algo gravam uma revisão com os campos alterados,
@@ -79,6 +86,10 @@ para adicionar membros (J7).
 - **Quadros** (`/projects/:key/boards/:boardId`): o seletor de boards agrupado por nível, o board com cabeçalhos de
   coluna aninhados, contagem de WIP, definição de pronto, raias recolhíveis e cartões; arrastar e soltar ou o menu
   "Mover para" de cada cartão. Admins têm o drawer de configuração (Geral, Colunas, Raias) e Novo quadro.
+- **Backlog** (`/projects/:key/backlog/:levelId`): os itens do nível pelo rank, arrastar para reordenar, criação
+  rápida, "Mover para sprint", mostrar concluídos.
+- **Sprints** (`/projects/:key/sprints/:iterationId`): o seletor de sprint, Iniciar / Encerrar e as abas Backlog
+  (planejado contra capacidade), Quadro e Capacidade. As iterações ficam em Processo › Iterações.
 - **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
   Transições e Campos), Campos e Níveis.
 - **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo

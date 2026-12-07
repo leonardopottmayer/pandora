@@ -69,16 +69,34 @@ Under `/{key}/boards`. Reading needs `projects.read` (reader); editing boards, c
 | PUT | `/{boardId}/lanes/order` | Order the lanes |
 | POST | `/{boardId}/move` | Move a card (`itemId`, `version`, `columnId`, `laneId?`, `reason?`); a state change goes through the workflow and needs the current `version` |
 
+### Planning (J4)
+
+| Method | Route | Permission (role) | What |
+|---|---|---|---|
+| GET | `/{key}/backlogs/{levelId}?showCompleted=&iterationId=` | read (reader) | The level's items by rank (`iterationId=none`: without iteration) |
+| POST | `/items/{itemKey}/rank` | items.update (member) | Place the item after `afterKey` and/or before `beforeKey`; no version, no history |
+| GET | `/{key}/members` | read (reader) | The members and their roles |
+| GET, POST | `/{key}/iterations` | read / update (admin) | The iteration tree; add (`parentId?`, `name`, `startDate?`, `endDate?`, `goal?`) |
+| PUT, DELETE | `/{key}/iterations/{id}` | update (admin) | Edit (also the team `daysOff`); delete with its subtree, clearing its items' iteration |
+| POST | `/{key}/iterations/{id}/move` | update (admin) | Move (`parentId?`, `position`) |
+| POST | `/{key}/iterations/{id}/start`, `/close` | update (admin) | Start a planned sprint; close it, moving unfinished items to `moveTo` (or the backlog) |
+| GET | `/{key}/iterations/{id}/sprint` | read (reader) | Working days, capacity, planned work and the sprint's items |
+| PUT | `/{key}/iterations/{id}/capacity` | update (admin) | Replace the capacity rows (`[{ userId, hoursPerDay, daysOff }]`) |
+
+Items take `iterationId` on create and update (a closed iteration is refused, except the one the item already has);
+`GET /{key}/boards/{boardId}?iterationId=` fills the sprint board; a card move may carry `afterItemId` /
+`beforeItemId` to set the rank.
+
 Errors: `Projects.NotFound` (also for a non-member), `Projects.Forbidden` (role too low),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*` and `Boards.*` errors
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*`, `Boards.*` and `Iterations.*` errors
 (`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) and the validation
 errors of each field. Validation errors answer 422, conflicts 409.
 
 ## MCP tools
 
-In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`); text arguments are plain text,
+In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`, `PlanningTools`); text arguments are plain text,
 turned into blocks.
 
 | Tool | What |
@@ -100,3 +118,6 @@ turned into blocks.
 | `projects_add_column`, `projects_update_column`, `projects_move_column`, `projects_delete_column`, `projects_map_column_states` | The column tree and each leaf's states |
 | `projects_add_lane`, `projects_update_lane`, `projects_reorder_lanes`, `projects_delete_lane` | Lanes |
 | `projects_move_card` | Move a card by item key (reads the version itself) |
+| `projects_get_backlog`, `projects_rank_item` | A level's backlog; place an item between neighbours |
+| `projects_list_iterations`, `projects_create_iteration`, `projects_update_iteration`, `projects_move_iteration`, `projects_delete_iteration` | The iteration tree |
+| `projects_start_sprint`, `projects_close_sprint`, `projects_get_sprint`, `projects_set_capacity` | Run a sprint; its capacity and planned work |

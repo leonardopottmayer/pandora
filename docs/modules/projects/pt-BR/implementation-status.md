@@ -37,16 +37,31 @@
   "Rollout" (duas folhas dividindo *Resolved*), das raias, dos papéis e das tools MCP; testes do frontend dos
   helpers e da tela do board.
 
+## Construído — J4 (2026-12-07)
+
+- Rank: todo item tem uma ordem fracionária; backlogs e colunas dos boards seguem ela; arrastar muda uma linha só.
+- Backlogs por nível (`/projects/:key/backlog/:levelId`): na ordem do rank, concluídos ocultos por padrão, criação
+  rápida, "Mover para sprint".
+- Iterações em árvore (Processo › Iterações); uma iteração com datas é uma sprint, planejada → ativa → encerrada.
+- Sprints (`/projects/:key/sprints/:iterationId`): o backlog da sprint com o trabalho planejado contra a capacidade,
+  o quadro (o board de sprint do projeto filtrado pela sprint) e a capacidade (horas por dia, folgas do membro e da
+  equipe). Encerrar leva os itens não concluídos para outra sprint ou para o backlog, com histórico.
+- Mais 11 tools MCP (62 no módulo); as tools de item e de board recebem `iterationId`.
+- Testes: unitários do rank e da conta de capacidade; de integração do rank, da árvore de iterações e do objetivo
+  da sprint (planejar contra a capacidade, tocar no quadro, encerrar levando o que sobrou), mais as tools MCP;
+  testes do frontend dos helpers de planejamento, da reordenação do backlog, do diálogo de encerrar e da
+  reordenação dentro da coluna.
+
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J4 | Backlogs e ordenação, sprints, capacidade |
 | J5 | Consultas (filtros e sintaxe de texto), consultas salvas, edição em massa, vínculos, OData |
 | J6 | Relatórios, gráficos, dashboards, roadmap |
 | J7 | Membros: convidar pessoas, responsáveis a partir dos membros |
 
 A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor até a J7.
 
-Regras de estilo e filtros dos boards chegam na J5; o board da sprint e a ordem dentro da coluna, na J4
-([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md), em inglês).
+Regras de estilo e filtros dos boards, áreas e releases chegam na J5
+([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md) e
+[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md), em inglês).
