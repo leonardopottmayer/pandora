@@ -1,0 +1,99 @@
+using System.Text.Json;
+using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
+using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Projects.Domain.Errors;
+using Pottmayer.Pandora.Modules.Projects.Domain.Ports.Repositories;
+using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Tars.Data.Abstractions.DataContext;
+
+namespace Pottmayer.Pandora.Modules.Projects.Application.Services;
+
+/// <summary>
+/// What the board use cases share: loading a board with the user's role checked, the default boards of the levels,
+/// and building a board's DTO with its cards placed (<see cref="Board.PlaceCard"/>).
+/// </summary>
+public static class BoardEditor
+{
+    public static async Task<Result<(Project Project, Board Board)>> RequireBoardAsync(
+        IDataContext ctx, string projectKey, Guid userId, Guid boardId, ProjectRole role, CancellationToken ct)
+    {
+        var access = await ProjectAccess.RequireAsync(ctx, projectKey, userId, role, ct);
+        if (access.IsFailure) return Result<(Project, Board)>.Failure([.. access.Errors]);
+        var board = await ctx.AcquireRepository<IBoardRepository>().FindInProjectAsync(access.Value!.Id, boardId, ct);
+        return board is null
+            ? Result<(Project, Board)>.Failure([BoardErrors.NotFound])
+            : Result<(Project, Board)>.Success((access.Value!, board));
+    }
+
+    /// <summary>
+    /// An admin's edit of a board: <paramref name="edit"/> gets the board and the project's types, checks and changes,
+    /// or returns an error having changed nothing.
+    /// </summary>
+    public static async Task<Result<BoardDto>> EditAsync(
+        IDataContext ctx, string projectKey, Guid userId, Guid boardId, Func<Board, IReadOnlyList<ItemType>, Error?> edit,
+        CancellationToken ct)
+    {
+        var loaded = await RequireBoardAsync(ctx, projectKey, userId, boardId, ProjectRole.Admin, ct);
+        if (loaded.IsFailure) return Result<BoardDto>.Failure([.. loaded.Errors]);
+        var (project, board) = loaded.Value;
+        var types = await ctx.AcquireRepository<IItemTypeRepository>().ListForProjectAsync(project.Id, ct);
+        if (edit(board, types) is { } error) return Result<BoardDto>.Failure([error]);
+        return Result<BoardDto>.Success(await ToDtoAsync(ctx, project, board, types, ct));
+    }
+
+    /// <summary>The default kanban of each level that has none yet, named after the level.</summary>
+    public static IReadOnlyList<Board> MissingDefaultBoards(
+        Guid projectId, IEnumerable<BacklogLevel> levels, IReadOnlyList<ItemType> types, IReadOnlyList<Board> boards,
+        TimeProvider timeProvider) =>
+        [.. levels.Where(l => !boards.Any(b => b.BacklogLevelId == l.Id && b.IsDefault))
+                  .Select(l => Board.CreateKanban(projectId, l.Id, l.Name, isDefault: true, 0,
+                      types.Where(t => t.BacklogLevelId == l.Id), timeProvider).Value!)];
+
+    public static async Task<BoardDto> ToDtoAsync(
+        IDataContext ctx, Project project, Board board, IReadOnlyList<ItemType> types, CancellationToken ct)
+    {
+        var boards = ctx.AcquireRepository<IBoardRepository>();
+        var levelTypes = types.Where(t => t.BacklogLevelId == board.BacklogLevelId).ToList();
+        var categories = Categories(types);
+        var items = (await boards.ListItemsOfTypesAsync(project.Id, [.. levelTypes.Select(t => t.Id)], ct))
+            .Where(i => categories.GetValueOrDefault(i.StateId) != StateCategory.Removed)
+            .ToList();
+        var placed = (await boards.ListItemsAsync(board.Id, ct)).ToDictionary(p => p.ItemId);
+        var children = (await boards.ChildStatesAsync([.. items.Select(i => i.Id)], ct)).ToLookup(c => c.ParentId, c => c.Category);
+        var cards = items.Select(i => Card(board, i, placed.GetValueOrDefault(i.Id), categories, children[i.Id], project.Key)).ToList();
+
+        BoardColumnDto Column(BoardColumn c)
+        {
+            var subtree = board.SubtreeOf(c).Select(x => x.Id).ToHashSet();
+            return new BoardColumnDto(
+                c.Id, c.ParentId, c.Name, c.Color, c.WipLimit, c.DefinitionOfDone, c.Position, board.IsLeaf(c),
+                [.. c.States.Select(s => new BoardStateRefDto(s.ItemTypeId, s.StateId))], cards.Count(card => subtree.Contains(card.ColumnId)),
+                [.. board.ChildrenOf(c.Id).Select(Column)]);
+        }
+
+        return new BoardDto(
+            board.Id, project.Key, board.BacklogLevelId, board.Kind, board.Name, board.IsDefault, board.CardFields,
+            [.. board.ChildrenOf(null).Select(Column)],
+            [.. board.Lanes.OrderBy(l => l.Position).Select(l => new BoardLaneDto(l.Id, l.Name, l.IsDefault, l.Position))],
+            cards,
+            [.. board.UnmappedStates(levelTypes).Select(u => new BoardStateRefDto(u.ItemTypeId, u.StateId))]);
+    }
+
+    public static IReadOnlyDictionary<Guid, StateCategory> Categories(IReadOnlyList<ItemType> types) =>
+        types.SelectMany(t => t.States).ToDictionary(s => s.Id, s => s.Category);
+
+    /// <param name="childStates">The state category of each child of the item.</param>
+    public static BoardCardDto Card(
+        Board board, WorkItem item, BoardItem? placed, IReadOnlyDictionary<Guid, StateCategory> categories,
+        IEnumerable<StateCategory> childStates, string projectKey)
+    {
+        var column = board.PlaceCard(item.ItemTypeId, item.StateId, placed?.ColumnId, categories);
+        var lane = board.PlaceLane(placed?.LaneId);
+        var children = childStates.Where(c => c != StateCategory.Removed).ToList();
+        return new BoardCardDto(
+            item.Id, $"{projectKey}-{item.Number}", item.Title, item.ItemTypeId, item.StateId, column.Id, lane.Id, item.Version,
+            item.AssigneeId, item.Tags, item.StoryPoints, item.RemainingWork, item.DueDate, children.Count,
+            children.Count(c => c == StateCategory.Completed), JsonSerializer.Deserialize<JsonElement>(item.Custom));
+    }
+}

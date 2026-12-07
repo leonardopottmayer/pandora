@@ -290,4 +290,52 @@
   <data name="Process.InvalidCategory" xml:space="preserve">
     <value>A categoria deve ser proposed, in-progress, resolved, completed ou removed.</value>
   </data>
+  <data name="Boards.NotFound" xml:space="preserve">
+    <value>O quadro não foi encontrado.</value>
+  </data>
+  <data name="Boards.ColumnNotFound" xml:space="preserve">
+    <value>A coluna não foi encontrada neste quadro.</value>
+  </data>
+  <data name="Boards.LaneNotFound" xml:space="preserve">
+    <value>A raia não foi encontrada neste quadro.</value>
+  </data>
+  <data name="Boards.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Boards.InvalidColor" xml:space="preserve">
+    <value>A cor precisa ser hexadecimal, como #3366FF.</value>
+  </data>
+  <data name="Boards.InvalidWipLimit" xml:space="preserve">
+    <value>O limite de WIP é um número inteiro maior que zero.</value>
+  </data>
+  <data name="Boards.InvalidDefinitionOfDone" xml:space="preserve">
+    <value>A definição de pronto tem no máximo 1000 caracteres.</value>
+  </data>
+  <data name="Boards.InvalidColumnParent" xml:space="preserve">
+    <value>Uma coluna não pode ficar dentro de si mesma nem de uma de suas subcolunas.</value>
+  </data>
+  <data name="Boards.LastColumn" xml:space="preserve">
+    <value>O quadro precisa manter pelo menos uma coluna.</value>
+  </data>
+  <data name="Boards.NotALeaf" xml:space="preserve">
+    <value>Só uma coluna sem subcolunas mapeia estados.</value>
+  </data>
+  <data name="Boards.InvalidMapping" xml:space="preserve">
+    <value>Cada mapeamento usa um estado de um tipo de item do nível do quadro, um por tipo.</value>
+  </data>
+  <data name="Boards.ColumnNotMapped" xml:space="preserve">
+    <value>A coluna não tem estado para o tipo deste item.</value>
+  </data>
+  <data name="Boards.DefaultBoard" xml:space="preserve">
+    <value>O quadro padrão de um nível não pode ser excluído.</value>
+  </data>
+  <data name="Boards.DefaultLane" xml:space="preserve">
+    <value>A raia padrão não pode ser excluída.</value>
+  </data>
+  <data name="Boards.InvalidCardField" xml:space="preserve">
+    <value>Um campo do cartão é id, responsável, tags, pontos, trabalho restante, progresso dos filhos, data de entrega ou um campo personalizado do projeto.</value>
+  </data>
+  <data name="Boards.ItemNotOnBoard" xml:space="preserve">
+    <value>O item não está neste quadro: o tipo dele é de outro nível, ou ele foi removido.</value>
+  </data>
 </root>

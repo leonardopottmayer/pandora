@@ -290,4 +290,52 @@
   <data name="Process.InvalidCategory" xml:space="preserve">
     <value>The category must be proposed, in-progress, resolved, completed or removed.</value>
   </data>
+  <data name="Boards.NotFound" xml:space="preserve">
+    <value>The board was not found.</value>
+  </data>
+  <data name="Boards.ColumnNotFound" xml:space="preserve">
+    <value>The column was not found on this board.</value>
+  </data>
+  <data name="Boards.LaneNotFound" xml:space="preserve">
+    <value>The lane was not found on this board.</value>
+  </data>
+  <data name="Boards.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Boards.InvalidColor" xml:space="preserve">
+    <value>The color must be a hex color such as #3366FF.</value>
+  </data>
+  <data name="Boards.InvalidWipLimit" xml:space="preserve">
+    <value>A WIP limit is a whole number greater than zero.</value>
+  </data>
+  <data name="Boards.InvalidDefinitionOfDone" xml:space="preserve">
+    <value>The definition of done has at most 1000 characters.</value>
+  </data>
+  <data name="Boards.InvalidColumnParent" xml:space="preserve">
+    <value>A column cannot go under itself or one of its own columns.</value>
+  </data>
+  <data name="Boards.LastColumn" xml:space="preserve">
+    <value>A board keeps at least one column.</value>
+  </data>
+  <data name="Boards.NotALeaf" xml:space="preserve">
+    <value>Only a column without sub-columns maps states.</value>
+  </data>
+  <data name="Boards.InvalidMapping" xml:space="preserve">
+    <value>Each mapping takes a state of an item type of the board's level, one per type.</value>
+  </data>
+  <data name="Boards.ColumnNotMapped" xml:space="preserve">
+    <value>The column has no state for this item's type.</value>
+  </data>
+  <data name="Boards.DefaultBoard" xml:space="preserve">
+    <value>The default board of a level cannot be deleted.</value>
+  </data>
+  <data name="Boards.DefaultLane" xml:space="preserve">
+    <value>The default lane cannot be deleted.</value>
+  </data>
+  <data name="Boards.InvalidCardField" xml:space="preserve">
+    <value>A card field is id, assignee, tags, storyPoints, remainingWork, childrenProgress, dueDate or a custom field of the project.</value>
+  </data>
+  <data name="Boards.ItemNotOnBoard" xml:space="preserve">
+    <value>The item is not on this board: its type belongs to another level, or it was removed.</value>
+  </data>
 </root>

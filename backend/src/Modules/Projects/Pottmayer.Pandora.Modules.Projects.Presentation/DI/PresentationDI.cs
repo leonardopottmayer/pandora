@@ -18,5 +18,6 @@ public static class PresentationDI
         builder.WithTools<ProjectTools>(TarsMcpJson.SerializerOptions)
                .WithTools<ItemTools>(TarsMcpJson.SerializerOptions)
                .WithTools<ProcessTools>(TarsMcpJson.SerializerOptions)
-               .WithTools<FieldTools>(TarsMcpJson.SerializerOptions);
+               .WithTools<FieldTools>(TarsMcpJson.SerializerOptions)
+               .WithTools<BoardTools>(TarsMcpJson.SerializerOptions);
 }
