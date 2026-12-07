@@ -287,4 +287,7 @@
   <data name="Items.InvalidFieldValue" xml:space="preserve">
     <value>O valor de um campo personalizado não combina com o campo.</value>
   </data>
+  <data name="Process.InvalidCategory" xml:space="preserve">
+    <value>A categoria deve ser proposed, in-progress, resolved, completed ou removed.</value>
+  </data>
 </root>

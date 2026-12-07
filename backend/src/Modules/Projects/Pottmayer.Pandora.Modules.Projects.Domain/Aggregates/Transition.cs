@@ -11,5 +11,12 @@ public sealed class Transition
     public Guid ToStateId { get; private set; }
     public string[] Reasons { get; private set; } = [];
 
+    public const int ReasonMaxLength = 60;
+
     private Transition() { }
+
+    internal static Transition Create(Guid itemTypeId, Guid fromStateId, Guid toStateId, string[] reasons) =>
+        new() { ItemTypeId = itemTypeId, FromStateId = fromStateId, ToStateId = toStateId, Reasons = reasons };
+
+    internal void SetReasons(string[] reasons) => Reasons = reasons;
 }
