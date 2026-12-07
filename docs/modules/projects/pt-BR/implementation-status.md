@@ -24,14 +24,29 @@
 - Testes: unitários das regras de fluxo e de campos, de integração do processo, dos campos e das tools MCP, e
   o tipo "Spike" do objetivo da etapa.
 
+## Construído — J3 (2026-12-07)
+
+- Boards kanban: um por nível de backlog, criado sozinho (com o projeto, com um nível ou na primeira leitura
+  para projetos antigos), mais boards extras em qualquer nível.
+- Colunas em árvore de qualquer profundidade (grupos e folhas), cada folha mapeando um estado por tipo de item;
+  limites de WIP exibidos, definição de pronto, cor; raias manuais com uma padrão; os campos que o cartão mostra.
+- Mover um cartão arrastando ou pelo menu "Mover para": pelo fluxo quando o estado muda, registrado no histórico
+  quando só a coluna muda (folhas que dividem um estado).
+- Mais 15 tools MCP (51 no módulo).
+- Testes: unitários da árvore de colunas e do posicionamento dos cartões, de integração dos boards, do objetivo
+  "Rollout" (duas folhas dividindo *Resolved*), das raias, dos papéis e das tools MCP; testes do frontend dos
+  helpers e da tela do board.
+
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J3 | Boards com colunas e raias aninhadas |
 | J4 | Backlogs e ordenação, sprints, capacidade |
 | J5 | Consultas (filtros e sintaxe de texto), consultas salvas, edição em massa, vínculos, OData |
 | J6 | Relatórios, gráficos, dashboards, roadmap |
 | J7 | Membros: convidar pessoas, responsáveis a partir dos membros |
 
 A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor até a J7.
+
+Regras de estilo e filtros dos boards chegam na J5; o board da sprint e a ordem dentro da coluna, na J4
+([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md), em inglês).

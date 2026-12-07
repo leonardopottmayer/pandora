@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress. Started 2026-12-06; J1 and J2 built on `feat/projects-module`.
+> **Status:** in progress. Started 2026-12-06; J1, J2 and J3 built on `feat/projects-module`.
 
 ## Goal
 
@@ -36,6 +36,8 @@ rest of the plan can be tracked in it.
   shared contract commit (5c6a4d75), merged into the branch.
 - J2 decision records: [0001 — field engine inside Projects](adr/0001-field-engine-inside-projects.md),
   [0002 — form layout](adr/0002-form-layout.md), [0003 — workflow rules](adr/0003-workflow-rules.md).
+- **J3 was built by two agents** (backend, frontend) against a markdown contract; decision record
+  [0004 — what the boards leave for later](adr/0004-boards-scope.md).
 
 ## Steps
 
@@ -43,7 +45,7 @@ rest of the plan can be tracked in it.
 |---|---|---|
 | J1 | Projects, numbering, membership, templates, items, hierarchy, comments, attachments, history | built (43effbee) |
 | J2 | Workflows and the process editor | built |
-| J3 | The board engine, kanban boards | planned |
+| J3 | The board engine, kanban boards | built |
 | J4 | Backlogs, sprints, capacity, the sprint board | planned |
 | J5 | Queries (filter builder, text syntax), bulk edit, links, OData | planned |
 | J6 | Reports, query charts, dashboards, roadmap | planned |

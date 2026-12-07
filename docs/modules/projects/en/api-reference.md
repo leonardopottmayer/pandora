@@ -51,16 +51,34 @@ changed; the whole process is read with `GET /{key}`.
 | DELETE | `/fields/{fieldId}` | Remove a field and its values from every item |
 | PUT | `/types/{typeId}/fields` | Replace a type's fields (`[{ fieldId, isRequired, defaultValue }]`, in form order) |
 
+### Boards (J3)
+
+Under `/{key}/boards`. Reading needs `projects.read` (reader); editing boards, columns and lanes
+`projects.update` (admin); moving a card `items.update` (member). Each edit returns the whole board.
+
+| Method | Route | What |
+|---|---|---|
+| GET | `` | The boards (each level's default board is created here if missing) |
+| POST | `` | Add a kanban board (`backlogLevelId`, `name`) with default columns and lane |
+| GET, PUT, DELETE | `/{boardId}` | The board with its column tree, lanes, cards and `unmappedStates`; rename and set `cardFields`; delete (not the default board) |
+| POST | `/{boardId}/columns` | Add a column (`parentId?`, `name`, `color?`, `wipLimit?`, `definitionOfDone?`); under a leaf, the leaf's mappings move to it |
+| PUT, DELETE | `/{boardId}/columns/{columnId}` | Edit; remove with its subtree (a board keeps one leaf) |
+| POST | `/{boardId}/columns/{columnId}/move` | Move (`parentId?`, `position`), never under its own subtree |
+| PUT | `/{boardId}/columns/{columnId}/states` | Replace a leaf's mappings (`[{ itemTypeId, stateId }]`) |
+| POST, PUT, DELETE | `/{boardId}/lanes[/{laneId}]` | Add, rename, delete a lane (not the default one; its cards go to the default) |
+| PUT | `/{boardId}/lanes/order` | Order the lanes |
+| POST | `/{boardId}/move` | Move a card (`itemId`, `version`, `columnId`, `laneId?`, `reason?`); a state change goes through the workflow and needs the current `version` |
+
 Errors: `Projects.NotFound` (also for a non-member), `Projects.Forbidden` (role too low),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*` and `Fields.*` errors
-(`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`…) and the validation
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*` and `Boards.*` errors
+(`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) and the validation
 errors of each field. Validation errors answer 422, conflicts 409.
 
 ## MCP tools
 
-In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`); text arguments are plain text,
+In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`); text arguments are plain text,
 turned into blocks.
 
 | Tool | What |
@@ -78,3 +96,7 @@ turned into blocks.
 | `projects_set_transitions` | A type's transitions and their reasons |
 | `projects_create_field`, `projects_update_field`, `projects_reorder_fields`, `projects_delete_field` | Custom fields |
 | `projects_set_type_fields` | The custom fields on a type, required and default |
+| `projects_list_boards`, `projects_get_board`, `projects_create_board`, `projects_update_board`, `projects_delete_board` | Boards; one with its columns, lanes and cards |
+| `projects_add_column`, `projects_update_column`, `projects_move_column`, `projects_delete_column`, `projects_map_column_states` | The column tree and each leaf's states |
+| `projects_add_lane`, `projects_update_lane`, `projects_reorder_lanes`, `projects_delete_lane` | Lanes |
+| `projects_move_card` | Move a card by item key (reads the version itself) |

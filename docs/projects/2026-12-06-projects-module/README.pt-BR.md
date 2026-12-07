@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.pt-BR.md)
 
-> **Status:** em andamento. Início em 2026-12-06; J1 e J2 construídas na `feat/projects-module`.
+> **Status:** em andamento. Início em 2026-12-06; J1, J2 e J3 construídas na `feat/projects-module`.
 
 ## Objetivo
 
@@ -36,6 +36,8 @@ ser construído, para o resto do plano ser acompanhado nele.
   frontend) sobre um commit de contrato comum (5c6a4d75), juntados na branch.
 - Registros de decisão da J2 (em inglês): [0001 — motor de campos dentro do Projects](adr/0001-field-engine-inside-projects.md),
   [0002 — layout do formulário](adr/0002-form-layout.md), [0003 — regras do fluxo](adr/0003-workflow-rules.md).
+- **A J3 foi construída por dois agentes** (backend, frontend) sobre um contrato em markdown; registro de decisão
+  [0004 — o que os boards deixam para depois](adr/0004-boards-scope.md) (em inglês).
 
 ## Etapas
 
@@ -43,7 +45,7 @@ ser construído, para o resto do plano ser acompanhado nele.
 |---|---|---|
 | J1 | Projetos, numeração, membros, templates, itens, hierarquia, comentários, anexos, histórico | construída (43effbee) |
 | J2 | Workflows e o editor de processo | construída |
-| J3 | O motor de boards, boards kanban | planejada |
+| J3 | O motor de boards, boards kanban | construída |
 | J4 | Backlogs, sprints, capacidade, o board da sprint | planejada |
 | J5 | Consultas (montador de filtros, sintaxe de texto), edição em lote, vínculos, OData | planejada |
 | J6 | Relatórios, gráficos de consulta, dashboards, roadmap | planejada |

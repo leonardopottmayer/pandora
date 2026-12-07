@@ -114,7 +114,7 @@ public sealed class BoardsTests : IAsyncLifetime
         var storiesBoard = await GetAsync<BoardNode>($"{Url}/PAN/boards/{defaults.Single(b => b.Name == "Stories").Id}");
         Assert.Equal(Leaf(storiesBoard, "Resolved").Id, storiesBoard.Cards.Single().ColumnId);
 
-        // The workflow decides: Resolved → Closed takes a reason, and nothing leaves Closed.
+        // The workflow decides: Resolved → Closed takes one of its reasons (or none), and nothing leaves Closed.
         await SendAsync<object>(HttpMethod.Put, $"{Url}/PAN/process/types/{story.Id}/transitions", new[]
         {
             new { fromStateId = State(story, "New"), toStateId = State(story, "Resolved"), reasons = Array.Empty<string>() },
@@ -122,7 +122,7 @@ public sealed class BoardsTests : IAsyncLifetime
         });
         var closed = Leaf(board, "Closed").Id;
         Assert.Equal(HttpStatusCode.Conflict, (await PostMoveAsync(board.Id, item.Id, moved.Version - 1, closed, null)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostMoveAsync(board.Id, item.Id, moved.Version, closed, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostMoveAsync(board.Id, item.Id, moved.Version, closed, "Unknown")).StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostMoveAsync(board.Id, item.Id, moved.Version, group.Id, null)).StatusCode);
         var done = await MoveAsync(board.Id, item.Id, moved.Version, closed, "Released");
         Assert.Equal(State(story, "Closed"), done.StateId);

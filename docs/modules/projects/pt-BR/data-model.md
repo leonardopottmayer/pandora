@@ -17,6 +17,11 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj007_field` | Um campo customizado | `project_id`, `name` (único no projeto, sem diferenciar maiúsculas), `type`, `config` jsonb, `position` |
 | `prj008_item_type_field` | Um campo num tipo | PK (`item_type_id`, `field_id`), `is_required`, `default_value` jsonb, `position` |
 | `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
+| `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban), `name`, `card_fields` text[], `is_default` (um por nível), `position` |
+| `prj017_board_column` | Uma coluna | `board_id`, `parent_id` (a árvore; nulo no topo), `name`, `color`, `wip_limit`, `definition_of_done`, `position` |
+| `prj018_board_column_state` | O estado de uma folha por tipo | PK (`column_id`, `item_type_id`), `state_id` |
+| `prj019_board_lane` | Uma raia | `board_id`, `name`, `is_default` (uma por board), `position` |
+| `prj020_board_item` | Onde um cartão foi solto | PK (`board_id`, `item_id`), `column_id`, `lane_id` |
 | `prj014_comment` | Um comentário | `item_id`, `author_id`, `body` jsonb, `edited_at`, `deleted_at` |
 | `prj015_item_history` | Uma revisão | `item_id`, `changed_by`, `changed_at`, `changes` jsonb (`[{ field, old, new }]`) |
 | `prj023_attachment` | Um arquivo num item | `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`, `uploaded_by` |
@@ -31,3 +36,8 @@ transação do item, então duas criações nunca pegam o mesmo número.
 
 O `custom` de um item é um objeto JSON por id de campo. Remover um campo remove a chave dele de todos os itens
 (`custom - '<id>'`); remover um estado ou um tipo apaga em cascata as transições e os campos do tipo.
+
+O lugar de um cartão é calculado na leitura do board: a folha guardada em `prj020` enquanto ela ainda mapeia o
+estado do item; senão a primeira folha mapeada para esse estado; senão a primeira da mesma categoria; senão a
+primeira folha. A raia guardada, senão a padrão. Editar um item nunca mexe em `prj020`. Excluir uma raia leva os
+cartões dela para a raia padrão; remover um estado ou um tipo apaga em cascata os mapeamentos que o usam.

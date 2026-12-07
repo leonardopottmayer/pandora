@@ -51,16 +51,34 @@ processo inteiro se lê com `GET /{key}`.
 | DELETE | `/fields/{fieldId}` | Remove o campo e os valores dele em todos os itens |
 | PUT | `/types/{typeId}/fields` | Troca os campos de um tipo (`[{ fieldId, isRequired, defaultValue }]`, na ordem do formulário) |
 
+### Boards (J3)
+
+Em `/{key}/boards`. Ler pede `projects.read` (reader); editar boards, colunas e raias, `projects.update`
+(admin); mover um cartão, `items.update` (member). Cada edição devolve o board inteiro.
+
+| Método | Rota | O quê |
+|---|---|---|
+| GET | `` | Os boards (o board padrão de cada nível é criado aqui se faltar) |
+| POST | `` | Adiciona um board kanban (`backlogLevelId`, `name`) com colunas e raia padrão |
+| GET, PUT, DELETE | `/{boardId}` | O board com a árvore de colunas, raias, cartões e `unmappedStates`; renomear e definir `cardFields`; excluir (não o padrão) |
+| POST | `/{boardId}/columns` | Adiciona coluna (`parentId?`, `name`, `color?`, `wipLimit?`, `definitionOfDone?`); embaixo de uma folha, os mapeamentos dela passam para a nova |
+| PUT, DELETE | `/{boardId}/columns/{columnId}` | Edita; remove com a subárvore (o board fica com ao menos uma folha) |
+| POST | `/{boardId}/columns/{columnId}/move` | Move (`parentId?`, `position`), nunca para dentro da própria subárvore |
+| PUT | `/{boardId}/columns/{columnId}/states` | Troca os mapeamentos de uma folha (`[{ itemTypeId, stateId }]`) |
+| POST, PUT, DELETE | `/{boardId}/lanes[/{laneId}]` | Adiciona, renomeia, exclui raia (não a padrão; os cartões vão para a padrão) |
+| PUT | `/{boardId}/lanes/order` | Ordena as raias |
+| POST | `/{boardId}/move` | Move um cartão (`itemId`, `version`, `columnId`, `laneId?`, `reason?`); mudar de estado passa pelo fluxo e pede a `version` atual |
+
 Erros: `Projects.NotFound` (também para quem não é membro), `Projects.Forbidden` (papel insuficiente),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, os erros `Process.*` e `Fields.*`
-(`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`…) e os erros de
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, os erros `Process.*`, `Fields.*` e `Boards.*`
+(`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) e os erros de
 validação de cada campo. Erros de validação respondem 422; conflitos, 409.
 
 ## Tools MCP
 
-Em `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`); argumentos de texto são texto
+Em `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`); argumentos de texto são texto
 simples, convertidos em blocos.
 
 | Tool | O quê |
@@ -78,3 +96,7 @@ simples, convertidos em blocos.
 | `projects_set_transitions` | As transições de um tipo e os motivos |
 | `projects_create_field`, `projects_update_field`, `projects_reorder_fields`, `projects_delete_field` | Campos customizados |
 | `projects_set_type_fields` | Os campos customizados de um tipo, obrigatório e padrão |
+| `projects_list_boards`, `projects_get_board`, `projects_create_board`, `projects_update_board`, `projects_delete_board` | Boards; um com colunas, raias e cartões |
+| `projects_add_column`, `projects_update_column`, `projects_move_column`, `projects_delete_column`, `projects_map_column_states` | A árvore de colunas e os estados de cada folha |
+| `projects_add_lane`, `projects_update_lane`, `projects_reorder_lanes`, `projects_delete_lane` | Raias |
+| `projects_move_card` | Move um cartão pela chave do item (lê a versão sozinha) |

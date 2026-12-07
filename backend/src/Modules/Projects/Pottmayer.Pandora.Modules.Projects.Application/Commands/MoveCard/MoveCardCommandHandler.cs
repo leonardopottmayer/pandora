@@ -49,9 +49,6 @@ public sealed class MoveCardCommandHandler(IUnitOfWorkFactory factory, TimeProvi
                 var reason = WorkflowRules.NextReason(item.StateId, state, input.Reason, item.Reason);
                 if (WorkflowRules.CheckTransition(type, item.StateId, state, reason) is { } transitionError)
                     return Result<BoardCardDto>.Failure([transitionError]);
-                // A drop asks for the reason when the transition has some, so the board never leaves it out.
-                if (reason is null && type.FindTransition(item.StateId, state.Id) is { Reasons.Length: > 0 })
-                    return Result<BoardCardDto>.Failure([ItemErrors.InvalidReason]);
 
                 var before = ItemChanges.Snapshot(item, types, null);
                 item.MoveToState(state, timeProvider);

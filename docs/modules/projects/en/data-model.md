@@ -16,6 +16,11 @@ spec's other tables (areas, iterations, links, boards, queries…) come with the
 | `prj006_transition` | An allowed move | PK (`from_state_id`, `to_state_id`), `item_type_id`, `reasons` text[]; CHECK from ≠ to |
 | `prj007_field` | A custom field | `project_id`, `name` (unique per project ignoring case), `type`, `config` jsonb, `position` |
 | `prj008_item_type_field` | A field on a type | PK (`item_type_id`, `field_id`), `is_required`, `default_value` jsonb, `position` |
+| `prj016_board` | A board | `project_id`, `backlog_level_id`, `kind` (kanban), `name`, `card_fields` text[], `is_default` (one per level), `position` |
+| `prj017_board_column` | A column | `board_id`, `parent_id` (the tree; null at the top), `name`, `color`, `wip_limit`, `definition_of_done`, `position` |
+| `prj018_board_column_state` | A leaf's state per type | PK (`column_id`, `item_type_id`), `state_id` |
+| `prj019_board_lane` | A lane | `board_id`, `name`, `is_default` (one per board), `position` |
+| `prj020_board_item` | Where a card was dropped | PK (`board_id`, `item_id`), `column_id`, `lane_id` |
 | `prj012_item` | A work item | unique (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `title`, `description` and `acceptance_criteria` jsonb, `priority` 1–4, estimates numeric, dates, `tags` text[], `version`, `state_changed_at`, `closed_at` |
 | `prj014_comment` | A comment | `item_id`, `author_id`, `body` jsonb, `edited_at`, `deleted_at` |
 | `prj015_item_history` | A revision | `item_id`, `changed_by`, `changed_at`, `changes` jsonb (`[{ field, old, new }]`) |
@@ -31,3 +36,8 @@ item's transaction, so two creates never get the same number.
 
 An item's `custom` is a JSON object keyed by field id. Removing a field removes its key from every item
 (`custom - '<id>'`); removing a state or a type cascades to its transitions and type fields.
+
+A card's place is computed when the board is read: the leaf stored in `prj020` while it still maps the item's
+state, else the first leaf mapped to that state, else the first leaf of the same category, else the first leaf;
+the stored lane, else the default lane. Item updates never touch `prj020`. Deleting a lane moves its cards to the
+default lane; removing a state or type cascades to the mappings that use it.

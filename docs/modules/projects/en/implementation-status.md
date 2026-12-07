@@ -24,14 +24,26 @@
 - Tests: unit tests of the workflow and field rules, integration tests of the process, the fields and their MCP
   tools, and the "Spike" type of the step's goal.
 
+## Built — J3 (2026-12-07)
+
+- Kanban boards: one per backlog level, created automatically (with the project, with a level, or on first read
+  for older projects), plus extra boards on any level.
+- Columns as a tree of any depth (groups and leaves), each leaf mapping one state per item type; WIP limits shown,
+  definition of done, color; manual lanes with a default one; the fields a card shows.
+- Moving a card by drag and drop or the "Move to" menu: through the workflow when the state changes, recorded in
+  the history when only the column changes (leaves sharing a state).
+- 15 more MCP tools (51 in the module).
+- Tests: unit tests of the column tree and card placement, integration tests of the boards, the "Rollout" goal
+  (two leaves sharing *Resolved*), lanes, roles and the MCP tools; frontend tests of the board helpers and view.
+
 ## Not yet
 
 | Step | What |
 |---|---|
-| J3 | Boards with nested columns and lanes |
 | J4 | Backlogs and rank, sprints, capacity |
 | J5 | Queries (filter builder and text syntax), saved queries, bulk edit, links, OData |
 | J6 | Reports, charts, dashboards, roadmap |
 | J7 | Members: inviting people, assignees from the members |
 
-The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.
+Board style rules and filters come with J5, the sprint board and ordering inside a column with J4
+([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker until J7.

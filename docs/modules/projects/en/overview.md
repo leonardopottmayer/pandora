@@ -14,6 +14,7 @@
 | **State** | A name, a color and a category: proposed, in-progress, resolved, completed or removed. Each type has its own list; the first is where a new item starts. |
 | **Transition** | An allowed move between two states of a type, with optional reasons. A type with no transitions allows any move. |
 | **Custom field** | Defined once per project (text, long text, number, decimal, date, date-time, boolean, single or multi select, URL, user) and placed on types, required or not, with a default. |
+| **Board** | A kanban view of one backlog level: a tree of columns (groups over leaves), lanes and cards. Each level has a default board; more can be added. |
 | **Work item** | Numbered per project (`PAN-12`, never reused). Title, rich-text description and acceptance criteria, priority 1–4, story points, original / remaining / completed work, start, due and target dates, tags. |
 
 ## Rules
@@ -40,6 +41,12 @@
 - **Rich text** (description, acceptance criteria, comments) is a Notes block document
   (`{ "version": 1, "blocks": [...] }`), checked only for its shape, up to 1 MB. MCP tools take and give
   plain text instead (`#` headings, `-` bullets, `1.` lists).
+- **Boards.** Each leaf maps one state per type of the board's level; leaves may share a state. A card sits in
+  the leaf it was dropped in while that leaf still maps its state, otherwise in the first leaf that does. Dropping a
+  card on a leaf with another state changes the item's state through the workflow (with the item's version);
+  moving between leaves of the same state only records the column change in the history (`board:{boardId}`).
+  Adding a column under a leaf turns it into a group and hands it the leaf's states. WIP limits are shown, never
+  enforced. Removed items stay off boards. The default board and lane cannot be deleted.
 - **Concurrency.** Every item has a `version`. An edit sends the version it was loaded with; if the
   item changed meanwhile, the edit is refused with 409 and nothing is saved.
 - **History.** Creating an item and every edit that changes something write a revision with the fields
@@ -69,7 +76,10 @@ no screen to add members yet (J7).
   asks for key, name, template and description.
 - **A project** (`/projects/:key`): the items as a tree, filtered by title or key and by type. A row
   opens the item drawer; the row menu adds a child or deletes. `?item=PAN-12` opens that item. Admins
-  see a Process button.
+  see a Process button. The Items / Boards switch leads to the boards.
+- **Boards** (`/projects/:key/boards/:boardId`): the board picker grouped by level, the board with nested column
+  headers, WIP badges, definition of done, collapsible lanes and cards; drag and drop or each card's "Move to" menu.
+  Admins get the settings drawer (General, Columns, Lanes) and New board.
 - **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
   Transitions and Fields), Fields and Levels.
 - **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the

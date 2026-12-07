@@ -14,6 +14,7 @@
 | **Estado** | Nome, cor e categoria: proposed, in-progress, resolved, completed ou removed. Cada tipo tem a sua lista; o primeiro é onde um item novo começa. |
 | **Transição** | Uma mudança permitida entre dois estados de um tipo, com motivos opcionais. Um tipo sem transições permite qualquer mudança. |
 | **Campo customizado** | Definido uma vez por projeto (texto, texto longo, número, decimal, data, data e hora, sim/não, escolha única ou múltipla, URL, usuário) e colocado nos tipos, obrigatório ou não, com valor padrão. |
+| **Board** | Uma visão kanban de um nível de backlog: árvore de colunas (grupos sobre folhas), raias e cartões. Cada nível tem um board padrão; dá para criar outros. |
 | **Item de trabalho** | Numerado por projeto (`PAN-12`, número nunca reaproveitado). Título, descrição e critérios de aceite em rich text, prioridade 1–4, story points, trabalho original / restante / concluído, datas de início, prazo e meta, tags. |
 
 ## Regras
@@ -39,6 +40,12 @@
 - **Rich text** (descrição, critérios, comentários) é um documento de blocos do Notes
   (`{ "version": 1, "blocks": [...] }`), checado só no formato, até 1 MB. As tools MCP recebem e devolvem
   texto simples (`#` títulos, `-` marcadores, `1.` listas).
+- **Boards.** Cada folha mapeia um estado por tipo do nível do board; folhas podem dividir um estado. O cartão fica
+  na folha onde foi solto enquanto ela ainda mapeia o estado dele; senão, na primeira que mapeia. Soltar um cartão
+  numa folha de outro estado muda o estado do item pelo fluxo (com a versão do item); mover entre folhas do mesmo
+  estado só registra a troca de coluna no histórico (`board:{boardId}`). Adicionar coluna embaixo de uma folha a
+  vira grupo e passa os estados dela para a nova. Limites de WIP aparecem, nunca bloqueiam. Itens removidos não
+  aparecem nos boards. O board e a raia padrão não podem ser excluídos.
 - **Concorrência.** Todo item tem `version`. Uma edição manda a versão com que foi carregada; se o item
   mudou nesse meio-tempo, a edição é recusada com 409 e nada é salvo.
 - **Histórico.** Criar um item e toda edição que muda algo gravam uma revisão com os campos alterados,
@@ -68,7 +75,10 @@ para adicionar membros (J7).
   projeto pede chave, nome, template e descrição.
 - **Um projeto** (`/projects/:key`): os itens em árvore, filtrados por título ou chave e por tipo. A
   linha abre o drawer do item; o menu da linha adiciona filho ou exclui. `?item=PAN-12` abre esse item. Admins veem o
-  botão Processo.
+  botão Processo. A troca Itens / Quadros leva aos boards.
+- **Quadros** (`/projects/:key/boards/:boardId`): o seletor de boards agrupado por nível, o board com cabeçalhos de
+  coluna aninhados, contagem de WIP, definição de pronto, raias recolhíveis e cartões; arrastar e soltar ou o menu
+  "Mover para" de cada cartão. Admins têm o drawer de configuração (Geral, Colunas, Raias) e Novo quadro.
 - **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
   Transições e Campos), Campos e Níveis.
 - **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo
