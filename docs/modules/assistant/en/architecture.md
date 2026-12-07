@@ -77,7 +77,8 @@ from the interpret pipeline's read tools below, which still never resend notes t
    imitating a recap line (`[tool: …]`), the call is retried once without the history.
 9. **The loop.** The model is called, its tool calls run, each result goes back to it as a tool
    message (§5), and it is called again, until it answers in prose. A list shown in one round is what a
-   `ref` points at in the next. A call held for confirmation ends the turn after its round. Caps per
+   `ref` points at in the next. A call held for confirmation ends the turn after its round; so does a round where everything that ran was a write
+   or a read from an area that can never be shared (Goals, Projects), with the tools' own messages and no prose. Caps per
    message: 8 rounds, 30 s, 80k prompt tokens; a cap ends the turn with what was done and says so. No
    tool call at all → `clarification` with the model's prose (or "Não entendi"). Each call, in order,
    goes through `RunAsync`:
