@@ -51,8 +51,9 @@ Local data after J5: project `PAN` with items PAN-1..PAN-9; Sprint 1 closed, Spr
 | [0004](adr/0004-boards-scope.md) | J3 = kanban only; card placement computed; lazy default boards; removed items hidden |
 | [0005](adr/0005-planning-scope.md) | Rank format; sprints are iterations with dates; one sprint board per project on the requirement level; capacity = weekdays minus team and member days off; closing moves unfinished items |
 | [0006](adr/0006-queries.md) | One query tree with parser and formatter on the backend; in-memory evaluation capped at 1000 rows; all-or-nothing bulk edit; OData deferred |
+| [0007](adr/0007-reports-from-history.md) | J6: reports replay the item history (no snapshots); days in the caller's zone; done = `completed`; query trend narrowed; dashboards in one table; read-only roadmap |
 
-The [contracts](contracts/) folder holds the J2–J5 contracts handed to the build agents: every route, DTO, rule and MCP
+The [contracts](contracts/) folder holds the J2–J6 contracts handed to the build agents: every route, DTO, rule and MCP
 tool of each step. The module docs in [docs/modules/projects](../../modules/projects/) describe the result.
 
 ## 3. How the work was run
@@ -161,5 +162,6 @@ Spec §8.8 (reports and charts) and §11 (row J6). Goal from the spec: the sprin
 sprints show on a dashboard; a chart built from a saved query updates as items change. J6 also ships its MCP tools
 (read any report as numbers; list dashboards), tested like the other Projects tools.
 
-Suggested start: write `contracts/j6-contract.md` from §8.8, decide where burndown data comes from (item history vs.
-snapshots) in an ADR, then follow the loop in section 3.
+Contract written: [contracts/j6-contract.md](contracts/j6-contract.md), with [ADR 0007](adr/0007-reports-from-history.md)
+(reports replay the item history). Next: build its three parts (`j6-engine`, `j6-dashboards`, `j6-frontend`) and follow
+the loop in section 3.
