@@ -380,4 +380,28 @@
   <data name="Iterations.NotAMember" xml:space="preserve">
     <value>A capacidade só pode ser definida para membros do projeto.</value>
   </data>
+  <data name="Queries.Invalid" xml:space="preserve">
+    <value>A condição {0} é inválida: confira o campo, o operador e o valor.</value>
+  </data>
+  <data name="Queries.Syntax" xml:space="preserve">
+    <value>Erro de sintaxe na posição {0}.</value>
+  </data>
+  <data name="Queries.TooComplex" xml:space="preserve">
+    <value>Uma consulta tem no máximo 100 condições, até 10 níveis de aninhamento e um texto de até 4000 caracteres.</value>
+  </data>
+  <data name="Queries.QueryOrText" xml:space="preserve">
+    <value>Informe a consulta ou o texto dela, não os dois.</value>
+  </data>
+  <data name="Queries.NotFound" xml:space="preserve">
+    <value>A consulta salva não foi encontrada.</value>
+  </data>
+  <data name="Queries.InvalidName" xml:space="preserve">
+    <value>O nome deve ter de 1 a 100 caracteres.</value>
+  </data>
+  <data name="Queries.NameTaken" xml:space="preserve">
+    <value>Você já tem uma consulta com este nome neste projeto.</value>
+  </data>
+  <data name="Boards.InvalidStyleRule" xml:space="preserve">
+    <value>Um quadro tem no máximo 20 regras de estilo, cada uma com uma condição e uma cor hexadecimal como #3366FF.</value>
+  </data>
 </root>

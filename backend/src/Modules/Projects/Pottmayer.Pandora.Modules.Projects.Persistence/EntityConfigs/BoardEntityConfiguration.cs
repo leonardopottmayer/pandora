@@ -21,6 +21,8 @@ internal sealed class BoardEntityConfiguration : IEntityTypeConfiguration<Board>
         builder.Property(b => b.IsDefault).HasColumnName("is_default").IsRequired();
         builder.Property(b => b.Position).HasColumnName("position").IsRequired();
         builder.Property(b => b.CreatedAt).HasColumnName("created_at").IsRequired();
+        builder.Property(b => b.Filter).HasColumnName("filter").HasColumnType("jsonb");
+        builder.Property(b => b.StyleRules).HasColumnName("style_rules").HasColumnType("jsonb").IsRequired();
 
         builder.Ignore(b => b.DefaultLane);
         builder.Ignore(b => b.IsSprint);

@@ -11,4 +11,10 @@ public sealed class ItemRevisionRepository(IDataContextAccessor accessor)
 {
     public async Task<IReadOnlyList<ItemRevision>> ListForItemAsync(Guid itemId, CancellationToken ct = default) =>
         await Set.Where(r => r.ItemId == itemId).OrderByDescending(r => r.ChangedAt).ThenByDescending(r => r.Id).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ItemRevision>> ListForProjectAsync(Guid projectId, CancellationToken ct = default) =>
+        await (from r in Set.AsNoTracking()
+               join i in DbContext.Set<WorkItem>() on r.ItemId equals i.Id
+               where i.ProjectId == projectId
+               select r).ToListAsync(ct);
 }

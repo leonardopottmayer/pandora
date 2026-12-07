@@ -16,6 +16,7 @@ public sealed class Board : AggregateRoot<Guid>
     public const string SprintBoardName = "Sprint";
     public const int DefinitionOfDoneMaxLength = 1000;
     public const string DefaultLaneName = "Default";
+    public const int MaxStyleRules = 20;
 
     /// <summary>The fields a card can show besides the project's custom fields (by id).</summary>
     public static readonly IReadOnlyList<string> SystemCardFields =
@@ -35,6 +36,12 @@ public sealed class Board : AggregateRoot<Guid>
 
     public int Position { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
+
+    /// <summary>The query tree (JSON) a card must match to show, on top of level and sprint; null shows every card.</summary>
+    public string? Filter { get; private set; }
+
+    /// <summary>The style rules as JSON, <c>[{ filter, color }]</c>: a card takes the color of the first rule it matches.</summary>
+    public string StyleRules { get; private set; } = "[]";
 
     private readonly List<BoardColumn> _columns = [];
 
@@ -133,6 +140,9 @@ public sealed class Board : AggregateRoot<Guid>
         (Name, CardFields) = (clean, [.. fields.Distinct()]);
         return null;
     }
+
+    /// <summary>Sets the filter and the style rules; the handler checks the queries and colors first.</summary>
+    public void SetQueries(string? filter, string styleRules) => (Filter, StyleRules) = (filter, styleRules);
 
     // ---- the column tree ----
 

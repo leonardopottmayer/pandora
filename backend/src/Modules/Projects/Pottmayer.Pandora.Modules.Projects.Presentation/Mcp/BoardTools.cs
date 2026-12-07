@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddColumn;
@@ -18,6 +19,7 @@ using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetBoard;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetBoards;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetItem;
+using Pottmayer.Pandora.Modules.Projects.Domain.Querying;
 using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
@@ -65,15 +67,19 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, key, backlogLevelId, name)), ct)).Unwrap();
 
     [McpServerTool(Name = "projects_update_board", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Renames a board or sets the fields its cards show; only the arguments given change.")]
+    [Description("Renames a board, sets the fields its cards show, its filter or its style rules; only the arguments given change. The filter and each rule's filter are query trees as projects_run_query takes them.")]
     [RequiresPermission(ProjectsPermissions.Projects.Update)]
     public async Task<BoardDto> UpdateBoardAsync(
         [Description(KeyHint)] string key, Guid boardId, string? name = null, [Description(CardFieldsHint)] string[]? cardFields = null,
+        [Description("The query tree a card must match to show, such as {\"field\":\"assignee\",\"op\":\"eq\",\"value\":\"@me\"}; JSON null removes it.")] JsonElement? filter = null,
+        [Description("The style rules, replacing the current ones: [{ filter, color }] with a query tree and a hex color such as #E53935; at most 20, the first match colors a card. [] removes them.")] JsonElement? styleRules = null,
         CancellationToken ct = default)
     {
         var board = (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, key, boardId)), ct)).Unwrap();
+        var newFilter = filter is { } f ? QueryJson.Read<QueryNode?>(f) : board.Filter;
+        var newRules = styleRules is { } r ? QueryJson.Read<List<StyleRuleDto>>(r) ?? [] : board.StyleRules;
         return (await sender.Send(new UpdateBoardCommand(new UpdateBoardInput(
-            UserId, key, boardId, name ?? board.Name, cardFields ?? [.. board.CardFields])), ct)).Unwrap();
+            UserId, key, boardId, name ?? board.Name, cardFields ?? [.. board.CardFields], newFilter, newRules)), ct)).Unwrap();
     }
 
     [McpServerTool(Name = "projects_delete_board", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]

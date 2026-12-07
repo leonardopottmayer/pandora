@@ -55,4 +55,7 @@ public static class BoardErrors
 
     public static Error SprintBoard =>
         Error.Conflict("Boards.SprintBoard", "The sprint board of a project cannot be deleted.");
+
+    public static Error InvalidStyleRule =>
+        Error.Validation("Boards.InvalidStyleRule", "A board has at most 20 style rules, each with a condition and a hex color such as #3366FF.");
 }

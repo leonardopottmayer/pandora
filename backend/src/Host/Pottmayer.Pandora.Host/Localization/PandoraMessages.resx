@@ -380,4 +380,28 @@
   <data name="Iterations.NotAMember" xml:space="preserve">
     <value>Capacity is set only for members of the project.</value>
   </data>
+  <data name="Queries.Invalid" xml:space="preserve">
+    <value>The condition {0} is invalid: {1}.</value>
+  </data>
+  <data name="Queries.Syntax" xml:space="preserve">
+    <value>Syntax error at position {0}: {1}.</value>
+  </data>
+  <data name="Queries.TooComplex" xml:space="preserve">
+    <value>A query has at most 100 conditions, nested at most 10 levels, and its text at most 4000 characters.</value>
+  </data>
+  <data name="Queries.QueryOrText" xml:space="preserve">
+    <value>Give either a query or its text, not both.</value>
+  </data>
+  <data name="Queries.NotFound" xml:space="preserve">
+    <value>The saved query was not found.</value>
+  </data>
+  <data name="Queries.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="Queries.NameTaken" xml:space="preserve">
+    <value>You already have a query with this name in this project.</value>
+  </data>
+  <data name="Boards.InvalidStyleRule" xml:space="preserve">
+    <value>A board has at most 20 style rules, each with a condition and a hex color such as #3366FF.</value>
+  </data>
 </root>
