@@ -63,4 +63,23 @@ public sealed class WorkItemRepository(IDataContextAccessor accessor) : Standard
         await Set.Where(i => i.IterationId != null && iterationIds.Contains(i.IterationId.Value))
                  .OrderBy(i => i.Rank).ThenBy(i => i.Number)
                  .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<WorkItem>> ListInAreasAsync(IReadOnlyCollection<Guid> areaIds, CancellationToken ct = default) =>
+        await Set.Where(i => i.AreaId != null && areaIds.Contains(i.AreaId.Value)).OrderBy(i => i.Number).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<WorkItem>> ListInReleaseAsync(Guid releaseId, CancellationToken ct = default) =>
+        await Set.Where(i => i.ReleaseId == releaseId).OrderBy(i => i.Number).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<WorkItem>> ListByNumbersAsync(Guid projectId, IReadOnlyCollection<int> numbers, CancellationToken ct = default) =>
+        await Set.Where(i => i.ProjectId == projectId && numbers.Contains(i.Number)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<WorkItem>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        await Set.AsNoTracking().Where(i => ids.Contains(i.Id)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ItemLink>> ListLinksAsync(Guid itemId, CancellationToken ct = default) =>
+        await DbContext.Set<ItemLink>().Where(l => l.FromItemId == itemId || l.ToItemId == itemId).OrderBy(l => l.CreatedAt).ToListAsync(ct);
+
+    public async Task AddLinkAsync(ItemLink link, CancellationToken ct = default) => await DbContext.Set<ItemLink>().AddAsync(link, ct);
+
+    public void RemoveLink(ItemLink link) => DbContext.Set<ItemLink>().Remove(link);
 }

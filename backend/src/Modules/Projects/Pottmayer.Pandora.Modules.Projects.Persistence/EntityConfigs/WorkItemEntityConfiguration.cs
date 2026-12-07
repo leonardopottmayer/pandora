@@ -39,6 +39,10 @@ internal sealed class WorkItemEntityConfiguration : IEntityTypeConfiguration<Wor
         builder.Property(i => i.IterationId).HasColumnName("iteration_id");
         // Mapped so EF clears the items' iteration before deleting it.
         builder.HasOne<Iteration>().WithMany().HasForeignKey(i => i.IterationId).OnDelete(DeleteBehavior.SetNull);
+        builder.Property(i => i.AreaId).HasColumnName("area_id");
+        builder.HasOne<Area>().WithMany().HasForeignKey(i => i.AreaId).OnDelete(DeleteBehavior.SetNull);
+        builder.Property(i => i.ReleaseId).HasColumnName("release_id");
+        builder.HasOne<Release>().WithMany().HasForeignKey(i => i.ReleaseId).OnDelete(DeleteBehavior.SetNull);
         builder.Property(i => i.Custom).HasColumnName("custom").HasColumnType("jsonb").IsRequired();
         builder.Property(i => i.Version).HasColumnName("version").IsConcurrencyToken().IsRequired();
         builder.Property(i => i.CreatedBy).HasColumnName("created_by").IsRequired();

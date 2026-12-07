@@ -64,6 +64,16 @@ public static class ItemErrors
     public static Error InvalidFieldValue =>
         Error.Validation("Items.InvalidFieldValue", "A custom field value does not fit its field.");
 
+    public static Error InvalidBulk =>
+        Error.Validation("Items.InvalidBulk", "A bulk edit takes 1 to 500 item keys and only the fields it can clear.");
+
+    /// <summary>
+    /// A bulk edit refused because of one item: the message names the item and carries the inner error's message, already
+    /// translated by the handler, so the code has no resource entry of its own.
+    /// </summary>
+    public static Error BulkFailed(string itemKey, string innerMessage) =>
+        Error.Validation("Items.BulkFailed", $"{itemKey}: {innerMessage}");
+
     public static Error InvalidRankNeighbour =>
         Error.Validation("Items.InvalidRankNeighbour", "Give the item to go after, the item to go before, or both: other items of the same project, in that order.");
 }

@@ -27,10 +27,10 @@ public sealed class CreateIterationCommandHandler(IUnitOfWorkFactory factory, Ti
 
             var created = Iteration.Create(
                 project.Id, input.ParentId, input.Name, input.StartDate, input.EndDate, input.Goal,
-                IterationEditor.ChildrenOf(all, input.ParentId).Count, timeProvider);
+                TreeNodes.ChildrenOf(all, input.ParentId).Count, timeProvider);
             if (created.IsFailure) return Result<IterationDto>.Failure([.. created.Errors]);
             var iteration = created.Value!;
-            if (IterationEditor.NameTaken(all, input.ParentId, iteration.Name, null))
+            if (TreeNodes.NameTaken(all, input.ParentId, iteration.Name, null))
                 return Result<IterationDto>.Failure([IterationErrors.NameTaken]);
 
             await ctx.AcquireRepository<IIterationRepository>().AddAsync(iteration, token);

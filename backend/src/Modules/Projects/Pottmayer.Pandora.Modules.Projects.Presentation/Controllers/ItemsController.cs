@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddComment;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddLink;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.RemoveLink;
+using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetLinks;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateProject;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteAttachment;
@@ -59,7 +62,8 @@ public sealed class ItemsController(
     public async Task<IActionResult> UpdateAsync(string itemKey, UpdateItemRequest r, CancellationToken ct)
         => (await sender.Send(new UpdateItemCommand(new UpdateItemInput(UserId, itemKey, r.Version, r.ItemTypeId, r.ParentId, r.StateId,
             new WorkItemFields(r.Title, r.Description, r.AcceptanceCriteria, r.Priority, r.AssigneeId, r.StoryPoints, r.OriginalWork,
-                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId)), ct)).ToActionResult(errorMapper);
+                r.RemainingWork, r.CompletedWork, r.StartDate, r.DueDate, r.TargetDate, r.Tags ?? []), r.Reason, r.Custom, r.IterationId, r.AreaId,
+                r.ReleaseId)), ct)).ToActionResult(errorMapper);
 
     /// <summary>Puts the item right after afterKey and/or right before beforeKey; no version, no history.</summary>
     [HttpPost("rank")]
@@ -76,6 +80,23 @@ public sealed class ItemsController(
     [ProducesEnvelope<IReadOnlyList<RevisionDto>>]
     public async Task<IActionResult> HistoryAsync(string itemKey, CancellationToken ct)
         => (await sender.Send(new GetItemHistoryQuery(new GetItemHistoryInput(UserId, itemKey)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>The item's links in both directions, each with its label from this item (blocks, blocked by).</summary>
+    [HttpGet("links")]
+    [ProducesEnvelope<IReadOnlyList<ItemLinkDto>>]
+    public async Task<IActionResult> LinksAsync(string itemKey, CancellationToken ct)
+        => (await sender.Send(new GetLinksQuery(new GetLinksInput(UserId, itemKey)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Links the item to another item of the project; returns the item's links.</summary>
+    [HttpPost("links")]
+    [ProducesEnvelope<IReadOnlyList<ItemLinkDto>>]
+    public async Task<IActionResult> AddLinkAsync(string itemKey, AddLinkRequest r, CancellationToken ct)
+        => (await sender.Send(new AddLinkCommand(new AddLinkInput(UserId, itemKey, r.Kind, r.TargetKey)), ct)).ToActionResult(errorMapper);
+
+    [HttpDelete("links")]
+    [ProducesEnvelope<bool>]
+    public async Task<IActionResult> RemoveLinkAsync(string itemKey, [FromQuery] string kind, [FromQuery] string targetKey, CancellationToken ct)
+        => (await sender.Send(new RemoveLinkCommand(new RemoveLinkInput(UserId, itemKey, kind, targetKey)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("comments")]
     [ProducesEnvelope<IReadOnlyList<CommentDto>>]

@@ -404,4 +404,49 @@
   <data name="Boards.InvalidStyleRule" xml:space="preserve">
     <value>Um quadro tem no máximo 20 regras de estilo, cada uma com uma condição e uma cor hexadecimal como #3366FF.</value>
   </data>
+  <data name="Areas.NotFound" xml:space="preserve">
+    <value>A área não foi encontrada.</value>
+  </data>
+  <data name="Areas.InvalidName" xml:space="preserve">
+    <value>O nome deve ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Areas.NameTaken" xml:space="preserve">
+    <value>Outra área no mesmo lugar já tem esse nome.</value>
+  </data>
+  <data name="Areas.InvalidParent" xml:space="preserve">
+    <value>A área pai deve ser uma área do projeto, e não a própria área nem uma abaixo dela.</value>
+  </data>
+  <data name="Releases.NotFound" xml:space="preserve">
+    <value>A release não foi encontrada.</value>
+  </data>
+  <data name="Releases.InvalidName" xml:space="preserve">
+    <value>O nome deve ter de 1 a 60 caracteres.</value>
+  </data>
+  <data name="Releases.NameTaken" xml:space="preserve">
+    <value>Outra release do projeto já tem esse nome.</value>
+  </data>
+  <data name="Releases.InvalidState" xml:space="preserve">
+    <value>O estado deve ser planned, released ou archived.</value>
+  </data>
+  <data name="Releases.InvalidDescription" xml:space="preserve">
+    <value>A descrição tem no máximo 2000 caracteres.</value>
+  </data>
+  <data name="Links.InvalidKind" xml:space="preserve">
+    <value>O tipo do vínculo deve ser related, blocks, duplicates ou predecessor (ou blocked-by, duplicated-by, successor).</value>
+  </data>
+  <data name="Links.Self" xml:space="preserve">
+    <value>Um item não pode ser vinculado a si mesmo.</value>
+  </data>
+  <data name="Links.InvalidTarget" xml:space="preserve">
+    <value>O item vinculado deve ser outro item do mesmo projeto.</value>
+  </data>
+  <data name="Links.Exists" xml:space="preserve">
+    <value>Os itens já estão vinculados dessa forma.</value>
+  </data>
+  <data name="Links.NotFound" xml:space="preserve">
+    <value>O vínculo não foi encontrado.</value>
+  </data>
+  <data name="Items.InvalidBulk" xml:space="preserve">
+    <value>Uma edição em massa aceita de 1 a 500 itens e só limpa os campos permitidos.</value>
+  </data>
 </root>

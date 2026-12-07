@@ -37,32 +37,11 @@ public static class IterationEditor
             : Result<(Project, IReadOnlyList<Iteration>, Iteration)>.Failure([IterationErrors.NotFound]);
     }
 
-    public static IReadOnlyList<Iteration> ChildrenOf(IReadOnlyList<Iteration> all, Guid? parentId) =>
-        [.. all.Where(i => i.ParentId == parentId).OrderBy(i => i.Position)];
-
-    /// <summary>The iteration and every iteration below it.</summary>
-    public static IReadOnlyList<Iteration> Subtree(IReadOnlyList<Iteration> all, Iteration iteration) =>
-        [iteration, .. ChildrenOf(all, iteration.Id).SelectMany(c => Subtree(all, c))];
-
-    /// <summary>Whether a sibling under <paramref name="parentId"/> other than <paramref name="exceptId"/> has the name, ignoring case.</summary>
-    public static bool NameTaken(IReadOnlyList<Iteration> all, Guid? parentId, string name, Guid? exceptId) =>
-        all.Any(i => i.ParentId == parentId && i.Id != exceptId && string.Equals(i.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
-
-    /// <summary>The names from the top down, such as <c>2026 › Q4 › Sprint 23</c>; null for no iteration.</summary>
-    public static string? PathOf(IReadOnlyList<Iteration> all, Guid? iterationId)
-    {
-        var names = new List<string>();
-        for (var current = all.FirstOrDefault(i => i.Id == iterationId); current is not null;
-             current = all.FirstOrDefault(i => i.Id == current.ParentId))
-            names.Insert(0, current.Name);
-        return names.Count == 0 ? null : string.Join(Iteration.PathSeparator, names);
-    }
-
-    public static IReadOnlyList<IterationDto> Tree(IReadOnlyList<Iteration> all) => [.. ChildrenOf(all, null).Select(i => Node(all, i))];
+    public static IReadOnlyList<IterationDto> Tree(IReadOnlyList<Iteration> all) => [.. TreeNodes.ChildrenOf(all, null).Select(i => Node(all, i))];
 
     public static IterationDto Node(IReadOnlyList<Iteration> all, Iteration i) =>
-        new(i.Id, i.ParentId, i.Name, i.StartDate, i.EndDate, i.Goal, i.State, i.DaysOff, i.Position, PathOf(all, i.Id)!, i.IsSprint,
-            [.. ChildrenOf(all, i.Id).Select(c => Node(all, c))]);
+        new(i.Id, i.ParentId, i.Name, i.StartDate, i.EndDate, i.Goal, i.State, i.DaysOff, i.Position, TreeNodes.PathOf(all, i.Id)!, i.IsSprint,
+            [.. TreeNodes.ChildrenOf(all, i.Id).Select(c => Node(all, c))]);
 
     /// <summary>
     /// An item may go into an iteration of its project that is not closed; keeping the one it has is always allowed,
@@ -84,7 +63,7 @@ public static class IterationEditor
         var revisions = ctx.AcquireRepository<IItemRevisionRepository>();
         foreach (var item in items)
         {
-            var change = new FieldChange(HistoryField, PathOf(all, item.IterationId), PathOf(all, targetId));
+            var change = new FieldChange(HistoryField, TreeNodes.PathOf(all, item.IterationId), TreeNodes.PathOf(all, targetId));
             item.SetIteration(targetId);
             item.Touch(timeProvider);
             item.BumpVersion();
