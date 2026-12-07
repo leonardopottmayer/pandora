@@ -1,7 +1,18 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   AttachmentDto,
+  BacklogLevelDto,
   CommentDto,
+  CustomFieldDto,
+  FieldConfig,
+  FieldRequest,
+  ItemTypeDto,
+  ItemTypeFieldDto,
+  StateRequest,
+  TransitionDto,
+  TypeFieldRequest,
+  TypeRequest,
+  UpdateTypeRequest,
   CreateItemRequest,
   CreateProjectRequest,
   ProjectDetailDto,
@@ -123,4 +134,98 @@ export async function openAttachment(key: string, id: string): Promise<void> {
     tab?.close()
     throw err
   }
+}
+
+// Process (levels, types, states, transitions, custom fields); every route needs the project's admin role.
+const process = (key: string) => `${BASE}/${key}/process`
+
+export async function createLevel(key: string, name: string): Promise<BacklogLevelDto> {
+  const { data } = await apiClient.post<BacklogLevelDto>(`${process(key)}/levels`, { name })
+  return data
+}
+
+export async function renameLevel(key: string, id: string, name: string): Promise<BacklogLevelDto> {
+  const { data } = await apiClient.put<BacklogLevelDto>(`${process(key)}/levels/${id}`, { name })
+  return data
+}
+
+export async function orderLevels(key: string, ids: string[]): Promise<BacklogLevelDto[]> {
+  const { data } = await apiClient.put<BacklogLevelDto[]>(`${process(key)}/levels/order`, { ids })
+  return data
+}
+
+export async function deleteLevel(key: string, id: string): Promise<void> {
+  await apiClient.delete(`${process(key)}/levels/${id}`)
+}
+
+export async function createType(key: string, body: TypeRequest): Promise<ItemTypeDto> {
+  const { data } = await apiClient.post<ItemTypeDto>(`${process(key)}/types`, body)
+  return data
+}
+
+export async function updateType(key: string, id: string, body: UpdateTypeRequest): Promise<ItemTypeDto> {
+  const { data } = await apiClient.put<ItemTypeDto>(`${process(key)}/types/${id}`, body)
+  return data
+}
+
+export async function orderTypes(key: string, ids: string[]): Promise<ItemTypeDto[]> {
+  const { data } = await apiClient.put<ItemTypeDto[]>(`${process(key)}/types/order`, { ids })
+  return data
+}
+
+export async function deleteType(key: string, id: string): Promise<void> {
+  await apiClient.delete(`${process(key)}/types/${id}`)
+}
+
+export async function createState(key: string, typeId: string, body: StateRequest): Promise<ItemTypeDto> {
+  const { data } = await apiClient.post<ItemTypeDto>(`${process(key)}/types/${typeId}/states`, body)
+  return data
+}
+
+export async function updateState(key: string, typeId: string, id: string, body: StateRequest): Promise<ItemTypeDto> {
+  const { data } = await apiClient.put<ItemTypeDto>(`${process(key)}/types/${typeId}/states/${id}`, body)
+  return data
+}
+
+export async function orderStates(key: string, typeId: string, ids: string[]): Promise<ItemTypeDto> {
+  const { data } = await apiClient.put<ItemTypeDto>(`${process(key)}/types/${typeId}/states/order`, { ids })
+  return data
+}
+
+/** `moveTo` is required when items are in the state: they move there. */
+export async function deleteState(key: string, typeId: string, id: string, moveTo?: string): Promise<ItemTypeDto> {
+  const { data } = await apiClient.delete<ItemTypeDto>(`${process(key)}/types/${typeId}/states/${id}`, {
+    params: moveTo ? { moveTo } : undefined,
+  })
+  return data
+}
+
+/** Replaces the type's whole set; an empty list allows any move. */
+export async function setTransitions(key: string, typeId: string, body: TransitionDto[]): Promise<ItemTypeDto> {
+  const { data } = await apiClient.put<ItemTypeDto>(`${process(key)}/types/${typeId}/transitions`, body)
+  return data
+}
+
+export async function setTypeFields(key: string, typeId: string, body: TypeFieldRequest[]): Promise<ItemTypeFieldDto[]> {
+  const { data } = await apiClient.put<ItemTypeFieldDto[]>(`${process(key)}/types/${typeId}/fields`, body)
+  return data
+}
+
+export async function createField(key: string, body: FieldRequest): Promise<CustomFieldDto> {
+  const { data } = await apiClient.post<CustomFieldDto>(`${process(key)}/fields`, body)
+  return data
+}
+
+export async function updateField(key: string, id: string, body: { name: string; config: FieldConfig }): Promise<CustomFieldDto> {
+  const { data } = await apiClient.put<CustomFieldDto>(`${process(key)}/fields/${id}`, body)
+  return data
+}
+
+export async function orderFields(key: string, ids: string[]): Promise<CustomFieldDto[]> {
+  const { data } = await apiClient.put<CustomFieldDto[]>(`${process(key)}/fields/order`, { ids })
+  return data
+}
+
+export async function deleteField(key: string, id: string): Promise<void> {
+  await apiClient.delete(`${process(key)}/fields/${id}`)
 }

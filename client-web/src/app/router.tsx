@@ -55,6 +55,7 @@ export const router = createBrowserRouter([
       { path: 'goals/:id', lazy: page(() => import('@/modules/goals/pages/GoalDetailPage'), 'GoalDetailPage') },
       { path: 'projects', lazy: page(() => import('@/modules/projects/pages/ProjectsListPage'), 'ProjectsListPage') },
       { path: 'projects/:key', lazy: page(() => import('@/modules/projects/pages/ProjectPage'), 'ProjectPage') },
+      { path: 'projects/:key/settings/process', lazy: page(() => import('@/modules/projects/pages/ProcessSettingsPage'), 'ProcessSettingsPage') },
 
       // Finances (telas reais substituem o placeholder conforme cada area e implementada)
       { path: 'finances/overview', lazy: page(() => import('@/modules/finances/pages/overview/OverviewPage'), 'OverviewPage') },
