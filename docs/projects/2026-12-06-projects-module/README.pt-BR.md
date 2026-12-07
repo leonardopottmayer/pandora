@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.pt-BR.md)
 
-> **Status:** em andamento. Início em 2026-12-06; J1 construída na `feat/projects-module`.
+> **Status:** em andamento. Início em 2026-12-06; J1 e J2 construídas na `feat/projects-module`.
 
 ## Objetivo
 
@@ -32,13 +32,17 @@ ser construído, para o resto do plano ser acompanhado nele.
 - **O papel member recebe `projects.*`** por uma migration em `admin`, como no Goals.
 - **Rich text para agentes é texto simples**: as tools MCP recebem e devolvem texto (`#`, `-`, `1.`),
   convertido em blocos do Notes.
+- **A J2 foi construída em paralelo** por três agentes (backend do fluxo, backend dos campos customizados,
+  frontend) sobre um commit de contrato comum (5c6a4d75), juntados na branch.
+- Registros de decisão da J2 (em inglês): [0001 — motor de campos dentro do Projects](adr/0001-field-engine-inside-projects.md),
+  [0002 — layout do formulário](adr/0002-form-layout.md), [0003 — regras do fluxo](adr/0003-workflow-rules.md).
 
 ## Etapas
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| J1 | Projetos, numeração, membros, templates, itens, hierarquia, comentários, anexos, histórico | construída (sem commit) |
-| J2 | Workflows e o editor de processo | planejada |
+| J1 | Projetos, numeração, membros, templates, itens, hierarquia, comentários, anexos, histórico | construída (43effbee) |
+| J2 | Workflows e o editor de processo | construída |
 | J3 | O motor de boards, boards kanban | planejada |
 | J4 | Backlogs, sprints, capacidade, o board da sprint | planejada |
 | J5 | Consultas (montador de filtros, sintaxe de texto), edição em lote, vínculos, OData | planejada |

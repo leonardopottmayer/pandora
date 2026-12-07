@@ -10,8 +10,10 @@
 | **Processo** | Os níveis de backlog, tipos de item e estados que o projeto usa. Um projeto novo os copia de um template; mudar um projeto nunca muda outro. |
 | **Template** | `basic` (Epic › Issue › Task; To Do, Doing, Done), `agile` (Epic › Feature › User Story / Bug › Task; New, Active, Resolved, Closed, Removed), `scrum` (Epic › Feature › Product Backlog Item / Bug › Task / Impediment). |
 | **Nível de backlog** | portfolio, requirement ou task. Cada tipo pertence a um. |
-| **Tipo de item** | Nome, cor, ícone e os tipos sob os quais pode ficar (`allowedParentTypeIds`). |
+| **Tipo de item** | Nome, cor, ícone, os tipos sob os quais pode ficar (`allowedParentTypeIds`), um modelo de descrição, os campos de sistema que o formulário esconde, os campos customizados e se itens novos podem usá-lo. |
 | **Estado** | Nome, cor e categoria: proposed, in-progress, resolved, completed ou removed. Cada tipo tem a sua lista; o primeiro é onde um item novo começa. |
+| **Transição** | Uma mudança permitida entre dois estados de um tipo, com motivos opcionais. Um tipo sem transições permite qualquer mudança. |
+| **Campo customizado** | Definido uma vez por projeto (texto, texto longo, número, decimal, data, data e hora, sim/não, escolha única ou múltipla, URL, usuário) e colocado nos tipos, obrigatório ou não, com valor padrão. |
 | **Item de trabalho** | Numerado por projeto (`PAN-12`, número nunca reaproveitado). Título, descrição e critérios de aceite em rich text, prioridade 1–4, story points, trabalho original / restante / concluído, datas de início, prazo e meta, tags. |
 
 ## Regras
@@ -22,6 +24,16 @@
   o próprio item nem um descendente dele. Item com filhos não pode ser excluído.
 - **Estado.** O estado tem de ser do tipo do item. Entrar num estado `completed` preenche `closedAt`;
   sair dele limpa.
+- **Fluxo.** Com transições, o item só anda por elas; ficar no mesmo estado sempre pode e um item novo pode
+  começar em qualquer estado. Quando a mudança tem motivos, o motivo do item é um deles (ou vazio); ele
+  continua enquanto o estado não muda e vai para o histórico.
+- **Edição do processo.** Cada categoria de proposed a completed que o tipo usa mantém pelo menos um estado.
+  Remover um estado move os itens dele para outro estado do tipo, com histórico em cada um. Tipo com itens
+  não sai (desative); nível com tipos não sai; só níveis de portfólio são criados, ordenados ou removidos.
+- **Valores customizados.** Ficam no `custom` do item, por id de campo, num formato fixo por tipo (datas
+  `yyyy-MM-dd`, opções por id, usuários por id e só membros). Um item novo começa com os padrões do tipo;
+  campo obrigatório precisa de valor; valores de campos fora do tipo são recusados. Remover um campo remove os
+  valores. O histórico mostra o valor como texto em `custom:{fieldId}`.
 - **Valores.** Título de 1 a 255 caracteres, prioridade 1–4, estimativas zero ou mais, tags de até 40
   caracteres (aparadas, duplicadas descartadas sem diferenciar maiúsculas).
 - **Rich text** (descrição, critérios, comentários) é um documento de blocos do Notes
@@ -55,6 +67,10 @@ para adicionar membros (J7).
 - **Projetos** (`/projects`): os projetos de que o usuário participa, com a chave de arquivados; Novo
   projeto pede chave, nome, template e descrição.
 - **Um projeto** (`/projects/:key`): os itens em árvore, filtrados por título ou chave e por tipo. A
-  linha abre o drawer do item; o menu da linha adiciona filho ou exclui. `?item=PAN-12` abre esse item.
-- **O drawer do item**: Detalhes (todos os campos, descrição e critérios no editor do Notes, Salvar),
+  linha abre o drawer do item; o menu da linha adiciona filho ou exclui. `?item=PAN-12` abre esse item. Admins veem o
+  botão Processo.
+- **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
+  Transições e Campos), Campos e Níveis.
+- **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo
+  permite e o motivo, descrição e critérios no editor do Notes, Salvar),
   Discussão, Anexos, Vínculos (chega na J5) e Histórico.

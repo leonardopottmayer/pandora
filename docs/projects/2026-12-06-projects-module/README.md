@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress. Started 2026-12-06; J1 built on `feat/projects-module`.
+> **Status:** in progress. Started 2026-12-06; J1 and J2 built on `feat/projects-module`.
 
 ## Goal
 
@@ -32,13 +32,17 @@ rest of the plan can be tracked in it.
 - **The member role gets `projects.*`** through a migration in `admin`, like Goals.
 - **Rich text for agents is plain text**: MCP tools take and return text (`#`, `-`, `1.`), turned into
   Notes blocks.
+- **J2 was built in parallel** by three agents (workflow backend, custom fields backend, frontend) against a
+  shared contract commit (5c6a4d75), merged into the branch.
+- J2 decision records: [0001 — field engine inside Projects](adr/0001-field-engine-inside-projects.md),
+  [0002 — form layout](adr/0002-form-layout.md), [0003 — workflow rules](adr/0003-workflow-rules.md).
 
 ## Steps
 
 | Step | What | State |
 |---|---|---|
-| J1 | Projects, numbering, membership, templates, items, hierarchy, comments, attachments, history | built (uncommitted) |
-| J2 | Workflows and the process editor | planned |
+| J1 | Projects, numbering, membership, templates, items, hierarchy, comments, attachments, history | built (43effbee) |
+| J2 | Workflows and the process editor | built |
 | J3 | The board engine, kanban boards | planned |
 | J4 | Backlogs, sprints, capacity, the sprint board | planned |
 | J5 | Queries (filter builder, text syntax), bulk edit, links, OData | planned |

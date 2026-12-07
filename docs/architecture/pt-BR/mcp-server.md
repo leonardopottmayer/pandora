@@ -2,8 +2,8 @@
 
 # Servidor MCP
 
-> **Status:** construído (2026-12-06): 259 tools em Agenda, Finanças, Notas, Metas, Projects, Comunicações,
-> Canais e Integrações (só leitura); o Projects entrou com a J1 (18 tools, [a API dele](../../modules/projects/pt-BR/api-reference.md#tools-mcp)); Arquivos adiado (§8). Ainda não conferido em staging. Projeto P4 da trilha do MCP: depois das
+> **Status:** construído (2026-12-06): 277 tools em Agenda, Finanças, Notas, Metas, Projects, Comunicações,
+> Canais e Integrações (só leitura); o Projects entrou com a J1 e cresceu com a J2 (36 tools, [a API dele](../../modules/projects/pt-BR/api-reference.md#tools-mcp)); Arquivos adiado (§8). Ainda não conferido em staging. Projeto P4 da trilha do MCP: depois das
 > [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1) e da [Documentação da API](api-docs.md)
 > (P2), antes das skills, do plugin e da tela "Conectar agente" (P5) e do OAuth (P6).
 

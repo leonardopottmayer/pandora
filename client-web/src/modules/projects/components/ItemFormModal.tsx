@@ -87,7 +87,12 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
       <Form form={form} layout="vertical" onFinish={save}>
         <Form.Item name="itemTypeId" label={t('projects.items.type')} rules={[{ required: true }]}>
           <Select
-            onChange={(id: string) => form.setFieldsValue({ parentId: undefined, custom: defaults(id) })}
+            onChange={(id: string) => {
+              // Keep the chosen parent when the new type may sit under it too.
+              const parentId: string | undefined = form.getFieldValue('parentId')
+              const keep = parentId && lookup.parentsFor(id, items).some((p) => p.id === parentId)
+              form.setFieldsValue({ parentId: keep ? parentId : undefined, custom: defaults(id) })
+            }}
             options={enabledTypes.map((type) => ({
               value: type.id,
               label: (

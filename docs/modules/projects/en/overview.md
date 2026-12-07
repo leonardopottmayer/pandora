@@ -10,8 +10,10 @@
 | **Process** | The backlog levels, item types and states a project uses. A new project copies them from a template; changing one project never changes another. |
 | **Template** | `basic` (Epic › Issue › Task; To Do, Doing, Done), `agile` (Epic › Feature › User Story / Bug › Task; New, Active, Resolved, Closed, Removed), `scrum` (Epic › Feature › Product Backlog Item / Bug › Task / Impediment). |
 | **Backlog level** | portfolio, requirement or task. Each type belongs to one. |
-| **Item type** | A name, color, icon and the types it may hang under (`allowedParentTypeIds`). |
+| **Item type** | A name, color, icon, the types it may hang under (`allowedParentTypeIds`), a description template, the system fields its form hides, its custom fields and whether new items can use it. |
 | **State** | A name, a color and a category: proposed, in-progress, resolved, completed or removed. Each type has its own list; the first is where a new item starts. |
+| **Transition** | An allowed move between two states of a type, with optional reasons. A type with no transitions allows any move. |
+| **Custom field** | Defined once per project (text, long text, number, decimal, date, date-time, boolean, single or multi select, URL, user) and placed on types, required or not, with a default. |
 | **Work item** | Numbered per project (`PAN-12`, never reused). Title, rich-text description and acceptance criteria, priority 1–4, story points, original / remaining / completed work, start, due and target dates, tags. |
 
 ## Rules
@@ -22,6 +24,17 @@
   and never the item itself or one of its descendants. An item with children cannot be deleted.
 - **State.** The state must belong to the item's type. Moving into a `completed` state sets
   `closedAt`; leaving it clears it.
+- **Workflow.** With transitions, an item moves only along them; staying put is always allowed and a new item
+  may start in any state. When the move lists reasons, the item's reason is one of them (or empty); the reason
+  is kept while the state stays and recorded in the history.
+- **Process edits.** Each category from proposed to completed that a type uses keeps at least one state.
+  Removing a state moves its items to another state of the type, with a history entry each. A type with items
+  cannot be removed (disable it); a level with types cannot be removed; only portfolio levels are added,
+  ordered or removed.
+- **Custom values.** Stored in the item's `custom`, keyed by field id, in a fixed shape per type (dates
+  `yyyy-MM-dd`, select options by id, users by id and members only). A new item starts from the type's defaults;
+  a required field must have a value; values of fields not on the type are refused. Removing a field removes
+  its values. The history shows a custom value as text under `custom:{fieldId}`.
 - **Values.** Title 1–255 characters, priority 1–4, estimates zero or more, tags up to 40 characters
   (trimmed, duplicates dropped ignoring case).
 - **Rich text** (description, acceptance criteria, comments) is a Notes block document
@@ -55,6 +68,10 @@ no screen to add members yet (J7).
 - **Projects** (`/projects`): the projects the user belongs to, with an archived switch; New project
   asks for key, name, template and description.
 - **A project** (`/projects/:key`): the items as a tree, filtered by title or key and by type. A row
-  opens the item drawer; the row menu adds a child or deletes. `?item=PAN-12` opens that item.
-- **The item drawer**: Details (every field, the description and criteria in the Notes editor, Save),
+  opens the item drawer; the row menu adds a child or deletes. `?item=PAN-12` opens that item. Admins
+  see a Process button.
+- **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
+  Transitions and Fields), Fields and Levels.
+- **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the
+  workflow allows and the reason, the description and criteria in the Notes editor, Save),
   Discussion, Attachments, Links (comes with J5) and History.

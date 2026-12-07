@@ -13,11 +13,21 @@
 - Testes: unitários do domínio (`Pottmayer.Pandora.Modules.Projects.Tests`), de integração
   (`IntegrationTests/Modules/Projects`, mais um teste MCP) e um teste do frontend para a árvore.
 
+## Construído — J2 (2026-12-06)
+
+- O editor de processo (`/projects/:key/settings/process`, só admin): tipos de item (nível, pais, cor, ícone,
+  modelo de descrição, campos de sistema ocultos, ativo), os estados, as transições com motivos e os campos
+  customizados; níveis de portfólio; os campos customizados do projeto.
+- Fluxos nos itens: só as mudanças permitidas, os motivos da transição, o motivo no item e no histórico.
+- Campos customizados de onze tipos no formulário do item e no histórico.
+- Mais 18 tools MCP (36 no módulo).
+- Testes: unitários das regras de fluxo e de campos, de integração do processo, dos campos e das tools MCP, e
+  o tipo "Spike" do objetivo da etapa.
+
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J2 | Editar o processo: níveis, tipos, pais permitidos, estados, transições, campos customizados |
 | J3 | Boards com colunas e raias aninhadas |
 | J4 | Backlogs e ordenação, sprints, capacidade |
 | J5 | Consultas (filtros e sintaxe de texto), consultas salvas, edição em massa, vínculos, OData |

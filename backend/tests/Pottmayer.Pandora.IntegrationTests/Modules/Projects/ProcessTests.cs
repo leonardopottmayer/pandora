@@ -54,19 +54,41 @@ public sealed class ProcessTests : IAsyncLifetime
         });
         Assert.Equal(2, spike.Transitions.Count);
 
+        // Two custom fields on the type: a required timebox with a default, and an optional outcome.
+        var timebox = await SendAsync<FieldNode>(HttpMethod.Post, $"{Url}/PAN/process/fields",
+            new { name = "Timebox hours", type = "number", config = new { min = 1, max = 40 } });
+        var outcome = await SendAsync<FieldNode>(HttpMethod.Post, $"{Url}/PAN/process/fields", new
+        {
+            name = "Outcome", type = "single-select",
+            config = new { options = new[] { new { id = "go", label = "Go" }, new { id = "no-go", label = "No go" } } },
+        });
+        await SendAsync<IReadOnlyList<object>>(HttpMethod.Put, $"{Url}/PAN/process/types/{spike.Id}/fields", new object[]
+        {
+            new { fieldId = timebox.Id, isRequired = true, defaultValue = 8 },
+            new { fieldId = outcome.Id, isRequired = false, defaultValue = (object?)null },
+        });
+
         var item = await SendAsync<ItemNode>(HttpMethod.Post, $"{Url}/PAN/items", new { itemTypeId = spike.Id, title = "Try Kafka" });
         Assert.Equal(Id("New"), item.StateId);
+        Assert.Equal(8, item.Custom.GetProperty(timebox.Id.ToString()).GetInt32());
 
         // New → Closed is not a transition; Research → Closed is, with one of its reasons.
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutItemAsync(item, Id("Closed"), null)).StatusCode);
         item = await ReadAsync<ItemNode>(await PutItemAsync(item, Id("Research"), null));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutItemAsync(item, Id("Closed"), "Bored")).StatusCode);
-        item = await ReadAsync<ItemNode>(await PutItemAsync(item, Id("Closed"), "Answered"));
+        var closing = await _client.PutAsJsonAsync($"{Url}/items/{item.Key}", new
+        {
+            version = item.Version, itemTypeId = item.ItemTypeId, parentId = item.ParentId, stateId = Id("Closed"), title = item.Title,
+            tags = Array.Empty<string>(), reason = "Answered", custom = new Dictionary<Guid, object> { [outcome.Id] = "go" },
+        });
+        item = await ReadAsync<ItemNode>(closing);
+        Assert.Equal("go", item.Custom.GetProperty(outcome.Id.ToString()).GetString());
 
         Assert.Equal("Answered", item.Reason);
         var history = await GetAsync<IReadOnlyList<RevisionNode>>($"{Url}/items/{item.Key}/history");
         Assert.Contains(history, r => r.Changes.Any(c => c is { Field: "reason", New: "Answered" }));
         Assert.Contains(history, r => r.Changes.Any(c => c is { Field: "state", Old: "Research", New: "Closed" }));
+        Assert.Contains(history, r => r.Changes.Any(c => c.Field == $"custom:{outcome.Id}" && c.New == "Go"));
     }
 
     [Fact]
@@ -189,7 +211,10 @@ public sealed class ProcessTests : IAsyncLifetime
         Guid Id, Guid BacklogLevelId, string Name, string Color, IReadOnlyList<Guid> AllowedParentTypeIds,
         IReadOnlyList<StateNode> States, IReadOnlyList<TransitionNode> Transitions);
     private sealed record StateNode(Guid Id, string Name);
-    private sealed record ItemNode(Guid Id, string Key, Guid ItemTypeId, Guid? ParentId, string Title, Guid StateId, string? Reason, int Version);
+    private sealed record ItemNode(
+        Guid Id, string Key, Guid ItemTypeId, Guid? ParentId, string Title, Guid StateId, string? Reason, System.Text.Json.JsonElement Custom,
+        int Version);
+    private sealed record FieldNode(Guid Id, string Name);
     private sealed record ChangeNode(string Field, string? Old, string? New);
     private sealed record RevisionNode(IReadOnlyList<ChangeNode> Changes);
 }

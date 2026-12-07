@@ -3,7 +3,7 @@
 # Modelo de dados
 
 Schema `projects`, migrations em `migrations/migrations/projects/` (e a permissão do papel member em
-`admin/20261209120011-insert-adm003-member-projects`). A J1 cria só as tabelas que usa; as outras da
+`admin/20261209120011-insert-adm003-member-projects`). Cada etapa cria só as tabelas que usa; as outras da
 spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas delas.
 
 | Tabela | O quê | Colunas principais |
@@ -11,9 +11,12 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj001_project` | Um projeto | `key` única (CHECK `^[A-Z][A-Z0-9]{1,9}$`), `name`, `description`, `template` (basic/agile/scrum), `item_sequence`, `created_by`, `archived_at` |
 | `prj002_member` | Quem está no projeto | PK (`project_id`, `user_id`), `role` (admin/member/reader) |
 | `prj003_backlog_level` | Um nível do processo | `project_id`, `name`, `kind` (portfolio/requirement/task), `position` |
-| `prj004_item_type` | Um tipo de item | `backlog_level_id`, `name`, `icon`, `color` CHAR(7), `allowed_parent_type_ids` uuid[], `is_enabled`, `position` |
+| `prj004_item_type` | Um tipo de item | `backlog_level_id`, `name`, `icon`, `color` CHAR(7), `allowed_parent_type_ids` uuid[], `description_template` (documento de blocos), `hidden_system_fields` text[], `is_enabled`, `position` |
 | `prj005_state` | Um estado de um tipo | `item_type_id`, `name`, `color`, `category` (proposed/in-progress/resolved/completed/removed), `position` |
-| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
+| `prj006_transition` | Uma mudança permitida | PK (`from_state_id`, `to_state_id`), `item_type_id`, `reasons` text[]; CHECK de ≠ para |
+| `prj007_field` | Um campo customizado | `project_id`, `name` (único no projeto, sem diferenciar maiúsculas), `type`, `config` jsonb, `position` |
+| `prj008_item_type_field` | Um campo num tipo | PK (`item_type_id`, `field_id`), `is_required`, `default_value` jsonb, `position` |
+| `prj012_item` | Um item de trabalho | única (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `title`, `description` e `acceptance_criteria` jsonb, `priority` 1–4, estimativas numeric, datas, `tags` text[], `version`, `state_changed_at`, `closed_at` |
 | `prj014_comment` | Um comentário | `item_id`, `author_id`, `body` jsonb, `edited_at`, `deleted_at` |
 | `prj015_item_history` | Uma revisão | `item_id`, `changed_by`, `changed_at`, `changes` jsonb (`[{ field, old, new }]`) |
 | `prj023_attachment` | Um arquivo num item | `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`, `uploaded_by` |
@@ -25,3 +28,6 @@ de um item vão junto. Os bytes são apagados pelo handler depois do commit.
 O próximo número de item é pego com
 `UPDATE prj001_project SET item_sequence = item_sequence + 1 … RETURNING item_sequence`, dentro da
 transação do item, então duas criações nunca pegam o mesmo número.
+
+O `custom` de um item é um objeto JSON por id de campo. Remover um campo remove a chave dele de todos os itens
+(`custom - '<id>'`); remover um estado ou um tipo apaga em cascata as transições e os campos do tipo.
