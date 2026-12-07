@@ -5,12 +5,15 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import type { ProjectDetailDto, WorkItemSummaryDto } from '../models'
 import { useCreateItem } from '../hooks/useProjects'
 import { processLookup } from '../lib/process'
+import { fromFormValue, toFormValue, typeFields, type CustomFormValue } from '../lib/customFields'
 import { ItemTypeMark } from './ProcessMarks'
+import { CustomFieldItem } from './CustomFieldInput'
 
 interface ItemForm {
   itemTypeId: string
   title: string
   parentId?: string
+  custom?: Record<string, CustomFormValue>
 }
 
 interface ItemFormModalProps {
@@ -33,23 +36,34 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
   const enabledTypes = detail.types.filter((type) => type.isEnabled)
   const typeId = Form.useWatch('itemTypeId', form)
   const parents = typeId ? lookup.parentsFor(typeId, items) : []
+  const custom = typeFields(lookup.types.get(typeId), detail.fields)
+  // A type's fields start on its defaults.
+  const defaults = (id: string | undefined) =>
+    Object.fromEntries(typeFields(id ? lookup.types.get(id) : undefined, detail.fields).map((tf) => [tf.fieldId, toFormValue(tf.field.type, tf.defaultValue)]))
 
   useEffect(() => {
     if (!open) return
     form.resetFields()
     const typeForParent = parent && enabledTypes.find((type) => type.allowedParentTypeIds.includes(parent.itemTypeId))
-    form.setFieldsValue({
-      itemTypeId: (typeForParent ?? enabledTypes.find((type) => type.allowedParentTypeIds.length === 0) ?? enabledTypes[0])?.id,
-      parentId: typeForParent ? parent!.id : undefined,
-    })
+    const itemTypeId = (typeForParent ?? enabledTypes.find((type) => type.allowedParentTypeIds.length === 0) ?? enabledTypes[0])?.id
+    form.setFieldsValue({ itemTypeId, parentId: typeForParent ? parent!.id : undefined, custom: defaults(itemTypeId) })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, parent])
 
   async function save(values: ItemForm) {
+    // Every field of the type is sent, null included, so one the user cleared doesn't fall back to its default.
+    const customValues = Object.fromEntries(custom.map((tf) => [tf.fieldId, fromFormValue(tf.field.type, values.custom?.[tf.fieldId])]))
     try {
       const item = await create.mutateAsync({
         projectKey: detail.project.key,
-        body: { itemTypeId: values.itemTypeId, title: values.title.trim(), parentId: values.parentId ?? null },
+        body: {
+          itemTypeId: values.itemTypeId,
+          title: values.title.trim(),
+          parentId: values.parentId ?? null,
+          // The type's description template is where a new item's description starts.
+          description: lookup.types.get(values.itemTypeId)?.descriptionTemplate ?? null,
+          custom: customValues,
+        },
       })
       message.success(t('projects.items.created', { key: item.key }))
       onCreated(item.key)
@@ -68,11 +82,12 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
       onOk={() => form.submit()}
       onCancel={onClose}
       destroyOnHidden
+      styles={{ body: { maxHeight: 'calc(100dvh - 260px)', overflowY: 'auto', paddingRight: 8 } }}
     >
       <Form form={form} layout="vertical" onFinish={save}>
         <Form.Item name="itemTypeId" label={t('projects.items.type')} rules={[{ required: true }]}>
           <Select
-            onChange={() => form.setFieldValue('parentId', undefined)}
+            onChange={(id: string) => form.setFieldsValue({ parentId: undefined, custom: defaults(id) })}
             options={enabledTypes.map((type) => ({
               value: type.id,
               label: (
@@ -97,6 +112,9 @@ export function ItemFormModal({ open, detail, items, parent, onClose, onCreated 
             />
           </Form.Item>
         )}
+        {custom.map((tf) => (
+          <CustomFieldItem key={tf.fieldId} tf={tf} />
+        ))}
       </Form>
     </Modal>
   )

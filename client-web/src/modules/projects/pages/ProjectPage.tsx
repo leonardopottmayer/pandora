@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Input, Result, Select, Skeleton, Table, Typography, theme } from 'antd'
+import { App, Button, Dropdown, Input, Result, Select, Skeleton, Space, Table, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { EllipsisOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, PlusOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { WorkItemSummaryDto } from '../models'
@@ -129,11 +129,18 @@ export function ProjectPage() {
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
-        {canWrite && (
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating({ parent: null })}>
-            {t('projects.items.new')}
-          </Button>
-        )}
+        <Space wrap>
+          {detail.project.role === 'admin' && (
+            <Link to={`/projects/${key}/settings/process`}>
+              <Button icon={<SettingOutlined />}>{t('projects.process.title')}</Button>
+            </Link>
+          )}
+          {canWrite && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating({ parent: null })}>
+              {t('projects.items.new')}
+            </Button>
+          )}
+        </Space>
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-3">

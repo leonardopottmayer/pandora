@@ -76,7 +76,7 @@ export function ItemDrawer({ itemKey, detail, items, onClose, onOpen }: ItemDraw
             { key: 'discussion', label: t('projects.tabs.discussion'), children: <ItemDiscussionTab itemKey={item.key} isAdmin={detail.project.role === 'admin'} readOnly={readOnly} /> },
             { key: 'attachments', label: t('projects.tabs.attachments'), children: <ItemAttachmentsTab itemKey={item.key} readOnly={readOnly} /> },
             { key: 'links', label: t('projects.tabs.links'), children: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('projects.links.soon')} /> },
-            { key: 'history', label: t('projects.tabs.history'), children: <ItemHistoryTab itemKey={item.key} /> },
+            { key: 'history', label: t('projects.tabs.history'), children: <ItemHistoryTab itemKey={item.key} fields={detail.fields} /> },
           ]}
         />
       )}
