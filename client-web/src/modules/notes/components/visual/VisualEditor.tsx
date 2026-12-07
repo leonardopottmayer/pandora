@@ -52,6 +52,8 @@ import { menuTrigger, type MenuBridge, type MenuState } from './suggestions'
 import { VisualEditorContext, type VisualEditorContextValue } from './visualContext'
 import { AiTextPreview } from './AiTextPreview'
 import { AI_EDIT_META, aiTextTarget, applyAiText, type AiTextTarget } from '../../lib/aiText'
+// The editor's own styles, so it works outside the Notes page too (Projects items).
+import '../notes.css'
 
 export interface VisualEditorHandle {
   docId: string
