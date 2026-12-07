@@ -94,17 +94,24 @@ export function leafPaths(columns: BoardColumnDto[], prefix = ''): Map<string, s
   return paths
 }
 
-/** A column in the settings list: its depth and where it sits among its siblings. */
-export interface FlatColumn {
-  column: BoardColumnDto
+/** A node of an ordered tree (board columns, iterations). */
+export interface TreeNode<T> {
+  id: string
+  position: number
+  children: T[]
+}
+
+/** A column (or any tree node) in a settings list: its depth and where it sits among its siblings. */
+export interface FlatColumn<T extends TreeNode<T> = BoardColumnDto> {
+  column: T
   depth: number
-  parent: BoardColumnDto | null
-  siblings: BoardColumnDto[]
+  parent: T | null
+  siblings: T[]
   index: number
 }
 
 /** The column tree as an indented list, depth-first. */
-export function flattenColumns(columns: BoardColumnDto[], parent: BoardColumnDto | null = null, depth = 0): FlatColumn[] {
+export function flattenColumns<T extends TreeNode<T> = BoardColumnDto>(columns: T[], parent: T | null = null, depth = 0): FlatColumn<T>[] {
   const siblings = byPosition(columns)
   return siblings.flatMap((column, index) => [
     { column, depth, parent, siblings, index },
@@ -115,7 +122,7 @@ export function flattenColumns(columns: BoardColumnDto[], parent: BoardColumnDto
 export type ColumnTarget = { parentId: string | null; position: number }
 
 /** The moves a column can make in the settings list; null when it can't. */
-export function columnMoves(flat: FlatColumn[], entry: FlatColumn) {
+export function columnMoves<T extends TreeNode<T>>(flat: FlatColumn<T>[], entry: FlatColumn<T>) {
   const { parent, siblings, index } = entry
   const parentId = parent?.id ?? null
   const previous = siblings[index - 1]

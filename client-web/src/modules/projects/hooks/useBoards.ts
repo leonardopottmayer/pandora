@@ -1,14 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { projectKeys } from './queryKeys'
-import type { ColumnRequest, ColumnStateMapping, MoveCardRequest } from '../models'
+import type { BoardKind, ColumnRequest, ColumnStateMapping, MoveCardRequest } from '../models'
 import * as service from '../services/boards.service'
 
-export function useBoards(key: string) {
-  return useQuery({ queryKey: projectKeys.boards(key), queryFn: () => service.listBoards(key) })
+/** The project's boards, or only those of `kind`. */
+export function useBoards(key: string, kind?: BoardKind) {
+  return useQuery({
+    queryKey: projectKeys.boards(key),
+    queryFn: () => service.listBoards(key),
+    select: (boards) => (kind ? boards.filter((b) => b.kind === kind) : boards),
+  })
 }
 
-export function useBoard(key: string, id: string | undefined) {
-  return useQuery({ queryKey: projectKeys.board(key, id ?? ''), queryFn: () => service.getBoard(key, id!), enabled: !!id })
+export function useBoard(key: string, id: string | undefined, iterationId?: string) {
+  return useQuery({
+    queryKey: projectKeys.board(key, id ?? '', iterationId),
+    queryFn: () => service.getBoard(key, id!, iterationId),
+    enabled: !!id,
+  })
 }
 
 // A board change shows on the board list and the board; a card move changes the item too. The module refreshes.

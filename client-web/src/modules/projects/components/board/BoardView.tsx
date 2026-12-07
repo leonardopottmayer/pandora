@@ -8,18 +8,23 @@ import type { BoardCardDto, BoardColumnDto, BoardDto, ProjectDetailDto } from '.
 import { useMoveCard } from '../../hooks/useBoards'
 import { processLookup } from '../../lib/process'
 import { cellKey, groupCards, headerRows, laneName, leafColumns, leafPaths, resolveDrop, wip } from '../../lib/boards'
+import { dropNeighbours } from '../../lib/planning'
 import { BoardCard } from './BoardCard'
 
 const LEAF_WIDTH = 272
+
+/** Where the card lands among the cell's cards; the backend ranks it between them. */
+type RankAt = { afterItemId?: string; beforeItemId?: string }
 
 interface PendingMove {
   card: BoardCardDto
   columnId: string
   laneId: string
   reasons: string[]
+  rank?: RankAt
 }
 
-/** The kanban: nested column headers, lanes as rows, cards dragged between leaves and lanes. */
+/** The kanban: nested column headers, lanes as rows, cards dragged between leaves and lanes and reordered within one. */
 export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: ProjectDetailDto; onOpen: (itemKey: string) => void }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
@@ -41,12 +46,12 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
   const cardFields = detail.fields.filter((f) => board.cardFields.includes(f.id))
   const border = `1px solid ${token.colorBorderSecondary}`
 
-  async function send(card: BoardCardDto, columnId: string, laneId: string, chosen: string | null) {
+  async function send(card: BoardCardDto, columnId: string, laneId: string, chosen: string | null, rank?: RankAt) {
     try {
       await move.mutateAsync({
         key: board.projectKey,
         id: board.id,
-        body: { itemId: card.itemId, version: card.version, columnId, laneId, reason: chosen },
+        body: { itemId: card.itemId, version: card.version, columnId, laneId, reason: chosen, ...rank },
       })
     } catch (err) {
       // The board refetches either way (the hook invalidates on settle).
@@ -54,16 +59,29 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
     }
   }
 
-  function attempt(card: BoardCardDto, leaf: BoardColumnDto, laneId: string) {
+  function attempt(card: BoardCardDto, leaf: BoardColumnDto, laneId: string, rank?: RankAt) {
     const drop = resolveDrop(card, leaf, laneId, types.get(card.itemTypeId))
-    if (drop.kind === 'not-mapped') message.warning(t('projects.boards.notMapped'))
+    // Within its own cell only the order changes.
+    if (drop.kind === 'same') {
+      if (rank) void send(card, leaf.id, laneId, null, rank)
+    } else if (drop.kind === 'not-mapped') message.warning(t('projects.boards.notMapped'))
     else if (drop.kind === 'not-allowed') message.warning(t('projects.boards.notAllowed'))
     else if (drop.kind === 'move') {
       if (drop.reasons.length) {
         setReason(null)
-        setPending({ card, columnId: leaf.id, laneId, reasons: drop.reasons })
-      } else void send(card, leaf.id, laneId, null)
+        setPending({ card, columnId: leaf.id, laneId, reasons: drop.reasons, rank })
+      } else void send(card, leaf.id, laneId, null, rank)
     }
+  }
+
+  // Dropped on a card: within its cell the card takes that card's place, from elsewhere it goes right before it.
+  function dropOnCard(cellCards: BoardCardDto[], index: number, leaf: BoardColumnDto, laneId: string) {
+    if (!dragging) return
+    const from = cellCards.findIndex((c) => c.itemId === dragging.itemId)
+    if (from >= 0) {
+      const n = dropNeighbours(cellCards, from, index)
+      if (n) attempt(dragging, leaf, laneId, { afterItemId: n.after?.itemId, beforeItemId: n.before?.itemId })
+    } else attempt(dragging, leaf, laneId, { afterItemId: cellCards[index - 1]?.itemId, beforeItemId: cellCards[index].itemId })
   }
 
   const accepts = (leaf: BoardColumnDto, laneId: string) => {
@@ -189,28 +207,40 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
                         setDragging(null)
                       }}
                     >
-                      {(cells.get(cellKey(leaf.id, lane.id)) ?? []).map((card) => (
-                        <BoardCard
+                      {(cells.get(cellKey(leaf.id, lane.id)) ?? []).map((card, index, cellCards) => (
+                        <div
                           key={card.itemId}
-                          card={card}
-                          type={types.get(card.itemTypeId)}
-                          fields={board.cardFields}
-                          customFields={cardFields}
-                          dragging={dragging?.itemId === card.itemId}
-                          moveMenu={canMove ? moveMenu(card) : undefined}
-                          onDragStart={
-                            canMove
-                              ? (e) => {
-                                  // Firefox starts a drag only with data set.
-                                  e.dataTransfer.setData('text/plain', card.key)
-                                  e.dataTransfer.effectAllowed = 'move'
-                                  setDragging(card)
-                                }
-                              : undefined
-                          }
-                          onDragEnd={() => setDragging(null)}
-                          onOpen={() => onOpen(card.key)}
-                        />
+                          onDragOver={(e) => {
+                            if (target || cellCards.some((c) => c.itemId === dragging?.itemId)) e.preventDefault()
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            dropOnCard(cellCards, index, leaf, lane.id)
+                            setDragging(null)
+                          }}
+                        >
+                          <BoardCard
+                            card={card}
+                            type={types.get(card.itemTypeId)}
+                            fields={board.cardFields}
+                            customFields={cardFields}
+                            dragging={dragging?.itemId === card.itemId}
+                            moveMenu={canMove ? moveMenu(card) : undefined}
+                            onDragStart={
+                              canMove
+                                ? (e) => {
+                                    // Firefox starts a drag only with data set.
+                                    e.dataTransfer.setData('text/plain', card.key)
+                                    e.dataTransfer.effectAllowed = 'move'
+                                    setDragging(card)
+                                  }
+                                : undefined
+                            }
+                            onDragEnd={() => setDragging(null)}
+                            onOpen={() => onOpen(card.key)}
+                          />
+                        </div>
                       ))}
                     </div>
                   )
@@ -229,7 +259,7 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
         confirmLoading={move.isPending}
         onCancel={() => setPending(null)}
         onOk={async () => {
-          if (pending) await send(pending.card, pending.columnId, pending.laneId, reason)
+          if (pending) await send(pending.card, pending.columnId, pending.laneId, reason, pending.rank)
           setPending(null)
         }}
         width={400}

@@ -57,6 +57,10 @@ export const router = createBrowserRouter([
       { path: 'projects/:key', lazy: page(() => import('@/modules/projects/pages/ProjectPage'), 'ProjectPage') },
       { path: 'projects/:key/boards', lazy: page(() => import('@/modules/projects/pages/BoardPage'), 'BoardPage') },
       { path: 'projects/:key/boards/:boardId', lazy: page(() => import('@/modules/projects/pages/BoardPage'), 'BoardPage') },
+      { path: 'projects/:key/backlog', lazy: page(() => import('@/modules/projects/pages/BacklogPage'), 'BacklogPage') },
+      { path: 'projects/:key/backlog/:levelId', lazy: page(() => import('@/modules/projects/pages/BacklogPage'), 'BacklogPage') },
+      { path: 'projects/:key/sprints', lazy: page(() => import('@/modules/projects/pages/SprintsPage'), 'SprintsPage') },
+      { path: 'projects/:key/sprints/:iterationId', lazy: page(() => import('@/modules/projects/pages/SprintsPage'), 'SprintsPage') },
       { path: 'projects/:key/settings/process', lazy: page(() => import('@/modules/projects/pages/ProcessSettingsPage'), 'ProcessSettingsPage') },
 
       // Finances (telas reais substituem o placeholder conforme cada area e implementada)

@@ -68,6 +68,7 @@ describe('ItemDetailsTab', () => {
         sent = (await request.json()) as Record<string, unknown>
         return HttpResponse.json(item)
       }),
+      http.get(`${TEST_API_BASE}/api/v1.0/projects/PAN/iterations`, () => HttpResponse.json({ success: true, data: [] })),
     )
     renderWithProviders(<ItemDetailsTab item={item} detail={detail} items={[]} readOnly={false} />)
 
@@ -93,6 +94,7 @@ describe('ItemDetailsTab', () => {
   })
 
   it('refuses to save without a required custom field', async () => {
+    server.use(http.get(`${TEST_API_BASE}/api/v1.0/projects/PAN/iterations`, () => HttpResponse.json({ success: true, data: [] })))
     renderWithProviders(<ItemDetailsTab item={item} detail={detail} items={[]} readOnly={false} />)
 
     await userEvent.clear(screen.getByRole('textbox', { name: 'Risk' }))

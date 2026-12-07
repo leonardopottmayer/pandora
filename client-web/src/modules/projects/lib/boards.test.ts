@@ -88,6 +88,7 @@ const card = (extra: Partial<BoardCardDto> = {}): BoardCardDto => ({
   columnId: 'release',
   laneId: 'lane',
   version: 1,
+  rank: 'a',
   assigneeId: null,
   tags: [],
   storyPoints: null,

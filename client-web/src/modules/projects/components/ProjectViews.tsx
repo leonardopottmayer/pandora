@@ -2,19 +2,19 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Segmented } from 'antd'
 
-/** The project's sub-navigation: its items as a tree, or its boards. */
-export function ProjectViews({ projectKey, current }: { projectKey: string; current: 'items' | 'boards' }) {
+type View = 'items' | 'backlog' | 'boards' | 'sprints'
+
+/** The project's sub-navigation: its items as a tree, its backlogs, its boards or its sprints. */
+export function ProjectViews({ projectKey, current }: { projectKey: string; current: View }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const views: View[] = ['items', 'backlog', 'boards', 'sprints']
   return (
     <Segmented
       className="w-fit"
       value={current}
-      options={[
-        { value: 'items', label: t('projects.views.items') },
-        { value: 'boards', label: t('projects.views.boards') },
-      ]}
-      onChange={(v) => navigate(v === 'items' ? `/projects/${projectKey}` : `/projects/${projectKey}/boards`)}
+      options={views.map((v) => ({ value: v, label: t(`projects.views.${v}`) }))}
+      onChange={(v) => navigate(v === 'items' ? `/projects/${projectKey}` : `/projects/${projectKey}/${v}`)}
     />
   )
 }

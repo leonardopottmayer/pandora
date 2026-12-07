@@ -22,7 +22,8 @@ export function BoardPage() {
   const [params, setParams] = useSearchParams()
   const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
-  const { data: boards } = useBoards(key)
+  // The sprint board lives on the Sprints view.
+  const { data: boards } = useBoards(key, 'kanban')
   const { data: board, isError: boardError } = useBoard(key, boardId)
   const { data: items = [] } = useItems(key)
   const [settingsOpen, setSettingsOpen] = useState(false)
