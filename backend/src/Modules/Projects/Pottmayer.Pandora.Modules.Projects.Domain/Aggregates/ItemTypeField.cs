@@ -13,4 +13,8 @@ public sealed class ItemTypeField
     public int Position { get; private set; }
 
     private ItemTypeField() { }
+
+    /// <param name="defaultValue">JSON already checked against the field (<c>FieldRules.TryNormalize</c>); null for none.</param>
+    public static ItemTypeField Create(Guid itemTypeId, Guid fieldId, bool isRequired, string? defaultValue, int position) =>
+        new() { ItemTypeId = itemTypeId, FieldId = fieldId, IsRequired = isRequired, DefaultValue = defaultValue, Position = position };
 }

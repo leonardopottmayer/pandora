@@ -1,5 +1,9 @@
+using System.Text.Json;
+using Pottmayer.Pandora.Modules.Projects.Domain.Errors;
+using Pottmayer.Pandora.Modules.Projects.Domain.Fields;
 using Pottmayer.Pandora.Modules.Projects.Domain.ValueObjects;
 using Pottmayer.Tars.Core.Ddd;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
 
 namespace Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
 
@@ -19,4 +23,36 @@ public sealed class CustomField : AggregateRoot<Guid>
     public DateTimeOffset CreatedAt { get; private set; }
 
     private CustomField() { }
+
+    public static Result<CustomField> Create(
+        Guid projectId, string name, FieldType type, JsonElement config, int position, TimeProvider timeProvider)
+    {
+        var field = new CustomField
+        {
+            Id = Guid.CreateVersion7(), ProjectId = projectId, Type = type, Position = position, CreatedAt = timeProvider.GetUtcNow(),
+        };
+        if ((field.Rename(name) ?? field.SetConfig(config)) is { } error) return Result<CustomField>.Failure([error]);
+        return Result<CustomField>.Success(field);
+    }
+
+    public Error? Rename(string? name)
+    {
+        if (CleanName(name) is not { } clean) return FieldErrors.InvalidName;
+        Name = clean;
+        return null;
+    }
+
+    /// <summary>Replaces the settings; the type never changes, so they are checked against it.</summary>
+    public Error? SetConfig(JsonElement config)
+    {
+        if (FieldRules.NormalizeConfig(Type, config) is not { } normalized) return FieldErrors.InvalidConfig;
+        Config = normalized;
+        return null;
+    }
+
+    public void MoveTo(int position) => Position = position;
+
+    /// <summary>The name as stored, or null when it is empty or longer than <see cref="NameMaxLength"/>.</summary>
+    public static string? CleanName(string? name) =>
+        name?.Trim() is { Length: > 0 and <= NameMaxLength } trimmed ? trimmed : null;
 }

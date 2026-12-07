@@ -11,4 +11,10 @@ public interface ICustomFieldRepository : IStandardRepository<CustomField, Guid>
 
     /// <summary>The custom fields on every type of the project, in each type's order.</summary>
     Task<IReadOnlyList<ItemTypeField>> ListTypeFieldsAsync(Guid projectId, CancellationToken ct = default);
+
+    /// <summary>Replaces the fields on a type with <paramref name="fields"/>.</summary>
+    Task ReplaceTypeFieldsAsync(Guid itemTypeId, IReadOnlyList<ItemTypeField> fields, CancellationToken ct = default);
+
+    /// <summary>Takes a field's value out of every item of the project (prj012 <c>custom</c>).</summary>
+    Task RemoveValuesAsync(Guid projectId, Guid fieldId, CancellationToken ct = default);
 }
