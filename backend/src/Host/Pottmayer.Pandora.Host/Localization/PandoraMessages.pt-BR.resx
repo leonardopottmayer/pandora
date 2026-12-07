@@ -449,4 +449,49 @@
   <data name="Items.InvalidBulk" xml:space="preserve">
     <value>Uma edição em massa aceita de 1 a 500 itens e só limpa os campos permitidos.</value>
   </data>
+  <data name="Reports.InvalidRange" xml:space="preserve">
+    <value>O início do período não pode ser depois do fim.</value>
+  </data>
+  <data name="Reports.RangeTooLong" xml:space="preserve">
+    <value>Um relatório cobre no máximo 366 dias.</value>
+  </data>
+  <data name="Reports.InvalidMetric" xml:space="preserve">
+    <value>A métrica deve ser pontos, horas ou quantidade.</value>
+  </data>
+  <data name="Reports.NotASprint" xml:space="preserve">
+    <value>A iteração não tem datas de início e fim.</value>
+  </data>
+  <data name="Reports.SprintOrRelease" xml:space="preserve">
+    <value>Informe uma sprint ou uma release, não as duas.</value>
+  </data>
+  <data name="Reports.InvalidCount" xml:space="preserve">
+    <value>O número de sprints deve ficar entre 1 e 20.</value>
+  </data>
+  <data name="Reports.InvalidChart" xml:space="preserve">
+    <value>O gráfico deve ser pizza, barras, barras empilhadas, tabela dinâmica ou tendência.</value>
+  </data>
+  <data name="Reports.InvalidGroupBy" xml:space="preserve">
+    <value>Este campo não agrupa um gráfico, ou foi dada uma divisão a um gráfico que não a aceita.</value>
+  </data>
+  <data name="Reports.InvalidAggregate" xml:space="preserve">
+    <value>A agregação deve ser contagem ou soma de um campo numérico.</value>
+  </data>
+  <data name="Reports.NoCurrentSprint" xml:space="preserve">
+    <value>O projeto não tem sprint ativa.</value>
+  </data>
+  <data name="Dashboards.NotFound" xml:space="preserve">
+    <value>O dashboard não foi encontrado.</value>
+  </data>
+  <data name="Dashboards.InvalidName" xml:space="preserve">
+    <value>O nome deve ter de 1 a 100 caracteres.</value>
+  </data>
+  <data name="Dashboards.NameTaken" xml:space="preserve">
+    <value>Você já tem um dashboard com esse nome neste projeto.</value>
+  </data>
+  <data name="Dashboards.TooManyWidgets" xml:space="preserve">
+    <value>Um dashboard tem no máximo 30 widgets.</value>
+  </data>
+  <data name="Dashboards.InvalidWidget" xml:space="preserve">
+    <value>O widget {0} é inválido: confira a configuração dele.</value>
+  </data>
 </root>

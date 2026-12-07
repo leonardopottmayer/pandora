@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
 using Pottmayer.Pandora.Modules.Projects.Application.Services;
@@ -12,17 +13,18 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.SaveQuery;
 
-public sealed class SaveQueryCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider) : CommandHandlerBase<SaveQueryCommand, SavedQueryDto>
+public sealed class SaveQueryCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, IEffectiveTimeZoneResolver zones) : CommandHandlerBase<SaveQueryCommand, SavedQueryDto>
 {
     protected override async Task<Result<SavedQueryDto>> HandleAsync(SaveQueryCommand request, CancellationToken ct)
     {
         var input = request.Input;
+        var (_, today) = await QueryRunner.ClockAsync(zones, timeProvider, input.UserId, ct);
         var result = await factory.ExecuteAsync(ProjectsModule.DatabaseKey, async (ctx, token) =>
         {
             var access = await ProjectAccess.RequireAsync(ctx, input.Key, input.UserId, ProjectRole.Reader, token);
             if (access.IsFailure) return Result<SavedQueryDto>.Failure([.. access.Errors]);
             var project = access.Value!;
-            var scope = await QueryRunner.LoadScopeAsync(ctx, project, input.UserId, QueryRunner.Today(timeProvider), token);
+            var scope = await QueryRunner.LoadScopeAsync(ctx, project, input.UserId, today, token);
             if (QueryCompiler.Compile(input.Query, scope) is { IsFailure: true } invalid) return Result<SavedQueryDto>.Failure([.. invalid.Errors]);
 
             var queries = ctx.AcquireRepository<ISavedQueryRepository>();

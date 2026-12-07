@@ -31,7 +31,9 @@ public sealed class QueryTools(ISender sender, IUserContextAccessor<UserData> us
     private const string TextHint =
         "The query as text, such as: type = Bug and state in category (proposed, in-progress) and assignee = @me and iteration = @current-sprint order by priority, rank. " +
         "Operators: = != < <= > >= in (a, b), not in, contains, not contains, starts with, between a and b, is empty, is not empty, under, was ever, changed since, matches (...); " +
-        "and / or / not with parentheses. Macros: @me, @today, @today-7, @current-sprint. Custom fields by name, quoted when they have spaces.";
+        "and / or / not with parentheses. Macros: @me, @today, @today-7, @current-sprint. Custom fields by name, quoted when they have spaces. " +
+        "Fields include area and iteration (paths, with under), release (name) and linked:<kind> matches (...), kinds related, blocks, blocked-by, " +
+        "duplicates, duplicated-by, predecessor, successor.";
 
     private const string QueryHint =
         "The query as a tree: { filter, sort, columns, groupBy, mode }. filter nodes are { and: [...] }, { or: [...] }, { not: node } or " +

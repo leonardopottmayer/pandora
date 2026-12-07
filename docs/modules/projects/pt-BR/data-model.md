@@ -21,6 +21,7 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj011_release` | Uma release | `project_id`, `name` (único ignorando maiúsculas), `target_date`, `state` (planned/released/archived), `description` |
 | `prj013_item_link` | Um vínculo | PK (`from_item_id`, `to_item_id`, `kind`: related/blocks/duplicates/predecessor); `related` guardado uma vez |
 | `prj022_saved_query` | Uma consulta salva | `project_id`, `owner_id`, `name`, `query` jsonb, `is_shared` |
+| `prj025_dashboard` | Um dashboard | `project_id` (cascade), `owner_id`, `name` (único por dono e projeto, sem diferenciar maiúsculas), `is_shared`, `widgets` jsonb (`[{ id, kind, title, x, y, w, h, config }]`) |
 | `prj010_iteration` | Uma iteração (sprint quando tem datas) | `project_id`, `parent_id` (a árvore), `name`, `start_date`, `end_date`, `goal`, `state` (planned/active/closed), `days_off` date[] (equipe), `position` |
 | `prj021_capacity` | A capacidade de um membro numa sprint | PK (`iteration_id`, `user_id`), `hours_per_day`, `days_off` date[] |
 | `prj016_board` | Um board | `project_id`, `backlog_level_id`, `kind` (kanban/sprint; um board de sprint por projeto), `name`, `card_fields` text[], `filter` jsonb, `style_rules` jsonb, `is_default` (um por nível), `position` |

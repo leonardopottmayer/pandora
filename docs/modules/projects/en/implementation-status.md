@@ -58,16 +58,29 @@
 - Bulk edit from query results and the backlog: all or nothing, one history entry per changed item.
 - Links between items (related, blocks, duplicates, predecessor) and the Links tab; areas (tree) and releases on
   items; board filters and style rules as query trees.
-- 20 more MCP tools (82 in the module).
+- 20 more MCP tools (82 in the module then).
 - Tests: unit tests of the parser, formatter and evaluator; integration tests of queries (the "my open bugs in the
   current sprint" goal through REST and MCP), saved queries, board filters and styles, areas, releases, links and
   bulk edit; frontend tests of the query and bulk helpers, the filter builder and the bulk edit drawer.
+
+## Built — J6 (2026-12-07)
+
+- Reports replayed from the item history in the caller's zone (no snapshots): burndown and burnup of a sprint or a
+  release, velocity, cumulative flow, lead and cycle time, bug trend; charts of a saved query (pie, bars, stacked
+  bars, pivot, trend). `@today` and `@current-sprint` in queries now use the caller's zone too (board style rules
+  still use UTC).
+- Dashboards (`prj025_dashboard`): personal or shared, up to 30 widgets on a 12-column grid, duplicate; a shared
+  dashboard uses only shared saved queries.
+- Roadmap: a level's items on a timeline with releases, today and dependencies.
+- 12 more MCP tools (94 in the module); `projects_get_dashboard` returns every widget's numbers.
+- Tests: unit tests of the timeline replay and each report, dashboard rules; integration tests of every report
+  through REST and MCP (same numbers), the goal dashboard (burndown + velocity, a query chart that changes when an
+  item moves), sharing, duplicate, roadmap; frontend tests of the report helpers, the widget editor and the grid.
 
 ## Not yet
 
 | Step | What |
 |---|---|
-| J6 | Reports, charts, dashboards, roadmap |
 | J7 | Members: inviting people, assignees from the members |
 
 OData sets for the module come with the OData project

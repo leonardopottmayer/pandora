@@ -32,7 +32,7 @@ organized by module plus a few cross-cutting concerns.
   | [Goals](modules/goals/README.md) | G1–G3 implemented (manual goals, Finances sources, reminders and Assistant); G4 postponed | Habits, limits and targets with a deadline: entries on any day, pace, streaks, history, Telegram reminders |
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
   | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
-  | [Projects](modules/projects/README.md) | J1 built (projects, item tree, comments, attachments, history, MCP); J2–J7 planned | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
+  | [Projects](modules/projects/README.md) | J1–J6 built (items, workflows, boards, sprints, queries, reports and dashboards, MCP); J7+ planned | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
 
 - **A cross-cutting decision** that no single module owns:
   - [Messaging architecture](architecture/en/messaging.md) — the in-process outbox, why there is no broker, idempotency, what does *not* go through the bus.

@@ -61,16 +61,30 @@
 - Edição em massa a partir dos resultados e do backlog: tudo ou nada, um registro no histórico por item alterado.
 - Vínculos entre itens (relacionado, bloqueia, duplica, predecessor) e a aba Vínculos; áreas (árvore) e releases
   nos itens; filtro e regras de estilo dos boards como árvores de consulta.
-- Mais 20 tools MCP (82 no módulo).
+- Mais 20 tools MCP (82 no módulo naquela etapa).
 - Testes: unitários do parser, do formatador e do avaliador; de integração das consultas (o objetivo "meus bugs
   abertos na sprint atual" por REST e MCP), consultas salvas, filtros e estilos de board, áreas, releases,
   vínculos e edição em massa; testes do frontend dos helpers de consulta e de massa, do construtor e do drawer.
+
+## Construído — J6 (2026-12-07)
+
+- Relatórios refeitos a partir do histórico dos itens no fuso de quem pede (sem snapshots): burndown e burnup de uma
+  sprint ou release, velocidade, fluxo cumulativo, lead e cycle time, tendência de bugs; gráficos de uma consulta
+  salva (pizza, barras, barras empilhadas, tabela dinâmica, tendência). `@today` e `@current-sprint` nas consultas
+  agora também usam o fuso de quem pede (as regras de estilo dos boards continuam em UTC).
+- Dashboards (`prj025_dashboard`): pessoais ou compartilhados, até 30 widgets numa grade de 12 colunas, duplicar; um
+  dashboard compartilhado só usa consultas salvas compartilhadas.
+- Roadmap: os itens de um nível numa linha do tempo, com releases, hoje e dependências.
+- Mais 12 tools MCP (94 no módulo); `projects_get_dashboard` devolve os números de cada widget.
+- Testes: unitários da reconstrução do histórico e de cada relatório, regras do dashboard; de integração de cada
+  relatório por REST e MCP (mesmos números), o dashboard do objetivo (burndown + velocidade, um gráfico de consulta
+  que muda quando um item se move), compartilhamento, duplicar, roadmap; testes do frontend dos helpers de
+  relatório, do editor de widget e da grade.
 
 ## Ainda não
 
 | Etapa | O quê |
 |---|---|
-| J6 | Relatórios, gráficos, dashboards, roadmap |
 | J7 | Membros: convidar pessoas, responsáveis a partir dos membros |
 
 A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor até a J7.

@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using System.Text.Json;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
@@ -13,11 +14,12 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Commands.UpdateBoard;
 
-public sealed class UpdateBoardCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider) : CommandHandlerBase<UpdateBoardCommand, BoardDto>
+public sealed class UpdateBoardCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, IEffectiveTimeZoneResolver zones) : CommandHandlerBase<UpdateBoardCommand, BoardDto>
 {
     protected override async Task<Result<BoardDto>> HandleAsync(UpdateBoardCommand request, CancellationToken ct)
     {
         var input = request.Input;
+        var (_, today) = await QueryRunner.ClockAsync(zones, timeProvider, input.UserId, ct);
         var result = await factory.ExecuteAsync(ProjectsModule.DatabaseKey, async (ctx, token) =>
         {
             var loaded = await BoardEditor.RequireBoardAsync(ctx, input.Key, input.UserId, input.BoardId, ProjectRole.Admin, token);
@@ -28,7 +30,7 @@ public sealed class UpdateBoardCommandHandler(IUnitOfWorkFactory factory, TimePr
             var rules = input.StyleRules ?? [];
             if (rules.Count > Board.MaxStyleRules || rules.Any(r => r.Filter is null || !ItemType.IsColor(r.Color?.Trim())))
                 return Result<BoardDto>.Failure([BoardErrors.InvalidStyleRule]);
-            var scope = await QueryRunner.LoadScopeAsync(ctx, project, input.UserId, QueryRunner.Today(timeProvider), token);
+            var scope = await QueryRunner.LoadScopeAsync(ctx, project, input.UserId, today, token);
             foreach (var node in rules.Select(r => r.Filter).Prepend(input.Filter).OfType<QueryNode>())
                 if (QueryCompiler.Compile(new Query(node), scope) is { IsFailure: true } invalid) return Result<BoardDto>.Failure([.. invalid.Errors]);
 

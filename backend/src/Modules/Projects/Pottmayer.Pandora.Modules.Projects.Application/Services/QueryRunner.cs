@@ -1,9 +1,11 @@
 using System.Globalization;
+using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
 using Pottmayer.Pandora.Modules.Projects.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Projects.Domain.Errors;
 using Pottmayer.Pandora.Modules.Projects.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Projects.Domain.Querying;
+using Pottmayer.Pandora.Modules.Projects.Domain.Reporting;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.DataContext;
 
@@ -17,8 +19,16 @@ public static class QueryRunner
 {
     public const int MaxRows = 1000;
 
-    /// <summary>The date @today means. ponytail: the UTC date; use the user's time zone (Identity) when it matters.</summary>
+    /// <summary>The UTC date. Only where no user's zone is at hand (board style rules); queries use <see cref="ClockAsync"/>.</summary>
     public static DateOnly Today(TimeProvider timeProvider) => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+
+    /// <summary>The caller's effective time zone and today in it: what @today and every report day mean (ADR 0007).</summary>
+    public static async Task<(TimeZoneInfo Zone, DateOnly Today)> ClockAsync(
+        IEffectiveTimeZoneResolver zones, TimeProvider timeProvider, Guid userId, CancellationToken ct)
+    {
+        var zone = await zones.ResolveAsync(userId, null, ct);
+        return (zone, ItemTimeline.DayOf(timeProvider.GetUtcNow(), zone));
+    }
 
     public static async Task<QueryScope> LoadScopeAsync(IDataContext ctx, Project project, Guid userId, DateOnly today, CancellationToken ct)
     {

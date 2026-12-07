@@ -449,4 +449,49 @@
   <data name="Items.InvalidBulk" xml:space="preserve">
     <value>A bulk edit takes 1 to 500 item keys and only the fields it can clear.</value>
   </data>
+  <data name="Reports.InvalidRange" xml:space="preserve">
+    <value>The start of the range must not be after its end.</value>
+  </data>
+  <data name="Reports.RangeTooLong" xml:space="preserve">
+    <value>A report covers at most 366 days.</value>
+  </data>
+  <data name="Reports.InvalidMetric" xml:space="preserve">
+    <value>The metric must be points, hours or count.</value>
+  </data>
+  <data name="Reports.NotASprint" xml:space="preserve">
+    <value>The iteration has no start and end dates.</value>
+  </data>
+  <data name="Reports.SprintOrRelease" xml:space="preserve">
+    <value>Give either a sprint or a release, not both.</value>
+  </data>
+  <data name="Reports.InvalidCount" xml:space="preserve">
+    <value>The number of sprints must be between 1 and 20.</value>
+  </data>
+  <data name="Reports.InvalidChart" xml:space="preserve">
+    <value>The chart must be pie, bar, stacked-bar, pivot or trend.</value>
+  </data>
+  <data name="Reports.InvalidGroupBy" xml:space="preserve">
+    <value>This field cannot group a chart, or a split was given to a chart that takes none.</value>
+  </data>
+  <data name="Reports.InvalidAggregate" xml:space="preserve">
+    <value>The aggregate must be count or sum: followed by a number field.</value>
+  </data>
+  <data name="Reports.NoCurrentSprint" xml:space="preserve">
+    <value>The project has no active sprint.</value>
+  </data>
+  <data name="Dashboards.NotFound" xml:space="preserve">
+    <value>The dashboard was not found.</value>
+  </data>
+  <data name="Dashboards.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="Dashboards.NameTaken" xml:space="preserve">
+    <value>You already have a dashboard with this name in this project.</value>
+  </data>
+  <data name="Dashboards.TooManyWidgets" xml:space="preserve">
+    <value>A dashboard has at most 30 widgets.</value>
+  </data>
+  <data name="Dashboards.InvalidWidget" xml:space="preserve">
+    <value>The widget {0} is invalid: {1}.</value>
+  </data>
 </root>

@@ -23,5 +23,7 @@ public static class PresentationDI
                .WithTools<PlanningTools>(TarsMcpJson.SerializerOptions)
                .WithTools<QueryTools>(TarsMcpJson.SerializerOptions)
                .WithTools<LinkTools>(TarsMcpJson.SerializerOptions)
-               .WithTools<AreaReleaseTools>(TarsMcpJson.SerializerOptions);
+               .WithTools<AreaReleaseTools>(TarsMcpJson.SerializerOptions)
+               .WithTools<ReportTools>(TarsMcpJson.SerializerOptions)
+               .WithTools<DashboardTools>(TarsMcpJson.SerializerOptions);
 }

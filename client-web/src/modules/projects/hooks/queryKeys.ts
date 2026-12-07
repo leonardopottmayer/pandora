@@ -14,4 +14,9 @@ export const projectKeys = {
   areas: (projectKey: string) => [...projectKeys.all, 'areas', projectKey] as const,
   releases: (projectKey: string) => [...projectKeys.all, 'releases', projectKey] as const,
   savedQueries: (projectKey: string) => [...projectKeys.all, 'savedQueries', projectKey] as const,
+  // Under `all`, so every item, board, bulk and sprint change (which refreshes `all`) refreshes the reports too.
+  report: (projectKey: string, request: unknown) => [...projectKeys.all, 'report', projectKey, request] as const,
+  roadmap: (projectKey: string, levelId: string | undefined) => [...projectKeys.all, 'roadmap', projectKey, levelId ?? null] as const,
+  dashboards: (projectKey: string) => [...projectKeys.all, 'dashboards', projectKey] as const,
+  dashboard: (projectKey: string, id: string) => [...projectKeys.dashboards(projectKey), id] as const,
 }

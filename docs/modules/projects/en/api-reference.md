@@ -103,16 +103,34 @@ Items take `areaId` and `releaseId`; `PUT /{key}/boards/{boardId}` takes `filter
 `styleColor`. The query tree, fields, operators and text syntax are in
 [ADR 0006](../../../projects/2026-12-06-projects-module/adr/0006-queries.md) and the [J5 contract](../../../projects/2026-12-06-projects-module/contracts/j5-contract.md).
 
+### Reports, dashboards, roadmap (J6)
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/{key}/reports/burndown` | Per day of a sprint (`iterationId`, or `current=true`) or up to a release (`releaseId`): remaining, completed, scope and the ideal line; `metric` points, hours or count |
+| GET | `/{key}/reports/velocity` | The last `count` closed sprints: committed and completed, and the average |
+| GET | `/{key}/reports/cumulative-flow` | Per day from `from` to `to`: items in each category; narrowed by `levelId` or `savedQueryId` |
+| GET | `/{key}/reports/lead-cycle` | Items completed in the window: lead and cycle days, with p50/p85/p95 and average |
+| GET | `/{key}/reports/trend` | Per week: opened, closed and still open (default text `type = Bug`, or a saved query) |
+| POST | `/{key}/reports/query-chart` | A saved query (or `query`/`text`) as a chart: `pie`, `bar`, `stacked-bar`, `pivot` (grouped by `groupBy`, split by `splitBy`, `count` or `sum:<field>`) or `trend` (the matches' flow in `flow`) |
+| GET, POST, PUT, DELETE | `/{key}/dashboards[/{id}]` | Mine and the shared ones; the owner edits the name, sharing and the whole widget list (≤ 30 on a 12-column grid) |
+| POST | `/{key}/dashboards/{id}/duplicate` | A personal copy ("X (copy)") |
+| GET | `/{key}/roadmap` | A level's items (`levelId`, default the top one) with dates, their dependencies and the releases |
+
+Reports replay each item's history day by day in the caller's time zone; an item counts as done in a `completed`
+state ([ADR 0007](../../../projects/2026-12-06-projects-module/adr/0007-reports-from-history.md), [J6 contract](../../../projects/2026-12-06-projects-module/contracts/j6-contract.md)). Windows are capped at 366 days. A shared dashboard may only use
+shared saved queries.
+
 Errors: `Projects.NotFound` (also for a non-member), `Projects.Forbidden` (role too low),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,
 `Items.NotCommentAuthor`, `Items.FileTooLarge`, `Items.TransitionNotAllowed`, `Items.InvalidReason`,
-`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*`, `Boards.*`, `Iterations.*`, `Queries.*`, `Links.*`, `Areas.*` and `Releases.*` errors
+`Items.UnknownField`, `Items.FieldRequired`, `Items.InvalidFieldValue`, the `Process.*`, `Fields.*`, `Boards.*`, `Iterations.*`, `Queries.*`, `Links.*`, `Areas.*`, `Releases.*`, `Reports.*` and `Dashboards.*` errors
 (`Process.CategoryRequired`, `Process.TypeInUse`, `Process.LevelInUse`, `Fields.NameTaken`, `Boards.ColumnNotMapped`, `Boards.DefaultBoard`…) and the validation
 errors of each field. Validation errors answer 422, conflicts 409.
 
 ## MCP tools
 
-In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`, `PlanningTools`); text arguments are plain text,
+In `Presentation/Mcp` (`ProjectTools`, `ItemTools`, `ProcessTools`, `FieldTools`, `BoardTools`, `PlanningTools`, `QueryTools`, `LinkTools`, `AreaReleaseTools`, `ReportTools`, `DashboardTools`); text arguments are plain text,
 turned into blocks.
 
 | Tool | What |
@@ -140,3 +158,5 @@ turned into blocks.
 | `projects_run_query`, `projects_parse_query`, `projects_list_saved_queries`, `projects_run_saved_query`, `projects_save_query`, `projects_update_saved_query`, `projects_delete_saved_query` | Queries by tree or text; saved queries |
 | `projects_bulk_edit`, `projects_list_links`, `projects_add_link`, `projects_remove_link` | Bulk edit; links |
 | `projects_list_areas`, `projects_create_area`, `projects_update_area`, `projects_move_area`, `projects_delete_area`, `projects_list_releases`, `projects_create_release`, `projects_update_release`, `projects_delete_release` | Areas and releases |
+| `projects_get_burndown`, `projects_get_velocity`, `projects_get_cumulative_flow`, `projects_get_lead_cycle_time`, `projects_get_trend`, `projects_run_query_chart` | Reports as numbers |
+| `projects_list_dashboards`, `projects_get_dashboard`, `projects_create_dashboard`, `projects_update_dashboard`, `projects_delete_dashboard`, `projects_get_roadmap` | Dashboards (`get` returns each widget's numbers, or its error); the roadmap |

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Area, Bar, Column, Line, Pie, Treemap } from '@ant-design/plots'
+import { Area, Bar, Column, Line, Pie, Scatter, Treemap } from '@ant-design/plots'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
-const PLOTS = { area: Area, bar: Bar, column: Column, line: Line, pie: Pie, treemap: Treemap }
+const PLOTS = { area: Area, bar: Bar, column: Column, line: Line, pie: Pie, scatter: Scatter, treemap: Treemap }
 
 export type PlotType = keyof typeof PLOTS
 
@@ -10,8 +10,8 @@ export type PlotType = keyof typeof PLOTS
 export type PlotClick = (datum: Record<string, unknown>) => void
 
 /**
- * The one place that imports the chart library, so `ChartCard` can load it on demand and screens without
- * charts never download it. The background stays transparent: the card's panel draws the surface.
+ * The one place that imports the chart library, so the screens that draw charts load it on demand (`lazy`) and
+ * screens without charts never download it. The background stays transparent: the card's panel draws the surface.
  */
 export default function Plot({ type, config, onClick }: { type: PlotType; config: Record<string, unknown>; onClick?: PlotClick }) {
   const { isDark } = usePreferences()

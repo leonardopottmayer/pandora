@@ -96,6 +96,13 @@ no screen to add members yet (J7).
   (planned against capacity), Board and Capacity. Iterations are managed in Process › Iterations.
 - **Queries** (`/projects/:key/queries`): saved queries, the filter builder and the text box, results with
   grouping, CSV and bulk edit. Areas and Releases are tabs of the Process screen; the item drawer's Links tab is live.
+- **Reports** (`/projects/:key/reports`): one report at a time (burndown, burnup, velocity, cumulative flow, lead and
+  cycle time, bug trend, a saved query's chart, count or list), its settings in the URL, CSV of the numbers and "Add
+  to dashboard".
+- **Dashboards** (`/projects/:key/dashboards/:dashboardId`): mine and the shared ones; the owner edits the name,
+  sharing and widgets on a 12-column grid (move and size with buttons; one column on a phone); duplicate, delete.
+- **Roadmap** (`/projects/:key/roadmap`): a level's items as bars by start and target date (a point for one date),
+  months or quarters, the releases' dates, today, dependency arrows and the items without dates; a bar opens the item.
 - **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
   Transitions and Fields), Fields and Levels.
 - **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the

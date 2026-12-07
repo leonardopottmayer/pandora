@@ -96,6 +96,15 @@ para adicionar membros (J7).
 - **Consultas** (`/projects/:key/queries`): consultas salvas, o construtor de filtro e a caixa de texto,
   resultados com agrupamento, CSV e edição em massa. Áreas e Releases são abas da tela Processo; a aba Vínculos do
   item funciona.
+- **Relatórios** (`/projects/:key/reports`): um relatório por vez (burndown, burnup, velocidade, fluxo cumulativo,
+  lead e cycle time, tendência de bugs, gráfico, contagem ou lista de uma consulta salva), as configurações na URL,
+  CSV dos números e "Adicionar ao dashboard".
+- **Dashboards** (`/projects/:key/dashboards/:dashboardId`): os meus e os compartilhados; o dono edita nome,
+  compartilhamento e widgets numa grade de 12 colunas (move e redimensiona com botões; uma coluna no celular);
+  duplicar, excluir.
+- **Roadmap** (`/projects/:key/roadmap`): os itens de um nível como barras pelas datas de início e alvo (um ponto
+  quando só há uma data), meses ou trimestres, as datas das releases, hoje, setas de dependência e os itens sem datas;
+  uma barra abre o item.
 - **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
   Transições e Campos), Campos e Níveis.
 - **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo

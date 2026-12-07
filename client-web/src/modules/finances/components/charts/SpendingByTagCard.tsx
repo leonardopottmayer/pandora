@@ -6,7 +6,7 @@ import { useTags } from '../../hooks/useTags'
 import { formatMoney, formatMoneyCompact } from '../../lib/format'
 import type { AnalyticsFilter } from '../../models'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor } from './palette'
+import { colorsFor } from '@/components/charts/palette'
 
 /**
  * Card 6: what was spent on each tag in a period. A purchase with two tags counts in both, so the tags do not add

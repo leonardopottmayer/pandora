@@ -1,6 +1,6 @@
 # Projects module: development status and handoff
 
-> Written on 2026-12-07, when work paused after J5. It is the starting point for any session that picks the work up
+> Written on 2026-12-07, when work paused after J5; updated the same day after J6. It is the starting point for any session that picks the work up
 > without the previous chat history. Read it first, then the [spec](spec.md) and the [ADRs](adr/).
 
 ## 1. Where things stand
@@ -8,11 +8,10 @@
 | Item | State |
 |---|---|
 | Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
-| Built | J1, J2, J3, J4, J5 |
-| Next | **J6**: reports (spec §8.8), dashboards, roadmap |
-| After J6 | J7 and later (spec §11) |
-| Migrations | J1–J5 applied **only on the local DB**; staging and prod receive them at release time |
-| Last commit | `d3a16114` (J5 finish), plus the commit that adds this file and the contracts |
+| Built | J1, J2, J3, J4, J5, J6 |
+| Next | **J7+**: members, then the rest of spec §9 |
+| Migrations | J1–J6 applied **only on the local DB**; staging and prod receive them at release time |
+| Last commit | the J6 commit (after `c714a85a`, the J6 contract and ADR 0007) |
 
 ### Commits per step
 
@@ -23,6 +22,7 @@
 | J3 | `3216e419` (backend), `4b8302e1` (frontend), `40b6479d` (finish) | Kanban boards: columns grouped and mapped to states, card moves with optional reason, `board:` history |
 | J4 | `9fa89a04` (backend), `e34b3bc8` (frontend), `02998504`, `e2199aed` (merges), `5cabe60c` (docs, ADR 0005) | Backlog rank, sprints (iterations with dates), capacity, sprint board, start/close |
 | J5 | `8d15a1d7` (items), `6ce3ca8c`, `5602a695`, `ce912489` (queries), `fd5fbcb3` (frontend), `ab57ccf5`, `c5326986` (merges), `d3a16114` (finish) | Links, areas, releases, query language and builder, saved queries, bulk edit, board filter and style rules |
+| J6 | `c714a85a` (contract, ADR 0007), then one commit for the whole step | Reports from the history, query charts, dashboards, roadmap |
 
 `5602a695` is a merge that does not build on its own; the commits after it do.
 
@@ -38,8 +38,14 @@ Every step passed: backend build, unit tests, integration tests (Testcontainers)
   closed sprint refuses edits with a message.
 - **J5**: a text query, opened in the builder, saved as "Meus bugs abertos na sprint atual", returns only PAN-7; bulk
   edit moved it to Sprint 3 with history; the Links tab shows "Bloqueado por".
+- **J6**: Sprint 1 burndown in items (1 → 0 on its first day) on the Reports page; a "Sprint" dashboard built
+  through the UI with that burndown, velocity and a bar chart of "Meus bugs abertos na sprint atual"; after PAN-7
+  moved to Sprint 2 the chart showed it ("New": 1), the same as the REST answer; the roadmap draws PAN-1 from 01/12
+  to 20/01 with today and the months. MCP not called in the browser (it needs an API key); REST and MCP give the
+  same numbers in the integration tests.
 
-Local data after J5: project `PAN` with items PAN-1..PAN-9; Sprint 1 closed, Sprint 2 active, Sprint 3 planned.
+Local data after J6: project `PAN` with items PAN-1..PAN-9; Sprint 1 closed (07–18/12), Sprint 2 active (21–31/12,
+not started yet), Sprint 3 planned; PAN-7 in Sprint 2; PAN-1 dated 01/12–20/01; dashboard "Sprint".
 
 ## 2. Decisions
 
@@ -102,11 +108,17 @@ cd client-web; npm run lint; npx tsc -b --noEmit; npx vitest run
 - Items: `ItemEditor` / `ItemEditScope` (shared item validation), `TreeNodes` / `ITreeNode`.
 - Queries: `Domain/Querying/*` (`QueryParser`, `QueryFormatter`, `QueryFields`, `QueryCompiler`, `QueryRow`,
   `QueryScope`) and `Application/Services/QueryRunner.cs`.
-- Controllers: `BoardsController`, `IterationsController`, `QueriesController` (plus J1/J2 ones).
-- MCP: `BoardTools`, `PlanningTools`, `QueryTools`, `LinkTools`, `AreaReleaseTools` (82 Projects tools, 323 in total).
+- Reports: `Domain/Reporting/ItemTimeline.cs` (replays an item's history per day), `Application/Services/Reports.cs`
+  (pure math), `ReportRunner.cs` (loads timelines, runs each report), `DashboardRules.cs` (widget configs).
+- Controllers: `BoardsController`, `IterationsController`, `QueriesController`, `ReportsController`,
+  `DashboardsController` (plus J1/J2 ones).
+- MCP: `BoardTools`, `PlanningTools`, `QueryTools`, `LinkTools`, `AreaReleaseTools`, `ReportTools`, `DashboardTools`
+  (94 Projects tools, 335 in total).
+- Frontend J6: `lib/reports.ts` (requests, series, grid, roadmap scale), `components/reports/*`, pages `ReportsPage`,
+  `DashboardsPage`, `RoadmapPage`; the chart wrapper moved to `src/components/charts/` (shared with Finances).
 - Host: `LocalizedHttpErrorMapper` fills format arguments from error metadata.
 - Migrations: `migrations/migrations/projects/` (J3 `20261211120000`–`120004`, J4 `20261212120000`–`120003`, J5
-  `20261213120000`–`120003` and `20261213120100`–`120101`).
+  `20261213120000`–`120003` and `20261213120100`–`120101`, J6 `20261214120000`).
 
 Patterns: tars CQRS (`CommandHandlerBase`, Ok/Fail), `IUnitOfWorkFactory.ExecuteAsync`, `ProjectAccess.RequireAsync`
 for roles; validation errors → 422, conflicts → 409. The unit of work commits even when a handler fails, so handlers
@@ -136,6 +148,16 @@ Scope deviations from the spec:
 - OData is deferred to the OData project (ADR 0006).
 - Members have no display names until J7.
 
+J6 deviations from its contract:
+
+- Board style rules still evaluate dates in UTC (`QueryRunner.Today`); queries and reports use the caller's zone.
+- `ChartCard` stays in Finances (tied to its saved views); only `Plot` and the palette moved to
+  `src/components/charts/`.
+- A query chart of kind `trend` returns its flow in `QueryChartDto.flow`; `LeadCycleDto.lead`/`cycle` are null with
+  no items.
+- `GET reports/burndown` also takes `current=true` (the active sprint; `Reports.NoCurrentSprint` without one).
+- `projects_get_dashboard` runs each widget's report through the mediator (no extra seam interface).
+
 Ranks and boards:
 
 - No rank rebalancing (`ponytail:` comment in `Rank.cs`).
@@ -145,23 +167,25 @@ Ranks and boards:
 
 Queries:
 
-- `@today` uses UTC.
-- The `QueryTools` MCP hint does not mention area, release or linked fields.
-- Board style colors use `TimeProvider.System`.
+- Board style colors use `TimeProvider.System` and UTC.
 - A `changed-since` / `was-ever` style rule does not see the move's own revision.
 - A bulk edit that changes nothing still sets `UpdatedAt`.
+
+Reports and dashboards:
+
+- Creating two dashboards with the same name at the same instant returns a 500 instead of 409 (check, then insert;
+  the same pattern as the other names in the module).
+- A dashboard is replaced whole on save (no merge of concurrent edits).
+- The roadmap is read only (no dragging bars).
 
 UI nits:
 
 - "Tirar do grupo" is enabled on top-level columns.
 - The sprint header layout shifts after the sprint starts.
 
-## 7. Next step: J6
+## 7. Next step: J7+
 
-Spec §8.8 (reports and charts) and §11 (row J6). Goal from the spec: the sprint's burndown and the velocity of the last
-sprints show on a dashboard; a chart built from a saved query updates as items change. J6 also ships its MCP tools
-(read any report as numbers; list dashboards), tested like the other Projects tools.
-
-Contract written: [contracts/j6-contract.md](contracts/j6-contract.md), with [ADR 0007](adr/0007-reports-from-history.md)
-(reports replay the item history). Next: build its three parts (`j6-engine`, `j6-dashboards`, `j6-frontend`) and follow
-the loop in section 3.
+Spec §11 (row J7+): members and the rest of §9, one at a time, each with its own plan. Members come first (inviting
+people, roles in the UI, assignees picked from the members, display names). Start with its contract
+(`contracts/j7-contract.md`) and follow the loop in section 3; since J6 the steps are built in this session, one part
+after the other, without agents or worktrees.

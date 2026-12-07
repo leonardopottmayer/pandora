@@ -5,7 +5,7 @@ import { useAccountBalancesOverTime } from '../../hooks/useAnalytics'
 import { useAccounts } from '../../hooks/useAccounts'
 import { formatMoney, formatMoneyCompact, formatMonthShort } from '../../lib/format'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor, shortLegend } from './palette'
+import { colorsFor, shortLegend } from '@/components/charts/palette'
 
 /** Card 7: each account's balance at the end of each of the 12 months ending in `until`'s month. */
 export function AccountBalancesCard({ currency, until }: { currency: string; until: string }) {

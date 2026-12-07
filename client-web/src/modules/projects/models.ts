@@ -602,3 +602,191 @@ export interface BulkEditRequest {
   changes: BulkChanges
   clear?: BulkClear[]
 }
+
+// Reports (J6): numbers replayed from the items' history, in the caller's time zone.
+
+export type ReportMetric = 'points' | 'hours' | 'count'
+
+export interface BurndownDayDto {
+  day: string
+  /** Null after today: only the ideal line is drawn there. */
+  remaining: number | null
+  completed: number | null
+  scope: number | null
+  ideal: number | null
+}
+
+export interface BurndownDto {
+  metric: ReportMetric
+  from: string
+  to: string
+  days: BurndownDayDto[]
+}
+
+export interface VelocitySprintDto {
+  iterationId: string
+  name: string
+  startDate: string
+  endDate: string
+  committed: number
+  completed: number
+}
+
+export interface VelocityDto {
+  metric: ReportMetric
+  sprints: VelocitySprintDto[]
+  average: number
+}
+
+export interface FlowDayDto {
+  day: string
+  proposed: number
+  inProgress: number
+  resolved: number
+  completed: number
+}
+
+export interface FlowDto {
+  from: string
+  to: string
+  days: FlowDayDto[]
+}
+
+export interface PercentilesDto {
+  p50: number
+  p85: number
+  p95: number
+  average: number
+}
+
+export interface LeadCycleItemDto {
+  id: string
+  key: string
+  title: string
+  completedOn: string
+  leadDays: number
+  cycleDays: number | null
+}
+
+export interface LeadCycleDto {
+  items: LeadCycleItemDto[]
+  lead: PercentilesDto | null
+  cycle: PercentilesDto | null
+}
+
+export interface TrendWeekDto {
+  weekStart: string
+  opened: number
+  closed: number
+  open: number
+}
+
+export interface TrendDto {
+  weeks: TrendWeekDto[]
+}
+
+export type QueryChartKind = 'pie' | 'bar' | 'stacked-bar' | 'pivot' | 'trend'
+
+export interface QueryChartPointDto {
+  group: string | null
+  split: string | null
+  value: number
+}
+
+export interface QueryChartDto {
+  chart: QueryChartKind
+  groupBy: string | null
+  splitBy: string | null
+  aggregate: string
+  series: QueryChartPointDto[]
+  total: number
+  /** A trend's flow; null for the other charts. */
+  flow: FlowDto | null
+}
+
+// Dashboards and roadmap.
+
+export type WidgetKind =
+  | 'burndown'
+  | 'burnup'
+  | 'velocity'
+  | 'cumulative-flow'
+  | 'lead-cycle'
+  | 'trend'
+  | 'query-chart'
+  | 'query-count'
+  | 'query-list'
+
+/** A widget's settings; which ones apply depends on its kind (see the J6 contract). */
+export interface WidgetConfig {
+  iterationId?: string | null
+  releaseId?: string | null
+  current?: boolean
+  metric?: ReportMetric
+  count?: number
+  days?: number
+  weeks?: number
+  levelId?: string | null
+  savedQueryId?: string | null
+  chart?: QueryChartKind
+  groupBy?: string | null
+  splitBy?: string | null
+  aggregate?: string
+  limit?: number
+}
+
+export interface DashboardWidget {
+  /** Empty for a widget not saved yet: the server gives it one. */
+  id: string
+  kind: WidgetKind
+  title: string | null
+  x: number
+  y: number
+  w: number
+  h: number
+  config: WidgetConfig
+}
+
+export interface DashboardSummaryDto {
+  id: string
+  name: string
+  isShared: boolean
+  ownerId: string
+  isMine: boolean
+  widgetCount: number
+}
+
+export interface DashboardDto {
+  id: string
+  name: string
+  isShared: boolean
+  ownerId: string
+  isMine: boolean
+  widgets: DashboardWidget[]
+}
+
+export interface DashboardRequest {
+  name: string
+  isShared: boolean
+  widgets: DashboardWidget[]
+}
+
+export interface RoadmapItemDto {
+  id: string
+  key: string
+  title: string
+  itemTypeId: string
+  stateId: string
+  category: StateCategory
+  startDate: string | null
+  endDate: string | null
+  releaseId: string | null
+  parentId: string | null
+}
+
+export interface RoadmapDto {
+  levelId: string
+  items: RoadmapItemDto[]
+  dependencies: { fromItemId: string; toItemId: string }[]
+  releases: { id: string; name: string; targetDate: string | null; state: ReleaseState }[]
+}

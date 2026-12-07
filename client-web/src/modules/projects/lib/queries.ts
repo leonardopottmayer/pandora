@@ -236,7 +236,7 @@ export function resultEntries(result: QueryResultDto, groupBy: string | null | u
   ])
 }
 
-const csvCell = (v: unknown) => {
+export const csvCell = (v: unknown) => {
   const text = v == null ? '' : String(v)
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
