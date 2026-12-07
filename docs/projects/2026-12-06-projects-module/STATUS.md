@@ -1,0 +1,165 @@
+# Projects module: development status and handoff
+
+> Written on 2026-12-07, when work paused after J5. It is the starting point for any session that picks the work up
+> without the previous chat history. Read it first, then the [spec](spec.md) and the [ADRs](adr/).
+
+## 1. Where things stand
+
+| Item | State |
+|---|---|
+| Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
+| Built | J1, J2, J3, J4, J5 |
+| Next | **J6**: reports (spec §8.8), dashboards, roadmap |
+| After J6 | J7 and later (spec §11) |
+| Migrations | J1–J5 applied **only on the local DB**; staging and prod receive them at release time |
+| Last commit | `d3a16114` (J5 finish), plus the commit that adds this file and the contracts |
+
+### Commits per step
+
+| Step | Commits | What it built |
+|---|---|---|
+| J1 | `43effbee` | Projects, members, backlog levels, item types, states, items, hierarchy, history, MCP base |
+| J2 | `5c6a4d75` (contract), `5b26999e`, `9c3bfc7a`, `149aa60d` (agent branches), `364c1878` (finish) | Custom fields (field engine), form layout, workflow rules, type editor |
+| J3 | `3216e419` (backend), `4b8302e1` (frontend), `40b6479d` (finish) | Kanban boards: columns grouped and mapped to states, card moves with optional reason, `board:` history |
+| J4 | `9fa89a04` (backend), `e34b3bc8` (frontend), `02998504`, `e2199aed` (merges), `5cabe60c` (docs, ADR 0005) | Backlog rank, sprints (iterations with dates), capacity, sprint board, start/close |
+| J5 | `8d15a1d7` (items), `6ce3ca8c`, `5602a695`, `ce912489` (queries), `fd5fbcb3` (frontend), `ab57ccf5`, `c5326986` (merges), `d3a16114` (finish) | Links, areas, releases, query language and builder, saved queries, bulk edit, board filter and style rules |
+
+`5602a695` is a merge that does not build on its own; the commits after it do.
+
+### How each step was verified
+
+Every step passed: backend build, unit tests, integration tests (Testcontainers), `migris apply` → `rollback` →
+`apply` on the local DB, frontend lint + typecheck + vitest, and a browser check on the local `PAN` project:
+
+- **J3**: a "Rollout" column group with two leaves sharing the Resolved state; drag and drop and "Move to"; the
+  `board:` history entry; mobile layout.
+- **J4**: sprint created through the UI; backlog reorder; "Move to sprint"; capacity of 6 h/day with one team day off
+  (9 days, 54 h); start; sprint board shows only the sprint's items; closing moved PAN-4 to Sprint 2 with history; a
+  closed sprint refuses edits with a message.
+- **J5**: a text query, opened in the builder, saved as "Meus bugs abertos na sprint atual", returns only PAN-7; bulk
+  edit moved it to Sprint 3 with history; the Links tab shows "Bloqueado por".
+
+Local data after J5: project `PAN` with items PAN-1..PAN-9; Sprint 1 closed, Sprint 2 active, Sprint 3 planned.
+
+## 2. Decisions
+
+| ADR | Decides |
+|---|---|
+| [0001](adr/0001-field-engine-inside-projects.md) | The field engine lives inside Projects (not tars) until a second use appears |
+| [0002](adr/0002-form-layout.md) | Item form layout |
+| [0003](adr/0003-workflow-rules.md) | Workflow rules; a move reason is optional |
+| [0004](adr/0004-boards-scope.md) | J3 = kanban only; card placement computed; lazy default boards; removed items hidden |
+| [0005](adr/0005-planning-scope.md) | Rank format; sprints are iterations with dates; one sprint board per project on the requirement level; capacity = weekdays minus team and member days off; closing moves unfinished items |
+| [0006](adr/0006-queries.md) | One query tree with parser and formatter on the backend; in-memory evaluation capped at 1000 rows; all-or-nothing bulk edit; OData deferred |
+
+The [contracts](contracts/) folder holds the J2–J5 contracts handed to the build agents: every route, DTO, rule and MCP
+tool of each step. The module docs in [docs/modules/projects](../../modules/projects/) describe the result.
+
+## 3. How the work was run
+
+Each step followed the same loop:
+
+1. Write a contract (`contracts/jN-contract.md`): routes, DTOs, rules, migrations, MCP tools, tests.
+2. Split it into independent parts (for example backend items / backend queries / frontend) and build each one in its
+   own git worktree and branch (`jN-<part>`), then merge into `feat/projects-module` with `git merge --no-ff`.
+3. Integrate and fix, then run every check from section 4.
+4. Check the goal in the browser on local data.
+5. Update the module docs (`docs/modules/projects/{en,pt-BR}`), `docs/architecture/{en,pt-BR}/mcp-server.md`, the
+   README step table and, for important decisions, a new ADR.
+6. Commit the step.
+
+The merged `j2-*`..`j5-*` and `worktree-agent-*` branches and their worktrees under `.claude/` still exist; they can
+be deleted.
+
+## 4. How to run things
+
+```powershell
+# backend (stop the running API first: it locks the Host DLLs)
+cd backend; dotnet build
+dotnet test tests/Pottmayer.Pandora.Modules.Projects.Tests --no-build
+dotnet test tests/Pottmayer.Pandora.IntegrationTests --no-build --filter "FullyQualifiedName~Projects|FullyQualifiedName~Mcp|FullyQualifiedName~Locali"
+
+# migrations (local DB only)
+cd migrations; migris apply local; migris rollback local; migris apply local
+
+# frontend
+cd client-web; npm run lint; npx tsc -b --noEmit; npx vitest run
+```
+
+- Dev servers come from `.claude/launch.json`: `pandora-backend` (port 61183) and `pandora-frontend` (port 5173).
+- Calling the API from the browser console while logged in:
+  `const {apiClient: c} = await import('/src/lib/api/client.ts')`, base path `/api/v1.0/projects`, unwrap the
+  response with `r.data?.data ?? r.data`.
+- Native HTML5 drag and drop cannot be driven by synthetic mouse events; dispatch `DragEvent`s from JS.
+- `privacy.test.ts` (Finances) failed once in a full vitest run and passes alone; it is unrelated to Projects.
+
+### Code map (backend `backend/src/Modules/Projects`)
+
+- Boards: `Domain/Aggregates/Board.cs`, `Application/Services/BoardEditor.cs`, `Application/Commands/MoveCard/`.
+- Planning: `Domain/ValueObjects/Rank.cs`, `Domain/Aggregates/Iteration.cs`, `Application/Services/IterationEditor.cs`,
+  `Application/Services/ItemRanking.cs`.
+- Items: `ItemEditor` / `ItemEditScope` (shared item validation), `TreeNodes` / `ITreeNode`.
+- Queries: `Domain/Querying/*` (`QueryParser`, `QueryFormatter`, `QueryFields`, `QueryCompiler`, `QueryRow`,
+  `QueryScope`) and `Application/Services/QueryRunner.cs`.
+- Controllers: `BoardsController`, `IterationsController`, `QueriesController` (plus J1/J2 ones).
+- MCP: `BoardTools`, `PlanningTools`, `QueryTools`, `LinkTools`, `AreaReleaseTools` (82 Projects tools, 323 in total).
+- Host: `LocalizedHttpErrorMapper` fills format arguments from error metadata.
+- Migrations: `migrations/migrations/projects/` (J3 `20261211120000`–`120004`, J4 `20261212120000`–`120003`, J5
+  `20261213120000`–`120003` and `20261213120100`–`120101`).
+
+Patterns: tars CQRS (`CommandHandlerBase`, Ok/Fail), `IUnitOfWorkFactory.ExecuteAsync`, `ProjectAccess.RequireAsync`
+for roles; validation errors → 422, conflicts → 409. The unit of work commits even when a handler fails, so handlers
+validate before they mutate. `Result<T>` cannot hold null.
+
+## 5. Working rules for this project
+
+- Branch per project, one commit per step without asking; **no push, no PR, no merge** unless the user asks.
+- Conventional commits whose body ends with a `Tests:` line; show the message after each commit; **never** a
+  `Co-Authored-By` trailer.
+- Stage paths by name (never `git add -A`); never stage `.claude/`, the modified
+  `backend/src/Host/Pottmayer.Pandora.Host/appsettings.json` (local secrets) or `migrations/seed/seed.local.sql`.
+- Never edit an applied migration; add a new one. Enum values in the DB use hyphens.
+- Talk to the user in pt-BR; code, commits and English docs in English. LF line endings. Edit i18n JSON by inserting
+  text, not by re-serialising the file.
+- Decisions that are the user's: at least two options, ⭐ on the recommended one. In autonomous runs, decide and record
+  an ADR when it matters.
+- Say what was and was not verified.
+- Tars candidates (move only when a second use outside Projects appears): fractional rank, the `ItemChanges` diff, the
+  query tree, the field engine.
+
+## 6. Known gaps and follow-ups
+
+Scope deviations from the spec:
+
+- The sprint board works on the requirement level, not task children per parent (spec §6.4; ADR 0005).
+- OData is deferred to the OData project (ADR 0006).
+- Members have no display names until J7.
+
+Ranks and boards:
+
+- No rank rebalancing (`ponytail:` comment in `Rank.cs`).
+- MCP `projects_move_card` takes no after/before neighbours.
+- Two simultaneous first reads of the board list on a pre-J3 project can return a 500 (lazy default board creation).
+- Column mappings are not adjusted when a type moves level or gains states; such states show in `unmappedStates`.
+
+Queries:
+
+- `@today` uses UTC.
+- The `QueryTools` MCP hint does not mention area, release or linked fields.
+- Board style colors use `TimeProvider.System`.
+- A `changed-since` / `was-ever` style rule does not see the move's own revision.
+- A bulk edit that changes nothing still sets `UpdatedAt`.
+
+UI nits:
+
+- "Tirar do grupo" is enabled on top-level columns.
+- The sprint header layout shifts after the sprint starts.
+
+## 7. Next step: J6
+
+Spec §8.8 (reports and charts) and §11 (row J6). Goal from the spec: the sprint's burndown and the velocity of the last
+sprints show on a dashboard; a chart built from a saved query updates as items change. J6 also ships its MCP tools
+(read any report as numbers; list dashboards), tested like the other Projects tools.
+
+Suggested start: write `contracts/j6-contract.md` from §8.8, decide where burndown data comes from (item history vs.
+snapshots) in an ADR, then follow the loop in section 3.

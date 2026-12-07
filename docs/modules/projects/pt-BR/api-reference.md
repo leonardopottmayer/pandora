@@ -101,7 +101,7 @@ Itens recebem `iterationId` ao criar e editar (iteração encerrada é recusada,
 
 Items take `areaId` and `releaseId`; `PUT /{key}/boards/{boardId}` takes `filter` and `styleRules`, and cards carry
 `styleColor`. The query tree, fields, operators and text syntax are in
-[ADR 0006](../../../projects/2026-12-06-projects-module/adr/0006-queries.md) and the J5 contract.
+[ADR 0006](../../../projects/2026-12-06-projects-module/adr/0006-queries.md) and the [J5 contract](../../../projects/2026-12-06-projects-module/contracts/j5-contract.md).
 
 Erros: `Projects.NotFound` (também para quem não é membro), `Projects.Forbidden` (papel insuficiente),
 `Projects.KeyTaken`, `Items.InvalidParent`, `Items.InvalidState`, `Items.Stale`, `Items.HasChildren`,

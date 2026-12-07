@@ -40,6 +40,7 @@ rest of the plan can be tracked in it.
   [0004 — what the boards leave for later](adr/0004-boards-scope.md).
 - **J4 was built the same way**; decision record [0005 — rank, sprints and what J4 leaves out](adr/0005-planning-scope.md).
 - **J5** by three agents (items, queries, frontend); decision record [0006 — queries](adr/0006-queries.md). OData waits for the OData project.
+- **Development status and handoff** (where the work stopped, how to resume, known gaps): [STATUS.md](STATUS.md). Step contracts: [contracts/](contracts/).
 
 ## Steps
 

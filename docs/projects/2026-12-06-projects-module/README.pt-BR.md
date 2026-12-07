@@ -40,6 +40,7 @@ ser construído, para o resto do plano ser acompanhado nele.
   [0004 — o que os boards deixam para depois](adr/0004-boards-scope.md) (em inglês).
 - **A J4 foi construída do mesmo jeito**; registro de decisão [0005 — rank, sprints e o que a J4 deixa de fora](adr/0005-planning-scope.md) (em inglês).
 - **J5** por três agentes (itens, consultas, frontend); registro de decisão [0006 — consultas](adr/0006-queries.md) (em inglês). O OData espera o projeto de OData.
+- **Status do desenvolvimento e passagem de bastão** (onde parou, como retomar, pendências): [STATUS.md](STATUS.md) (em inglês). Contratos das etapas: [contracts/](contracts/).
 
 ## Etapas
 
