@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Drawer, Empty, Grid, Result, Skeleton, Tabs, Typography } from 'antd'
+import { Drawer, Grid, Result, Skeleton, Tabs, Typography } from 'antd'
 import type { ProjectDetailDto, WorkItemSummaryDto } from '../models'
 import { useItem } from '../hooks/useProjects'
 import { processLookup } from '../lib/process'
@@ -8,6 +8,7 @@ import { ItemDetailsTab } from './ItemDetailsTab'
 import { ItemDiscussionTab } from './ItemDiscussionTab'
 import { ItemAttachmentsTab } from './ItemAttachmentsTab'
 import { ItemHistoryTab } from './ItemHistoryTab'
+import { ItemLinksTab } from './ItemLinksTab'
 
 interface ItemDrawerProps {
   itemKey: string | null
@@ -75,7 +76,7 @@ export function ItemDrawer({ itemKey, detail, items, onClose, onOpen }: ItemDraw
             },
             { key: 'discussion', label: t('projects.tabs.discussion'), children: <ItemDiscussionTab itemKey={item.key} isAdmin={detail.project.role === 'admin'} readOnly={readOnly} /> },
             { key: 'attachments', label: t('projects.tabs.attachments'), children: <ItemAttachmentsTab itemKey={item.key} readOnly={readOnly} /> },
-            { key: 'links', label: t('projects.tabs.links'), children: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('projects.links.soon')} /> },
+            { key: 'links', label: t('projects.tabs.links'), children: <ItemLinksTab itemKey={item.key} detail={detail} items={items} readOnly={readOnly} onOpen={onOpen} /> },
             { key: 'history', label: t('projects.tabs.history'), children: <ItemHistoryTab itemKey={item.key} fields={detail.fields} /> },
           ]}
         />

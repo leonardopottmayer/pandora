@@ -76,14 +76,16 @@ const board: BoardDto = {
   cards: [
     {
       itemId: 'i1', key: 'PAN-1', title: 'Ship the cache', itemTypeId: 'story', stateId: 'resolved', columnId: 'release', laneId: 'lane',
-      version: 3, rank: '1', assigneeId: null, tags: [], storyPoints: 5, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
+      version: 3, rank: '1', assigneeId: null, tags: [], storyPoints: 5, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {}, styleColor: null,
     },
     {
       itemId: 'i2', key: 'PAN-2', title: 'Warm the cache', itemTypeId: 'story', stateId: 'resolved', columnId: 'release', laneId: 'lane',
-      version: 1, rank: '2', assigneeId: null, tags: [], storyPoints: null, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {},
+      version: 1, rank: '2', assigneeId: null, tags: [], storyPoints: null, remainingWork: null, dueDate: null, childCount: 0, childDoneCount: 0, custom: {}, styleColor: null,
     },
   ],
   unmappedStates: [],
+  filter: null,
+  styleRules: [],
 }
 
 function captureMove() {

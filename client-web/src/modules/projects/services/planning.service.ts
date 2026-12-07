@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api/client'
-import type { BacklogDto, CapacityRequest, IterationDto, IterationRequest, MemberDto, SprintDto } from '../models'
+import type { AreaDto, BacklogDto, CapacityRequest, IterationDto, IterationRequest, MemberDto, ReleaseDto, ReleaseRequest, SprintDto } from '../models'
 import { getItem, updateItem } from './projects.service'
 
 const BASE = '/api/v1.0/projects'
@@ -100,5 +100,57 @@ export async function setItemIteration(itemKey: string, iterationId: string | nu
     tags: i.tags,
     custom: {},
     iterationId,
+    areaId: i.areaId,
+    releaseId: i.releaseId,
   })
+}
+
+// Areas: a tree like the iterations' (Backend › Identity).
+const areas = (key: string) => `${BASE}/${key}/areas`
+
+export async function listAreas(key: string): Promise<AreaDto[]> {
+  const { data } = await apiClient.get<AreaDto[]>(areas(key))
+  return data
+}
+
+export async function createArea(key: string, body: { name: string; parentId: string | null }): Promise<AreaDto> {
+  const { data } = await apiClient.post<AreaDto>(areas(key), body)
+  return data
+}
+
+export async function updateArea(key: string, id: string, body: { name: string }): Promise<AreaDto> {
+  const { data } = await apiClient.put<AreaDto>(`${areas(key)}/${id}`, body)
+  return data
+}
+
+/** `position` is 0-based among the new siblings. */
+export async function moveArea(key: string, id: string, body: { parentId: string | null; position: number }): Promise<void> {
+  await apiClient.post(`${areas(key)}/${id}/move`, body)
+}
+
+/** Removes the subtree; its items lose their area. */
+export async function deleteArea(key: string, id: string): Promise<void> {
+  await apiClient.delete(`${areas(key)}/${id}`)
+}
+
+const releases = (key: string) => `${BASE}/${key}/releases`
+
+export async function listReleases(key: string): Promise<ReleaseDto[]> {
+  const { data } = await apiClient.get<ReleaseDto[]>(releases(key))
+  return data
+}
+
+export async function createRelease(key: string, body: ReleaseRequest): Promise<ReleaseDto> {
+  const { data } = await apiClient.post<ReleaseDto>(releases(key), body)
+  return data
+}
+
+export async function updateRelease(key: string, id: string, body: ReleaseRequest): Promise<ReleaseDto> {
+  const { data } = await apiClient.put<ReleaseDto>(`${releases(key)}/${id}`, body)
+  return data
+}
+
+/** Its items lose their release. */
+export async function deleteRelease(key: string, id: string): Promise<void> {
+  await apiClient.delete(`${releases(key)}/${id}`)
 }

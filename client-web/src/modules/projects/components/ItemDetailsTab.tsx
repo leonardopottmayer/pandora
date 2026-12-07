@@ -5,8 +5,9 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { CustomValue, ItemTypeDto, ProjectDetailDto, WorkItemDto, WorkItemSummaryDto } from '../models'
 import { useUpdateItem } from '../hooks/useProjects'
-import { useIterations } from '../hooks/usePlanning'
+import { useAreas, useIterations, useReleases } from '../hooks/usePlanning'
 import { iterationOptions } from '../lib/planning'
+import { flattenColumns } from '../lib/boards'
 import { allowedStates, processLookup, reasonsFor } from '../lib/process'
 import { changedCustom, fromFormValue, toFormValue, typeFields, type CustomFormValue } from '../lib/customFields'
 import { subtreeIds } from '../lib/tree'
@@ -21,6 +22,8 @@ interface DetailsForm {
   reason?: string | null
   parentId?: string | null
   iterationId?: string | null
+  areaId?: string | null
+  releaseId?: string | null
   priority?: number | null
   storyPoints?: number | null
   originalWork?: number | null
@@ -50,6 +53,8 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
   const [form] = Form.useForm<DetailsForm>()
   const update = useUpdateItem()
   const { data: iterations = [] } = useIterations(detail.project.key)
+  const { data: areas = [] } = useAreas(detail.project.key)
+  const { data: releases = [] } = useReleases(detail.project.key)
   const lookup = processLookup(detail)
   const description = useRef(item.description)
   const criteria = useRef(item.acceptanceCriteria)
@@ -76,6 +81,8 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
       reason: null,
       parentId: item.parentId,
       iterationId: item.iterationId,
+      areaId: item.areaId,
+      releaseId: item.releaseId,
       priority: item.priority,
       storyPoints: item.storyPoints,
       originalWork: item.originalWork,
@@ -105,6 +112,8 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
           reason: v.stateId === item.stateId && v.itemTypeId === item.itemTypeId ? item.reason : (v.reason ?? null),
           parentId: v.parentId ?? null,
           iterationId: v.iterationId ?? null,
+          areaId: v.areaId ?? null,
+          releaseId: v.releaseId ?? null,
           title: v.title.trim(),
           description: description.current,
           acceptanceCriteria: criteria.current,
@@ -190,6 +199,12 @@ export function ItemDetailsTab({ item, detail, items, readOnly }: { item: WorkIt
         </Form.Item>
         <Form.Item name="iterationId" label={t('projects.fields.iteration')}>
           <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={iterationOptions(iterations, item.iterationId)} />
+        </Form.Item>
+        <Form.Item name="areaId" label={t('projects.fields.area')}>
+          <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={flattenColumns(areas).map(({ column: a }) => ({ value: a.id, label: a.path }))} />
+        </Form.Item>
+        <Form.Item name="releaseId" label={t('projects.fields.release')}>
+          <Select allowClear showSearch={{ optionFilterProp: 'label' }} options={releases.map((r) => ({ value: r.id, label: r.name }))} />
         </Form.Item>
         {shows('priority') && (
           <Form.Item name="priority" label={t('projects.items.priority')}>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { projectKeys } from './queryKeys'
-import type { BoardKind, ColumnRequest, ColumnStateMapping, MoveCardRequest } from '../models'
+import type { BoardKind, ColumnRequest, ColumnStateMapping, MoveCardRequest, UpdateBoardRequest } from '../models'
 import * as service from '../services/boards.service'
 
 /** The project's boards, or only those of `kind`. */
@@ -36,7 +36,7 @@ type B<T = object> = { key: string; id: string } & T
 export const useCreateBoard = () =>
   useBoardMutation(({ key, body }: { key: string; body: { backlogLevelId: string; name: string } }) => service.createBoard(key, body))
 export const useUpdateBoard = () =>
-  useBoardMutation(({ key, id, body }: B<{ body: { name: string; cardFields: string[] } }>) => service.updateBoard(key, id, body))
+  useBoardMutation(({ key, id, body }: B<{ body: UpdateBoardRequest }>) => service.updateBoard(key, id, body))
 export const useDeleteBoard = () => useBoardMutation(({ key, id }: B) => service.deleteBoard(key, id))
 
 export const useAddColumn = () =>

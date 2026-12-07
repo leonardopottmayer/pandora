@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api/client'
-import type { BoardCardDto, BoardDto, BoardSummaryDto, ColumnRequest, ColumnStateMapping, MoveCardRequest } from '../models'
+import type { BoardCardDto, BoardDto, BoardSummaryDto, ColumnRequest, ColumnStateMapping, MoveCardRequest, UpdateBoardRequest } from '../models'
 
 const boards = (key: string) => `/api/v1.0/projects/${key}/boards`
 const board = (key: string, id: string) => `${boards(key)}/${id}`
@@ -21,7 +21,7 @@ export async function getBoard(key: string, id: string, iterationId?: string): P
   return data
 }
 
-export async function updateBoard(key: string, id: string, body: { name: string; cardFields: string[] }): Promise<BoardDto> {
+export async function updateBoard(key: string, id: string, body: UpdateBoardRequest): Promise<BoardDto> {
   const { data } = await apiClient.put<BoardDto>(board(key, id), body)
   return data
 }

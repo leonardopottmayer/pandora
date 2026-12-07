@@ -60,6 +60,8 @@ export function BoardCard({ card, type, fields, customFields, moveMenu, dragging
       className="flex cursor-pointer flex-col gap-1.5 rounded-lg p-2.5"
       style={{
         border: `1px solid ${token.colorBorderSecondary}`,
+        // A style rule's color is the user's choice: a left border, so the card stays readable.
+        borderLeft: card.styleColor ? `4px solid ${card.styleColor}` : undefined,
         background: token.colorBgContainer,
         opacity: dragging ? 0.5 : 1,
       }}

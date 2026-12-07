@@ -3,6 +3,7 @@ import { projectKeys } from './queryKeys'
 import type {
   CreateItemRequest,
   CreateProjectRequest,
+  LinkKind,
   FieldConfig,
   FieldRequest,
   StateRequest,
@@ -41,6 +42,10 @@ export function useComments(key: string) {
 
 export function useAttachments(key: string) {
   return useQuery({ queryKey: [...projectKeys.item(key), 'attachments'], queryFn: () => service.listAttachments(key) })
+}
+
+export function useLinks(key: string) {
+  return useQuery({ queryKey: [...projectKeys.item(key), 'links'], queryFn: () => service.listLinks(key) })
 }
 
 // A write changes what several views show (the tree, the item, its history), so the whole module refreshes.
@@ -111,3 +116,9 @@ export const useUpdateField = () =>
   useProjectsMutation(({ key, id, body }: P<{ id: string; body: { name: string; config: FieldConfig } }>) => service.updateField(key, id, body))
 export const useOrderFields = () => useProjectsMutation(({ key, ids }: P<{ ids: string[] }>) => service.orderFields(key, ids))
 export const useDeleteField = () => useProjectsMutation(({ key, id }: P<{ id: string }>) => service.deleteField(key, id))
+
+// A link writes history on the source item, so the module refreshes like any item change.
+export const useAddLink = () =>
+  useProjectsMutation(({ key, kind, targetKey }: { key: string; kind: LinkKind; targetKey: string }) => service.addLink(key, { kind, targetKey }))
+export const useRemoveLink = () =>
+  useProjectsMutation(({ key, kind, targetKey }: { key: string; kind: LinkKind; targetKey: string }) => service.removeLink(key, kind, targetKey))
