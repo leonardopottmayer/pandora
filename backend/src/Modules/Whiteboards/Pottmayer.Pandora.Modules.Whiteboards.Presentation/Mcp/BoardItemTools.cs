@@ -23,7 +23,9 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "type: sticky (200x200 by default) or shape (160x100). "
         + "shape: basic.rectangle, basic.rounded, basic.ellipse, basic.diamond, basic.triangle. "
         + "Colors: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or #rrggbb. "
-        + "Text is plain; line breaks start new paragraphs.";
+        + "text: a plain string (a line per paragraph) or rich-text blocks in Notes' format: paragraph, bulleted, "
+        + "numbered (sub-items in children), runs { text, marks } (see pandora_guide(\"whiteboards\")). "
+        + "align: left, center or right.";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
@@ -34,7 +36,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         (await sender.Send(new AddBoardItemsCommand(new AddBoardItemsInput(UserId, boardId, items)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke (shapes) or shape. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke (shapes), shape or align. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

@@ -20,11 +20,11 @@ export const stickyType: ItemTypeDefinition = {
     ctx.shadowColor = 'transparent'
     ctx.shadowBlur = 0
     ctx.shadowOffsetY = 0
-    drawText(item, stickyType.textBox(item)!, env)
+    drawText(item, stickyType.textBox(item)!, style.fill ?? 'yellow', env)
   },
   hitTest: (item, p, tolerance) => p.x >= -tolerance && p.y >= -tolerance && p.x <= item.w + tolerance && p.y <= item.h + tolerance,
   textBox: (item) => ({ x: PADDING, y: PADDING, w: Math.max(1, item.w - PADDING * 2), h: Math.max(1, item.h - PADDING * 2) }),
-  styles: ['fill', 'fontSize'],
+  styles: ['fill', 'fontSize', 'align'],
 }
 
 export const registerSticky = (): void => registerItemType(stickyType)

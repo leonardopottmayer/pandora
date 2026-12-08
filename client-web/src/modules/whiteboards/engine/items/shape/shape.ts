@@ -25,7 +25,7 @@ export const shapeType: ItemTypeDefinition = {
       ctx.stroke(path)
       ctx.setLineDash([])
     }
-    drawText(item, shapeType.textBox(item)!, env)
+    drawText(item, shapeType.textBox(item)!, style.fill ?? 'white', env)
   },
   hitTest(item, p, tolerance) {
     const definition = shapeOf(item.shape)
@@ -40,7 +40,7 @@ export const shapeType: ItemTypeDefinition = {
     const definition = shapeOf(item.shape)
     return definition ? definition.textBox(item.w, item.h) : { x: 8, y: 8, w: Math.max(1, item.w - 16), h: Math.max(1, item.h - 16) }
   },
-  styles: ['fill', 'stroke', 'fontSize'],
+  styles: ['fill', 'stroke', 'fontSize', 'align'],
 }
 
 export const registerShapeType = (): void => registerItemType(shapeType)

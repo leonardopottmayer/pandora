@@ -31,8 +31,8 @@ templates; used by agents through MCP as much as by people.
 
 | Step | What | State |
 |---|---|---|
-| Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | built, in review (not committed) |
-| Q2 | Rich text | planned |
+| Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | built (37b4ac3e) |
+| Q2 | Rich text | built, in review (not committed) |
 | Q3 | Connectors | planned |
 | Q4 | Frames, groups, alignment, copy/paste | planned |
 | Q5 | Images, pen, minimap | planned |
@@ -60,6 +60,16 @@ theme, timed per frame by script (median / p95):
 
 The first whole-board run gave 47 ms a frame: text too small to read (under 4 px) was still measured for its bars.
 It is skipped now.
+
+Q2, 2026-12-08, same setup, a third of the items with rich text (bold, link, nested list, highlight):
+
+| What | Result |
+|---|---|
+| Opening | 3-9 ms |
+| Pan and zoom, whole board in view (5%) | 7.0 / 13.9 ms |
+| Pan and zoom at 30% (the most items with readable text), 45% and 100% | 6.9 / 7.0 ms |
+| Dragging one item at 30% | 6.9 / 7.0 ms |
+| Dragging all 5,000 items at 30% | 27.9 / 41.7 ms (the budget is 200 items) |
 
 ## Outcome
 

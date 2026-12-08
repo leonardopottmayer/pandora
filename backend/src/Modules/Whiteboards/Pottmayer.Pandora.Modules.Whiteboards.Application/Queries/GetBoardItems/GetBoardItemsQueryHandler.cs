@@ -27,7 +27,9 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
         var items = BoardDocument.Items(document).OfType<JsonObject>().Select(item => new BoardItemTextDto(
             Text(item["id"]), Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
             Number(item["x"]), Number(item["y"]), Number(item["w"]), Number(item["h"]), Number(item["rotation"]),
-            BoardItems.PlainText(item["text"]), item["style"]?["fill"] is { } fill ? Text(fill) : null)).ToList();
+            item["text"]?.DeepClone(), BoardText.PlainText(item["text"]),
+            item["style"]?["fill"] is { } fill ? Text(fill) : null,
+            item["style"]?["align"] is { } align ? Text(align) : null)).ToList();
         return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items));
     }
 

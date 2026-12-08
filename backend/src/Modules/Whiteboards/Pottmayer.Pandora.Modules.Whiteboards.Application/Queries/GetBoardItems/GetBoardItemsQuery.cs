@@ -7,6 +7,6 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardItem
 
 public sealed record GetBoardItemsInput(Guid UserId, Guid BoardId);
 
-/// <summary>A board's items as plain text, for agents.</summary>
+/// <summary>A board's items for agents: common fields and the text, exact and plain.</summary>
 [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
 public sealed class GetBoardItemsQuery(GetBoardItemsInput input) : QueryBase<GetBoardItemsInput, BoardItemsTextDto>(input);

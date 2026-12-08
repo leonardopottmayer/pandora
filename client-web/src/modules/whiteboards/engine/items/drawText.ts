@@ -1,41 +1,102 @@
 import type { Rect } from '../geometry'
-import type { BoardItem, RichText } from '../model'
+import type { EngineHost } from '../host'
+import type { BoardItem, RichText, TextMark } from '../model'
 import type { DrawEnv } from '../registry'
-import { fontOf, fontSizeOf, LINE_HEIGHT } from '../textLayout'
+import { alignOf, fontSizeOf, LINE_HEIGHT, type Line, type Measure, type TextLayoutCache } from '../textLayout'
 
 const MIN_SCREEN_SIZE = 4
 
-/** Draws an item's text centered in `box` (the item's frame). Zoomed far out, the lines become bars. */
-export function drawText(item: BoardItem, box: Rect, env: DrawEnv): void {
+/** The text's color on a fill: dark on light fills, light on dark ones, whatever the theme (spec Q2). */
+export function inkOn(color: EngineHost['color'], fill: string): string {
+  const hex = color(fill)
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) return color('ink')
+  const [r, g, b] = m.slice(1).map((c) => {
+    const v = parseInt(c, 16) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? color('ink') : color('inkOnDark')
+}
+
+/** The link color that reads on the same fill as `ink`. */
+export const linkOn = (color: EngineHost['color'], ink: string): string => color(ink === color('ink') ? 'link' : 'linkOnDark')
+
+/** An item's text laid out in its text box (the item's frame), from the shared cache. */
+export function textLines(item: BoardItem, box: Rect, layout: TextLayoutCache, measure: Measure, family: string): Line[] {
   const text = item.text as RichText | undefined
-  if (!text?.length) return
+  if (!Array.isArray(text) || !text.length) return []
+  return layout.lines(text, { width: box.w, height: box.h, size: fontSizeOf(item.style), family, align: alignOf(item.style) }, measure)
+}
+
+const attr = (marks: TextMark[], type: string, key: string): string | null => {
+  const value = marks.find((m) => m.type === type)?.attrs?.[key]
+  return typeof value === 'string' ? value : null
+}
+
+const has = (marks: TextMark[], type: string) => marks.some((m) => m.type === type)
+
+/** Draws an item's text centered vertically in `box` (the item's frame) on `fill`. Zoomed far out, lines become bars. */
+export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv): void {
   const size = fontSizeOf(item.style)
   // Under 4 px on screen a line is not even a readable bar: skip it (this keeps a whole zoomed-out board fast).
   if (size * env.zoom < MIN_SCREEN_SIZE) return
-  const font = fontOf(size, env.host.fontFamily)
-  const lines = env.layout.lines(text, box.w, font, env.measure)
+  const lines = textLines(item, box, env.layout, env.measure, env.host.fontFamily)
+  if (!lines.length) return
   const lineHeight = size * LINE_HEIGHT
-  const height = Math.min(lines.length * lineHeight, box.h)
-  const fit = Math.max(1, Math.floor(box.h / lineHeight))
-  const shown = lines.slice(0, fit)
-  let y = box.y + (box.h - height) / 2
-  const { ctx } = env
-  ctx.fillStyle = env.host.color('ink')
+  let y = box.y + (box.h - lines.length * lineHeight) / 2
+  const { ctx, host } = env
+  const ink = inkOn(host.color, fill)
+  const linkColor = linkOn(host.color, ink)
+
   if (env.lod) {
+    ctx.fillStyle = ink
     ctx.globalAlpha = 0.35
-    for (const line of shown) {
-      const w = Math.min(box.w, env.measure(line, font))
-      ctx.fillRect(box.x + (box.w - w) / 2, y + lineHeight * 0.3, w, lineHeight * 0.4)
+    for (const line of lines) {
+      const first = line.segments[0]
+      const last = line.segments[line.segments.length - 1]
+      if (first) ctx.fillRect(box.x + first.x, y + lineHeight * 0.3, last.x + last.width - first.x, lineHeight * 0.4)
       y += lineHeight
     }
     ctx.globalAlpha = 1
     return
   }
-  ctx.font = font
-  ctx.textAlign = 'center'
+
+  ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
-  for (const line of shown) {
-    ctx.fillText(line, box.x + box.w / 2, y + lineHeight / 2)
+  const thickness = Math.max(1, size / 14)
+  for (const line of lines) {
+    const middle = y + lineHeight / 2
+    if (line.marker) {
+      ctx.font = line.marker.font
+      ctx.fillStyle = ink
+      ctx.fillText(line.marker.text, box.x + line.marker.x, middle)
+    }
+    for (const s of line.segments) {
+      const x = box.x + s.x
+      const highlight = attr(s.marks, 'highlight', 'color')
+      const code = has(s.marks, 'code')
+      if (highlight || code) {
+        ctx.fillStyle = highlight ? host.color(highlight) : 'rgba(127, 127, 127, 0.22)'
+        ctx.fillRect(x, y + lineHeight * 0.1, s.width, lineHeight * 0.8)
+      }
+      const link = has(s.marks, 'link')
+      const color = attr(s.marks, 'color', 'color')
+      ctx.fillStyle = color ? host.color(color) : link ? linkColor : ink
+      ctx.font = s.font
+      ctx.fillText(s.text, x, middle)
+      if (link || has(s.marks, 'underline')) ctx.fillRect(x, middle + size * 0.38, s.width, thickness)
+      if (has(s.marks, 'strike')) ctx.fillRect(x, middle - thickness / 2, s.width, thickness)
+    }
     y += lineHeight
   }
+}
+
+/** The link under a point of the item's frame, if any. */
+export function linkAt(item: BoardItem, box: Rect, local: { x: number; y: number }, layout: TextLayoutCache, measure: Measure, family: string): string | null {
+  const lines = textLines(item, box, layout, measure, family)
+  const lineHeight = fontSizeOf(item.style) * LINE_HEIGHT
+  const top = box.y + (box.h - lines.length * lineHeight) / 2
+  const line = lines[Math.floor((local.y - top) / lineHeight)]
+  const s = line?.segments.find((seg) => local.x >= box.x + seg.x && local.x <= box.x + seg.x + seg.width)
+  return s ? attr(s.marks, 'link', 'href') : null
 }

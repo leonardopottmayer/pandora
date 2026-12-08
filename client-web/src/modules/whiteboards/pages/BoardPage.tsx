@@ -7,9 +7,10 @@ import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { Engine } from '../engine/Engine'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
-import { plainText, type BoardDocument, type BoardItem } from '../engine/model'
+import { inkOn, linkOn } from '../engine/items/drawText'
+import type { BoardDocument, BoardItem, RichText } from '../engine/model'
 import { itemType, type StyleKey } from '../engine/registry'
-import { fontSizeOf } from '../engine/textLayout'
+import { alignOf, fontSizeOf } from '../engine/textLayout'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { boardColor } from '../lib/palette'
 import type { BoardDto } from '../models'
@@ -17,7 +18,7 @@ import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
 import { StylePanel } from '../components/StylePanel'
-import { TextEditor } from '../components/TextEditor'
+import { RichTextEditor } from '../components/text/RichTextEditor'
 
 interface View {
   state: EngineState
@@ -47,6 +48,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const container = useRef<HTMLDivElement>(null)
   const engine = useRef<Engine | null>(null)
   const dark = useRef(isDark)
+  const resolve = useCallback((c: string) => boardColor(c, isDark), [isDark])
   const editingId = useRef<string | null>(null)
   const [view, setView] = useState<View | null>(null)
   const [name, setName] = useState(board.name)
@@ -78,6 +80,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       fontFamily: token.fontFamily,
       onChange: () => onChange.current(),
       onStateChange: publish,
+      openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
       onEditText: (item) => {
         editingId.current = item.id
         created?.setEditing(item.id)
@@ -112,7 +115,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     }
   }
 
-  function finishEdit(text: string) {
+  function finishEdit(text: RichText) {
     const e = engine.current
     const id = editingId.current
     if (!e || !id) return
@@ -203,13 +206,17 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           />
         )}
         {editing && (
-          <TextEditor
+          <RichTextEditor
             key={editing.item.id}
             frame={editing.frame}
-            initial={plainText(editing.item.text)}
+            initial={editing.item.text as RichText | undefined}
             fontSize={fontSizeOf(editing.item.style)}
             fontFamily={token.fontFamily}
-            color={boardColor('ink', isDark)}
+            align={alignOf(editing.item.style)}
+            ink={inkOn(resolve, fillOf(editing.item))}
+            link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
+            resolve={resolve}
+            onAlign={(align) => engine.current?.setStyle('align', align)}
             onDone={finishEdit}
           />
         )}
@@ -217,6 +224,10 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     </div>
   )
 }
+
+/** The fill an item's text sits on: its own, or its type's default. */
+const fillOf = (item: BoardItem): string =>
+  (item.style as { fill?: string } | undefined)?.fill ?? (item.type === 'sticky' ? 'yellow' : 'white')
 
 function SaveLabel({ status }: { status: SaveStatus | null }) {
   const { t } = useTranslation()

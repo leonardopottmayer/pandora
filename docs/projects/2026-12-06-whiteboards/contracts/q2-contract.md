@@ -128,3 +128,15 @@ README under Measurements.
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets; the
 user reviews before the commit, as in Q1.
+
+## As built
+
+Differences from the plan above, found while building (2026-12-08):
+
+- The web editor does not keep what it cannot show: when an item is edited in the web, unknown block types open as
+  paragraphs and unknown marks are dropped (the editor test says so). The backend still stores them as sent.
+- Lists are always laid out left-aligned, as in the HTML editor; `align` applies to paragraphs only. There is no
+  per-paragraph alignment: `align` is one style field of the item.
+- Ink follows the fill's luminance (`ink` on light fills, `inkOnDark` on dark ones); links use `link` / `linkOnDark`.
+- Typing latency was not measured on its own: while editing, the text is the DOM editor, and the canvas redraws only
+  when the edit ends.

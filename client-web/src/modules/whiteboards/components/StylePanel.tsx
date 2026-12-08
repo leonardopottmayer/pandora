@@ -1,6 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Segmented, Tooltip, theme } from 'antd'
-import { DeleteOutlined, VerticalAlignBottomOutlined, VerticalAlignTopOutlined } from '@ant-design/icons'
+import {
+  AlignCenterOutlined,
+  AlignLeftOutlined,
+  AlignRightOutlined,
+  DeleteOutlined,
+  VerticalAlignBottomOutlined,
+  VerticalAlignTopOutlined,
+} from '@ant-design/icons'
 import type { Rect } from '../engine/geometry'
 import type { StyleKey } from '../engine/registry'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
@@ -85,6 +92,18 @@ export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onB
           value={values.fontSize ?? 'm'}
           onChange={(v) => onStyle('fontSize', String(v))}
           options={['s', 'm', 'l', 'xl'].map((v) => ({ value: v, label: v.toUpperCase() }))}
+        />
+      )}
+      {styles.includes('align') && (
+        <Segmented
+          size="small"
+          value={values.align ?? 'center'}
+          onChange={(v) => onStyle('align', String(v))}
+          options={[
+            { value: 'left', icon: <AlignLeftOutlined />, title: t('whiteboards.text.alignLeft') },
+            { value: 'center', icon: <AlignCenterOutlined />, title: t('whiteboards.text.alignCenter') },
+            { value: 'right', icon: <AlignRightOutlined />, title: t('whiteboards.text.alignRight') },
+          ]}
         />
       )}
       <Tooltip title={t('whiteboards.style.front')}>

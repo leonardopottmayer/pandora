@@ -14,7 +14,7 @@ export interface DrawEnv {
   measure: Measure
 }
 
-export type StyleKey = 'fill' | 'stroke' | 'fontSize'
+export type StyleKey = 'fill' | 'stroke' | 'fontSize' | 'align'
 
 /** One item type (spec §5). The core only goes through these; it never names a type. */
 export interface ItemTypeDefinition {

@@ -56,8 +56,10 @@ export class Renderer {
     this.sceneCtx = this.scene.getContext('2d')!
     this.overlayCtx = this.overlay.getContext('2d')!
     const measureCtx = document.createElement('canvas').getContext('2d')!
+    // Setting the context's font is the slow part of measuring: set it only when it changes.
+    let current = ''
     this.measure = (text, font) => {
-      if (measureCtx.font !== font) measureCtx.font = font
+      if (current !== font) measureCtx.font = current = font
       return measureCtx.measureText(text).width
     }
   }

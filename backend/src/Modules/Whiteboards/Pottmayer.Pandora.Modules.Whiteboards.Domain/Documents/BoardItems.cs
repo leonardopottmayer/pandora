@@ -5,14 +5,15 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
-/// <summary>An item to add: a sticky note or a shape, with plain text.</summary>
+/// <summary>An item to add: a sticky note or a shape. Text is a plain string or rich-text blocks (<see cref="BoardText"/>).</summary>
 public sealed record NewBoardItem(
-    string Type, string? Shape, double X, double Y, double? W, double? H, string? Text, string? Fill, string? Stroke);
+    string Type, string? Shape, double X, double Y, double? W, double? H, JsonNode? Text, string? Fill, string? Stroke,
+    string? Align = null);
 
 /// <summary>Fields to change on one item; null leaves a field as it is.</summary>
 public sealed record BoardItemChange(
-    string Id, double? X, double? Y, double? W, double? H, double? Rotation, string? Text, string? Fill, string? Stroke,
-    string? Shape);
+    string Id, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text, string? Fill, string? Stroke,
+    string? Shape, string? Align = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -28,6 +29,9 @@ public static partial class BoardItems
         ["white", "gray", "black", "yellow", "orange", "red", "pink", "purple", "blue", "cyan", "green", "lime"];
 
     /// <summary>The basic shapes every board knows (spec Q1); other libraries come later.</summary>
+    /// <summary>How text lines up in its item.</summary>
+    public static readonly IReadOnlyList<string> Alignments = ["left", "center", "right"];
+
     public static readonly IReadOnlyList<string> BasicShapes =
         ["basic.rectangle", "basic.rounded", "basic.ellipse", "basic.diamond", "basic.triangle"];
 
@@ -50,6 +54,9 @@ public static partial class BoardItems
             };
             if (!sticky) style["stroke"] = n.Stroke ?? "gray";
             style["fontSize"] = "m";
+            if (n.Align is not null) style["align"] = n.Align;
+            var text = n.Text is null ? Result<JsonArray>.Success([]) : BoardText.Read(n.Text);
+            if (!text.IsSuccess) return Result<IReadOnlyList<string>>.Failure(text.Errors);
 
             var item = new JsonObject
             {
@@ -62,7 +69,7 @@ public static partial class BoardItems
                 ["rotation"] = 0,
                 ["z"] = ++z,
                 ["style"] = style,
-                ["text"] = RichText(n.Text ?? string.Empty),
+                ["text"] = text.Value,
             };
             if (!sticky) item["shape"] = n.Shape ?? "basic.rectangle";
 
@@ -90,13 +97,20 @@ public static partial class BoardItems
             if (c.W is { } w) item["w"] = w;
             if (c.H is { } h) item["h"] = h;
             if (c.Rotation is { } r) item["rotation"] = ((r % 360) + 360) % 360;
-            if (c.Text is not null) item["text"] = RichText(c.Text);
+            if (c.Text is not null)
+            {
+                var text = BoardText.Read(c.Text);
+                if (!text.IsSuccess) return text.Errors[0];
+                item["text"] = text.Value;
+            }
+
             if (c.Shape is not null) item["shape"] = c.Shape;
-            if (c.Fill is not null || c.Stroke is not null)
+            if (c.Fill is not null || c.Stroke is not null || c.Align is not null)
             {
                 if (item["style"] is not JsonObject style) item["style"] = style = new JsonObject();
                 if (c.Fill is not null) style["fill"] = c.Fill;
                 if (c.Stroke is not null) style["stroke"] = c.Stroke;
+                if (c.Align is not null) style["align"] = c.Align;
             }
 
             var problem = CheckKnownFields(item);
@@ -119,30 +133,6 @@ public static partial class BoardItems
         return null;
     }
 
-    /// <summary>Plain text as the rich-text format (spec §4): one paragraph per line, runs without marks.</summary>
-    public static JsonArray RichText(string text)
-    {
-        var paragraphs = new JsonArray();
-        if (text.Length == 0) return paragraphs;
-        foreach (var line in text.Replace("\r\n", "\n").Split('\n'))
-        {
-            var content = new JsonArray();
-            if (line.Length > 0) content.Add(new JsonObject { ["text"] = line });
-            paragraphs.Add(new JsonObject { ["type"] = "paragraph", ["content"] = content });
-        }
-
-        return paragraphs;
-    }
-
-    /// <summary>The text of a rich-text value, paragraphs joined with line breaks, marks dropped.</summary>
-    public static string PlainText(JsonNode? richText)
-    {
-        if (richText is not JsonArray paragraphs) return string.Empty;
-        return string.Join('\n', paragraphs.Select(p => p?["content"] is JsonArray runs
-            ? string.Concat(runs.Select(run => BoardDocument.AsString(run?["text"]) ?? string.Empty))
-            : string.Empty));
-    }
-
     private static Error? CheckKnownFields(JsonObject item)
     {
         var id = BoardDocument.AsString(item["id"]);
@@ -153,12 +143,14 @@ public static partial class BoardItems
             foreach (var field in new[] { "fill", "stroke" })
                 if (style[field] is { } color && !IsColor(BoardDocument.AsString(color)))
                     return BoardErrors.InvalidItem($"{id}: {field} must be a palette color or #rrggbb");
+        if (item["style"]?["align"] is { } align && !Alignments.Contains(BoardDocument.AsString(align)))
+            return BoardErrors.InvalidItem($"{id}: align must be left, center or right");
         if (item["shape"] is { } shape && !ShapeName().IsMatch(BoardDocument.AsString(shape) ?? string.Empty))
             return BoardErrors.InvalidItem($"{id}: shape must be library.name, as basic.rectangle");
         return null;
     }
 
-    private static bool IsColor(string? color) => color is not null && (Palette.Contains(color) || HexColor().IsMatch(color));
+    public static bool IsColor(string? color) => color is not null && (Palette.Contains(color) || HexColor().IsMatch(color));
 
     private static double TopZ(JsonArray items) =>
         items.Select(i => BoardDocument.IsNumber(i?["z"], out var z) ? z : 0).DefaultIfEmpty(0).Max();

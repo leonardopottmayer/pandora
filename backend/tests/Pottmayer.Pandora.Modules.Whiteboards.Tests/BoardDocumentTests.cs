@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Tests;
 
-/// <summary>Q1: the document checks (only the common fields) and the item edits agents make.</summary>
+/// <summary>The document checks (common fields and rich text) and the item edits agents make.</summary>
 public sealed class BoardDocumentTests
 {
     private const string Sticky =
@@ -61,7 +61,7 @@ public sealed class BoardDocumentTests
     {
         var document = Parsed(Sticky);
         var added = BoardItems.Add(document, [
-            new NewBoardItem("shape", "basic.diamond", 300, 0, null, null, "Yes?\nNo", "blue", null),
+            new NewBoardItem("shape", "basic.diamond", 300, 0, null, null, JsonValue.Create("Yes?\nNo"), "blue", null),
             new NewBoardItem("sticky", null, 0, 300, null, null, null, null, null),
         ]);
 
@@ -72,7 +72,7 @@ public sealed class BoardDocumentTests
         Assert.Equal(160, shape["w"]!.GetValue<double>());
         Assert.Equal(2, shape["z"]!.GetValue<double>());
         Assert.Equal("gray", shape["style"]!["stroke"]!.GetValue<string>());
-        Assert.Equal("Yes?\nNo", BoardItems.PlainText(shape["text"]));
+        Assert.Equal("Yes?\nNo", BoardText.PlainText(shape["text"]));
         var sticky = BoardDocument.Items(document)[2]!.AsObject();
         Assert.Equal("yellow", sticky["style"]!["fill"]!.GetValue<string>());
         Assert.Equal(3, sticky["z"]!.GetValue<double>());
@@ -95,14 +95,15 @@ public sealed class BoardDocumentTests
         var withExtra = Sticky.Replace("\"text\":[]", "\"text\":[],\"locked\":true");
         var document = Parsed(withExtra);
 
-        var error = BoardItems.Update(document, [new BoardItemChange("a", 50, null, null, null, -90, "Hi", "#ff0000", null, null)]);
+        var error = BoardItems.Update(document, [new BoardItemChange("a", 50, null, null, null, -90, JsonValue.Create("Hi"), "#ff0000", null, null, "left")]);
 
         Assert.Null(error);
         var item = BoardDocument.Items(document)[0]!.AsObject();
         Assert.Equal(50, item["x"]!.GetValue<double>());
         Assert.Equal(0, item["y"]!.GetValue<double>());
         Assert.Equal(270, item["rotation"]!.GetValue<double>());
-        Assert.Equal("Hi", BoardItems.PlainText(item["text"]));
+        Assert.Equal("Hi", BoardText.PlainText(item["text"]));
+        Assert.Equal("left", item["style"]!["align"]!.GetValue<string>());
         Assert.Equal("#ff0000", item["style"]!["fill"]!.GetValue<string>());
         Assert.True(item["locked"]!.GetValue<bool>());
     }
@@ -128,11 +129,66 @@ public sealed class BoardDocumentTests
     [Fact]
     public void Plain_text_round_trips_through_rich_text()
     {
-        var rich = BoardItems.RichText("one\n\nthree");
+        var rich = BoardText.FromPlain("one\n\nthree");
         Assert.Equal(3, rich.Count);
         Assert.Empty(rich[1]!["content"]!.AsArray());
-        Assert.Equal("one\n\nthree", BoardItems.PlainText(rich));
-        Assert.Empty(BoardItems.RichText(""));
+        Assert.Equal("one\n\nthree", BoardText.PlainText(rich));
+        Assert.Empty(BoardText.FromPlain(""));
+    }
+
+    private const string Formatted = """
+        [{"type":"paragraph","content":[{"text":"Launch "},{"text":"plan","marks":[{"type":"bold"}]}]},
+         {"type":"bulleted","content":[{"text":"Docs"}],"children":[
+           {"type":"numbered","content":[{"text":"API","marks":[{"type":"link","attrs":{"href":"https://example.com"}}]}]},
+           {"type":"numbered","content":[{"text":"Guide","marks":[{"type":"color","attrs":{"color":"red"}}]}]}]},
+         {"type":"bulleted","content":[{"text":"Site","marks":[{"type":"future-mark"}]}]}]
+        """;
+
+    [Fact]
+    public void Rich_text_in_notes_format_is_read_and_shown_as_plain_text()
+    {
+        var read = BoardText.Read(JsonNode.Parse(Formatted));
+
+        Assert.False(read.IsFailure);
+        Assert.Equal("Launch plan\n- Docs\n  1. API\n  2. Guide\n- Site", BoardText.PlainText(read.Value));
+        Assert.Equal(JsonNode.Parse(Formatted)!.ToJsonString(), read.Value!.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData("""[{"type":"paragraph","content":[{"text":"x","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]""", "http, https or mailto")]
+    [InlineData("""[{"type":"paragraph","content":[{"text":"x","marks":[{"type":"highlight","attrs":{"color":"neon"}}]}]}]""", "palette color")]
+    [InlineData("""[{"type":"paragraph","content":[{"text":"x"}],"children":[]}]""", "a paragraph has no children")]
+    [InlineData("""[{"type":"paragraph","content":[{"text":1}]}]""", "string text")]
+    [InlineData("""[{"content":[]}]""", "needs a type")]
+    [InlineData("""{"type":"paragraph"}""", "string or an array of blocks")]
+    [InlineData("""[{"type":"bulleted","content":[],"children":[{"type":"bulleted","content":[],"children":[{"type":"bulleted","content":[],"children":[{"type":"bulleted","content":[]}]}]}]}]""", "at most 3 levels")]
+    public void Bad_rich_text_is_refused(string json, string problem)
+    {
+        var read = BoardText.Read(JsonNode.Parse(json));
+        Assert.Contains(problem, Assert.Single(read.Errors).Message);
+    }
+
+    [Fact]
+    public void Text_longer_than_the_limit_is_refused()
+    {
+        var problem = BoardText.Check(BoardText.FromPlain(new string('a', BoardText.MaxChars + 1)));
+        Assert.Contains("longer than", problem);
+    }
+
+    [Fact]
+    public void A_saved_document_with_a_bad_link_is_refused()
+    {
+        var item = Sticky.Replace("\"text\":[]",
+            """ "text":[{"type":"paragraph","content":[{"text":"x","marks":[{"type":"link","attrs":{"href":"javascript:x"}}]}]}]""".Trim());
+        var parsed = BoardDocument.Parse(Doc(item));
+        Assert.Contains("items[0].text", Assert.Single(parsed.Errors).Message);
+    }
+
+    [Fact]
+    public void An_unknown_align_is_refused()
+    {
+        var added = BoardItems.Add(Parsed(), [new NewBoardItem("sticky", null, 0, 0, null, null, null, null, null, "justify")]);
+        Assert.Contains("align must be left, center or right", Assert.Single(added.Errors).Message);
     }
 
     [Theory]

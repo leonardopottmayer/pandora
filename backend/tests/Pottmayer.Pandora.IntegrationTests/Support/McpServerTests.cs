@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -258,8 +259,40 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
         var item = Assert.Single(content.GetProperty("items").EnumerateArray());
         Assert.Equal("basic.diamond", item.GetProperty("shape").GetString());
         Assert.Equal(300, item.GetProperty("x").GetDouble());
-        Assert.Equal("Decide", item.GetProperty("text").GetString());
+        Assert.Equal("Decide", item.GetProperty("plainText").GetString());
         Assert.Equal("blue", item.GetProperty("fill").GetString());
+    }
+
+    [Fact]
+    public async Task Whiteboards_tools_write_and_read_rich_text_in_notes_format()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Plan" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var text = JsonNode.Parse("""
+            [{"type":"paragraph","content":[{"text":"Due ","marks":[{"type":"bold"}]},{"text":"Friday"}]},
+             {"type":"bulleted","content":[{"text":"docs"}],"children":[{"type":"numbered","content":[{"text":"api"}]}]}]
+            """);
+
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["items"] = new object[] { new { type = "sticky", x = 0, y = 0, text, align = "left" } },
+        });
+        var bad = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[] { new { type = "sticky", x = 0, y = 0, text = JsonNode.Parse("""
+                [{"type":"paragraph","content":[{"text":"x","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]
+                """) } },
+        });
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+
+        Assert.NotEqual(true, added.IsError);
+        Assert.True(bad.IsError);
+        var item = Assert.Single(read.StructuredContent!.Value.GetProperty("items").EnumerateArray());
+        Assert.Equal(text!.ToJsonString(), JsonNode.Parse(item.GetProperty("text").GetRawText())!.ToJsonString());
+        Assert.Equal("Due Friday\n- docs\n  1. api", item.GetProperty("plainText").GetString());
+        Assert.Equal("left", item.GetProperty("align").GetString());
     }
 
     [Fact]

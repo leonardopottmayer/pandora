@@ -2,7 +2,8 @@ import { registerBuiltins } from './builtins'
 import { AddItems, History, PatchItems, RemoveItems, patchOf, type Command } from './commands'
 import { bounds, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
-import { newId, parseDocument, plainText, richText, type BoardDocument, type BoardItem } from './model'
+import { linkAt } from './items/drawText'
+import { newId, parseDocument, type BoardDocument, type BoardItem, type RichText } from './model'
 import { itemType } from './registry'
 import { HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { ItemStore } from './store'
@@ -146,10 +147,10 @@ export class Engine {
   }
 
   /** The text the editor wrote back; one undo step, nothing when unchanged. */
-  setText(id: string, text: string): void {
+  setText(id: string, text: RichText): void {
     const item = this.store.get(id)
-    if (!item || plainText(item.text) === text) return
-    this.run(new PatchItems([patchOf(item, { text: richText(text) })]))
+    if (!item || JSON.stringify(item.text ?? []) === JSON.stringify(text)) return
+    this.run(new PatchItems([patchOf(item, { text })]))
   }
 
   /** Hides an item's text on the canvas while the HTML editor shows it. */
@@ -221,6 +222,13 @@ export class Engine {
     this.downAt = screen
     this.container.setPointerCapture(e.pointerId)
 
+    if (e.button === 0 && (e.ctrlKey || e.metaKey)) {
+      const href = this.linkAt(board)
+      if (href) {
+        this.host.openLink(href)
+        return
+      }
+    }
     if (e.button === 1 || this.spaceDown) {
       this.gesture = { kind: 'pan', last: screen }
       this.updateCursor()
@@ -265,7 +273,9 @@ export class Engine {
     const g = this.gesture
     if (!g) {
       this.setHover(this.tool === 'select' ? this.itemAt(board) : null)
-      this.updateCursor(screen)
+      const href = this.tool === 'select' ? this.linkAt(board) : null
+      this.container.title = href ?? ''
+      this.updateCursor(screen, !!href)
       return
     }
     if (g.kind === 'pan') {
@@ -477,6 +487,15 @@ export class Engine {
     return null
   }
 
+  /** The safe link (http, https, mailto) under a board point, in the topmost item's text. */
+  private linkAt(p: Point): string | null {
+    const item = this.itemAt(p)
+    const box = item && itemType(item.type).textBox(item)
+    if (!item || !box || item.id === this.renderer.editing) return null
+    const href = linkAt(item, box, toLocal(item, p), this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+    return href && /^(https?:|mailto:)/i.test(href) ? href : null
+  }
+
   private handleAt(item: BoardItem, screen: Point): Handle | null {
     const points = this.renderer.handlePoints(this.view, item)
     for (const [name, p] of Object.entries(points) as [Handle, Point][]) {
@@ -491,7 +510,7 @@ export class Engine {
     this.requestRender(false)
   }
 
-  private updateCursor(screen?: Point) {
+  private updateCursor(screen?: Point, overLink = false) {
     let cursor = 'default'
     if (this.gesture?.kind === 'pan') cursor = 'grabbing'
     else if (this.spaceDown) cursor = 'grab'
@@ -500,6 +519,7 @@ export class Engine {
       const [only] = this.selection.size === 1 ? this.selected() : []
       const handle = only ? this.handleAt(only, screen) : null
       if (handle) cursor = CURSORS[handle]
+      else if (overLink) cursor = 'pointer'
       else if (this.hover) cursor = 'move'
     }
     this.container.style.cursor = cursor

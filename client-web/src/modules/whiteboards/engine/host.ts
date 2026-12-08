@@ -23,7 +23,10 @@ export interface EngineState {
  * The engine imports nothing else from the app.
  */
 export interface EngineHost {
-  /** A palette name (`yellow`), a hex, or a role: `canvas`, `grid`, `ink` (text), `selection`, `muted`. */
+  /**
+   * A palette name (`yellow`), a hex, or a role: `canvas`, `grid`, `ink` (text on light fills), `inkOnDark` (text on
+   * dark fills), `link` and `linkOnDark`, `selection`, `muted`. Palette colors come back as `#rrggbb`, so the engine can pick the ink.
+   */
   color(name: string): string
   fontFamily: string
   /** The document changed (after every command, undo or redo). */
@@ -31,4 +34,6 @@ export interface EngineHost {
   onStateChange(state: EngineState): void
   /** The user asked to edit an item's text: the host opens its editor over {@link Engine.editorFrame}. */
   onEditText(item: BoardItem): void
+  /** Opens a link the user Ctrl/Cmd-clicked (only http, https and mailto reach it). */
+  openLink(href: string): void
 }

@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { registerBuiltins } from './builtins'
 import { AddItems, History, PatchItems, RemoveItems, patchOf } from './commands'
 import { bounds, center, rotate, toLocal } from './geometry'
-import { parseDocument, plainText, richText, type BoardItem } from './model'
+import { parseDocument, plainText, richText, type BoardItem, type RichText } from './model'
 import { itemType, shapeOf } from './registry'
 import { GridIndex } from './spatial'
 import { ItemStore } from './store'
-import { layoutText } from './textLayout'
+import type { EngineHost } from './host'
+import { inkOn, linkAt } from './items/drawText'
+import { layoutText, TextLayoutCache } from './textLayout'
 import { resize, rotation } from './tools/transform'
 import { Viewport } from './viewport'
 import { generateBoard } from './testing/generateBoard'
@@ -133,12 +135,75 @@ describe('registry', () => {
 })
 
 describe('layoutText', () => {
-  const measure = (text: string) => text.length * 10
+  // Every character is 10 wide, bold ones 12: enough to see fonts change the wrapping.
+  const measure = (text: string, font: string) => text.length * (font.includes('bold') ? 12 : 10)
+  const box = { width: 50, height: 1000, size: 10, family: 'f', align: 'left' as const }
+  const texts = (lines: ReturnType<typeof layoutText>) => lines.map((l) => l.segments.map((s) => s.text).join(''))
 
   it('wraps words and breaks long ones', () => {
-    expect(layoutText(richText('aa bb cc'), 50, '', measure)).toEqual(['aa bb', 'cc'])
-    expect(layoutText(richText('abcdefgh'), 30, '', measure)).toEqual(['abc', 'def', 'gh'])
-    expect(layoutText(richText('a\nb'), 100, '', measure)).toEqual(['a', 'b'])
+    expect(texts(layoutText(richText('aa bb cc'), box, measure))).toEqual(['aa bb', 'cc'])
+    expect(texts(layoutText(richText('abcdefgh'), { ...box, width: 30 }, measure))).toEqual(['abc', 'def', 'gh'])
+    expect(texts(layoutText(richText('a\nb'), box, measure))).toEqual(['a', 'b'])
+  })
+
+  it('measures each run in its own font and wraps across runs', () => {
+    const text: RichText = [{ type: 'paragraph', content: [{ text: 'aa ' }, { text: 'bb', marks: [{ type: 'bold' }] }, { text: ' c' }] }]
+    const [first, second] = layoutText(text, box, measure)
+    expect(first.segments.map((s) => [s.text, s.x, s.width])).toEqual([['aa', 0, 20]])
+    expect(second.segments.map((s) => [s.text, s.x, s.width])).toEqual([['bb', 0, 24], [' c', 24, 20]])
+    expect(texts(layoutText(text, { ...box, width: 100 }, measure))).toEqual(['aa bb c'])
+  })
+
+  it('aligns paragraphs and keeps lists left', () => {
+    const centered = layoutText(richText('ab'), { ...box, width: 100, align: 'center' }, measure)
+    expect(centered[0].segments[0].x).toBe(40)
+    const right = layoutText(richText('ab'), { ...box, width: 100, align: 'right' }, measure)
+    expect(right[0].segments[0].x).toBe(80)
+    const list: RichText = [{ type: 'bulleted', content: [{ text: 'ab' }] }]
+    expect(layoutText(list, { ...box, width: 100, align: 'center' }, measure)[0].segments[0].x).toBe(15)
+  })
+
+  it('numbers and indents nested lists', () => {
+    const text: RichText = [
+      { type: 'numbered', content: [{ text: 'a' }], children: [
+        { type: 'numbered', content: [{ text: 'b' }] },
+        { type: 'numbered', content: [{ text: 'c' }], children: [{ type: 'bulleted', content: [{ text: 'd' }] }] },
+      ] },
+      { type: 'numbered', content: [{ text: 'e' }] },
+      { type: 'paragraph', content: [{ text: 'f' }] },
+      { type: 'numbered', content: [{ text: 'g' }] },
+    ]
+    const lines = layoutText(text, { ...box, width: 200 }, measure)
+    expect(lines.map((l) => l.marker?.text ?? null)).toEqual(['1.', 'a.', 'b.', '▪', '2.', null, '1.'])
+    expect(lines.map((l) => l.segments[0].x)).toEqual([15, 30, 30, 45, 15, 0, 15])
+    expect(plainText(text)).toBe('1. a\n  1. b\n  2. c\n    - d\n2. e\nf\n1. g')
+  })
+
+  it('cuts what does not fit with an ellipsis', () => {
+    const lines = layoutText(richText('aaaa bbbb cccc'), { ...box, height: 26 }, measure)
+    expect(texts(lines)).toEqual(['aaaa', 'bbbb…'])
+  })
+})
+
+describe('text ink and links', () => {
+  const color: EngineHost['color'] = (c) => ({ white: '#ffffff', black: '#1f1f1f', ink: 'dark', inkOnDark: 'light' })[c] ?? c
+
+  it('picks dark text on light fills and light text on dark ones', () => {
+    expect(inkOn(color, 'white')).toBe('dark')
+    expect(inkOn(color, 'black')).toBe('light')
+    expect(inkOn(color, '#ffeb3b')).toBe('dark')
+  })
+
+  it('finds the link under a point', () => {
+    const measure = (text: string) => text.length * 10
+    const sticky = item('a', {
+      w: 200, h: 100, style: { fontSize: 's', align: 'left' },
+      text: [{ type: 'paragraph', content: [{ text: 'see ' }, { text: 'docs', marks: [{ type: 'link', attrs: { href: 'https://x.dev' } }] }] }],
+    })
+    const box = { x: 0, y: 0, w: 200, h: 100 }
+    const cache = new TextLayoutCache()
+    expect(linkAt(sticky, box, { x: 50, y: 50 }, cache, measure, 'f')).toBe('https://x.dev')
+    expect(linkAt(sticky, box, { x: 10, y: 50 }, cache, measure, 'f')).toBeNull()
   })
 })
 

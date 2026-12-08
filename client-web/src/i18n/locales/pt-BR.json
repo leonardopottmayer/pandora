@@ -1575,6 +1575,24 @@
       "error": "Não foi possível salvar, tentando de novo…",
       "conflict": "Não salvo"
     },
+    "text": {
+      "bold": "Negrito (Ctrl+B)",
+      "italic": "Itálico (Ctrl+I)",
+      "underline": "Sublinhado (Ctrl+U)",
+      "strike": "Tachado (Ctrl+Shift+S)",
+      "code": "Código (Ctrl+E)",
+      "link": "Link (Ctrl+K)",
+      "linkPlaceholder": "https://…",
+      "removeLink": "Remover",
+      "color": "Cor do texto",
+      "highlight": "Marca-texto",
+      "noColor": "Sem cor",
+      "bulleted": "Lista com marcadores (Ctrl+Shift+8)",
+      "numbered": "Lista numerada (Ctrl+Shift+7)",
+      "alignLeft": "Alinhar à esquerda",
+      "alignCenter": "Centralizar",
+      "alignRight": "Alinhar à direita"
+    },
     "tools": {
       "select": "Selecionar (Esc)",
       "sticky": "Nota adesiva"

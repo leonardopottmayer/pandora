@@ -9,7 +9,7 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
-/// the fields every item has, so items of types it does not know (a newer web, a future plugin) pass untouched.
+/// the fields every item has, and the shared <c>text</c> slot (<see cref="BoardText"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
 /// </summary>
 public static class BoardDocument
 {
@@ -60,6 +60,8 @@ public static class BoardDocument
             foreach (var field in Sizes)
                 if (!IsNumber(item[field], out var size) || size <= 0)
                     return BoardErrors.InvalidDocument($"items[{i}].{field} must be positive");
+            if (item["text"] is { } text && BoardText.Check(text) is { } problem)
+                return BoardErrors.InvalidDocument($"items[{i}].text: {problem}");
         }
 
         return Encoding.UTF8.GetByteCount(Serialize(document)) > MaxBytes

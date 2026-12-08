@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
@@ -28,9 +29,12 @@ public sealed record BoardVersionDto(int Version);
 /// <summary>The ids of the items added and the version the document reached.</summary>
 public sealed record BoardItemsAddedDto(IReadOnlyList<string> Ids, int Version);
 
-/// <summary>A board's items as an agent reads them: plain text, common fields, the fill color.</summary>
+/// <summary>A board's items as an agent reads them: common fields, the text (exact and plain), fill and alignment.</summary>
 public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, IReadOnlyList<BoardItemTextDto> Items);
 
 /// <param name="Shape">The shape's library name; null for other types.</param>
+/// <param name="Text">The rich-text blocks as stored; null when the item holds no text.</param>
+/// <param name="PlainText">The same text without marks, lists as <c>- </c> and <c>1. </c>.</param>
 public sealed record BoardItemTextDto(
-    string Id, string Type, string? Shape, double X, double Y, double W, double H, double Rotation, string Text, string? Fill);
+    string Id, string Type, string? Shape, double X, double Y, double W, double H, double Rotation, JsonNode? Text,
+    string PlainText, string? Fill, string? Align);

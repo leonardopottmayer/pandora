@@ -4,8 +4,8 @@
 > dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: Q1 construída** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar sozinho,
-> tools MCP). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
+> **Status: Q1 e Q2 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
+> sozinho, tools MCP; rich text). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
 > e o [contrato da Q1](../../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) o descrevem.
 
 ## Fatos rápidos
@@ -14,6 +14,10 @@
   contagem de itens, arquivamento) e `wbd002_board_content` (o documento JSON e sua versão). Não depende de outro módulo.
 - **Documento:** `{ "version": 1, "items": [...] }`; todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z`
   e os campos do seu tipo. Tipos e campos desconhecidos são mantidos como estão.
+- **Texto:** `text` é um subconjunto do formato de blocos do Notes: `paragraph`, `bulleted`, `numbered` (listas
+  aninham em `children`, 3 níveis) e as marcas negrito, itálico, sublinhado, tachado, código, link, cor, marca-texto;
+  no máximo 20.000 caracteres. Uma string simples é lida como texto puro. `align` (left, center, right) é um campo de
+  estilo. A web edita com um editor TipTap próprio (`components/text/`); o canvas desenha (`engine/textLayout.ts`).
 - **Salvar:** a web envia o documento inteiro com a versão que leu (`PUT …/content`); versão velha responde 409
   `Whiteboards.VersionConflict`. O MCP edita item a item (adicionar, alterar, excluir) e tenta de novo uma vez num conflito.
 - **REST:** `/api/v1.0/whiteboards/boards` (listar, criar, abrir, renomear, arquivar, desarquivar, excluir, salvar conteúdo).

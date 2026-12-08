@@ -21,10 +21,32 @@ call changes only the items it names; the user may have the board open, and thei
 Shapes: `basic.rectangle` (default), `basic.rounded`, `basic.ellipse`, `basic.diamond`,
 `basic.triangle`. More libraries come later; names are always `library.name`.
 
-Text is plain: a line break starts a new paragraph. Formatting (bold, lists) is not available here yet.
+Both types also take `align`: `left`, `center` (default) or `right`.
 
 Colors: `white`, `gray`, `black`, `yellow`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`,
 `green`, `lime`, or a hex `#rrggbb`. Prefer the names: they follow the user's light or dark theme.
+
+## Text
+
+`text` is either a plain string (a line break starts a new paragraph) or rich text: an array of blocks
+in the format of Notes pages (topic `notes-blocks`), limited to what a board draws:
+
+- blocks `paragraph`, `bulleted` and `numbered`; list items nest in `children`, at most 3 levels;
+- runs `{ "text": "...", "marks": [...] }` with marks `bold`, `italic`, `underline`, `strike`, `code`,
+  `link` (`attrs.href`: http, https or mailto), `color` and `highlight` (`attrs.color`: a color above);
+- no headings, tables, images or other blocks; block ids are optional.
+
+```json
+[
+  { "type": "paragraph", "content": [{ "text": "Launch", "marks": [{ "type": "bold" }] }] },
+  { "type": "bulleted", "content": [{ "text": "Design" }],
+    "children": [{ "type": "bulleted", "content": [{ "text": "review", "marks": [{ "type": "color", "attrs": { "color": "red" } }] }] }] },
+  { "type": "numbered", "content": [{ "text": "Docs", "marks": [{ "type": "link", "attrs": { "href": "https://example.com" } }] }] }
+]
+```
+
+`whiteboards_get_board` returns `text` as blocks plus `plainText`, the same text without formatting.
+Lists are always drawn left-aligned; `align` applies to paragraphs. Text that does not fit ends with `…`.
 
 ## Laying out neatly
 
