@@ -17,7 +17,7 @@ Oldest first.
 | 2026-12-06 | [MCP agent onboarding: the guide tool](2026-12-06-mcp-agent-onboarding/README.md) | done | `pandora_guide` MCP tool with topics, and server instructions pointing to it. |
 | 2026-12-06 | [Internet exposure](2026-12-06-internet-exposure/README.md) | paused | Pandora reachable over HTTPS through a Cloudflare Tunnel (homelab phase 2); needed by OAuth for agents (P6). |
 | 2026-12-06 | [OData (P3)](2026-12-06-odata/README.md) | planned | All user data read-only through OData under `/api/odata`, for Excel/Power BI and free queries; existing read permissions plus `identity.odata.read`. |
-| 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | planned | Our own whiteboard from scratch on Canvas 2D: shapes, sticky notes, rich text, connectors, export; code → board in Mermaid flowchart syntax; MCP tools. |
+| 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | in progress | Our own whiteboard from scratch on Canvas 2D, extensible and ready to become a product: shapes, rich text, connectors, every kind of diagram by hand or from Mermaid code, presentation, export; MCP tools in every step. |
 | 2026-12-06 | [Projects module](2026-12-06-projects-module/README.md) | done | Work tracker like Azure Boards: projects, custom types and workflows, backlogs, sprints, boards with nested columns; J1–J6 and the J7 Assistant built. |
 
 ## Conventions
