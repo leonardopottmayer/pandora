@@ -14,7 +14,7 @@ Oldest first.
 
 | Started | Project | Status | Summary |
 |---|---|---|---|
-| 2026-12-06 | [MCP agent onboarding (P5)](2026-12-06-mcp-agent-onboarding/README.md) | planned | Claude Code plugin with the MCP config and a `pandora` skill; Connect agent tabs in the API key secret modal. |
+| 2026-12-06 | [MCP agent onboarding: the guide tool](2026-12-06-mcp-agent-onboarding/README.md) | done | `pandora_guide` MCP tool with topics, and server instructions pointing to it. |
 | 2026-12-06 | [Internet exposure](2026-12-06-internet-exposure/README.md) | paused | Pandora reachable over HTTPS through a Cloudflare Tunnel (homelab phase 2); needed by OAuth for agents (P6). |
 | 2026-12-06 | [OData (P3)](2026-12-06-odata/README.md) | planned | All user data read-only through OData under `/api/odata`, for Excel/Power BI and free queries; existing read permissions plus `identity.odata.read`. |
 | 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | planned | Our own whiteboard from scratch on Canvas 2D: shapes, sticky notes, rich text, connectors, export; code → board in Mermaid flowchart syntax; MCP tools. |

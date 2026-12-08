@@ -189,4 +189,67 @@ public sealed class PageContentTests
 
         Assert.Equal("um\ndois", content.Text);
     }
+
+    private static string? PropsProblem(string blocks)
+    {
+        Assert.True(PageContent.TryParse($$"""{"version":1,"blocks":[{{blocks}}]}""", out var content, out var problem), problem);
+        return content.PropsProblem();
+    }
+
+    [Fact]
+    public void Props_accept_every_prop_the_editor_writes_and_types_it_does_not_know()
+    {
+        var blocks = string.Join(",", new[]
+        {
+            """{"id":"1","type":"paragraph","props":{"color":"red","background":"yellow","align":"center"}}""",
+            """{"id":"2","type":"heading","props":{"level":2,"toggle":true,"open":false},"children":[{"id":"2a","type":"todo","props":{"checked":true}}]}""",
+            """{"id":"3","type":"code","props":{"language":"csharp","align":"left"}}""",
+            """{"id":"4","type":"callout","props":{"tone":"warning","title":"T","fold":"-"}}""",
+            """{"id":"5","type":"toggle","props":{"open":true}}""",
+            """{"id":"6","type":"columns","children":[{"id":"6a","type":"column"},{"id":"6b","type":"column"}]}""",
+            """{"id":"7","type":"tags","props":{"tags":["dotnet","mcp"]}}""",
+            """{"id":"8","type":"decision","props":{"status":"decided"}}""",
+            """{"id":"9","type":"page-link","props":{"pageId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","look":"preview"}}""",
+            """{"id":"10","type":"synced-ref","props":{"pageId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","blockId":"abc123"}}""",
+            """{"id":"11","type":"table","props":{"header":true,"rows":[[[{"text":"A"}],[]],[[{"mention":{"page":"x"}}],[{"text":"B"}]]]}}""",
+            """{"id":"12","type":"properties","props":{"rows":[{"key":[{"text":"K"}],"value":[{"status":{"label":"Done"}}]},{"key":[],"value":[]}]}}""",
+            """{"id":"13","type":"image","props":{"mediaId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","width":320.5,"align":"right"}}""",
+            """{"id":"14","type":"image","props":{"src":"https://example.com/a.png"}}""",
+            """{"id":"15","type":"gallery","props":{"items":[{"mediaId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","caption":"c"},{"mediaId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}]}}""",
+            """{"id":"16","type":"bookmark","props":{"url":"https://a.dev","title":"A","description":"D","siteName":"S","imageUrl":"i","iconUrl":"f"}}""",
+            """{"id":"17","type":"pdf","props":{"url":"https://a.dev/x.pdf"}}""",
+            """{"id":"18","type":"mermaid","props":{"code":"flowchart LR\n A --> B"}}""",
+            """{"id":"19","type":"ai","props":{"prompt":"p","output":[{"text":"o"}],"generatedAt":"2026-12-06T10:00:00Z"}}""",
+            """{"id":"20","type":"agenda-list","props":{"mode":"events","days":30,"calendarId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301"}}""",
+            """{"id":"21","type":"finance-summary","props":{"mode":"expenses","month":"2026-12"}}""",
+            """{"id":"22","type":"template-button","props":{"label":"Add"}}""",
+            """{"id":"23","type":"divider"}""",
+            """{"id":"24","type":"kanban","props":{"anything":[1,2]}}""",
+            """{"id":"25","type":"callout","props":{"tone":null,"title":"null counts as absent"}}""",
+        });
+
+        Assert.Null(PropsProblem(blocks));
+    }
+
+    [Theory]
+    [InlineData("""{"id":"c","type":"callout","props":{"calloutType":"info"}}""", "The block \"c\" (callout) takes no prop \"calloutType\"; its props are: tone, title, fold, color, background, align.")]
+    [InlineData("""{"id":"d","type":"divider","props":{"color":"red"}}""", "The block \"d\" (divider) takes no props, but has \"color\".")]
+    [InlineData("""{"id":"h","type":"heading","props":{"level":4}}""", "The prop \"level\" of block \"h\" (heading) must be one of: 1, 2, 3.")]
+    [InlineData("""{"id":"t","type":"todo","props":{"checked":"yes"}}""", "The prop \"checked\" of block \"t\" (todo) must be true or false.")]
+    [InlineData("""{"id":"p","type":"paragraph","props":{"color":"#ff0000"}}""", "The prop \"color\" of block \"p\" (paragraph) must be one of: gray, orange, yellow, green, blue, purple, magenta, red.")]
+    [InlineData("""{"id":"l","type":"page-link","props":{"pageId":"my-page"}}""", "The prop \"pageId\" of block \"l\" (page-link) must be an id (a GUID).")]
+    [InlineData("""{"id":"x","type":"table","props":{"rows":[["A","B"]]}}""", "The prop \"rows\" of block \"x\" (table) must be rows of cells, each cell a list of inlines.")]
+    [InlineData("""{"id":"f","type":"finance-summary","props":{"month":"2026-13"}}""", "The prop \"month\" of block \"f\" (finance-summary) must be a month, yyyy-MM.")]
+    [InlineData("""{"id":"g","type":"gallery","props":{"items":[{"mediaId":"3f2504e0-4f89-11d3-9a0c-0305e82c3301","alt":"a"}]}}""", "The prop \"items\" of block \"g\" (gallery) must be a list of { \"mediaId\": \"<id>\", \"caption\": \"...\" }.")]
+    [InlineData("""{"id":"o","type":"toggle","children":[{"id":"in","type":"quote","props":{"align":"justify"}}]}""", "The prop \"align\" of block \"in\" (quote) must be one of: left, center, right.")]
+    public void Props_refuse_a_prop_the_type_does_not_take_or_a_wrong_value_at_any_depth(string block, string problem) =>
+        Assert.Equal(problem, PropsProblem(block));
+
+    [Fact]
+    public void Stored_content_is_not_held_to_the_props_rules()
+    {
+        var stored = PageContent.Parse("""{"version":1,"blocks":[{"id":"c","type":"callout","props":{"calloutType":"info"}}]}""");
+
+        Assert.False(stored.IsEmpty);
+    }
 }

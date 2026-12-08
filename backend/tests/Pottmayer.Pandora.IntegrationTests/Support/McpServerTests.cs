@@ -51,7 +51,8 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
 
         var tools = await client.ListToolsAsync();
 
-        Assert.Equal(["goals_get_today", "goals_list_goals", "goals_list_sources"], tools.Select(t => t.Name).Order());
+        // The guide needs no permission: every key can read how the tools work.
+        Assert.Equal(["goals_get_today", "goals_list_goals", "goals_list_sources", "pandora_guide"], tools.Select(t => t.Name).Order());
         var refused = await Assert.ThrowsAsync<McpProtocolException>(() => client.CallToolAsync(
             "goals_create_goal", new Dictionary<string, object?> { ["name"] = "Read" }).AsTask());
         Assert.Contains("Unknown tool: 'goals_create_goal'", refused.Message);
@@ -238,6 +239,24 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
         Content = new StringContent(Initialize, Encoding.UTF8, "application/json"),
         Headers = { { "Accept", "application/json, text/event-stream" } },
     };
+
+    [Fact]
+    public async Task The_server_points_to_the_guide_and_the_guide_serves_its_topics()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("listed", ["goals.goals.read"]));
+
+        Assert.Contains("pandora_guide", client.ServerInstructions);
+        var index = await client.CallToolAsync("pandora_guide");
+        var topic = await client.CallToolAsync("pandora_guide", new Dictionary<string, object?> { ["topic"] = "notes-blocks" });
+        var unknown = await client.CallToolAsync("pandora_guide", new Dictionary<string, object?> { ["topic"] = "nope" });
+
+        var indexText = Assert.IsType<TextContentBlock>(Assert.Single(index.Content)).Text;
+        foreach (var name in new[] { "overview", "notes-blocks", "finances-investments" })
+            Assert.Contains($"- {name}:", indexText);
+        Assert.StartsWith("# Notes: page content", Assert.IsType<TextContentBlock>(Assert.Single(topic.Content)).Text);
+        Assert.True(unknown.IsError);
+        Assert.Contains("Unknown topic 'nope'", Assert.IsType<TextContentBlock>(Assert.Single(unknown.Content)).Text);
+    }
 
     private async Task<string> CreateKeyAsync(string access, string[]? permissions = null)
     {

@@ -1,35 +1,49 @@
-# Onboarding de agentes no MCP (P5)
+# Onboarding de agentes no MCP: a tool de guia
 
-[Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.pt-BR.md)
+[Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** planejado. Início em 2026-12-06.
+> **Status:** pronto (começado e terminado em 2026-12-06).
 
 ## Objetivo
 
-Conectar um agente ao Pandora é um copiar e colar, e o agente sabe usar bem as tools desde o primeiro
-pedido.
+Um agente conectado ao servidor MCP trabalha com o Pandora só pelo servidor: o que ele precisa saber
+além da descrição de cada tool vem do servidor, não da leitura do código do Pandora.
+
+## Por quê
+
+Escrever uma página completa do Notes pelo MCP (2026-12-06) exigiu ler `blocks.md` e `lib/blocks.ts`:
+o parâmetro `content` só diz "um documento de blocos", e o servidor aceita qualquer prop, então uma
+errada é salva e só aparece quebrada na tela. Registrar o rendimento de um CDB exigiu ler a doc de
+investimentos para saber que é um valor reportado, não um movimento `income`.
 
 ## Decisões
 
-- Um **plugin** do Claude Code neste repositório, que também é o marketplace, levando a configuração do
-  servidor MCP e a skill.
-- O plugin lê a URL e a chave de duas variáveis de ambiente, `PANDORA_URL` e `PANDORA_API_KEY`; nada
-  secreto ou específico de ambiente é commitado.
-- **Uma skill `pandora`** com as regras comuns e uma referência por módulo, lida só quando precisa.
-- O **Conectar agente** fica no modal do segredo da chave (comandos preenchidos para chaves de agente),
-  mais um botão na página de chaves com a chave de exemplo.
-- Arquivos são anexados com `curl` nos endpoints REST de upload que já existem, ensinado pela skill; sem
-  tool de upload no MCP. Só funciona com o plugin.
+- **Uma tool, não resources MCP nem skill de cliente.** Todo cliente chama tools; resources e skills
+  dependem do cliente. Mesmo formato das tools `guide` de outros servidores: sem tópico lista os
+  tópicos, com tópico devolve Markdown.
+- **As instruções do servidor apontam para ela.** O `initialize` leva um parágrafo: o que é o Pandora,
+  ids vindos das tools de listagem, qual tópico antes de cada trabalho.
+- **Os tópicos moram no Host** (`Host/Mcp/Guide/*.md`, embutidos), ao lado do registro do MCP,
+  escritos para um agente: a regra, depois o JSON. Mover um tópico para o módulo fica para quando um
+  módulo quiser ser dono de um.
+- **Sem permissão:** toda chave pode ler como as tools funcionam.
+- **Três tópicos para começar**, pelo que de fato faltou: `overview`, `notes-blocks`,
+  `finances-investments`.
 
 ## Etapas
 
-| Etapa | O quê | Estado |
-|---|---|---|
-| S1 | Marketplace, plugin, `.mcp.json` | planejada |
-| S2 | Skill e as sete referências de módulo | planejada |
-| S3 | Abas do Conectar agente no web | planejada |
-| S4 | Docs estáveis | planejada |
+| Etapa | Estado |
+|---|---|
+| Tool `pandora_guide`, tópicos, instruções do servidor, teste de integração, docs | pronta, branch `feat/mcp-guide` |
 
 ## Resultado
 
-Preenchido ao terminar.
+- Construído: `pandora_guide` (`Host/Mcp/GuideTools.cs`), os três tópicos, as instruções do servidor e
+  um teste de que as instruções citam o guia, o índice lista os tópicos, um tópico é servido e um
+  desconhecido vira erro de tool.
+- Continuação no mesmo dia (branch `feat/notes-block-props`): criar e atualizar recusam uma prop que
+  um tipo de bloco conhecido do Notes não aceita, ou um valor errado (`BlockProps`,
+  [blocos §1](../../modules/notes/pt-BR/blocks.md)); o tópico `notes-blocks` diz isso.
+- Para depois: uma tool de upload de mídia, a aparência da página (largura, capa) e mais tópicos
+  conforme os agentes precisarem.
+- Docs estáveis atualizadas: [Servidor MCP §5.4](../../architecture/pt-BR/mcp-server.md#54-o-guia).

@@ -23,7 +23,7 @@ public sealed class UpdatePageCommandHandler(IUnitOfWorkFactory factory, TimePro
         if (string.IsNullOrWhiteSpace(input.Title))
             return Fail(PageErrors.InvalidTitle);
 
-        if (!PageContent.TryParse(input.Content, out var content, out var problem))
+        if (!PageContent.TryParse(input.Content, out var content, out var problem) || (problem = content.PropsProblem()) is not null)
             return Fail(PageErrors.InvalidContent(problem!));
 
         var result = await factory.ExecuteAsync(NotesModule.DatabaseKey, async (ctx, token) =>
