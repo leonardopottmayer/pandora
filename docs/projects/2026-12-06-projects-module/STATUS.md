@@ -9,9 +9,9 @@
 |---|---|
 | Branch | `feat/projects-module` (local only: **nothing pushed, no PR**) |
 | Built | J1, J2, J3, J4, J5, J6 |
-| Next | **J7**: Agenda, then Notes (Assistant done; the rest of spec §9 dropped) |
+| Next | Nothing planned: the module shipped after the J7 Assistant and the screens redesign; Agenda and Notes are [future ideas](../../modules/projects/en/implementation-status.md#future-ideas) |
 | Migrations | J1–J6 and `prj026` applied **only on the local DB**; staging and prod receive them at release time |
-| Last commit | the J7 Assistant commit |
+| Last commit | the screens redesign (`619de7e7`), then the release docs |
 
 ### Commits per step
 
@@ -186,9 +186,10 @@ UI nits:
 - "Tirar do grupo" is enabled on top-level columns.
 - The sprint header layout shifts after the sprint starts.
 
-## 7. Next step: J7
+## 7. After the release
 
-Spec §9: integrations with the Assistant (done, see `contracts/j7-assistant-contract.md`), then the Agenda and Notes, one at a time, each with its own plan. Members, the
-other collaboration and productivity features, GitHub and CSV were dropped on 2026-12-07. Each one starts with its contract
-(`contracts/j7-<name>-contract.md`) and follows the loop in section 3; since J6 the steps are built in this session, one part
-after the other, without agents or worktrees.
+The module shipped on 2026-12-08 with J1–J6, the J7 Assistant tools (`contracts/j7-assistant-contract.md`) and the
+screens redesign. The Agenda and Notes integrations were not built; they are listed with the other
+[future ideas](../../modules/projects/en/implementation-status.md#future-ideas). If one is picked up, it starts with its contract
+(`contracts/j7-<name>-contract.md`) and follows the loop in section 3, built one part after the other, without agents or
+worktrees. Members, the other collaboration and productivity features, GitHub and CSV were dropped on 2026-12-07.

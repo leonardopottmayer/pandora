@@ -77,8 +77,8 @@ Quem cria o projeto é admin dele. Dentro do projeto o papel decide, além da pe
 | member | também criar e editar itens, comentar e anexar arquivos |
 | admin | também editar, arquivar e excluir o projeto, e excluir qualquer comentário |
 
-Quem não é membro recebe 404 para o projeto e os itens, como se não existissem. A J1 ainda não tem tela
-para adicionar membros (J7).
+Quem não é membro recebe 404 para o projeto e os itens, como se não existissem. Não há tela
+para adicionar membros (membros saíram do plano).
 
 ## Telas
 

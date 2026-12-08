@@ -103,14 +103,14 @@
 - Nomes em português simples: Buscas salvas, Painéis, Linha do tempo, Versões, Hierarquia.
 - Nenhuma mudança na API. Testes do frontend atualizados (texto do WIP no quadro); conferido no navegador.
 
-## Ainda não
+## Ideias futuras
 
-| Etapa | O quê |
-|---|---|
-| J7 | Integrações: o calendário do Agenda, páginas do Notes |
+O módulo foi entregue como está acima. Nada disto está planejado ainda; cada ideia começa com uma spec própria se for retomada.
 
-A aba Vínculos é um placeholder até a J5; o campo de responsável existe, mas não tem seletor (membros fora do plano).
-
-Os conjuntos OData do módulo chegam com o projeto de OData
-([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md) e
-[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md), em inglês).
+- **Agenda:** mostrar os itens com data (sprints, datas-alvo) no calendário do Agenda (o resto da J7).
+- **Notes:** ligar itens a páginas do Notes (o resto da J7).
+- **Busca do Ctrl K:** listar as seções do projeto (Quadro, Sprints, …) na busca do app.
+- **Seletor de responsável:** o campo existe, mas não tem seletor, porque membros saíram do plano.
+- **OData:** os conjuntos do módulo chegam com o projeto de OData
+  ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md) e
+  [ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md), em inglês).

@@ -3,8 +3,8 @@
 > Work tracking in the spirit of Azure Boards and Jira inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: J1 built** (projects, templates, items in a tree, comments, attachments, history, MCP tools).
-> Workflows, boards, sprints, queries and reports come next — see the
+> **Status: built** — J1–J6, the J7 Assistant tools and the screens redesign; what may come later is under
+> [Future ideas](en/implementation-status.md#future-ideas). See the
 > [project](../../projects/2026-12-06-projects-module/README.md) and its [spec](../../projects/2026-12-06-projects-module/spec.md).
 
 A project has a key (`PAN`) and a process copied from a template: backlog levels, item types with their

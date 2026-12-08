@@ -78,8 +78,8 @@ The creator of a project is its admin. Inside a project the role decides, on top
 | member | also create and edit items, comment and attach files |
 | admin | also edit, archive and delete the project, and delete any comment |
 
-Someone who is not a member gets 404 for the project and its items, as if they did not exist. J1 has
-no screen to add members yet (J7).
+Someone who is not a member gets 404 for the project and its items, as if they did not exist. There is
+no screen to add members (members were dropped from the plan).
 
 ## Screens
 

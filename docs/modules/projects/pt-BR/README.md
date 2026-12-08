@@ -3,8 +3,8 @@
 > Gestão de trabalho no espírito do Azure Boards e do Jira dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: J1 construída** (projetos, templates, itens em árvore, comentários, anexos, histórico, tools MCP).
-> Workflows, boards, sprints, consultas e relatórios vêm depois — veja o
+> **Status: construído** — J1–J6, as ferramentas do Assistant da J7 e o redesenho das telas; o que pode vir depois
+> está em [Ideias futuras](implementation-status.md#ideias-futuras). Veja o
 > [projeto](../../../projects/2026-12-06-projects-module/README.pt-BR.md) e a [spec](../../../projects/2026-12-06-projects-module/spec.pt-BR.md).
 
 Um projeto tem uma chave (`PAN`) e um processo copiado de um template: níveis de backlog, tipos de item

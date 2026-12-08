@@ -18,7 +18,7 @@ Do mais antigo ao mais novo.
 | 2026-12-06 | [Exposição à internet](2026-12-06-internet-exposure/README.pt-BR.md) | pausado | Pandora acessível por HTTPS via Cloudflare Tunnel (fase 2 do homelab); necessário para o OAuth de agentes (P6). |
 | 2026-12-06 | [OData (P3)](2026-12-06-odata/README.pt-BR.md) | planejado | Todos os dados do usuário só leitura por OData em `/api/odata`, para Excel/Power BI e consultas livres; permissões de leitura existentes mais `identity.odata.read`. |
 | 2026-12-06 | [Quadros (Whiteboards)](2026-12-06-whiteboards/README.pt-BR.md) | planejado | Quadro branco nosso, do zero em Canvas 2D: formas, post-its, rich text, conectores, exportação; código → quadro na sintaxe de fluxograma do Mermaid; tools MCP. |
-| 2026-12-06 | [Módulo Projects](2026-12-06-projects-module/README.pt-BR.md) | em andamento | Gerenciador de trabalho como o Azure Boards: projetos, tipos e workflows próprios, backlogs, sprints, boards com colunas aninhadas; etapas J1–J7. |
+| 2026-12-06 | [Módulo Projects](2026-12-06-projects-module/README.pt-BR.md) | concluído | Gerenciador de trabalho como o Azure Boards: projetos, tipos e workflows próprios, backlogs, sprints, boards com colunas aninhadas; J1–J6 e o Assistant da J7 construídos. |
 
 ## Convenções
 

@@ -97,12 +97,14 @@
 - Names in plain words: Saved searches, Timeline, Hierarchy (pt-BR: Buscas salvas, Painéis, Linha do tempo, Versões, Hierarquia).
 - No API change. Frontend tests updated (board WIP text); checked in the browser.
 
-## Not yet
+## Future ideas
 
-| Step | What |
-|---|---|
-| J7 | Integrations: the Agenda calendar, Notes pages |
+The module shipped as it is above. None of these is planned yet; each one starts with its own spec if picked up.
 
-OData sets for the module come with the OData project
-([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),
-[ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)). The Links tab is a placeholder until J5; the assignee field exists but has no picker (members are not planned).
+- **Agenda:** show dated items (sprints, target dates) in the Agenda calendar (the rest of J7).
+- **Notes:** link items to Notes pages (the rest of J7).
+- **Ctrl K search:** list the project sections (Board, Sprints, …) in the app search.
+- **Assignee picker:** the assignee field exists but has no picker, because members were dropped from the plan.
+- **OData:** the module's sets come with the OData project
+  ([ADR 0004](../../../projects/2026-12-06-projects-module/adr/0004-boards-scope.md),
+  [ADR 0005](../../../projects/2026-12-06-projects-module/adr/0005-planning-scope.md)).
