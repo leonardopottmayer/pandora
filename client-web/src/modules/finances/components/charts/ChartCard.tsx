@@ -2,9 +2,9 @@ import { Suspense, lazy, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Empty, Segmented, Skeleton, Typography, theme } from 'antd'
 import { useChartViews, useSaveChartView } from '../../hooks/useAnalytics'
-import type { PlotClick, PlotType } from './Plot'
+import type { PlotClick, PlotType } from '@/components/charts/Plot'
 
-const Plot = lazy(() => import('./Plot'))
+const Plot = lazy(() => import('@/components/charts/Plot'))
 
 /** One way of drawing a card's data: the icon in the switcher and what it draws. */
 export interface ChartViewOption {

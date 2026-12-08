@@ -214,7 +214,7 @@ public sealed partial class InterpretCommandHandler(
         var usage = transcriptionTokens;
         string? prose = null;
         var stopped = false;
-        var onlyWrites = true;
+        var nothingToTell = true;
 
         // Streamed when someone listens: the text the model writes goes out as it comes.
         async Task<ChatCompletion> CallAsync(ChatRequest request)
@@ -288,13 +288,16 @@ public sealed partial class InterpretCommandHandler(
                 if (step.Listed is { Count: > 0 } shown)
                     listing = shown;
                 held |= step.Status == InvocationStatus.PendingConfirmation;
-                onlyWrites &= step.Status == InvocationStatus.Executed && step.Recap is null && step.Listed is null;
+                nothingToTell &= step.Status == InvocationStatus.Executed
+                    && (step.Recap is null && step.Listed is null || !seen && !CanShare(toolsByName[step.CommandName!].Domain));
                 messages.Add(ChatMessage.Tool(ForModel(step, seen)));
             }
 
             // A turn of writes that all went through, with nothing read, leaves the model nothing to tell; its
-            // closing words would only restate them, so the turn ends with the tools' own messages.
-            if (held || onlyWrites)
+            // closing words would only restate them, so the turn ends with the tools' own messages. So does a
+            // read from an area that can never be shared (Goals, Projects): the user already sees it, and the
+            // model, blind to it, could only say so.
+            if (held || nothingToTell)
                 break;
         }
 
@@ -582,6 +585,10 @@ public sealed partial class InterpretCommandHandler(
             : new { error = step.Reply };
         return JsonSerializer.Serialize(body);
     }
+
+    /// <summary>Whether the user can share <paramref name="domain"/> with the model at all (a setting exists for it).</summary>
+    internal static bool CanShare(AssistantDomain domain) =>
+        domain is AssistantDomain.Agenda or AssistantDomain.Finances or AssistantDomain.Notes;
 
     /// <summary>Whether the user shares <paramref name="domain"/> with the model.</summary>
     internal static bool Shares(AssistantProfile profile, AssistantDomain domain) => domain switch

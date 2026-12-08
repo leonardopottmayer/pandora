@@ -14,7 +14,7 @@ namespace Pottmayer.Pandora.IntegrationTests.Support;
 public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factory)
 {
     private static readonly string[] Modules =
-        ["agenda", "finances", "notes", "goals", "communications", "channels", "integrations"];
+        ["agenda", "finances", "notes", "goals", "communications", "channels", "integrations", "projects"];
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =

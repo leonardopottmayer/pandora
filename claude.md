@@ -11,6 +11,7 @@ Consult the existing documentation relevant to the task:
 - [Frontend architecture](docs/architecture/en/frontend.md): folders, data fetching, query keys, routing, i18n and tests.
 - [Frontend design](client-web/DESIGN.md): themes, tokens and the screen patterns (page anatomy, tables, row menus, forms) every screen follows. A new or redesigned screen copies the reference screen it lists.
 - [Known issues](docs/known-issues.md): understood problems and previous decisions.
+- [Projects](docs/projects/README.md): one folder per piece of work (summary, spec, decisions, extra material), named `YYYY-MM-DD-<slug>`. A new spec goes there. The module and architecture docs stay the stable description of Pandora: every change to behavior, rules or the API updates them too.
 
 ## Working with the user
 

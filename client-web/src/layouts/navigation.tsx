@@ -40,6 +40,7 @@ import {
   HistoryOutlined,
   AimOutlined,
   UnorderedListOutlined,
+  ProjectOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 
@@ -118,6 +119,15 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'goals-today', labelKey: 'nav.goalsToday', path: '/goals', icon: <AimOutlined />, permission: 'goals.goals.read' },
       { key: 'goals-all', labelKey: 'nav.goalsAll', path: '/goals/all', icon: <UnorderedListOutlined />, permission: 'goals.goals.read' },
+    ],
+  },
+  {
+    key: 'projects',
+    feature: 'projects',
+    labelKey: 'nav.projects',
+    icon: <ProjectOutlined />,
+    screens: [
+      { key: 'projects-list', labelKey: 'nav.projects', path: '/projects', icon: <ProjectOutlined />, permission: 'projects.projects.read' },
     ],
   },
   {

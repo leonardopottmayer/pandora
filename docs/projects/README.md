@@ -1,0 +1,90 @@
+# Projects
+
+[Documentation index](../README.md) · [Português](README.pt-BR.md)
+
+One folder for each piece of work we plan and build: the spec, the decisions and any extra material.
+A project folder is a **record of what was decided and done at that time**, not the description of how
+Pandora works today. That is the job of the stable docs ([modules](../modules), [architecture](../architecture/en)),
+which every project updates when it is done. A project from a year ago may no longer match the code;
+the stable docs must.
+
+## Projects
+
+Oldest first.
+
+| Started | Project | Status | Summary |
+|---|---|---|---|
+| 2026-12-06 | [MCP agent onboarding: the guide tool](2026-12-06-mcp-agent-onboarding/README.md) | done | `pandora_guide` MCP tool with topics, and server instructions pointing to it. |
+| 2026-12-06 | [Internet exposure](2026-12-06-internet-exposure/README.md) | paused | Pandora reachable over HTTPS through a Cloudflare Tunnel (homelab phase 2); needed by OAuth for agents (P6). |
+| 2026-12-06 | [OData (P3)](2026-12-06-odata/README.md) | planned | All user data read-only through OData under `/api/odata`, for Excel/Power BI and free queries; existing read permissions plus `identity.odata.read`. |
+| 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | planned | Our own whiteboard from scratch on Canvas 2D: shapes, sticky notes, rich text, connectors, export; code → board in Mermaid flowchart syntax; MCP tools. |
+| 2026-12-06 | [Projects module](2026-12-06-projects-module/README.md) | done | Work tracker like Azure Boards: projects, custom types and workflows, backlogs, sprints, boards with nested columns; J1–J6 and the J7 Assistant built. |
+
+## Conventions
+
+### Folder name
+
+`YYYY-MM-DD-<slug>`: the day the project started (when its spec was opened) and a short kebab-case
+name, for example `2026-12-06-mcp-agent-onboarding`. The date keeps the folders in order; two projects
+started on the same day sort by slug.
+
+### Contents
+
+```
+YYYY-MM-DD-<slug>/
+  README.md          summary: read this first
+  README.pt-BR.md    its translation
+  spec.md            the full spec: details, steps, acceptance
+  spec.pt-BR.md      its translation
+  adr/               only when a decision deserves its own record (English only)
+    0001-<slug>.md
+  assets/            prototypes, screenshots, sample files
+```
+
+Only `README.md` and its translation are required. A small project can keep everything in the README
+and skip `spec.md`.
+
+### README.md: the summary
+
+Short enough to read in a minute. It condenses everything the project did, so nobody has to read the
+spec to know what happened:
+
+```markdown
+# <Title>
+
+[Projects](../README.md) · [Português](README.pt-BR.md)
+
+> **Status:** planned | in progress | paused | done | dropped, with dates (started, finished).
+
+## Goal
+One or two sentences: what the user gets.
+
+## Decisions
+The few decisions that shaped it, one line each (link an ADR when there is one).
+
+## Steps
+The steps and their state (built in commit/PR …, skipped, postponed).
+
+## Outcome
+Filled when done: what was built, what was left out, and links to the stable docs it updated.
+```
+
+### spec.md: the details
+
+Everything needed to build it: scope and out of scope, behavior, rules, data, API, steps with what
+"done" means for each, and how it is tested. It is written before the work starts and kept as it was
+decided; when the plan changes during the work, the change is recorded in the README's decisions.
+
+### adr/: decision records
+
+Only for a decision with real alternatives that someone will ask about later. One file each, numbered
+inside the project: context, the options, the decision and its consequences.
+
+### When a project is done
+
+1. The stable docs describe the new behavior: the module's topic files (or its product plan), the
+   architecture docs, [the documentation index](../README.md) and the module's status.
+2. The project's README gets its **Outcome**, its status and the link to each stable doc it changed.
+3. The index table above gets its status and summary.
+
+The project folder is not updated after that.

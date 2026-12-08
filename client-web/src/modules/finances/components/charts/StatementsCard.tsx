@@ -6,7 +6,7 @@ import { useStatementTotals } from '../../hooks/useAnalytics'
 import { useCards } from '../../hooks/useCards'
 import { formatMoney, formatMoneyCompact, formatMonthShort } from '../../lib/format'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor, shortLegend } from './palette'
+import { colorsFor, shortLegend } from '@/components/charts/palette'
 
 /**
  * Card 8: each card's statement total per reference month, for the 12 months ending in `until`'s month. A statement

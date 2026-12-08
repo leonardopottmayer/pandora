@@ -7,7 +7,7 @@ import * as service from '../../services/analytics.service'
 
 vi.mock('../../services/analytics.service')
 // The chart library draws on a canvas jsdom does not have; what matters here is which chart the card asks for.
-vi.mock('./Plot', () => ({ default: ({ type }: { type: string }) => <div data-testid="plot">{type}</div> }))
+vi.mock('@/components/charts/Plot', () => ({ default: ({ type }: { type: string }) => <div data-testid="plot">{type}</div> }))
 
 beforeEach(() => {
   vi.clearAllMocks()

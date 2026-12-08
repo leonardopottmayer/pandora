@@ -32,7 +32,7 @@ organized by module plus a few cross-cutting concerns.
   | [Goals](modules/goals/README.md) | G1–G3 implemented (manual goals, Finances sources, reminders and Assistant); G4 postponed | Habits, limits and targets with a deadline: entries on any day, pace, streaks, history, Telegram reminders |
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
   | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
-  | [Projects](modules/projects/README.md) | Designed (P1–P7), nothing built | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
+  | [Projects](modules/projects/README.md) | Built (items, workflows, boards, sprints, queries, reports and dashboards, Assistant, MCP) | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
 
 - **A cross-cutting decision** that no single module owns:
   - [Messaging architecture](architecture/en/messaging.md) — the in-process outbox, why there is no broker, idempotency, what does *not* go through the bus.
@@ -41,6 +41,10 @@ organized by module plus a few cross-cutting concerns.
   - [Telegram flow — notification and assistant](architecture/en/telegram-assistant-flow.md) — the two end-to-end paths (outbound notification, and inbound message → AI → reply), handler by handler.
   - [API documentation (OpenAPI)](architecture/en/api-docs.md) — the OpenAPI document, Swagger UI and Scalar under `/api/docs`, the security schemes and typed responses. Built (P2 of the MCP track).
   - [MCP server](architecture/en/mcp-server.md) — the `/api/mcp` endpoint agents connect to with an API key, the tools per module, the permission filter and the coverage test. Built (P4 of the MCP track); Files postponed.
+
+- **[Projects](projects/README.md)** — one folder per piece of work, in the order it started: its summary,
+  spec, decisions and extra material. A record of what was decided at the time; how Pandora works today
+  is in the module and architecture docs.
 
 - **Deployment**, not module behavior:
   - [Deployment](deployment/deployment.md)
@@ -62,16 +66,21 @@ Every implemented module follows the same shape — see [Finances](modules/finan
   per major capability, `api-reference.md`, `implementation-status.md`.
 - `modules/<name>/pt-BR/*.md` — a translation mirror of every `en/` file, same filenames, same section
   structure.
-- `product-plan.md` keeps only what is not built. Execution plans and build logs do not stay once the
-  work is done.
+- `product-plan.md` keeps only what is not built. Execution plans and build logs do not stay in the
+  module docs once the work is done.
+
+The module and architecture docs are the **stable** documentation: they describe all of Pandora as it
+works today, and every change to behavior, rules or the API updates them in the same piece of work.
+The spec of a piece of work, its decisions and its extra material go to a [project](projects/README.md)
+folder, which stays as the record of that time and is not kept up to date afterwards.
 
 **Files, Admin and Goals are the exceptions**: they do not have the topic set yet — no `overview.md`,
 `architecture.md`, `data-model.md`, `api-reference.md` or `implementation-status.md` — only a product
 plan (en + pt-BR), which also records what was built. See [Files' README](modules/files/README.md) and
-[Admin's README](modules/admin/README.md). **Databases**,
-**Radar** and **Projects** are in the same state until they are built: only a product plan
-([Databases](modules/databases/README.md), [Radar](modules/radar/README.md),
-[Projects](modules/projects/README.md)).
+[Admin's README](modules/admin/README.md). **Databases** and
+**Radar** are in the same state until they are built: only a product plan
+([Databases](modules/databases/README.md), [Radar](modules/radar/README.md)). **Projects** has the
+topic set without `architecture.md`; its spec is in [its project](projects/2026-12-06-projects-module/README.md).
 
 ## What is out of scope for this folder
 

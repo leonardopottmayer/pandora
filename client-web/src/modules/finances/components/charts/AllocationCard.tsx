@@ -8,7 +8,7 @@ import { assetClassLabel } from '../../lib/investments'
 import { formatMoney, formatMoneyCompact } from '../../lib/format'
 import type { PositionDto } from '../../models'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor } from './palette'
+import { colorsFor } from '@/components/charts/palette'
 
 type Grouping = 'class' | 'account' | 'index'
 

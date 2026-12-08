@@ -60,6 +60,10 @@
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Infrastructure/Pottmayer.Pandora.Modules.Goals.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Persistence/Pottmayer.Pandora.Modules.Goals.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Presentation/Pottmayer.Pandora.Modules.Goals.Presentation.csproj" />
+    <!-- Projects module -->
+    <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Application/Pottmayer.Pandora.Modules.Projects.Application.csproj" />
+    <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Persistence/Pottmayer.Pandora.Modules.Projects.Persistence.csproj" />
+    <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Presentation/Pottmayer.Pandora.Modules.Projects.Presentation.csproj" />
     <!-- Admin module -->
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Application/Pottmayer.Pandora.Modules.Admin.Application.csproj" />
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Infrastructure/Pottmayer.Pandora.Modules.Admin.Infrastructure.csproj" />
