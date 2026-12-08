@@ -86,6 +86,17 @@
 - Tests: an integration test runs every tool (default project and type, names, keys, a pinned target, refusals);
   checked with the real model in the local Assistant ("cria um bug no PAN: …", "fecha o PAN-10", "comenta no 1: …").
 
+## Built — screens redesign (2026-12-08)
+
+- The project's sections in the app's sidebar under Projects, grouped like Finances (Overview; Work; Planning;
+  Analysis; Setup), with a shared project picker in each screen's heading, replacing the row of view tabs and the Process button.
+- New Overview screen; Items joins the tree and the backlog as Tree / By priority; an item opens on its own page
+  (content left, grouped fields right, hours behind "Show hours") instead of a drawer.
+- Board: WIP as "2 of max. 3" and the definition of done in the open; Sprints gains New sprint, Manage sprints and
+  the Work queue tab; Releases gets its own screen; Settings is a hub of cards with a separate archive/delete box.
+- Names in plain words: Saved searches, Timeline, Hierarchy (pt-BR: Buscas salvas, Painéis, Linha do tempo, Versões, Hierarquia).
+- No API change. Frontend tests updated (board WIP text); checked in the browser.
+
 ## Not yet
 
 | Step | What |

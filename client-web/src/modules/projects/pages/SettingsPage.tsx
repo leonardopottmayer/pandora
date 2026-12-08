@@ -1,55 +1,172 @@
-import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Button, Form, Input, Modal, Result, Skeleton, Table, Tabs, Tag, Typography } from 'antd'
+import { App, Button, Form, Input, Modal, Result, Skeleton, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import type { BacklogLevelDto, ItemTypeDto, ProjectDetailDto } from '../models'
-import { useCreateLevel, useDeleteLevel, useDeleteType, useOrderLevels, useOrderTypes, useProject, useRenameLevel } from '../hooks/useProjects'
+import { toErrorMessage } from '@/lib/api/envelope'
+import {
+  useCreateLevel,
+  useDeleteLevel,
+  useDeleteProject,
+  useDeleteType,
+  useOrderLevels,
+  useOrderTypes,
+  useProject,
+  useRenameLevel,
+  useSetProjectArchived,
+} from '../hooks/useProjects'
 import { moveId } from '../lib/process'
 import { ItemTypeMark } from '../components/ProcessMarks'
 import { RowMenu } from '../components/process/RowMenu'
 import { useProcessActions } from '../components/process/useProcessActions'
 import { TypeEditorDrawer } from '../components/process/TypeEditorDrawer'
 import { FieldsTab } from '../components/process/FieldsTab'
-import { IterationsTab } from '../components/process/IterationsTab'
 import { AreasTab } from '../components/process/AreasTab'
-import { ReleasesTab } from '../components/process/ReleasesTab'
+import { ProjectFormModal } from '../components/ProjectFormModal'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 const byPosition = <T extends { position: number }>(list: T[]) => [...list].sort((a, b) => a.position - b.position)
 
-/** A project's process, for its admins: item types and their workflows, custom fields, backlog levels, iterations, areas and releases. */
-export function ProcessSettingsPage() {
-  const { key = '' } = useParams()
+type Section = 'types' | 'fields' | 'levels' | 'areas'
+
+/** `projects/:key/settings`: one card per part of the project, each saying what it is; `settings/:section` opens one. Admins only. */
+export function SettingsPage() {
+  const { key = '', section } = useParams()
   const { t } = useTranslation()
-  const [params] = useSearchParams()
+  const { token } = theme.useToken()
+  const navigate = useNavigate()
+  const { message, modal } = App.useApp()
   const { data: detail, isLoading, isError } = useProject(key)
+  const archive = useSetProjectArchived()
+  const remove = useDeleteProject()
+  const [editing, setEditing] = useState(false)
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail) return <Skeleton active />
   if (detail.project.role !== 'admin') return <Result status="403" title={t('projects.process.adminOnly')} extra={<Link to={`/projects/${key}`}>{detail.project.name}</Link>} />
 
-  return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link to={`/projects/${key}`} className="w-fit text-sm">
-          <ArrowLeftOutlined /> {detail.project.name}
-        </Link>
-        <PageHeading title={t('projects.process.title')} description={t('projects.process.subtitle')} />
+  const sections: Record<Section, ReactNode> = {
+    types: <TypesTab detail={detail} />,
+    fields: <FieldsTab detail={detail} />,
+    levels: <LevelsTab detail={detail} />,
+    areas: <AreasTab detail={detail} />,
+  }
+
+  if (section && section in sections) {
+    const s = section as Section
+    return (
+      <div className="flex max-w-4xl flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <Link to={`/projects/${key}/settings`} className="w-fit text-sm">
+            <ArrowLeftOutlined /> {t('projects.settingsHub.back')}
+          </Link>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <PageHeading title={t(`projects.settingsHub.${s}`)} description={t(`projects.settingsHub.${s}Hint`)} />
+            <ProjectPicker />
+          </div>
+        </div>
+        {sections[s]}
       </div>
-      <Tabs
-        defaultActiveKey={params.get('tab') ?? undefined}
-        items={[
-          { key: 'types', label: t('projects.process.types'), children: <TypesTab detail={detail} /> },
-          { key: 'fields', label: t('projects.process.fields'), children: <FieldsTab detail={detail} /> },
-          { key: 'levels', label: t('projects.process.levels'), children: <LevelsTab detail={detail} /> },
-          { key: 'iterations', label: t('projects.process.iterations'), children: <IterationsTab detail={detail} /> },
-          { key: 'areas', label: t('projects.areas.tab'), children: <AreasTab detail={detail} /> },
-          { key: 'releases', label: t('projects.releases.tab'), children: <ReleasesTab detail={detail} /> },
-        ]}
-      />
+    )
+  }
+
+  const project = detail.project
+  const panel = { border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }
+  const card = (title: string, hint: string, sample: ReactNode, action: ReactNode) => (
+    <div className="flex flex-col gap-3 rounded-xl p-4" style={panel}>
+      <div className="flex flex-col gap-1">
+        <Typography.Text strong>{title}</Typography.Text>
+        <Typography.Text type="secondary" className="text-sm">{hint}</Typography.Text>
+      </div>
+      <div className="flex min-h-6 flex-wrap items-center gap-1.5 text-sm">{sample}</div>
+      <div className="mt-auto">{action}</div>
+    </div>
+  )
+  const open = (s: Section) => <Button onClick={() => navigate(`/projects/${key}/settings/${s}`)}>{t('projects.settingsHub.' + s)}</Button>
+  const chips = (names: string[]) => names.map((n) => <Tag key={n} className="m-0">{n}</Tag>)
+
+  async function toggleArchived() {
+    try {
+      await archive.mutateAsync({ key: project.key, archived: !project.archivedAt })
+      message.success(project.archivedAt ? t('projects.projects.unarchived') : t('projects.projects.archived'))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('projects.projects.saveError')))
+    }
+  }
+
+  function confirmDelete() {
+    modal.confirm({
+      title: t('projects.projects.deleteConfirm'),
+      content: project.name,
+      okText: t('common.delete'),
+      okButtonProps: { danger: true },
+      cancelText: t('common.cancel'),
+      onOk: async () => {
+        try {
+          await remove.mutateAsync(project.key)
+          message.success(t('projects.projects.deleted'))
+          navigate('/projects', { replace: true })
+        } catch (err) {
+          message.error(toErrorMessage(err, t('projects.projects.deleteError')))
+        }
+      },
+    })
+  }
+
+  return (
+    <div className="flex max-w-5xl flex-col gap-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageHeading title={t('projects.nav.settings')} description={t('projects.settingsHub.subtitle')} />
+        <ProjectPicker />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {card(
+          t('projects.settingsHub.project'),
+          t('projects.settingsHub.projectHint'),
+          <span>{project.name} · {project.key}</span>,
+          <Button onClick={() => setEditing(true)}>{t('projects.settingsHub.projectEdit')}</Button>,
+        )}
+        {card(
+          t('projects.settingsHub.types'),
+          t('projects.settingsHub.typesHint'),
+          byPosition(detail.types).map((x) => (
+            <span key={x.id} className="flex items-center gap-1">
+              <ItemTypeMark type={x} />
+              {x.name}
+            </span>
+          )),
+          open('types'),
+        )}
+        {card(t('projects.settingsHub.fields'), t('projects.settingsHub.fieldsHint'), chips(detail.fields.map((f) => f.name)), open('fields'))}
+        {card(t('projects.settingsHub.levels'), t('projects.settingsHub.levelsHint'), byPosition(detail.levels).map((l) => l.name).join(' › '), open('levels'))}
+        {card(t('projects.settingsHub.areas'), t('projects.settingsHub.areasHint'), null, open('areas'))}
+        {card(
+          t('projects.settingsHub.board'),
+          t('projects.settingsHub.boardHint'),
+          null,
+          <Button onClick={() => navigate(`/projects/${key}/boards`)}>{t('projects.settingsHub.boardOpen')}</Button>,
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-xl p-4" style={{ ...panel, borderColor: token.colorErrorBorder }}>
+        <Typography.Text strong>{t('projects.settingsHub.danger')}</Typography.Text>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Typography.Text type="secondary" className="text-sm">{t('projects.settingsHub.archiveHint')}</Typography.Text>
+          <Button loading={archive.isPending} onClick={() => void toggleArchived()}>
+            {t(project.archivedAt ? 'projects.settingsHub.unarchive' : 'projects.settingsHub.archive')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Typography.Text type="secondary" className="text-sm">{t('projects.settingsHub.deleteHint')}</Typography.Text>
+          <Button danger onClick={confirmDelete}>{t('projects.settingsHub.delete')}</Button>
+        </div>
+      </div>
+
+      <ProjectFormModal open={editing} project={project} onClose={() => setEditing(false)} />
     </div>
   )
 }

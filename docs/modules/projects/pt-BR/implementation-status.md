@@ -91,6 +91,18 @@
 - Testes: um teste de integração roda todas as ferramentas (projeto e tipo padrão, nomes, chaves, alvo fixado,
   recusas); conferido com o modelo real no Assistant local ("cria um bug no PAN: …", "fecha o PAN-10", "comenta no 1: …").
 
+## Construído — redesenho das telas (2026-12-08)
+
+- As seções do projeto no menu lateral do app, em Projetos, agrupadas como no Finances (Visão geral;
+  Trabalho; Planejamento; Análise; Configuração), com um seletor de projeto compartilhado no cabeçalho de cada tela, no lugar da fileira de abas e do botão Processo.
+- Tela nova de Visão geral; Itens junta a árvore e o backlog em Árvore / Por prioridade; o item abre em página
+  própria (conteúdo à esquerda, campos agrupados à direita, horas atrás de "Mostrar horas") em vez de drawer.
+- Quadro: WIP como "2 de no máx. 3" e a definição de pronto à vista; Sprints ganha Nova sprint, Gerenciar sprints e
+  a aba Fila de trabalho; Versões ganha tela própria; Configurações vira um painel de cartões com uma caixa separada
+  para arquivar/excluir.
+- Nomes em português simples: Buscas salvas, Painéis, Linha do tempo, Versões, Hierarquia.
+- Nenhuma mudança na API. Testes do frontend atualizados (texto do WIP no quadro); conferido no navegador.
+
 ## Ainda não
 
 | Etapa | O quê |

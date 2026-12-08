@@ -129,6 +129,7 @@ export interface WorkItemSummaryDto {
   remainingWork: number | null
   dueDate: string | null
   tags: string[]
+  iterationId: string | null
   createdAt: string
   updatedAt: string | null
 }

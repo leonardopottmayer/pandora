@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Dropdown, Input, Result, Select, Skeleton, Space, Table, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { EllipsisOutlined, PlusOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { WorkItemSummaryDto } from '../models'
@@ -12,17 +12,16 @@ import { buildTree, type ItemNode } from '../lib/tree'
 import { processLookup } from '../lib/process'
 import { ItemTypeMark, StateLabel } from '../components/ProcessMarks'
 import { ItemFormModal } from '../components/ItemFormModal'
-import { ItemDrawer } from '../components/ItemDrawer'
-import { ProjectViews } from '../components/ProjectViews'
+import { ItemsModeSwitch } from '../components/ItemsModeSwitch'
+import { useOpenItem } from '../hooks/useOpenItem'
+import { ProjectPicker } from '../components/ProjectPicker'
 
-/** A project's items as a tree (epic › feature › story › task); a row opens the item in a drawer. */
+/** A project's items as a tree (epic › feature › story › task); a row opens the item's page. */
 export function ProjectPage() {
   const { key = '' } = useParams()
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
-  const [params, setParams] = useSearchParams()
-  const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: items = [], isLoading: itemsLoading } = useItems(key)
   const remove = useDeleteItem()
@@ -41,12 +40,7 @@ export function ProjectPage() {
   )
   const tree = buildTree(filtered)
 
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   function confirmDelete(item: WorkItemSummaryDto) {
     modal.confirm({
@@ -130,15 +124,11 @@ export function ProjectPage() {
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-3">
-          <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
-          <ProjectViews projectKey={key} current="items" />
+          <PageHeading title={t('projects.nav.items')} description={t('projects.nav.itemsHint')} />
+          <ItemsModeSwitch projectKey={key} mode="tree" />
         </div>
         <Space wrap>
-          {detail.project.role === 'admin' && (
-            <Link to={`/projects/${key}/settings/process`}>
-              <Button icon={<SettingOutlined />}>{t('projects.process.title')}</Button>
-            </Link>
-          )}
+          <ProjectPicker />
           {canWrite && (
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating({ parent: null })}>
               {t('projects.items.new')}
@@ -204,7 +194,6 @@ export function ProjectPage() {
           openItem(itemKey)
         }}
       />
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
     </div>
   )
 }

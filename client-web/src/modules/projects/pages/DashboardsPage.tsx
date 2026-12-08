@@ -6,14 +6,14 @@ import { CopyOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-d
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { DashboardDto, DashboardWidget, ProjectDetailDto, SavedQueryDto } from '../models'
-import { useItems, useProject } from '../hooks/useProjects'
+import { useProject } from '../hooks/useProjects'
 import { useSavedQueries } from '../hooks/useQueries'
 import { useCreateDashboard, useDashboard, useDashboards, useDeleteDashboard, useDuplicateDashboard, useUpdateDashboard } from '../hooks/useReports'
 import { defaultConfig, placeNew } from '../lib/reports'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { useOpenItem } from '../hooks/useOpenItem'
 import { DashboardGrid } from '../components/reports/DashboardGrid'
 import { WidgetEditor } from '../components/reports/WidgetEditor'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 /** `projects/:key/dashboards[/:dashboardId]`: my dashboards and the shared ones on the left, the open one on the right. */
 export function DashboardsPage() {
@@ -21,20 +21,12 @@ export function DashboardsPage() {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: list = [] } = useDashboards(key)
   const { data: saved = [] } = useSavedQueries(key)
-  const { data: items = [] } = useItems(key)
   const [creating, setCreating] = useState(false)
 
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail) return <Skeleton active />
@@ -43,8 +35,10 @@ export function DashboardsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <PageHeading title={detail.project.name} description={t('projects.dashboards.subtitle')} />
-        <ProjectViews projectKey={key} current="dashboards" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PageHeading title={t('projects.nav.dashboards')} description={t('projects.dashboards.subtitle')} />
+          <ProjectPicker />
+        </div>
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -81,7 +75,6 @@ export function DashboardsPage() {
       </div>
 
       {creating && <CreateModal projectKey={key} onClose={() => setCreating(false)} />}
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
     </div>
   )
 }

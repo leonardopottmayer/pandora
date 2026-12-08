@@ -84,30 +84,45 @@ para adicionar membros (J7).
 
 - **Projetos** (`/projects`): os projetos de que o usuário participa, com a chave de arquivados; Novo
   projeto pede chave, nome, template e descrição.
-- **Um projeto** (`/projects/:key`): os itens em árvore, filtrados por título ou chave e por tipo. A
-  linha abre o drawer do item; o menu da linha adiciona filho ou exclui. `?item=PAN-12` abre esse item. Admins veem o
-  botão Processo. A troca Itens / Quadros leva aos boards.
-- **Quadros** (`/projects/:key/boards/:boardId`): o seletor de boards agrupado por nível, o board com cabeçalhos de
-  coluna aninhados, contagem de WIP, definição de pronto, raias recolhíveis e cartões; arrastar e soltar ou o menu
-  "Mover para" de cada cartão. Admins têm o drawer de configuração (Geral, Colunas, Raias) e Novo quadro.
-- **Backlog** (`/projects/:key/backlog/:levelId`): os itens do nível pelo rank, arrastar para reordenar, criação
-  rápida, "Mover para sprint", mostrar concluídos.
-- **Sprints** (`/projects/:key/sprints/:iterationId`): o seletor de sprint, Iniciar / Encerrar e as abas Backlog
-  (planejado contra capacidade), Quadro e Capacidade. As iterações ficam em Processo › Iterações.
-- **Consultas** (`/projects/:key/queries`): consultas salvas, o construtor de filtro e a caixa de texto,
-  resultados com agrupamento, CSV e edição em massa. Áreas e Releases são abas da tela Processo; a aba Vínculos do
-  item funciona.
+- **O menu do projeto**: o menu lateral do app lista, em Projetos, as seções do projeto atual agrupadas como no
+  Finances — Visão geral; Trabalho (Itens, Quadro); Planejamento (Sprints, Linha do tempo, Versões); Análise (Buscas
+  salvas, Relatórios, Painéis); Configuração (Configurações, só admins). Toda tela do projeto tem um seletor de projeto
+  no cabeçalho (como o olhinho do Finances), com Todos os projetos. O projeto atual é compartilhado e fica guardado no
+  navegador: escolher outro abre o mesmo tipo de tela nele, e o menu e as outras telas acompanham. Sem projeto ainda,
+  Projetos é a lista simples.
+- **Visão geral** (`/projects/:key`): um guia "como o trabalho anda aqui" que o usuário pode esconder, contagens de
+  itens em aberto, em andamento e concluídos, o progresso e os dias restantes da sprint ativa, o que precisa de
+  atenção (atrasado, ou em andamento sem mudança há 14 dias), os itens abertos comigo e o que mudou por último.
+- **Itens** (`/projects/:key/items` e `/projects/:key/backlog/:levelId`): uma tela com duas leituras dos itens —
+  Árvore (filtrada por título ou chave e por tipo; o menu da linha adiciona filho ou exclui) e Por prioridade (os
+  itens de um nível pelo rank, arrastar para reordenar, criação rápida, "Mover para sprint", edição em massa, mostrar
+  concluídos).
+- **Um item** (`/projects/:key/items/:itemKey`): página própria. O conteúdo à esquerda (título, descrição, "Quando
+  está pronto" no editor do Notes, os itens dentro dele, depois Comentários, Histórico, Vínculos e Arquivos); os
+  campos à direita em grupos — Situação (tipo, os estados que o fluxo permite, motivo, prioridade), Planejamento (pai,
+  iteração, versão, área), Esforço (story points; horas atrás de "Mostrar horas"), Datas e etiquetas, Campos extras —
+  e Salvar.
+- **Quadro** (`/projects/:key/boards/:boardId`): o seletor de boards agrupado por nível, o board com cabeçalhos de
+  coluna aninhados, o WIP como "2 de no máx. 3", a definição de pronto de cada coluna embaixo do nome, raias
+  recolhíveis e cartões; arrastar e soltar ou o menu "Mover para" de cada cartão. Admins têm Personalizar colunas
+  (Geral, Colunas, Raias) e Novo quadro.
+- **Sprints** (`/projects/:key/sprints/:iterationId`): as sprints num lugar só — o seletor de sprint, Nova sprint,
+  Gerenciar sprints (a árvore de iterações num drawer), Iniciar / Encerrar e as abas Na sprint (planejado contra
+  capacidade), Fila de trabalho (os itens de requisito fora de sprint, com "Mover para sprint"), Quadro e Capacidade.
+- **Linha do tempo** (`/projects/:key/roadmap`): os itens de um nível como barras pelas datas de início e alvo (um
+  ponto quando só há uma data), meses ou trimestres, as datas das versões, hoje, setas de dependência e os itens sem
+  datas; uma barra abre o item.
+- **Versões** (`/projects/:key/releases`): as versões com nome, data prevista, estado e descrição.
+- **Buscas salvas** (`/projects/:key/queries`): consultas salvas, o construtor de filtro e a caixa de texto,
+  resultados com agrupamento, CSV e edição em massa.
 - **Relatórios** (`/projects/:key/reports`): um relatório por vez (burndown, burnup, velocidade, fluxo cumulativo,
   lead e cycle time, tendência de bugs, gráfico, contagem ou lista de uma consulta salva), as configurações na URL,
   CSV dos números e "Adicionar ao dashboard".
-- **Dashboards** (`/projects/:key/dashboards/:dashboardId`): os meus e os compartilhados; o dono edita nome,
+- **Painéis** (`/projects/:key/dashboards/:dashboardId`): os meus e os compartilhados; o dono edita nome,
   compartilhamento e widgets numa grade de 12 colunas (move e redimensiona com botões; uma coluna no celular);
   duplicar, excluir.
-- **Roadmap** (`/projects/:key/roadmap`): os itens de um nível como barras pelas datas de início e alvo (um ponto
-  quando só há uma data), meses ou trimestres, as datas das releases, hoje, setas de dependência e os itens sem datas;
-  uma barra abre o item.
-- **Processo** (`/projects/:key/settings/process`): abas Tipos (um drawer por tipo com Geral, Estados,
-  Transições e Campos), Campos e Níveis.
-- **O drawer do item**: Detalhes (os campos do tipo menos os ocultos, os customizados, os estados que o fluxo
-  permite e o motivo, descrição e critérios no editor do Notes, Salvar),
-  Discussão, Anexos, Vínculos (chega na J5) e Histórico.
+- **Configurações** (`/projects/:key/settings`, só admins): um cartão por parte, cada um dizendo o que é com um
+  exemplo — Projeto (nome, chave, descrição), Tipos de item, Campos extras, Hierarquia (os níveis), Áreas, Quadro (um
+  atalho para Personalizar colunas) — e uma caixa separada para Arquivar ou excluir. Um cartão abre
+  `settings/:section`: `types` (um drawer por tipo com Geral, Estados, Transições e Campos), `fields`, `levels` ou
+  `areas`.

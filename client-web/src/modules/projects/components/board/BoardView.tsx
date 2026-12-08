@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Modal, Select, Tooltip, Typography, theme } from 'antd'
+import { App, Modal, Select, Typography, theme } from 'antd'
 import type { MenuProps } from 'antd'
-import { DownOutlined, InfoCircleOutlined, RightOutlined } from '@ant-design/icons'
+import { DownOutlined, RightOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { BoardCardDto, BoardColumnDto, BoardDto, ProjectDetailDto } from '../../models'
 import { useMoveCard } from '../../hooks/useBoards'
@@ -141,7 +141,7 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
           return (
             <div
               key={column.id}
-              className="flex min-w-0 items-center gap-2 px-3 py-2 text-sm font-medium"
+              className="flex min-w-0 flex-wrap items-center gap-x-2 px-3 py-2 text-sm font-medium"
               style={{
                 gridColumn: `${col} / span ${colSpan}`,
                 gridRow: `${row} / span ${rowSpan}`,
@@ -152,18 +152,19 @@ export function BoardView({ board, detail, onOpen }: { board: BoardDto; detail: 
               }}
             >
               <span className="truncate">{column.name}</span>
-              {column.children.length === 0 && column.definitionOfDone && (
-                <Tooltip title={<span className="whitespace-pre-wrap">{column.definitionOfDone}</span>}>
-                  <InfoCircleOutlined aria-label={t('projects.boards.definitionOfDone')} style={{ color: token.colorTextTertiary }} />
-                </Tooltip>
-              )}
               <span
                 className="ml-auto shrink-0 text-xs tabular-nums"
                 style={{ color: w.over ? token.colorWarning : token.colorTextSecondary, fontWeight: w.over ? 600 : undefined }}
                 title={w.limit != null ? t('projects.boards.wipTitle', { count: w.count, limit: w.limit }) : undefined}
               >
-                {w.limit != null ? `${w.count}/${w.limit}` : w.count}
+                {w.limit != null ? t('projects.boardPage.wipOf', { count: w.count, limit: w.limit }) : w.count}
               </span>
+              {/* What the column means, in the open: the definition of done the admin wrote for it. */}
+              {column.children.length === 0 && column.definitionOfDone && (
+                <span className="basis-full truncate text-xs font-normal" title={column.definitionOfDone} style={{ color: token.colorTextSecondary }}>
+                  {column.definitionOfDone}
+                </span>
+              )}
             </div>
           )
         })}

@@ -1,17 +1,17 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Form, Input, Modal, Result, Select, Skeleton, Space, theme } from 'antd'
 import { PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
-import { useItems, useProject } from '../hooks/useProjects'
+import { useProject } from '../hooks/useProjects'
 import { useBoard, useBoards, useCreateBoard } from '../hooks/useBoards'
 import { boardGroups, landingBoard } from '../lib/boards'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { useOpenItem } from '../hooks/useOpenItem'
 import { BoardView } from '../components/board/BoardView'
 import { BoardSettingsDrawer } from '../components/board/BoardSettingsDrawer'
 import { useProcessActions } from '../components/process/useProcessActions'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 /** A project's kanban boards: `projects/:key/boards` opens the landing board, `.../:boardId` shows one. */
 export function BoardPage() {
@@ -19,22 +19,14 @@ export function BoardPage() {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
   // The sprint board lives on the Sprints view.
   const { data: boards } = useBoards(key, 'kanban')
   const { data: board, isError: boardError } = useBoard(key, boardId)
-  const { data: items = [] } = useItems(key)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [creating, setCreating] = useState(false)
 
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail || !boards) return <Skeleton active />
@@ -50,11 +42,9 @@ export function BoardPage() {
   return (
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-3">
-          <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
-          <ProjectViews projectKey={key} current="boards" />
-        </div>
+        <PageHeading title={t('projects.nav.board')} description={t('projects.nav.boardHint')} />
         <Space wrap>
+          <ProjectPicker />
           <Select
             className="w-full sm:w-64"
             aria-label={t('projects.boards.board')}
@@ -80,7 +70,7 @@ export function BoardPage() {
       </div>
 
       {boardError ? (
-        <Result status="404" title={t('projects.boards.notFound')} extra={<Link to={boardsPath}>{t('projects.views.boards')}</Link>} />
+        <Result status="404" title={t('projects.boards.notFound')} extra={<Link to={boardsPath}>{t('projects.nav.board')}</Link>} />
       ) : !board ? (
         <Skeleton active />
       ) : (
@@ -116,7 +106,6 @@ export function BoardPage() {
           navigate(`${boardsPath}/${id}`)
         }}
       />
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
     </div>
   )
 }

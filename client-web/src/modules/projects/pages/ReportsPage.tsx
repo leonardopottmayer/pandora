@@ -9,16 +9,16 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import type { WidgetKind } from '../models'
-import { useItems, useProject } from '../hooks/useProjects'
+import { useProject } from '../hooks/useProjects'
 import { useSavedQueries } from '../hooks/useQueries'
 import { useDashboards } from '../hooks/useReports'
 import { projectKeys } from '../hooks/queryKeys'
 import { getDashboard, updateDashboard } from '../services/reports.service'
 import { REPORT_KINDS, defaultConfig, placeNew, reportCsv, reportRequest, specFromParams, specToParams, type ReportSpec } from '../lib/reports'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { useOpenItem } from '../hooks/useOpenItem'
 import { ReportView } from '../components/reports/ReportView'
 import { ReportParams } from '../components/reports/ReportParams'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 /** `projects/:key/reports`: one report at a time, its settings in the URL, ready to pin on a dashboard. */
 export function ReportsPage() {
@@ -28,18 +28,11 @@ export function ReportsPage() {
   const { key = '' } = useParams()
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: saved = [] } = useSavedQueries(key)
-  const { data: items = [] } = useItems(key)
   const [pinning, setPinning] = useState(false)
   const spec = specFromParams(params)
-  const openKey = params.get('item')
 
   const show = (next: ReportSpec) => setParams(new URLSearchParams(specToParams(next)))
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail) return <Skeleton active />
@@ -48,8 +41,10 @@ export function ReportsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <PageHeading title={detail.project.name} description={t('projects.reports.subtitle')} />
-        <ProjectViews projectKey={key} current="reports" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PageHeading title={t('projects.nav.reports')} description={t('projects.reports.subtitle')} />
+          <ProjectPicker />
+        </div>
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl p-4" style={panel}>
@@ -75,7 +70,6 @@ export function ReportsPage() {
       </div>
 
       {pinning && <PinModal projectKey={key} spec={spec} onClose={() => setPinning(false)} />}
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
     </div>
   )
 }

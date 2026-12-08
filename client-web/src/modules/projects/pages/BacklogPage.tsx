@@ -1,18 +1,19 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Input, Result, Select, Skeleton, Space, Switch, theme } from 'antd'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { ProjectDetailDto } from '../models'
-import { useCreateItem, useItems, useProject } from '../hooks/useProjects'
+import { useCreateItem, useProject } from '../hooks/useProjects'
 import { useBacklog, useIterations } from '../hooks/usePlanning'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { ItemsModeSwitch } from '../components/ItemsModeSwitch'
+import { useOpenItem } from '../hooks/useOpenItem'
 import { BacklogList } from '../components/BacklogList'
 import { ItemTypeMark } from '../components/ProcessMarks'
 import { BulkEditDrawer } from '../components/BulkEditDrawer'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 /** A backlog level's items by rank: `projects/:key/backlog` opens the requirement level. */
 export function BacklogPage() {
@@ -20,22 +21,14 @@ export function BacklogPage() {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const openKey = params.get('item')
   const [showCompleted, setShowCompleted] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [bulkOpen, setBulkOpen] = useState(false)
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: backlog, isLoading: backlogLoading } = useBacklog(key, levelId, showCompleted)
   const { data: iterations = [] } = useIterations(key)
-  const { data: items = [] } = useItems(key)
 
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail) return <Skeleton active />
@@ -51,10 +44,11 @@ export function BacklogPage() {
     <div className="flex flex-col gap-6 lg:h-[calc(100dvh-112px)]">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-3">
-          <PageHeading title={detail.project.name} description={[detail.project.key, detail.project.description].filter(Boolean).join(' · ')} />
-          <ProjectViews projectKey={key} current="backlog" />
+          <PageHeading title={t('projects.nav.items')} description={t('projects.nav.itemsHint')} />
+          <ItemsModeSwitch projectKey={key} mode="priority" />
         </div>
         <Space wrap>
+          <ProjectPicker />
           {selected.length > 0 && (
             <Button icon={<EditOutlined />} onClick={() => setBulkOpen(true)}>
               {t('projects.queries.bulkEdit', { count: selected.length })}
@@ -62,7 +56,8 @@ export function BacklogPage() {
           )}
           <Select
             className="w-full sm:w-56"
-            aria-label={t('projects.process.level')}
+            aria-label={t('projects.itemsView.level')}
+            prefix={t('projects.itemsView.level')}
             value={levelId}
             onChange={(id: string) => navigate(`/projects/${key}/backlog/${id}`)}
             options={levels.map((l) => ({ value: l.id, label: l.name }))}
@@ -95,7 +90,6 @@ export function BacklogPage() {
         </div>
       </div>
 
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
       <BulkEditDrawer
         open={bulkOpen}
         detail={detail}

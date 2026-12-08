@@ -6,11 +6,11 @@ import { PageHeading } from '@/components/settings/PageHeading'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import type { StateCategory } from '../models'
-import { useItems, useProject } from '../hooks/useProjects'
+import { useProject } from '../hooks/useProjects'
 import { useRoadmap } from '../hooks/useReports'
 import { barOf, monthsOf, roadmapScale, xOf, type RoadmapZoom } from '../lib/reports'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { useOpenItem } from '../hooks/useOpenItem'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 const ROW = 32
 const HEADER = 28
@@ -25,11 +25,10 @@ export function RoadmapPage() {
   const [params, setParams] = useSearchParams()
   const levelId = params.get('level') ?? undefined
   const zoom = (params.get('zoom') as RoadmapZoom | null) ?? 'month'
-  const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
-  const { data: items = [] } = useItems(key)
   const roadmap = useRoadmap(key, levelId)
 
+  const openItem = useOpenItem()
   const setParam = (name: string, value: string | null) =>
     setParams((p) => {
       if (value) p.set(name, value)
@@ -73,7 +72,7 @@ export function RoadmapPage() {
               <div style={{ height: HEADER }} />
               {dated.map(({ item }) => (
                 <div key={item.id} className="flex items-center px-3" style={{ height: ROW }}>
-                  <Typography.Link ellipsis onClick={() => setParam('item', item.key)}>
+                  <Typography.Link ellipsis onClick={() => openItem(item.key)}>
                     {item.key} · {item.title}
                   </Typography.Link>
                 </div>
@@ -138,7 +137,7 @@ export function RoadmapPage() {
                       type="button"
                       aria-label={item.title}
                       className="absolute cursor-pointer rounded-md border-0 p-0"
-                      onClick={() => setParam('item', item.key)}
+                      onClick={() => openItem(item.key)}
                       style={{
                         top: HEADER + i * ROW + 6,
                         left: bar.left,
@@ -158,7 +157,7 @@ export function RoadmapPage() {
           <div className="flex flex-col gap-2 rounded-xl p-4" style={panel}>
             <Typography.Text strong>{t('projects.roadmap.undated', { count: undated.length })}</Typography.Text>
             {undated.map((item) => (
-              <Typography.Link key={item.id} onClick={() => setParam('item', item.key)}>
+              <Typography.Link key={item.id} onClick={() => openItem(item.key)}>
                 {item.key} · {item.title}
               </Typography.Link>
             ))}
@@ -171,8 +170,10 @@ export function RoadmapPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <PageHeading title={detail.project.name} description={t('projects.roadmap.subtitle')} />
-        <ProjectViews projectKey={key} current="roadmap" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PageHeading title={t('projects.nav.roadmap')} description={t('projects.roadmap.subtitle')} />
+          <ProjectPicker />
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Select
@@ -192,7 +193,6 @@ export function RoadmapPage() {
         />
       </div>
       {timeline()}
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => setParam('item', null)} onOpen={(k) => setParam('item', k)} />
     </div>
   )
 }

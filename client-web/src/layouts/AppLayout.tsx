@@ -21,6 +21,7 @@ import { navigationModules, type NavModule, type NavScreen } from './navigation'
 import { routeAccess, screenAt, visibleModules } from './navigationAccess'
 import { loadCollapsed, saveCollapsed } from './sidebarState'
 import { CommandSearch } from './CommandSearch'
+import { useProjectMenu } from '@/modules/projects/hooks/useProjectMenu'
 
 const { Header, Sider, Content } = Layout
 type MenuItem = NonNullable<MenuProps['items']>[number]
@@ -67,6 +68,8 @@ export function AppLayout() {
     navigate(path)
     if (isMobile) setMobileDrawerOpen(false)
   }
+  // Projects lists the current project's sections under a project picker, not one fixed screen.
+  const projectMenu = useProjectMenu(goTo)
   const screenItem = (screen: NavScreen): MenuItem => ({
     key: screen.path,
     icon: screen.icon,
@@ -76,6 +79,7 @@ export function AppLayout() {
 
   /** A module with one screen is a plain item; screens with a section are listed under its heading. */
   function moduleItem(mod: NavModule): MenuItem {
+    if (mod.key === 'projects' && projectMenu) return projectMenu.item
     if (mod.screens.length === 1) return { ...screenItem(mod.screens[0]), icon: mod.icon, label: t(mod.labelKey) } as MenuItem
     const children: MenuItem[] = []
     let group = null as { type: 'group'; key: string; label: string; children: MenuItem[] } | null
@@ -101,7 +105,7 @@ export function AppLayout() {
   ]
 
   const here = screenAt(modules, location.pathname)
-  const selectedKeys = here ? [here.screen.path] : []
+  const selectedKeys = projectMenu?.selectedKey ? [projectMenu.selectedKey] : here ? [here.screen.path] : []
   const currentModule = here?.mod.key
   const openModules = opened.in === currentModule ? opened.keys : currentModule ? [currentModule] : []
 

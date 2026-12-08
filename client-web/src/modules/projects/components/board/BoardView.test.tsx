@@ -106,7 +106,7 @@ describe('BoardView', () => {
 
     expect(screen.getByText('Rollout')).toBeInTheDocument()
     expect(screen.getByText('Production release')).toBeInTheDocument()
-    expect(screen.getByText('2/1')).toBeInTheDocument()
+    expect(screen.getByText('2 of max. 1')).toBeInTheDocument()
     expect(screen.getByText('5 pts')).toBeInTheDocument()
   })
 

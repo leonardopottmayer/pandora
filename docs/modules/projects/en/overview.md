@@ -85,27 +85,39 @@ no screen to add members yet (J7).
 
 - **Projects** (`/projects`): the projects the user belongs to, with an archived switch; New project
   asks for key, name, template and description.
-- **A project** (`/projects/:key`): the items as a tree, filtered by title or key and by type. A row
-  opens the item drawer; the row menu adds a child or deletes. `?item=PAN-12` opens that item. Admins
-  see a Process button. The Items / Boards switch leads to the boards.
-- **Boards** (`/projects/:key/boards/:boardId`): the board picker grouped by level, the board with nested column
-  headers, WIP badges, definition of done, collapsible lanes and cards; drag and drop or each card's "Move to" menu.
-  Admins get the settings drawer (General, Columns, Lanes) and New board.
-- **Backlog** (`/projects/:key/backlog/:levelId`): the level's items by rank, drag to reorder, quick create,
-  "Move to sprint", show completed.
-- **Sprints** (`/projects/:key/sprints/:iterationId`): the sprint picker, Start / Close, and the tabs Backlog
-  (planned against capacity), Board and Capacity. Iterations are managed in Process › Iterations.
-- **Queries** (`/projects/:key/queries`): saved queries, the filter builder and the text box, results with
-  grouping, CSV and bulk edit. Areas and Releases are tabs of the Process screen; the item drawer's Links tab is live.
+- **The project menu**: the app's sidebar lists, under Projects, the current project's sections grouped like
+  Finances — Overview; Work (Items, Board); Planning (Sprints, Timeline, Releases); Analysis (Saved searches, Reports,
+  Dashboards); Setup (Settings, admins only). Every project screen has a project picker in its heading (like the
+  Finances eye) with All projects. The current project is shared and remembered in the browser: picking one opens the
+  same kind of screen in it, and the sidebar and every other screen follow. With no project yet, Projects is the
+  plain list.
+- **Overview** (`/projects/:key`): a "how work flows here" guide the user can hide, counts of open, in-progress and
+  done items, the active sprint's progress and days left, what needs attention (overdue, or in progress with no
+  change for 14 days), the open items assigned to me and what changed last.
+- **Items** (`/projects/:key/items` and `/projects/:key/backlog/:levelId`): one screen with two ways to read the
+  items — Tree (filtered by title or key and by type; the row menu adds a child or deletes) and By priority (a
+  level's items by rank, drag to reorder, quick create, "Move to sprint", bulk edit, show completed).
+- **An item** (`/projects/:key/items/:itemKey`): its own page. The content on the left (title, description, "Done
+  when" in the Notes editor, the items inside it, then Comments, History, Links and Files); the fields on the right
+  in groups — Status (type, the states the workflow allows, reason, priority), Planning (parent, iteration, release,
+  area), Effort (story points; hours behind "Show hours"), Dates and tags, Extra fields — and Save.
+- **Board** (`/projects/:key/boards/:boardId`): the board picker grouped by level, the board with nested column
+  headers, the WIP count as "2 of max. 3", each column's definition of done under its name, collapsible lanes and
+  cards; drag and drop or each card's "Move to" menu. Admins get Customize columns (General, Columns, Lanes) and New board.
+- **Sprints** (`/projects/:key/sprints/:iterationId`): sprints in one place — the sprint picker, New sprint, Manage
+  sprints (the iteration tree in a drawer), Start / Close, and the tabs In the sprint (planned against capacity),
+  Work queue (the requirement items not in a sprint, with "Move to sprint"), Board and Capacity.
+- **Timeline** (`/projects/:key/roadmap`): a level's items as bars by start and target date (a point for one date),
+  months or quarters, the releases' dates, today, dependency arrows and the items without dates; a bar opens the item.
+- **Releases** (`/projects/:key/releases`): the releases with name, target date, state and description.
+- **Saved searches** (`/projects/:key/queries`): saved queries, the filter builder and the text box, results with
+  grouping, CSV and bulk edit.
 - **Reports** (`/projects/:key/reports`): one report at a time (burndown, burnup, velocity, cumulative flow, lead and
   cycle time, bug trend, a saved query's chart, count or list), its settings in the URL, CSV of the numbers and "Add
   to dashboard".
 - **Dashboards** (`/projects/:key/dashboards/:dashboardId`): mine and the shared ones; the owner edits the name,
   sharing and widgets on a 12-column grid (move and size with buttons; one column on a phone); duplicate, delete.
-- **Roadmap** (`/projects/:key/roadmap`): a level's items as bars by start and target date (a point for one date),
-  months or quarters, the releases' dates, today, dependency arrows and the items without dates; a bar opens the item.
-- **Process** (`/projects/:key/settings/process`): tabs Types (a drawer per type with General, States,
-  Transitions and Fields), Fields and Levels.
-- **The item drawer**: Details (the type's fields minus the hidden ones, its custom fields, the states the
-  workflow allows and the reason, the description and criteria in the Notes editor, Save),
-  Discussion, Attachments, Links (comes with J5) and History.
+- **Settings** (`/projects/:key/settings`, admins only): one card per part, each saying what it is with a sample —
+  Project (name, key, description), Item types, Extra fields, Hierarchy (the levels), Areas, Board (a pointer to
+  Customize columns) — and a separate Archive or delete box. A card opens `settings/:section`: `types` (a drawer per
+  type with General, States, Transitions and Fields), `fields`, `levels` or `areas`.

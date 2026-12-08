@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Form, Input, Menu, Modal, Result, Segmented, Select, Skeleton, Space, Switch, Table, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -19,11 +19,11 @@ import {
   useUpdateSavedQuery,
 } from '../hooks/useQueries'
 import { SYSTEM_FIELDS, asGroup, buildCsv, queryToRun, resultEntries, toFilter, type GroupNode, type ResultEntry } from '../lib/queries'
-import { ProjectViews } from '../components/ProjectViews'
-import { ItemDrawer } from '../components/ItemDrawer'
+import { useOpenItem } from '../hooks/useOpenItem'
 import { BulkEditDrawer } from '../components/BulkEditDrawer'
 import { FilterBuilder } from '../components/queries/FilterBuilder'
 import { useFilterContext } from '../components/queries/filterContext'
+import { ProjectPicker } from '../components/ProjectPicker'
 
 const NEW_QUERY: QueryDto = { filter: null, sort: [], columns: [], groupBy: null, mode: 'flat' }
 
@@ -33,18 +33,10 @@ export function QueriesPage() {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const openKey = params.get('item')
   const { data: detail, isLoading, isError } = useProject(key)
   const { data: saved = [], isLoading: savedLoading } = useSavedQueries(key)
-  const { data: items = [] } = useItems(key)
 
-  const openItem = (itemKey: string | null) =>
-    setParams((p) => {
-      if (itemKey) p.set('item', itemKey)
-      else p.delete('item')
-      return p
-    })
+  const openItem = useOpenItem()
 
   if (isError) return <Result status="404" title={t('projects.projects.notFound')} extra={<Link to="/projects">{t('nav.projects')}</Link>} />
   if (isLoading || !detail || (queryId && savedLoading)) return <Skeleton active />
@@ -55,8 +47,10 @@ export function QueriesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-3">
-          <PageHeading title={detail.project.name} description={t('projects.queries.subtitle')} />
-          <ProjectViews projectKey={key} current="queries" />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <PageHeading title={t('projects.nav.queries')} description={t('projects.queries.subtitle')} />
+            <ProjectPicker />
+          </div>
         </div>
       </div>
 
@@ -91,7 +85,6 @@ export function QueriesPage() {
         )}
       </div>
 
-      <ItemDrawer itemKey={openKey} detail={detail} items={items} onClose={() => openItem(null)} onOpen={openItem} />
     </div>
   )
 }
