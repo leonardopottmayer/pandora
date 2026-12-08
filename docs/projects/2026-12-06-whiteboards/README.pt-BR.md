@@ -33,7 +33,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| Q1 | Módulo, lista de quadros, base do motor (interface de hospedeiro, registros), formas e post-its, seleção, desfazer, salvar sozinho | planejada |
+| Q1 | Módulo, lista de quadros, base do motor (interface de hospedeiro, registros), formas e post-its, seleção, desfazer, salvar sozinho | construída, em revisão (sem commit) |
 | Q2 | Rich text | planejada |
 | Q3 | Conectores | planejada |
 | Q4 | Frames, grupos, alinhamento, copiar/colar | planejada |
@@ -46,6 +46,22 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q11 | Docs estáveis | planejada |
 
 Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), em inglês).
+
+## Medições
+
+Q1, 2026-12-08, Chrome no painel de navegador do app desktop (tela de 144 Hz, então ~7 ms é um quadro), `?bench=5000`,
+tema escuro, tempo por quadro medido por script (mediana / p95):
+
+| O quê | Resultado |
+|---|---|
+| Abrir (parse + índice, antes do primeiro desenho) | 9 ms |
+| Pan, quadro inteiro na tela (zoom 5%) | 8,8 / 14,4 ms |
+| Zoom, quadro inteiro na tela | 8,0 / 12,0 ms |
+| Pan em 100% e no zoom distante (barras) | 6,9 / 7,1 ms |
+| Arrastar os 5.000 itens de uma vez | 25,6 / 32 ms (a meta é 200 itens, não medida à parte) |
+
+A primeira medição com o quadro inteiro deu 47 ms por quadro: texto pequeno demais para ler (menos de 4 px) ainda
+era medido para as barras. Agora é pulado.
 
 ## Resultado
 

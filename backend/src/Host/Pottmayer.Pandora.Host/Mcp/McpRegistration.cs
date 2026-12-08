@@ -11,6 +11,7 @@ using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Integrations.Presentation.DI;
 using Pottmayer.Pandora.Modules.Notes.Presentation.DI;
 using Pottmayer.Pandora.Modules.Projects.Presentation.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Presentation.DI;
 using Pottmayer.Tars.Ai.Mcp.DI;
 
 namespace Pottmayer.Pandora.Host.Mcp;
@@ -25,10 +26,11 @@ internal static class McpRegistration
 
     // Sent with initialize, so every client starts with it; the details live in pandora_guide (GuideTools).
     private const string Instructions =
-        "Pandora is the user's personal system: finances, agenda, notes, goals, email, notifications. "
+        "Pandora is the user's personal system: finances, agenda, notes, goals, projects, whiteboards, email, notifications. "
         + "Tools take ids, found with the list tools, never names. Before the first call read pandora_guide(\"overview\"); "
         + "before writing Notes page content read pandora_guide(\"notes-blocks\"), and before investment positions "
-        + "pandora_guide(\"finances-investments\"). pandora_guide() lists every topic.";
+        + "pandora_guide(\"finances-investments\"), before drawing on a whiteboard pandora_guide(\"whiteboards\"). "
+        + "pandora_guide() lists every topic.";
 
     public static IServiceCollection AddPandoraMcp(this IServiceCollection services)
     {
@@ -54,7 +56,8 @@ internal static class McpRegistration
             .AddGoalsMcpTools()
             .AddIntegrationsMcpTools()
             .AddNotesMcpTools()
-            .AddProjectsMcpTools();
+            .AddProjectsMcpTools()
+            .AddWhiteboardsMcpTools();
         return services;
     }
 

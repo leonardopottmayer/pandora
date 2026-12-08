@@ -494,4 +494,22 @@
   <data name="Dashboards.InvalidWidget" xml:space="preserve">
     <value>O widget {0} é inválido: confira a configuração dele.</value>
   </data>
+  <data name="Whiteboards.NotFound" xml:space="preserve">
+    <value>Quadro não encontrado.</value>
+  </data>
+  <data name="Whiteboards.InvalidName" xml:space="preserve">
+    <value>O nome precisa ter de 1 a 100 caracteres.</value>
+  </data>
+  <data name="Whiteboards.InvalidDocument" xml:space="preserve">
+    <value>O documento do quadro é inválido: {0}.</value>
+  </data>
+  <data name="Whiteboards.InvalidItem" xml:space="preserve">
+    <value>O item é inválido: {0}.</value>
+  </data>
+  <data name="Whiteboards.ItemNotFound" xml:space="preserve">
+    <value>O quadro não tem o item {0}.</value>
+  </data>
+  <data name="Whiteboards.VersionConflict" xml:space="preserve">
+    <value>O quadro mudou em outro lugar; recarregue e tente de novo.</value>
+  </data>
 </root>

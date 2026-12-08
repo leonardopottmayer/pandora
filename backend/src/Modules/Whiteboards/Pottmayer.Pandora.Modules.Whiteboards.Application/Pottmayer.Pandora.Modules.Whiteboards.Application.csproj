@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- No other module: Whiteboards may become a product of its own (spec §3). -->
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Whiteboards.Abstractions/Pottmayer.Pandora.Modules.Whiteboards.Abstractions.csproj" />
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Whiteboards.Domain/Pottmayer.Pandora.Modules.Whiteboards.Domain.csproj" />
+    <!-- Tars: Core -->
+    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.1.0" />
+    <!-- Tars: Data -->
+    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.1.0" />
+    <!-- Tars: Feature flags and authorization -->
+    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.1.0" />
+  </ItemGroup>
+
+</Project>

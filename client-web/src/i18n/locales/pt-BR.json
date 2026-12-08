@@ -208,6 +208,7 @@
     "close": "Fechar"
   },
   "nav": {
+    "whiteboards": "Quadros",
     "goals": "Metas",
     "goalsToday": "Hoje",
     "projects": "Projetos",
@@ -1525,6 +1526,85 @@
       "portfolio": "Portfólio",
       "requirement": "Requisito",
       "task": "Tarefa"
+    }
+  },
+  "whiteboards": {
+    "boards": {
+      "subtitle": "Telas livres para ideias, fluxos e diagramas.",
+      "new": "Novo quadro",
+      "board": "Quadro",
+      "name": "Nome",
+      "nameRequired": "Dê um nome ao quadro.",
+      "search": "Buscar quadros",
+      "showArchived": "Mostrar arquivados",
+      "archivedStatus": "Arquivado",
+      "empty": "Nenhum quadro ainda. Crie um para começar a desenhar.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "updated": "atualizado {{date}}",
+      "rename": "Renomear",
+      "renamed": "Quadro renomeado.",
+      "archive": "Arquivar",
+      "unarchive": "Desarquivar",
+      "archived": "Quadro arquivado.",
+      "unarchived": "Quadro desarquivado.",
+      "deleteConfirm": "Excluir este quadro e tudo o que há nele?",
+      "deleted": "Quadro excluído.",
+      "deleteError": "Não foi possível excluir o quadro.",
+      "saveError": "Não foi possível salvar o quadro.",
+      "moreActions": "Mais ações para {{name}}"
+    },
+    "board": {
+      "back": "Voltar aos quadros",
+      "notFound": "Quadro não encontrado.",
+      "canvas": "Tela do quadro",
+      "undo": "Desfazer (Ctrl+Z)",
+      "redo": "Refazer (Ctrl+Shift+Z)",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "zoom100": "Zoom em 100%",
+      "zoomFit": "Ajustar à tela",
+      "conflict": "Este quadro mudou em outro lugar, então suas últimas alterações não foram salvas. Recarregue para ver o quadro atual.",
+      "reload": "Recarregar",
+      "bench": "Quadro de teste de desempenho, não é salvo"
+    },
+    "save": {
+      "saved": "Salvo",
+      "unsaved": "Alterações não salvas",
+      "saving": "Salvando…",
+      "error": "Não foi possível salvar, tentando de novo…",
+      "conflict": "Não salvo"
+    },
+    "tools": {
+      "select": "Selecionar (Esc)",
+      "sticky": "Nota adesiva"
+    },
+    "shapes": {
+      "rectangle": "Retângulo",
+      "rounded": "Retângulo arredondado",
+      "ellipse": "Elipse",
+      "diamond": "Losango",
+      "triangle": "Triângulo"
+    },
+    "style": {
+      "fill": "Preenchimento",
+      "stroke": "Borda",
+      "front": "Trazer para frente",
+      "back": "Enviar para trás"
+    },
+    "colors": {
+      "white": "Branco",
+      "gray": "Cinza",
+      "black": "Preto",
+      "yellow": "Amarelo",
+      "orange": "Laranja",
+      "red": "Vermelho",
+      "pink": "Rosa",
+      "purple": "Roxo",
+      "blue": "Azul",
+      "cyan": "Ciano",
+      "green": "Verde",
+      "lime": "Lima"
     }
   },
   "goals": {

@@ -31,7 +31,7 @@ templates; used by agents through MCP as much as by people.
 
 | Step | What | State |
 |---|---|---|
-| Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | planned |
+| Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | built, in review (not committed) |
 | Q2 | Rich text | planned |
 | Q3 | Connectors | planned |
 | Q4 | Frames, groups, alignment, copy/paste | planned |
@@ -44,6 +44,22 @@ templates; used by agents through MCP as much as by people.
 | Q11 | Stable docs | planned |
 
 Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md)).
+
+## Measurements
+
+Q1, 2026-12-08, Chrome in the desktop app's browser pane (144 Hz screen, so ~7 ms is a frame), `?bench=5000`, dark
+theme, timed per frame by script (median / p95):
+
+| What | Result |
+|---|---|
+| Opening (parse + index, before the first draw) | 9 ms |
+| Pan, whole board in view (5% zoom) | 8.8 / 14.4 ms |
+| Zoom, whole board in view | 8.0 / 12.0 ms |
+| Pan at 100% and in the far-out (bars) zoom | 6.9 / 7.1 ms |
+| Dragging all 5,000 items at once | 25.6 / 32 ms (the budget is 200 items, not measured apart) |
+
+The first whole-board run gave 47 ms a frame: text too small to read (under 4 px) was still measured for its bars.
+It is skipped now.
 
 ## Outcome
 

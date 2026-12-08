@@ -1,0 +1,25 @@
+# Whiteboards Module
+
+> A whiteboard of our own ("Quadros"): an infinite board of shapes and sticky notes, edited in the browser and by
+> agents through MCP, inside the Pandora modular monolith.
+> **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
+>
+> **Status: Q1 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP tools).
+> The full documentation comes with step Q11; until then the [project](../../projects/2026-12-06-whiteboards/README.md)
+> and its [Q1 contract](../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) describe it.
+
+## Quick facts
+
+- **Backend:** `Pottmayer.Pandora.Modules.Whiteboards.*`, schema `whiteboards`, tables `wbd001_board` (name, item
+  count, archive) and `wbd002_board_content` (the JSON document and its version). Depends on no other module.
+- **Document:** `{ "version": 1, "items": [...] }`; every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z`
+  and its type's own fields. Unknown types and fields are kept as they are.
+- **Saving:** the web sends the whole document with the version it read (`PUT …/content`); a stale version answers
+  409 `Whiteboards.VersionConflict`. MCP edits items one by one (add, update, delete) and retries once on a conflict.
+- **REST:** `/api/v1.0/whiteboards/boards` (list, create, get, rename, archive, unarchive, delete, save content).
+- **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
+  `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`; guide topic `whiteboards`.
+- **Frontend:** `client-web/src/modules/whiteboards`. The engine (`engine/`) is plain TypeScript on Canvas 2D and
+  imports nothing from the app (an ESLint rule holds it); it talks to the page through `EngineHost`. Item types and
+  shapes are registered (`registerItemType`, `registerShape`), so a new one is one definition.
+- **Permissions:** `whiteboards.boards.*`, under the `whiteboards` feature flag.

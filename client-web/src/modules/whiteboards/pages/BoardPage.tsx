@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
+import { ArrowLeftOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { toErrorMessage } from '@/lib/api/envelope'
+import { Engine } from '../engine/Engine'
+import type { EngineHost, EngineState, ToolName } from '../engine/host'
+import { plainText, type BoardDocument, type BoardItem } from '../engine/model'
+import { itemType, type StyleKey } from '../engine/registry'
+import { fontSizeOf } from '../engine/textLayout'
+import { generateBoard } from '../engine/testing/generateBoard'
+import { boardColor } from '../lib/palette'
+import type { BoardDto } from '../models'
+import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
+import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
+import { BoardToolbar } from '../components/BoardToolbar'
+import { StylePanel } from '../components/StylePanel'
+import { TextEditor } from '../components/TextEditor'
+
+interface View {
+  state: EngineState
+  selected: BoardItem[]
+  editing: { item: BoardItem; frame: NonNullable<ReturnType<Engine['editorFrame']>> } | null
+}
+
+export function BoardPage() {
+  const { id = '' } = useParams()
+  const [params] = useSearchParams()
+  const { t } = useTranslation()
+  const { data, isLoading, error } = useBoard(id)
+  // A generated board to measure the budgets (spec §6); development only, never saved.
+  const bench = import.meta.env.DEV ? Number(params.get('bench')) || 0 : 0
+
+  if (isLoading) return <Spin className="m-auto block" />
+  if (error || !data) return <Result status="404" title={t('whiteboards.board.notFound')} extra={<Link to="/whiteboards">{t('whiteboards.board.back')}</Link>} />
+  return <BoardEditor key={data.id} board={data} bench={bench} />
+}
+
+function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
+  const { t } = useTranslation()
+  const { message } = App.useApp()
+  const { token } = theme.useToken()
+  const { isDark } = usePreferences()
+  const rename = useRenameBoard()
+  const container = useRef<HTMLDivElement>(null)
+  const engine = useRef<Engine | null>(null)
+  const dark = useRef(isDark)
+  const editingId = useRef<string | null>(null)
+  const [view, setView] = useState<View | null>(null)
+  const [name, setName] = useState(board.name)
+
+  const read = useCallback(() => engine.current?.getDocument() ?? null, [])
+  const { status, changed } = useAutosave(board.id, board.version, read, !bench)
+  const onChange = useRef(changed)
+  useEffect(() => {
+    onChange.current = changed
+  }, [changed])
+
+  useEffect(() => {
+    let created: Engine | null = null
+    // What the panels show, read from the engine whenever it reports a change.
+    const publish = (state: EngineState) => {
+      if (!created) return
+      const e = created
+      const id = editingId.current
+      const item = id ? e.item(id) : undefined
+      const frame = id ? e.editorFrame(id) : null
+      setView({
+        state,
+        selected: state.selection.map((sid) => e.item(sid)).filter((i): i is BoardItem => !!i),
+        editing: item && frame ? { item, frame } : null,
+      })
+    }
+    const host: EngineHost = {
+      color: (c) => boardColor(c, dark.current),
+      fontFamily: token.fontFamily,
+      onChange: () => onChange.current(),
+      onStateChange: publish,
+      onEditText: (item) => {
+        editingId.current = item.id
+        created?.setEditing(item.id)
+        created?.select([item.id])
+      },
+    }
+    const document: BoardDocument = bench ? generateBoard(bench) : board.document
+    const started = performance.now()
+    created = new Engine(container.current!, host, document)
+    if (bench) console.info(`[whiteboards] ${bench} items opened in ${Math.round(performance.now() - started)} ms`)
+    engine.current = created
+    created.select([])
+    created.focus()
+    return () => created.destroy()
+    // The engine lives as long as the board is open; the board's key remounts this for another board.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    dark.current = isDark
+    engine.current?.redraw()
+  }, [isDark])
+
+  async function saveName(value: string) {
+    const trimmed = value.trim()
+    if (!trimmed || trimmed === name) return
+    try {
+      await rename.mutateAsync({ id: board.id, name: trimmed })
+      setName(trimmed)
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.boards.saveError')))
+    }
+  }
+
+  function finishEdit(text: string) {
+    const e = engine.current
+    const id = editingId.current
+    if (!e || !id) return
+    editingId.current = null
+    e.setText(id, text)
+    e.setEditing(null)
+    e.select([id])
+    e.focus()
+  }
+
+  const state = view?.state
+  const selected = useMemo(() => view?.selected ?? [], [view])
+  const editing = view?.editing
+  const styles = useMemo(() => {
+    const lists = selected.map((i) => itemType(i.type).styles)
+    return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
+  }, [selected])
+  const styleValues = (selected[0]?.style ?? {}) as Partial<Record<StyleKey, string>>
+
+  return (
+    <div className="-m-6 flex h-[calc(100dvh-64px)] flex-col">
+      <div
+        className="flex shrink-0 items-center gap-2 px-3 py-2"
+        style={{ borderBottom: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
+      >
+        <Tooltip title={t('whiteboards.board.back')}>
+          <Link to="/whiteboards">
+            <Button type="text" icon={<ArrowLeftOutlined />} aria-label={t('whiteboards.board.back')} />
+          </Link>
+        </Tooltip>
+        <Typography.Text strong className="min-w-0 truncate" editable={{ onChange: (v) => void saveName(v), maxLength: 100 }}>
+          {name}
+        </Typography.Text>
+        <SaveLabel status={bench ? null : status} />
+        <div className="ml-auto flex items-center gap-1">
+          <Tooltip title={t('whiteboards.board.undo')}>
+            <Button type="text" icon={<UndoOutlined />} aria-label={t('whiteboards.board.undo')} disabled={!state?.canUndo} onClick={() => engine.current?.undo()} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.board.redo')}>
+            <Button type="text" icon={<RedoOutlined />} aria-label={t('whiteboards.board.redo')} disabled={!state?.canRedo} onClick={() => engine.current?.redo()} />
+          </Tooltip>
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{
+              items: [
+                { key: 'in', label: t('whiteboards.board.zoomIn'), extra: '+', onClick: () => engine.current?.zoomBy(1.25) },
+                { key: 'out', label: t('whiteboards.board.zoomOut'), extra: '-', onClick: () => engine.current?.zoomBy(0.8) },
+                { key: '100', label: t('whiteboards.board.zoom100'), extra: '0', onClick: () => engine.current?.zoomTo(1) },
+                { key: 'fit', label: t('whiteboards.board.zoomFit'), extra: '1', onClick: () => engine.current?.fit() },
+              ],
+            }}
+          >
+            <Button type="text" className="w-16">{Math.round((state?.zoom ?? 1) * 100)}%</Button>
+          </Dropdown>
+        </div>
+      </div>
+
+      {status === 'conflict' && (
+        <Alert
+          type="warning"
+          banner
+          message={t('whiteboards.board.conflict')}
+          action={<Button size="small" onClick={() => window.location.reload()}>{t('whiteboards.board.reload')}</Button>}
+        />
+      )}
+
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div ref={container} className="absolute inset-0" aria-label={t('whiteboards.board.canvas')} role="application" />
+        <BoardToolbar
+          tool={state?.tool ?? 'select'}
+          shape={state?.shape ?? 'basic.rectangle'}
+          onTool={(tool: ToolName, shape?: string) => {
+            engine.current?.setTool(tool, shape)
+            engine.current?.focus()
+          }}
+        />
+        {state?.selectionRect && !state.busy && !editing && selected.length > 0 && (
+          <StylePanel
+            rect={state.selectionRect}
+            styles={styles}
+            values={styleValues}
+            isDark={isDark}
+            onStyle={(key, value) => engine.current?.setStyle(key, value)}
+            onFront={() => engine.current?.bringToFront()}
+            onBack={() => engine.current?.sendToBack()}
+            onDelete={() => engine.current?.deleteSelection()}
+          />
+        )}
+        {editing && (
+          <TextEditor
+            key={editing.item.id}
+            frame={editing.frame}
+            initial={plainText(editing.item.text)}
+            fontSize={fontSizeOf(editing.item.style)}
+            fontFamily={token.fontFamily}
+            color={boardColor('ink', isDark)}
+            onDone={finishEdit}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SaveLabel({ status }: { status: SaveStatus | null }) {
+  const { t } = useTranslation()
+  if (!status) return <Typography.Text type="warning" className="text-xs">{t('whiteboards.board.bench')}</Typography.Text>
+  return (
+    <Typography.Text type={status === 'error' || status === 'conflict' ? 'danger' : 'secondary'} className="shrink-0 text-xs">
+      {t(`whiteboards.save.${status}`)}
+    </Typography.Text>
+  )
+}

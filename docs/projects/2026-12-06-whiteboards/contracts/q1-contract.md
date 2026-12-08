@@ -198,3 +198,20 @@ Backend build; unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`: docume
 patch keeps unknown fields); integration tests (`IntegrationTests/Modules/Whiteboards`: REST CRUD, owner isolation,
 version conflict, MCP tools add/update/delete and get as text); migris apply → rollback → apply; frontend lint,
 typecheck and vitest; the browser check of "done when" and the budgets.
+
+## As built (differences from this contract)
+
+- **Item count is a column** (`wbd001.item_count`, updated on every save) instead of `jsonb_array_length` in the list
+  query: the list never reads the documents.
+- **`UpdateItems` takes typed fields** (`x`, `y`, `w`, `h`, `rotation`, `text`, `fill`, `stroke`, `shape`; only the
+  ones given change) instead of a JSON merge-patch per item: an agent gets a schema it can follow, and the type's other
+  fields are still kept untouched.
+- **The 409 does not carry the current version**: the page reloads the board anyway (no merge in Q1).
+- **Resize and rotate work on one selected item**; a multi-selection moves, restyles, reorders and deletes together.
+- **The engine's registry** is a little different from the table above: `ItemTypeDefinition` has `defaultSize`,
+  `create(options)`, `draw(item, env)`, `hitTest(item, local, tolerance)` (the point already in the item's frame),
+  `textBox(item)` and `styles`; `ShapeDefinition` has `outline(path, w, h)` (any `CanvasPath`), `contains(w, h, x, y)`
+  and `textBox(w, h)`. Unknown types go to a registered fallback type.
+- **The text editor is a plain textarea** over the item's text box; rich text editing is Q2.
+- **The last save on closing the tab** uses `fetch` with `keepalive`, which browsers cap at 64 KB; a bigger board
+  relies on the autosave that ran 1.5 s after the last change (and the browser asks before leaving with unsaved changes).

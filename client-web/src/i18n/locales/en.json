@@ -208,6 +208,7 @@
     "close": "Close"
   },
   "nav": {
+    "whiteboards": "Whiteboards",
     "goals": "Goals",
     "goalsToday": "Today",
     "projects": "Projects",
@@ -1525,6 +1526,85 @@
       "portfolio": "Portfolio",
       "requirement": "Requirement",
       "task": "Task"
+    }
+  },
+  "whiteboards": {
+    "boards": {
+      "subtitle": "Free canvases for ideas, flows and diagrams.",
+      "new": "New board",
+      "board": "Board",
+      "name": "Name",
+      "nameRequired": "Give the board a name.",
+      "search": "Search boards",
+      "showArchived": "Show archived",
+      "archivedStatus": "Archived",
+      "empty": "No boards yet. Create one to start drawing.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "updated": "updated {{date}}",
+      "rename": "Rename",
+      "renamed": "Board renamed.",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "archived": "Board archived.",
+      "unarchived": "Board unarchived.",
+      "deleteConfirm": "Delete this board and everything on it?",
+      "deleted": "Board deleted.",
+      "deleteError": "Could not delete the board.",
+      "saveError": "Could not save the board.",
+      "moreActions": "More actions for {{name}}"
+    },
+    "board": {
+      "back": "Back to boards",
+      "notFound": "Board not found.",
+      "canvas": "Board canvas",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoom100": "Zoom to 100%",
+      "zoomFit": "Fit to screen",
+      "conflict": "This board changed somewhere else, so your latest changes were not saved. Reload to see the current board.",
+      "reload": "Reload",
+      "bench": "Benchmark board, not saved"
+    },
+    "save": {
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "error": "Could not save, retrying…",
+      "conflict": "Not saved"
+    },
+    "tools": {
+      "select": "Select (Esc)",
+      "sticky": "Sticky note"
+    },
+    "shapes": {
+      "rectangle": "Rectangle",
+      "rounded": "Rounded rectangle",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond",
+      "triangle": "Triangle"
+    },
+    "style": {
+      "fill": "Fill",
+      "stroke": "Border",
+      "front": "Bring to front",
+      "back": "Send to back"
+    },
+    "colors": {
+      "white": "White",
+      "gray": "Gray",
+      "black": "Black",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "purple": "Purple",
+      "blue": "Blue",
+      "cyan": "Cyan",
+      "green": "Green",
+      "lime": "Lime"
     }
   },
   "goals": {

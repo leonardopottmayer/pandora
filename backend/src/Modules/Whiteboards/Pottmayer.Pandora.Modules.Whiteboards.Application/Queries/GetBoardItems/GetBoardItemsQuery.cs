@@ -1,0 +1,12 @@
+using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
+using Pottmayer.Tars.Core.Cqrs.Queries;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
+
+namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardItems;
+
+public sealed record GetBoardItemsInput(Guid UserId, Guid BoardId);
+
+/// <summary>A board's items as plain text, for agents.</summary>
+[RequiresPermission(WhiteboardsPermissions.Boards.Read)]
+public sealed class GetBoardItemsQuery(GetBoardItemsInput input) : QueryBase<GetBoardItemsInput, BoardItemsTextDto>(input);

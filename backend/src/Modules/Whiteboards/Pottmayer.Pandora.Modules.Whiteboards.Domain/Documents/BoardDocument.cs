@@ -1,0 +1,89 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Errors;
+using Pottmayer.Tars.Core.Primitives.Outcomes;
+
+namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
+
+/// <summary>
+/// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
+/// the fields every item has, so items of types it does not know (a newer web, a future plugin) pass untouched.
+/// </summary>
+public static class BoardDocument
+{
+    public const int FormatVersion = 1;
+    public const int MaxItems = 50_000;
+    public const int MaxBytes = 10 * 1024 * 1024;
+
+    /// <summary>A board with nothing on it.</summary>
+    public const string Empty = """{"version":1,"items":[]}""";
+
+    private static readonly string[] Numbers = ["x", "y", "rotation", "z"];
+    private static readonly string[] Sizes = ["w", "h"];
+
+    /// <summary>Parses and checks a document sent whole (the web's save).</summary>
+    public static Result<JsonObject> Parse(string json)
+    {
+        if (Encoding.UTF8.GetByteCount(json) > MaxBytes)
+            return Fail($"it is larger than {MaxBytes / 1024 / 1024} MB");
+
+        JsonNode? node;
+        try { node = JsonNode.Parse(json); }
+        catch (JsonException) { return Fail("it is not valid JSON"); }
+
+        if (node is not JsonObject document) return Fail("it is not a JSON object");
+        var problem = Check(document);
+        return problem is null ? Result<JsonObject>.Success(document) : Result<JsonObject>.Failure([problem]);
+    }
+
+    /// <summary>The first problem of the document, or null when every item has its common fields right.</summary>
+    public static Error? Check(JsonObject document)
+    {
+        if (!IsNumber(document["version"], out var version) || version != FormatVersion)
+            return BoardErrors.InvalidDocument($"version must be {FormatVersion}");
+        if (document["items"] is not JsonArray items) return BoardErrors.InvalidDocument("items must be an array");
+        if (items.Count > MaxItems) return BoardErrors.InvalidDocument($"it has more than {MaxItems} items");
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] is not JsonObject item) return BoardErrors.InvalidDocument($"items[{i}] must be an object");
+            var id = AsString(item["id"]);
+            if (string.IsNullOrEmpty(id)) return BoardErrors.InvalidDocument($"items[{i}].id must be a non-empty string");
+            if (!ids.Add(id)) return BoardErrors.InvalidDocument($"items[{i}].id {id} is repeated");
+            if (string.IsNullOrEmpty(AsString(item["type"])))
+                return BoardErrors.InvalidDocument($"items[{i}].type must be a non-empty string");
+            foreach (var field in Numbers)
+                if (!IsNumber(item[field], out _)) return BoardErrors.InvalidDocument($"items[{i}].{field} must be a number");
+            foreach (var field in Sizes)
+                if (!IsNumber(item[field], out var size) || size <= 0)
+                    return BoardErrors.InvalidDocument($"items[{i}].{field} must be positive");
+        }
+
+        return Encoding.UTF8.GetByteCount(Serialize(document)) > MaxBytes
+            ? BoardErrors.InvalidDocument($"it is larger than {MaxBytes / 1024 / 1024} MB")
+            : null;
+    }
+
+    public static JsonArray Items(JsonObject document) => (JsonArray)document["items"]!;
+
+    public static int ItemCount(JsonObject document) => Items(document).Count;
+
+    public static string Serialize(JsonObject document) => document.ToJsonString();
+
+    public static string? AsString(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    public static bool IsNumber(JsonNode? node, out double number)
+    {
+        number = 0;
+        if (node is not JsonValue value || value.GetValueKind() != JsonValueKind.Number) return false;
+        // A parsed number and one set in memory (an int, a double) read alike through their JSON text.
+        number = double.Parse(value.ToJsonString(), CultureInfo.InvariantCulture);
+        return double.IsFinite(number);
+    }
+
+    private static Result<JsonObject> Fail(string problem) => Result<JsonObject>.Failure([BoardErrors.InvalidDocument(problem)]);
+}

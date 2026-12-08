@@ -19,4 +19,11 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // The whiteboard engine may become a product of its own (spec §5): it imports nothing from the app.
+    files: ['src/modules/whiteboards/engine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@/*', 'react', 'react-*', 'antd', 'antd/*'], message: 'The engine talks to the app only through EngineHost.' }] }],
+    },
+  },
 ])

@@ -1,0 +1,199 @@
+import { corners, type Point, type Rect } from './geometry'
+import type { EngineHost } from './host'
+import type { BoardItem } from './model'
+import { itemType, type DrawEnv } from './registry'
+import type { ItemStore } from './store'
+import { TextLayoutCache, type Measure } from './textLayout'
+import type { Viewport } from './viewport'
+
+/** Under this zoom, items draw cheap (spec §6, level of detail). */
+export const LOD_ZOOM = 0.3
+
+export const HANDLE_SIZE = 8
+export const ROTATE_OFFSET = 24
+
+export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate'
+
+/** Where each handle sits as a fraction of the item's width and height (before rotation). */
+export const HANDLE_SPOTS: Record<Exclude<Handle, 'rotate'>, [number, number]> = {
+  nw: [0, 0], n: [0.5, 0], ne: [1, 0], e: [1, 0.5], se: [1, 1], s: [0.5, 1], sw: [0, 1], w: [0, 0.5],
+}
+
+export interface OverlayState {
+  /** Items drawn on the top layer (being dragged), left out of the scene meanwhile. */
+  live: BoardItem[]
+  selected: BoardItem[]
+  /** Draw handles: one item selected and nothing in progress. */
+  handles: boolean
+  hover: BoardItem | null
+  /** A rectangle being drawn (marquee or a new item), in board units. */
+  marquee: Rect | null
+}
+
+/**
+ * Two stacked canvases (spec §6): the scene, redrawn only when it changes, and the interaction layer on top
+ * (selection, handles, marquee, the items being dragged), redrawn on every pointer move.
+ */
+export class Renderer {
+  readonly scene: HTMLCanvasElement
+  readonly overlay: HTMLCanvasElement
+  readonly layout = new TextLayoutCache()
+  readonly measure: Measure
+  width = 0
+  height = 0
+  private dpr = 1
+  private sceneCtx: CanvasRenderingContext2D
+  private overlayCtx: CanvasRenderingContext2D
+  /** The item whose text the HTML editor shows meanwhile; drawn without its text. */
+  editing: string | null = null
+
+  private readonly host: EngineHost
+
+  constructor(container: HTMLElement, host: EngineHost) {
+    this.host = host
+    this.scene = layer(container)
+    this.overlay = layer(container)
+    this.sceneCtx = this.scene.getContext('2d')!
+    this.overlayCtx = this.overlay.getContext('2d')!
+    const measureCtx = document.createElement('canvas').getContext('2d')!
+    this.measure = (text, font) => {
+      if (measureCtx.font !== font) measureCtx.font = font
+      return measureCtx.measureText(text).width
+    }
+  }
+
+  resize(width: number, height: number, dpr: number): void {
+    this.width = width
+    this.height = height
+    this.dpr = dpr
+    for (const canvas of [this.scene, this.overlay]) {
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+    }
+  }
+
+  drawScene(store: ItemStore, view: Viewport, hidden: Set<string>): void {
+    const ctx = this.sceneCtx
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.fillRect(0, 0, this.scene.width, this.scene.height)
+    this.drawGrid(ctx, view)
+    this.toBoard(ctx, view)
+    const env = this.env(ctx, view)
+    for (const item of store.inRect(view.visible(this.width, this.height))) {
+      if (!hidden.has(item.id)) this.drawItem(item, env)
+    }
+  }
+
+  drawOverlay(view: Viewport, state: OverlayState): void {
+    const ctx = this.overlayCtx
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, this.overlay.width, this.overlay.height)
+    if (state.live.length) {
+      this.toBoard(ctx, view)
+      const env = this.env(ctx, view)
+      state.live.forEach((item) => this.drawItem(item, env))
+    }
+
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    const accent = this.host.color('selection')
+    ctx.strokeStyle = accent
+    if (state.hover && !state.selected.some((s) => s.id === state.hover!.id)) {
+      ctx.lineWidth = 1
+      this.outline(ctx, view, state.hover)
+    }
+    ctx.lineWidth = 1.5
+    state.selected.forEach((item) => this.outline(ctx, view, item))
+    if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
+    if (state.marquee) {
+      const r = view.rectToScreen(state.marquee)
+      ctx.globalAlpha = 0.08
+      ctx.fillStyle = accent
+      ctx.fillRect(r.x, r.y, r.w, r.h)
+      ctx.globalAlpha = 1
+      ctx.lineWidth = 1
+      ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w, r.h)
+    }
+  }
+
+  /** Where each handle of an item is on screen. */
+  handlePoints(view: Viewport, item: BoardItem): Record<Handle, Point> {
+    const pts = corners(item).map((p) => view.toScreen(p))
+    const lerp = (a: Point, b: Point, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+    const spot = ([fx, fy]: [number, number]) => lerp(lerp(pts[0], pts[1], fx), lerp(pts[3], pts[2], fx), fy)
+    const top = spot([0.5, 0])
+    const bottom = spot([0.5, 1])
+    const len = Math.hypot(top.x - bottom.x, top.y - bottom.y) || 1
+    const result = {} as Record<Handle, Point>
+    for (const [name, at] of Object.entries(HANDLE_SPOTS)) result[name as Handle] = spot(at)
+    result.rotate = { x: top.x + ((top.x - bottom.x) / len) * ROTATE_OFFSET, y: top.y + ((top.y - bottom.y) / len) * ROTATE_OFFSET }
+    return result
+  }
+
+  private drawHandles(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
+    const points = this.handlePoints(view, item)
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.lineWidth = 1.5
+    for (const [name, p] of Object.entries(points)) {
+      ctx.beginPath()
+      if (name === 'rotate') ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
+      else ctx.rect(p.x - HANDLE_SIZE / 2, p.y - HANDLE_SIZE / 2, HANDLE_SIZE, HANDLE_SIZE)
+      ctx.fill()
+      ctx.stroke()
+    }
+  }
+
+  private outline(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
+    const pts = corners(item).map((p) => view.toScreen(p))
+    ctx.beginPath()
+    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+    ctx.closePath()
+    ctx.stroke()
+  }
+
+  private drawItem(item: BoardItem, env: DrawEnv) {
+    const { ctx } = env
+    ctx.save()
+    ctx.translate(item.x + item.w / 2, item.y + item.h / 2)
+    if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180)
+    ctx.translate(-item.w / 2, -item.h / 2)
+    itemType(item.type).draw(item.id === this.editing ? { ...item, text: [] } : item, env)
+    ctx.restore()
+  }
+
+  /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */
+  private drawGrid(ctx: CanvasRenderingContext2D, view: Viewport) {
+    let step = 40
+    while (step * view.zoom < 20) step *= 2
+    const visible = view.visible(this.width, this.height)
+    const size = Math.max(1, 1.5 * this.dpr)
+    ctx.fillStyle = this.host.color('grid')
+    ctx.globalAlpha = Math.min(1, (step * view.zoom) / 40)
+    for (let x = Math.ceil(visible.x / step) * step; x < visible.x + visible.w; x += step) {
+      for (let y = Math.ceil(visible.y / step) * step; y < visible.y + visible.h; y += step) {
+        ctx.fillRect((x - view.x) * view.zoom * this.dpr - size / 2, (y - view.y) * view.zoom * this.dpr - size / 2, size, size)
+      }
+    }
+    ctx.globalAlpha = 1
+  }
+
+  private toBoard(ctx: CanvasRenderingContext2D, view: Viewport) {
+    const s = view.zoom * this.dpr
+    ctx.setTransform(s, 0, 0, s, -view.x * s, -view.y * s)
+  }
+
+  private env(ctx: CanvasRenderingContext2D, view: Viewport): DrawEnv {
+    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure }
+  }
+}
+
+function layer(container: HTMLElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.style.position = 'absolute'
+  canvas.style.inset = '0'
+  canvas.style.display = 'block'
+  container.appendChild(canvas)
+  return canvas
+}

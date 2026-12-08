@@ -222,6 +222,47 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Whiteboards_tools_draw_change_and_read_items_as_text()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Ideas" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "sticky", x = 0, y = 0, text = "First\nidea" },
+                new { type = "shape", shape = "basic.diamond", x = 240, y = 0, fill = "blue" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()).ToList();
+
+        await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["changes"] = new object[] { new { id = ids[1], x = 300, text = "Decide" } },
+        });
+        await client.CallToolAsync("whiteboards_delete_items", new Dictionary<string, object?> { ["boardId"] = boardId, ["ids"] = new[] { ids[0] } });
+        var bad = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["items"] = new object[] { new { type = "circle", x = 0, y = 0 } },
+        });
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+
+        Assert.True(bad.IsError);
+        Assert.Contains("Whiteboards.InvalidItem", Assert.IsType<TextContentBlock>(Assert.Single(bad.Content)).Text);
+        var content = read.StructuredContent!.Value;
+        Assert.Equal(4, content.GetProperty("version").GetInt32());
+        var item = Assert.Single(content.GetProperty("items").EnumerateArray());
+        Assert.Equal("basic.diamond", item.GetProperty("shape").GetString());
+        Assert.Equal(300, item.GetProperty("x").GetDouble());
+        Assert.Equal("Decide", item.GetProperty("text").GetString());
+        Assert.Equal("blue", item.GetProperty("fill").GetString());
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));
@@ -251,7 +292,7 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
         var unknown = await client.CallToolAsync("pandora_guide", new Dictionary<string, object?> { ["topic"] = "nope" });
 
         var indexText = Assert.IsType<TextContentBlock>(Assert.Single(index.Content)).Text;
-        foreach (var name in new[] { "overview", "notes-blocks", "finances-investments" })
+        foreach (var name in new[] { "overview", "notes-blocks", "finances-investments", "whiteboards" })
             Assert.Contains($"- {name}:", indexText);
         Assert.StartsWith("# Notes: page content", Assert.IsType<TextContentBlock>(Assert.Single(topic.Content)).Text);
         Assert.True(unknown.IsError);

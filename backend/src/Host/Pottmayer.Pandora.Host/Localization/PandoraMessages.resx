@@ -494,4 +494,22 @@
   <data name="Dashboards.InvalidWidget" xml:space="preserve">
     <value>The widget {0} is invalid: {1}.</value>
   </data>
+  <data name="Whiteboards.NotFound" xml:space="preserve">
+    <value>The board was not found.</value>
+  </data>
+  <data name="Whiteboards.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="Whiteboards.InvalidDocument" xml:space="preserve">
+    <value>The board document is invalid: {0}.</value>
+  </data>
+  <data name="Whiteboards.InvalidItem" xml:space="preserve">
+    <value>The item is invalid: {0}.</value>
+  </data>
+  <data name="Whiteboards.ItemNotFound" xml:space="preserve">
+    <value>The board has no item {0}.</value>
+  </data>
+  <data name="Whiteboards.VersionConflict" xml:space="preserve">
+    <value>The board changed somewhere else; reload it and try again.</value>
+  </data>
 </root>
