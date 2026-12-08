@@ -43,7 +43,7 @@ templates; used by agents through MCP as much as by people.
 | Q10 | OData sets | planned |
 | Q11 | Stable docs | planned |
 
-Each step also ships its MCP tools.
+Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md)).
 
 ## Outcome
 
