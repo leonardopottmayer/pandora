@@ -4,15 +4,17 @@
 > agents through MCP, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: Q1 to Q4 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
-> tools; rich text; connectors; frames, groups, arranging and the clipboard).
+> **Status: Q1 to Q5 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
+> tools; rich text; connectors; frames, groups, arranging and the clipboard; images, pen and minimap).
 > The full documentation comes with step Q11; until then the [project](../../projects/2026-12-06-whiteboards/README.md)
 > and its [Q1 contract](../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) describe it.
 
 ## Quick facts
 
 - **Backend:** `Pottmayer.Pandora.Modules.Whiteboards.*`, schema `whiteboards`, tables `wbd001_board` (name, item
-  count, archive) and `wbd002_board_content` (the JSON document and its version). Depends on no other module.
+  count, archive), `wbd002_board_content` (the JSON document and its version), `wbd003_image` (uploaded images: name,
+  type, size, pixels, original and preview storage keys) and `wbd004_file_blob` (their bytes, through the shared
+  `IFileStorage`). Depends on no other module.
 - **Document:** `{ "version": 1, "items": [...] }`; every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z`
   and its type's own fields. Unknown types and fields are kept as they are.
 - **Text:** `text` is a subset of the Notes block format: `paragraph`, `bulleted`, `numbered` (lists nest in
@@ -34,9 +36,22 @@
 - **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
   `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
   elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
+- **Images:** `type: "image"` shows an uploaded image by its id (`image`) and keeps its file name (`name`). Images
+  belong to the user, so any of their boards shows the same id. Upload: PNG, JPEG, GIF or WebP, at most 20 MB, measured
+  upright (EXIF); a WebP preview of at most 1024 px is made when the image is bigger, and the canvas loads the original
+  only when drawing it bigger than that. Bytes the shared ImageSharp processor (`Shared.Infrastructure/Images`) cannot
+  read are refused with `Whiteboards.UnsupportedImage` (422). Bytes are never deleted yet. In the web: toolbar button,
+  paste or drop; corner resize keeps proportions unless Shift is held.
+- **Pen:** `type: "pen"` holds a stroke: `points` is a flat list `x0, y0, x1, y1, …` relative to its box (0 to 1, 4
+  decimals, at most 5,000 points), so resizing scales it; `style.stroke` and `style.strokeWidth` (s, m, l). The pen (P)
+  smooths while drawing and simplifies when the stroke ends; the eraser (E) removes whole strokes it touches.
+- **Minimap:** bottom right, shown or hidden by a button (kept in the browser); clicking or dragging on it moves the
+  view.
 - **Saving:** the web sends the whole document with the version it read (`PUT …/content`); a stale version answers
   409 `Whiteboards.VersionConflict`. MCP edits items one by one (add, update, delete) and retries once on a conflict.
-- **REST:** `/api/v1.0/whiteboards/boards` (list, create, get, rename, archive, unarchive, delete, save content).
+- **REST:** `/api/v1.0/whiteboards/boards` (list, create, get, rename, archive, unarchive, delete, save content);
+  `/api/v1.0/whiteboards/images` (`POST` multipart `file` and optional `boardId`; `GET {id}` and `GET {id}/preview`
+  serve the bytes to their owner, cached as immutable). API keys work, so an agent uploads with `curl`.
 - **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
   `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`, `_align_items`; guide topic
   `whiteboards`.

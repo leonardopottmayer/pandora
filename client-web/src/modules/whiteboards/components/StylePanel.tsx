@@ -36,6 +36,8 @@ interface Props {
   onArrange: (way: ArrangeWay) => void
   onGroup: () => void
   onUngroup: () => void
+  /** Styles a tool (the pen), not a selection: only the style fields show. */
+  tool?: boolean
 }
 
 export type ArrangeWay = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom' | 'horizontal' | 'vertical'
@@ -47,7 +49,7 @@ const TOOLBAR_ROOM = 64
 
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
-  const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup } = props
+  const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -171,6 +173,8 @@ export function StylePanel(props: Props) {
           ]}
         />
       )}
+      {!tool && (
+        <>
       {count >= 2 && (
         <Dropdown
           trigger={['click']}
@@ -217,6 +221,8 @@ export function StylePanel(props: Props) {
       <Tooltip title={t('common.delete')}>
         <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} onClick={onDelete} />
       </Tooltip>
+        </>
+      )}
     </div>
   )
 }

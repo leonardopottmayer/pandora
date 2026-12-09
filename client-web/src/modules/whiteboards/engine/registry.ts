@@ -1,5 +1,6 @@
 import type { Point, Rect } from './geometry'
 import type { EngineHost } from './host'
+import type { ImageCache } from './images'
 import type { BoardItem } from './model'
 import type { Measure, TextLayoutCache } from './textLayout'
 
@@ -8,6 +9,10 @@ export interface DrawEnv {
   ctx: CanvasRenderingContext2D
   host: EngineHost
   zoom: number
+  /** Device pixels per CSS pixel. */
+  dpr: number
+  /** Decoded images, by id (spec Q5). */
+  images: ImageCache
   /** Zoomed far out: draw cheap (text as bars, no shadows). */
   lod: boolean
   layout: TextLayoutCache
@@ -56,6 +61,8 @@ export interface ItemTypeDefinition {
   container?: 'frame' | 'group'
   /** Drawn before every other item, whatever its z (a frame). */
   below?: boolean
+  /** Resizing by a corner keeps its proportions, unless Shift is held (an image). */
+  keepRatio?: boolean
   /** It cannot be rotated (no rotate handle). */
   fixedRotation?: boolean
   /**

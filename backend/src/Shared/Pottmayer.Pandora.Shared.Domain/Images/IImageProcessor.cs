@@ -1,4 +1,4 @@
-namespace Pottmayer.Pandora.Modules.Notes.Domain.Ports;
+namespace Pottmayer.Pandora.Shared.Domain.Images;
 
 /// <summary>The size of an image, as the image itself says it, once its orientation is applied.</summary>
 public sealed record ImageSize(int Width, int Height);
@@ -7,8 +7,9 @@ public sealed record ImageSize(int Width, int Height);
 public sealed record EncodedImage(byte[] Content, string ContentType, int Width, int Height);
 
 /// <summary>
-/// Reads and resizes uploaded images. Both calls answer <c>null</c> for bytes that are not an image
-/// the processor can decode, so a format it does not know is kept as a plain file instead of failing.
+/// Reads and resizes uploaded images, for every module that takes them (Notes, Whiteboards). Both calls
+/// answer <c>null</c> for bytes that are not an image the processor can decode, so the caller decides:
+/// Notes keeps such a file as a plain file, Whiteboards refuses it.
 /// </summary>
 public interface IImageProcessor
 {

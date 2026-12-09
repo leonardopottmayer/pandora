@@ -223,6 +223,46 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_uploads_an_image_with_its_key_and_puts_it_on_a_board()
+    {
+        var key = await CreateKeyAsync("full");
+        var client = await ConnectAsync(key);
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Pictures" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+
+        // As curl -F file=@... does, over REST with the same key.
+        var http = factory.CreateClient();
+        http.DefaultRequestHeaders.Add("X-Api-Key", key);
+        using var image = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32>(1600, 800);
+        using var bytes = new MemoryStream();
+        SixLabors.ImageSharp.ImageExtensions.SaveAsPng(image, bytes);
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(bytes.ToArray());
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(file, "file", "diagram.png");
+        var upload = await http.PostAsync("/api/v1/whiteboards/images", form);
+        Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
+        var imageId = (await upload.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetString();
+
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "image", image = imageId, x = 0, y = 0 },
+                new { type = "pen", x = 0, y = 500, w = 100, h = 50, points = new[] { 0, 0, 0.5, 1, 1, 0 }, stroke = "red" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        var items = read.StructuredContent!.Value.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal("diagram.png", items[0].GetProperty("name").GetString());
+        Assert.Equal((800d, 400d), (items[0].GetProperty("w").GetDouble(), items[0].GetProperty("h").GetDouble()));
+        Assert.Equal(3, items[1].GetProperty("pointCount").GetInt32());
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"/api/v1/whiteboards/images/{imageId}/preview")).StatusCode);
+    }
+
+    [Fact]
     public async Task Whiteboards_tools_draw_change_and_read_items_as_text()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

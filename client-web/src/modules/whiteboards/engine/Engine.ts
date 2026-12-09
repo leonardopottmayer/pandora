@@ -2,10 +2,12 @@ import { registerBuiltins } from './builtins'
 import { CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
-import type { EngineHost, EngineState, ToolName } from './host'
+import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
 import { sidePort, type ConnectorEnd } from './items/connector/routing'
 import { linkAt } from './items/drawText'
 import { titleRect } from './items/frame/frame'
+import { penItem, simplified, smoothed } from './items/pen/pen'
+import { Minimap } from './minimap'
 import { newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type RichText } from './model'
 import { isPlaced, itemType, parentOf, textKeyOf, type Side } from './registry'
 import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
@@ -30,6 +32,10 @@ type Gesture =
   | { kind: 'connect'; from: ConnectorEnd; to: ConnectorEnd; source: string | null; target: BoardItem | null }
   /** Dragging one end of a selected connector, to attach it elsewhere or let it go. */
   | { kind: 'end'; side: 'from' | 'to'; original: BoardItem; target: BoardItem | null }
+  /** Drawing a stroke with the pen: its points so far, in board units. */
+  | { kind: 'draw'; points: Point[] }
+  /** Erasing: the strokes touched so far, hidden until the pointer lifts (spec Q5 D4). */
+  | { kind: 'erase'; ids: Set<string>; last: Point }
 
 /** The item type the connector tool draws. */
 const CONNECTOR = 'connector'
@@ -44,6 +50,9 @@ const DRAG_THRESHOLD = 3
 const SNAP = 6
 /** How far a duplicate or a paste without a pointer lands from the original, in board units. */
 const PASTE_OFFSET = 20
+/** The box an image takes while it uploads, and the longest side a new image gets, in board units (spec Q5). */
+const UPLOAD_BOX = { w: 400, h: 300 }
+const IMAGE_FIT = 800
 const NUDGE = 1
 const NUDGE_FAR = 10
 
@@ -65,6 +74,10 @@ export class Engine {
   private selection = new Set<string>()
   private tool: ToolName = 'select'
   private shape = 'basic.rectangle'
+  private pen = { stroke: 'black', strokeWidth: 'm' }
+  private readonly uploads = new Map<number, Rect & { progress: number }>()
+  private uploadKey = 0
+  private minimap: Minimap | null = null
   private gesture: Gesture | null = null
   private downAt: Point | null = null
   private hover: BoardItem | null = null
@@ -88,7 +101,7 @@ export class Engine {
     this.extras = extras
     this.store = new ItemStore(items)
     this.history = new History(this.store)
-    this.renderer = new Renderer(container, host)
+    this.renderer = new Renderer(container, host, () => this.requestRender(true))
 
     container.tabIndex = 0
     container.style.outline = 'none'
@@ -108,6 +121,15 @@ export class Engine {
     on('copy', (e) => this.onCopy(e, false))
     on('cut', (e) => this.onCopy(e, true))
     on('paste', (e) => this.onPaste(e))
+    on('dragover', (e) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+    })
+    on('drop', (e) => {
+      const files = imageFiles(e.dataTransfer?.files)
+      if (!files.length) return
+      e.preventDefault()
+      this.uploadImages(files, this.view.toBoard(this.local(e)))
+    })
     on('keyup', (e) => {
       if (e.key === ' ') this.spaceDown = false
       this.updateCursor()
@@ -134,6 +156,68 @@ export class Engine {
     if (shape) this.shape = shape
     this.updateCursor()
     this.emitState()
+  }
+
+  /** Sets what the pen draws with: `stroke` (a color) or `strokeWidth` (s, m, l). */
+  setPen(key: 'stroke' | 'strokeWidth', value: string): void {
+    this.pen = { ...this.pen, [key]: value }
+    this.emitState()
+  }
+
+  /**
+   * Uploads image files through the host and puts each on the board when it arrives (spec Q5): at `at` (board units),
+   * else the pointer or the view's center, a grey box with the progress meanwhile.
+   */
+  uploadImages(files: File[], at?: Point): void {
+    const where = at ?? this.pointer ?? this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 })
+    const added: string[] = []
+    files.forEach((file, i) => {
+      const key = ++this.uploadKey
+      const box = { x: where.x - UPLOAD_BOX.w / 2 + i * PASTE_OFFSET, y: where.y - UPLOAD_BOX.h / 2 + i * PASTE_OFFSET, ...UPLOAD_BOX }
+      this.uploads.set(key, { ...box, progress: 0 })
+      this.requestRender(false)
+      this.host
+        .uploadImage(file, (progress) => {
+          const upload = this.uploads.get(key)
+          if (upload) upload.progress = progress
+          this.requestRender(false)
+        })
+        .catch(() => null)
+        .then((image) => {
+          this.uploads.delete(key)
+          this.requestRender(false)
+          if (!image) return
+          const item = this.imageItem(image, center(box))
+          this.addItems([item])
+          added.push(item.id)
+          this.select(added)
+        })
+    })
+  }
+
+  /** Shows or hides the minimap (spec Q5). */
+  setMinimap(on: boolean): void {
+    if (on && !this.minimap) {
+      this.minimap = new Minimap(
+        this.container,
+        this.store,
+        this.host,
+        () => this.view.visible(this.renderer.width, this.renderer.height),
+        (p) => {
+          this.view.x = p.x - this.renderer.width / 2 / this.view.zoom
+          this.view.y = p.y - this.renderer.height / 2 / this.view.zoom
+          this.viewChanged()
+        },
+      )
+    } else if (!on && this.minimap) {
+      this.minimap.destroy()
+      this.minimap = null
+    }
+  }
+
+  /** The bytes the decoded images hold, for the measurements. */
+  get imageBytes(): number {
+    return this.renderer.images.usedBytes
   }
 
   undo(): void {
@@ -327,6 +411,8 @@ export class Engine {
     cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
     this.cleanup.forEach((fn) => fn())
+    this.minimap?.destroy()
+    this.renderer.images.clear()
     this.renderer.scene.remove()
     this.renderer.overlay.remove()
   }
@@ -355,6 +441,16 @@ export class Engine {
     }
     if (this.tool === CONNECTOR) {
       this.startConnect(board, null)
+      return
+    }
+    if (this.tool === 'pen') {
+      this.gesture = { kind: 'draw', points: [board] }
+      return
+    }
+    if (this.tool === 'eraser') {
+      const g = { kind: 'erase' as const, ids: new Set<string>(), last: board }
+      this.gesture = g
+      this.erase(g, board)
       return
     }
     if (this.tool !== 'select') {
@@ -419,6 +515,15 @@ export class Engine {
       this.viewChanged()
       return
     }
+    if (g.kind === 'draw') {
+      g.points.push(smoothed(g.points[g.points.length - 1], board))
+      this.requestRender(false)
+      return
+    }
+    if (g.kind === 'erase') {
+      this.erase(g, board)
+      return
+    }
     const moved = this.downAt && Math.hypot(screen.x - this.downAt.x, screen.y - this.downAt.y) >= DRAG_THRESHOLD
     if (!moved) return
 
@@ -455,7 +560,8 @@ export class Engine {
         break
       }
       case 'resize':
-        this.store.set({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey) })
+        // An image keeps its proportions unless Shift is held; other items the other way round (spec Q5).
+        this.store.set({ ...g.original, ...resize(g.original, g.handle, board, itemType(g.original.type).keepRatio ? !e.shiftKey : e.shiftKey) })
         break
       case 'rotate':
         this.store.set({ ...g.original, rotation: rotation(g.original, board, e.shiftKey) })
@@ -530,6 +636,15 @@ export class Engine {
         }
         break
       }
+      case 'draw':
+        this.addStroke(g.points)
+        break
+      case 'erase':
+        if (g.ids.size) {
+          this.selection = g.ids
+          this.deleteSelection()
+        }
+        break
       case 'marquee':
         break
     }
@@ -565,6 +680,9 @@ export class Engine {
   private onPaste(e: ClipboardEvent) {
     if (!e.clipboardData) return
     e.preventDefault()
+    // Image files first: a screenshot or a file copied elsewhere (spec Q5).
+    const files = imageFiles(e.clipboardData.files)
+    if (files.length) return this.uploadImages(files)
     const items = deserialize(e.clipboardData.getData(CLIPBOARD_TYPE))
     if (items?.length) return this.paste(items, true)
     // Text from elsewhere becomes a sticky note (D5).
@@ -697,6 +815,37 @@ export class Engine {
     this.tool = 'select'
     this.select([item.id])
     if (createdTool === 'sticky') this.editText(item.id)
+  }
+
+  /** An image item for an uploaded image, centered on `at`, at its own size fit within 800 units. */
+  private imageItem(image: UploadedImage, at: Point): BoardItem {
+    const scale = Math.min(1, IMAGE_FIT / Math.max(image.width, image.height, 1))
+    const w = Math.max(1, Math.round(image.width * scale))
+    const h = Math.max(1, Math.round(image.height * scale))
+    return { id: newId(), type: 'image', x: at.x - w / 2, y: at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, image: image.id, name: image.name }
+  }
+
+  /** The stroke the pen tool drew, simplified, as one item; the pen stays picked. */
+  private addStroke(points: Point[]) {
+    const item = penItem(
+      { id: newId(), type: 'pen', rotation: 0, z: this.store.topZ() + 1, style: { ...this.pen } },
+      simplified(points, 0.75 / this.view.zoom),
+    )
+    this.addItems([item])
+  }
+
+  /** The pen strokes along the pointer's path since the last move: hidden now, removed when it lifts (D4). */
+  private erase(g: { ids: Set<string>; last: Point }, to: Point) {
+    const step = 4 / this.view.zoom
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - g.last.x, to.y - g.last.y) / step))
+    const before = g.ids.size
+    for (let i = 1; i <= steps; i++) {
+      const p = { x: g.last.x + ((to.x - g.last.x) * i) / steps, y: g.last.y + ((to.y - g.last.y) * i) / steps }
+      const hit = this.itemAt(p, (item) => item.type === 'pen' && !g.ids.has(item.id))
+      if (hit) g.ids.add(hit.id)
+    }
+    g.last = to
+    if (g.ids.size !== before) this.requestRender(true)
   }
 
   private startConnect(at: Point, from: ConnectorEnd | null) {
@@ -1005,18 +1154,22 @@ export class Engine {
       .sort(byOrder)
     if (this.sceneDirty || moved) {
       // While dragging, the scene leaves the dragged items out once and the top layer draws them every frame.
-      const hidden = new Set(live.map((item) => item.id))
+      const hidden = new Set([...live.map((item) => item.id), ...(g?.kind === 'erase' ? g.ids : [])])
       if (this.sceneDirty || this.hiddenKey !== [...hidden].join()) {
         this.renderer.drawScene(this.store, this.view, hidden)
         this.hiddenKey = [...hidden].join()
       }
       this.sceneDirty = false
+      this.minimap?.invalidate()
     }
     const selected = this.selected()
     const creating = g?.kind === 'create' ? g.rect : null
     const anchors = this.anchorItem()
     this.renderer.drawOverlay(this.view, {
-      live: g?.kind === 'connect' ? [...live, this.draftConnector(g.from, g.to)] : live,
+      live: g?.kind === 'connect' ? [...live, this.draftConnector(g.from, g.to)]
+        : g?.kind === 'draw' ? [penItem({ id: '', type: 'pen', rotation: 0, z: 0, style: this.pen }, g.points)]
+        : live,
+      uploads: [...this.uploads.values()],
       // While a connector is dragged, the dots sit where it would attach; on hover, just outside.
       anchors: !anchors ? [] : SIDES.map((side) => (g ? sidePort(anchors, side).point : this.dot(anchors, side))),
       target: g?.kind === 'connect' || g?.kind === 'end' ? g.target : g?.kind === 'move' ? g.frame : null,
@@ -1036,6 +1189,7 @@ export class Engine {
     const state: EngineState = {
       tool: this.tool,
       shape: this.shape,
+      pen: this.pen,
       selection: [...this.selection],
       selectionRect: box ? this.view.rectToScreen(box) : null,
       zoom: this.view.zoom,
@@ -1052,6 +1206,9 @@ function translated(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
   const definition = itemType(item.type)
   return definition.translate ? definition.translate(item, dx, dy) : { x: item.x + dx, y: item.y + dy }
 }
+
+/** The image files among dropped or pasted files. */
+const imageFiles = (files: FileList | undefined | null): File[] => [...(files ?? [])].filter((file) => file.type.startsWith('image/'))
 
 function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
   const out: Partial<BoardItem> = {}

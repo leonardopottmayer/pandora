@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports;
-using Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
 using Pottmayer.Pandora.Modules.Notes.Infrastructure.Links;
 
 namespace Pottmayer.Pandora.Modules.Notes.Infrastructure.DI;
@@ -9,12 +8,11 @@ namespace Pottmayer.Pandora.Modules.Notes.Infrastructure.DI;
 public static class InfrastructureDI
 {
     /// <summary>
-    /// Wires the Notes module's infrastructure: reading and thumbnailing uploaded images, and reading
-    /// web pages for link previews.
+    /// Wires the Notes module's infrastructure: reading web pages for link previews. The image processor
+    /// comes from the shared infrastructure.
     /// </summary>
     public static IHostApplicationBuilder AddNotesInfrastructure(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         builder.Services
             .AddHttpClient<ILinkPreviewer, HttpLinkPreviewer>(client =>
             {

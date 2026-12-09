@@ -1,10 +1,12 @@
 import { apiClient } from '@/lib/api/client'
 import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
+import type { UploadedImage } from '../engine/host'
 import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardSummaryDto, BoardVersionDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
+export const IMAGES = '/api/v1.0/whiteboards/images'
 
 export async function listBoards(archived = false): Promise<BoardSummaryDto[]> {
   const { data } = await apiClient.get<BoardSummaryDto[]>(BASE, { params: { archived } })
@@ -31,6 +33,18 @@ export async function setBoardArchived(id: string, archived: boolean): Promise<v
 
 export async function deleteBoard(id: string): Promise<void> {
   await apiClient.delete(`${BASE}/${id}`)
+}
+
+/** Uploads an image for the user's boards (spec Q5), telling its progress from 0 to 1. */
+export async function uploadImage(file: File, boardId: string, onProgress: (fraction: number) => void): Promise<UploadedImage> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('boardId', boardId)
+  const { data } = await apiClient.post<UploadedImage>(IMAGES, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: (e) => onProgress(e.total ? e.loaded / e.total : 0),
+  })
+  return data
 }
 
 /** Saves the whole document if the board is still at `version`; a stale version fails with Whiteboards.VersionConflict. */

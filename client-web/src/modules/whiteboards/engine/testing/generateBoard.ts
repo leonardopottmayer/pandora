@@ -14,8 +14,12 @@ const formatted = (i: number): RichText => [
 const BLOCK = 7
 const CELL = 240
 
+/** A wavy line of `n` points, relative to its box. */
+const scribble = (n: number): number[] =>
+  Array.from({ length: n }, (_, k) => [Math.round((k / (n - 1)) * 10000) / 10000, Math.round((0.5 + 0.45 * Math.sin(k / 4)) * 10000) / 10000]).flat()
+
 /**
- * A board of `count` stickies and shapes on a grid, a third of them joined to their right-hand neighbour by a connector
+ * A board of `count` stickies, shapes, images and pen strokes on a grid, a third of them joined to their right-hand neighbour by a connector
  * (spec Q3), in frames of about 50 with a tenth grouped in pairs (Q4), for the performance budgets (spec §6). Same
  * input, same board.
  */
@@ -39,6 +43,13 @@ export function generateBoard(count: number): BoardDocument {
       text: i % 3 === 0 ? formatted(i) : richText(`Item ${i} with a few words to wrap`),
       parent: frameId(i % columns, Math.floor(i / columns)),
     })
+    // A tenth images and a tenth pen strokes (spec Q5); strokes never where a connector attaches (i % 3 === 2).
+    const item = items[items.length - 1]
+    if (i % 10 === 5) {
+      Object.assign(item, { type: 'image', w: 200, h: 150, image: `bench-img-${i % 200}`, name: 'bench.png', style: undefined, shape: undefined, text: undefined })
+    } else if (i % 30 === 2 || i % 30 === 14 || i % 30 === 26) {
+      Object.assign(item, { type: 'pen', w: 200, h: 120, points: scribble(50 + (i % 151)), style: { stroke: COLORS[i % COLORS.length], strokeWidth: 'm' }, shape: undefined, text: undefined })
+    }
   }
   const rows = Math.ceil(count / columns)
   for (let bx = 0; bx * BLOCK < columns; bx++) {

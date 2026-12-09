@@ -35,7 +35,7 @@ templates; used by agents through MCP as much as by people.
 | Q2 | Rich text | built (1efc1aa0) |
 | Q3 | Connectors | built (c1eb2776) |
 | Q4 | Frames, groups, alignment, copy/paste | built |
-| Q5 | Images, pen, minimap | planned |
+| Q5 | Images, pen, minimap | built |
 | Q6 | Export PNG/SVG/PDF, present mode, templates | planned |
 | Q7 | Shape libraries | planned |
 | Q8 | Code → board: flowchart | planned |
@@ -96,6 +96,22 @@ frame (the pointer event plus the redraw), median / p95:
 
 Dragging everything is dominated by re-routing its 1,660 connectors (23 µs for an item with connectors, 1.5 µs
 without); Q4 adds nothing there. The budget is 200 items.
+
+Q5, 2026-12-08, same board with a tenth of the items as images (200 distinct, 512×384 bitmaps the bench host makes)
+and a tenth as pen strokes of 50 to 200 points (6,977 items in all). Pane hidden, synchronous work of one frame,
+median / p95:
+
+| What | Result |
+|---|---|
+| Opening (before the first draw; images arrive after it) | 23-28 ms |
+| Pan, whole board in view (5%) | 10.4 / 15.1 ms |
+| Zoom, whole board in view | 9.3 / 79.8 ms (the p95 is the switch to cheap drawing) |
+| Pan at 30% and at 100% | 0.9 / 6.6 ms and 0.1 / 0.3 ms |
+| Dragging one image | 0.0 / 0.1 ms |
+| Dragging the 145 items in view at 30% | 1.7 / 4.1 ms |
+| Resizing an image | 0.1 ms |
+| Drawing a stroke (each pointer move) | 0.0 / 0.1 ms |
+| Bitmaps held after panning the board | 15 MB (20 previews drawn at that point; the budget is 256 MB) |
 
 ## Outcome
 

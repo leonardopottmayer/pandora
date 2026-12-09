@@ -130,6 +130,8 @@ describe('Engine with frames and groups', () => {
     onEditTitle: () => {},
     onShortcuts: () => {},
     openLink: () => {},
+    image: () => new Promise(() => {}),
+    uploadImage: async () => ({ id: 'img', name: 'a.png', width: 1600, height: 800 }),
   })
 
   /** An engine at zoom 1 with the board origin at the container's top-left. */
@@ -208,5 +210,35 @@ describe('Engine with frames and groups', () => {
     engine.select(['a'])
     engine.orderStep(true)
     expect(find(items(), 'a').z).toBeGreaterThan(1)
+  })
+
+  it('draws a stroke with the pen and erases only strokes, as one undo step', () => {
+    const { engine, drag, items } = open([sticky('a', { x: 300, y: 0 })])
+    engine.setTool('pen')
+    drag([10, 10], [110, 60])
+    drag([10, 100], [110, 100])
+    const pens = items().filter((i) => i.type === 'pen')
+    expect(pens).toHaveLength(2)
+    expect((pens[0].points as number[]).every((n) => n >= 0 && n <= 1)).toBe(true)
+    engine.setTool('eraser')
+    // Across both strokes and the sticky.
+    drag([60, 0], [60, 150])
+    drag([350, 50], [360, 60])
+    expect(items().map((i) => i.type)).toEqual(['sticky'])
+    engine.undo()
+    expect(items().filter((i) => i.type === 'pen')).toHaveLength(2)
+  })
+
+  it('places an uploaded image fit within 800 and keeps its proportions on resize unless Shift is held', async () => {
+    const { engine, drag, items } = open([])
+    engine.uploadImages([new File([''], 'a.png', { type: 'image/png' })], { x: 400, y: 200 })
+    await new Promise((r) => setTimeout(r))
+    const image = items()[0]
+    expect(image).toMatchObject({ type: 'image', image: 'img', name: 'a.png', w: 800, h: 400, x: 0, y: 0 })
+    // The bottom-right handle, dragged wider only.
+    drag([800, 400], [1000, 400])
+    expect(find(items(), image.id)).toMatchObject({ w: 1000, h: 500 })
+    drag([1000, 500], [1000, 300], { shiftKey: true })
+    expect(find(items(), image.id)).toMatchObject({ w: 1000, h: 300 })
   })
 })

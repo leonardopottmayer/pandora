@@ -1,7 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Pottmayer.Pandora.IntegrationTests.Support;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
 
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Whiteboards;
@@ -14,6 +17,7 @@ namespace Pottmayer.Pandora.IntegrationTests.Modules.Whiteboards;
 public sealed class WhiteboardsTests : IAsyncLifetime
 {
     private const string Url = "/api/v1/whiteboards/boards";
+    private const string ImagesUrl = "/api/v1/whiteboards/images";
 
     private const string TwoItems = """
         {"version":1,"items":[
@@ -102,6 +106,57 @@ public sealed class WhiteboardsTests : IAsyncLifetime
         Assert.Empty(await ListAsync(""));
     }
 
+    [Fact]
+    public async Task Upload_an_image_serve_it_and_put_it_on_a_board()
+    {
+        await AuthAsync("wbd-images");
+        var board = await CreateAsync("Pictures");
+
+        var upload = await UploadAsync(Png(2048, 1024), "wide.png", board.Id);
+        Assert.Equal(HttpStatusCode.OK, upload.StatusCode);
+        var image = (await upload.Content.ReadFromJsonAsync<Envelope<ImageNode>>())!.Data;
+        Assert.Equal((2048, 1024, "wide.png"), (image.Width, image.Height, image.Name));
+
+        var original = await _client.GetAsync($"{ImagesUrl}/{image.Id}");
+        Assert.Equal("image/png", original.Content.Headers.ContentType!.MediaType);
+        Assert.Contains("immutable", original.Headers.CacheControl!.ToString());
+        var preview = await _client.GetAsync($"{ImagesUrl}/{image.Id}/preview");
+        Assert.Equal("image/webp", preview.Content.Headers.ContentType!.MediaType);
+
+        // A small image is its own preview.
+        var small = (await (await UploadAsync(Png(64, 32), "small.png")).Content.ReadFromJsonAsync<Envelope<ImageNode>>())!.Data;
+        Assert.Equal("image/png", (await _client.GetAsync($"{ImagesUrl}/{small.Id}/preview")).Content.Headers.ContentType!.MediaType);
+
+        var document = $$"""
+            {"version":1,"items":[{"id":"i","type":"image","x":0,"y":0,"w":800,"h":400,"rotation":0,"z":1,"image":"{{image.Id}}","name":"wide.png"},
+            {"id":"p","type":"pen","x":0,"y":0,"w":10,"h":10,"rotation":0,"z":2,"points":[0,0,1,1]}]}
+            """;
+        Assert.Equal(HttpStatusCode.OK, (await SaveAsync(board.Id, document, 1)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await UploadAsync([1, 2, 3], "fake.png")).StatusCode);
+
+        await AuthAsync("wbd-images-intruder");
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{ImagesUrl}/{image.Id}")).StatusCode);
+    }
+
+    private static byte[] Png(int width, int height)
+    {
+        using var image = new Image<Rgba32>(width, height, new Rgba32(30, 120, 200));
+        using var output = new MemoryStream();
+        image.SaveAsPng(output);
+        return output.ToArray();
+    }
+
+    private async Task<HttpResponseMessage> UploadAsync(byte[] content, string fileName, Guid? boardId = null)
+    {
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(content);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        form.Add(file, "file", fileName);
+        if (boardId is { } id) form.Add(new StringContent(id.ToString()), "boardId");
+        return await _client.PostAsync(ImagesUrl, form);
+    }
+
     private Task AuthAsync(string username) =>
         IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, $"{username}@example.com", username);
 
@@ -128,4 +183,6 @@ public sealed class WhiteboardsTests : IAsyncLifetime
     private sealed record SummaryNode(Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset? UpdatedAt);
 
     private sealed record VersionNode(int Version);
+
+    private sealed record ImageNode(Guid Id, string Name, int Width, int Height);
 }

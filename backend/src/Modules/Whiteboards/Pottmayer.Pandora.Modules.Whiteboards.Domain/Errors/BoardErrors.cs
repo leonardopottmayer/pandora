@@ -23,6 +23,18 @@ public static class BoardErrors
         Error.NotFound("Whiteboards.ItemNotFound", $"The board has no item {id}.",
             new Dictionary<string, object?> { ["id"] = id });
 
+    public static Error ImageNotFound =>
+        Error.NotFound("Whiteboards.ImageNotFound", "The image was not found.");
+
+    public static Error EmptyImage =>
+        Error.Validation("Whiteboards.EmptyImage", "The file is empty.");
+
+    public static Error ImageTooLarge =>
+        Error.Validation("Whiteboards.ImageTooLarge", "The image is larger than 20 MB.");
+
+    public static Error UnsupportedImage =>
+        Error.Validation("Whiteboards.UnsupportedImage", "The file is not a PNG, JPEG, GIF or WebP image.");
+
     public static Error VersionConflict =>
         Error.Conflict("Whiteboards.VersionConflict", "The board changed somewhere else; reload it and try again.");
 }

@@ -1566,7 +1566,12 @@
       "zoomFit": "Fit to screen",
       "conflict": "This board changed somewhere else, so your latest changes were not saved. Reload to see the current board.",
       "reload": "Reload",
-      "bench": "Benchmark board, not saved"
+      "bench": "Benchmark board, not saved",
+      "showMinimap": "Show the minimap",
+      "hideMinimap": "Hide the minimap"
+    },
+    "images": {
+      "uploadError": "Could not upload {{name}}."
     },
     "save": {
       "saved": "Saved",
@@ -1598,6 +1603,9 @@
       "sticky": "Sticky note",
       "connector": "Connector",
       "frame": "Frame",
+      "image": "Image",
+      "pen": "Pen",
+      "eraser": "Eraser",
       "shortcuts": "Keyboard shortcuts (?)"
     },
     "shortcuts": {
@@ -1609,6 +1617,8 @@
       "diamond": "Diamond",
       "connector": "Connector",
       "frame": "Frame",
+      "pen": "Pen",
+      "eraser": "Eraser (removes whole strokes)",
       "copy": "Copy",
       "cut": "Cut",
       "paste": "Paste",

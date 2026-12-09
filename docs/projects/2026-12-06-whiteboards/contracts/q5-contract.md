@@ -133,3 +133,19 @@ the whole board.
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets; the
 user reviews before the commit.
+
+## As built
+
+- The host uploads (`EngineHost.uploadImage(file, onProgress)`): the engine handles paste and drop itself and asks the
+  host, the same way it asks for bitmaps; the page's toolbar button calls `Engine.uploadImages`.
+- The placeholder is a 400×300 box on the overlay, not an item, so an unfinished upload is never saved; the image item
+  is added (one undo step, joining a frame on drop) when the upload answers.
+- The pen's color and width sit in a small panel at the top left while the pen is picked (the style panel without its
+  order and delete buttons); a selected stroke uses the normal style panel.
+- Pen widths are 2, 4 and 8 units, wider than connectors' (1.5, 2.5, 4).
+- `whiteboards_get_board` returns `image`, `name` and `pointCount` as new nullable fields of each item.
+- Side handles stretch an image; corner handles keep its proportions unless Shift is held.
+- The minimap sits above the toggle button in the bottom-right corner (the zoom is in the top bar).
+- Migrations are `20261216120010` and `…011`: `…003` was taken by Admin's whiteboards permission seed.
+- Not checked in the browser: dragging a file from the desktop (covered by the same code as paste), the real OS
+  clipboard, and pasting an image copied from another board (its id travels in the item JSON, D2).

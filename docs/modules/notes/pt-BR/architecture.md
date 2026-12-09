@@ -15,7 +15,7 @@ Pottmayer.Pandora.Modules.Notes.
   Application       → Commands, Queries, Dtos, Services, ferramentas do Assistant, DI
   Contracts         → vazio: o módulo não publica eventos de integração
   Domain            → Aggregates, ValueObjects, Errors, Ports (Repositories)
-  Infrastructure    → miniaturas com ImageSharp, o leitor de links (HTTP, protegido contra SSRF)
+  Infrastructure    → o leitor de links (HTTP, protegido contra SSRF); as miniaturas usam o processador ImageSharp compartilhado
   Persistence       → EntityConfigs, Repositories, o interceptor de versões, NotesDbContext, DI
   Presentation      → Controllers, Requests, DI
 ```
@@ -70,7 +70,7 @@ local).
 
 ### Portas
 
-Um `I…Repository` por aggregate em `Domain/Ports/Repositories`, mais `IImageProcessor` (ImageSharp) e
+Um `I…Repository` por aggregate em `Domain/Ports/Repositories`, mais o `IImageProcessor` compartilhado (ImageSharp, em `Shared.Domain`/`Shared.Infrastructure`, que o Whiteboards também usa) e
 o leitor de links. Os bytes passam pela porta compartilhada `IFileStorage` com a chave
 `NotesModule.DatabaseKey`; o backend de banco grava na `nte003_file_blob`. Chamadas de IA passam pelo
 `ITextCompletion` do `Assistant.Abstractions`.

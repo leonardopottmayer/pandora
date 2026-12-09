@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Input, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CompassOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { fetchBlob } from '@/lib/api/blob'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { Engine } from '../engine/Engine'
@@ -14,6 +15,7 @@ import { alignOf, fontSizeOf } from '../engine/textLayout'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { boardColor } from '../lib/palette'
 import type { BoardDto } from '../models'
+import { IMAGES, uploadImage } from '../services/whiteboards.service'
 import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
@@ -56,6 +58,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [view, setView] = useState<View | null>(null)
   const [name, setName] = useState(board.name)
   const [shortcuts, setShortcuts] = useState(false)
+  const [minimap, setMinimap] = useState(() => localStorage.getItem(MINIMAP_KEY) !== 'off')
   const [titling, setTitling] = useState<{ id: string; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
 
   const read = useCallback(() => engine.current?.getDocument() ?? null, [])
@@ -92,6 +95,16 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         const rect = created?.titleFrame(item.id)
         if (rect) setTitling({ id: item.id, title: typeof item.title === 'string' ? item.title : '', rect })
       },
+      image: async (imageId, size) =>
+        bench ? benchBitmap(imageId) : createImageBitmap(await fetchBlob(`${IMAGES}/${imageId}${size === 'preview' ? '/preview' : ''}`)),
+      uploadImage: async (file, onProgress) => {
+        try {
+          return await uploadImage(file, board.id, onProgress)
+        } catch (err) {
+          message.error(toErrorMessage(err, t('whiteboards.images.uploadError', { name: file.name })))
+          return null
+        }
+      },
       onEditText: (item) => {
         editingId.current = item.id
         created?.setEditing(item.id)
@@ -109,6 +122,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     // The engine lives as long as the board is open; the board's key remounts this for another board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    engine.current?.setMinimap(minimap)
+    localStorage.setItem(MINIMAP_KEY, minimap ? 'on' : 'off')
+  }, [minimap])
 
   useEffect(() => {
     dark.current = isDark
@@ -215,7 +233,41 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             engine.current?.focus()
           }}
           onShortcuts={() => setShortcuts(true)}
+          onImages={(files) => {
+            engine.current?.uploadImages(files)
+            engine.current?.focus()
+          }}
         />
+        <Tooltip title={t(minimap ? 'whiteboards.board.hideMinimap' : 'whiteboards.board.showMinimap')} placement="left">
+          <Button
+            className="!absolute bottom-4 right-4 z-10"
+            icon={<CompassOutlined />}
+            type={minimap ? 'primary' : 'default'}
+            aria-label={t(minimap ? 'whiteboards.board.hideMinimap' : 'whiteboards.board.showMinimap')}
+            aria-pressed={minimap}
+            onClick={() => setMinimap((on) => !on)}
+          />
+        </Tooltip>
+        {state?.tool === 'pen' && (
+          <StylePanel
+            tool
+            rect={{ x: 0, y: 100, w: 0, h: 0 }}
+            styles={['stroke', 'strokeWidth']}
+            values={state.pen}
+            isDark={isDark}
+            onStyle={(key, value) => engine.current?.setPen(key as 'stroke' | 'strokeWidth', value)}
+            onFront={noop}
+            onBack={noop}
+            onForward={noop}
+            onBackward={noop}
+            count={0}
+            hasGroup={false}
+            onArrange={noop}
+            onGroup={noop}
+            onUngroup={noop}
+            onDelete={noop}
+          />
+        )}
         <ShortcutsDialog
           open={shortcuts}
           onClose={() => {
@@ -278,6 +330,24 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       </div>
     </div>
   )
+}
+
+const MINIMAP_KEY = 'whiteboards.minimap'
+const noop = () => {}
+
+/** A stand-in image for the bench board (spec §6): a colored card, no upload needed. */
+function benchBitmap(id: string): Promise<ImageBitmap> {
+  const canvas = new OffscreenCanvas(512, 384)
+  const ctx = canvas.getContext('2d')!
+  let hash = 0
+  for (const c of id) hash = (hash * 31 + c.charCodeAt(0)) | 0
+  ctx.fillStyle = `hsl(${Math.abs(hash) % 360} 60% 60%)`
+  ctx.fillRect(0, 0, 512, 384)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.6)'
+  ctx.beginPath()
+  ctx.arc(256, 192, 120, 0, Math.PI * 2)
+  ctx.fill()
+  return createImageBitmap(canvas)
 }
 
 /** The fill an item's text sits on: its own, or its type's default. */

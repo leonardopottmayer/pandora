@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
+using Pottmayer.Pandora.Shared.Persistence.DI;
 using Pottmayer.Pandora.Shared.Persistence.Interceptors;
 using Pottmayer.Tars.Data.DI;
 using Pottmayer.Tars.Data.Relational.DI;
@@ -18,6 +19,7 @@ public static class PersistenceDI
                 .Options);
 
         services.AddTarsDataRepositoriesFromAssemblies(typeof(PersistenceDI));
+        services.AddPandoraDatabaseFileStorage(WhiteboardsModule.DatabaseKey);
         return services;
     }
 }

@@ -48,7 +48,7 @@ Uma imagem menor que isso não ganha: ela mesma já serve de miniatura, e a tela
 `thumbnailUrl` vem nulo.
 
 A geração mora atrás do port `IImageProcessor`, implementado com **ImageSharp 3.1**
-(`Infrastructure/Images/ImageSharpProcessor.cs`):
+(`Shared.Infrastructure/Images/ImageSharpProcessor.cs`, compartilhado com o Whiteboards desde a Q5 dele):
 
 - **Rotação EXIF.** Foto de celular costuma guardar o "gire 90°" nos metadados, não nos pixels. As
   dimensões e a miniatura já saem de pé.

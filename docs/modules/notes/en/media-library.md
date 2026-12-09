@@ -46,7 +46,7 @@ smaller image gets none: it is its own thumbnail, and the screen uses the origin
 is null.
 
 The work sits behind the `IImageProcessor` port, implemented with **ImageSharp 3.1**
-(`Infrastructure/Images/ImageSharpProcessor.cs`):
+(`Shared.Infrastructure/Images/ImageSharpProcessor.cs`, shared with Whiteboards since its Q5):
 
 - **EXIF rotation.** Phone photos often keep "turn 90°" in their metadata instead of in the pixels.
   Dimensions and thumbnail come out upright.

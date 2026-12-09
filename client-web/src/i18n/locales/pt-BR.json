@@ -1566,7 +1566,12 @@
       "zoomFit": "Ajustar à tela",
       "conflict": "Este quadro mudou em outro lugar, então suas últimas alterações não foram salvas. Recarregue para ver o quadro atual.",
       "reload": "Recarregar",
-      "bench": "Quadro de teste de desempenho, não é salvo"
+      "bench": "Quadro de teste de desempenho, não é salvo",
+      "showMinimap": "Mostrar o minimapa",
+      "hideMinimap": "Esconder o minimapa"
+    },
+    "images": {
+      "uploadError": "Não foi possível enviar {{name}}."
     },
     "save": {
       "saved": "Salvo",
@@ -1598,6 +1603,9 @@
       "sticky": "Nota adesiva",
       "connector": "Conector",
       "frame": "Moldura",
+      "image": "Imagem",
+      "pen": "Caneta",
+      "eraser": "Borracha",
       "shortcuts": "Atalhos de teclado (?)"
     },
     "shortcuts": {
@@ -1609,6 +1617,8 @@
       "diamond": "Losango",
       "connector": "Conector",
       "frame": "Moldura",
+      "pen": "Caneta",
+      "eraser": "Borracha (apaga traços inteiros)",
       "copy": "Copiar",
       "cut": "Recortar",
       "paste": "Colar",

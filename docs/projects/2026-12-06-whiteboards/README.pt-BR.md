@@ -37,7 +37,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q2 | Rich text | construída (1efc1aa0) |
 | Q3 | Conectores | construída (c1eb2776) |
 | Q4 | Frames, grupos, alinhamento, copiar/colar | construída |
-| Q5 | Imagens, caneta, minimapa | planejada |
+| Q5 | Imagens, caneta, minimapa | construída |
 | Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | planejada |
 | Q7 | Bibliotecas de formas | planejada |
 | Q8 | Código → quadro: fluxograma | planejada |
@@ -98,6 +98,22 @@ um quadro (o evento do ponteiro mais o redesenho), mediana / p95:
 
 Arrastar tudo é dominado por recalcular os 1.660 conectores (23 µs por item com conector, 1,5 µs sem); a Q4 não
 acrescenta nada aí. A meta é 200 itens.
+
+Q5, 2026-12-08, o mesmo quadro com um décimo dos itens como imagens (200 diferentes, bitmaps de 512×384 feitos pelo
+host do bench) e um décimo como traços de caneta de 50 a 200 pontos (6.977 itens no total). Painel escondido, trabalho
+síncrono de um quadro, mediana / p95:
+
+| O quê | Resultado |
+|---|---|
+| Abrir (antes do primeiro desenho; as imagens chegam depois) | 23-28 ms |
+| Mover, quadro inteiro à vista (5%) | 10,4 / 15,1 ms |
+| Zoom, quadro inteiro à vista | 9,3 / 79,8 ms (o p95 é a troca para o desenho barato) |
+| Mover a 30% e a 100% | 0,9 / 6,6 ms e 0,1 / 0,3 ms |
+| Arrastar uma imagem | 0,0 / 0,1 ms |
+| Arrastar os 145 itens à vista a 30% | 1,7 / 4,1 ms |
+| Redimensionar uma imagem | 0,1 ms |
+| Desenhar um traço (cada movimento do ponteiro) | 0,0 / 0,1 ms |
+| Bitmaps guardados depois de percorrer o quadro | 15 MB (20 previews desenhadas até ali; o limite é 256 MB) |
 
 ## Resultado
 

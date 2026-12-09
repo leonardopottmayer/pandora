@@ -6,7 +6,8 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
-/// An item to add: a sticky note, a shape, a connector, a frame or a group. Text (and a connector's label) is a plain
+/// An item to add: a sticky note, a shape, a connector, a frame, a group, an image (<paramref name="Image"/>, the id of
+/// an uploaded image) or a pen stroke (<paramref name="Points"/>, see <see cref="BoardMedia"/>). Text (and a connector's label) is a plain
 /// string or rich-text blocks (<see cref="BoardText"/>). <paramref name="Key"/> names the item within one add call, so a
 /// connector's end or another item's <paramref name="Parent"/> of the same call can name it before it has an id.
 /// <paramref name="Members"/> puts items already on the board into a new group.
@@ -16,7 +17,8 @@ public sealed record NewBoardItem(
     JsonNode? Text = null, string? Fill = null, string? Stroke = null, string? Align = null, string? Key = null,
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
-    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null);
+    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null,
+    string? Image = null, IReadOnlyList<double>? Points = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
@@ -27,7 +29,7 @@ public sealed record BoardItemChange(
     JsonNode? Text = null, string? Fill = null, string? Stroke = null, string? Shape = null, string? Align = null,
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
-    string? Title = null, string? Parent = null, double? Order = null);
+    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -49,8 +51,12 @@ public static partial class BoardItems
     public static readonly IReadOnlyList<string> BasicShapes =
         ["basic.rectangle", "basic.rounded", "basic.ellipse", "basic.diamond", "basic.triangle"];
 
-    /// <summary>Adds the items on top of the others and returns their new ids, in the order sent.</summary>
-    public static Result<IReadOnlyList<string>> Add(JsonObject document, IReadOnlyList<NewBoardItem> newItems)
+    /// <summary>
+    /// Adds the items on top of the others and returns their new ids, in the order sent. <paramref name="images"/> are
+    /// the user's uploaded images the image items name, by id.
+    /// </summary>
+    public static Result<IReadOnlyList<string>> Add(
+        JsonObject document, IReadOnlyList<NewBoardItem> newItems, IReadOnlyDictionary<string, BoardImageInfo>? images = null)
     {
         var items = BoardDocument.Items(document);
         var z = TopZ(items);
@@ -70,11 +76,15 @@ public static partial class BoardItems
             var n = newItems[i];
             if (n.Members is not null && n.Type != BoardContainers.Group)
                 return Fail<IReadOnlyList<string>>("members are for groups");
+            if (n.Image is not null && n.Type != BoardMedia.Image) return Fail<IReadOnlyList<string>>("image is for images");
+            if (n.Points is not null && n.Type != BoardMedia.Pen) return Fail<IReadOnlyList<string>>("points are for pen strokes");
             var built = n.Type switch
             {
                 BoardConnectors.Type => NewConnector(n, ids[i], ++z, keys),
                 BoardContainers.Frame => NewFrame(n, ids[i], ++z, ++frames),
                 BoardContainers.Group => NewGroup(n, ids[i], ++z),
+                BoardMedia.Image => NewImage(n, ids[i], ++z, images),
+                BoardMedia.Pen => NewPen(n, ids[i], ++z),
                 _ => NewBox(n, ids[i], ++z),
             };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
@@ -102,7 +112,7 @@ public static partial class BoardItems
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
         if (n.Type is not (Sticky or Shape))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame or group");
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame, group, image or pen");
         if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
@@ -135,6 +145,49 @@ public static partial class BoardItems
         if (!sticky) item["shape"] = n.Shape ?? "basic.rectangle";
         return Result<JsonObject>.Success(item);
     }
+
+    private static Result<JsonObject> NewImage(NewBoardItem n, string id, double z, IReadOnlyDictionary<string, BoardImageInfo>? images)
+    {
+        if (NotForMedia(n) is { } problem) return Fail<JsonObject>(problem);
+        if (n.X is not { } x || n.Y is not { } y) return Fail<JsonObject>("an image needs x and y");
+        if (n.Image is not { } imageId || images?.GetValueOrDefault(imageId) is not { } image)
+            return Result<JsonObject>.Failure([BoardErrors.ImageNotFound]);
+        var (fitW, fitH) = BoardMedia.Fit(image);
+        // One side given: the other follows the image's proportions.
+        var w = n.W ?? (n.H is { } h0 ? h0 * image.Width / image.Height : fitW);
+        var h = n.H ?? (n.W is { } w0 ? w0 * image.Height / image.Width : fitH);
+        return Result<JsonObject>.Success(new JsonObject
+        {
+            ["id"] = id, ["type"] = BoardMedia.Image, ["x"] = x, ["y"] = y, ["w"] = w, ["h"] = h, ["rotation"] = 0, ["z"] = z,
+            ["image"] = imageId, ["name"] = image.Name,
+        });
+    }
+
+    private static Result<JsonObject> NewPen(NewBoardItem n, string id, double z)
+    {
+        if (NotForMedia(n) is { } problem) return Fail<JsonObject>(problem);
+        if (n.X is not { } x || n.Y is not { } y || n.W is not { } w || n.H is not { } h)
+            return Fail<JsonObject>("a pen stroke needs x, y, w and h");
+        if (n.Points is null) return Fail<JsonObject>("a pen stroke needs points");
+        if (BoardMedia.CheckPoints(n.Points) is { } pointsProblem) return Fail<JsonObject>(pointsProblem);
+        if (n.StrokeWidth is not null && !BoardMedia.Widths.Contains(n.StrokeWidth))
+            return Fail<JsonObject>("strokeWidth must be s, m or l");
+        return Result<JsonObject>.Success(new JsonObject
+        {
+            ["id"] = id, ["type"] = BoardMedia.Pen, ["x"] = x, ["y"] = y, ["w"] = w, ["h"] = h, ["rotation"] = 0, ["z"] = z,
+            ["points"] = new JsonArray([.. n.Points.Select(p => (JsonNode)Math.Round(p, 4))]),
+            ["style"] = new JsonObject { ["stroke"] = n.Stroke ?? "black", ["strokeWidth"] = n.StrokeWidth ?? "m" },
+        });
+    }
+
+    /// <summary>What an image or a pen stroke does not take.</summary>
+    private static string? NotForMedia(NewBoardItem n) =>
+        n.Shape is not null || n.Text is not null || n.Fill is not null || n.Align is not null || n.Title is not null
+        || n.Order is not null || n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null
+        || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null
+        || (n.Type == BoardMedia.Image && (n.Stroke is not null || n.StrokeWidth is not null))
+            ? $"a {n.Type} takes only its box{(n.Type == BoardMedia.Pen ? ", points, stroke and strokeWidth" : " and image")}"
+            : null;
 
     private static Result<JsonObject> NewFrame(NewBoardItem n, string id, double z, int number)
     {
@@ -236,6 +289,7 @@ public static partial class BoardItems
     private static Error? UpdateBox(JsonObject item, BoardItemChange c, IReadOnlyDictionary<string, JsonObject> byId)
     {
         var type = BoardDocument.AsString(item["type"]);
+        if (type is BoardMedia.Image or BoardMedia.Pen) return UpdateMedia(item, type, c);
         var frame = type == BoardContainers.Frame;
         if ((c.Title is not null || c.Order is not null) && !frame) return BoardErrors.InvalidItem($"{c.Id} is not a frame");
         if (frame && (c.Rotation is not null || c.Text is not null || c.Align is not null))
@@ -277,6 +331,28 @@ public static partial class BoardItems
 
         if (c.Shape is not null) item["shape"] = c.Shape;
         SetStyle(item, ("fill", c.Fill), ("stroke", c.Stroke), ("align", c.Align));
+        return null;
+    }
+
+    private static Error? UpdateMedia(JsonObject item, string type, BoardItemChange c)
+    {
+        var pen = type == BoardMedia.Pen;
+        if (c.Text is not null || c.Fill is not null || c.Shape is not null || c.Align is not null || c.Title is not null
+            || c.Order is not null || c.From is not null || c.To is not null || c.Routing is not null || c.Label is not null
+            || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null
+            || (!pen && (c.Stroke is not null || c.StrokeWidth is not null || c.Points is not null)))
+            return BoardErrors.InvalidItem($"{c.Id} is {(pen ? "a pen stroke: change its box, points or line" : "an image: change its box")}");
+        if (c.Points is not null && BoardMedia.CheckPoints(c.Points) is { } problem) return BoardErrors.InvalidItem($"{c.Id}: {problem}");
+        if (c.StrokeWidth is not null && !BoardMedia.Widths.Contains(c.StrokeWidth))
+            return BoardErrors.InvalidItem($"{c.Id}: strokeWidth must be s, m or l");
+
+        if (c.X is { } x) item["x"] = x;
+        if (c.Y is { } y) item["y"] = y;
+        if (c.W is { } w) item["w"] = w;
+        if (c.H is { } h) item["h"] = h;
+        if (c.Rotation is { } r) item["rotation"] = ((r % 360) + 360) % 360;
+        if (c.Points is not null) item["points"] = new JsonArray([.. c.Points.Select(p => (JsonNode)Math.Round(p, 4))]);
+        SetStyle(item, ("stroke", c.Stroke), ("strokeWidth", c.StrokeWidth));
         return null;
     }
 

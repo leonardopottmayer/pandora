@@ -15,7 +15,7 @@ Pottmayer.Pandora.Modules.Notes.
   Application       → Commands, Queries, Dtos, Services, Assistant tools, DI
   Contracts         → empty: the module publishes no integration events
   Domain            → Aggregates, ValueObjects, Errors, Ports (Repositories)
-  Infrastructure    → ImageSharp thumbnails, the link previewer (HTTP, SSRF-guarded)
+  Infrastructure    → the link previewer (HTTP, SSRF-guarded); thumbnails use the shared ImageSharp processor
   Persistence       → EntityConfigs, Repositories, the version interceptor, NotesDbContext, DI
   Presentation      → Controllers, Requests, DI
 ```
@@ -70,7 +70,7 @@ local graph).
 
 ### Ports
 
-`I…Repository` per aggregate in `Domain/Ports/Repositories`, plus `IImageProcessor` (ImageSharp) and
+`I…Repository` per aggregate in `Domain/Ports/Repositories`, plus the shared `IImageProcessor` (ImageSharp, in `Shared.Domain`/`Shared.Infrastructure`, which Whiteboards uses too) and
 the link previewer. Bytes go through the shared `IFileStorage` port keyed by `NotesModule.DatabaseKey`;
 its database backend writes `nte003_file_blob`. AI calls go through `ITextCompletion` in
 `Assistant.Abstractions`.

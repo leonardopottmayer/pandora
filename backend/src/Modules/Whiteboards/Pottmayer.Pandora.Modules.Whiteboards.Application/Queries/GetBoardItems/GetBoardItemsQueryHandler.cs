@@ -50,11 +50,15 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
                 item["routing"] is { } routing ? Text(routing) : "straight", item["style"]?.DeepClone(),
                 item["label"]?.DeepClone(), item["label"] is null ? null : BoardText.PlainText(item["label"]));
 
-        return new BoardItemTextDto(id, Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
+        var dto = new BoardItemTextDto(id, Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
             Number(item["x"]), Number(item["y"]), Number(item["w"]), Number(item["h"]), Number(item["rotation"]),
             item["text"]?.DeepClone(), BoardText.PlainText(item["text"]),
             item["style"]?["fill"] is { } fill ? Text(fill) : null,
             item["style"]?["align"] is { } align ? Text(align) : null);
+        if (BoardMedia.IsImage(item)) return dto with { Image = Text(item["image"]), Name = Text(item["name"]) };
+        if (BoardMedia.IsPen(item))
+            return dto with { Style = item["style"]?.DeepClone(), PointCount = (item["points"] as JsonArray)?.Count / 2 };
+        return dto;
     }
 
     private static string Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : string.Empty;

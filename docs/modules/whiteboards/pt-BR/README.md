@@ -4,14 +4,17 @@
 > dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: Q1 a Q4 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
-> sozinho, tools MCP; rich text; conectores; molduras, grupos, organizar e área de transferência). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
+> **Status: Q1 a Q5 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
+> sozinho, tools MCP; rich text; conectores; molduras, grupos, organizar e área de transferência; imagens, caneta e
+> minimapa). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
 > e o [contrato da Q1](../../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) o descrevem.
 
 ## Fatos rápidos
 
 - **Backend:** `Pottmayer.Pandora.Modules.Whiteboards.*`, schema `whiteboards`, tabelas `wbd001_board` (nome,
-  contagem de itens, arquivamento) e `wbd002_board_content` (o documento JSON e sua versão). Não depende de outro módulo.
+  contagem de itens, arquivamento), `wbd002_board_content` (o documento JSON e sua versão), `wbd003_image` (imagens
+  enviadas: nome, tipo, tamanho, pixels, chaves do original e da preview) e `wbd004_file_blob` (os bytes, pelo
+  `IFileStorage` compartilhado). Não depende de outro módulo.
 - **Documento:** `{ "version": 1, "items": [...] }`; todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z`
   e os campos do seu tipo. Tipos e campos desconhecidos são mantidos como estão.
 - **Texto:** `text` é um subconjunto do formato de blocos do Notes: `paragraph`, `bulleted`, `numbered` (listas
@@ -33,9 +36,22 @@
 - **Área de transferência:** copiar, recortar e colar passam pela área de transferência do sistema, os itens como
   JSON em `application/x-pandora-whiteboard` mais o texto puro, então colam entre quadros e abas; texto puro de fora
   vira um post-it. Ctrl+D e Alt+arrastar duplicam.
+- **Imagens:** `type: "image"` mostra uma imagem enviada pelo id (`image`) e guarda o nome do arquivo (`name`). As
+  imagens são do usuário, então qualquer quadro dele mostra o mesmo id. Envio: PNG, JPEG, GIF ou WebP, até 20 MB,
+  medida em pé (EXIF); uma preview WebP de até 1024 px é feita quando a imagem é maior, e a tela só carrega o original
+  quando a desenha maior que isso. Bytes que o processador ImageSharp compartilhado (`Shared.Infrastructure/Images`)
+  não lê são recusados com `Whiteboards.UnsupportedImage` (422). Os bytes ainda nunca são apagados. Na web: botão da
+  barra, colar ou soltar; redimensionar pelo canto mantém a proporção, a menos que o Shift esteja pressionado.
+- **Caneta:** `type: "pen"` guarda um traço: `points` é uma lista plana `x0, y0, x1, y1, …` relativa à caixa (0 a 1,
+  4 casas, até 5.000 pontos), então redimensionar escala o traço; `style.stroke` e `style.strokeWidth` (s, m, l). A
+  caneta (P) suaviza enquanto desenha e simplifica ao terminar; a borracha (E) apaga os traços inteiros que toca.
+- **Minimapa:** no canto inferior direito, mostrado ou escondido por um botão (lembrado no navegador); clicar ou
+  arrastar nele move a vista.
 - **Salvar:** a web envia o documento inteiro com a versão que leu (`PUT …/content`); versão velha responde 409
   `Whiteboards.VersionConflict`. O MCP edita item a item (adicionar, alterar, excluir) e tenta de novo uma vez num conflito.
-- **REST:** `/api/v1.0/whiteboards/boards` (listar, criar, abrir, renomear, arquivar, desarquivar, excluir, salvar conteúdo).
+- **REST:** `/api/v1.0/whiteboards/boards` (listar, criar, abrir, renomear, arquivar, desarquivar, excluir, salvar conteúdo);
+  `/api/v1.0/whiteboards/images` (`POST` multipart com `file` e `boardId` opcional; `GET {id}` e `GET {id}/preview`
+  servem os bytes ao dono, com cache imutável). Chaves de API funcionam, então um agente envia com `curl`.
 - **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
   `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`, `_align_items`; tópico do
   guia `whiteboards`.

@@ -4,6 +4,7 @@ using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Notes.Domain.Errors;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports;
+using Pottmayer.Pandora.Shared.Domain.Images;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
 using Pottmayer.Pandora.Shared.Domain.Storage;

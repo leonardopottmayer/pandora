@@ -101,6 +101,28 @@ inside.
 `whiteboards_align_items` lines items up by their boxes (`left`, `center`, `right`, `top`, `middle`, `bottom`) or
 spaces them evenly (`distribute-horizontally`, `distribute-vertically`, three or more; the first and last stay).
 
+## Images and pen
+
+An image is uploaded first, over REST (MCP does not carry files), with the same API key the MCP connection uses:
+
+```sh
+curl -X POST "$PANDORA_URL/api/v1.0/whiteboards/images"   -H "X-Api-Key: $PANDORA_API_KEY"   -F "file=@diagram.png" -F "boardId=<board id>"
+```
+
+It answers `{ "id", "name", "width", "height" }` (PNG, JPEG, GIF or WebP, at most 20 MB). Then put it on a board:
+
+```json
+[{ "type": "image", "image": "<id>", "x": 0, "y": 0 }]
+```
+
+`w` and `h` default to the image's size fit within 800; give one of them and the other keeps the proportions. An
+image belongs to the user, so any of their boards can show the same id. `whiteboards_get_board` lists an image with
+its `name`.
+
+A pen stroke is `{ "type": "pen", "x", "y", "w", "h", "points": [x0, y0, x1, y1, ...], "stroke": "blue",
+"strokeWidth": "m" }`: the points are fractions of the box, from 0 to 1, so resizing the box scales the stroke.
+`whiteboards_get_board` shows how many points a stroke has, not the points.
+
 ## Laying out neatly
 
 - Leave a gap of **40** between items. A row of stickies: `x = 0, 240, 480…`, same `y`.

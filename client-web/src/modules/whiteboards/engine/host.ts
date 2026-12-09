@@ -1,13 +1,25 @@
 import type { Rect } from './geometry'
 import type { BoardDocument, BoardItem } from './model'
 
-export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame'
+import type { Bitmap, ImageSize } from './images'
+
+export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame' | 'pen' | 'eraser'
+
+/** An image the host uploaded (spec Q5). */
+export interface UploadedImage {
+  id: string
+  name: string
+  width: number
+  height: number
+}
 
 /** What the page shows around the board: it changes when the engine says so, never by polling. */
 export interface EngineState {
   tool: ToolName
   /** The shape the shape tool draws. */
   shape: string
+  /** What the pen draws with. */
+  pen: { stroke: string; strokeWidth: string }
   selection: string[]
   /** The selection's box on screen (CSS pixels, relative to the container), for the style panel. */
   selectionRect: Rect | null
@@ -40,4 +52,11 @@ export interface EngineHost {
   onEditTitle(item: BoardItem): void
   /** The user pressed `?`: the host shows the shortcuts. */
   onShortcuts(): void
+  /** An uploaded image's preview or original, decoded; the engine never fetches. */
+  image(id: string, size: ImageSize): Promise<Bitmap>
+  /**
+   * Uploads an image file the user pasted, dropped or picked, telling its progress (0 to 1); null when it failed (the
+   * host says why).
+   */
+  uploadImage(file: File, onProgress: (fraction: number) => void): Promise<UploadedImage | null>
 }

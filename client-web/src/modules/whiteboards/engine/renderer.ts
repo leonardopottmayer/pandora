@@ -1,5 +1,6 @@
 import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
+import { ImageCache } from './images'
 import type { BoardItem } from './model'
 import { itemType, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
@@ -37,6 +38,8 @@ export interface OverlayState {
   target: BoardItem | null
   /** Snapping guides, in board units. */
   guides: Guide[]
+  /** Images being uploaded: grey boxes with their progress (0 to 1), in board units. */
+  uploads: (Rect & { progress: number })[]
 }
 
 /**
@@ -48,6 +51,7 @@ export class Renderer {
   readonly overlay: HTMLCanvasElement
   readonly layout = new TextLayoutCache()
   readonly measure: Measure
+  readonly images: ImageCache
   width = 0
   height = 0
   private dpr = 1
@@ -58,8 +62,9 @@ export class Renderer {
 
   private readonly host: EngineHost
 
-  constructor(container: HTMLElement, host: EngineHost) {
+  constructor(container: HTMLElement, host: EngineHost, onImage: () => void) {
     this.host = host
+    this.images = new ImageCache((id, size) => host.image(id, size), onImage)
     this.scene = layer(container)
     this.overlay = layer(container)
     this.sceneCtx = this.scene.getContext('2d')!
@@ -110,6 +115,15 @@ export class Renderer {
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     const accent = this.host.color('selection')
+    for (const upload of state.uploads) {
+      const r = view.rectToScreen(upload)
+      ctx.fillStyle = this.host.color('muted')
+      ctx.globalAlpha = 0.25
+      ctx.fillRect(r.x, r.y, r.w, r.h)
+      ctx.globalAlpha = 1
+      ctx.fillStyle = accent
+      ctx.fillRect(r.x, r.y + r.h - 4, r.w * upload.progress, 4)
+    }
     ctx.strokeStyle = accent
     if (state.hover && !state.selected.some((s) => s.id === state.hover!.id)) {
       ctx.lineWidth = 1
@@ -222,7 +236,9 @@ export class Renderer {
   }
 
   private env(ctx: CanvasRenderingContext2D, view: Viewport): DrawEnv {
-    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure }
+    return {
+      ctx, host: this.host, zoom: view.zoom, dpr: this.dpr, images: this.images, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure,
+    }
   }
 }
 

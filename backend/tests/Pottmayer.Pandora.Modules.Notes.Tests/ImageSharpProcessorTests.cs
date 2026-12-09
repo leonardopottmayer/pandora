@@ -1,6 +1,6 @@
 using System.Text;
 using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
-using Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
+using Pottmayer.Pandora.Shared.Infrastructure.Images;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;

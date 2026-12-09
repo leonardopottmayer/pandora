@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using OpenTelemetry.Metrics;
 using Pottmayer.Pandora.Shared.Domain;
+using Pottmayer.Pandora.Shared.Domain.Images;
+using Pottmayer.Pandora.Shared.Infrastructure.Images;
 using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.Observability.DI;
 using Pottmayer.Tars.Observability.Options;
@@ -19,8 +21,16 @@ public static class SharedInfrastructureDI
         builder.Services.TryAddSingleton(TimeProvider.System);
         builder.Services.AddUserContext();
         builder.AddObservability();
+        builder.Services.AddPandoraImageProcessor();
 
         return builder;
+    }
+
+    /// <summary>The <see cref="IImageProcessor"/> modules read and resize uploaded images with (ImageSharp).</summary>
+    public static IServiceCollection AddPandoraImageProcessor(this IServiceCollection services)
+    {
+        services.TryAddSingleton<IImageProcessor, ImageSharpProcessor>();
+        return services;
     }
 
     /// <summary>
