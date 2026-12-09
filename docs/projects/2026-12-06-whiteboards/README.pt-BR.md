@@ -42,12 +42,15 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q7 | Bibliotecas de formas | construída |
 | Q8 | Código → quadro: fluxograma | adiada |
 | Q9 | Código → quadro: mais tipos de diagrama | adiada |
-| Q10 | Conjuntos OData | planejada |
+| Q10 | Conjuntos OData | movida para o [projeto do OData](../2026-12-06-odata/README.pt-BR.md) (O7) |
 | Q11 | Docs estáveis | planejada |
 
 Q8 e Q9 estão adiadas (2026-12-09): nada de Mermaid no Pandora por enquanto, nem a biblioteca nem a sintaxe. Uma
 feature pode ser copiada dele depois, feita do nosso jeito; os diagramas são desenhados com as bibliotecas de formas
 (Q7) à mão ou pelo MCP (`add_items`).
+
+A Q10 foi para o projeto do OData (2026-12-09): o Pandora ainda não tem OData, então os conjuntos vêm com ele, como os do
+Projects (a etapa O7 dele, com a checagem no staging de um agente desenhando um diagrama).
 
 Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md), [Q7](contracts/q7-contract.md), em inglês).
 

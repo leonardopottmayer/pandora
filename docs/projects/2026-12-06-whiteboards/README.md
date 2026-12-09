@@ -40,12 +40,15 @@ templates; used by agents through MCP as much as by people.
 | Q7 | Shape libraries | built |
 | Q8 | Code → board: flowchart | postponed |
 | Q9 | Code → board: more diagram kinds | postponed |
-| Q10 | OData sets | planned |
+| Q10 | OData sets | moved to the [OData project](../2026-12-06-odata/README.md) (O7) |
 | Q11 | Stable docs | planned |
 
 Q8 and Q9 are postponed (2026-12-09): no Mermaid in Pandora for now, neither its library nor its syntax. A feature
 may be borrowed from it later, built our own way; diagrams are drawn with the shape libraries (Q7) by hand or through
 MCP (`add_items`).
+
+Q10 moved to the OData project (2026-12-09): Pandora has no OData yet, so the sets come with it, as Projects' did
+(its step O7, with the staging check of an agent drawing a diagram).
 
 Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md), [Q7](contracts/q7-contract.md)).
 

@@ -34,7 +34,8 @@ and agents and scripts run free queries. Read only.
 | O4 | Notes | planned |
 | O5 | Communications | planned |
 | O6 | Channels and Integrations | planned |
-| O7 | Stable docs | planned |
+| O7 | Projects and Whiteboards (sets deferred from their projects) | planned |
+| O8 | Stable docs | planned |
 
 ## Outcome
 

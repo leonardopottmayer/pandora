@@ -144,7 +144,8 @@ A coverage test lists every module with OData and checks each set declares a rea
 | O4 | Notes | Same, plus a media `$value` |
 | O5 | Communications | Same |
 | O6 | Channels and Integrations | Same, plus a test that no secret column appears in the metadata |
-| O7 | Stable docs | See §8 |
+| O7 | Projects (its queries, [ADR 0006](../2026-12-06-projects-module/adr/0006-queries.md)) and Whiteboards (boards, and the items read out of each board's document as flat rows: board, type, shape, plain text, position) | Integration tests per set; Claude Code draws a diagram on a board in staging and reads it back through OData |
+| O8 | Stable docs | See §8 |
 
 ## 7. Testing
 

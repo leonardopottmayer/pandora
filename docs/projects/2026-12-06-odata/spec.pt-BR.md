@@ -146,7 +146,8 @@ leitura.
 | O4 | Notes | Idem, mais um `$value` de mídia |
 | O5 | Communications | Idem |
 | O6 | Channels e Integrations | Idem, mais um teste de que nenhuma coluna secreta aparece no metadata |
-| O7 | Docs estáveis | Ver §8 |
+| O7 | Projects (as consultas dele, [ADR 0006](../2026-12-06-projects-module/adr/0006-queries.md)) e Whiteboards (quadros, e os itens lidos do documento de cada quadro como linhas planas: quadro, tipo, forma, texto puro, posição) | Testes de integração por conjunto; o Claude Code desenha um diagrama num quadro no staging e o lê de volta pelo OData |
+| O8 | Docs estáveis | Ver §8 |
 
 ## 7. Testes
 

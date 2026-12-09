@@ -34,7 +34,8 @@ chave de API, e agentes e scripts fazem consultas livres. Só leitura.
 | O4 | Notes | planejada |
 | O5 | Communications | planejada |
 | O6 | Channels e Integrations | planejada |
-| O7 | Docs estáveis | planejada |
+| O7 | Projects e Whiteboards (conjuntos adiados nos projetos deles) | planejada |
+| O8 | Docs estáveis | planejada |
 
 ## Resultado
 
