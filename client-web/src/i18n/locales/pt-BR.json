@@ -1529,6 +1529,76 @@
     }
   },
   "whiteboards": {
+    "find": {
+      "title": "Buscar (Ctrl+F)",
+      "placeholder": "Buscar no quadro",
+      "count": "{{at}} de {{total}}",
+      "none": "Nada encontrado",
+      "previous": "Anterior (Shift+Enter)",
+      "next": "Próximo (Enter)"
+    },
+    "list": {
+      "title": "Lista",
+      "empty": "O quadro está vazio.",
+      "hidden": "Em camadas ocultas",
+      "types": {
+        "sticky": "Nota adesiva",
+        "shape": "Forma",
+        "text": "Texto",
+        "connector": "Conector",
+        "frame": "Moldura",
+        "swimlane": "Raia",
+        "image": "Imagem",
+        "pen": "Desenho",
+        "icon": "Ícone",
+        "group": "Grupo"
+      }
+    },
+    "layers": {
+      "title": "Camadas",
+      "base": "Camada base",
+      "add": "Adicionar camada",
+      "newName": "Camada {{n}}",
+      "active": "Itens novos vão para cá",
+      "activeOf": "Itens novos vão para {{name}}",
+      "name": "Nome da camada",
+      "renameHint": "Clique duas vezes para renomear",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "lock": "Travar",
+      "unlock": "Destravar",
+      "moveHere": "Mover a seleção para cá",
+      "up": "Subir",
+      "down": "Descer",
+      "delete": "Excluir a camada (os itens vão para a camada base)",
+      "hint": "Uma camada oculta e trava seus itens juntos; ela não muda o que fica por cima.",
+      "moveTo": "Camada",
+      "mixed": "Várias camadas"
+    },
+    "link": {
+      "title": "Link e camada",
+      "url": "Link",
+      "toItem": "Aponta para um item deste quadro.",
+      "set": "Definir link",
+      "pick": "Link para item…",
+      "remove": "Remover link",
+      "copy": "Copiar link deste item",
+      "copied": "Link copiado.",
+      "missing": "Esse item não está mais no quadro.",
+      "back": "Voltar",
+      "picking": "Clique no item de destino. Esc cancela.",
+      "linkToItem": "Leva a um item deste quadro"
+    },
+    "backup": {
+      "export": "Exportar arquivo do quadro",
+      "import": "Importar quadro",
+      "exporting": "Preparando o arquivo…",
+      "big": "As imagens somam {{mb}} MB. Exportar mesmo assim?",
+      "exportError": "Não foi possível exportar o quadro.",
+      "importError": "Não foi possível importar o quadro.",
+      "invalid": "Este não é um arquivo de quadro.",
+      "newer": "Este arquivo de quadro vem de uma versão mais nova do Pandora."
+    },
     "boards": {
       "subtitle": "Telas livres para ideias, fluxos e diagramas.",
       "new": "Novo quadro",

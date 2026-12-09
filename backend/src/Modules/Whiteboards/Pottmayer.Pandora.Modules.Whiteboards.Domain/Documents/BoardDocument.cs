@@ -64,6 +64,7 @@ public static class BoardDocument
             types[id] = type;
             byId[id] = item;
             if (BoardStyle.Check(item) is { } styleProblem) return BoardErrors.InvalidDocument($"items[{i}] {styleProblem}");
+            if (BoardLinks.Check(item) is { } linkProblem) return BoardErrors.InvalidDocument($"items[{i}] {linkProblem}");
             // A connector and a group have no place of their own: their ends or members say where they go.
             if (type is BoardConnectors.Type or BoardContainers.Group)
             {

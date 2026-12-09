@@ -1,7 +1,7 @@
 import { bounds, corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import { ImageCache } from './images'
-import { isLocked, type BoardItem } from './model'
+import { isLocked, linkOf, type BoardItem } from './model'
 import { itemType, MAIN_SLOT, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
@@ -19,6 +19,24 @@ export const ROTATE_OFFSET = 24
 /** A tree node's collapse circle (W3): its radius, and how far out of the node's side, in screen pixels. */
 export const FOLD_RADIUS = 9
 export const FOLD_OFFSET = 30
+
+/** A link mark (W5 D2): its radius, in screen pixels; drawn only on items at least this many times its size on screen. */
+export const LINK_RADIUS = 8
+const LINK_ROOM = 4
+
+/** Where an item's link mark sits on screen (just inside its top-right corner), or null when the item is too small. */
+export function linkMarkAt(item: BoardItem, view: Viewport): Point | null {
+  if (!linkOf(item) || itemType(item.type).ends) return null
+  if (item.w * view.zoom < LINK_RADIUS * LINK_ROOM || item.h * view.zoom < LINK_RADIUS * LINK_ROOM) return null
+  const [nw, ne, se] = corners(item).map((p) => view.toScreen(p))
+  const len = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y) || 1
+  const inset = LINK_RADIUS + 4
+  // In from the corner along both edges, so it stays inside a rotated item.
+  return {
+    x: ne.x + ((nw.x - ne.x) / len(ne, nw)) * inset + ((se.x - ne.x) / len(ne, se)) * inset,
+    y: ne.y + ((nw.y - ne.y) / len(ne, nw)) * inset + ((se.y - ne.y) / len(ne, se)) * inset,
+  }
+}
 
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate'
 
@@ -54,6 +72,8 @@ export interface OverlayState {
   store?: ItemStore
   /** The "−" circles that collapse a tree node (W3), in board units. */
   folds: Point[]
+  /** The find match shown now (W5 D1), outlined. */
+  found?: BoardItem | null
 }
 
 /**
@@ -128,6 +148,39 @@ export class Renderer {
         this.drawFold(ctx, view.toScreen(foldPoint(item, store, view.zoom)), String(store.subtree([item.id]).length))
       }
     }
+    // Link marks (W5 D2): struck through when the item they name is gone.
+    for (const item of items) {
+      const at = linkMarkAt(item, view)
+      if (!at) continue
+      const link = linkOf(item)!
+      this.drawLinkMark(ctx, at, 'item' in link && !store.has(link.item))
+    }
+  }
+
+  /** A link mark: a chain in a circle. */
+  private drawLinkMark(ctx: CanvasRenderingContext2D, at: Point, broken: boolean) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(at.x, at.y, LINK_RADIUS, 0, Math.PI * 2)
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.fill()
+    ctx.strokeStyle = this.host.color(broken ? 'muted' : 'selection')
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+    ctx.translate(at.x, at.y)
+    ctx.rotate(-Math.PI / 4)
+    ctx.beginPath()
+    ctx.roundRect(-5.5, -2.2, 6, 4.4, 2.2)
+    ctx.roundRect(-0.5, -2.2, 6, 4.4, 2.2)
+    ctx.lineWidth = 1.3
+    ctx.stroke()
+    if (broken) {
+      ctx.beginPath()
+      ctx.moveTo(0, -LINK_RADIUS + 2)
+      ctx.lineTo(0, LINK_RADIUS - 2)
+      ctx.stroke()
+    }
+    ctx.restore()
   }
 
   drawOverlay(view: Viewport, state: OverlayState): void {
@@ -167,6 +220,14 @@ export class Renderer {
       ctx.lineWidth = 2
       this.outline(ctx, view, state.target)
     }
+    if (state.found) {
+      // The find match: a thicker, rounded outline a little outside the item.
+      ctx.save()
+      ctx.lineWidth = 3
+      ctx.globalAlpha = 0.6
+      this.outline(ctx, view, state.found)
+      ctx.restore()
+    }
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
@@ -178,7 +239,7 @@ export class Renderer {
       ctx.fill()
       ctx.stroke()
     }
-    for (const item of state.selected) if (isLocked(item)) this.drawLock(ctx, view, item)
+    for (const item of state.selected) if (state.store ? state.store.isLocked(item) : isLocked(item)) this.drawLock(ctx, view, item)
     for (const at of state.folds) this.drawFold(ctx, view.toScreen(at), '−')
     if (state.sizing) this.drawSize(ctx, view, state.sizing)
     ctx.fillStyle = this.host.color('canvas')
@@ -365,8 +426,8 @@ function withoutText(item: BoardItem, slot: string): BoardItem {
  * view, or on the other layer). None for a node hidden under a collapsed one.
  */
 function branchesOf(store: ItemStore, drawn: (id: string) => boolean): (item: BoardItem) => BoardItem[] {
-  const get = (id: string) => (store.isFolded(id) ? undefined : store.get(id))
-  const kids = (id: string) => store.childrenOf(id).filter((kid) => !store.isFolded(kid.id))
+  const get = (id: string) => (store.isHidden(id) ? undefined : store.get(id))
+  const kids = (id: string) => store.childrenOf(id).filter((kid) => !store.isHidden(kid.id))
   return (item) => (item.treeParent || kids(item.id).length ? branchesBefore(item, drawn, get, kids) : [])
 }
 

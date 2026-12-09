@@ -1529,6 +1529,76 @@
     }
   },
   "whiteboards": {
+    "find": {
+      "title": "Find (Ctrl+F)",
+      "placeholder": "Find on the board",
+      "count": "{{at}} of {{total}}",
+      "none": "No results",
+      "previous": "Previous (Shift+Enter)",
+      "next": "Next (Enter)"
+    },
+    "list": {
+      "title": "List",
+      "empty": "The board is empty.",
+      "hidden": "On hidden layers",
+      "types": {
+        "sticky": "Sticky note",
+        "shape": "Shape",
+        "text": "Text",
+        "connector": "Connector",
+        "frame": "Frame",
+        "swimlane": "Swimlane",
+        "image": "Image",
+        "pen": "Drawing",
+        "icon": "Icon",
+        "group": "Group"
+      }
+    },
+    "layers": {
+      "title": "Layers",
+      "base": "Base layer",
+      "add": "Add a layer",
+      "newName": "Layer {{n}}",
+      "active": "New items go here",
+      "activeOf": "New items go to {{name}}",
+      "name": "Layer name",
+      "renameHint": "Double-click to rename",
+      "show": "Show",
+      "hide": "Hide",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "moveHere": "Move the selection here",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete the layer (its items go to the base layer)",
+      "hint": "A layer hides and locks its items together; it does not change what is drawn on top.",
+      "moveTo": "Layer",
+      "mixed": "Several layers"
+    },
+    "link": {
+      "title": "Link and layer",
+      "url": "Link",
+      "toItem": "Links to an item on this board.",
+      "set": "Set link",
+      "pick": "Link to item…",
+      "remove": "Remove link",
+      "copy": "Copy link to this item",
+      "copied": "Link copied.",
+      "missing": "That item is no longer on the board.",
+      "back": "Back",
+      "picking": "Click the item to link to. Esc cancels.",
+      "linkToItem": "Goes to an item on this board"
+    },
+    "backup": {
+      "export": "Export board file",
+      "import": "Import board",
+      "exporting": "Preparing the file…",
+      "big": "The images add up to {{mb}} MB. Export anyway?",
+      "exportError": "Could not export the board.",
+      "importError": "Could not import the board.",
+      "invalid": "This is not a board file.",
+      "newer": "This board file comes from a newer version of Pandora."
+    },
     "boards": {
       "subtitle": "Free canvases for ideas, flows and diagrams.",
       "new": "New board",

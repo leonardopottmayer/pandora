@@ -45,6 +45,12 @@ Image bytes are never deleted yet.
   does not have and lists up to 5 close ones; a whole-document save checks only the form, so a name a later set drops
   is kept. The backend's list of names and brand colors is `Domain/IconSets/icons.json`, generated with the web's sets
   by `client-web/scripts/build-board-icons.mjs`.
+- Links and layers (W5): `link` is a URL (`https://`, `http://`, `mailto:`, at most 2,048 characters) or
+  `item:<id>`, not on groups or connectors; `layer` names a layer in `board.layers`, absent for the base layer, not on
+  groups. `board.layers` is `[{ id, name?, hidden?, locked? }]` with unique ids, at most 50, a name (at most 60
+  characters) for every layer but `base`. Through the API an `item:` link must name an item on the board (or a `key`
+  in the same call) and a layer must exist; a whole-document save checks only the form. Replacing the layers clears
+  `layer` on items whose layer was dropped.
 - Trees (W3): `treeParent` (a sticky, shape or text item, itself one of those three; no cycles), `treeLayout` on a
   root only (`right`, `both`, `down`) and `collapsed` (a boolean, kept only when true). Branch lines are not items.
   The shape catalog's `child` names the shape a new node of that shape gets (`mindmap.root` → `mindmap.topic` →

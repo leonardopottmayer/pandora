@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Dropdown, Input, Switch, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { EllipsisOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, ImportOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -12,6 +13,8 @@ import { useBoards, useCreateBoard, useDeleteBoard, useRenameBoard, useSetBoardA
 import { BoardNameModal } from '../components/BoardNameModal'
 import { BoardThumb } from '../components/BoardThumb'
 import { NewBoardModal } from '../components/NewBoardModal'
+import { importBackup, readBackup } from '../services/backup'
+import { whiteboardKeys } from '../hooks/queryKeys'
 
 export function WhiteboardsListPage() {
   const { t, i18n } = useTranslation()
@@ -26,6 +29,30 @@ export function WhiteboardsListPage() {
   const rename = useRenameBoard()
   const archive = useSetBoardArchived()
   const remove = useDeleteBoard()
+  const queryClient = useQueryClient()
+  const picker = useRef<HTMLInputElement>(null)
+  const [importing, setImporting] = useState(false)
+
+  /** A board from a backup file (W5 D5): a new board, its images uploaded again, then opened. */
+  async function importFile(file: File) {
+    let backup
+    try {
+      backup = readBackup(await file.text())
+    } catch (err) {
+      message.error(t(err instanceof Error && err.message === 'version' ? 'whiteboards.backup.newer' : 'whiteboards.backup.invalid'))
+      return
+    }
+    setImporting(true)
+    try {
+      const id = await importBackup(backup, (backup.title || file.name.replace(/\.board\.json$|\.json$/i, '')).slice(0, 100))
+      await queryClient.invalidateQueries({ queryKey: whiteboardKeys.all })
+      navigate(`/whiteboards/${id}`)
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.backup.importError')))
+    } finally {
+      setImporting(false)
+    }
+  }
 
   const boards = (data ?? []).filter((b) => b.name.toLowerCase().includes(search.trim().toLowerCase()))
 
@@ -128,9 +155,25 @@ export function WhiteboardsListPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.whiteboards')} description={t('whiteboards.boards.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setNaming('new')}>
-          {t('whiteboards.boards.new')}
-        </Button>
+        <div className="flex gap-2">
+          <input
+            ref={picker}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void importFile(file)
+            }}
+          />
+          <Button icon={<ImportOutlined />} loading={importing} onClick={() => picker.current?.click()}>
+            {t('whiteboards.backup.import')}
+          </Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setNaming('new')}>
+            {t('whiteboards.boards.new')}
+          </Button>
+        </div>
       </div>
 
       <SettingsSection

@@ -53,6 +53,26 @@ export interface BoardSettings {
   view?: { x: number; y: number; w: number; h: number }
   /** Connectors jump over the ones below where they cross (W2 D4). */
   lineJumps?: boolean
+  /** Named sets of items that hide and lock together (W5 D3), in panel order; the base layer is `base`. */
+  layers?: BoardLayer[]
+}
+
+/** A board layer (W5 D3): items name it in `layer`; `base` holds the rest and has no name. */
+export interface BoardLayer {
+  id: string
+  name?: string
+  hidden?: boolean
+  locked?: boolean
+}
+
+export const BASE_LAYER = 'base'
+
+/** Where an item links (W5 D2): another item of the board (`item:{id}`), a safe URL, or nothing. */
+export function linkOf(item: BoardItem): { item: string } | { url: string } | null {
+  const link = item.link
+  if (typeof link !== 'string') return null
+  if (link.startsWith('item:')) return link.length > 5 ? { item: link.slice(5) } : null
+  return /^(https?:\/\/|mailto:)/i.test(link) ? { url: link } : null
 }
 
 /** A locked item (W1 D2): selected, never moved, resized, edited, restyled or deleted until unlocked. */

@@ -14,10 +14,11 @@ import { sectionText } from './items/shape/shape'
 import { dividerAt, isVertical, laneHeader, lanesOf, movedDivider, poolHeader, titleAt, type Lane } from './items/swimlane/swimlane'
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
-import { isLocked, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardSettings, type RichText } from './model'
+import { BASE_LAYER, isLocked, linkOf, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardLayer, type BoardSettings, type RichText } from './model'
 import { brandColor, onIconSet } from './icons'
 import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, stylesOf, textKeyOf, type Side } from './registry'
-import { ANCHOR_HIT, FOLD_OFFSET, FOLD_RADIUS, foldPoint, HANDLE_SIZE, Renderer, type Handle } from './renderer'
+import { ANCHOR_HIT, FOLD_OFFSET, FOLD_RADIUS, foldPoint, HANDLE_SIZE, LINK_RADIUS, linkMarkAt, Renderer, type Handle } from './renderer'
+import { findMatches, readingOrder, type ListNode } from './order'
 import { toolShortcut } from './shortcuts'
 import { ItemStore, byOrder, layer } from './store'
 import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
@@ -103,6 +104,14 @@ export class Engine {
   private framePreset: { w: number; h: number } | null = null
   /** The style Ctrl+Alt+C copied (W1). */
   private copiedStyle: Record<string, unknown> | null = null
+  /** The layer new items go to (W5 D3); not saved. */
+  private activeLayer = BASE_LAYER
+  /** The find match shown now (W5 D1). */
+  private found: string | null = null
+  /** The views before following item links, the last on top (W5 D2). */
+  private backStack: { x: number; y: number; zoom: number }[] = []
+  /** The items getting a link to the next item clicked ("Link to item…", W5 D2); null when not picking. */
+  private linking: string[] | null = null
   private readonly uploads = new Map<number, Rect & { progress: number }>()
   private uploadKey = 0
   private minimap: Minimap | null = null
@@ -175,6 +184,7 @@ export class Engine {
     this.resizeObserver.observe(container)
     this.renderer.background = this.boardSettings().background ?? null
     this.renderer.lineJumps = !!this.boardSettings().lineJumps
+    this.applyLayers()
     this.resize()
     this.home()
   }
@@ -300,7 +310,7 @@ export class Engine {
 
   setTreeLayout(layout: TreeLayout): void {
     const [only] = this.selected()
-    if (!only || !this.treeLayout() || isLocked(only) || layoutOf(only) === layout) return
+    if (!only || !this.treeLayout() || this.store.isLocked(only) || layoutOf(only) === layout) return
     const sides = layout === 'both' ? balanceBoth(only, this.store.childrenOf(only.id)) : []
     this.run(new PatchItems([patchOf(only, { treeLayout: layout }), ...sides]))
   }
@@ -461,7 +471,7 @@ export class Engine {
       .flatMap((item) =>
         this.isGroup(item) ? this.store.descendants([item.id]).map((id) => this.store.get(id)!).filter((i) => !this.isGroup(i)) : [item],
       )
-      .filter((item) => locked || !isLocked(item))
+      .filter((item) => locked || !this.store.isLocked(item))
   }
 
   /**
@@ -523,7 +533,7 @@ export class Engine {
 
   /** Puts the selection (two or more items, no frames) in a new group, selected. */
   group(): void {
-    const items = this.selected().filter((item) => !isBoxContainer(item) && !isLocked(item))
+    const items = this.selected().filter((item) => !isBoxContainer(item) && !this.store.isLocked(item))
     if (items.length < 2) return
     const parents = new Set(items.map(parentOf))
     const parent = parents.size === 1 ? [...parents][0] : undefined
@@ -579,7 +589,7 @@ export class Engine {
   setText(id: string, text: RichText, slot = MAIN_SLOT): void {
     const item = this.store.get(id)
     if (!item) return
-    if (isLocked(item)) return
+    if (this.store.isLocked(item)) return
     if (slot === MAIN_SLOT) {
       const key = textKeyOf(item)
       // A free text item left empty goes away, as in other boards (W1).
@@ -640,7 +650,7 @@ export class Engine {
 
   /** Shows every item; an empty board sits at 100% around the origin. */
   fit(): void {
-    const all = union(this.store.all().map((item) => this.store.box(item.id)!))
+    const all = union(this.store.visible().map((item) => this.store.box(item.id)!))
     if (all) this.view.fit(all, this.renderer.width, this.renderer.height)
     else {
       this.view.zoom = 1
@@ -652,7 +662,7 @@ export class Engine {
 
   /** The board's frames in presenting order (spec Q6). */
   frames(): BoardItem[] {
-    return presentOrder(this.store.all().filter((item) => itemType(item.type).container === 'frame'))
+    return presentOrder(this.store.visible().filter((item) => itemType(item.type).container === 'frame'))
   }
 
   /** Puts the frames in this order (one undo step): each gets its place, from 1. */
@@ -673,9 +683,15 @@ export class Engine {
     this.viewChanged()
   }
 
-  /** The safe link at a screen point (CSS pixels in the container), for present mode's clicks. */
+  /** The link at a screen point (CSS pixels in the container), for present mode's clicks: a safe URL or `item:{id}`. */
   linkAtScreen(screen: Point): string | null {
-    return this.linkAt(this.view.toBoard(screen))
+    return this.linkAt(this.view.toBoard(screen), screen)
+  }
+
+  /** The frame an item is in, or the item itself when it is a frame (present mode follows item links to it, W5). */
+  frameOf(id: string): string | null {
+    for (let at = this.store.get(id); at; at = this.store.get(parentOf(at) ?? '')) if (itemType(at.type).container === 'frame') return at.id
+    return null
   }
 
   /**
@@ -685,12 +701,12 @@ export class Engine {
   exportSource(what: 'board' | 'frame' | 'selection', host: EngineHost): ExportSource | null {
     let region: Rect | null
     let keep: Set<string> | null = null
-    if (what === 'board') region = exportRegion(this.store.all().map((item) => this.store.box(item.id)!))
+    if (what === 'board') region = exportRegion(this.store.visible().map((item) => this.store.box(item.id)!))
     else if (what === 'frame') {
       const frame = this.selectedFrame()
       region = frame && exportRegion([frame])
     } else {
-      keep = new Set([...this.selection, ...this.store.descendants(this.selection)])
+      keep = new Set([...this.selection, ...this.store.descendants(this.selection)].filter((id) => !this.store.isHidden(id)))
       region = exportRegion([...keep].map((id) => this.store.box(id)).filter((box): box is Rect => !!box))
     }
     if (!region) return null
@@ -735,6 +751,180 @@ export class Engine {
     this.renderer.overlay.remove()
   }
 
+  // ── Layers, find, links (W5) ─────────────────────────────────────────────
+
+  /** The board's layers in panel order, the base layer always there (first when the board names none). */
+  layers(): BoardLayer[] {
+    const listed = this.boardSettings().layers ?? []
+    return listed.some((layer) => layer.id === BASE_LAYER) ? listed : [{ id: BASE_LAYER }, ...listed]
+  }
+
+  /** Replaces the board's layers (saved, not undone); a layer left out takes its items to the base layer, one undo step. */
+  setLayers(layers: BoardLayer[]): void {
+    const kept = new Set(layers.map((layer) => layer.id))
+    const moved = this.store.all().filter((item) => typeof item.layer === 'string' && !kept.has(item.layer))
+    if (moved.length) this.run(new PatchItems(moved.map((item) => patchOf(item, { layer: undefined }))))
+    if (!kept.has(this.activeLayer)) this.activeLayer = BASE_LAYER
+    const bare = layers.length === 1 && layers[0].id === BASE_LAYER && !layers[0].hidden && !layers[0].locked
+    this.setBoard({ layers: layers.length && !bare ? layers : undefined })
+  }
+
+  /** The layer new items go to. */
+  setActiveLayer(id: string): void {
+    this.activeLayer = this.layers().some((layer) => layer.id === id) ? id : BASE_LAYER
+    this.emitState()
+  }
+
+  /** Puts the selected items (a group's members) on a layer; one undo step. */
+  moveToLayer(id: string): void {
+    const layer = id === BASE_LAYER ? undefined : id
+    const patches = this.styledItems(true)
+      .filter((item) => item.layer !== layer)
+      .map((item) => patchOf(item, { layer }))
+    if (patches.length) this.run(new PatchItems(patches))
+    this.dropHidden()
+  }
+
+  /** How many items each layer holds. */
+  layerCounts(): Map<string, number> {
+    const counts = new Map<string, number>()
+    for (const item of this.store.all()) {
+      if (this.isGroup(item)) continue
+      const layer = this.store.layerOf(item)
+      counts.set(layer, (counts.get(layer) ?? 0) + 1)
+    }
+    return counts
+  }
+
+  /** The board in reading order (W5 D4); a hidden layer's items marked, for the list to show apart. */
+  readingOrder(): { shown: ListNode[]; hidden: ListNode[] } {
+    const onHidden = (item: BoardItem) => this.store.onHiddenLayer(item.id)
+    return { shown: readingOrder(this.store, (item) => !onHidden(item)), hidden: readingOrder(this.store, onHidden) }
+  }
+
+  /** The ids of the items whose text holds the query (W5 D1), in reading order; hidden layers left out. */
+  find(query: string): string[] {
+    return findMatches(this.store, query, (item) => !this.store.onHiddenLayer(item.id)).map((item) => item.id)
+  }
+
+  /** Outlines a find match and brings it into view, its collapsed branch opened (one undo step); null clears it. */
+  showFound(id: string | null): void {
+    this.found = id
+    if (id && this.store.has(id)) {
+      this.unfold(id)
+      this.bringIntoView(id)
+    }
+    this.requestRender(false)
+  }
+
+  /** Shows an item (a list row, `?item=`): its collapsed branch opened, in view, selected. False when it is not on the board. */
+  showItem(id: string, remember = false): boolean {
+    const item = this.store.get(id)
+    if (!item || this.store.onHiddenLayer(id)) return false
+    if (remember) this.remember()
+    this.unfold(id)
+    this.bringIntoView(id)
+    this.select([this.store.outermost(item).id === id ? id : id])
+    return true
+  }
+
+  /** Follows an item's link: another item (the view kept to go back to) or a URL, through the host. */
+  followLink(item: BoardItem): void {
+    const link = linkOf(item)
+    if (link) this.follow('item' in link ? `item:${link.item}` : link.url)
+  }
+
+  /** Back to the view before the last item link followed (W5 D2). */
+  back(): void {
+    const view = this.backStack.pop()
+    if (!view) return
+    Object.assign(this.view, view)
+    this.viewChanged()
+  }
+
+  /** Sets the selected items' link (a URL, `item:{id}`, or '' to remove it); one undo step. */
+  setLink(link: string): void {
+    const patches = this.selected()
+      .filter((item) => !itemType(item.type).ends && !this.isGroup(item) && !this.store.isLocked(item))
+      .map((item) => patchOf(item, { link: link || undefined }))
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /** Starts "Link to item…": the next click on an item links the selection to it; Escape cancels. */
+  pickLinkTarget(): void {
+    const ids = this.selected().filter((item) => !itemType(item.type).ends && !this.isGroup(item)).map((item) => item.id)
+    this.linking = ids.length ? ids : null
+    this.updateCursor()
+    this.emitState()
+  }
+
+  private linkTo(target: string) {
+    const ids = this.linking ?? []
+    this.linking = null
+    this.selection = new Set(ids)
+    this.setLink(`item:${target}`)
+    this.updateCursor()
+    this.emitState()
+  }
+
+  private follow(href: string) {
+    if (!href.startsWith('item:')) return this.host.openLink(href)
+    if (!this.showItem(href.slice(5), true)) this.host.onMissingItem()
+  }
+
+  private remember() {
+    this.backStack.push({ x: this.view.x, y: this.view.y, zoom: this.view.zoom })
+    if (this.backStack.length > 50) this.backStack.shift()
+  }
+
+  /** Opens the collapsed nodes above an item (W3), one undo step. */
+  private unfold(id: string) {
+    const closed: BoardItem[] = []
+    for (let at = this.store.get(treeParentOf(this.store.get(id)!) ?? ''); at; at = this.store.get(treeParentOf(at) ?? '')) {
+      if (at.collapsed === true) closed.push(at)
+    }
+    if (closed.length) this.run(new PatchItems(closed.map((node) => patchOf(node, { collapsed: undefined }))))
+  }
+
+  /** Centers an item, zoomed out to fit it when it is bigger than the screen. */
+  private bringIntoView(id: string) {
+    const box = this.store.box(id)
+    if (!box) return
+    const room = 0.8
+    const zoom = Math.min(this.view.zoom, (this.renderer.width * room) / box.w, (this.renderer.height * room) / box.h)
+    this.view.zoomAt(zoom, { x: 0, y: 0 })
+    this.view.x = box.x + box.w / 2 - this.renderer.width / 2 / this.view.zoom
+    this.view.y = box.y + box.h / 2 - this.renderer.height / 2 / this.view.zoom
+    this.viewChanged()
+  }
+
+  /** The board's layers into the store; selected items now hidden leave the selection. */
+  private applyLayers() {
+    const layers = this.layers()
+    this.store.setLayers(
+      layers.map((layer) => layer.id),
+      layers.filter((layer) => layer.hidden).map((layer) => layer.id),
+      layers.filter((layer) => layer.locked).map((layer) => layer.id),
+    )
+    // New items never go to a hidden layer, where they would vanish.
+    if (!layers.some((layer) => layer.id === this.activeLayer && !layer.hidden)) this.activeLayer = BASE_LAYER
+    this.dropHidden()
+  }
+
+  private dropHidden() {
+    for (const id of this.selection) if (this.store.isHidden(id)) this.selection.delete(id)
+    if (this.found && this.store.isHidden(this.found)) this.found = null
+  }
+
+  /** A new item on the active layer (the base layer: no `layer`). */
+  private onActiveLayer(item: BoardItem): BoardItem {
+    if (this.isGroup(item)) return item
+    const copy = { ...item }
+    if (this.activeLayer === BASE_LAYER) delete copy.layer
+    else copy.layer = this.activeLayer
+    return copy
+  }
+
   // ── Pointer ───────────────────────────────────────────────────────────────
 
   private onPointerDown(e: PointerEvent) {
@@ -745,12 +935,18 @@ export class Engine {
     this.downAt = screen
     this.container.setPointerCapture(e.pointerId)
 
+    if (e.button === 0 && this.linking) {
+      const target = this.itemAt(board)
+      if (target) this.linkTo(this.store.outermost(target).id)
+      return
+    }
+    if (e.button === 0 && this.tool === 'select') {
+      const marked = this.linkMarkAt(screen)
+      if (marked) return this.followLink(marked)
+    }
     if (e.button === 0 && (e.ctrlKey || e.metaKey)) {
-      const href = this.linkAt(board)
-      if (href) {
-        this.host.openLink(href)
-        return
-      }
+      const href = this.linkAt(board, screen)
+      if (href) return this.follow(href)
     }
     if (e.button === 1 || this.spaceDown) {
       this.gesture = { kind: 'pan', last: screen }
@@ -843,8 +1039,9 @@ export class Engine {
         this.hoverDot = quick
         this.requestRender(false)
       }
-      const href = this.tool === 'select' ? this.linkAt(board) : null
-      this.container.title = href ?? ''
+      const marked = this.tool === 'select' ? this.linkMarkAt(screen) : null
+      const href = marked ? String(marked.link) : this.tool === 'select' ? this.linkAt(board) : null
+      this.container.title = href?.startsWith('item:') ? this.host.text('linkToItem') : (href ?? '')
       this.updateCursor(screen, !!href)
       return
     }
@@ -928,7 +1125,7 @@ export class Engine {
         g.rect = rectFrom(g.start, board)
         const inside = this.store
           .inRect(g.rect)
-          .filter((item) => !isLocked(item) && contains(g.rect, this.store.box(item.id)!))
+          .filter((item) => !this.store.isLocked(item) && contains(g.rect, this.store.box(item.id)!))
           .map((item) => this.store.outermost(item).id)
         this.selection = new Set([...g.before, ...inside])
         this.emitState()
@@ -1047,7 +1244,7 @@ export class Engine {
     }
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
     if (!hit) return
-    if (isLocked(hit)) return this.select([hit.id])
+    if (this.store.isLocked(hit)) return this.select([hit.id])
     const board = this.view.toBoard(this.local(e))
     if (itemType(hit.type).container === 'frame') {
       this.select([hit.id])
@@ -1144,7 +1341,7 @@ export class Engine {
     } else if (mod && key.toLowerCase() === 'y') {
       this.redo()
     } else if (mod && key.toLowerCase() === 'a') {
-      this.select([...new Set(this.store.all().map((item) => this.store.outermost(item).id))])
+      this.select([...new Set(this.store.visible().map((item) => this.store.outermost(item).id))])
     } else if (mod && key.toLowerCase() === 'd') {
       this.duplicate()
     } else if (mod && key.toLowerCase() === 'g') {
@@ -1157,6 +1354,14 @@ export class Engine {
       else this.sendToBack()
     } else if (key === 'Delete' || key === 'Backspace') {
       this.deleteSelection()
+    } else if (e.altKey && key === 'ArrowLeft') {
+      this.back()
+    } else if (mod && key.toLowerCase() === 'f') {
+      this.host.onFind()
+    } else if (key === 'Escape' && this.linking) {
+      this.linking = null
+      this.updateCursor()
+      this.emitState()
     } else if (key === 'Escape') {
       if (this.tool !== 'select') this.setTool('select')
       else this.select([])
@@ -1166,7 +1371,7 @@ export class Engine {
       if (only && !rest.length) this.addTreeNode(only.id, 'child')
     } else if (key === 'Enter') {
       const [only] = this.selected()
-      if (only && !isLocked(only) && itemType(only.type).textBox(only)) this.editText(only.id)
+      if (only && !this.store.isLocked(only) && itemType(only.type).textBox(only)) this.editText(only.id)
     } else if (key.startsWith('Arrow')) {
       this.nudge(key, e.shiftKey ? NUDGE_FAR : NUDGE)
     } else if (!mod && (key === '+' || key === '=')) {
@@ -1256,7 +1461,7 @@ export class Engine {
     const before = g.ids.size
     for (let i = 1; i <= steps; i++) {
       const p = { x: g.last.x + ((to.x - g.last.x) * i) / steps, y: g.last.y + ((to.y - g.last.y) * i) / steps }
-      const hit = this.itemAt(p, (item) => item.type === 'pen' && !isLocked(item) && !g.ids.has(item.id))
+      const hit = this.itemAt(p, (item) => item.type === 'pen' && !this.store.isLocked(item) && !g.ids.has(item.id))
       if (hit) g.ids.add(hit.id)
     }
     g.last = to
@@ -1280,7 +1485,7 @@ export class Engine {
   private createConnector(from: ConnectorEnd, to: ConnectorEnd) {
     // Both ends on one item draws nothing useful.
     if ('item' in from && 'item' in to && from.item === to.item) return
-    const item = { ...this.draftConnector(from, to), id: newId() }
+    const item = this.onActiveLayer({ ...this.draftConnector(from, to), id: newId() })
     this.run(new AddItems([item]))
     this.tool = 'select'
     this.select([item.id])
@@ -1312,7 +1517,7 @@ export class Engine {
 
   /** Tree nodes (W3): sticky notes, shapes and text, not locked. */
   private canBranch(item: BoardItem): boolean {
-    return canBeNode(item) && !isLocked(item)
+    return canBeNode(item) && !this.store.isLocked(item)
   }
 
   /** A new node under `parent` (W3), right after `after` or last, not yet on the board. */
@@ -1376,14 +1581,14 @@ export class Engine {
 
   /** A node showing its collapse circle: collapsed, or with children and hovered or selected. */
   private foldable(item: BoardItem): boolean {
-    if (!this.store.childrenOf(item.id).length || isLocked(item)) return false
+    if (!this.store.childrenOf(item.id).length || this.store.isLocked(item)) return false
     return item.collapsed === true || item.id === this.hover?.id || (this.selection.size === 1 && this.selection.has(item.id))
   }
 
   /** Quick add (W2 D1) is for sticky notes, shapes and text: not locked items, containers or images. */
   private canQuickAdd(item: BoardItem): boolean {
     const definition = itemType(item.type)
-    return !!definition.connectable && !definition.container && !definition.keepRatio && !isLocked(item)
+    return !!definition.connectable && !definition.container && !definition.keepRatio && !this.store.isLocked(item)
   }
 
   /**
@@ -1448,7 +1653,7 @@ export class Engine {
 
   /** The bend handles of a connector (W2): none for a locked one or anything else. */
   private bendHandles(item: BoardItem): BendHandle[] {
-    const line = itemType(item.type).ends && !isLocked(item) ? placementOf(item)?.route.line : null
+    const line = itemType(item.type).ends && !this.store.isLocked(item) ? placementOf(item)?.route.line : null
     return line ? bendHandles(line, (item.routing as Routing | undefined) ?? 'straight', waypointsOf(item)) : []
   }
 
@@ -1476,7 +1681,7 @@ export class Engine {
 
   /** The end handle of a selected connector under a screen point. */
   private endHandleAt(item: BoardItem, screen: Point): 'from' | 'to' | null {
-    const ends = !isLocked(item) && itemType(item.type).ends?.(item)
+    const ends = !this.store.isLocked(item) && itemType(item.type).ends?.(item)
     if (!ends) return null
     const near = (p: Point) => {
       const s = this.view.toScreen(p)
@@ -1506,7 +1711,7 @@ export class Engine {
     const found = this.store.inRect({ x: p.x, y: p.y, w: 0, h: 0 })
     for (let i = found.length - 1; i >= 0; i--) {
       const item = found[i]
-      if (itemType(item.type).container !== 'pool' || isLocked(item)) continue
+      if (itemType(item.type).container !== 'pool' || this.store.isLocked(item)) continue
       const index = dividerAt(item, toLocal(item, p), ANCHOR_HIT / this.view.zoom)
       if (index !== null) return { item, index }
     }
@@ -1523,14 +1728,14 @@ export class Engine {
       this.selection = new Set(added.filter((item) => !ids.has(parentOf(item) ?? '')).map((item) => item.id))
     }
     const roots = this.unlocked([...this.selection])
-    const originals = this.moving(roots).filter((item) => !isLocked(item))
+    const originals = this.moving(roots).filter((item) => !this.store.isLocked(item))
     if (!originals.length) return
     // A bent connector whose two ends move moves its bends too (W2 D2).
     const ids = new Set(originals.map((o) => o.id))
     for (const id of this.store.hangingOn(ids)) {
       const connector = this.store.get(id)!
       const ends = itemType(connector.type).attachedTo?.(connector) ?? []
-      if (!ids.has(id) && !isLocked(connector) && connector.waypoints && ends.length === 2 && ends.every((end) => ids.has(end))) originals.push(connector)
+      if (!ids.has(id) && !this.store.isLocked(connector) && connector.waypoints && ends.length === 2 && ends.every((end) => ids.has(end))) originals.push(connector)
     }
     const moving = new Set([...originals.map((o) => o.id), ...this.store.hangingOn(originals.map((o) => o.id))])
     const box = union(roots.map((id) => this.store.box(id)!))!
@@ -1558,7 +1763,7 @@ export class Engine {
 
   /** The boxes of the selected items that line up (connectors follow their ends). */
   private rootBoxes(): Map<string, Rect> {
-    return new Map(this.selected().filter((item) => !itemType(item.type).ends && !isLocked(item)).map((item) => [item.id, this.store.box(item.id)!]))
+    return new Map(this.selected().filter((item) => !itemType(item.type).ends && !this.store.isLocked(item)).map((item) => [item.id, this.store.box(item.id)!]))
   }
 
   /** Moves each selected item, with what it holds, by its own shift; one undo step. */
@@ -1573,7 +1778,7 @@ export class Engine {
 
   /** Adds items as one undo step, those among `roots` whose center lands in a frame joining it (D3). */
   private addItems(items: BoardItem[], roots = items.map((item) => item.id), extra: ItemPatch[] = []) {
-    const add = new AddItems(items)
+    const add = new AddItems(items.map((item) => this.onActiveLayer(item)))
     add.apply(this.store)
     this.commit([add], roots, new Set(), extra)
   }
@@ -1643,12 +1848,12 @@ export class Engine {
 
   /** Resize handles: not for connectors (end handles) nor groups. */
   private hasHandles(item: BoardItem): boolean {
-    return !itemType(item.type).ends && !this.isGroup(item) && !isLocked(item)
+    return !itemType(item.type).ends && !this.isGroup(item) && !this.store.isLocked(item)
   }
 
   /** The ids that can change: not locked (W1 D2). */
   private unlocked(ids: string[]): string[] {
-    return ids.filter((id) => !isLocked(this.store.get(id) ?? ({} as BoardItem)))
+    return ids.filter((id) => !this.store.isLocked(this.store.get(id) ?? ({} as BoardItem)))
   }
 
   /** The item with its height following its text, when its type wants that (W1 D1). */
@@ -1688,7 +1893,9 @@ export class Engine {
     else delete this.extras.board
     this.renderer.background = this.boardSettings().background ?? null
     this.renderer.lineJumps = !!this.boardSettings().lineJumps
+    this.applyLayers()
     this.requestRender(true)
+    this.emitState()
     this.host.onChange(this.getDocument())
   }
 
@@ -1721,13 +1928,32 @@ export class Engine {
     return null
   }
 
-  /** The safe link (http, https, mailto) under a board point, in the topmost item's text. */
-  private linkAt(p: Point): string | null {
+  /**
+   * The safe link (http, https, mailto) under a board point, in the topmost item's text; with `screen` (a Ctrl+click,
+   * present mode), else the item's own link (W5 D2), which may be `item:{id}`.
+   */
+  private linkAt(p: Point, screen?: Point): string | null {
     const item = this.itemAt(p)
-    const box = item && itemType(item.type).textBox(item)
-    if (!item || !box || item.id === this.renderer.editing?.id) return null
-    const href = linkAt(item, box, toLocal(item, p), this.renderer.layout, this.renderer.measure, this.host.fontFamily)
-    return href && /^(https?:|mailto:)/i.test(href) ? href : null
+    if (!item) return null
+    const box = itemType(item.type).textBox(item)
+    if (box && item.id !== this.renderer.editing?.id) {
+      const href = linkAt(item, box, toLocal(item, p), this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+      if (href && /^(https?:|mailto:)/i.test(href)) return href
+    }
+    const own = screen ? linkOf(this.store.outermost(item)) ?? linkOf(item) : null
+    return own ? ('item' in own ? `item:${own.item}` : own.url) : null
+  }
+
+  /** The item whose link mark is under a screen point (W5 D2), topmost first. */
+  private linkMarkAt(screen: Point): BoardItem | null {
+    const p = this.view.toBoard(screen)
+    const reach = (LINK_RADIUS * 3) / this.view.zoom
+    const near = this.store.inRect({ x: p.x - reach, y: p.y - reach, w: reach * 2, h: reach * 2 })
+    for (let i = near.length - 1; i >= 0; i--) {
+      const at = linkMarkAt(near[i], this.view)
+      if (at && Math.hypot(at.x - screen.x, at.y - screen.y) <= LINK_RADIUS + 2) return near[i]
+    }
+    return null
   }
 
   private handleAt(item: BoardItem, screen: Point): Handle | null {
@@ -1749,7 +1975,7 @@ export class Engine {
     let cursor = 'default'
     if (this.gesture?.kind === 'pan') cursor = 'grabbing'
     else if (this.spaceDown) cursor = 'grab'
-    else if (this.tool !== 'select') cursor = 'crosshair'
+    else if (this.tool !== 'select' || this.linking) cursor = 'crosshair'
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []
       const handle = only && this.hasHandles(only) ? this.handleAt(only, screen) : null
@@ -1823,6 +2049,7 @@ export class Engine {
       bends: !g && selected.length === 1 ? this.bendHandles(selected[0]) : [],
       ghosts: !g && this.hoverDot ? this.quickAddItems(this.hoverDot.item, this.hoverDot.side) : [],
       store: this.store,
+      found: this.found ? (this.store.get(this.found) ?? null) : null,
       folds: g || this.tool !== 'select' ? [] : [this.hover, ...selected].filter((item, i, all): item is BoardItem => !!item && item.collapsed !== true && all.findIndex((other) => other?.id === item.id) === i && this.foldable(item)).map((item) => foldPoint(item, this.store, this.view.zoom)),
     })
   }
@@ -1844,6 +2071,9 @@ export class Engine {
       busy: !!this.gesture && this.gesture.kind !== 'pan',
       locked: this.selection.size > 0 && this.styledItems(true).every(isLocked),
       canPasteStyle: !!this.copiedStyle,
+      canGoBack: this.backStack.length > 0,
+      linking: !!this.linking,
+      activeLayer: this.activeLayer,
     }
     this.host.onStateChange(state)
   }

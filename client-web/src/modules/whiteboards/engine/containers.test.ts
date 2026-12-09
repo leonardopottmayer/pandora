@@ -128,7 +128,7 @@ describe('Engine with frames and groups', () => {
     onStateChange: () => {},
     onEditText: () => {},
     onEditTitle: () => {},
-    onShortcuts: () => {},
+    onShortcuts: () => {}, onFind: () => {}, onMissingItem: () => {}, text: () => '',
     openLink: () => {},
     image: () => new Promise(() => {}),
     uploadImage: async () => ({ id: 'img', name: 'a.png', width: 1600, height: 800 }),

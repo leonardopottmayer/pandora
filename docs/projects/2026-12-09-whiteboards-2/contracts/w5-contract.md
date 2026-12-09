@@ -10,7 +10,7 @@ layers that hide and lock together; the board can be read as a list in reading o
 a board exported to a file comes back, images included, as a new board; agents set links and layers through MCP;
 engine and backend tests pass; the budgets are met on the 5,000-item board and the numbers are in the project README.
 
-## Decisions (to confirm)
+## Decisions (confirmed 2026-12-09: A for all)
 
 | # | Question | Options | Recommended |
 |---|---|---|---|
@@ -104,3 +104,15 @@ bench board's file and its size. Numbers in the project README.
 
 `dotnet build` and the module's tests, the integration tests of the module, `npm run lint`, `npm test` and
 `npm run build` in client-web; the board checked in the browser (light and dark).
+
+## Built differently
+
+- **`order.ts` holds find and the reading order; the layers live in `store.ts`** (no `find.ts` or `layers.ts`): find
+  is a walk over the reading order, and hiding has to reach every query the store answers.
+- **The list has no shortcut:** Ctrl+Shift+L is already lock. It opens from the header button.
+- **Back is a chip and Alt+←**, not Backspace, which deletes the selection.
+- **"Copy link" sits in the link popover** of the style panel: the board has no context menu.
+- **The list's keyboard is antd Tree's own** (arrows, Enter).
+- **The layer list is saved without undo** (like the board's other settings); moving the items off a deleted layer
+  is an undo step. Opening a collapsed branch for a find match is an undo step too.
+- **New items never go to a hidden layer:** hiding the active layer makes the base active.

@@ -114,7 +114,7 @@ describe('Engine W4', () => {
 
   const host = (): EngineHost => ({
     color: () => '#ffffff', fontFamily: 'sans-serif', onChange: () => {}, onStateChange: () => {}, onEditText: () => {},
-    onEditTitle: () => {}, onShortcuts: () => {}, openLink: () => {}, image: () => new Promise(() => {}), uploadImage: async () => null,
+    onEditTitle: () => {}, onShortcuts: () => {}, onFind: () => {}, onMissingItem: () => {}, text: () => '', openLink: () => {}, image: () => new Promise(() => {}), uploadImage: async () => null,
   })
 
   it('places an icon with the icon tool, a logo with its brand color stored', () => {

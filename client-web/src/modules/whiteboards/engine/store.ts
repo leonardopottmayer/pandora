@@ -1,5 +1,5 @@
 import { bounds, intersects, union, type Rect } from './geometry'
-import type { BoardItem } from './model'
+import { BASE_LAYER, isLocked, type BoardItem } from './model'
 import { itemType, parentOf } from './registry'
 import { GridIndex } from './spatial'
 import { treeParentOf } from './tree'
@@ -24,6 +24,10 @@ export class ItemStore {
   private treeKids = new Map<string, Set<string>>()
   /** The nodes under a collapsed node, and the connectors attached to them: off the board until opened (W3). */
   private folded: Set<string> | null = null
+  /** The layers (W5 D3): every id the board knows, and the hidden and locked ones; an unknown layer is the base. */
+  private layers = { known: new Set<string>(), hidden: new Set<string>(), locked: new Set<string>() }
+  /** The items on a hidden layer, and the connectors attached to them: off the board until shown. */
+  private layerHidden: Set<string> | null = null
   private boxes = new Map<string, Rect>()
   private index = new GridIndex()
   private ordered: BoardItem[] | null = null
@@ -59,6 +63,7 @@ export class ItemStore {
     this.join(item.id, before && parentOf(before), parentOf(item))
     relink(this.treeKids, item.id, before && treeParentOf(before), treeParentOf(item))
     if (!before || before.collapsed !== item.collapsed || (before && treeParentOf(before)) !== treeParentOf(item)) this.folded = null
+    if (!before || before.layer !== item.layer) this.layerHidden = null
     this.put(item)
     this.replaceGroups(parentOf(item))
     if (before && parentOf(before) !== parentOf(item)) this.replaceGroups(parentOf(before))
@@ -74,6 +79,7 @@ export class ItemStore {
     this.join(id, before && parentOf(before), undefined)
     relink(this.treeKids, id, before && treeParentOf(before), undefined)
     this.folded = null
+    this.layerHidden = null
     this.items.delete(id)
     this.boxes.delete(id)
     this.index.remove(id)
@@ -139,6 +145,42 @@ export class ItemStore {
       this.folded = new Set([...under, ...this.hangingOn(under)])
     }
     return this.folded.has(id)
+  }
+
+  /** Sets the board's layers (W5 D3): the ids it knows, and which are hidden and locked. */
+  setLayers(known: Iterable<string>, hidden: Iterable<string>, locked: Iterable<string>): void {
+    this.layers = { known: new Set(known), hidden: new Set(hidden), locked: new Set(locked) }
+    this.layerHidden = null
+  }
+
+  /** The layer an item is on: its `layer` when the board has it, else the base. */
+  layerOf(item: BoardItem): string {
+    return typeof item.layer === 'string' && this.layers.known.has(item.layer) ? item.layer : BASE_LAYER
+  }
+
+  /** Whether an item is off the board for now: under a collapsed node (W3) or on a hidden layer (W5). */
+  isHidden(id: string): boolean {
+    return this.isFolded(id) || this.onHiddenLayer(id)
+  }
+
+  /** Whether an item is on a hidden layer, or a connector attached to one that is. */
+  onHiddenLayer(id: string): boolean {
+    if (!this.layers.hidden.size) return false
+    if (!this.layerHidden) {
+      const on = [...this.items.values()].filter((item) => this.layers.hidden.has(this.layerOf(item))).map((item) => item.id)
+      this.layerHidden = new Set([...on, ...this.hangingOn(on)])
+    }
+    return this.layerHidden.has(id)
+  }
+
+  /** Locked by itself (W1 D2) or by its layer (W5 D3): selected, never changed. */
+  isLocked(item: BoardItem): boolean {
+    return isLocked(item) || (this.layers.locked.size > 0 && this.layers.locked.has(this.layerOf(item)))
+  }
+
+  /** Every item not hidden, bottom to top. */
+  visible(): BoardItem[] {
+    return this.all().filter((item) => !this.isHidden(item.id))
   }
 
   /** The item a click on this one selects: its outermost group (frames do not take clicks for their contents). */
@@ -211,7 +253,7 @@ export class ItemStore {
   inRect(r: Rect): BoardItem[] {
     const found: BoardItem[] = []
     for (const id of this.index.query(r)) {
-      if (intersects(this.boxes.get(id)!, r) && !this.isFolded(id)) found.push(this.items.get(id)!)
+      if (intersects(this.boxes.get(id)!, r) && !this.isHidden(id)) found.push(this.items.get(id)!)
     }
     return found.sort(byOrder)
   }

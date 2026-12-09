@@ -231,6 +231,17 @@ and its initial `view`, `{ "x", "y", "w", "h" }`: the area fitted on the screen 
 the whole board). `clearView: true` removes it. `lineJumps: true` draws a small arc where a connector crosses one
 below it (`false` turns it off). `whiteboards_get_board` returns them in `board`.
 
+## Links and layers
+
+An item (not a group or connector) may carry a `link`: a URL (`https://`, `http://`, `mailto:`) or `item:<id>`,
+which takes the reader to that item on the same board. In `whiteboards_add_items`, `item:<key>` names an item added
+in the same call. `""` removes a link in `whiteboards_update_items`.
+
+Layers are named sets of items that the user hides or locks together; they do not change what is drawn on top.
+Set the whole list with `whiteboards_update_board_settings` `layers`: `[{ "id": "base" }, { "id": "notes",
+"name": "Notes" }]` (the base layer needs no name; `hidden` and `locked` are booleans). Put an item on one with
+`layer: "notes"` (`""` moves it back to the base). Items on a hidden layer are still listed by `whiteboards_get_board`.
+
 ## Pictures
 
 `whiteboards_get_board_picture` shows how the board looks, as an image; with `frameId`, only that frame.

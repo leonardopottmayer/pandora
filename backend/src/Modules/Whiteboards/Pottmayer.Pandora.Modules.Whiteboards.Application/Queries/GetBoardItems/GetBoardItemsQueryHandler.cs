@@ -40,6 +40,8 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
             TreeParent = BoardTrees.ParentOf(item),
             TreeLayout = item["treeLayout"] is { } layout ? Text(layout) : null,
             Collapsed = item["collapsed"] is JsonValue collapsed && collapsed.TryGetValue<bool>(out var isCollapsed) && isCollapsed ? true : null,
+            Link = BoardDocument.AsString(item["link"]),
+            Layer = BoardDocument.AsString(item["layer"]),
         };
     }
 

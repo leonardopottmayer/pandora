@@ -423,6 +423,43 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_sets_layers_and_links_items()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W5" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var layers = await client.CallToolAsync("whiteboards_update_board_settings", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["layers"] = new object[] { new { id = "base" }, new { id = "notes", name = "Notes", hidden = true } },
+        });
+        Assert.NotEqual(true, layers.IsError);
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "shape", key = "a", x = 0, y = 0, text = "Overview", link = "item:b" },
+                new { type = "sticky", key = "b", x = 400, y = 0, layer = "notes", link = "https://example.com" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()!).ToList();
+
+        var read = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId })).StructuredContent!.Value;
+        var items = read.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
+        Assert.Equal($"item:{ids[1]}", items[ids[0]].GetProperty("link").GetString());
+        Assert.Equal("notes", items[ids[1]].GetProperty("layer").GetString());
+        Assert.True(read.GetProperty("board").GetProperty("layers")[1].GetProperty("hidden").GetBoolean());
+
+        var wrong = await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["changes"] = new object[] { new { id = ids[0], layer = "nope" } },
+        });
+        Assert.True(wrong.IsError);
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");

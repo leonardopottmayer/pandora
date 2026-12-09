@@ -32,6 +32,12 @@ export interface EngineState {
   locked: boolean
   /** A style was copied (W1), so it can be pasted. */
   canPasteStyle: boolean
+  /** An item link was followed (W5 D2): Back returns to the view before it. */
+  canGoBack: boolean
+  /** "Link to item…" waits for a click on the target. */
+  linking: boolean
+  /** The layer new items go to (W5 D3). */
+  activeLayer: string
 }
 
 /**
@@ -62,6 +68,12 @@ export interface EngineHost {
   onEditTitle(item: BoardItem, lane?: number): void
   /** The user pressed `?`: the host shows the shortcuts. */
   onShortcuts(): void
+  /** The user pressed Ctrl+F on the board (W5 D1): the host opens its find bar. */
+  onFind(): void
+  /** An item link names an item no longer on the board, or on a hidden layer (W5 D2): the host says so. */
+  onMissingItem(): void
+  /** A short text the engine shows (a tooltip), by key: `linkToItem`. */
+  text(key: 'linkToItem'): string
   /** An uploaded image's preview or original, decoded; the engine never fetches. */
   image(id: string, size: ImageSize): Promise<Bitmap>
   /**

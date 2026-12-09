@@ -21,6 +21,7 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | W2 | Adição rápida pelas âncoras do item, dobrar conector à mão (`waypoints`), saltos de linha (`board.lineJumps`) |
 | W3 | Mapas mentais e árvores: `treeParent`, `treeLayout`, `collapsed`, Tab e Enter, layouts automáticos (direita, dois lados, para baixo), cores de ramo, recolher com contagem, trocar o pai arrastando, apagar e copiar a subárvore, nós de árvore pelo MCP |
 | W4 | Ícones e logos (`icon`: Lucide e uma seleção do Simple Icons, carregados no uso, buscados com as formas, cor da marca), bibliotecas de fluxo de dados (Yourdon e Gane-Sarson), fluxo de valor e agentes de IA, 7 modelos (Venn, espinha de peixe, prós e contras, árvore de decisão, mapa conceitual, fluxo de dados, arquitetura de nuvem), ícones pelo MCP com nomes parecidos no erro |
+| W5 | Quadros grandes: busca (Ctrl+F), o quadro como lista, links (URL ou item, `?item=`, Voltar), camadas que ocultam e travam (`board.layers`, `layer`), exportar e importar o arquivo do quadro (`.board.json` com imagens), `link`, `layer` e `layers` pelo MCP |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos

@@ -70,7 +70,7 @@ describe('Engine W3', () => {
     onStateChange: () => {},
     onEditText: (item) => edited.push(item.id),
     onEditTitle: () => {},
-    onShortcuts: () => {},
+    onShortcuts: () => {}, onFind: () => {}, onMissingItem: () => {}, text: () => '',
     openLink: () => {},
     image: () => new Promise(() => {}),
     uploadImage: async () => null,

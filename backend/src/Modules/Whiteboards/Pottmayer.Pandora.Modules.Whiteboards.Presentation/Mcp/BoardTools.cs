@@ -35,18 +35,18 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardsQuery(new GetBoardsInput(UserId, archived)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_get_board", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Reads a board's items: id, type, shape, position (x, y), size (w, h), rotation, text (rich-text blocks, and plainText), fill and align; connectors have no position or size but from, to, routing, style and label (and plainLabel); groups have no position either; parent names the frame or group an item is in; frames have a title; style as stored; locked when the user cannot move it by accident. board holds the board's background and initial view. Read pandora_guide(\"whiteboards\") before drawing.")]
+    [Description("Reads a board's items: id, type, shape, position (x, y), size (w, h), rotation, text (rich-text blocks, and plainText), fill and align; connectors have no position or size but from, to, routing, style and label (and plainLabel); groups have no position either; parent names the frame or group an item is in; frames have a title; style as stored; locked when the user cannot move it by accident; link (a URL or item:<id>) and layer when set. board holds the board's background, initial view and layers. Read pandora_guide(\"whiteboards\") before drawing.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
     public async Task<BoardItemsTextDto> GetAsync(Guid id, CancellationToken ct = default) =>
         (await sender.Send(new GetBoardItemsQuery(new GetBoardItemsInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_update_board_settings", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Sets a whiteboard's background (white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, #rrggbb, or none to follow the app's theme) and its initial view: the board rectangle (x, y, w, h in board units) the web fits on the screen when the board opens. Left out, each stays as it is; clearView removes the view (the board then opens showing everything). lineJumps true draws a small jump where a connector crosses one below it.")]
+    [Description("Sets a whiteboard's background (white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, #rrggbb, or none to follow the app's theme) and its initial view: the board rectangle (x, y, w, h in board units) the web fits on the screen when the board opens. Left out, each stays as it is; clearView removes the view (the board then opens showing everything). lineJumps true draws a small jump where a connector crosses one below it. layers replaces the board's layers, the whole list in panel order: [{ id, name, hidden, locked }]; a layer is a named set of items (an item's layer field) that hides and locks together in the web, not a stacking level; the base layer, id base, holds items without a layer and takes only hidden and locked; items on a layer the list drops go to the base layer; an empty list removes them all.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateSettingsAsync(
         Guid boardId, string? background = null, BoardView? view = null, bool clearView = false, bool? lineJumps = null,
-        CancellationToken ct = default) =>
-        (await sender.Send(new UpdateBoardSettingsCommand(new UpdateBoardSettingsInput(UserId, boardId, background, view, clearView, lineJumps)), ct)).Unwrap();
+        BoardLayer[]? layers = null, CancellationToken ct = default) =>
+        (await sender.Send(new UpdateBoardSettingsCommand(new UpdateBoardSettingsInput(UserId, boardId, background, view, clearView, lineJumps, layers)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_create_board", OpenWorld = false, UseStructuredContent = true)]
     [Description("Creates a whiteboard, empty or from a template (templateId from whiteboards_list_templates). Returns its id.")]

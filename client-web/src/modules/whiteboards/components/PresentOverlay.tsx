@@ -8,6 +8,8 @@ interface Props {
   frames: string[]
   onExit: () => void
   openLink: (href: string) => void
+  /** The frame an item is in (W5: an item link goes to its frame). */
+  frameOf: (id: string) => string | null
 }
 
 const NEXT = new Set(['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'])
@@ -17,7 +19,7 @@ const BACK = new Set(['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'])
  * Present mode (spec Q6): over the board, which shows one frame at a time fit to the screen. It takes every key and
  * click, so the board is read-only meanwhile; a click on a link opens it, anywhere else goes forward.
  */
-export function PresentOverlay({ engine, frames, onExit, openLink }: Props) {
+export function PresentOverlay({ engine, frames, onExit, openLink, frameOf }: Props) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [counter, setCounter] = useState(true)
@@ -52,7 +54,9 @@ export function PresentOverlay({ engine, frames, onExit, openLink }: Props) {
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect()
         const href = engine.linkAtScreen({ x: e.clientX - r.left, y: e.clientY - r.top })
-        if (href) openLink(href)
+        const frame = href?.startsWith('item:') ? frames.indexOf(frameOf(href.slice(5)) ?? '') : -1
+        if (frame >= 0) go(frame)
+        else if (href && !href.startsWith('item:')) openLink(href)
         else go(index + 1)
       }}
       onWheel={(e) => go(index + (e.deltaY > 0 ? 1 : -1))}

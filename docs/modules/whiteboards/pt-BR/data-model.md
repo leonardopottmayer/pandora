@@ -46,6 +46,12 @@ Os bytes das imagens ainda nunca são apagados.
   lista até 5 parecidos; salvar o documento inteiro confere só o formato, então um nome que um conjunto futuro tirar é
   mantido. A lista de nomes e cores de marca do backend é `Domain/IconSets/icons.json`, gerada junto com os conjuntos
   do web por `client-web/scripts/build-board-icons.mjs`.
+- Links e camadas (W5): `link` é uma URL (`https://`, `http://`, `mailto:`, até 2.048 caracteres) ou `item:<id>`,
+  não em grupos nem conectores; `layer` cita uma camada de `board.layers`, ausente para a camada base, não em grupos.
+  `board.layers` é `[{ id, name?, hidden?, locked? }]` com ids únicos, no máximo 50, e um nome (até 60 caracteres) em
+  toda camada menos `base`. Pela API um link `item:` precisa citar um item do quadro (ou uma `key` da mesma chamada) e a
+  camada precisa existir; salvar o documento inteiro só confere o formato. Trocar as camadas tira o `layer` dos itens
+  cuja camada saiu.
 - Árvores (W3): `treeParent` (um item post-it, forma ou texto, também um desses três; sem ciclos), `treeLayout` só na
   raiz (`right`, `both`, `down`) e `collapsed` (booleano, guardado só quando verdadeiro). As linhas dos ramos não são
   itens. O `child` do catálogo de formas diz a forma que um nó novo daquela forma recebe (`mindmap.root` →

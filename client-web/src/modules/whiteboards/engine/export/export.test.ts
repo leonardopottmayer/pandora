@@ -27,7 +27,7 @@ const host = (): EngineHost => ({
   onStateChange: () => {},
   onEditText: () => {},
   onEditTitle: () => {},
-  onShortcuts: () => {},
+  onShortcuts: () => {}, onFind: () => {}, onMissingItem: () => {}, text: () => '',
   openLink: () => {},
   image: () => new Promise(() => {}),
   uploadImage: async () => null,

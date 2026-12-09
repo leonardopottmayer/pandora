@@ -15,7 +15,7 @@ public sealed class UpdateBoardSettingsCommandHandler(BoardDocumentEditor editor
         var input = request.Input;
         var result = await editor.EditAsync(input.UserId, input.BoardId, document =>
         {
-            var problem = BoardStyle.SetBoard(document, input.Background, input.View, input.ClearView, input.LineJumps);
+            var problem = BoardStyle.SetBoard(document, input.Background, input.View, input.ClearView, input.LineJumps, input.Layers);
             return problem is null ? Result<bool>.Success(true) : Result<bool>.Failure([BoardErrors.InvalidDocument(problem)]);
         }, ct);
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(new BoardVersionDto(result.Value.Version));

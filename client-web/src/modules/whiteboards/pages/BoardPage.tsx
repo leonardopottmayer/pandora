@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Input, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, BlockOutlined, CompassOutlined, EllipsisOutlined, PlayCircleOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, BlockOutlined, CompassOutlined, EllipsisOutlined, PlayCircleOutlined, RedoOutlined, RollbackOutlined, SearchOutlined, SwitcherOutlined, UndoOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { fetchBlob } from '@/lib/api/blob'
+import { BACKUP_WARN_BYTES, buildBackup, fetchImages } from '../services/backup'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { Engine } from '../engine/Engine'
@@ -13,7 +14,7 @@ import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import { sectionText } from '../engine/items/shape/shape'
 import { isVertical, lanesOf } from '../engine/items/swimlane/swimlane'
-import type { BoardDocument, BoardItem, RichText } from '../engine/model'
+import { BASE_LAYER, type BoardDocument, type BoardItem, type BoardLayer, type RichText } from '../engine/model'
 import { itemType, MAIN_SLOT, stylesOf, textKeyOf, type StyleKey } from '../engine/registry'
 import { alignOf } from '../engine/textLayout'
 import { FRAME_PRESETS } from '../engine/items/frame/frame'
@@ -27,7 +28,11 @@ import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardNameModal } from '../components/BoardNameModal'
 import { BoardToolbar } from '../components/BoardToolbar'
 import { ExportDialog } from '../components/ExportDialog'
+import { FindBar } from '../components/FindBar'
 import { FramesPanel } from '../components/FramesPanel'
+import { ItemLinkButton } from '../components/ItemLinkButton'
+import { LayersPanel } from '../components/LayersPanel'
+import { ListPanel } from '../components/ListPanel'
 import { PresentOverlay } from '../components/PresentOverlay'
 import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { StylePanel } from '../components/StylePanel'
@@ -58,7 +63,7 @@ export function BoardPage() {
 
 function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const { t } = useTranslation()
-  const { message } = App.useApp()
+  const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const { isDark } = usePreferences()
   const rename = useRenameBoard()
@@ -74,7 +79,15 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [titling, setTitling] = useState<{ id: string; lane?: number; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
   const [exporting, setExporting] = useState(false)
   const [templating, setTemplating] = useState(false)
-  const [framesOpen, setFramesOpen] = useState(false)
+  // The side panel open (W5 adds the layers and the list); one at a time.
+  const [panel, setPanel] = useState<'frames' | 'layers' | 'list' | null>(null)
+  const framesOpen = panel === 'frames'
+  const setFramesOpen = (open: boolean | ((was: boolean) => boolean)) =>
+    setPanel((was) => ((typeof open === 'function' ? open(was === 'frames') : open) ? 'frames' : was === 'frames' ? null : was))
+  const [finding, setFinding] = useState(false)
+  // Bumped on every change of the board, for what reads it again (the list).
+  const [version, setVersion] = useState(0)
+  const [layers, setLayers] = useState<BoardLayer[]>([])
   const [frames, setFrames] = useState<BoardItem[]>([])
   const [presenting, setPresenting] = useState<string[] | null>(null)
   const [framePreset, setFramePreset] = useState<string | null>(null)
@@ -158,11 +171,16 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         if (created) {
           setFrames(created.frames())
           setSettings(created.boardSettings())
+          setLayers(created.layers())
+          setVersion((v) => v + 1)
         }
       },
       onStateChange: publish,
       openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
       onShortcuts: () => setShortcuts(true),
+      onFind: () => setFinding(true),
+      onMissingItem: () => void message.warning(t('whiteboards.link.missing')),
+      text: (key) => t(`whiteboards.link.${key}`),
       onEditTitle: (item, lane) => {
         const rect = created?.titleFrame(item.id, lane)
         const title = lane === undefined ? item.title : lanesOf(item)[lane]?.title
@@ -195,9 +213,13 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     }
     engine.current = created
     setFrames(created.frames())
+    setLayers(created.layers())
     setLive({ engine: created, light: lightHost.current })
     created.select([])
     created.focus()
+    // A link to an item (W5 D2): the board opens on it, selected.
+    const target = new URLSearchParams(window.location.search).get('item')
+    if (target && !created.showItem(target)) void message.warning(t('whiteboards.link.missing'))
     // The handwriting font (W1 D6) loads on its own: measure and draw again once it has.
     void window.document.fonts?.load('16px Caveat').then(() => created?.redraw())
     return () => created.destroy()
@@ -251,6 +273,35 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  /** Copies a link that opens this board on the one selected item (W5 D2). */
+  function copyItemLink(itemId: string) {
+    const url = `${window.location.origin}${window.location.pathname}?item=${encodeURIComponent(itemId)}`
+    void navigator.clipboard.writeText(url).then(() => message.success(t('whiteboards.link.copied')))
+  }
+
+  /** The board as a backup file (W5 D5), its images inside; asks first past 50 MB of images. */
+  async function exportBackup() {
+    const e = engine.current
+    if (!e) return
+    const hide = message.loading(t('whiteboards.backup.exporting'), 0)
+    try {
+      const document = e.getDocument()
+      const blobs = await fetchImages(document)
+      const bytes = [...blobs.values()].reduce((sum, b) => sum + b.size, 0)
+      hide()
+      if (bytes > BACKUP_WARN_BYTES && !(await modal.confirm({ title: t('whiteboards.backup.big', { mb: Math.round(bytes / 1024 / 1024) }) }))) return
+      const file = await buildBackup(name, document, blobs)
+      const a = window.document.createElement('a')
+      a.href = URL.createObjectURL(file)
+      a.download = `${name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'board'}.board.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    } catch (err) {
+      hide()
+      message.error(toErrorMessage(err, t('whiteboards.backup.exportError')))
+    }
+  }
 
   async function submitTemplate(templateName: string) {
     try {
@@ -375,6 +426,15 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           <Tooltip title={frames.length ? t('whiteboards.present.start') : t('whiteboards.present.noFrames')}>
             <Button type="text" icon={<PlayCircleOutlined />} aria-label={t('whiteboards.present.start')} disabled={!frames.length} onClick={present} />
           </Tooltip>
+          <Tooltip title={t('whiteboards.find.title')}>
+            <Button type={finding ? 'primary' : 'text'} icon={<SearchOutlined />} aria-label={t('whiteboards.find.title')} aria-pressed={finding} onClick={() => setFinding((on) => !on)} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.list.title')}>
+            <Button type={panel === 'list' ? 'primary' : 'text'} icon={<UnorderedListOutlined />} aria-label={t('whiteboards.list.title')} aria-pressed={panel === 'list'} onClick={() => setPanel((p) => (p === 'list' ? null : 'list'))} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.layers.title')}>
+            <Button type={panel === 'layers' ? 'primary' : 'text'} icon={<SwitcherOutlined />} aria-label={t('whiteboards.layers.title')} aria-pressed={panel === 'layers'} onClick={() => setPanel((p) => (p === 'layers' ? null : 'layers'))} />
+          </Tooltip>
           <Tooltip title={t('whiteboards.frames.title')}>
             <Button
               type={framesOpen ? 'primary' : 'text'}
@@ -427,6 +487,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
                 },
                 { type: 'divider' as const },
                 { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
+                { key: 'backup', label: t('whiteboards.backup.export'), disabled: !!bench, onClick: () => void exportBackup() },
                 { key: 'template', label: t('whiteboards.templates.saveAs'), disabled: !!bench, onClick: () => setTemplating(true) },
               ],
               // A background color picked in the submenu (W1 D4).
@@ -457,6 +518,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             frames={presenting}
             onExit={stopPresenting}
             openLink={(href) => window.open(href, '_blank', 'noopener,noreferrer')}
+            frameOf={(itemId) => live.engine.frameOf(itemId)}
           />
         )}
         {!presenting && (
@@ -501,6 +563,30 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onRename={(frameId, title) => engine.current?.setTitle(frameId, title.slice(0, 200))}
             onClose={() => setFramesOpen(false)}
           />
+        )}
+        {panel === 'layers' && live && (
+          <LayersPanel
+            layers={layers}
+            counts={live.engine.layerCounts()}
+            active={state?.activeLayer ?? BASE_LAYER}
+            canMove={selected.length > 0}
+            onChange={(list) => live.engine.setLayers(list)}
+            onActive={(layerId) => live.engine.setActiveLayer(layerId)}
+            onMove={(layerId) => live.engine.moveToLayer(layerId)}
+            onClose={() => setPanel(null)}
+          />
+        )}
+        {panel === 'list' && live && (
+          <ListPanel engine={live.engine} version={version} selection={state?.selection ?? []} onClose={() => setPanel(null)} />
+        )}
+        {finding && live && <FindBar engine={live.engine} right={panel ? (panel === 'frames' ? 288 : 352) : 16} onClose={() => setFinding(false)} />}
+        {state?.canGoBack && (
+          <Button className="!absolute left-1/2 top-4 z-10 -translate-x-1/2" icon={<RollbackOutlined />} onClick={() => engine.current?.back()}>
+            {t('whiteboards.link.back')}
+          </Button>
+        )}
+        {state?.linking && (
+          <Alert className="!absolute left-1/2 top-4 z-20 -translate-x-1/2" type="info" showIcon message={t('whiteboards.link.picking')} />
         )}
         {state?.tool === 'pen' && (
           <StylePanel
@@ -565,6 +651,18 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onUngroup={() => engine.current?.ungroup()}
             onDelete={() => engine.current?.deleteSelection()}
             pool={pool ? { lanes: lanesOf(pool).length, onAction: poolAction } : undefined}
+            extra={
+              <ItemLinkButton
+                key={selected.map((i) => i.id).join()}
+                items={selected.filter((i) => !itemType(i.type).ends && itemType(i.type).container !== 'group')}
+                layers={layers}
+                layer={sameLayer(styled, layers)}
+                onLink={(link) => engine.current?.setLink(link)}
+                onPickItem={() => engine.current?.pickLinkTarget()}
+                onCopyLink={selected.length === 1 ? () => copyItemLink(selected[0].id) : undefined}
+                onLayer={(layerId) => engine.current?.moveToLayer(layerId)}
+              />
+            }
             locked={state.locked}
             onLock={() => engine.current?.toggleLock()}
             canPasteStyle={state.canPasteStyle}
@@ -632,6 +730,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
 }
 
 const MINIMAP_KEY = 'whiteboards.minimap'
+
+/** The layer every item is on (an unknown one is the base), or null when they differ. */
+function sameLayer(items: BoardItem[], layers: BoardLayer[]): string | null {
+  const known = new Set(layers.map((l) => l.id))
+  const of = (item: BoardItem) => (typeof item.layer === 'string' && known.has(item.layer) ? item.layer : BASE_LAYER)
+  const first = items[0] && of(items[0])
+  return first && items.every((item) => of(item) === first) ? first : null
+}
 const noop = () => {}
 
 /** A stand-in image for the bench board (spec §6): a colored card, no upload needed. */

@@ -72,13 +72,14 @@ public sealed record BoardItemsTextDto(
 /// <param name="TreeParent">A tree node's parent node (W3), <paramref name="TreeLayout"/> a root's layout, <paramref name="Collapsed"/> true when
 /// its descendants are hidden; null otherwise.</param>
 /// <param name="Icon">An icon item's icon, <c>lucide:name</c> or <c>simple:name</c> (W4); null for other types.</param>
+/// <param name="Link">Where the item links (W5): a URL or <c>item:{id}</c>; <paramref name="Layer"/> the layer it is on; null when none.</param>
 public sealed record BoardItemTextDto(
     string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
     JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
     double? Order = null, string? Image = null, string? Name = null, int? PointCount = null, JsonNode? Sections = null,
     JsonNode? Lanes = null, string? Direction = null, bool? Locked = null, JsonNode? Waypoints = null, string? TreeParent = null,
-    string? TreeLayout = null, bool? Collapsed = null, string? Icon = null);
+    string? TreeLayout = null, bool? Collapsed = null, string? Icon = null, string? Link = null, string? Layer = null);
 
 /// <summary>The shape libraries (spec Q7) and the connector ends an agent can use.</summary>
 public sealed record ShapeLibrariesDto(IReadOnlyList<ShapeLibraryDto> Libraries, IReadOnlyList<string> ConnectorEnds)

@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 to W4 built). Started 2026-12-09.
+> **Status:** in progress (W1 to W5 built). Started 2026-12-09.
 
 ## Goal
 
@@ -31,7 +31,7 @@ offer; each feature is designed and built our own way.
 | W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`waypoints`), line jumps where connectors cross | built |
 | W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | built |
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | built |
-| W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | planned |
+| W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | built |
 | W6 | Structured items: code block with highlighting, grid, flip card | planned |
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
 | W8 | Version history of a board | planned |
@@ -95,6 +95,24 @@ logos, a third with a label), dark theme, same script (median / p95):
 | Searching both sets | 0.1-0.3 ms a keystroke |
 
 In line with W3 (one run each); the icons cost nothing visible, and a board without icons loads neither set.
+
+W5, 2026-12-09, the same pane, `?bench=5000` now with every other grid item on a second layer (shown) and one in fifty
+linking to the next: 7,777 items in all, light theme, whole board in view (5%), same script (median / p95):
+
+| What | W5 |
+|---|---|
+| Pan, whole board (5%) | 10.7 / 13.2 ms |
+| Zoom, whole board | 9.8 / 10.7 ms |
+| Find, a keystroke (`s` … `zzz`) | 4.3-6.6 ms |
+| Reading order of the whole board | 2.8 ms |
+| List panel, click to rows on screen | 108 ms |
+| List panel, scrolling 400 px | 22.6 / 35.1 ms for two animation frames |
+| Hiding the half layer (to the next frame) | 31 ms |
+| Pan / zoom with half the items hidden | 4.4 / 5.2 ms, 4.3 / 4.9 ms |
+| Board file of the bench board (no images) | 3.25 MB; written in 8 ms, read in 7 ms |
+
+All inside the budgets (find under 30 ms, list under 200 ms). The import's upload and save were not timed on the bench
+board, which is never saved; on a 21-item board, export and import each took well under a second.
 
 ## Outcome
 

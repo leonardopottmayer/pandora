@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1, W2 e W3 construídas). Início em 2026-12-09.
+> **Status:** em andamento (W1 a W5 construídas). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -31,8 +31,8 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | construída |
 | W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`waypoints`), saltos de linha onde conectores se cruzam | construída |
 | W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | construída |
-| W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | planejada |
-| W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | planejada |
+| W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | construída |
+| W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | construída |
 | W6 | Itens estruturados: bloco de código com realce, grade, carta virável | planejada |
 | W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | planejada |
 | W8 | Histórico de versões do quadro | planejada |
@@ -82,6 +82,41 @@ ao fim do desenho (mediana / p95):
 
 Mover e zoom ficam na linha da W2 (o p95 um pouco maior, uma rodada só); uma mudança na árvore custa um layout dela,
 bem abaixo de um décimo de segundo com 500 nós.
+
+W4, 2026-12-09, o mesmo painel, `?bench=5000` agora também com 300 ícones abaixo da grade (metade ícones do Lucide,
+metade logos, um terço com rótulo), tema escuro, mesmo script (mediana / p95):
+
+| O quê | W4 |
+|---|---|
+| Abrir | 19-27 ms |
+| Mover, quadro inteiro (5%) | 19,0 / 32,0 ms |
+| Zoom, quadro inteiro | 12,9 / 21,3 ms |
+| Mover sobre os ícones (50%) | 0,7 / 10,5 ms |
+| Conjuntos de ícones (build de produção) | Lucide 358 KB, 97 KB com gzip (2.181 ícones); logos 366 KB, 148 KB com gzip (333) |
+| Carregar os dois conjuntos (servidor de dev, em cache) | cerca de 3 ms; no primeiro uso o painel mostra um carregando |
+| Buscar nos dois conjuntos | 0,1-0,3 ms por tecla |
+
+Na linha da W3 (uma rodada cada); os ícones não custam nada visível, e um quadro sem ícones não carrega nenhum conjunto.
+
+W5, 2026-12-09, o mesmo painel, `?bench=5000` agora com um a cada dois itens da grade numa segunda camada (visível) e
+um a cada cinquenta com link para o seguinte: 7.777 itens ao todo, tema claro, quadro inteiro na tela (5%), mesmo
+script (mediana / p95):
+
+| O quê | W5 |
+|---|---|
+| Mover, quadro inteiro (5%) | 10,7 / 13,2 ms |
+| Zoom, quadro inteiro | 9,8 / 10,7 ms |
+| Buscar, uma tecla (`s` … `zzz`) | 4,3-6,6 ms |
+| Ordem de leitura do quadro inteiro | 2,8 ms |
+| Painel Lista, do clique às linhas na tela | 108 ms |
+| Painel Lista, rolar 400 px | 22,6 / 35,1 ms por dois quadros de animação |
+| Ocultar a camada da metade (até o quadro seguinte) | 31 ms |
+| Mover / zoom com metade dos itens oculta | 4,4 / 5,2 ms, 4,3 / 4,9 ms |
+| Arquivo do quadro de bancada (sem imagens) | 3,25 MB; escrito em 8 ms, lido em 7 ms |
+
+Tudo dentro das metas (busca abaixo de 30 ms, lista abaixo de 200 ms). O envio e o salvamento da importação não foram
+medidos no quadro de bancada, que nunca é salvo; num quadro de 21 itens, exportar e importar levaram bem menos de um
+segundo cada.
 
 ## Resultado
 

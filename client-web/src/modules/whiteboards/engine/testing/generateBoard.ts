@@ -96,7 +96,12 @@ export function generateBoard(count: number): BoardDocument {
   }
   items.push(...mindMap(columns * CELL + 400, (rows * CELL) / 2, count * 2 + 1))
   items.push(...icons(rows * CELL + 200, count * 2 + 600))
-  return { version: 1, items, board: { lineJumps: true } }
+  // W5: every other grid item on a second layer (shown), to time hiding half the board; one in fifty links to the next.
+  for (let i = 0; i < count; i++) {
+    if (i % 2) items[i].layer = 'half'
+    if (i % 50 === 0 && i + 1 < count) items[i].link = `item:bench-${i + 1}`
+  }
+  return { version: 1, items, board: { lineJumps: true, layers: [{ id: 'base' }, { id: 'half', name: 'Half' }] } }
 }
 
 /** A mind map of 500 nodes (W3) right of the grid: a root, 8 topics of 8 subtopics, 427 leaves, laid out. */

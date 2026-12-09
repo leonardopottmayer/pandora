@@ -60,6 +60,9 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "Icons' slugs, as simple:postgresql, simple:redis, simple:apachekafka, simple:docker; a few hundred technology "
         + "logos); an unknown name fails and the error lists close ones. A general icon's color is stroke (black by default), "
         + "a logo's is fill (its brand color by default; in update_items a new logo takes its own brand color). "
+        + "link (any item with a box): a URL (https://, http://, mailto:) or item:<id> (or item:<key> of the same call), "
+        + "another item of the board the web takes the view to; layer: the id of one of the board's layers "
+        + "(whiteboards_update_board_settings), base or none for the base layer; in update_items an empty string removes either. "
         + "type pen: a freehand stroke; points is a flat list x0, y0, x1, y1, ... from 0 to 1 relative to its box "
         + "(x, y, w, h all needed), stroke a color (black by default) and strokeWidth s, m or l.";
 
@@ -79,7 +82,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; for an icon, icon; parent for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; for an icon, icon; parent, link and layer for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

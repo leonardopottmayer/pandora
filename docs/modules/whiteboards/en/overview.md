@@ -110,6 +110,20 @@
 - **Pen:** `points` is a flat list `x0, y0, x1, y1, …` relative to the item's box (0 to 1), so resizing scales the
   stroke; `stroke` and `strokeWidth`. The pen smooths while drawing and simplifies when the stroke ends; the eraser
   removes whole strokes it touches.
+- **Big boards (W5):** Ctrl+F opens a find bar that searches the text, titles and labels of what is shown (case
+  and accents left out), in reading order; Enter and Shift+Enter step through the matches, each one centered and
+  outlined, and a match under a collapsed node opens its branch. The "List" panel shows the board in reading order
+  (frames in presenting order, then the rest top to bottom, a connector under its start); a click centers the item.
+- **Links (W5):** any item but a group or connector may have a `link`: a URL (`https`, `http`, `mailto`) or
+  `item:<id>`. A small mark in the item's top-right corner follows it (Ctrl+click on the item too): a URL opens in a new
+  tab, an item link centers and selects the target and shows "Back" (Alt+←). A link to a deleted item is struck
+  through. "Copy link" gives the board's address with `?item=<id>`, which opens the board on that item.
+- **Layers (W5):** `board.layers` names sets of items that hide and lock together; the base layer is always there.
+  They do not change what is drawn on top (that stays `z`). A hidden layer is not drawn, hit, selected, found or
+  exported; a locked one cannot be moved or edited. New items go to the active layer; deleting a layer moves its items
+  to the base.
+- **Board file (W5):** "Export board file" saves a `.board.json` with the document and its images in base64 (a
+  warning past 50 MB); "Import board" on the list creates a new board from one, uploading the images again.
 
 ## Screens
 

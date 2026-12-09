@@ -114,6 +114,21 @@
 - **Caneta:** `points` é uma lista plana `x0, y0, x1, y1, …` relativa à caixa do item (0 a 1), então redimensionar
   escala o traço; `stroke` e `strokeWidth`. A caneta suaviza enquanto desenha e simplifica no fim do traço; a borracha
   remove os traços inteiros que toca.
+- **Quadros grandes (W5):** Ctrl+F abre uma barra de busca no texto, nos títulos e nos rótulos do que está visível
+  (sem diferenciar maiúsculas e acentos), na ordem de leitura; Enter e Shift+Enter passam pelos resultados, cada um
+  centralizado e contornado, e um resultado dentro de um nó recolhido abre o ramo. O painel "Lista" mostra o quadro na
+  ordem de leitura (molduras na ordem da apresentação, depois o resto de cima para baixo, o conector sob a sua origem);
+  um clique centraliza o item.
+- **Links (W5):** qualquer item menos grupo e conector pode ter `link`: uma URL (`https`, `http`, `mailto`) ou
+  `item:<id>`. Uma marquinha no canto superior direito segue o link (Ctrl+clique no item também): a URL abre numa aba
+  nova, o link de item centraliza e seleciona o destino e mostra "Voltar" (Alt+←). O link para um item apagado aparece
+  riscado. "Copiar link" dá o endereço do quadro com `?item=<id>`, que abre o quadro nesse item.
+- **Camadas (W5):** `board.layers` nomeia conjuntos de itens que se ocultam e travam juntos; a camada base sempre
+  existe. Elas não mudam o que fica por cima (isso continua no `z`). Uma camada oculta não é desenhada, clicada,
+  selecionada, buscada nem exportada; uma travada não se move nem se edita. Itens novos vão para a camada ativa; apagar
+  uma camada leva os itens para a base.
+- **Arquivo do quadro (W5):** "Exportar arquivo do quadro" salva um `.board.json` com o documento e as imagens em
+  base64 (aviso acima de 50 MB); "Importar quadro" na lista cria um quadro novo a partir dele, enviando as imagens de novo.
 
 ## Telas
 

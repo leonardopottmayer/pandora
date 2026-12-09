@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, Popover, Segmented, Select, Slider, Tooltip, theme } from 'antd'
 import {
@@ -52,6 +52,8 @@ interface Props {
   tool?: boolean
   /** One swimlane is selected: how many lanes it has, and its actions (spec Q7 D2). */
   pool?: { lanes: number; onAction: (action: 'direction' | 'add' | 'remove') => void }
+  /** Buttons the page adds before the lock (W5: the link and layer button). */
+  extra?: ReactNode
   /** The selection's lock (W1 D2): a locked selection shows only the unlock button. */
   locked?: boolean
   onLock?: () => void
@@ -87,7 +89,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
-  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree, icons } = props
+  const { extra, locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree, icons } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -320,6 +322,7 @@ export function StylePanel(props: Props) {
           </Tooltip>
         </Dropdown>
       )}
+      {extra}
       {lockButton}
       {count >= 2 && (
         <Dropdown
