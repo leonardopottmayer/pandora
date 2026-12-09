@@ -1,0 +1,40 @@
+[← Quadros](README.md) · [English](../en/implementation-status.md)
+
+# Status da implementação
+
+Construído no [projeto Quadros](../../../projects/2026-12-06-whiteboards/README.pt-BR.md), uma etapa por vez, cada uma
+com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 5.000 itens.
+
+## Construído
+
+| Etapa | O quê |
+|---|---|
+| Q1 | O módulo (quadros, documento, versão), a base do motor (interface de host, registros, viewport, renderizador, índice espacial), formas básicas e post-its, seleção, mover, redimensionar, girar, desfazer, salvar sozinho, 10 tools MCP |
+| Q2 | Rich text em todo item que tem texto, o editor TipTap sobreposto |
+| Q3 | Conectores: pontas presas ou soltas, rota reta, curva e em cotovelo, pontas de seta, rótulos em rich text |
+| Q4 | Molduras, grupos, organizar (ordem, alinhar, distribuir), a área de transferência do sistema, atalhos, `_align_items` |
+| Q5 | Imagens (envio, prévia, cache), caneta e borracha, minimapa |
+| Q6 | Exportar PNG / SVG / PDF, modo apresentação, modelos (prontos e do usuário), a imagem do quadro para a lista e para agentes |
+| Q7 | Bibliotecas de formas (fluxograma, organograma, mapa mental, BPMN, UML, ER), seções, raias, as pontas UML e pé de galinha, um modelo por biblioteca |
+| Q11 | Estas docs |
+
+Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
+(`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos
+arquivos.
+
+## Não construído
+
+- **Diagramas por código** (Q8, Q9): adiados em 2026-12-09, nada de Mermaid no Pandora por enquanto.
+- **Conjuntos OData** (Q10): foram para o [projeto do OData](../../../projects/2026-12-06-odata/README.pt-BR.md),
+  etapa O7.
+- **Fora de propósito:** colaboração em tempo real, comentários, votação, desenho pensado para toque, carregar
+  plugins, histórico de versões do quadro (o número de versão serve só para gravar), apagar bytes de imagens.
+
+## Ideias futuras
+
+O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: criação rápida
+pelos lados do item, texto do post-it que encolhe para caber, copiar e colar estilo, medidas ao redimensionar, saltos
+de linha, dobrar conector à mão; mapa mental pelo teclado com layout automático; pacotes de ícones e logos de
+tecnologia para desenhos de system design e modelos para os tipos de diagrama que faltam (Venn, espinha de peixe,
+T-chart, árvore de decisão…); camadas, links para itens, vista inicial, fundo do quadro, histórico de versões; blocos
+de código, grades, cartas viráveis e um documento embutido reaproveitando os blocos do Notes.

@@ -1,0 +1,38 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/implementation-status.md)
+
+# Implementation status
+
+Built in the [Whiteboards project](../../../projects/2026-12-06-whiteboards/README.md), one step at a time, each with
+its contract, its MCP tools and the fluidity budget measured on a 5,000-item board.
+
+## Built
+
+| Step | What |
+|---|---|
+| Q1 | The module (boards, document, version), the engine base (host interface, registries, viewport, renderer, spatial index), basic shapes and sticky notes, selection, move, resize, rotate, undo, autosave, 10 MCP tools |
+| Q2 | Rich text in every item that holds text, the TipTap editor overlay |
+| Q3 | Connectors: attached or free ends, straight, curved and elbow routing, arrowheads, rich-text labels |
+| Q4 | Frames, groups, arranging (order, align, distribute), the system clipboard, shortcuts, `_align_items` |
+| Q5 | Images (upload, preview, cache), the pen and eraser, the minimap |
+| Q6 | Export PNG / SVG / PDF, present mode, templates (built-in and the user's), the board's picture for the list and for agents |
+| Q7 | Shape libraries (flowchart, org chart, mind map, BPMN, UML, ER), sections, swimlanes, the UML and crow's foot connector ends, a template per library |
+| Q11 | These docs |
+
+Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integration tests
+(`IntegrationTests/Modules/Whiteboards`, plus the MCP coverage test) and the engine's Vitest tests next to its files.
+
+## Not built
+
+- **Diagrams from code** (Q8, Q9): postponed on 2026-12-09, no Mermaid in Pandora for now.
+- **OData sets** (Q10): moved to the [OData project](../../../projects/2026-12-06-odata/README.md), step O7.
+- **Left out on purpose:** real-time collaboration, comments, voting, touch-first drawing, plugin loading, version
+  history of a board (the version number is only for saving), deleting image bytes.
+
+## Future ideas
+
+What a survey of other whiteboards suggested, roughly from cheapest to most work: quick add from an item's sides,
+sticky text that shrinks to fit, copy and paste style, sizes while resizing, line jumps, bending a connector by
+hand; mind maps driven by the keyboard with automatic layout; icon and technology logo packs for system design
+pictures and templates for the remaining diagram kinds (Venn, fishbone, T-chart, decision tree…); layers, links to
+items, an initial view, a board background, version history; code blocks, grids, flip cards and an embedded
+document reusing the Notes blocks.

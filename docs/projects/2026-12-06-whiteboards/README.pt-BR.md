@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.pt-BR.md)
 
-> **Status:** em andamento. Início em 2026-12-06.
+> **Status:** concluído (2026-12-09). Início em 2026-12-06.
 
 ## Objetivo
 
@@ -43,7 +43,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q8 | Código → quadro: fluxograma | adiada |
 | Q9 | Código → quadro: mais tipos de diagrama | adiada |
 | Q10 | Conjuntos OData | movida para o [projeto do OData](../2026-12-06-odata/README.pt-BR.md) (O7) |
-| Q11 | Docs estáveis | planejada |
+| Q11 | Docs estáveis | construída |
 
 Q8 e Q9 estão adiadas (2026-12-09): nada de Mermaid no Pandora por enquanto, nem a biblioteca nem a sintaxe. Uma
 feature pode ser copiada dele depois, feita do nosso jeito; os diagramas são desenhados com as bibliotecas de formas
@@ -142,4 +142,8 @@ forma de biblioteca é o contorno mais algumas linhas, como as básicas.
 
 ## Resultado
 
-Preenchido ao terminar.
+Q1–Q7 construídas e documentadas nas [docs do módulo](../../modules/whiteboards/pt-BR/README.md): um quadro de
+post-its, formas em sete bibliotecas, rich text, conectores, molduras, grupos, raias, imagens e caneta, com exportar,
+modo apresentação, modelos e 15 tools MCP, dentro do orçamento de fluidez num quadro de 5.000 itens. Diagramas por
+código (Q8, Q9) estão adiados; os conjuntos OData (Q10) foram para o projeto do OData. O que vem depois está nas
+[ideias futuras](../../modules/whiteboards/pt-BR/implementation-status.md#ideias-futuras) do módulo.

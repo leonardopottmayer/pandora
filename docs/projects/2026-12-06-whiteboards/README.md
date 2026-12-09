@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress. Started 2026-12-06.
+> **Status:** done (2026-12-09). Started 2026-12-06.
 
 ## Goal
 
@@ -41,7 +41,7 @@ templates; used by agents through MCP as much as by people.
 | Q8 | Code → board: flowchart | postponed |
 | Q9 | Code → board: more diagram kinds | postponed |
 | Q10 | OData sets | moved to the [OData project](../2026-12-06-odata/README.md) (O7) |
-| Q11 | Stable docs | planned |
+| Q11 | Stable docs | built |
 
 Q8 and Q9 are postponed (2026-12-09): no Mermaid in Pandora for now, neither its library nor its syntax. A feature
 may be borrowed from it later, built our own way; diagrams are drawn with the shape libraries (Q7) by hand or through
@@ -140,4 +140,8 @@ its outline plus a few lines, like the basic ones.
 
 ## Outcome
 
-Filled when done.
+Q1–Q7 built and documented in the [module docs](../../modules/whiteboards/README.md): a board of sticky notes,
+shapes in seven libraries, rich text, connectors, frames, groups, swimlanes, images and pen, with export, present
+mode, templates and 15 MCP tools, inside the fluidity budget on a 5,000-item board. Diagrams from code (Q8, Q9) are
+postponed; the OData sets (Q10) went to the OData project. What comes next is listed in the module's
+[future ideas](../../modules/whiteboards/en/implementation-status.md#future-ideas).

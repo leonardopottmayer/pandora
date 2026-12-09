@@ -1,0 +1,47 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/api-reference.md)
+
+# API reference
+
+## REST
+
+Base `api/v1.0/whiteboards`. Everything is scoped to the user: another user's board or image answers 404. API keys
+work, so an agent can upload an image with `curl`.
+
+| Method | Route | Permission | What |
+|---|---|---|---|
+| GET | `boards?archived=` | boards.read | The user's boards (templates left out), as summaries with item count and dates |
+| POST | `boards` | boards.create | Create (`name`, optional `templateId`: a built-in name or one of the user's templates) |
+| GET | `boards/{id}` | boards.read | The board with its document (raw JSON) and version |
+| PUT | `boards/{id}` | boards.update | Rename (`name`) |
+| POST | `boards/{id}/archive`, `boards/{id}/unarchive` | boards.update | |
+| PUT | `boards/{id}/content` | boards.update | Save the whole document: `{ document, version }`; 409 `Whiteboards.VersionConflict` when `version` is stale. Returns the new `{ version }`. At most 16 MB |
+| POST | `boards/{id}/save-as-template` | templates.create | A template from the board (optional `name`) |
+| PUT | `boards/{id}/picture` | boards.update | The board's picture: multipart `file` (PNG, ≤ 2,048 px, ≤ 5 MB), `version`, `x`, `y`, `w`, `h` |
+| GET | `boards/{id}/picture` | boards.read | The picture's PNG |
+| DELETE | `boards/{id}` | boards.delete | A board or one of the user's templates |
+| GET | `templates` | templates.read | Built-in templates (named by the UI language) and the user's |
+| POST | `images` | boards.update | Upload: multipart `file` (PNG, JPEG, GIF or WebP, ≤ 20 MB) and optional `boardId`; 422 `Whiteboards.UnsupportedImage` for bytes that are not an image |
+| GET | `images/{id}`, `images/{id}/preview` | boards.read | The original and the preview, cached as immutable |
+
+Errors (`Whiteboards.` prefix): `NotFound`, `TemplateNotFound`, `ItemNotFound`, `ImageNotFound`, `NoPicture`,
+`InvalidName`, `InvalidDocument`, `InvalidItem`, `InvalidPicture`, `VersionConflict`, `EmptyImage`, `ImageTooLarge`,
+`UnsupportedImage`.
+
+## MCP tools
+
+Under the `whiteboards` feature flag, with the same permissions. The guide topic `whiteboards` explains the items,
+connectors, containers and shape libraries with examples.
+
+| Tool | What |
+|---|---|
+| `whiteboards_list_boards` | The boards, archived or not |
+| `whiteboards_get_board` | A board's items as text: id, type, shape, box, plain text, style, parent, connector ends |
+| `whiteboards_get_board_picture` | The board's last picture, or a frame cut out of it, and whether the board changed since |
+| `whiteboards_create_board` | Create, optionally from a template (`templateId`) |
+| `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |
+| `whiteboards_list_templates`, `whiteboards_save_as_template` | |
+| `whiteboards_list_shape_libraries` | The shape catalog: libraries, shapes, default sizes and sections |
+| `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them |
+| `whiteboards_update_items` | Change only the fields named, per item |
+| `whiteboards_align_items` | Align or distribute items |
+| `whiteboards_delete_items` | Delete items, with their connectors and the contents of containers |

@@ -1,0 +1,40 @@
+[← Quadros](README.md) · [English](../en/data-model.md)
+
+# Modelo de dados
+
+Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/` (e a permissão do papel de membro em
+`admin/20261216120003-insert-adm003-member-whiteboards`).
+
+| Tabela | O quê | Colunas principais |
+|---|---|---|
+| `wbd001_board` | Um quadro ou modelo | `user_id`, `name` (≤ 100), `kind` (`board`/`template`), `item_count` (acompanha cada gravação), `archived_at`, `created_at`, `updated_at`; a última imagem: `picture_storage_backend`, `picture_storage_key`, `picture_version` (a versão do documento que ela mostra), `picture_taken_at`, `picture_x`/`_y`/`_w`/`_h` (a área do quadro que ela cobre, para recortar uma moldura) |
+| `wbd002_board_content` | O documento do quadro | PK `board_id` (cascade), `document` jsonb, `version` (≥ 1, +1 por gravação), `updated_at` |
+| `wbd003_image` | Uma imagem enviada, do usuário | `user_id`, `board_id` (onde foi enviada, opcional), `name`, `content_type`, `size_bytes`, `width`/`height` (em pé, depois do EXIF), `storage_backend`/`storage_key` (o original), `preview_storage_backend`/`preview_storage_key` (nulos quando o original é a própria prévia) |
+| `wbd004_file_blob` | Bytes de imagens, prévias e imagens dos quadros | `file_name`, `content_type`, `size_bytes`, `content` bytea; o id da linha é a chave de armazenamento |
+
+Os bytes das imagens ainda nunca são apagados.
+
+## O documento
+
+```json
+{
+  "version": 1,
+  "items": [
+    { "id": "…", "type": "shape", "shape": "flowchart.decision", "x": 0, "y": 0, "w": 160, "h": 110,
+      "rotation": 0, "z": 3, "text": [ … ], "style": { "fill": "yellow", "align": "center" } },
+    { "id": "…", "type": "connector", "from": { "item": "…", "anchor": "auto" }, "to": { "x": 400, "y": 80 },
+      "routing": "elbow", "label": [ … ], "z": 4, "style": { "endArrow": "triangle" } }
+  ]
+}
+```
+
+- `version` é a versão do formato (1); uma mudança de formato vem com uma migração na web.
+- Todo item: `id` (string única), `type`, `x`, `y`, `w`, `h` (unidades do quadro, w/h > 0), `rotation` (0 ≤ r < 360),
+  `z` (inteiro), `parent` opcional e os campos do tipo: `shape` e `sections` (forma), `from`, `to`, `routing`, `label`
+  (conector), `title`, `order` (moldura), `direction`, `lanes` (raia), `image`, `name` (imagem), `points` (caneta),
+  `text` e `style`. Conectores e grupos não têm caixa; grupos não têm `text` nem `style`, e os membros deles são os
+  itens que os citam como `parent` (o MCP aceita `members` ao criar um).
+- Rich text é uma lista de blocos do Notes (veja a [Visão geral](overview.md#itens)); uma string simples é lida como
+  texto puro.
+- No máximo 50.000 itens; a requisição com o documento inteiro tem limite de 16 MB.
+- Tipos e campos desconhecidos ficam como estão.

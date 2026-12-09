@@ -1,0 +1,39 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/data-model.md)
+
+# Data model
+
+Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/` (and the member-role grant in
+`admin/20261216120003-insert-adm003-member-whiteboards`).
+
+| Table | What | Key columns |
+|---|---|---|
+| `wbd001_board` | A board or a template | `user_id`, `name` (≤ 100), `kind` (`board`/`template`), `item_count` (follows every save), `archived_at`, `created_at`, `updated_at`; the last picture: `picture_storage_backend`, `picture_storage_key`, `picture_version` (the document version it shows), `picture_taken_at`, `picture_x`/`_y`/`_w`/`_h` (the board area it covers, so a frame can be cut out of it) |
+| `wbd002_board_content` | The board's document | PK `board_id` (cascade), `document` jsonb, `version` (≥ 1, +1 per save), `updated_at` |
+| `wbd003_image` | An uploaded image, the user's | `user_id`, `board_id` (where it was uploaded, nullable), `name`, `content_type`, `size_bytes`, `width`/`height` (upright, after EXIF), `storage_backend`/`storage_key` (the original), `preview_storage_backend`/`preview_storage_key` (null when the original is its own preview) |
+| `wbd004_file_blob` | Bytes of images, previews and pictures | `file_name`, `content_type`, `size_bytes`, `content` bytea; the row id is the storage key |
+
+Image bytes are never deleted yet.
+
+## The document
+
+```json
+{
+  "version": 1,
+  "items": [
+    { "id": "…", "type": "shape", "shape": "flowchart.decision", "x": 0, "y": 0, "w": 160, "h": 110,
+      "rotation": 0, "z": 3, "text": [ … ], "style": { "fill": "yellow", "align": "center" } },
+    { "id": "…", "type": "connector", "from": { "item": "…", "anchor": "auto" }, "to": { "x": 400, "y": 80 },
+      "routing": "elbow", "label": [ … ], "z": 4, "style": { "endArrow": "triangle" } }
+  ]
+}
+```
+
+- `version` is the format version (1); a change to the format ships a migration in the web.
+- Every item: `id` (a unique string), `type`, `x`, `y`, `w`, `h` (board units, w/h > 0), `rotation`
+  (0 ≤ r < 360), `z` (integer), optional `parent`, and its type's fields: `shape` and `sections` (shape), `from`, `to`,
+  `routing`, `label` (connector), `title`, `order` (frame), `direction`, `lanes` (swimlane), `image`, `name` (image), `points` (pen), `text` and `style`. Connectors and groups
+  have no box; groups have no `text` or `style`, and their members are the items that name them as `parent` (MCP
+  takes `members` when it creates one).
+- Rich text is an array of Notes blocks (see [Overview](overview.md#items)); a plain string is read as plain text.
+- At most 50,000 items; the request carrying a whole document is capped at 16 MB.
+- Unknown types and fields are kept as they are.

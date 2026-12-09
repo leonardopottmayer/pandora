@@ -1,0 +1,103 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/overview.md)
+
+# Overview
+
+## Concepts
+
+| Concept | What it is |
+|---|---|
+| **Board** | A user's infinite canvas: a name, its document, a version that grows with every save, and a picture of it. Can be archived. |
+| **Template** | A board with `kind = template`: kept out of the board list, used to start new boards. Built-in ones come with the module. |
+| **Document** | `{ "version": 1, "items": [...] }`, the whole board as JSON. The canvas only draws it. |
+| **Item** | Anything on the board: `sticky`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
+| **Shape library** | A named set of shapes (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`); a shape is `library.name`. |
+| **Slide** | A frame, in present mode. |
+
+## Rules
+
+- **Unknown is kept.** An item of a type or shape the engine does not know, or a field it does not know, is kept as
+  it is and drawn as a placeholder, so a newer document never loses data in an older client.
+- **One document, one version.** The web saves the whole document with the version it read; a stale version is
+  refused (409 `Whiteboards.VersionConflict`). MCP edits items one by one and retries once on a conflict.
+- **Containers.** An item names its frame, group or swimlane with `parent`. Moving a container moves its contents;
+  deleting it deletes them and their connectors in one step. A frame has no parent; a swimlane's parent can only be a
+  frame; a connector's parent can only be a group; a group always has a member; no cycles.
+- **Connectors follow.** A connector's ends are attached to items or free; it has no box of its own. Deleting an item
+  deletes its connectors in the same step.
+- **Images belong to the user**, not to a board: any of their boards shows the same image id.
+- **Limits.** 50,000 items per board, 20,000 characters of text per item, 5,000 points per pen stroke, 20 lanes per
+  swimlane, 20 MB per image.
+
+## Items
+
+- **Text:** `text` is a subset of the Notes block format: `paragraph`, `bulleted`, `numbered` (lists nest in
+  `children`, 3 levels) and the marks bold, italic, underline, strike, code, link, color, highlight. A plain string is
+  read as plain text. `align` (left, center, right) is a style field. The web edits it with a TipTap editor of its own
+  (`components/text/`); the canvas draws it (`engine/textLayout.ts`).
+- **Sticky notes and shapes:** `fill`, `stroke`, `fontSize` and `align`; colors are the board palette (white, gray,
+  black, yellow, orange, red, pink, purple, blue, cyan, green, lime), mapped to the theme, or a `#rrggbb` hex.
+- **Shape libraries:** the catalog (names, default sizes and colors, sections) is `Domain/Shapes/shapes.json`, which
+  the engine's tests read too. Some shapes have **sections**, rich text by key next to the main `text`
+  (`uml.class`: `attributes`, `methods`; `er.entity`: `attributes`; `org.person`: `role`…), drawn in compartments
+  that share the height by their lines; a double-click edits the one under the pointer. "More shapes" opens the
+  libraries with a search; the last one used stays on the toolbar.
+- **Connectors:** ends are `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) or a free point
+  `{ x, y }`, never another connector. `routing` is `straight`, `curved` or `elbow`; `label` is rich text. Style:
+  `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` and `endArrow` (none, arrow,
+  triangle, circle, diamond, the open `triangle-open`, `circle-open`, `diamond-open` for UML, and the crow's foot
+  `er-one`, `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` for ER). With the select tool, hovering an item
+  shows its anchors; dragging from one draws a connector.
+- **Frames:** a box with a `title` (≤ 200 characters) and `style.fill` (a color or `none`), no rotation, drawn below
+  every other item. An item joins the frame its center is dropped in and leaves it when dragged out. A frame's
+  `order` sets its place as a slide; frames without one follow by position.
+- **Groups:** only `id`, `type`, `z` and an optional `parent`; the box is its members'. Ctrl+G and Ctrl+Shift+G.
+- **Swimlanes:** a pool with a `title`, a `direction` (`horizontal`: lanes are rows, `vertical`: columns) and `lanes`
+  (`{ title, size }`, sizes relative, so resizing the pool scales them). It holds the items dropped in its lanes; a
+  lane's items are found by position. Dragging the line between two lanes resizes them; a double-click renames the
+  pool or a lane.
+- **Images:** `image` (the id) and `name`. PNG, JPEG, GIF or WebP, measured upright (EXIF); a WebP preview of at most
+  1024 px is made for bigger ones, and the canvas loads the original only when drawing it bigger than that. Added by
+  the toolbar button, paste or drop; corner resize keeps proportions unless Shift is held.
+- **Pen:** `points` is a flat list `x0, y0, x1, y1, …` relative to the item's box (0 to 1), so resizing scales the
+  stroke; `stroke` and `strokeWidth`. The pen smooths while drawing and simplifies when the stroke ends; the eraser
+  removes whole strokes it touches.
+
+## Screens
+
+- **Board list** (`/whiteboards`): thumbnails (the board's picture), new board, rename, archive, delete; archived
+  boards apart.
+- **New board:** a gallery with blank, the built-in templates (Brainstorm, Retrospective, Kanban, Weekly plan,
+  Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram, Cross-functional flowchart; named by
+  the UI language) and the user's own, which are opened, renamed and deleted from there.
+- **Board** (`/whiteboards/:id`): the toolbar on the left, the style panel over the selection, the frames panel, the
+  minimap bottom right (shown or hidden, kept in the browser), the header with export, present and "Save as template".
+- **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
+  `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
+  elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
+- **Export** (Ctrl+Shift+E): the whole board, the selected frame or the selection, with a 40-unit margin, always in
+  the light theme. PNG at 1x, 2x or 4x (at most 8,192 px a side), transparent or not; SVG (images embedded); PDF (one
+  page per frame in presenting order, or one page).
+- **Present mode** (Ctrl+Enter): full screen, one frame at a time fit to the screen; →, ↓, Space, Page Down, Enter or a
+  click go forward, ←, ↑, Page Up, Backspace back, Home and End, Esc leaves; read-only, links open. The frames panel
+  reorders the slides by dragging.
+- **Picture:** the web keeps a PNG of the board (at most 2,048 px, light theme), taken when idle after saves (at most
+  once a minute), when a board opens with a stale one, and when leaving with one pending. It is the list's thumbnail
+  and what an agent sees.
+
+## Shortcuts
+
+`?` shows them on the board.
+
+| Keys | What |
+|---|---|
+| V, N, R, O, D, C, F, P, E | Select, sticky note, rectangle, ellipse, diamond, connector, frame, pen, eraser |
+| Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D | Copy, cut, paste, duplicate |
+| Ctrl+G, Ctrl+Shift+G | Group, ungroup |
+| Ctrl+], Ctrl+[, Ctrl+Shift+], Ctrl+Shift+[ | Forward, backward, to front, to back |
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+A, Delete, Enter | Select all, delete, edit text |
+| Arrows | Nudge |
+| Space (hold) | Pan |
+| +, −, 0, 1 | Zoom in, out, 100 %, fit |
+| Alt (hold) | No snapping |
+| Ctrl+Shift+E, Ctrl+Enter | Export, present |
