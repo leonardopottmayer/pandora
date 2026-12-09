@@ -21,8 +21,11 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
 {
     private const string Values =
         "Coordinates are board units (x to the right, y down; about pixels at 100% zoom). "
-        + "type: sticky (200x200 by default) or shape (160x100). "
-        + "shape: basic.rectangle, basic.rounded, basic.ellipse, basic.diamond, basic.triangle. "
+        + "type: sticky (200x200 by default) or shape. "
+        + "shape: library.name, from whiteboards_list_shape_libraries (basic, flowchart, org, mindmap, bpmn, uml, er), "
+        + "which gives each shape's default size and colors; basic.rectangle by default. "
+        + "sections: a shape's other texts by key, as { \"attributes\": \"id: int\nname: string\", \"methods\": \"save()\" } "
+        + "for uml.class (the list gives each shape's keys); text is its name. "
         + "Colors: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or #rrggbb. "
         + "text: a plain string (a line per paragraph) or rich-text blocks in Notes' format: paragraph, bulleted, "
         + "numbered (sub-items in children), runs { text, marks } (see pandora_guide(\"whiteboards\")). "
@@ -30,8 +33,12 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "type connector: no x, y, w or h; from and to are each { item, anchor } (anchor auto, top, right, bottom, "
         + "left) or a free point { x, y }; routing straight, curved or elbow; label is text like the above; stroke, "
         + "strokeWidth (s, m, l), dash (solid, dashed, dotted), startArrow and endArrow (none, arrow, triangle, circle, "
-        + "diamond). "
+        + "diamond, triangle-open, diamond-open, circle-open, and crow's feet er-one, er-zero-one, er-many, er-one-many, "
+        + "er-zero-many). "
         + "type frame: a titled box (800x600 by default) drawn under everything, with title and fill (a color or none); "
+        + "type swimlane: a titled pool (1200x600 by default) split into lanes, with title, direction (horizontal: lanes "
+        + "are rows; vertical: columns), lanes [{ title, size }] (sizes relative to each other, 1 each by default) and "
+        + "fill; items join it, or a lane, with parent (a lane is found by position); its parent can only be a frame. "
         + "type group: no x, y, w or h, its members make it; members lists items already on the board to put in it. An item joins a frame or group with parent (its id, or a "
         + "key of the same call); in update_items an empty parent takes it out. Positions stay board coordinates; moving "
         + "a frame moves what it holds. A frame has no parent; a connector's parent can only be a group. "
@@ -44,14 +51,20 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_add_items", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Adds sticky notes, shapes, connectors, frames, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
+    [Description("Adds sticky notes, shapes, connectors, frames, swimlanes, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
         + "Give an item a key and a connector of the same call can attach to it (from: { item: \"<key>\" }), or an item join it (parent: \"<key>\"). " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsAddedDto> AddAsync(Guid boardId, NewBoardItem[] items, CancellationToken ct = default) =>
         (await sender.Send(new AddBoardItemsCommand(new AddBoardItemsInput(UserId, boardId, items)), ct)).Unwrap();
 
+    [McpServerTool(Name = "whiteboards_list_shape_libraries", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists the shape libraries a board draws (basic, flowchart, org chart, mind map, BPMN, UML, ER): each shape's name, default size, "
+        + "text sections and colors; and the connector ends (UML, ER crow's feet, BPMN). Swimlanes are a type of their own (swimlane).")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
+    public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
+
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape or align; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape or align; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

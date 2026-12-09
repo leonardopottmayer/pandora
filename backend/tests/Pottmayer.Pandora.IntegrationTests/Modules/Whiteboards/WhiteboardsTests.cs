@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Pottmayer.Pandora.IntegrationTests.Support;
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Xunit;
@@ -144,8 +145,20 @@ public sealed class WhiteboardsTests : IAsyncLifetime
     {
         await AuthAsync("wbd-templates");
         var builtIn = await TemplatesAsync();
-        Assert.Equal(["brainstorm", "flowchart", "kanban", "retrospective", "weekly-plan"], builtIn.Select(t => t.Id));
+        Assert.Equal(
+            ["bpmn-process", "brainstorm", "cross-functional", "er-diagram", "flowchart", "kanban", "mind-map", "org-chart",
+                "retrospective", "uml-class", "weekly-plan"],
+            builtIn.Select(t => t.Id));
         Assert.All(builtIn, t => Assert.True(t.BuiltIn && t.ItemCount > 0));
+        // Every built-in one makes a valid board, and draws only shapes the web knows (spec Q7 D3).
+        foreach (var t in builtIn)
+        {
+            var made = await CreateFromAsync(t.Name, t.Id);
+            foreach (var item in made.Document.GetProperty("items").EnumerateArray())
+                if (item.TryGetProperty("shape", out var shape))
+                    Assert.True(ShapeCatalog.Find(shape.GetString()) is not null, $"{t.Id}: {shape.GetString()}");
+        }
+
 
         var kanban = await CreateFromAsync("Sprint", "kanban");
         Assert.Equal(builtIn.Single(t => t.Id == "kanban").ItemCount, kanban.ItemCount);

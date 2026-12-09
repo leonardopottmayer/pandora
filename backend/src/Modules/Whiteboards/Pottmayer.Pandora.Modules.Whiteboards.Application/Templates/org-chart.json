@@ -1,0 +1,272 @@
+{
+  "name": {
+    "en": "Org chart",
+    "pt-BR": "Organograma"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "ceo",
+        "x": 340,
+        "y": 0,
+        "text": "Name",
+        "sections": {
+          "role": "Chief executive"
+        },
+        "fill": "blue"
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "cto",
+        "x": 0,
+        "y": 200,
+        "text": "Name",
+        "sections": {
+          "role": "Technology"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "cfo",
+        "x": 340,
+        "y": 200,
+        "text": "Name",
+        "sections": {
+          "role": "Finance"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "coo",
+        "x": 680,
+        "y": 200,
+        "text": "Name",
+        "sections": {
+          "role": "Operations"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.team",
+        "key": "dev",
+        "x": 10,
+        "y": 400,
+        "text": "Engineering team"
+      },
+      {
+        "type": "shape",
+        "shape": "org.vacancy",
+        "key": "open",
+        "x": 680,
+        "y": 400,
+        "text": "Open position",
+        "sections": {
+          "role": "Operations analyst"
+        }
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "cto",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "cfo",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "coo",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "cto",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "dev",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "coo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "open",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "dash": "dashed",
+        "endArrow": "none"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "ceo",
+        "x": 340,
+        "y": 0,
+        "text": "Nome",
+        "sections": {
+          "role": "Diretor executivo"
+        },
+        "fill": "blue"
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "cto",
+        "x": 0,
+        "y": 200,
+        "text": "Nome",
+        "sections": {
+          "role": "Tecnologia"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "cfo",
+        "x": 340,
+        "y": 200,
+        "text": "Nome",
+        "sections": {
+          "role": "Financeiro"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.person",
+        "key": "coo",
+        "x": 680,
+        "y": 200,
+        "text": "Nome",
+        "sections": {
+          "role": "Operações"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "org.team",
+        "key": "dev",
+        "x": 10,
+        "y": 400,
+        "text": "Time de engenharia"
+      },
+      {
+        "type": "shape",
+        "shape": "org.vacancy",
+        "key": "open",
+        "x": 680,
+        "y": 400,
+        "text": "Vaga aberta",
+        "sections": {
+          "role": "Analista de operações"
+        }
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "cto",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "cfo",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ceo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "coo",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "cto",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "dev",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "coo",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "open",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "dash": "dashed",
+        "endArrow": "none"
+      }
+    ]
+  }
+}

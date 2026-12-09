@@ -450,6 +450,59 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Whiteboards_tools_list_the_shape_libraries_and_draw_an_er_and_a_uml_diagram()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var libraries = await client.CallToolAsync("whiteboards_list_shape_libraries");
+        Assert.NotEqual(true, libraries.IsError);
+        var byName = libraries.StructuredContent!.Value.GetProperty("libraries").EnumerateArray()
+            .ToDictionary(l => l.GetProperty("name").GetString()!, l => l.GetProperty("shapes"));
+        Assert.Equal(["basic", "flowchart", "org", "mindmap", "bpmn", "uml", "er"], byName.Keys);
+        var entity = byName["er"].EnumerateArray().Single(s => s.GetProperty("name").GetString() == "er.entity");
+        Assert.Equal("attributes", Assert.Single(entity.GetProperty("sections").EnumerateArray()).GetString());
+        Assert.Contains("er-zero-many", libraries.StructuredContent!.Value.GetProperty("connectorEnds").EnumerateArray().Select(e => e.GetString()));
+
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Model" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "shape", shape = "er.entity", x = 0, y = 0, text = "Customer", key = "c", sections = new { attributes = "PK id\nname" } },
+                new { type = "shape", shape = "er.entity", x = 400, y = 0, text = "Order", key = "o", sections = new { attributes = "PK id" } },
+                new { type = "connector", from = new { item = "c" }, to = new { item = "o" }, startArrow = "er-one", endArrow = "er-zero-many" },
+                new { type = "shape", shape = "uml.class", x = 0, y = 300, text = "Animal", key = "a", sections = new { methods = "+ speak()" } },
+                new { type = "shape", shape = "uml.class", x = 0, y = 600, text = "Dog", key = "d" },
+                new { type = "connector", from = new { item = "d" }, to = new { item = "a" }, endArrow = "triangle-open" },
+                new { type = "swimlane", x = 800, y = 0, title = "Flow", lanes = new[] { new { title = "A" }, new { title = "B" } }, key = "pool" },
+                new { type = "shape", shape = "bpmn.task", x = 900, y = 50, text = "Do", parent = "pool" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var bad = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[] { new { type = "shape", shape = "uml.class", x = 0, y = 0, sections = new { role = "x" } } },
+        });
+        Assert.True(bad.IsError);
+
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        var items = read.StructuredContent!.Value.GetProperty("items").EnumerateArray().ToList();
+        var customer = items.Single(i => i.GetProperty("plainText").GetString()!.StartsWith("Customer", StringComparison.Ordinal));
+        Assert.Equal("Customer\nattributes: PK id; name", customer.GetProperty("plainText").GetString());
+        Assert.Equal(200, customer.GetProperty("w").GetDouble());
+        Assert.Equal(2, customer.GetProperty("sections").GetProperty("attributes").GetArrayLength());
+        var ends = items.Where(i => i.GetProperty("type").GetString() == "connector")
+            .Select(i => i.GetProperty("style").GetProperty("endArrow").GetString());
+        Assert.Equal(["er-zero-many", "triangle-open"], ends);
+        var pool = items.Single(i => i.GetProperty("type").GetString() == "swimlane");
+        Assert.Equal(["A", "B"], pool.GetProperty("lanes").EnumerateArray().Select(l => l.GetProperty("title").GetString()));
+        Assert.Equal(pool.GetProperty("id").GetString(),
+            items.Single(i => i.GetProperty("shape").ValueKind == JsonValueKind.String && i.GetProperty("shape").GetString() == "bpmn.task").GetProperty("parent").GetString());
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

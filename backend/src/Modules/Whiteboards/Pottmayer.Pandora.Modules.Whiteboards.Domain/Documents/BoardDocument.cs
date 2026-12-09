@@ -9,8 +9,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
-/// the fields every item has, the shared <c>text</c> slot (<see cref="BoardText"/>), connectors
-/// (<see cref="BoardConnectors"/>), frames and groups (<see cref="BoardContainers"/>) and images and pen strokes
+/// the fields every item has, the shared <c>text</c> slot and a shape's <c>sections</c> (<see cref="BoardText"/>), connectors
+/// (<see cref="BoardConnectors"/>), frames, swimlanes and groups (<see cref="BoardContainers"/>) and images and pen strokes
 /// (<see cref="BoardMedia"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
 /// </summary>
 public static class BoardDocument
@@ -76,8 +76,12 @@ public static class BoardDocument
                     return BoardErrors.InvalidDocument($"items[{i}].{field} must be positive");
             if (item["text"] is { } text && BoardText.Check(text) is { } problem)
                 return BoardErrors.InvalidDocument($"items[{i}].text: {problem}");
+            if (item["sections"] is { } sections && BoardText.CheckSections(sections) is { } sectionsProblem)
+                return BoardErrors.InvalidDocument($"items[{i}].sections: {sectionsProblem}");
             if (type == BoardContainers.Frame && BoardContainers.CheckFrame(item) is { } frameProblem)
                 return BoardErrors.InvalidDocument($"items[{i}] (frame {id}) {frameProblem}");
+            if (type == BoardContainers.Swimlane && BoardContainers.CheckSwimlane(item) is { } poolProblem)
+                return BoardErrors.InvalidDocument($"items[{i}] (swimlane {id}) {poolProblem}");
             if (type == BoardMedia.Image && BoardMedia.CheckImage(item) is { } imageProblem)
                 return BoardErrors.InvalidDocument($"items[{i}] (image {id}) {imageProblem}");
             if (type == BoardMedia.Pen && BoardMedia.CheckPen(item) is { } penProblem)

@@ -55,6 +55,45 @@ public static class BoardText
         return problem ?? (chars > MaxChars ? $"it is longer than {MaxChars} characters" : null);
     }
 
+    /// <summary>The first problem of a shape's <c>sections</c> (spec Q7 D1): an object of texts by key.</summary>
+    public static string? CheckSections(JsonNode? sections)
+    {
+        if (sections is not JsonObject byKey) return "it must be an object of texts by section";
+        foreach (var (key, text) in byKey)
+            if (Check(text) is { } problem) return $"{key}: {problem}";
+        return null;
+    }
+
+    /// <summary>
+    /// An agent's sections for a shape: each a string or blocks, and only the keys the shape has. Merged into
+    /// <paramref name="into"/> (an empty text removes its section).
+    /// </summary>
+    public static Error? ReadSections(IReadOnlyDictionary<string, JsonNode> sections, ShapeInfo? shape, JsonObject into)
+    {
+        foreach (var (key, value) in sections)
+        {
+            if (shape is null || !shape.SectionKeys.Contains(key))
+                return BoardErrors.InvalidItem(shape is { SectionKeys.Count: > 0 }
+                    ? $"section {key}: {shape.Name} has the sections {string.Join(", ", shape.SectionKeys)}"
+                    : $"section {key}: the shape has no sections besides its text");
+            var text = Read(value);
+            if (!text.IsSuccess) return text.Errors[0];
+            if (text.Value!.Count == 0) into.Remove(key);
+            else into[key] = text.Value;
+        }
+
+        return null;
+    }
+
+    /// <summary>A shape's sections as plain text, one per line as <c>key: text</c>, after its main text.</summary>
+    public static string PlainTextWithSections(JsonNode? text, JsonNode? sections)
+    {
+        var plain = PlainText(text);
+        if (sections is not JsonObject byKey || byKey.Count == 0) return plain;
+        var lines = string.Join('\n', byKey.Select(s => $"{s.Key}: {PlainText(s.Value).Replace("\n", "; ")}"));
+        return plain.Length == 0 ? lines : plain + "\n" + lines;
+    }
+
     /// <summary>The text with list markers (<c>- </c>, <c>1. </c>, two spaces per level), marks dropped.</summary>
     public static string PlainText(JsonNode? text)
     {

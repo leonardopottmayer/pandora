@@ -10,7 +10,9 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 /// an uploaded image) or a pen stroke (<paramref name="Points"/>, see <see cref="BoardMedia"/>). Text (and a connector's label) is a plain
 /// string or rich-text blocks (<see cref="BoardText"/>). <paramref name="Key"/> names the item within one add call, so a
 /// connector's end or another item's <paramref name="Parent"/> of the same call can name it before it has an id.
-/// <paramref name="Members"/> puts items already on the board into a new group.
+/// <paramref name="Members"/> puts items already on the board into a new group. <paramref name="Sections"/> are a
+/// shape's texts besides its main one (Q7 D1); <paramref name="Lanes"/> and <paramref name="Direction"/> make a
+/// swimlane (Q7 D2).
 /// </summary>
 public sealed record NewBoardItem(
     string Type, string? Shape = null, double? X = null, double? Y = null, double? W = null, double? H = null,
@@ -18,18 +20,22 @@ public sealed record NewBoardItem(
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null,
-    string? Image = null, IReadOnlyList<double>? Points = null);
+    string? Image = null, IReadOnlyList<double>? Points = null, IReadOnlyDictionary<string, JsonNode>? Sections = null,
+    IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
-/// group; an empty string takes it out.
+/// group; an empty string takes it out. <paramref name="Sections"/> sets a shape's sections by key (an empty text
+/// removes one); <paramref name="Lanes"/> replaces a swimlane's lanes.
 /// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
     JsonNode? Text = null, string? Fill = null, string? Stroke = null, string? Shape = null, string? Align = null,
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
-    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null);
+    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null,
+    IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
+    string? Direction = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -46,10 +52,6 @@ public static partial class BoardItems
 
     /// <summary>How text lines up in its item.</summary>
     public static readonly IReadOnlyList<string> Alignments = ["left", "center", "right"];
-
-    /// <summary>The basic shapes every board knows (spec Q1); other libraries come later.</summary>
-    public static readonly IReadOnlyList<string> BasicShapes =
-        ["basic.rectangle", "basic.rounded", "basic.ellipse", "basic.diamond", "basic.triangle"];
 
     /// <summary>
     /// Adds the items on top of the others and returns their new ids, in the order sent. <paramref name="images"/> are
@@ -78,10 +80,14 @@ public static partial class BoardItems
                 return Fail<IReadOnlyList<string>>("members are for groups");
             if (n.Image is not null && n.Type != BoardMedia.Image) return Fail<IReadOnlyList<string>>("image is for images");
             if (n.Points is not null && n.Type != BoardMedia.Pen) return Fail<IReadOnlyList<string>>("points are for pen strokes");
+            if (n.Sections is not null && n.Type != Shape) return Fail<IReadOnlyList<string>>("sections are for shapes");
+            if ((n.Lanes is not null || n.Direction is not null) && n.Type != BoardContainers.Swimlane)
+                return Fail<IReadOnlyList<string>>("lanes and direction are for swimlanes");
             var built = n.Type switch
             {
                 BoardConnectors.Type => NewConnector(n, ids[i], ++z, keys),
                 BoardContainers.Frame => NewFrame(n, ids[i], ++z, ++frames),
+                BoardContainers.Swimlane => NewSwimlane(n, ids[i], ++z),
                 BoardContainers.Group => NewGroup(n, ids[i], ++z),
                 BoardMedia.Image => NewImage(n, ids[i], ++z, images),
                 BoardMedia.Pen => NewPen(n, ids[i], ++z),
@@ -112,7 +118,7 @@ public static partial class BoardItems
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
         if (n.Type is not (Sticky or Shape))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame, group, image or pen");
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame, swimlane, group, image or pen");
         if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
@@ -122,8 +128,10 @@ public static partial class BoardItems
         if (sticky && n.Shape is not null) return Fail<JsonObject>("a sticky note has no shape");
         if (sticky && n.Stroke is not null) return Fail<JsonObject>("a sticky note has no stroke");
 
-        var style = new JsonObject { ["fill"] = n.Fill ?? (sticky ? "yellow" : "white") };
-        if (!sticky) style["stroke"] = n.Stroke ?? "gray";
+        // A catalog shape brings its size and colors (Q7 D3); one outside it keeps the basic defaults.
+        var info = sticky ? null : ShapeCatalog.Find(n.Shape ?? "basic.rectangle");
+        var style = new JsonObject { ["fill"] = n.Fill ?? (sticky ? "yellow" : info?.Fill ?? "white") };
+        if (!sticky) style["stroke"] = n.Stroke ?? info?.Stroke ?? "gray";
         style["fontSize"] = "m";
         if (n.Align is not null) style["align"] = n.Align;
         var text = n.Text is null ? Result<JsonArray>.Success([]) : BoardText.Read(n.Text);
@@ -135,14 +143,21 @@ public static partial class BoardItems
             ["type"] = n.Type,
             ["x"] = x,
             ["y"] = y,
-            ["w"] = n.W ?? (sticky ? 200 : 160),
-            ["h"] = n.H ?? (sticky ? 200 : 100),
+            ["w"] = n.W ?? (sticky ? 200 : info?.W ?? 160),
+            ["h"] = n.H ?? (sticky ? 200 : info?.H ?? 100),
             ["rotation"] = 0,
             ["z"] = z,
             ["style"] = style,
             ["text"] = text.Value,
         };
         if (!sticky) item["shape"] = n.Shape ?? "basic.rectangle";
+        if (n.Sections is { Count: > 0 })
+        {
+            var sections = new JsonObject();
+            if (BoardText.ReadSections(n.Sections, info, sections) is { } problem) return Result<JsonObject>.Failure([problem]);
+            if (sections.Count > 0) item["sections"] = sections;
+        }
+
         return Result<JsonObject>.Success(item);
     }
 
@@ -210,6 +225,30 @@ public static partial class BoardItems
         };
         if (n.Order is { } order) item["order"] = order;
         return Result<JsonObject>.Success(item);
+    }
+
+    private static Result<JsonObject> NewSwimlane(NewBoardItem n, string id, double z)
+    {
+        if (n.X is not { } x || n.Y is not { } y) return Fail<JsonObject>("a swimlane needs x and y");
+        if (n.Shape is not null || n.Text is not null || n.Stroke is not null || n.Align is not null || n.Order is not null
+            || n.From is not null || n.To is not null || n.Label is not null)
+            return Fail<JsonObject>("a swimlane has a title, a direction, lanes and a fill; it holds items through their parent");
+        var item = new JsonObject
+        {
+            ["id"] = id,
+            ["type"] = BoardContainers.Swimlane,
+            ["x"] = x,
+            ["y"] = y,
+            ["w"] = n.W ?? 1200,
+            ["h"] = n.H ?? 600,
+            ["rotation"] = 0,
+            ["z"] = z,
+            ["title"] = n.Title ?? string.Empty,
+            ["direction"] = n.Direction ?? "horizontal",
+            ["lanes"] = BoardContainers.LanesNode(n.Lanes ?? [new SwimlaneLane("Lane 1"), new SwimlaneLane("Lane 2")]),
+            ["style"] = new JsonObject { ["fill"] = n.Fill ?? "white" },
+        };
+        return BoardContainers.CheckSwimlane(item) is { } problem ? Fail<JsonObject>(problem) : Result<JsonObject>.Success(item);
     }
 
     private static Result<JsonObject> NewGroup(NewBoardItem n, string id, double z)
@@ -291,11 +330,17 @@ public static partial class BoardItems
         var type = BoardDocument.AsString(item["type"]);
         if (type is BoardMedia.Image or BoardMedia.Pen) return UpdateMedia(item, type, c);
         var frame = type == BoardContainers.Frame;
-        if ((c.Title is not null || c.Order is not null) && !frame) return BoardErrors.InvalidItem($"{c.Id} is not a frame");
+        var pool = type == BoardContainers.Swimlane;
+        if (c.Order is not null && !frame) return BoardErrors.InvalidItem($"{c.Id} is not a frame");
+        if (c.Title is not null && !frame && !pool) return BoardErrors.InvalidItem($"{c.Id} is not a frame or a swimlane");
+        if ((c.Lanes is not null || c.Direction is not null) && !pool) return BoardErrors.InvalidItem($"{c.Id} is not a swimlane");
+        if (c.Sections is not null && type != Shape) return BoardErrors.InvalidItem($"{c.Id} is not a shape");
         if (frame && (c.Rotation is not null || c.Text is not null || c.Align is not null))
             return BoardErrors.InvalidItem($"{c.Id} is a frame: change its box, title, fill or order");
-        // A frame carries what is in it (Q4 D2: members keep board coordinates).
-        if (frame)
+        if (pool && (c.Rotation is not null || c.Text is not null || c.Align is not null))
+            return BoardErrors.InvalidItem($"{c.Id} is a swimlane: change its box, title, direction, lanes or fill");
+        // A frame or a swimlane carries what is in it (Q4 D2: members keep board coordinates).
+        if (frame || pool)
         {
             var dx = c.X is { } toX && BoardDocument.IsNumber(item["x"], out var fromX) ? toX - fromX : 0;
             var dy = c.Y is { } toY && BoardDocument.IsNumber(item["y"], out var fromY) ? toY - fromY : 0;
@@ -309,6 +354,8 @@ public static partial class BoardItems
             }
 
             if (c.Order is { } order) item["order"] = order;
+            if (c.Direction is not null) item["direction"] = c.Direction;
+            if (c.Lanes is not null) item["lanes"] = BoardContainers.LanesNode(c.Lanes);
         }
 
         if (c.From is not null || c.To is not null || c.Routing is not null || c.Label is not null || c.StrokeWidth is not null
@@ -330,8 +377,16 @@ public static partial class BoardItems
         }
 
         if (c.Shape is not null) item["shape"] = c.Shape;
+        if (c.Sections is not null)
+        {
+            if (item["sections"] is not JsonObject sections) item["sections"] = sections = new JsonObject();
+            if (BoardText.ReadSections(c.Sections, ShapeCatalog.Find(BoardDocument.AsString(item["shape"])), sections) is { } problem)
+                return problem;
+            if (sections.Count == 0) item.Remove("sections");
+        }
+
         SetStyle(item, ("fill", c.Fill), ("stroke", c.Stroke), ("align", c.Align));
-        return null;
+        return pool ? BoardContainers.CheckSwimlane(item) is { } poolProblem ? BoardErrors.InvalidItem($"{c.Id}: {poolProblem}") : null : null;
     }
 
     private static Error? UpdateMedia(JsonObject item, string type, BoardItemChange c)

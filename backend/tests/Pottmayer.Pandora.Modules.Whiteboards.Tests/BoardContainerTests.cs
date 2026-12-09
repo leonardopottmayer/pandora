@@ -37,7 +37,7 @@ public sealed class BoardContainerTests
 
     [Theory]
     [InlineData(""","parent":"nope" """, "", "parent nope is not on the board")]
-    [InlineData(""","parent":"b" """, "", "parent b is not a frame or a group")]
+    [InlineData(""","parent":"b" """, "", "parent b is not a frame, a swimlane or a group")]
     [InlineData("", ""","parent":"g" """, "a frame has no parent")]
     [InlineData(""","parent":"g" """, ""","rotation":5""", "a frame is not rotated")]
     public void Bad_parents_and_frames_are_refused(string onA, string onFrame, string problem)

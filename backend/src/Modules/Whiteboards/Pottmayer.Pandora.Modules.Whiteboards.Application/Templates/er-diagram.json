@@ -1,0 +1,178 @@
+{
+  "name": {
+    "en": "ER diagram",
+    "pt-BR": "Diagrama ER"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "customer",
+        "x": 0,
+        "y": 0,
+        "text": "Customer",
+        "sections": {
+          "attributes": "PK id\nname\nemail"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "order",
+        "x": 400,
+        "y": 0,
+        "text": "Order",
+        "sections": {
+          "attributes": "PK id\nFK customer_id\ndate"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "line",
+        "x": 400,
+        "y": 280,
+        "h": 160,
+        "text": "Order line",
+        "sections": {
+          "attributes": "PK id\nFK order_id\nFK product_id\nquantity"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "product",
+        "x": 0,
+        "y": 280,
+        "text": "Product",
+        "sections": {
+          "attributes": "PK id\nname\nprice"
+        }
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-zero-many"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "line",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-one-many"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "product"
+        },
+        "to": {
+          "item": "line"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-zero-many"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "customer",
+        "x": 0,
+        "y": 0,
+        "text": "Cliente",
+        "sections": {
+          "attributes": "PK id\nname\nemail"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "order",
+        "x": 400,
+        "y": 0,
+        "text": "Pedido",
+        "sections": {
+          "attributes": "PK id\nFK customer_id\ndate"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "line",
+        "x": 400,
+        "y": 280,
+        "h": 160,
+        "text": "Item do pedido",
+        "sections": {
+          "attributes": "PK id\nFK order_id\nFK product_id\nquantity"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "er.entity",
+        "key": "product",
+        "x": 0,
+        "y": 280,
+        "text": "Produto",
+        "sections": {
+          "attributes": "PK id\nname\nprice"
+        }
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-zero-many"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "line",
+          "anchor": "top"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-one-many"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "product"
+        },
+        "to": {
+          "item": "line"
+        },
+        "routing": "elbow",
+        "startArrow": "er-one",
+        "endArrow": "er-zero-many"
+      }
+    ]
+  }
+}

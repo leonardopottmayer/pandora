@@ -15,7 +15,15 @@ public static class BoardConnectors
 
     public static readonly IReadOnlyList<string> Anchors = ["auto", "top", "right", "bottom", "left"];
     public static readonly IReadOnlyList<string> Routings = ["straight", "curved", "elbow"];
-    public static readonly IReadOnlyList<string> Arrows = ["none", "arrow", "triangle", "circle", "diamond"];
+    /// <summary>
+    /// Connector ends: the basic heads, the open ones of UML and BPMN (Q7) and crow's feet for ER (one, zero or one,
+    /// many, one or many, zero or many).
+    /// </summary>
+    public static readonly IReadOnlyList<string> Arrows =
+    [
+        "none", "arrow", "triangle", "circle", "diamond", "triangle-open", "diamond-open", "circle-open",
+        "er-one", "er-zero-one", "er-many", "er-one-many", "er-zero-many",
+    ];
     public static readonly IReadOnlyList<string> Widths = ["s", "m", "l"];
     public static readonly IReadOnlyList<string> Dashes = ["solid", "dashed", "dotted"];
 
@@ -42,7 +50,7 @@ public static class BoardConnectors
             if (!OneOf(style["strokeWidth"], Widths)) return "strokeWidth must be s, m or l";
             if (!OneOf(style["dash"], Dashes)) return "dash must be solid, dashed or dotted";
             foreach (var arrow in new[] { "startArrow", "endArrow" })
-                if (!OneOf(style[arrow], Arrows)) return $"{arrow} must be none, arrow, triangle, circle or diamond";
+                if (!OneOf(style[arrow], Arrows)) return $"{arrow} must be one of {string.Join(", ", Arrows)}";
         }
 
         return item["label"] is { } label && BoardText.Check(label) is { } bad ? $"label: {bad}" : null;

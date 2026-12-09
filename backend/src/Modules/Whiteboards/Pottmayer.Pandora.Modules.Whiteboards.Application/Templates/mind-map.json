@@ -1,0 +1,372 @@
+{
+  "name": {
+    "en": "Mind map",
+    "pt-BR": "Mapa mental"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "mindmap.root",
+        "key": "root",
+        "x": 400,
+        "y": 300,
+        "text": "Main idea"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "a",
+        "x": 80,
+        "y": 120,
+        "text": "Goals"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "b",
+        "x": 80,
+        "y": 480,
+        "text": "Ideas"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "c",
+        "x": 760,
+        "y": 120,
+        "text": "Questions"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "d",
+        "x": 760,
+        "y": 480,
+        "text": "Next steps"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "a1",
+        "x": -120,
+        "y": 60,
+        "text": "First goal"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "a2",
+        "x": -120,
+        "y": 200,
+        "text": "Second goal"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "d1",
+        "x": 1000,
+        "y": 420,
+        "text": "Who does what"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "d2",
+        "x": 1000,
+        "y": 560,
+        "text": "By when"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "b",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "c",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "a",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a1",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "a",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a2",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "d",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d1",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "d",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d2",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "mindmap.root",
+        "key": "root",
+        "x": 400,
+        "y": 300,
+        "text": "Ideia central"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "a",
+        "x": 80,
+        "y": 120,
+        "text": "Objetivos"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "b",
+        "x": 80,
+        "y": 480,
+        "text": "Ideias"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "c",
+        "x": 760,
+        "y": 120,
+        "text": "Perguntas"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.topic",
+        "key": "d",
+        "x": 760,
+        "y": 480,
+        "text": "Próximos passos"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "a1",
+        "x": -120,
+        "y": 60,
+        "text": "Primeiro objetivo"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "a2",
+        "x": -120,
+        "y": 200,
+        "text": "Segundo objetivo"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "d1",
+        "x": 1000,
+        "y": 420,
+        "text": "Quem faz o quê"
+      },
+      {
+        "type": "shape",
+        "shape": "mindmap.subtopic",
+        "key": "d2",
+        "x": 1000,
+        "y": 560,
+        "text": "Até quando"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "b",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "c",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "root",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "a",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a1",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "a",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "a2",
+          "anchor": "right"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "d",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d1",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "d",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "d2",
+          "anchor": "left"
+        },
+        "routing": "curved",
+        "endArrow": "none"
+      }
+    ]
+  }
+}

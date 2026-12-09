@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 
@@ -52,7 +53,9 @@ public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, I
 
 /// <param name="Shape">The shape's library name; null for other types.</param>
 /// <param name="Text">The rich-text blocks as stored; null when the item holds no text.</param>
-/// <param name="PlainText">The same text without marks, lists as <c>- </c> and <c>1. </c>.</param>
+/// <param name="PlainText">The same text without marks, lists as <c>- </c> and <c>1. </c>; a shape's sections follow, one per line as <c>key: text</c>.</param>
+/// <param name="Sections">A shape's other texts by section (a UML class's attributes and methods…), as stored.</param>
+/// <param name="Lanes">A swimlane's lanes, <c>{ title, size }</c> (sizes relative to each other), and <paramref name="Direction"/>.</param>
 /// <param name="X">Null for a connector, which has no place of its own (likewise Y, W, H and Rotation).</param>
 /// <param name="From">A connector's ends, as stored: <c>{ item, anchor }</c> or <c>{ x, y }</c>; null for other types.</param>
 /// <param name="Style">A connector's line: stroke, strokeWidth, dash, startArrow, endArrow; null for other types.</param>
@@ -63,7 +66,23 @@ public sealed record BoardItemTextDto(
     string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
     JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
-    double? Order = null, string? Image = null, string? Name = null, int? PointCount = null);
+    double? Order = null, string? Image = null, string? Name = null, int? PointCount = null, JsonNode? Sections = null,
+    JsonNode? Lanes = null, string? Direction = null);
+
+/// <summary>The shape libraries (spec Q7) and the connector ends an agent can use.</summary>
+public sealed record ShapeLibrariesDto(IReadOnlyList<ShapeLibraryDto> Libraries, IReadOnlyList<string> ConnectorEnds)
+{
+    public static ShapeLibrariesDto Current() => new(
+        [.. ShapeCatalog.Shapes.GroupBy(s => s.Library).Select(g => new ShapeLibraryDto(g.Key,
+            [.. g.Select(s => new ShapeDto(s.Name, s.W, s.H, s.SectionKeys, s.Fill ?? "white", s.Stroke ?? "gray"))]))],
+        BoardConnectors.Arrows);
+}
+
+public sealed record ShapeLibraryDto(string Name, IReadOnlyList<ShapeDto> Shapes);
+
+/// <param name="Sections">Its texts besides the main one, by key (<c>sections</c> in add_items).</param>
+/// <param name="Fill">Its default fill, and <paramref name="Stroke"/> its default outline.</param>
+public sealed record ShapeDto(string Name, double W, double H, IReadOnlyList<string> Sections, string Fill, string Stroke);
 
 /// <summary>An uploaded image: its id goes in an image item's <c>image</c> field.</summary>
 public sealed record BoardImageDto(Guid Id, string Name, int Width, int Height)

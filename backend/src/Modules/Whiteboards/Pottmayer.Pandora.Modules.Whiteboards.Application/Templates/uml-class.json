@@ -1,0 +1,244 @@
+{
+  "name": {
+    "en": "UML class diagram",
+    "pt-BR": "Diagrama de classes UML"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "customer",
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 170,
+        "text": "Customer",
+        "sections": {
+          "attributes": "- id: Guid\n- name: string\n- email: string",
+          "methods": "+ placeOrder(): Order"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "order",
+        "x": 420,
+        "y": 0,
+        "w": 220,
+        "h": 170,
+        "text": "Order",
+        "sections": {
+          "attributes": "- id: Guid\n- date: DateTime\n- total: decimal",
+          "methods": "+ addItem(product, qty)\n+ pay()"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "item",
+        "x": 420,
+        "y": 300,
+        "w": 220,
+        "h": 140,
+        "text": "OrderItem",
+        "sections": {
+          "attributes": "- quantity: int\n- price: decimal",
+          "methods": "+ subtotal(): decimal"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.interface",
+        "key": "payable",
+        "x": 800,
+        "y": 10,
+        "w": 200,
+        "h": 110,
+        "text": "Payable",
+        "sections": {
+          "methods": "+ pay()"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.note",
+        "key": "note",
+        "x": 0,
+        "y": 300,
+        "w": 200,
+        "h": 100,
+        "text": "An order holds its items: they go with it."
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "straight",
+        "endArrow": "arrow",
+        "label": "places"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "item",
+          "anchor": "top"
+        },
+        "routing": "straight",
+        "startArrow": "diamond",
+        "endArrow": "none",
+        "label": "1..*"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order"
+        },
+        "to": {
+          "item": "payable"
+        },
+        "routing": "straight",
+        "dash": "dashed",
+        "endArrow": "triangle-open"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "note"
+        },
+        "to": {
+          "item": "item"
+        },
+        "routing": "straight",
+        "dash": "dotted",
+        "endArrow": "none"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "customer",
+        "x": 0,
+        "y": 0,
+        "w": 220,
+        "h": 170,
+        "text": "Customer",
+        "sections": {
+          "attributes": "- id: Guid\n- name: string\n- email: string",
+          "methods": "+ placeOrder(): Order"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "order",
+        "x": 420,
+        "y": 0,
+        "w": 220,
+        "h": 170,
+        "text": "Order",
+        "sections": {
+          "attributes": "- id: Guid\n- date: DateTime\n- total: decimal",
+          "methods": "+ addItem(product, qty)\n+ pay()"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.class",
+        "key": "item",
+        "x": 420,
+        "y": 300,
+        "w": 220,
+        "h": 140,
+        "text": "OrderItem",
+        "sections": {
+          "attributes": "- quantity: int\n- price: decimal",
+          "methods": "+ subtotal(): decimal"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.interface",
+        "key": "payable",
+        "x": 800,
+        "y": 10,
+        "w": 200,
+        "h": 110,
+        "text": "Payable",
+        "sections": {
+          "methods": "+ pay()"
+        }
+      },
+      {
+        "type": "shape",
+        "shape": "uml.note",
+        "key": "note",
+        "x": 0,
+        "y": 300,
+        "w": 200,
+        "h": 100,
+        "text": "Um pedido contém seus itens: eles vão junto com ele."
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "straight",
+        "endArrow": "arrow",
+        "label": "faz"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "item",
+          "anchor": "top"
+        },
+        "routing": "straight",
+        "startArrow": "diamond",
+        "endArrow": "none",
+        "label": "1..*"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order"
+        },
+        "to": {
+          "item": "payable"
+        },
+        "routing": "straight",
+        "dash": "dashed",
+        "endArrow": "triangle-open"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "note"
+        },
+        "to": {
+          "item": "item"
+        },
+        "routing": "straight",
+        "dash": "dotted",
+        "endArrow": "none"
+      }
+    ]
+  }
+}

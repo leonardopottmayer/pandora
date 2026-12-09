@@ -16,10 +16,10 @@ call changes only the items it names; the user may have the board open, and thei
 | type | Default size | Fields |
 |---|---|---|
 | `sticky` | 200 × 200 | `text`, `fill` (yellow by default) |
-| `shape` | 160 × 100 | `shape`, `text`, `fill` (white), `stroke` (gray) |
+| `shape` | the shape's own (160 × 100 for `basic.*`) | `shape`, `text`, `sections`, `fill`, `stroke` |
 
-Shapes: `basic.rectangle` (default), `basic.rounded`, `basic.ellipse`, `basic.diamond`,
-`basic.triangle`. More libraries come later; names are always `library.name`.
+Shapes are named `library.name`: `basic.rectangle` (the default), `basic.rounded`, `basic.ellipse`,
+`basic.diamond`, `basic.triangle`, and the libraries in "Shape libraries" below.
 
 Both types also take `align`: `left`, `center` (default) or `right`.
 
@@ -59,8 +59,8 @@ the items it is attached to when they move.
 - `routing`: `straight` (default), `curved` or `elbow` (horizontal and vertical segments).
 - `label`: text, like an item's `text` (a string or blocks), drawn on the middle of the line.
 - Line: `stroke` (a color, gray by default), `strokeWidth` (`s`, `m`, `l`), `dash` (`solid`, `dashed`,
-  `dotted`), `startArrow` and `endArrow` (`none`, `arrow`, `triangle`, `circle`, `diamond`; by default no start
-  arrow and a `triangle` at the end).
+  `dotted`), `startArrow` and `endArrow` (`none`, `arrow`, `triangle`, `circle`, `diamond`, and those of the
+  shape libraries below; by default no start arrow and a `triangle` at the end).
 
 To draw shapes and the arrows between them in one call, give the shapes a `key` and name it in the ends:
 
@@ -103,6 +103,59 @@ inside.
 `whiteboards_align_items` lines items up by their boxes (`left`, `center`, `right`, `top`, `middle`, `bottom`) or
 spaces them evenly (`distribute-horizontally`, `distribute-vertically`, three or more; the first and last stay).
 
+## Shape libraries
+
+`whiteboards_list_shape_libraries` lists every shape with its default size, colors and sections. Leave `w` and `h`
+out and a shape takes its own size; give them to make it bigger.
+
+| Library | Shapes |
+|---|---|
+| `flowchart` | `process`, `decision`, `terminator`, `data`, `document`, `multi-document`, `predefined`, `manual-input`, `manual-operation`, `preparation`, `database`, `delay`, `display`, `merge`, `connector`, `off-page`, `annotation` |
+| `org` | `person` (sections: `role`), `team`, `vacancy` (sections: `role`) |
+| `mindmap` | `root`, `topic`, `subtopic` |
+| `bpmn` | `task`, `subprocess`, `start-event`, `intermediate-event`, `end-event`, `gateway-exclusive`, `gateway-parallel`, `gateway-inclusive`, `gateway-event`, `data-object`, `data-store`, `annotation`, `group` |
+| `uml` | `class` (sections: `attributes`, `methods`), `interface` (`methods`), `enum` (`values`), `note`, `package`, `component`, `actor`, `use-case`, `state`, `initial`, `final`, `bar`, `object` |
+| `er` | `entity` (sections: `attributes`), `weak-entity`, `relationship`, `attribute`, `key-attribute` |
+
+**Sections.** A shape with sections keeps its name or title in `text` and its other parts in `sections`, each text
+like `text` (a string, a line per paragraph, or blocks). In `update_items` a section left out stays, and an empty
+one is removed.
+
+```json
+{ "type": "shape", "shape": "uml.class", "x": 0, "y": 0, "text": "Order", "key": "order",
+  "sections": { "attributes": "- id: Guid
+- total: decimal", "methods": "+ pay()" } }
+```
+
+BPMN events and gateways, the UML actor and data objects show their text under the shape; keep it short.
+
+**Connector ends** per kind of diagram:
+
+| Diagram | Ends |
+|---|---|
+| UML | inheritance and realization `triangle-open` at the parent (realization with `dash: dashed`); composition `diamond` and aggregation `diamond-open` at the whole; dependency `arrow` with `dash: dashed` |
+| ER (crow's foot) | at each end, how many of that entity: `er-one`, `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` |
+| BPMN | sequence flow: the default `triangle`; message flow: `dash: dashed`, `startArrow: circle-open`, `endArrow: triangle-open`; association: `dash: dotted`, `endArrow: none` |
+| Org chart, mind map | `endArrow: none`; `routing: elbow` for org charts, `curved` for mind maps |
+
+**Swimlanes** (BPMN pools and cross-functional flowcharts) are their own type, `swimlane`: a titled pool (1200 ×
+600 by default) split into lanes, with `title`, `direction` (`horizontal`: lanes are rows, titled on the left;
+`vertical`: columns, titled on top), `lanes` (`[{ "title": "Customer", "size": 1 }, …]`, sizes relative to each
+other) and `fill`. Items join it with `parent` (its id or key); which lane they are in is where they sit, so place
+them inside the lane's band, past the titles (about 90 units from the pool's left edge, or its top when vertical).
+Moving the pool moves what it holds; deleting it deletes it. Its parent can only be a frame; a frame's can be
+nothing. In `update_items`, `lanes` replaces them all.
+
+```json
+[
+  { "type": "swimlane", "x": 0, "y": 0, "w": 1200, "h": 400, "title": "Order", "key": "pool",
+    "lanes": [{ "title": "Customer" }, { "title": "Shop" }] },
+  { "type": "shape", "shape": "bpmn.start-event", "x": 120, "y": 75, "parent": "pool", "key": "s" },
+  { "type": "shape", "shape": "bpmn.task", "x": 240, "y": 55, "text": "Order", "parent": "pool", "key": "t" },
+  { "type": "connector", "from": { "item": "s" }, "to": { "item": "t" } }
+]
+```
+
 ## Images and pen
 
 An image is uploaded first, over REST (MCP does not carry files), with the same API key the MCP connection uses:
@@ -139,7 +192,8 @@ Use it to check a layout the user drew; to check your own items, read them back.
 ## Templates
 
 `whiteboards_list_templates` lists the built-in templates (`brainstorm`, `retrospective`, `kanban`,
-`weekly-plan`, `flowchart`) and the user's own. `whiteboards_create_board` with `templateId` starts a
+`weekly-plan`, one per shape library: `flowchart`, `org-chart`, `mind-map`, `bpmn-process`, `uml-class`,
+`er-diagram`, `cross-functional`) and the user's own. A template is also a good example of a diagram's layout. `whiteboards_create_board` with `templateId` starts a
 board as a copy of one; `whiteboards_save_as_template` keeps a board as a new template. A user's
 template is a board: rename or delete it with the board tools.
 

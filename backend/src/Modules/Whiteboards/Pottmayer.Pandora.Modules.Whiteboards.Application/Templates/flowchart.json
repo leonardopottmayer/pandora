@@ -1,64 +1,68 @@
 {
   "name": {
-    "en": "Flowchart starter",
-    "pt-BR": "Fluxograma inicial"
+    "en": "Flowchart",
+    "pt-BR": "Fluxograma"
   },
   "items": {
     "en": [
       {
         "type": "shape",
-        "shape": "basic.ellipse",
+        "shape": "flowchart.terminator",
         "key": "start",
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 80,
         "text": "Start",
         "fill": "green"
       },
       {
         "type": "shape",
-        "shape": "basic.rectangle",
-        "key": "step",
-        "x": -20,
-        "y": 160,
-        "w": 200,
-        "h": 100,
-        "text": "Step",
-        "fill": "white"
+        "shape": "flowchart.data",
+        "key": "input",
+        "x": 0,
+        "y": 140,
+        "text": "Read the order"
       },
       {
         "type": "shape",
-        "shape": "basic.diamond",
+        "shape": "flowchart.decision",
         "key": "ask",
-        "x": -20,
-        "y": 340,
-        "w": 200,
-        "h": 140,
-        "text": "Decision?",
+        "x": 0,
+        "y": 280,
+        "text": "In stock?",
         "fill": "yellow"
       },
       {
         "type": "shape",
-        "shape": "basic.rectangle",
-        "key": "do",
-        "x": -20,
-        "y": 560,
-        "w": 200,
-        "h": 100,
-        "text": "Do it",
-        "fill": "white"
+        "shape": "flowchart.process",
+        "key": "ship",
+        "x": 0,
+        "y": 460,
+        "text": "Ship it"
       },
       {
         "type": "shape",
-        "shape": "basic.ellipse",
+        "shape": "flowchart.document",
+        "key": "doc",
+        "x": 0,
+        "y": 600,
+        "text": "Invoice"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
         "key": "end",
         "x": 0,
-        "y": 740,
-        "w": 160,
-        "h": 80,
+        "y": 760,
         "text": "End",
         "fill": "red"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.delay",
+        "key": "wait",
+        "x": 300,
+        "y": 295,
+        "text": "Wait for stock"
       },
       {
         "type": "connector",
@@ -66,14 +70,14 @@
           "item": "start"
         },
         "to": {
-          "item": "step"
+          "item": "input"
         },
         "routing": "straight"
       },
       {
         "type": "connector",
         "from": {
-          "item": "step"
+          "item": "input"
         },
         "to": {
           "item": "ask"
@@ -86,7 +90,7 @@
           "item": "ask"
         },
         "to": {
-          "item": "do"
+          "item": "ship"
         },
         "routing": "straight",
         "label": "Yes"
@@ -94,7 +98,17 @@
       {
         "type": "connector",
         "from": {
-          "item": "do"
+          "item": "ship"
+        },
+        "to": {
+          "item": "doc"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "doc"
         },
         "to": {
           "item": "end"
@@ -108,68 +122,84 @@
           "anchor": "right"
         },
         "to": {
-          "item": "step",
+          "item": "wait",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "label": "No"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "wait",
+          "anchor": "top"
+        },
+        "to": {
+          "item": "input",
           "anchor": "right"
         },
-        "routing": "elbow",
-        "label": "No"
+        "routing": "elbow"
       }
     ],
     "pt-BR": [
       {
         "type": "shape",
-        "shape": "basic.ellipse",
+        "shape": "flowchart.terminator",
         "key": "start",
         "x": 0,
         "y": 0,
-        "w": 160,
-        "h": 80,
         "text": "Início",
         "fill": "green"
       },
       {
         "type": "shape",
-        "shape": "basic.rectangle",
-        "key": "step",
-        "x": -20,
-        "y": 160,
-        "w": 200,
-        "h": 100,
-        "text": "Etapa",
-        "fill": "white"
+        "shape": "flowchart.data",
+        "key": "input",
+        "x": 0,
+        "y": 140,
+        "text": "Ler o pedido"
       },
       {
         "type": "shape",
-        "shape": "basic.diamond",
+        "shape": "flowchart.decision",
         "key": "ask",
-        "x": -20,
-        "y": 340,
-        "w": 200,
-        "h": 140,
-        "text": "Decisão?",
+        "x": 0,
+        "y": 280,
+        "text": "Tem estoque?",
         "fill": "yellow"
       },
       {
         "type": "shape",
-        "shape": "basic.rectangle",
-        "key": "do",
-        "x": -20,
-        "y": 560,
-        "w": 200,
-        "h": 100,
-        "text": "Fazer",
-        "fill": "white"
+        "shape": "flowchart.process",
+        "key": "ship",
+        "x": 0,
+        "y": 460,
+        "text": "Enviar"
       },
       {
         "type": "shape",
-        "shape": "basic.ellipse",
+        "shape": "flowchart.document",
+        "key": "doc",
+        "x": 0,
+        "y": 600,
+        "text": "Nota fiscal"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
         "key": "end",
         "x": 0,
-        "y": 740,
-        "w": 160,
-        "h": 80,
+        "y": 760,
         "text": "Fim",
         "fill": "red"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.delay",
+        "key": "wait",
+        "x": 300,
+        "y": 295,
+        "text": "Esperar o estoque"
       },
       {
         "type": "connector",
@@ -177,14 +207,14 @@
           "item": "start"
         },
         "to": {
-          "item": "step"
+          "item": "input"
         },
         "routing": "straight"
       },
       {
         "type": "connector",
         "from": {
-          "item": "step"
+          "item": "input"
         },
         "to": {
           "item": "ask"
@@ -197,7 +227,7 @@
           "item": "ask"
         },
         "to": {
-          "item": "do"
+          "item": "ship"
         },
         "routing": "straight",
         "label": "Sim"
@@ -205,7 +235,17 @@
       {
         "type": "connector",
         "from": {
-          "item": "do"
+          "item": "ship"
+        },
+        "to": {
+          "item": "doc"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "doc"
         },
         "to": {
           "item": "end"
@@ -219,11 +259,23 @@
           "anchor": "right"
         },
         "to": {
-          "item": "step",
+          "item": "wait",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "label": "Não"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "wait",
+          "anchor": "top"
+        },
+        "to": {
+          "item": "input",
           "anchor": "right"
         },
-        "routing": "elbow",
-        "label": "Não"
+        "routing": "elbow"
       }
     ]
   }

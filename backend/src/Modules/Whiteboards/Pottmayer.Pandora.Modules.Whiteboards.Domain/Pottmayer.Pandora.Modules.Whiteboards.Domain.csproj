@@ -15,4 +15,9 @@
     <PackageReference Include="Pottmayer.Tars.Data.Relational.Abstractions" Version="0.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The shape catalog (spec Q7 D3), read by ShapeCatalog and by the engine's tests. -->
+    <EmbeddedResource Include="Shapes/shapes.json" />
+  </ItemGroup>
+
 </Project>

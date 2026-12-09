@@ -1,0 +1,312 @@
+{
+  "name": {
+    "en": "Cross-functional flowchart",
+    "pt-BR": "Fluxograma multifuncional"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "swimlane",
+        "key": "pool",
+        "x": 0,
+        "y": 0,
+        "w": 1200,
+        "h": 600,
+        "title": "Sale",
+        "direction": "horizontal",
+        "lanes": [
+          {
+            "title": "Sales",
+            "size": 1
+          },
+          {
+            "title": "Finance",
+            "size": 1
+          },
+          {
+            "title": "Delivery",
+            "size": 1
+          }
+        ]
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "start",
+        "x": 120,
+        "y": 70,
+        "text": "New sale",
+        "fill": "green",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.process",
+        "key": "quote",
+        "x": 340,
+        "y": 60,
+        "text": "Send a quote",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.decision",
+        "key": "paid",
+        "x": 340,
+        "y": 245,
+        "text": "Paid?",
+        "fill": "yellow",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.document",
+        "key": "invoice",
+        "x": 580,
+        "y": 255,
+        "text": "Issue the invoice",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.process",
+        "key": "deliver",
+        "x": 820,
+        "y": 460,
+        "text": "Deliver",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "end",
+        "x": 1020,
+        "y": 470,
+        "w": 120,
+        "text": "Done",
+        "fill": "red",
+        "parent": "pool"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "quote"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "quote",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "paid",
+          "anchor": "top"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "paid"
+        },
+        "to": {
+          "item": "invoice"
+        },
+        "routing": "straight",
+        "label": "Yes"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "invoice",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "deliver",
+          "anchor": "left"
+        },
+        "routing": "elbow"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "deliver"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "paid",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "quote",
+          "anchor": "left"
+        },
+        "routing": "elbow",
+        "label": "No"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "swimlane",
+        "key": "pool",
+        "x": 0,
+        "y": 0,
+        "w": 1200,
+        "h": 600,
+        "title": "Venda",
+        "direction": "horizontal",
+        "lanes": [
+          {
+            "title": "Vendas",
+            "size": 1
+          },
+          {
+            "title": "Financeiro",
+            "size": 1
+          },
+          {
+            "title": "Entrega",
+            "size": 1
+          }
+        ]
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "start",
+        "x": 120,
+        "y": 70,
+        "text": "Nova venda",
+        "fill": "green",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.process",
+        "key": "quote",
+        "x": 340,
+        "y": 60,
+        "text": "Enviar orçamento",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.decision",
+        "key": "paid",
+        "x": 340,
+        "y": 245,
+        "text": "Pago?",
+        "fill": "yellow",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.document",
+        "key": "invoice",
+        "x": 580,
+        "y": 255,
+        "text": "Emitir a nota",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.process",
+        "key": "deliver",
+        "x": 820,
+        "y": 460,
+        "text": "Entregar",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "end",
+        "x": 1020,
+        "y": 470,
+        "w": 120,
+        "text": "Concluído",
+        "fill": "red",
+        "parent": "pool"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "quote"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "quote",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "paid",
+          "anchor": "top"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "paid"
+        },
+        "to": {
+          "item": "invoice"
+        },
+        "routing": "straight",
+        "label": "Sim"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "invoice",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "deliver",
+          "anchor": "left"
+        },
+        "routing": "elbow"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "deliver"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "paid",
+          "anchor": "left"
+        },
+        "to": {
+          "item": "quote",
+          "anchor": "left"
+        },
+        "routing": "elbow",
+        "label": "Não"
+      }
+    ]
+  }
+}

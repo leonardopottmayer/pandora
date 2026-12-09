@@ -1,0 +1,348 @@
+{
+  "name": {
+    "en": "BPMN process",
+    "pt-BR": "Processo BPMN"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "swimlane",
+        "key": "pool",
+        "x": 0,
+        "y": 0,
+        "w": 1300,
+        "h": 440,
+        "title": "Order",
+        "direction": "horizontal",
+        "lanes": [
+          {
+            "title": "Customer",
+            "size": 1
+          },
+          {
+            "title": "Shop",
+            "size": 1
+          }
+        ]
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.start-event",
+        "key": "start",
+        "x": 130,
+        "y": 85,
+        "text": "Wants a product",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "order",
+        "x": 240,
+        "y": 65,
+        "text": "Place the order",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "check",
+        "x": 240,
+        "y": 285,
+        "text": "Check stock",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.gateway-exclusive",
+        "key": "gate",
+        "x": 480,
+        "y": 300,
+        "text": "In stock?",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "ship",
+        "x": 620,
+        "y": 285,
+        "text": "Ship the order",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "sorry",
+        "x": 620,
+        "y": 65,
+        "text": "Tell the customer",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.end-event",
+        "key": "end",
+        "x": 900,
+        "y": 305,
+        "text": "Shipped",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.end-event",
+        "key": "end2",
+        "x": 900,
+        "y": 85,
+        "text": "Cancelled",
+        "parent": "pool"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "check",
+          "anchor": "top"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "check"
+        },
+        "to": {
+          "item": "gate"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "gate"
+        },
+        "to": {
+          "item": "ship"
+        },
+        "routing": "straight",
+        "label": "Yes"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "gate",
+          "anchor": "top"
+        },
+        "to": {
+          "item": "sorry",
+          "anchor": "left"
+        },
+        "routing": "elbow",
+        "label": "No"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ship"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sorry"
+        },
+        "to": {
+          "item": "end2"
+        },
+        "routing": "straight"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "swimlane",
+        "key": "pool",
+        "x": 0,
+        "y": 0,
+        "w": 1300,
+        "h": 440,
+        "title": "Pedido",
+        "direction": "horizontal",
+        "lanes": [
+          {
+            "title": "Cliente",
+            "size": 1
+          },
+          {
+            "title": "Loja",
+            "size": 1
+          }
+        ]
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.start-event",
+        "key": "start",
+        "x": 130,
+        "y": 85,
+        "text": "Quer um produto",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "order",
+        "x": 240,
+        "y": 65,
+        "text": "Fazer o pedido",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "check",
+        "x": 240,
+        "y": 285,
+        "text": "Conferir o estoque",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.gateway-exclusive",
+        "key": "gate",
+        "x": 480,
+        "y": 300,
+        "text": "Tem estoque?",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "ship",
+        "x": 620,
+        "y": 285,
+        "text": "Enviar o pedido",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.task",
+        "key": "sorry",
+        "x": 620,
+        "y": 65,
+        "text": "Avisar o cliente",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.end-event",
+        "key": "end",
+        "x": 900,
+        "y": 305,
+        "text": "Enviado",
+        "parent": "pool"
+      },
+      {
+        "type": "shape",
+        "shape": "bpmn.end-event",
+        "key": "end2",
+        "x": 900,
+        "y": 85,
+        "text": "Cancelado",
+        "parent": "pool"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "order"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "order",
+          "anchor": "bottom"
+        },
+        "to": {
+          "item": "check",
+          "anchor": "top"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "check"
+        },
+        "to": {
+          "item": "gate"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "gate"
+        },
+        "to": {
+          "item": "ship"
+        },
+        "routing": "straight",
+        "label": "Sim"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "gate",
+          "anchor": "top"
+        },
+        "to": {
+          "item": "sorry",
+          "anchor": "left"
+        },
+        "routing": "elbow",
+        "label": "Não"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ship"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sorry"
+        },
+        "to": {
+          "item": "end2"
+        },
+        "routing": "straight"
+      }
+    ]
+  }
+}
