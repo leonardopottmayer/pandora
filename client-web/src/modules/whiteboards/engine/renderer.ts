@@ -5,6 +5,7 @@ import { isLocked, type BoardItem } from './model'
 import { itemType, MAIN_SLOT, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
+import { branchesBefore, foldSpot, rootOf } from './tree'
 import type { Guide } from './tools/arrange'
 import type { Viewport } from './viewport'
 
@@ -15,6 +16,9 @@ export const HANDLE_SIZE = 8
 /** How near a connection dot the pointer must be to grab it, in screen pixels. */
 export const ANCHOR_HIT = 8
 export const ROTATE_OFFSET = 24
+/** A tree node's collapse circle (W3): its radius, and how far out of the node's side, in screen pixels. */
+export const FOLD_RADIUS = 9
+export const FOLD_OFFSET = 30
 
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate'
 
@@ -46,6 +50,10 @@ export interface OverlayState {
   bends: { at: Point; waypoint: number | null }[]
   /** What a click on the hovered dot would add (W2 quick add), drawn faded. */
   ghosts: BoardItem[]
+  /** The board, for the branch lines of dragged tree nodes (W3). */
+  store?: ItemStore
+  /** The "−" circles that collapse a tree node (W3), in board units. */
+  folds: Point[]
 }
 
 /**
@@ -109,8 +117,16 @@ export class Renderer {
     this.toBoard(ctx, view)
     const env = this.env(ctx, view)
     if (this.lineJumps) env.under = (item) => store.inRect(bounds(item)).filter((other) => other.type === item.type && other.z < item.z)
-    for (const item of store.inRect(view.visible(this.width, this.height))) {
-      if (!hidden.has(item.id)) this.drawItem(item, env)
+    const items = store.inRect(view.visible(this.width, this.height)).filter((item) => !hidden.has(item.id))
+    const drawn = new Set(items.map((item) => item.id))
+    env.branches = branchesOf(store, (id) => drawn.has(id) || hidden.has(id))
+    for (const item of items) this.drawItem(item, env)
+    // A collapsed node's circle, with the count of nodes it hides (W3).
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    for (const item of items) {
+      if (item.collapsed === true && store.childrenOf(item.id).length) {
+        this.drawFold(ctx, view.toScreen(foldPoint(item, store, view.zoom)), String(store.subtree([item.id]).length))
+      }
     }
   }
 
@@ -121,6 +137,10 @@ export class Renderer {
     if (state.live.length || state.ghosts.length) {
       this.toBoard(ctx, view)
       const env = this.env(ctx, view)
+      if (state.store) {
+        const live = new Set(state.live.map((item) => item.id))
+        env.branches = branchesOf(state.store, (id) => !live.has(id))
+      }
       state.live.forEach((item) => this.drawItem(item, env))
       ctx.globalAlpha = 0.4
       state.ghosts.forEach((item) => this.drawItem(item, env))
@@ -159,6 +179,7 @@ export class Renderer {
       ctx.stroke()
     }
     for (const item of state.selected) if (isLocked(item)) this.drawLock(ctx, view, item)
+    for (const at of state.folds) this.drawFold(ctx, view.toScreen(at), '−')
     if (state.sizing) this.drawSize(ctx, view, state.sizing)
     ctx.fillStyle = this.host.color('canvas')
     ctx.lineWidth = 1.5
@@ -187,6 +208,23 @@ export class Renderer {
       ctx.lineWidth = 1
       ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w, r.h)
     }
+  }
+
+  /** A collapse circle at a screen point, with a count or a "−". */
+  private drawFold(ctx: CanvasRenderingContext2D, at: Point, label: string) {
+    ctx.beginPath()
+    ctx.arc(at.x, at.y, FOLD_RADIUS, 0, Math.PI * 2)
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = this.host.color('muted')
+    ctx.stroke()
+    // The circle's own gray, readable on the canvas of either theme.
+    ctx.fillStyle = this.host.color('muted')
+    ctx.font = `600 ${label.length > 2 ? 8 : 10}px ${this.host.fontFamily}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, at.x, at.y + 0.5)
   }
 
   /** Where each handle of an item is on screen. */
@@ -298,6 +336,7 @@ export class Renderer {
 /** Draws an item in its place: the context is moved and turned into the item's frame first. */
 export function drawItem(item: BoardItem, env: DrawEnv): void {
   const { ctx } = env
+  if (env.branches) for (const line of env.branches(item)) drawItem(line, { ...env, branches: undefined })
   ctx.save()
   ctx.translate(item.x + item.w / 2, item.y + item.h / 2)
   if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180)
@@ -319,4 +358,21 @@ function layer(container: HTMLElement): HTMLCanvasElement {
 function withoutText(item: BoardItem, slot: string): BoardItem {
   if (slot === MAIN_SLOT) return { ...item, [textKeyOf(item)]: [] }
   return { ...item, sections: { ...(item.sections as Record<string, unknown> | undefined), [slot]: [] } }
+}
+
+/**
+ * The branch lines before each item (W3): its own, and those to children that `drawn` says are drawn elsewhere (out of
+ * view, or on the other layer). None for a node hidden under a collapsed one.
+ */
+function branchesOf(store: ItemStore, drawn: (id: string) => boolean): (item: BoardItem) => BoardItem[] {
+  const get = (id: string) => (store.isFolded(id) ? undefined : store.get(id))
+  const kids = (id: string) => store.childrenOf(id).filter((kid) => !store.isFolded(kid.id))
+  return (item) => (item.treeParent || kids(item.id).length ? branchesBefore(item, drawn, get, kids) : [])
+}
+
+/** Where a tree node's collapse circle sits (W3), in board units: off its outer side, a fixed distance on screen. */
+export function foldPoint(item: BoardItem, store: ItemStore, zoom: number): Point {
+  const { point, dir } = foldSpot(item, rootOf(item, (id) => store.get(id)))
+  const away = FOLD_OFFSET / zoom
+  return { x: point.x + (dir?.x ?? 1) * away, y: point.y + (dir?.y ?? 0) * away }
 }

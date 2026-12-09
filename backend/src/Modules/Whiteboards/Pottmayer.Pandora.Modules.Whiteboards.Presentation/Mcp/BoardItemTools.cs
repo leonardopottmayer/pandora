@@ -48,6 +48,13 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "type image: image is the id an upload returned (POST /api/v1.0/whiteboards/images, multipart file, with the "
         + "API key; see pandora_guide(\"whiteboards\")); w and h default to the image's size fit within 800, and one "
         + "of them alone keeps its proportions. "
+        + "Trees (mind maps, org charts, work breakdowns): treeParent (an id, or a key of the same call) makes a sticky note, "
+        + "shape or text a node under that one; the tree lays itself out from its root, so a node needs no x or y, and it "
+        + "takes its parent's shape, size and style when not given (mindmap.root's children are mindmap.topic, theirs "
+        + "mindmap.subtopic; each child of a mind map's root gets its own branch color as stroke). treeLayout on the root: "
+        + "right (default), both or down (org charts; the default for org shapes). collapsed: true hides a node's "
+        + "descendants. Siblings keep their order across the layout (by y, or by x for down): move one past another to "
+        + "reorder. In update_items an empty treeParent takes a node out of its tree; deleting a node deletes its subtree. "
         + "type pen: a freehand stroke; points is a flat list x0, y0, x1, y1, ... from 0 to 1 relative to its box "
         + "(x, y, w, h all needed), stroke a color (black by default) and strokeWidth s, m or l.";
 

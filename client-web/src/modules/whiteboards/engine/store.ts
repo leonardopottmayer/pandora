@@ -2,6 +2,7 @@ import { bounds, intersects, union, type Rect } from './geometry'
 import type { BoardItem } from './model'
 import { itemType, parentOf } from './registry'
 import { GridIndex } from './spatial'
+import { treeParentOf } from './tree'
 
 /**
  * The items of the open board, their boxes in the spatial index, and their drawing order. Items with no place of
@@ -19,6 +20,10 @@ export class ItemStore {
   private hangsOn = new Map<string, string[]>()
   /** Frame or group id → the ids of its members on the board. */
   private members = new Map<string, Set<string>>()
+  /** Tree node id → the ids of its child nodes (W3). */
+  private treeKids = new Map<string, Set<string>>()
+  /** The nodes under a collapsed node, and the connectors attached to them: off the board until opened (W3). */
+  private folded: Set<string> | null = null
   private boxes = new Map<string, Rect>()
   private index = new GridIndex()
   private ordered: BoardItem[] | null = null
@@ -52,6 +57,8 @@ export class ItemStore {
     if (definition.container === 'group') item = this.groupBox(item)
     const before = this.items.get(item.id)
     this.join(item.id, before && parentOf(before), parentOf(item))
+    relink(this.treeKids, item.id, before && treeParentOf(before), treeParentOf(item))
+    if (!before || before.collapsed !== item.collapsed || (before && treeParentOf(before)) !== treeParentOf(item)) this.folded = null
     this.put(item)
     this.replaceGroups(parentOf(item))
     if (before && parentOf(before) !== parentOf(item)) this.replaceGroups(parentOf(before))
@@ -65,6 +72,8 @@ export class ItemStore {
   remove(id: string): void {
     const before = this.items.get(id)
     this.join(id, before && parentOf(before), undefined)
+    relink(this.treeKids, id, before && treeParentOf(before), undefined)
+    this.folded = null
     this.items.delete(id)
     this.boxes.delete(id)
     this.index.remove(id)
@@ -90,6 +99,46 @@ export class ItemStore {
       }
     }
     return [...found]
+  }
+
+  /** A tree node's child nodes on the board (W3). */
+  childrenOf(id: string): BoardItem[] {
+    return [...(this.treeKids.get(id) ?? [])].map((kid) => this.items.get(kid)).filter((kid): kid is BoardItem => !!kid)
+  }
+
+  /** Every node below these, at any depth (not these themselves). */
+  subtree(ids: Iterable<string>): string[] {
+    const found = new Set<string>()
+    const stack = [...ids]
+    while (stack.length) {
+      for (const kid of this.childrenOf(stack.pop()!)) {
+        if (found.has(kid.id)) continue
+        found.add(kid.id)
+        stack.push(kid.id)
+      }
+    }
+    return [...found]
+  }
+
+  /** The roots of the trees on the board: nodes with children and no parent node on the board. */
+  treeRoots(): BoardItem[] {
+    const roots: BoardItem[] = []
+    for (const [id, kids] of this.treeKids) {
+      const root = this.items.get(id)
+      if (!kids.size || !root) continue
+      const up = treeParentOf(root)
+      if (!up || !this.items.has(up)) roots.push(root)
+    }
+    return roots
+  }
+
+  /** Whether an item is hidden under a collapsed node (W3). */
+  isFolded(id: string): boolean {
+    if (!this.folded) {
+      const under = this.subtree([...this.items.values()].filter((item) => item.collapsed === true).map((item) => item.id))
+      this.folded = new Set([...under, ...this.hangingOn(under)])
+    }
+    return this.folded.has(id)
   }
 
   /** The item a click on this one selects: its outermost group (frames do not take clicks for their contents). */
@@ -162,7 +211,7 @@ export class ItemStore {
   inRect(r: Rect): BoardItem[] {
     const found: BoardItem[] = []
     for (const id of this.index.query(r)) {
-      if (intersects(this.boxes.get(id)!, r)) found.push(this.items.get(id)!)
+      if (intersects(this.boxes.get(id)!, r) && !this.isFolded(id)) found.push(this.items.get(id)!)
     }
     return found.sort(byOrder)
   }
@@ -186,4 +235,14 @@ export class ItemStore {
     const all = this.all()
     return all.length ? all[0].z : 0
   }
+}
+
+/** Moves an id from one parent's set of children to another's. */
+function relink(sets: Map<string, Set<string>>, id: string, from: string | undefined, to: string | undefined) {
+  if (from === to) return
+  if (from) sets.get(from)?.delete(id)
+  if (!to) return
+  let set = sets.get(to)
+  if (!set) sets.set(to, (set = new Set()))
+  set.add(id)
 }

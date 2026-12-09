@@ -19,7 +19,12 @@ interface Props {
   link: string
   resolve: (color: string) => string
   onAlign?: (align: Align) => void
-  onDone: (text: RichText) => void
+  /** In a tree (W3 D6): Tab ends the edit and adds a child, Enter a sibling (Shift+Enter is a new line); not in a list. */
+  treeKeys?: { child: boolean; sibling: boolean }
+  /** What was typed before the editor opened (between two tree nodes): text put in once it is ready, and a Tab or Enter
+   * typed after it, which ends this edit at once. */
+  typed?: () => { text: string; next?: 'child' | 'sibling' }
+  onDone: (text: RichText, next?: 'child' | 'sibling') => void
 }
 
 const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-center', bottom: 'items-end' }
@@ -28,11 +33,15 @@ const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-cente
  * TipTap laid exactly over the item's text box (same font, line height, list indent and alignment as the canvas),
  * rotated with the item, with a formatting bar above it. Esc or a click outside ends the edit.
  */
-export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, ink, link, resolve, onAlign, onDone }: Props) {
+export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, ink, link, resolve, onAlign, treeKeys, typed, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(false)
   const [linkOpen, setLinkOpen] = useState(false)
-  const finish = useRef<() => void>(() => {})
+  const finish = useRef<(next?: 'child' | 'sibling') => void>(() => {})
+  const keys = useRef(treeKeys)
+  useEffect(() => {
+    keys.current = treeKeys
+  }, [treeKeys])
 
   const editor = useEditor({
     extensions: boardTextExtensions(resolve, () => setLinkOpen(true)),
@@ -40,21 +49,40 @@ export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, in
     autofocus: 'end',
     shouldRerenderOnTransaction: true,
     editorProps: {
-      handleKeyDown: (_view, event) => {
-        if (event.key !== 'Escape') return false
-        finish.current()
+      handleKeyDown: (view, event) => {
+        if (event.key === 'Escape') {
+          finish.current()
+          return true
+        }
+        const { $from } = view.state.selection
+        const inList = [...Array($from.depth + 1).keys()].some((d) => $from.node(d).type.name === 'listItem')
+        const next = event.shiftKey || inList ? null : event.key === 'Tab' && keys.current?.child ? 'child' : event.key === 'Enter' && keys.current?.sibling ? 'sibling' : null
+        if (!next) return false
+        event.preventDefault()
+        finish.current(next)
         return true
       },
     },
   })
 
   useEffect(() => {
-    finish.current = () => {
+    finish.current = (next) => {
       if (done.current || !editor) return
       done.current = true
-      onDone(fromDoc(editor.getJSON()))
+      onDone(fromDoc(editor.getJSON()), next)
     }
   }, [editor, onDone])
+
+  const take = useRef(typed)
+  useEffect(() => {
+    if (!editor || !take.current) return
+    // Once: React's strict mode runs this twice, and the second would take the next node's keys.
+    const { text, next } = take.current()
+    take.current = undefined
+    // Focused at once, so no key typed from here on goes to the board.
+    editor.chain().insertContent(text).focus('end', { scrollIntoView: false }).run()
+    if (next) finish.current(next)
+  }, [editor])
 
   // A click anywhere but the editor, its bar or their popups ends the edit.
   useEffect(() => {

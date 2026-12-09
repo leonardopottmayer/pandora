@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 and W2 built). Started 2026-12-09.
+> **Status:** in progress (W1, W2 and W3 built). Started 2026-12-09.
 
 ## Goal
 
@@ -29,7 +29,7 @@ offer; each feature is designed and built our own way.
 |---|---|---|
 | W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | built |
 | W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`waypoints`), line jumps where connectors cross | built |
-| W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | planned |
+| W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | built |
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | planned |
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | planned |
 | W6 | Structured items: code block with highlighting, grid, flip card | planned |
@@ -65,6 +65,21 @@ bent down past the next row; the code before W2 measured right before, the same 
 
 W2 costs about nothing. The W1 drag row (11.0 / 17.0 ms) could not be reproduced with this script: dragging every
 item takes about 70 ms a frame with or without W2.
+
+W3, 2026-12-09, the same pane, `?bench=5000` now also with a 500-node mind map right of the grid (a root, 8 topics,
+64 subtopics, 427 leaves), dark theme; frame cost timed by script as the time from the frame's start to the end of
+its drawing (median / p95):
+
+| What | W3 |
+|---|---|
+| Opening | 19-28 ms |
+| Pan, whole board (5%) | 16.5 / 36.5 ms |
+| Zoom, whole board | 11.5 / 25.7 ms |
+| Dragging the mind map's root (25%, its 499 nodes follow) | 13.1 / 26.1 ms a frame; the drop, with the layout, 40 ms |
+| Tab on the root (add a child, lay out 500 nodes, draw) | 39-56 ms |
+
+Pan and zoom are in line with W2 (the p95 a little higher, one run); a tree change costs one layout of its tree,
+well under a tenth of a second at 500 nodes.
 
 ## Outcome
 

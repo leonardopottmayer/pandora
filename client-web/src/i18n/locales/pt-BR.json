@@ -1693,7 +1693,10 @@
       "copyStyle": "Copiar estilo",
       "pasteStyle": "Colar estilo",
       "quickAdd": "Clique no ponto ao lado de um item: uma cópia conectada (arraste: um conector)",
-      "bend": "Arraste as alças pequenas de um conector selecionado para dobrá-lo; clique duas vezes numa dobra para tirá-la"
+      "bend": "Arraste as alças pequenas de um conector selecionado para dobrá-lo; clique duas vezes numa dobra para tirá-la",
+      "treeChild": "Adicionar um filho ao item selecionado (mapa mental ou árvore); também digitando num nó",
+      "treeSibling": "Digitando num nó da árvore: adicionar um irmão (Shift+Enter: nova linha)",
+      "treeFold": "Clique no círculo ao lado de um nó para recolher ou abrir o ramo"
     },
     "frame": {
       "title": "Título da moldura"
@@ -1843,6 +1846,8 @@
       "pasteStyle": "Colar estilo (Ctrl+Alt+V)",
       "swapEnds": "Inverter pontas",
       "resetPath": "Tirar as dobras",
+      "treeLayout": "Layout da árvore",
+      "treeLayouts": { "right": "Mapa mental, para a direita", "both": "Mapa mental, dos dois lados", "down": "Árvore, para baixo (organograma)" },
       "size": "Tamanho",
       "sizes": {"s": "Pequeno", "m": "Médio", "l": "Grande"},
       "proportions": {"square": "Quadrado", "wide": "Largo"},

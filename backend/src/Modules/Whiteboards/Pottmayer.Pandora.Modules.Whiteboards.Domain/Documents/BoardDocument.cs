@@ -96,6 +96,7 @@ public static class BoardDocument
                 return BoardErrors.InvalidDocument($"items[{i}] (connector {AsString(connector["id"])}) {problem}");
 
         if (BoardContainers.CheckParents(byId) is { } parentProblem) return BoardErrors.InvalidDocument(parentProblem);
+        if (BoardTrees.Check(byId) is { } treeProblem) return BoardErrors.InvalidDocument(treeProblem);
 
         return Encoding.UTF8.GetByteCount(Serialize(document)) > MaxBytes
             ? BoardErrors.InvalidDocument($"it is larger than {MaxBytes / 1024 / 1024} MB")

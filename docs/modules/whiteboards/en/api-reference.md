@@ -41,8 +41,8 @@ connectors, containers and shape libraries with examples.
 | `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | The shape catalog: libraries, shapes, default sizes and sections |
-| `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them |
-| `whiteboards_update_items` | Change only the fields named, per item (including `locked`, and a connector's `waypoints`) |
+| `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them. A `treeParent` (key or id) adds a tree node: no `x`/`y` needed, the shape, size, style and branch color come from the parent, and the tree is laid out |
+| `whiteboards_update_items` | Change only the fields named, per item (including `locked`, a connector's `waypoints`, and `treeParent` (empty takes the node out), `treeLayout`, `collapsed`); trees are laid out after |
 | `whiteboards_update_board_settings` | The board's background, initial view (`clearView` removes it) and line jumps |
 | `whiteboards_align_items` | Align or distribute items |
 | `whiteboards_delete_items` | Delete items, with their connectors and the contents of containers |

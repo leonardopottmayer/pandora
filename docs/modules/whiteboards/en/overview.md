@@ -70,6 +70,21 @@
   stay put when an end item moves and move with the connector when both its ends move.
 - **Line jumps:** with `board.lineJumps` on (board menu), a straight or elbow connector draws a small arc where it
   crosses a connector below it (lower `z`); curves cross without one. Exports draw them too.
+- **Mind maps and trees:** sticky notes, shapes and free text can be nodes of a tree. A node names its parent with
+  `treeParent`; the root keeps the tree's `treeLayout`: `right` (mind map to the right), `both` (mind map on both
+  sides, each child of the root on the side it sits) or `down` (org chart). The lines between nodes are drawn by the
+  engine from the tree, never stored. After any change every tree is laid out again in the same undo step: levels 80
+  apart across (60 down), siblings 20 apart, in their order on the cross axis (dragging a node up or down reorders
+  it). With one item selected, **Tab** adds a child (a lone item becomes a root: `down` for `org.*` shapes, `right`
+  otherwise); while editing a node's text, **Tab** ends it and adds a child, **Enter** a sibling, **Shift+Enter** is a
+  new line, and inside a list the keys keep their usual meaning; what is typed while the next node opens goes into
+  it. A new node copies its parent's shape, size and style (a mind map's root gives `mindmap.topic`, a topic
+  `mindmap.subtopic`), and in `right` and `both` each child of the root takes the next branch color (blue, green,
+  orange, purple, red, cyan, pink, lime, yellow) as `stroke`, which the nodes below keep. The circle on a node's outer
+  side collapses its subtree (`collapsed: true`) and then shows how many nodes it hides. Dropping a node on another
+  makes it that node's child; dragging it well away from its tree takes it out. Deleting a node deletes its
+  subtree; copying one copies its subtree, and a copied node whose parent stays behind becomes a root. The style
+  panel changes a selected root's layout; turning to `both` sends every other child of the root to the left.
 - **Frames:** a box with a `title` (≤ 200 characters) and `style.fill` (a color or `none`), no rotation, drawn below
   every other item. An item joins the frame its center is dropped in and leaves it when dragged out. A frame's
   `order` sets its place as a slide; frames without one follow by position. The frame tool offers ready sizes (A4,
@@ -133,3 +148,6 @@
 | Click an anchor | Quick add: a connected copy on that side |
 | Double-click a bend | Remove it |
 | Ctrl+Shift+E, Ctrl+Enter | Export, present |
+| Tab | Add a child to the selected item (a tree node, or a new tree) |
+| Tab, Enter (editing a node) | Next node: a child, a sibling |
+| Click a node's circle | Collapse or expand its subtree |

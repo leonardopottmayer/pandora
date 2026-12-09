@@ -40,6 +40,10 @@ Image bytes are never deleted yet.
 - `style` checks: `fillOpacity` 0.1 to 1, `fontSize` s / m / l / xl / auto, `font` sans / serif / mono / hand,
   `valign` top / middle / bottom; a `text` item may have `fill` `none`.
 - `waypoints` (connector): board coordinates `[x1, y1, x2, y2, …]`, an even count of 2 to 100 numbers (W2 D2).
+- Trees (W3): `treeParent` (a sticky, shape or text item, itself one of those three; no cycles), `treeLayout` on a
+  root only (`right`, `both`, `down`) and `collapsed` (a boolean, kept only when true). Branch lines are not items.
+  The shape catalog's `child` names the shape a new node of that shape gets (`mindmap.root` → `mindmap.topic` →
+  `mindmap.subtopic`).
 - `board` is optional: `background` (a palette color or `#rrggbb`), `view` (`x`, `y`, `w` > 0, `h` > 0) and
   `lineJumps` (a boolean, W2 D4).
 - Migration `20261216120013-update-wbd002-sticky-font-auto` set every sticky note's `fontSize` to `auto` (W1 D3).

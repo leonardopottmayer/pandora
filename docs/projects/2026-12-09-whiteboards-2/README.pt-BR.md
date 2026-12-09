@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1 e W2 construídas). Início em 2026-12-09.
+> **Status:** em andamento (W1, W2 e W3 construídas). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -30,7 +30,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 |---|---|---|
 | W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | construída |
 | W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`waypoints`), saltos de linha onde conectores se cruzam | construída |
-| W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | planejada |
+| W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | construída |
 | W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | planejada |
 | W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | planejada |
 | W6 | Itens estruturados: bloco de código com realce, grade, carta virável | planejada |
@@ -67,6 +67,21 @@ p95):
 
 A W2 quase não custa nada. A linha de arrasto da W1 (11,0 / 17,0 ms) não se repetiu com este script: arrastar todos os
 itens leva uns 70 ms por quadro, com ou sem a W2.
+
+W3, 2026-12-09, o mesmo painel, `?bench=5000` agora também com um mapa mental de 500 nós à direita da grade (uma raiz,
+8 tópicos, 64 subtópicos, 427 folhas), tema escuro; custo do quadro medido por script como o tempo do início do quadro
+ao fim do desenho (mediana / p95):
+
+| O quê | W3 |
+|---|---|
+| Abrir | 19-28 ms |
+| Mover, quadro inteiro (5%) | 16,5 / 36,5 ms |
+| Zoom, quadro inteiro | 11,5 / 25,7 ms |
+| Arrastar a raiz do mapa mental (25%, os 499 nós vão junto) | 13,1 / 26,1 ms por quadro; o soltar, com o layout, 40 ms |
+| Tab na raiz (incluir um filho, arrumar 500 nós, desenhar) | 39-56 ms |
+
+Mover e zoom ficam na linha da W2 (o p95 um pouco maior, uma rodada só); uma mudança na árvore custa um layout dela,
+bem abaixo de um décimo de segundo com 500 nós.
 
 ## Resultado
 

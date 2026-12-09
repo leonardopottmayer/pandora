@@ -11,6 +11,7 @@ import {
   ColumnWidthOutlined,
   ExpandOutlined,
   LockOutlined,
+  ApartmentOutlined,
   NodeExpandOutlined,
   SwapOutlined,
   UnlockOutlined,
@@ -25,6 +26,7 @@ import {
 } from '@ant-design/icons'
 import type { Rect } from '../engine/geometry'
 import type { StyleKey } from '../engine/registry'
+import { TREE_LAYOUTS, type TreeLayout } from '../engine/tree'
 import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
 
@@ -63,6 +65,8 @@ interface Props {
   onResetPath?: () => void
   /** Ready sizes (W1): a sticky note's, or a frame's presets. */
   sizes?: { kind: 'sticky' | 'frame'; onSize: (w: number, h: number) => void }
+  /** A tree's root is selected (W3): its layout. */
+  tree?: { layout: TreeLayout; onLayout: (layout: TreeLayout) => void }
 }
 
 /** A sticky note's sizes (W1), square or wide (3:2). */
@@ -81,7 +85,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
-  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes } = props
+  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -259,6 +263,20 @@ export function StylePanel(props: Props) {
         <Tooltip title={t('whiteboards.style.swapEnds')}>
           <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.swapEnds')} onClick={onSwapEnds} />
         </Tooltip>
+      )}
+      {tree && (
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            selectable: true,
+            selectedKeys: [tree.layout],
+            items: TREE_LAYOUTS.map((layout) => ({ key: layout, label: t(`whiteboards.style.treeLayouts.${layout}`), onClick: () => tree.onLayout(layout) })),
+          }}
+        >
+          <Tooltip title={t('whiteboards.style.treeLayout')}>
+            <Button type="text" size="small" icon={<ApartmentOutlined />} aria-label={t('whiteboards.style.treeLayout')} />
+          </Tooltip>
+        </Dropdown>
       )}
       {onResetPath && (
         <Tooltip title={t('whiteboards.style.resetPath')}>

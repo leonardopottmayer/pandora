@@ -71,6 +71,22 @@
   Elas ficam no lugar quando um item da ponta se move e andam junto quando as duas pontas se movem.
 - **Saltos de linha:** com `board.lineJumps` ligado (menu do quadro), um conector reto ou de cotovelo desenha um
   arquinho onde cruza um conector abaixo dele (`z` menor); curvas cruzam sem salto. As exportações também desenham.
+- **Mapas mentais e árvores:** post-its, formas e texto livre podem ser nós de uma árvore. Um nó cita o pai em
+  `treeParent`; a raiz guarda o `treeLayout` da árvore: `right` (mapa mental para a direita), `both` (mapa mental dos
+  dois lados, cada filho da raiz do lado em que está) ou `down` (organograma). As linhas entre os nós são desenhadas
+  pelo motor a partir da árvore, nunca gravadas. Depois de qualquer mudança toda árvore é arrumada de novo no mesmo
+  passo de desfazer: níveis a 80 de distância na horizontal (60 para baixo), irmãos a 20, na ordem do eixo transversal
+  (arrastar um nó para cima ou para baixo o reordena). Com um item selecionado, **Tab** inclui um filho (um item
+  solto vira raiz: `down` para formas `org.*`, `right` para as outras); editando o texto de um nó, **Tab** encerra e
+  inclui um filho, **Enter** um irmão, **Shift+Enter** é nova linha, e dentro de uma lista as teclas fazem o de
+  sempre; o que se digita enquanto o próximo nó abre entra nele. Um nó novo copia forma, tamanho e estilo do pai (a
+  raiz de um mapa mental dá `mindmap.topic`, um tópico dá `mindmap.subtopic`), e em `right` e `both` cada filho da
+  raiz ganha a próxima cor de ramo (blue, green, orange, purple, red, cyan, pink, lime, yellow) como `stroke`, que os
+  nós abaixo mantêm. O círculo no lado de fora de um nó recolhe a subárvore (`collapsed: true`) e passa a mostrar
+  quantos nós ela esconde. Soltar um nó sobre outro o torna filho dele; arrastá-lo para longe da árvore o tira dela.
+  Apagar um nó apaga a subárvore; copiar um nó copia a subárvore, e um nó copiado cujo pai fica para trás vira raiz.
+  O painel de estilo troca o layout de uma raiz selecionada; trocar para `both` manda um filho sim, um não da raiz
+  para a esquerda.
 - **Molduras:** uma caixa com `title` (≤ 200 caracteres) e `style.fill` (uma cor ou `none`), sem rotação, desenhada
   abaixo de todos os outros itens. Um item entra na moldura onde seu centro é solto e sai quando é arrastado para
   fora. O `order` da moldura define o lugar dela como slide; as sem `order` seguem pela posição. A ferramenta de
@@ -136,3 +152,6 @@
 | Clique numa âncora | Adição rápida: uma cópia conectada daquele lado |
 | Clique duplo numa dobra | Tirar a dobra |
 | Ctrl+Shift+E, Ctrl+Enter | Exportar, apresentar |
+| Tab | Incluir um filho no item selecionado (nó de árvore, ou árvore nova) |
+| Tab, Enter (editando um nó) | Próximo nó: um filho, um irmão |
+| Clique no círculo de um nó | Recolher ou expandir a subárvore |

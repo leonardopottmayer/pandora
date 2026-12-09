@@ -1,6 +1,7 @@
 import { newId, plainText, savedItem, type BoardItem } from './model'
 import { itemType, parentOf, textKeyOf } from './registry'
 import type { ItemStore } from './store'
+import { layoutOf, rootOf, treeParentOf } from './tree'
 
 /** The clipboard type the board's items travel under (spec Q4 D5); plain text goes beside it. */
 export const CLIPBOARD_TYPE = 'application/x-pandora-whiteboard'
@@ -16,7 +17,9 @@ interface Copied {
  * saved (no computed boxes), with links to items left behind dropped.
  */
 export function copyOf(ids: string[], store: ItemStore): BoardItem[] {
-  const taken = new Set([...ids, ...store.descendants(ids)])
+  const held = [...ids, ...store.descendants(ids)]
+  // A tree node comes with its subtree (W3).
+  const taken = new Set([...held, ...store.subtree(held)])
   for (const id of store.hangingOn(taken)) taken.add(id)
   return [...taken]
     .map((id) => store.get(id)!)
@@ -27,6 +30,12 @@ export function copyOf(ids: string[], store: ItemStore): BoardItem[] {
       const copy: BoardItem = { ...item, ...definition.relink?.(item, (old) => (taken.has(old) ? old : null)) }
       const parent = parentOf(copy)
       if (parent && !taken.has(parent)) delete copy.parent
+      // A node copied without its parent node is the root of its own tree, with its old tree's layout.
+      const up = treeParentOf(copy)
+      if (up && !taken.has(up)) {
+        delete copy.treeParent
+        copy.treeLayout = layoutOf(rootOf(item, (id) => store.get(id)))
+      }
       return savedItem(copy)
     })
 }
@@ -45,6 +54,11 @@ export function pasted(items: BoardItem[], dx: number, dy: number, z: number): B
     if (parent) {
       if (ids.has(parent)) copy.parent = ids.get(parent)
       else delete copy.parent
+    }
+    const up = treeParentOf(item)
+    if (up) {
+      if (ids.has(up)) copy.treeParent = ids.get(up)
+      else delete copy.treeParent
     }
     if (definition.translate) Object.assign(copy, definition.translate(copy, dx, dy))
     else if (typeof item.x === 'number' && typeof item.y === 'number') Object.assign(copy, { x: item.x + dx, y: item.y + dy })

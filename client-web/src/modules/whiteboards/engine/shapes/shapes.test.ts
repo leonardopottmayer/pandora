@@ -17,6 +17,7 @@ interface Entry {
   sections?: string[]
   fill?: string
   stroke?: string
+  child?: string
 }
 const catalog: Entry[] = JSON.parse(catalogJson)
 const all = () => shapeLibraries().flatMap(shapesOf)
@@ -30,6 +31,7 @@ describe('shape libraries (spec Q7)', () => {
       expect(s.style?.fill, e.name).toBe(e.fill)
       expect(s.style?.stroke, e.name).toBe(e.stroke)
       expect(s.sections?.map((x) => x.key) ?? [], e.name).toEqual(e.sections ?? [])
+      expect(s.child, e.name).toBe(e.child)
     }
   })
 

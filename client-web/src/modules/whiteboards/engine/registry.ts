@@ -19,6 +19,8 @@ export interface DrawEnv {
   measure: Measure
   /** With line jumps on (W2 D4): the connectors under a connector that it may cross. */
   under?: (item: BoardItem) => BoardItem[]
+  /** Tree branch lines to draw just before an item (W3). */
+  branches?: (item: BoardItem) => BoardItem[]
 }
 
 export type StyleKey = 'fill' | 'fillOpacity' | 'stroke' | 'fontSize' | 'font' | 'align' | 'valign' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
@@ -122,6 +124,8 @@ export interface ShapeDefinition {
   decorate?(ctx: CanvasRenderingContext2D, w: number, h: number, family: string, lines?: Record<string, number>): void
   /** Its text parts besides the main one (spec Q7 D1). */
   sections?: ShapeSection[]
+  /** The shape a new child of it takes in a tree (W3); its own when left out. Kept equal to the backend's catalog. */
+  child?: string
 }
 
 const itemTypes = new Map<string, ItemTypeDefinition>()

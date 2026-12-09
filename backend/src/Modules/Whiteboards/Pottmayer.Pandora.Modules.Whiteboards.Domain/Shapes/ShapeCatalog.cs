@@ -4,10 +4,10 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// One shape of a library (spec Q7 D3): its name (<c>library.name</c>), its default size, the text sections it has
-/// besides its main text, and its default colors.
+/// besides its main text, its default colors, and the shape a new child of it takes in a tree (W3).
 /// </summary>
 public sealed record ShapeInfo(string Name, double W, double H, IReadOnlyList<string>? Sections = null, string? Fill = null,
-    string? Stroke = null)
+    string? Stroke = null, string? Child = null)
 {
     public string Library => Name[..Name.IndexOf('.')];
 

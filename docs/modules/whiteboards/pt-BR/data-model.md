@@ -41,6 +41,10 @@ Os bytes das imagens ainda nunca são apagados.
 - `locked` em qualquer item menos grupo. Conferências de `style`: `fillOpacity` 0,1 a 1, `fontSize` s / m / l / xl /
   auto, `font` sans / serif / mono / hand, `valign` top / middle / bottom; um item `text` pode ter `fill` `none`.
 - `waypoints` (conector): coordenadas do quadro `[x1, y1, x2, y2, …]`, um número par de 2 a 100 números (W2 D2).
+- Árvores (W3): `treeParent` (um item post-it, forma ou texto, também um desses três; sem ciclos), `treeLayout` só na
+  raiz (`right`, `both`, `down`) e `collapsed` (booleano, guardado só quando verdadeiro). As linhas dos ramos não são
+  itens. O `child` do catálogo de formas diz a forma que um nó novo daquela forma recebe (`mindmap.root` →
+  `mindmap.topic` → `mindmap.subtopic`).
 - `board` é opcional: `background` (uma cor da paleta ou `#rrggbb`), `view` (`x`, `y`, `w` > 0, `h` > 0) e
   `lineJumps` (booleano, W2 D4).
 - A migração `20261216120013-update-wbd002-sticky-font-auto` pôs `fontSize` `auto` em todo post-it (W1 D3).

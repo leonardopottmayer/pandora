@@ -340,6 +340,55 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_builds_a_mind_map_in_one_call_and_reshapes_it()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W3" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "shape", shape = "mindmap.root", key = "root", x = 0, y = 0, text = "Trip" },
+                new { type = "shape", key = "go", treeParent = "root", text = "Go" },
+                new { type = "shape", key = "stay", treeParent = "root", text = "Stay" },
+                new { type = "shape", treeParent = "go", text = "Train" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()!).ToList();
+
+        async Task<Dictionary<string, System.Text.Json.JsonElement>> ReadAsync() =>
+            (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId }))
+                .StructuredContent!.Value.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
+        var items = await ReadAsync();
+        Assert.Equal("right", items[ids[0]].GetProperty("treeLayout").GetString());
+        Assert.Equal(ids[0], items[ids[1]].GetProperty("treeParent").GetString());
+        Assert.Equal("mindmap.subtopic", items[ids[3]].GetProperty("shape").GetString());
+        Assert.Equal(280, items[ids[1]].GetProperty("x").GetDouble());
+        Assert.True(items[ids[1]].GetProperty("y").GetDouble() < items[ids[2]].GetProperty("y").GetDouble());
+
+        // "Stay" moves under "Go"; the root collapses.
+        var moved = await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["changes"] = new object[] { new { id = ids[2], treeParent = ids[1] } },
+        });
+        Assert.NotEqual(true, moved.IsError);
+        items = await ReadAsync();
+        Assert.Equal(ids[1], items[ids[2]].GetProperty("treeParent").GetString());
+        Assert.Equal(items[ids[3]].GetProperty("x").GetDouble(), items[ids[2]].GetProperty("x").GetDouble());
+        var collapsed = await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["changes"] = new object[] { new { id = ids[0], collapsed = true } },
+        });
+        Assert.NotEqual(true, collapsed.IsError);
+        items = await ReadAsync();
+        Assert.True(items[ids[0]].GetProperty("collapsed").GetBoolean());
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");

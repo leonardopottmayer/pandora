@@ -19,6 +19,7 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | Q11 | Estas docs |
 | W1 | Texto livre, 16 formas básicas a mais, trava, opacidade do preenchimento, alinhamento vertical, fontes, copiar e colar estilo, texto do post-it que se ajusta e tamanhos de post-it, medidas ao redimensionar, tamanhos prontos de moldura, fundo e vista inicial do quadro, inverter as pontas do conector, `_update_board_settings` ([Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md)) |
 | W2 | Adição rápida pelas âncoras do item, dobrar conector à mão (`waypoints`), saltos de linha (`board.lineJumps`) |
+| W3 | Mapas mentais e árvores: `treeParent`, `treeLayout`, `collapsed`, Tab e Enter, layouts automáticos (direita, dois lados, para baixo), cores de ramo, recolher com contagem, trocar o pai arrastando, apagar e copiar a subárvore, nós de árvore pelo MCP |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos
@@ -34,7 +35,7 @@ arquivos.
 
 ## Ideias futuras
 
-Planejadas no [Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md). O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: mapa mental pelo teclado com layout automático; pacotes de ícones e logos de
+Planejadas no [Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md). O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: pacotes de ícones e logos de
 tecnologia para desenhos de system design e modelos para os tipos de diagrama que faltam (Venn, espinha de peixe,
 T-chart, árvore de decisão…); camadas, links para itens, histórico de versões; blocos
 de código, grades, cartas viráveis e um documento embutido reaproveitando os blocos do Notes.

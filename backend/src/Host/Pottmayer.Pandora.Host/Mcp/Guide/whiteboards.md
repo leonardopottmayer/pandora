@@ -92,6 +92,30 @@ To draw shapes and the arrows between them in one call, give the shapes a `key` 
 
 Deleting an item also deletes the connectors attached to it; `whiteboards_delete_items` returns every id removed.
 
+## Mind maps and trees
+
+Stickies, shapes and text items can form a tree; the board draws the lines between nodes and lays the tree out
+after every change, so you never place nodes or draw connectors for it.
+
+- A node names its parent in `treeParent` (a `key` from the same call or an id). It needs no `x` or `y`: it takes
+  the parent's shape, size and style (`mindmap.root` gives `mindmap.topic`, which gives `mindmap.subtopic`), and in
+  a mind map each child of the root gets its own branch color, kept by the nodes below.
+- The root's `treeLayout`: `right` (mind map, the default), `both` (mind map on both sides) or `down` (org chart,
+  the default for `org.*` shapes). Set it on the root only.
+- Siblings keep their order top to bottom (left to right for `down`): the order you add them in.
+- `collapsed: true` hides a node's subtree; `false` shows it again.
+- In `update_items`, a new `treeParent` moves a node (with its subtree) under another; `""` takes it out of its tree,
+  where you can place it with `x` and `y`. Deleting a node deletes its subtree.
+
+```json
+[
+  { "type": "shape", "shape": "mindmap.root", "x": 0, "y": 0, "text": "Launch", "key": "root", "treeLayout": "both" },
+  { "type": "shape", "text": "Marketing", "treeParent": "root", "key": "mkt" },
+  { "type": "shape", "text": "Engineering", "treeParent": "root" },
+  { "type": "shape", "text": "Blog post", "treeParent": "mkt" }
+]
+```
+
 ## Frames and groups
 
 A **frame** is a titled box drawn under everything else (`type: "frame"`, 800x600 by default, `title`, `fill`

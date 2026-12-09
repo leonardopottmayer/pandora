@@ -1,7 +1,7 @@
 import { registerBuiltins } from './builtins'
 import { CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
-import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
+import { bounds, center, contains, intersects, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
 import { bendHandles, flatWaypoints, sidePort, waypointIndex, waypointsOf, type BendHandle, type ConnectorEnd, type Routing } from './items/connector/routing'
 import { placementOf } from './items/connector/connector'
@@ -16,13 +16,14 @@ import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
 import { isLocked, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardSettings, type RichText } from './model'
 import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, textKeyOf, type Side } from './registry'
-import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
+import { ANCHOR_HIT, FOLD_OFFSET, FOLD_RADIUS, foldPoint, HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { toolShortcut } from './shortcuts'
 import { ItemStore, byOrder, layer } from './store'
 import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
 import { MIN_SIZE, resize, rotation } from './tools/transform'
 import { familyOf, valignOf, type VAlign } from './textLayout'
 import { Viewport } from './viewport'
+import { balanceBoth, BRANCH_COLORS, canBeNode, layoutOf, LEVEL_ACROSS, newNodePlace, rootOf, treeMoves, treeParentOf, type TreeLayout } from './tree'
 
 type Gesture =
   | { kind: 'pan'; last: Point }
@@ -60,6 +61,8 @@ const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 const DOT_OFFSET = 14
 /** How far a quick-add copy lands from its item, in board units (W2 D1), and how many places past others it tries. */
 const QUICK_GAP = 80
+/** Room kept around an item panned into view, in screen pixels. */
+const REVEAL_MARGIN = 48
 const QUICK_TRIES = 10
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
@@ -124,7 +127,11 @@ export class Engine {
     const { items, ...extras } = parseDocument(document)
     this.extras = extras
     this.store = new ItemStore(items)
-    this.history = new History(this.store)
+    // Every change lays the trees out again, in the same undo step (W3 D2).
+    this.history = new History(this.store, (store) => {
+      const moves = treeMoves(store)
+      return moves.length ? new PatchItems(moves) : null
+    })
     this.renderer = new Renderer(container, host, () => this.requestRender(true))
 
     container.tabIndex = 0
@@ -278,6 +285,64 @@ export class Engine {
    * Gives the selected items a size (W1 presets): a frame or a swimlane keeps its top-left corner, anything else its
    * center. One undo step; members a frame no longer covers leave it.
    */
+  /** The layout of the selected tree root (W3), or null when the selection is not one root. */
+  treeLayout(): TreeLayout | null {
+    const [only, ...rest] = this.selected()
+    return only && !rest.length && !treeParentOf(only) && this.store.childrenOf(only.id).length ? layoutOf(only) : null
+  }
+
+  setTreeLayout(layout: TreeLayout): void {
+    const [only] = this.selected()
+    if (!only || !this.treeLayout() || isLocked(only) || layoutOf(only) === layout) return
+    const sides = layout === 'both' ? balanceBoth(only, this.store.childrenOf(only.id)) : []
+    this.run(new PatchItems([patchOf(only, { treeLayout: layout }), ...sides]))
+  }
+
+  /** What Tab and Enter do while an item's text is edited (W3 D6): add a child, and a sibling when it is in a tree. */
+  treeKeys(id: string): { child: boolean; sibling: boolean } {
+    const item = this.store.get(id)
+    const child = !!item && this.canBranch(item)
+    return { child, sibling: child && (!!treeParentOf(item!) || this.store.childrenOf(id).length > 0) }
+  }
+
+  /**
+   * Adds a node (W3): a child of the item, or a sibling right after it (a child when it is a root), with the parent's
+   * shape, size and style (the catalog's next shape, D4's branch color), selected and in text editing; one undo step.
+   */
+  addTreeNode(id: string, kind: 'child' | 'sibling'): void {
+    const item = this.store.get(id)
+    if (!item || !this.canBranch(item)) return
+    const parent = kind === 'sibling' ? (this.store.get(treeParentOf(item) ?? '') ?? item) : item
+    const after = parent === item ? null : item
+    const root = rootOf(parent, (other) => this.store.get(other))
+    const commands: Command[] = []
+    if (!root.treeLayout) {
+      const layout: TreeLayout = typeof root.shape === 'string' && root.shape.startsWith('org.') ? 'down' : 'right'
+      commands.push(new PatchItems([patchOf(root, { treeLayout: layout })]))
+    }
+    const node = this.treeNode(parent, after, commands.length ? { ...root, ...(commands[0] as PatchItems).patches[0].after } : root)
+    commands.push(new AddItems([node]))
+    this.hoverDot = null
+    this.run(commands.length === 1 ? commands[0] : new Batch(commands))
+    this.reveal(node.id)
+    this.editText(node.id)
+  }
+
+  /** Pans just enough to show an item whole, with a margin (a new tree node past the edge of the screen). */
+  private reveal(id: string) {
+    const box = this.store.box(id)
+    if (!box) return
+    const v = this.view.visible(this.renderer.width, this.renderer.height)
+    const m = REVEAL_MARGIN / this.view.zoom
+    const shift = (at: number, size: number, from: number, room: number) =>
+      at < from + m ? from + m - at : at + size > from + room - m ? from + room - m - (at + size) : 0
+    const dx = shift(box.x, box.w, v.x, v.w)
+    const dy = shift(box.y, box.h, v.y, v.h)
+    if (!dx && !dy) return
+    this.view.panBy(dx * this.view.zoom, dy * this.view.zoom)
+    this.viewChanged()
+  }
+
   resizeSelection(w: number, h: number): void {
     const items = this.selected().filter((item) => this.hasHandles(item))
     if (!items.length) return
@@ -365,6 +430,8 @@ export class Engine {
   deleteSelection(): void {
     const roots = this.unlocked([...this.selection])
     const ids = new Set([...roots, ...this.store.descendants(roots)])
+    // A tree node goes with its subtree (W3 D5).
+    for (const id of this.store.subtree(ids)) ids.add(id)
     if (!ids.size) return
     for (const id of this.store.hangingOn(ids)) ids.add(id)
     for (let grew = true; grew; ) {
@@ -694,6 +761,11 @@ export class Engine {
       return
     }
 
+    const fold = this.foldAt(screen)
+    if (fold) {
+      this.run(new PatchItems([patchOf(fold, { collapsed: fold.collapsed === true ? undefined : true })]))
+      return
+    }
     const single = this.selected()
     const end = single.length === 1 ? this.endHandleAt(single[0], screen) : null
     if (end) {
@@ -885,7 +957,7 @@ export class Engine {
         if (moved && (patches.length || added)) {
           const commands: Command[] = added ? [new AddItems(added)] : []
           if (patches.length) commands.push(new PatchItems(patches))
-          if (g.kind === 'move') this.commit(commands, g.roots, new Set(g.originals.map((o) => o.id)))
+          if (g.kind === 'move') this.commit(commands, g.roots, new Set(g.originals.map((o) => o.id)), this.dropInTree(g.roots, g.originals))
           else this.commit(commands, [], new Set(), g.kind === 'resize' ? this.leaving(g.original.id) : [])
         } else if (added) {
           // An Alt-click without a drag copies nothing.
@@ -1073,6 +1145,10 @@ export class Engine {
     } else if (key === 'Escape') {
       if (this.tool !== 'select') this.setTool('select')
       else this.select([])
+    } else if (key === 'Tab' && !mod) {
+      e.preventDefault()
+      const [only, ...rest] = this.selected()
+      if (only && !rest.length) this.addTreeNode(only.id, 'child')
     } else if (key === 'Enter') {
       const [only] = this.selected()
       if (only && !isLocked(only) && itemType(only.type).textBox(only)) this.editText(only.id)
@@ -1217,6 +1293,76 @@ export class Engine {
     const item = this.hover ?? (only && this.canQuickAdd(only) ? only : null)
     if (!item || !itemType(item.type).connectable) return null
     return this.tool === 'select' || this.tool === CONNECTOR ? item : null
+  }
+
+  /** Tree nodes (W3): sticky notes, shapes and text, not locked. */
+  private canBranch(item: BoardItem): boolean {
+    return canBeNode(item) && !isLocked(item)
+  }
+
+  /** A new node under `parent` (W3), right after `after` or last, not yet on the board. */
+  private treeNode(parent: BoardItem, after: BoardItem | null, root: BoardItem): BoardItem {
+    const kids = this.store.childrenOf(parent.id)
+    const node: BoardItem = { ...savedItem(parent), id: newId(), z: this.store.topZ() + 1, [textKeyOf(parent)]: [], treeParent: parent.id }
+    for (const key of ['treeLayout', 'collapsed', 'sections', 'locked']) delete node[key]
+    const frame = parentOf(parent)
+    if (!frame || !isBoxContainer(this.store.get(frame)!)) delete node.parent
+    const style: Record<string, unknown> = { ...(node.style as Record<string, unknown> | undefined) }
+    const next = typeof parent.shape === 'string' ? shapeOf(parent.shape)?.child : undefined
+    const shape = next && shapeOf(next)
+    if (shape) {
+      Object.assign(node, { shape: shape.name, ...(shape.defaultSize ?? { w: 160, h: 100 }) })
+      style.fill = shape.style?.fill ?? 'white'
+      style.stroke = shape.style?.stroke ?? 'gray'
+    }
+    // A branch keeps its color below the root's children; each child of a mind map's root gets the next one (D4).
+    const parentStroke = (parent.style as Record<string, unknown> | undefined)?.stroke
+    if (node.type === 'shape' && treeParentOf(parent) && parentStroke) style.stroke = parentStroke
+    else if (node.type === 'shape' && !treeParentOf(parent) && layoutOf(root) !== 'down') style.stroke = BRANCH_COLORS[kids.length % BRANCH_COLORS.length]
+    node.style = style
+    return { ...node, ...newNodePlace(parent, after, kids, root, node) }
+  }
+
+  /**
+   * A tree node dropped (W3): on another tree's node (not its own subtree) it becomes that node's last child; a node
+   * dragged far from its tree (two levels' room) leaves it, a root of its own. Elsewhere the layout reorders it (D3).
+   */
+  private dropInTree(roots: string[], originals: BoardItem[]): ItemPatch[] {
+    const node = roots.length === 1 ? this.store.get(roots[0]) : undefined
+    const inTree = (item: BoardItem) => canBeNode(item) && (!!treeParentOf(item) || this.store.childrenOf(item.id).length > 0)
+    if (!node || !inTree(node)) return []
+    const moving = new Set(originals.map((o) => o.id))
+    const get = (id: string) => this.store.get(id)
+    const target = this.itemAt(center(this.store.box(node.id)!), (other) => !moving.has(other.id) && inTree(other))
+    if (target) {
+      const kids = this.store.childrenOf(target.id).filter((kid) => kid.id !== node.id)
+      return [patchOf(node, { treeParent: target.id, treeLayout: undefined, ...newNodePlace(target, null, kids, rootOf(target, get), node) })]
+    }
+    if (!treeParentOf(node)) return []
+    const root = rootOf(node, get)
+    const rest = union([root.id, ...this.store.subtree([root.id])].filter((id) => !moving.has(id)).map((id) => this.store.box(id)!))!
+    const reach = 2 * LEVEL_ACROSS
+    const near = { x: rest.x - reach, y: rest.y - reach, w: rest.w + reach * 2, h: rest.h + reach * 2 }
+    return intersects(near, this.store.box(node.id)!) ? [] : [patchOf(node, { treeParent: undefined, treeLayout: layoutOf(root) })]
+  }
+
+  /** The collapse circle under a screen point (W3): a collapsed node's, or the "−" of the hovered or selected node. */
+  private foldAt(screen: Point): BoardItem | null {
+    if (this.tool !== 'select') return null
+    const p = this.view.toBoard(screen)
+    const reach = (FOLD_OFFSET + FOLD_RADIUS) / this.view.zoom
+    for (const item of this.store.inRect({ x: p.x - reach, y: p.y - reach, w: reach * 2, h: reach * 2 })) {
+      if (!this.foldable(item)) continue
+      const at = this.view.toScreen(foldPoint(item, this.store, this.view.zoom))
+      if (Math.hypot(at.x - screen.x, at.y - screen.y) <= FOLD_RADIUS + 2) return item
+    }
+    return null
+  }
+
+  /** A node showing its collapse circle: collapsed, or with children and hovered or selected. */
+  private foldable(item: BoardItem): boolean {
+    if (!this.store.childrenOf(item.id).length || isLocked(item)) return false
+    return item.collapsed === true || item.id === this.hover?.id || (this.selection.size === 1 && this.selection.has(item.id))
   }
 
   /** Quick add (W2 D1) is for sticky notes, shapes and text: not locked items, containers or images. */
@@ -1382,7 +1528,9 @@ export class Engine {
 
   /** The ids and what they hold, at any depth, without groups (they follow their members). */
   private moving(ids: string[]): BoardItem[] {
-    return [...new Set([...ids, ...this.store.descendants(ids)])]
+    const held = [...ids, ...this.store.descendants(ids)]
+    // A tree node carries its subtree (W3).
+    return [...new Set([...held, ...this.store.subtree(held)])]
       .map((id) => this.store.get(id)!)
       .filter((item) => item && !this.isGroup(item))
   }
@@ -1659,6 +1807,8 @@ export class Engine {
       sizing: g?.kind === 'resize' ? (this.store.get(g.original.id) ?? null) : null,
       bends: !g && selected.length === 1 ? this.bendHandles(selected[0]) : [],
       ghosts: !g && this.hoverDot ? this.quickAddItems(this.hoverDot.item, this.hoverDot.side) : [],
+      store: this.store,
+      folds: g || this.tool !== 'select' ? [] : [this.hover, ...selected].filter((item, i, all): item is BoardItem => !!item && item.collapsed !== true && all.findIndex((other) => other?.id === item.id) === i && this.foldable(item)).map((item) => foldPoint(item, this.store, this.view.zoom)),
     })
   }
 

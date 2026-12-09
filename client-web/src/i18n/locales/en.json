@@ -1693,7 +1693,10 @@
       "copyStyle": "Copy style",
       "pasteStyle": "Paste style",
       "quickAdd": "Click a side dot of an item: a connected copy (drag it: a connector)",
-      "bend": "Drag the small handles of a selected connector to bend it; double-click a bend to remove it"
+      "bend": "Drag the small handles of a selected connector to bend it; double-click a bend to remove it",
+      "treeChild": "Add a child to the selected item (a mind map or tree); while typing in a node too",
+      "treeSibling": "While typing in a tree node: add a sibling (Shift+Enter: a new line)",
+      "treeFold": "Click the circle beside a tree node to collapse or open its branch"
     },
     "frame": {
       "title": "Frame title"
@@ -1843,6 +1846,8 @@
       "pasteStyle": "Paste style (Ctrl+Alt+V)",
       "swapEnds": "Swap ends",
       "resetPath": "Remove the bends",
+      "treeLayout": "Tree layout",
+      "treeLayouts": { "right": "Mind map, to the right", "both": "Mind map, both sides", "down": "Tree, down (org chart)" },
       "size": "Size",
       "sizes": {"s": "Small", "m": "Medium", "l": "Large"},
       "proportions": {"square": "Square", "wide": "Wide"},

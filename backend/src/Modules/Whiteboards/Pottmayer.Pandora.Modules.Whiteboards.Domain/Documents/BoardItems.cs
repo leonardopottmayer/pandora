@@ -12,7 +12,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 /// connector's end or another item's <paramref name="Parent"/> of the same call can name it before it has an id.
 /// <paramref name="Members"/> puts items already on the board into a new group. <paramref name="Sections"/> are a
 /// shape's texts besides its main one (Q7 D1); <paramref name="Lanes"/> and <paramref name="Direction"/> make a
-/// swimlane (Q7 D2).
+/// swimlane (Q7 D2). <paramref name="TreeParent"/> (an id or a key of the call) adds a tree node (W3): its place comes
+/// from the layout, its shape, size and style from its parent when not given.
 /// </summary>
 public sealed record NewBoardItem(
     string Type, string? Shape = null, double? X = null, double? Y = null, double? W = null, double? H = null,
@@ -22,13 +23,15 @@ public sealed record NewBoardItem(
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null,
     string? Image = null, IReadOnlyList<double>? Points = null, IReadOnlyDictionary<string, JsonNode>? Sections = null,
     IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null, bool? Locked = null, double? FillOpacity = null,
-    string? Valign = null, string? Font = null, string? FontSize = null, IReadOnlyList<double>? Waypoints = null);
+    string? Valign = null, string? Font = null, string? FontSize = null, IReadOnlyList<double>? Waypoints = null,
+    string? TreeParent = null, string? TreeLayout = null, bool? Collapsed = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
 /// group; an empty string takes it out. <paramref name="Sections"/> sets a shape's sections by key (an empty text
 /// removes one); <paramref name="Lanes"/> replaces a swimlane's lanes. A connector's <paramref name="Waypoints"/> replace
 /// its bends (an empty list removes them); changing its routing removes them unless the same change sets them (W2 D3).
+/// <paramref name="TreeParent"/> moves a node under another one (an empty string takes it out of its tree, W3).
 /// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
@@ -38,7 +41,8 @@ public sealed record BoardItemChange(
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null,
     IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
     string? Direction = null, bool? Locked = null, double? FillOpacity = null, string? Valign = null, string? Font = null,
-    string? FontSize = null, IReadOnlyList<double>? Waypoints = null);
+    string? FontSize = null, IReadOnlyList<double>? Waypoints = null, string? TreeParent = null, string? TreeLayout = null,
+    bool? Collapsed = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -88,6 +92,9 @@ public static partial class BoardItems
                 return Fail<IReadOnlyList<string>>("waypoints are for connectors");
             if ((n.Lanes is not null || n.Direction is not null) && n.Type != BoardContainers.Swimlane)
                 return Fail<IReadOnlyList<string>>("lanes and direction are for swimlanes");
+            JsonObject? treeParent = null;
+            if (n.TreeParent is { } treeKey && !ById(document).TryGetValue(keys.GetValueOrDefault(treeKey, treeKey), out treeParent))
+                return Result<IReadOnlyList<string>>.Failure([BoardErrors.ItemNotFound(treeKey)]);
             var built = n.Type switch
             {
                 BoardConnectors.Type => NewConnector(n, ids[i], ++z, keys),
@@ -96,13 +103,16 @@ public static partial class BoardItems
                 BoardContainers.Group => NewGroup(n, ids[i], ++z),
                 BoardMedia.Image => NewImage(n, ids[i], ++z, images),
                 BoardMedia.Pen => NewPen(n, ids[i], ++z),
-                _ => NewBox(n, ids[i], ++z),
+                _ => NewBox(treeParent is null ? n : n with { X = n.X ?? 0, Y = n.Y ?? 0 }, ids[i], ++z),
             };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
             var item = built.Value!;
             if (SetShared(item, n.Locked, n.FillOpacity, n.Valign, n.Font, n.FontSize) is { } sharedProblem)
                 return Fail<IReadOnlyList<string>>(sharedProblem);
             if (n.Parent is { } parent) item["parent"] = keys.GetValueOrDefault(parent, parent);
+            SetTree(item, treeParent is null ? null : BoardDocument.AsString(treeParent["id"]), n.TreeLayout, n.Collapsed);
+            if (treeParent is not null && BoardTrees.CanBeNode(item) && BoardTrees.CanBeNode(treeParent))
+                BoardTrees.Prepare(item, treeParent, n, ById(document));
             if (n.Members is { Count: > 0 } members)
             {
                 var byId = ById(document);
@@ -119,6 +129,8 @@ public static partial class BoardItems
             items.Add(item);
         }
 
+        if (BoardTrees.Check(ById(document)) is { } treeProblem) return Fail<IReadOnlyList<string>>(treeProblem);
+        BoardTrees.Layout(document);
         return Result<IReadOnlyList<string>>.Success(ids);
     }
 
@@ -371,11 +383,32 @@ public static partial class BoardItems
                 else item["parent"] = parent;
             }
 
+            var wasBoth = BoardTrees.LayoutOf(item) == "both";
+            SetTree(item, c.TreeParent, c.TreeLayout, c.Collapsed);
+            if (c.TreeLayout == "both" && !wasBoth) BoardTrees.Balance(item, byId.Values);
+
             problem = CheckKnownFields(item);
             if (problem is not null) return problem;
         }
 
+        if (BoardTrees.Check(byId) is { } treeProblem) return BoardErrors.InvalidItem(treeProblem);
+        BoardTrees.Layout(document);
         return null;
+    }
+
+    /// <summary>The tree fields (W3): an empty parent takes the node out of its tree; collapsed false removes the flag.</summary>
+    private static void SetTree(JsonObject item, string? treeParent, string? treeLayout, bool? collapsed)
+    {
+        if (treeParent is { Length: 0 }) item.Remove("treeParent");
+        else if (treeParent is not null)
+        {
+            item["treeParent"] = treeParent;
+            item.Remove("treeLayout");
+        }
+
+        if (treeLayout is not null) item["treeLayout"] = treeLayout;
+        if (collapsed is true) item["collapsed"] = true;
+        else if (collapsed is false) item.Remove("collapsed");
     }
 
     private static Error? UpdateGroup(BoardItemChange c) =>
@@ -545,6 +578,7 @@ public static partial class BoardItems
 
         var gone = new HashSet<string>(ids, StringComparer.Ordinal);
         gone.UnionWith(BoardContainers.Descendants(byId, ids));
+        gone.UnionWith(BoardTrees.Descendants(byId, [.. gone]));
         foreach (var (id, item) in byId)
             if (BoardConnectors.IsConnector(item) && (AttachedTo(item["from"], gone) || AttachedTo(item["to"], gone)))
                 gone.Add(id);
@@ -559,6 +593,7 @@ public static partial class BoardItems
         }
 
         foreach (var id in gone) items.Remove(byId[id]);
+        BoardTrees.Layout(document);
         return Result<IReadOnlyList<string>>.Success([.. gone]);
     }
 

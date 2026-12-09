@@ -10,10 +10,11 @@ export const MINDMAP_SHAPES: ShapeDefinition[] = [
     library: lib,
     defaultSize: { w: 200, h: 90 },
     style: { fill: 'blue' },
+    child: `${lib}.topic`,
     ...rounded((w, h) => Math.min(w, h) / 2),
     textBox: (w, h) => pad(w, h, 0.12, 0.12),
   },
-  { name: `${lib}.topic`, library: lib, defaultSize: { w: 160, h: 60 }, ...rounded(14), textBox: (w, h) => pad(w, h, 0.08, 0.1) },
+  { name: `${lib}.topic`, library: lib, defaultSize: { w: 160, h: 60 }, child: `${lib}.subtopic`, ...rounded(14), textBox: (w, h) => pad(w, h, 0.08, 0.1) },
   {
     name: `${lib}.subtopic`,
     library: lib,

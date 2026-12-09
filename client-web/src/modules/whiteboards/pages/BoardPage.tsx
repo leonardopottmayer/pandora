@@ -7,6 +7,7 @@ import { fetchBlob } from '@/lib/api/blob'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { Engine } from '../engine/Engine'
+import type { TreeLayout } from '../engine/tree'
 import { pngScale, renderCanvas } from '../engine/export/export'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
@@ -37,7 +38,9 @@ interface View {
   selected: BoardItem[]
   /** The selection with groups replaced by their members: what the style panel styles. */
   styled: BoardItem[]
-  editing: { item: BoardItem; slot: string; frame: NonNullable<ReturnType<Engine['editorFrame']>> } | null
+  editing: { item: BoardItem; slot: string; frame: NonNullable<ReturnType<Engine['editorFrame']>>; treeKeys: { child: boolean; sibling: boolean } } | null
+  /** One tree root selected: its layout (W3). */
+  treeLayout: TreeLayout | null
 }
 
 export function BoardPage() {
@@ -143,7 +146,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         state,
         selected: state.selection.map((sid) => e.item(sid)).filter((i): i is BoardItem => !!i),
         styled: e.styledItems(),
-        editing: at && item && frame ? { item, slot: at.slot, frame } : null,
+        editing: at && item && frame ? { item, slot: at.slot, frame, treeKeys: e.treeKeys(item.id) } : null,
+        treeLayout: e.treeLayout(),
       })
     }
     const host: EngineHost = {
@@ -184,7 +188,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     const document: BoardDocument = bench ? generateBoard(bench) : board.document
     const started = performance.now()
     created = new Engine(container.current!, host, document)
-    if (bench) console.info(`[whiteboards] ${bench} items opened in ${Math.round(performance.now() - started)} ms`)
+    if (bench) {
+      console.info(`[whiteboards] ${bench} items opened in ${Math.round(performance.now() - started)} ms`)
+      // For the budget scripts (dev only, like the bench board): they find items on screen through it.
+      Object.assign(window, { __board: created })
+    }
     engine.current = created
     setFrames(created.frames())
     setLive({ engine: created, light: lightHost.current })
@@ -270,7 +278,22 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     }
   }
 
-  function finishEdit(text: RichText) {
+  // Keys typed between two tree nodes' editors (W3 D6): kept for the new one; null when not between them.
+  const gap = useRef<string | null>(null)
+  const gapTurn = useRef(0)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (gap.current === null || e.ctrlKey || e.metaKey || e.altKey) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key.length === 1) gap.current += e.key
+      else if ((e.key === 'Tab' || e.key === 'Enter') && !e.shiftKey) gap.current += e.key === 'Tab' ? '\t' : '\n'
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
+
+  function finishEdit(text: RichText, next?: 'child' | 'sibling') {
     const e = engine.current
     const at = editingId.current
     if (!e || !at) return
@@ -280,6 +303,17 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     e.setEditing(null)
     e.select([id])
     e.focus()
+    // Tab or Enter in a tree node goes on to the next node (W3 D6), once the key has left the closing editor; what is
+    // typed meanwhile goes into the new node, not to the board's shortcuts.
+    if (next) {
+      gap.current ??= ''
+      const turn = ++gapTurn.current
+      setTimeout(() => {
+        e.addTreeNode(id, next)
+        // No new editor after all (the node could not be added): the keys go back to the board.
+        setTimeout(() => turn === gapTurn.current && (gap.current = null), 1000)
+      })
+    }
   }
 
   const state = view?.state
@@ -300,6 +334,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       : selected.length === 1 && itemType(selected[0].type).container === 'frame' && !selected[0].locked ? 'frame'
         : null
 
+  const treeLayout = view?.treeLayout
   // One swimlane selected: its lane and direction actions (spec Q7 D2).
   const pool = selected.length === 1 && itemType(selected[0].type).container === 'pool' ? selected[0] : null
   function poolAction(action: 'direction' | 'add' | 'remove') {
@@ -538,6 +573,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onSwapEnds={styled.length && styled.every((i) => itemType(i.type).ends) ? () => engine.current?.swapEnds() : undefined}
             onResetPath={styled.some((i) => Array.isArray(i.waypoints)) ? () => engine.current?.resetPath() : undefined}
             sizes={sizeKind ? { kind: sizeKind, onSize: (w, h) => engine.current?.resizeSelection(w, h) } : undefined}
+            tree={treeLayout ? { layout: treeLayout, onLayout: (layout) => engine.current?.setTreeLayout(layout) } : undefined}
           />
         )}
         {editing && (
@@ -554,6 +590,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
             resolve={resolve}
             onAlign={labelOnly ? undefined : (align) => engine.current?.setStyle('align', align)}
+            treeKeys={editing.slot === MAIN_SLOT ? editing.treeKeys : undefined}
+            typed={() => {
+              // The text up to a Tab or Enter typed meanwhile; what follows waits for the node after.
+              const keys = gap.current ?? ''
+              const at = keys.search(/[\t\n]/)
+              gap.current = at < 0 ? null : keys.slice(at + 1)
+              return at < 0 ? { text: keys } : { text: keys.slice(0, at), next: keys[at] === '\t' ? 'child' : 'sibling' }
+            }}
             onDone={finishEdit}
           />
         )}

@@ -43,8 +43,8 @@
   { "name": "org.team", "w": 200, "h": 80 },
   { "name": "org.vacancy", "w": 220, "h": 90, "sections": ["role"] },
 
-  { "name": "mindmap.root", "w": 200, "h": 90, "fill": "blue" },
-  { "name": "mindmap.topic", "w": 160, "h": 60 },
+  { "name": "mindmap.root", "w": 200, "h": 90, "fill": "blue", "child": "mindmap.topic" },
+  { "name": "mindmap.topic", "w": 160, "h": 60, "child": "mindmap.subtopic" },
   { "name": "mindmap.subtopic", "w": 140, "h": 40 },
 
   { "name": "bpmn.task", "w": 160, "h": 90 },

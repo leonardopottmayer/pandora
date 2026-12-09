@@ -37,6 +37,9 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
             Title = item["title"] is { } title ? Text(title) : null,
             Order = item["order"] is { } order ? Number(order) : null,
             Locked = item["locked"] is JsonValue locked && locked.TryGetValue<bool>(out var isLocked) && isLocked ? true : null,
+            TreeParent = BoardTrees.ParentOf(item),
+            TreeLayout = item["treeLayout"] is { } layout ? Text(layout) : null,
+            Collapsed = item["collapsed"] is JsonValue collapsed && collapsed.TryGetValue<bool>(out var isCollapsed) && isCollapsed ? true : null,
         };
     }
 

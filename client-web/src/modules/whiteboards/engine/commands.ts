@@ -80,14 +80,19 @@ export function patchOf(item: BoardItem, after: Partial<BoardItem>): ItemPatch {
 
 const LIMIT = 500
 
-/** Undo and redo over the commands, the last {@link LIMIT} kept. */
+/**
+ * Undo and redo over the commands, the last {@link LIMIT} kept. `settle` runs after each new command and returns what
+ * follows from it (the trees laid out again, W3 D2), applied and recorded in the same undo step.
+ */
 export class History {
   private done: Command[] = []
   private undone: Command[] = []
 
   private readonly store: ItemStore
-  constructor(store: ItemStore) {
+  private readonly settle?: (store: ItemStore) => Command | null
+  constructor(store: ItemStore, settle?: (store: ItemStore) => Command | null) {
     this.store = store
+    this.settle = settle
   }
 
   /** Applies a command and records it. */
@@ -98,6 +103,11 @@ export class History {
 
   /** Records a command already applied (a drag applied live, recorded once when it ends). */
   record(command: Command): void {
+    const follow = this.settle?.(this.store)
+    if (follow) {
+      follow.apply(this.store)
+      command = new Batch([command, follow])
+    }
     this.done.push(command)
     if (this.done.length > LIMIT) this.done.shift()
     this.undone = []

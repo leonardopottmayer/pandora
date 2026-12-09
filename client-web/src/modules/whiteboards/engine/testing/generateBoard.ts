@@ -1,4 +1,5 @@
 import { richText, type BoardDocument, type BoardItem, type RichText } from '../model'
+import { BRANCH_COLORS, layoutTree } from '../tree'
 
 const COLORS = ['yellow', 'orange', 'green', 'blue', 'pink', 'purple']
 // Basic shapes and library ones (spec Q7), their decorations included.
@@ -93,7 +94,35 @@ export function generateBoard(count: number): BoardDocument {
       ...(i % 30 === 0 ? { waypoints: [(i % columns) * CELL + CELL - 20, (Math.floor(i / columns) + 1) * CELL + 220] } : {}),
     })
   }
+  items.push(...mindMap(columns * CELL + 400, (rows * CELL) / 2, count * 2 + 1))
   return { version: 1, items, board: { lineJumps: true } }
+}
+
+/** A mind map of 500 nodes (W3) right of the grid: a root, 8 topics of 8 subtopics, 427 leaves, laid out. */
+function mindMap(left: number, top: number, z: number): BoardItem[] {
+  const nodes: BoardItem[] = []
+  const add = (parent: BoardItem | null, i: number, color: string) => {
+    const item: BoardItem = {
+      id: `bench-m${nodes.length}`, type: 'shape', shape: 'basic.rounded', x: left, y: top, w: 160, h: 50, rotation: 0, z: z + nodes.length,
+      style: { fill: 'white', stroke: color, fontSize: 'm' }, text: richText(`Node ${nodes.length}`),
+      ...(parent ? { treeParent: parent.id, y: top + i } : { treeLayout: 'right' }),
+    }
+    nodes.push(item)
+    return item
+  }
+  const root = add(null, 0, 'gray')
+  for (let t = 0; t < 8; t++) {
+    const color = BRANCH_COLORS[t % BRANCH_COLORS.length]
+    const topic = add(root, t, color)
+    for (let s = 0; s < 8; s++) {
+      const sub = add(topic, s, color)
+      // 427 leaves: 7 under the first 43 subtopics, 6 under the rest.
+      for (let l = 0; l < (t * 8 + s < 43 ? 7 : 6); l++) add(sub, l, color)
+    }
+  }
+  const kids = (id: string) => nodes.filter((n) => n.treeParent === id)
+  for (const [id, at] of layoutTree(root, kids)) Object.assign(nodes.find((n) => n.id === id)!, at)
+  return nodes
 }
 
 const frameId = (col: number, row: number) => `bench-f${Math.floor(col / BLOCK)}-${Math.floor(row / BLOCK)}`

@@ -5,6 +5,7 @@ import type { BoardItem } from '../model'
 import type { DrawEnv } from '../registry'
 import { drawItem } from '../renderer'
 import type { Measure, TextLayoutCache } from '../textLayout'
+import { branchesBefore, treeParentOf } from '../tree'
 import { writePdf, type PdfPage } from './pdf'
 import { SvgContext } from './svgContext'
 
@@ -96,7 +97,10 @@ export async function renderPdf(sources: ExportSource[]): Promise<Blob> {
 }
 
 function envFor(ctx: CanvasRenderingContext2D, source: ExportSource, images: Map<string, Bitmap>): DrawEnv {
+  // Branch lines between the exported tree nodes (W3); a node whose parent is left out draws none.
+  const byId = new Map(source.items.map((item) => [item.id, item]))
   return {
+    branches: (item) => (byId.has(treeParentOf(item) ?? '') ? branchesBefore(item, () => true, (id) => byId.get(id), () => []) : []),
     ctx, host: source.host, zoom: 1, dpr: 1, lod: false, layout: source.layout, measure: source.measure,
     images: { get: (id: string) => images.get(id) ?? 'broken' },
     under: source.lineJumps ? (item) => source.items.filter((other) => other.type === item.type && other.z < item.z) : undefined,
