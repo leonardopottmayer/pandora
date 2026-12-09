@@ -19,6 +19,7 @@ Oldest first.
 | 2026-12-06 | [OData (P3)](2026-12-06-odata/README.md) | planned | All user data read-only through OData under `/api/odata`, for Excel/Power BI and free queries; existing read permissions plus `identity.odata.read`. |
 | 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | done | Our own whiteboard from scratch on Canvas 2D, extensible and ready to become a product: shapes and diagram libraries, rich text, connectors, presentation, export; MCP tools in every step. |
 | 2026-12-06 | [Projects module](2026-12-06-projects-module/README.md) | done | Work tracker like Azure Boards: projects, custom types and workflows, backlogs, sprints, boards with nested columns; J1–J6 and the J7 Assistant built. |
+| 2026-12-09 | [Whiteboards 2](2026-12-09-whiteboards-2/README.md) | planned | Whiteboards, next round: quick add, mind maps by keyboard, icon packs for system design, layers and links, code blocks and grids. |
 
 ## Conventions
 

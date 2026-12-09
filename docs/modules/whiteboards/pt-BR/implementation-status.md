@@ -32,7 +32,7 @@ arquivos.
 
 ## Ideias futuras
 
-O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: criação rápida
+Planejadas no [Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md). O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: criação rápida
 pelos lados do item, texto do post-it que encolhe para caber, copiar e colar estilo, medidas ao redimensionar, saltos
 de linha, dobrar conector à mão; mapa mental pelo teclado com layout automático; pacotes de ícones e logos de
 tecnologia para desenhos de system design e modelos para os tipos de diagrama que faltam (Venn, espinha de peixe,

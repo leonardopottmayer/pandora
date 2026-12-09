@@ -30,7 +30,7 @@ Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integ
 
 ## Future ideas
 
-What a survey of other whiteboards suggested, roughly from cheapest to most work: quick add from an item's sides,
+Planned in [Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md). What a survey of other whiteboards suggested, roughly from cheapest to most work: quick add from an item's sides,
 sticky text that shrinks to fit, copy and paste style, sizes while resizing, line jumps, bending a connector by
 hand; mind maps driven by the keyboard with automatic layout; icon and technology logo packs for system design
 pictures and templates for the remaining diagram kinds (Venn, fishbone, T-chart, decision tree…); layers, links to
