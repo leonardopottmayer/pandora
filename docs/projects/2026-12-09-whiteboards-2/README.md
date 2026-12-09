@@ -19,17 +19,23 @@ offer; each feature is designed and built our own way.
 - **Records with table / kanban / timeline views are out**: that is the job of Projects and the planned Databases
   module; a board may show their data one day, never hold its own.
 - Still out: real-time collaboration, comments, voting, AI-generated diagrams, diagrams from code.
+- **One PR at the end** (decided 2026-12-09), like the first project: a commit per step on `feat/whiteboards-2`, a
+  merge-commit PR when every step is done. `feat/whiteboards` (Q1–Q7) goes into `dev` first.
+- The full inventory (what the board has, what is missing, what stays out, with sizes) is in [backlog.md](backlog.md).
 
 ## Steps
 
 | Step | What | State |
 |---|---|---|
-| W1 | Everyday polish: quick add from an item's sides (a click makes a connected copy), sticky text that shrinks to fit, copy and paste style, sizes while resizing, line jumps where connectors cross, bending a connector by hand (`points`) | planned |
-| W2 | Mind maps that work: `Tab` adds a child, `Enter` a sibling, automatic layout (right, both sides, tree down), branches that collapse with a count and keep their color; the same tree layout for org charts and work breakdowns; MCP "add child" | planned |
-| W3 | Icons for system design: technology logos and general icons from open-license sets, the official AWS, Azure and Google Cloud architecture icons under their terms; templates for the diagram kinds still missing (Venn, fishbone, T-chart, decision tree, concept map, data flow, cloud architecture) | planned |
-| W4 | Big boards: layers (hide, lock), links to an item and between items, the board's initial view and background, version history (like Notes pages) | planned |
-| W5 | Structured items: code block with highlighting, grid, flip card, a document item reusing the Notes blocks | planned |
-| W6 | Stable docs | planned |
+| W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | planned |
+| W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`points`), line jumps where connectors cross | planned |
+| W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | planned |
+| W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | planned |
+| W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | planned |
+| W6 | Structured items: code block with highlighting, grid, flip card | planned |
+| W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
+| W8 | Version history of a board | planned |
+| W9 | Stable docs | planned |
 
 ## Outcome
 

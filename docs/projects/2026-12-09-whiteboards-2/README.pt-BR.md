@@ -19,17 +19,24 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 - **Registros com visões tabela / kanban / timeline ficam fora**: isso é papel do Projects e do módulo Databases
   planejado; um quadro pode um dia mostrar os dados deles, nunca guardar dados próprios.
 - Continuam fora: colaboração em tempo real, comentários, votação, diagramas gerados por IA, diagramas por código.
+- **Um PR no fim** (decidido em 2026-12-09), como no primeiro projeto: um commit por etapa na `feat/whiteboards-2` e um
+  PR com merge commit quando todas as etapas estiverem prontas. A `feat/whiteboards` (Q1–Q7) entra na `dev` antes.
+- O inventário completo (o que o quadro tem, o que falta, o que fica fora, com tamanhos) está no
+  [backlog](backlog.pt-BR.md).
 
 ## Etapas
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| W1 | Acabamento do dia a dia: criação rápida pelos lados do item (um clique cria uma cópia ligada), texto do post-it que encolhe para caber, copiar e colar estilo, medidas ao redimensionar, saltos de linha onde conectores se cruzam, dobrar conector à mão (`points`) | planejada |
-| W2 | Mapa mental de verdade: `Tab` cria filho, `Enter` cria irmão, layout automático (direita, dois lados, árvore para baixo), ramos que recolhem com contador e mantêm a cor; o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | planejada |
-| W3 | Ícones para system design: logos de tecnologia e ícones gerais de conjuntos com licença aberta, os ícones oficiais de arquitetura de AWS, Azure e Google Cloud nos termos deles; modelos para os tipos de diagrama que faltam (Venn, espinha de peixe, T-chart, árvore de decisão, mapa conceitual, fluxo de dados, arquitetura de nuvem) | planejada |
-| W4 | Quadros grandes: camadas (esconder, travar), link para um item e entre itens, vista inicial e fundo do quadro, histórico de versões (como as páginas do Notes) | planejada |
-| W5 | Itens estruturados: bloco de código com realce, grade, carta virável, um item de documento reaproveitando os blocos do Notes | planejada |
-| W6 | Docs estáveis | planejada |
+| W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | planejada |
+| W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`points`), saltos de linha onde conectores se cruzam | planejada |
+| W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | planejada |
+| W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | planejada |
+| W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | planejada |
+| W6 | Itens estruturados: bloco de código com realce, grade, carta virável | planejada |
+| W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | planejada |
+| W8 | Histórico de versões do quadro | planejada |
+| W9 | Docs estáveis | planejada |
 
 ## Resultado
 
