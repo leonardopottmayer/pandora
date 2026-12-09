@@ -14,7 +14,10 @@ export interface DrawEnv {
   measure: Measure
 }
 
-export type StyleKey = 'fill' | 'stroke' | 'fontSize' | 'align'
+export type StyleKey = 'fill' | 'stroke' | 'fontSize' | 'align' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
+
+/** A side of an item a connector attaches to. */
+export type Side = 'top' | 'right' | 'bottom' | 'left'
 
 /** One item type (spec §5). The core only goes through these; it never names a type. */
 export interface ItemTypeDefinition {
@@ -29,6 +32,23 @@ export interface ItemTypeDefinition {
   textBox(item: BoardItem): Rect | null
   /** What the style panel offers for it. */
   styles: StyleKey[]
+  /** Connectors attach to it (spec Q3). */
+  connectable?: boolean
+  /** The field its text lives in; `text` when left out (a connector's is `label`). */
+  textKey?: string
+  /**
+   * For a type with no place of its own (a connector): the item with its box (x, y, w, h, rotation 0) computed from
+   * the items it hangs on. The store calls it whenever the item or those items change; the box is never saved.
+   */
+  place?(item: BoardItem, find: (id: string) => BoardItem | undefined): BoardItem
+  /** The ids of the items it hangs on, for {@link place}. */
+  attachedTo?(item: BoardItem): string[]
+  /** Its two ends in board units, shown as handles instead of the resize and rotate ones. */
+  ends?(item: BoardItem): [Point, Point]
+  /** The line to draw when it is selected or hovered, in board units, instead of its box. */
+  outline?(item: BoardItem): Point[]
+  /** The fields that move it by (dx, dy); its x and y when left out. */
+  translate?(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
 }
 
 /** One shape of a library (spec §4): its outline, its inside and where its text goes, for any size. */
@@ -38,6 +58,8 @@ export interface ShapeDefinition {
   outline(path: CanvasPath, w: number, h: number): void
   contains(w: number, h: number, x: number, y: number): boolean
   textBox(w: number, h: number): Rect
+  /** Where connectors attach on each side; the middle of each side of the box when left out. */
+  anchors?(w: number, h: number): Record<Side, Point>
 }
 
 const itemTypes = new Map<string, ItemTypeDefinition>()
@@ -60,6 +82,12 @@ export function itemType(type: string): ItemTypeDefinition {
 }
 
 export const isKnownType = (type: string): boolean => itemTypes.has(type)
+
+/** Whether items of the type have no place of their own (their box is computed, see {@link ItemTypeDefinition.place}). */
+export const isPlaced = (type: string): boolean => !!itemTypes.get(type)?.place
+
+/** The field an item's text lives in. */
+export const textKeyOf = (item: BoardItem): string => itemType(item.type).textKey ?? 'text'
 
 export function registerShape(definition: ShapeDefinition): void {
   shapes.set(definition.name, definition)

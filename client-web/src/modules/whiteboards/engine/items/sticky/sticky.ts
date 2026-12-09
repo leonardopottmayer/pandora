@@ -25,6 +25,7 @@ export const stickyType: ItemTypeDefinition = {
   hitTest: (item, p, tolerance) => p.x >= -tolerance && p.y >= -tolerance && p.x <= item.w + tolerance && p.y <= item.h + tolerance,
   textBox: (item) => ({ x: PADDING, y: PADDING, w: Math.max(1, item.w - PADDING * 2), h: Math.max(1, item.h - PADDING * 2) }),
   styles: ['fill', 'fontSize', 'align'],
+  connectable: true,
 }
 
 export const registerSticky = (): void => registerItemType(stickyType)

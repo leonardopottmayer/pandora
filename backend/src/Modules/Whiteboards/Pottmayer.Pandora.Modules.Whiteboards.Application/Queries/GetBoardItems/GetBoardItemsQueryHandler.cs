@@ -24,13 +24,24 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
         if (found.board is null || found.content is null) return Fail([BoardErrors.NotFound]);
 
         var document = (JsonObject)JsonNode.Parse(found.content.Document)!;
-        var items = BoardDocument.Items(document).OfType<JsonObject>().Select(item => new BoardItemTextDto(
-            Text(item["id"]), Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
+        var items = BoardDocument.Items(document).OfType<JsonObject>().Select(Dto).ToList();
+        return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items));
+    }
+
+    private static BoardItemTextDto Dto(JsonObject item)
+    {
+        var id = Text(item["id"]);
+        if (BoardConnectors.IsConnector(item))
+            return new BoardItemTextDto(id, BoardConnectors.Type, null, null, null, null, null, null, null, string.Empty,
+                null, null, item["from"]?.DeepClone(), item["to"]?.DeepClone(),
+                item["routing"] is { } routing ? Text(routing) : "straight", item["style"]?.DeepClone(),
+                item["label"]?.DeepClone(), item["label"] is null ? null : BoardText.PlainText(item["label"]));
+
+        return new BoardItemTextDto(id, Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
             Number(item["x"]), Number(item["y"]), Number(item["w"]), Number(item["h"]), Number(item["rotation"]),
             item["text"]?.DeepClone(), BoardText.PlainText(item["text"]),
             item["style"]?["fill"] is { } fill ? Text(fill) : null,
-            item["style"]?["align"] is { } align ? Text(align) : null)).ToList();
-        return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items));
+            item["style"]?["align"] is { } align ? Text(align) : null);
     }
 
     private static string Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : string.Empty;

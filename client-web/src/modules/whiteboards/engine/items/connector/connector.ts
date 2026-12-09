@@ -1,0 +1,238 @@
+import type { Point, Rect } from '../../geometry'
+import type { BoardItem, RichText } from '../../model'
+import { registerItemType, type DrawEnv, type ItemTypeDefinition } from '../../registry'
+import { LINE_HEIGHT, fontSizeOf } from '../../textLayout'
+import { drawText, textLines } from '../drawText'
+import { distanceTo, endBoxes, isAttached, midpoint, port, reference, route, type ConnectorEnd, type Route, type Routing } from './routing'
+
+/** Line widths by size, in board units. */
+export const WIDTHS: Record<string, number> = { s: 1.5, m: 2.5, l: 4 }
+const LABEL_WIDTH = 240
+const LABEL_HEIGHT = 80
+const LABEL_PAD = 4
+
+/** What the store computed for a placed connector; kept on the item under a symbol, so it is never saved. */
+interface Placement {
+  route: Route
+  /** The label's box, centered on the line's middle, in board units. */
+  label: Rect
+}
+
+const PLACEMENT = Symbol('placement')
+
+type Placed = BoardItem & { [PLACEMENT]?: Placement }
+
+export const placementOf = (item: BoardItem): Placement | undefined => (item as Placed)[PLACEMENT]
+
+const styleOf = (item: BoardItem) =>
+  (item.style ?? {}) as { stroke?: string; strokeWidth?: string; dash?: string; startArrow?: string; endArrow?: string }
+
+const hasLabel = (item: BoardItem): boolean => Array.isArray(item.label) && (item.label as RichText).length > 0
+
+const widthOf = (item: BoardItem): number => WIDTHS[styleOf(item).strokeWidth ?? 'm'] ?? WIDTHS.m
+
+const arrowSize = (width: number): number => 6 + width * 2.5
+
+/** How far the line stops short of the end, so a filled head covers its tip. */
+function inset(kind: string | undefined, size: number): number {
+  if (kind === 'triangle') return size * 0.9
+  if (kind === 'diamond') return size * 1.2
+  if (kind === 'circle') return size * 0.8
+  return 0
+}
+
+function place(item: BoardItem, find: (id: string) => BoardItem | undefined): BoardItem {
+  const from = item.from as ConnectorEnd
+  const to = item.to as ConnectorEnd
+  const routing = (item.routing as Routing | undefined) ?? 'straight'
+  const origin = { x: 0, y: 0 }
+  const refFrom = reference(from, find) ?? reference(to, find) ?? origin
+  const refTo = reference(to, find) ?? refFrom
+  // Each auto end aims at the other's exact spot, found from a first guess at its own.
+  const guess = port(from, refTo, routing, find) ?? { point: refFrom, dir: null }
+  const b = port(to, guess.point, routing, find) ?? { point: refTo, dir: null }
+  const a = port(from, b.point, routing, find) ?? guess
+  const attached = [from, to].map((end) => (isAttached(end) ? find(end.item) : undefined))
+  const path = route(a, b, routing, endBoxes(attached))
+
+  const mid = midpoint(path.line)
+  const label = { x: mid.x - LABEL_WIDTH / 2, y: mid.y - LABEL_HEIGHT / 2, w: LABEL_WIDTH, h: LABEL_HEIGHT }
+  const pad = arrowSize(widthOf(item)) + widthOf(item)
+  const xs = path.line.map((p) => p.x)
+  const ys = path.line.map((p) => p.y)
+  if (hasLabel(item)) {
+    xs.push(label.x, label.x + label.w)
+    ys.push(label.y, label.y + label.h)
+  }
+  const x = Math.min(...xs) - pad
+  const y = Math.min(...ys) - pad
+  const placed: Placed = {
+    ...item,
+    x,
+    y,
+    w: Math.max(...xs) + pad - x,
+    h: Math.max(...ys) + pad - y,
+    rotation: 0,
+  }
+  placed[PLACEMENT] = { route: path, label }
+  return placed
+}
+
+function drawHead(ctx: CanvasRenderingContext2D, kind: string | undefined, tip: Point, dir: Point, size: number) {
+  if (!kind || kind === 'none') return
+  // `dir` points out of the line: the head's back is behind the tip, against it.
+  const back = (k: number): Point => ({ x: tip.x - dir.x * size * k, y: tip.y - dir.y * size * k })
+  const side = (p: Point, k: number): Point => ({ x: p.x - dir.y * size * k, y: p.y + dir.x * size * k })
+  ctx.beginPath()
+  if (kind === 'circle') {
+    const c = back(0.4)
+    ctx.arc(c.x, c.y, size * 0.4, 0, Math.PI * 2)
+    ctx.fill()
+    return
+  }
+  if (kind === 'arrow') {
+    const base = back(1)
+    const left = side(base, 0.5)
+    const right = side(base, -0.5)
+    ctx.moveTo(left.x, left.y)
+    ctx.lineTo(tip.x, tip.y)
+    ctx.lineTo(right.x, right.y)
+    ctx.stroke()
+    return
+  }
+  if (kind === 'diamond') {
+    const mid = back(0.6)
+    const end = back(1.2)
+    const left = side(mid, 0.4)
+    const right = side(mid, -0.4)
+    ctx.moveTo(tip.x, tip.y)
+    ctx.lineTo(left.x, left.y)
+    ctx.lineTo(end.x, end.y)
+    ctx.lineTo(right.x, right.y)
+  } else {
+    const base = back(1)
+    const left = side(base, 0.5)
+    const right = side(base, -0.5)
+    ctx.moveTo(tip.x, tip.y)
+    ctx.lineTo(left.x, left.y)
+    ctx.lineTo(right.x, right.y)
+  }
+  ctx.closePath()
+  ctx.fill()
+}
+
+/** A copy of the line with its first point moved toward the second by `by` (to leave room for a head). */
+function pull(points: Point[], dir: Point, by: number): Point[] {
+  // Always a copy: the caller reverses it, and the stored route must stay as it is.
+  if (!by || points.length < 2) return [...points]
+  const [first, ...rest] = points
+  return [{ x: first.x - dir.x * by, y: first.y - dir.y * by }, ...rest]
+}
+
+function draw(item: BoardItem, env: DrawEnv) {
+  const placement = placementOf(item)
+  if (!placement) return
+  const { ctx, host } = env
+  const { route: path } = placement
+  const style = styleOf(item)
+  const width = widthOf(item)
+  const size = arrowSize(width)
+  const color = host.color(style.stroke ?? 'gray')
+
+  ctx.save()
+  ctx.translate(-item.x, -item.y)
+  ctx.strokeStyle = color
+  ctx.fillStyle = color
+  // Far out, a hairline at least a pixel wide on screen.
+  ctx.lineWidth = Math.max(width, 1 / env.zoom)
+  ctx.lineJoin = 'round'
+  ctx.lineCap = style.dash === 'dotted' ? 'round' : 'butt'
+  if (style.dash === 'dashed') ctx.setLineDash([width * 4, width * 3])
+  else if (style.dash === 'dotted') ctx.setLineDash([0.1, width * 2.5])
+
+  const startCut = inset(style.startArrow, size)
+  const endCut = inset(style.endArrow, size)
+  ctx.beginPath()
+  if (path.curve) {
+    const [p0, c1, c2, p3] = path.curve
+    const [s] = pull([p0, c1], path.startDir, startCut)
+    const [e] = pull([p3, c2], path.endDir, endCut)
+    ctx.moveTo(s.x, s.y)
+    ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
+  } else {
+    const line = pull(pull(path.line, path.startDir, startCut).reverse(), path.endDir, endCut).reverse()
+    line.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+  }
+  ctx.stroke()
+  ctx.setLineDash([])
+  if (!env.lod) {
+    ctx.lineCap = 'round'
+    drawHead(ctx, style.startArrow, path.line[0], path.startDir, size)
+    drawHead(ctx, style.endArrow, path.line[path.line.length - 1], path.endDir, size)
+  }
+  ctx.restore()
+
+  if (hasLabel(item)) drawLabel(item, env)
+}
+
+/** The label on a patch of the board's background, so the line does not run through it. */
+function drawLabel(item: BoardItem, env: DrawEnv) {
+  const box = connectorType.textBox(item)!
+  const lines = textLines(item, box, env.layout, env.measure, env.host.fontFamily)
+  if (!lines.length) return
+  const lineHeight = fontSizeOf(item.style) * LINE_HEIGHT
+  let left = Infinity
+  let right = -Infinity
+  for (const line of lines) {
+    const first = line.marker?.x ?? line.segments[0]?.x ?? 0
+    const last = line.segments[line.segments.length - 1]
+    left = Math.min(left, first)
+    right = Math.max(right, last ? last.x + last.width : first)
+  }
+  const height = lines.length * lineHeight
+  env.ctx.fillStyle = env.host.color('canvas')
+  env.ctx.fillRect(box.x + left - LABEL_PAD, box.y + (box.h - height) / 2 - LABEL_PAD / 2, right - left + LABEL_PAD * 2, height + LABEL_PAD)
+  drawText(item, box, 'canvas', env)
+}
+
+export const connectorType: ItemTypeDefinition = {
+  type: 'connector',
+  defaultSize: { w: 1, h: 1 },
+  create: () => ({
+    routing: 'straight',
+    style: { stroke: 'gray', strokeWidth: 'm', dash: 'solid', startArrow: 'none', endArrow: 'triangle', fontSize: 's' },
+  }),
+  draw,
+  hitTest(item, local, tolerance) {
+    const placement = placementOf(item)
+    if (!placement) return false
+    const p = { x: local.x + item.x, y: local.y + item.y }
+    if (distanceTo(p, placement.route.line) <= tolerance + widthOf(item) / 2 + 2) return true
+    if (!hasLabel(item)) return false
+    const box = connectorType.textBox(item)!
+    return local.x >= box.x && local.x <= box.x + box.w && local.y >= box.y && local.y <= box.y + box.h
+  },
+  textBox(item) {
+    const label = placementOf(item)?.label
+    return label ? { x: label.x - item.x, y: label.y - item.y, w: label.w, h: label.h } : null
+  },
+  styles: ['stroke', 'strokeWidth', 'dash', 'routing', 'startArrow', 'endArrow'],
+  textKey: 'label',
+  place,
+  attachedTo: (item) => [item.from, item.to].filter((end): end is { item: string } => !!end && isAttached(end as ConnectorEnd)).map((end) => end.item),
+  ends(item) {
+    const line = placementOf(item)?.route.line ?? [{ x: item.x, y: item.y }]
+    return [line[0], line[line.length - 1]]
+  },
+  outline: (item) => placementOf(item)?.route.line ?? [],
+  translate(item, dx, dy) {
+    const moved: Partial<BoardItem> = {}
+    for (const key of ['from', 'to'] as const) {
+      const end = item[key] as ConnectorEnd
+      if (end && !isAttached(end)) moved[key] = { x: end.x + dx, y: end.y + dy }
+    }
+    return moved
+  },
+}
+
+export const registerConnector = (): void => registerItemType(connectorType)

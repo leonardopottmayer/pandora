@@ -1,5 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Popover, Segmented, Tooltip, theme } from 'antd'
+import { Button, Popover, Segmented, Select, Tooltip, theme } from 'antd'
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
@@ -24,11 +25,23 @@ interface Props {
 }
 
 const PANEL_GAP = 92
+/** Room kept free on the left for the tool bar. */
+const TOOLBAR_ROOM = 64
 
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onBack, onDelete }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const panel = useRef<HTMLDivElement>(null)
+  // The panel's own width and the board's, read after each layout (they change with the options shown).
+  const [size, setSize] = useState({ width: 0, room: Infinity })
+  useLayoutEffect(() => {
+    const width = panel.current?.offsetWidth ?? 0
+    const room = panel.current?.parentElement?.clientWidth ?? Infinity
+    setSize((s) => (s.width === width && s.room === room ? s : { width, room }))
+  }, [rect, styles])
+  // Centred over the selection, but kept inside the board and clear of the tool bar.
+  const left = Math.max(TOOLBAR_ROOM, Math.min(rect.x + rect.w / 2 - size.width / 2, size.room - size.width - 8))
 
   const colors = (key: StyleKey) => (
     <div className="grid grid-cols-6 gap-1">
@@ -47,6 +60,24 @@ export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onB
         />
       ))}
     </div>
+  )
+
+  /** A small dropdown for one of a connector's line settings. */
+  const choice = (key: StyleKey, label: string, options: string[], group: string, fallback: string) => (
+    <Tooltip key={key} title={label}>
+      {/* The span gives the tooltip a box of its own to point at. */}
+      <span>
+      <Select
+        size="small"
+        variant="borderless"
+        popupMatchSelectWidth={false}
+        aria-label={label}
+        value={values[key] ?? fallback}
+        onChange={(v) => onStyle(key, v)}
+        options={options.map((v) => ({ value: v, label: t(`whiteboards.style.${group}.${v}`) }))}
+      />
+      </span>
+    </Tooltip>
   )
 
   const swatch = (key: StyleKey, label: string) => (
@@ -73,19 +104,35 @@ export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onB
 
   return (
     <div
+      ref={panel}
       className="absolute z-10 flex items-center gap-1 rounded-lg px-1 py-1"
       style={{
-        left: Math.max(8, rect.x + rect.w / 2),
+        left,
         // Above the rotate handle; below the selection when there is no room above.
         top: rect.y - PANEL_GAP >= 8 ? rect.y - PANEL_GAP : rect.y + rect.h + 16,
-        transform: 'translateX(-50%)',
         background: token.colorBgElevated,
         boxShadow: token.boxShadowSecondary,
       }}
       onPointerDown={(e) => e.stopPropagation()}
     >
       {styles.includes('fill') && swatch('fill', t('whiteboards.style.fill'))}
-      {styles.includes('stroke') && swatch('stroke', t('whiteboards.style.stroke'))}
+      {styles.includes('stroke') && swatch('stroke', t(styles.includes('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
+      {styles.includes('strokeWidth') && (
+        <Tooltip title={t('whiteboards.style.width')}>
+          <Segmented
+            size="small"
+            value={values.strokeWidth ?? 'm'}
+            onChange={(v) => onStyle('strokeWidth', String(v))}
+            options={['s', 'm', 'l'].map((v) => ({ value: v, label: v.toUpperCase() }))}
+          />
+        </Tooltip>
+      )}
+      {styles.includes('dash') && choice('dash', t('whiteboards.style.dash'), ['solid', 'dashed', 'dotted'], 'dashes', 'solid')}
+      {styles.includes('routing') && choice('routing', t('whiteboards.style.routing'), ['straight', 'curved', 'elbow'], 'routings', 'straight')}
+      {styles.includes('startArrow') &&
+        choice('startArrow', t('whiteboards.style.startArrow'), ['none', 'arrow', 'triangle', 'circle', 'diamond'], 'arrows', 'none')}
+      {styles.includes('endArrow') &&
+        choice('endArrow', t('whiteboards.style.endArrow'), ['none', 'arrow', 'triangle', 'circle', 'diamond'], 'arrows', 'triangle')}
       {styles.includes('fontSize') && (
         <Segmented
           size="small"

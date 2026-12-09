@@ -1595,7 +1595,8 @@
     },
     "tools": {
       "select": "Selecionar (Esc)",
-      "sticky": "Nota adesiva"
+      "sticky": "Nota adesiva",
+      "connector": "Conector"
     },
     "shapes": {
       "rectangle": "Retângulo",
@@ -1608,7 +1609,16 @@
       "fill": "Preenchimento",
       "stroke": "Borda",
       "front": "Trazer para frente",
-      "back": "Enviar para trás"
+      "back": "Enviar para trás",
+      "line": "Linha",
+      "width": "Espessura",
+      "dash": "Traço",
+      "dashes": { "solid": "Contínuo", "dashed": "Tracejado", "dotted": "Pontilhado" },
+      "routing": "Caminho",
+      "routings": { "straight": "Reto", "curved": "Curvo", "elbow": "Cotovelo" },
+      "startArrow": "Início",
+      "endArrow": "Fim",
+      "arrows": { "none": "Nenhuma", "arrow": "Seta", "triangle": "Triângulo", "circle": "Círculo", "diamond": "Losango" }
     },
     "colors": {
       "white": "Branco",

@@ -7,6 +7,6 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard
 
 public sealed record DeleteBoardItemsInput(Guid UserId, Guid BoardId, IReadOnlyList<string> Ids);
 
-/// <summary>Removes items from a board (agents).</summary>
+/// <summary>Removes items from a board (agents), and the connectors attached to them.</summary>
 [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
-public sealed class DeleteBoardItemsCommand(DeleteBoardItemsInput input) : CommandBase<DeleteBoardItemsInput, BoardVersionDto>(input);
+public sealed class DeleteBoardItemsCommand(DeleteBoardItemsInput input) : CommandBase<DeleteBoardItemsInput, BoardItemsDeletedDto>(input);

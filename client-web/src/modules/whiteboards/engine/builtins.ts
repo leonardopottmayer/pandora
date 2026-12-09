@@ -1,3 +1,4 @@
+import { registerConnector } from './items/connector/connector'
 import { registerShapeType } from './items/shape/shape'
 import { registerSticky } from './items/sticky/sticky'
 import { registerUnknown } from './items/unknown/unknown'
@@ -12,5 +13,6 @@ export function registerBuiltins(): void {
   registerUnknown()
   registerSticky()
   registerShapeType()
+  registerConnector()
   registerBasicShapes()
 }

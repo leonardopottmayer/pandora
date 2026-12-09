@@ -1,7 +1,7 @@
 import type { Rect } from '../geometry'
 import type { EngineHost } from '../host'
 import type { BoardItem, RichText, TextMark } from '../model'
-import type { DrawEnv } from '../registry'
+import { textKeyOf, type DrawEnv } from '../registry'
 import { alignOf, fontSizeOf, LINE_HEIGHT, type Line, type Measure, type TextLayoutCache } from '../textLayout'
 
 const MIN_SCREEN_SIZE = 4
@@ -23,7 +23,7 @@ export const linkOn = (color: EngineHost['color'], ink: string): string => color
 
 /** An item's text laid out in its text box (the item's frame), from the shared cache. */
 export function textLines(item: BoardItem, box: Rect, layout: TextLayoutCache, measure: Measure, family: string): Line[] {
-  const text = item.text as RichText | undefined
+  const text = item[textKeyOf(item)] as RichText | undefined
   if (!Array.isArray(text) || !text.length) return []
   return layout.lines(text, { width: box.w, height: box.h, size: fontSizeOf(item.style), family, align: alignOf(item.style) }, measure)
 }

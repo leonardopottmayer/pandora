@@ -34,8 +34,8 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Etapa | O quê | Estado |
 |---|---|---|
 | Q1 | Módulo, lista de quadros, base do motor (interface de hospedeiro, registros), formas e post-its, seleção, desfazer, salvar sozinho | construída (37b4ac3e) |
-| Q2 | Rich text | construída, em revisão (sem commit) |
-| Q3 | Conectores | planejada |
+| Q2 | Rich text | construída (1efc1aa0) |
+| Q3 | Conectores | construída, em revisão (sem commit) |
 | Q4 | Frames, grupos, alinhamento, copiar/colar | planejada |
 | Q5 | Imagens, caneta, minimapa | planejada |
 | Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | planejada |
@@ -72,6 +72,15 @@ Q2, 2026-12-08, mesmo cenário, um terço dos itens com rich text (negrito, link
 | Pan e zoom em 30% (o máximo de itens com texto legível), 45% e 100% | 6,9 / 7,0 ms |
 | Arrastar um item em 30% | 6,9 / 7,0 ms |
 | Arrastar os 5.000 itens em 30% | 27,9 / 41,7 ms (a meta é 200 itens) |
+
+Q3, 2026-12-08, mesmo cenário, mais um conector para um terço dos itens (cerca de 1.660, retos, curvos e cotovelo,
+alguns com rótulo), 6.660 itens no total:
+
+| O quê | Resultado |
+|---|---|
+| Pan e zoom em 7%, 29% e 111% | 6,9-7,0 / 7,1-9,6 ms |
+| Arrastar um item em 29% (os conectores acompanham) | 6,9 / 7,5 ms |
+| Arrastar os 6.660 itens em 29% (todo conector recalculado) | 45,7 / 52,5 ms (a meta é 200 itens) |
 
 ## Resultado
 

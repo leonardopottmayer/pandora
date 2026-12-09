@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Divider, Tooltip, theme } from 'antd'
-import { DragOutlined, FileTextOutlined } from '@ant-design/icons'
+import { ArrowRightOutlined, DragOutlined, FileTextOutlined } from '@ant-design/icons'
 import type { ToolName } from '../engine/host'
 import { BASIC_SHAPES } from '../engine/shapes/basic'
 import { ShapeIcon } from './ShapeIcon'
@@ -11,7 +11,7 @@ interface Props {
   onTool: (tool: ToolName, shape?: string) => void
 }
 
-/** The tools on the left of the board: select, sticky note and the basic shapes. */
+/** The tools on the left of the board: select, sticky note, connector and the basic shapes. */
 export function BoardToolbar({ tool, shape, onTool }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
@@ -29,6 +29,7 @@ export function BoardToolbar({ tool, shape, onTool }: Props) {
     >
       {button('select', t('whiteboards.tools.select'), <DragOutlined />, tool === 'select', () => onTool('select'))}
       {button('sticky', t('whiteboards.tools.sticky'), <FileTextOutlined />, tool === 'sticky', () => onTool('sticky'))}
+      {button('connector', t('whiteboards.tools.connector'), <ArrowRightOutlined />, tool === 'connector', () => onTool('connector'))}
       <Divider className="!my-1" />
       {BASIC_SHAPES.map((s) =>
         button(s.name, t(`whiteboards.shapes.${s.name.split('.')[1]}`), <ShapeIcon shape={s.name} />, tool === 'shape' && shape === s.name, () =>

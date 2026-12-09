@@ -1595,7 +1595,8 @@
     },
     "tools": {
       "select": "Select (Esc)",
-      "sticky": "Sticky note"
+      "sticky": "Sticky note",
+      "connector": "Connector"
     },
     "shapes": {
       "rectangle": "Rectangle",
@@ -1608,7 +1609,16 @@
       "fill": "Fill",
       "stroke": "Border",
       "front": "Bring to front",
-      "back": "Send to back"
+      "back": "Send to back",
+      "line": "Line",
+      "width": "Thickness",
+      "dash": "Pattern",
+      "dashes": { "solid": "Solid", "dashed": "Dashed", "dotted": "Dotted" },
+      "routing": "Path",
+      "routings": { "straight": "Straight", "curved": "Curved", "elbow": "Elbow" },
+      "startArrow": "Start",
+      "endArrow": "End",
+      "arrows": { "none": "None", "arrow": "Arrow", "triangle": "Triangle", "circle": "Circle", "diamond": "Diamond" }
     },
     "colors": {
       "white": "White",

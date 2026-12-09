@@ -29,12 +29,20 @@ public sealed record BoardVersionDto(int Version);
 /// <summary>The ids of the items added and the version the document reached.</summary>
 public sealed record BoardItemsAddedDto(IReadOnlyList<string> Ids, int Version);
 
+/// <summary>The ids removed (those asked for and the connectors attached to them) and the version the document reached.</summary>
+public sealed record BoardItemsDeletedDto(IReadOnlyList<string> Ids, int Version);
+
 /// <summary>A board's items as an agent reads them: common fields, the text (exact and plain), fill and alignment.</summary>
 public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, IReadOnlyList<BoardItemTextDto> Items);
 
 /// <param name="Shape">The shape's library name; null for other types.</param>
 /// <param name="Text">The rich-text blocks as stored; null when the item holds no text.</param>
 /// <param name="PlainText">The same text without marks, lists as <c>- </c> and <c>1. </c>.</param>
+/// <param name="X">Null for a connector, which has no place of its own (likewise Y, W, H and Rotation).</param>
+/// <param name="From">A connector's ends, as stored: <c>{ item, anchor }</c> or <c>{ x, y }</c>; null for other types.</param>
+/// <param name="Style">A connector's line: stroke, strokeWidth, dash, startArrow, endArrow; null for other types.</param>
+/// <param name="Label">A connector's label as stored, and <paramref name="PlainLabel"/> without marks.</param>
 public sealed record BoardItemTextDto(
-    string Id, string Type, string? Shape, double X, double Y, double W, double H, double Rotation, JsonNode? Text,
-    string PlainText, string? Fill, string? Align);
+    string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
+    string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
+    JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null);

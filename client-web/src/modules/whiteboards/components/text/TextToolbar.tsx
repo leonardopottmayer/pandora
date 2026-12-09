@@ -29,7 +29,8 @@ interface Props {
   linkOpen: boolean
   onLinkOpen: (open: boolean) => void
   resolve: (color: string) => string
-  onAlign: (align: Align) => void
+  /** Left out where the text has no alignment of its own (a connector's label). */
+  onAlign?: (align: Align) => void
 }
 
 /** The formatting bar over the item being edited. Its buttons keep the editor's focus and selection. */
@@ -145,10 +146,14 @@ export function TextToolbar({ editor, anchor, align, linkOpen, onLinkOpen, resol
       <Divider orientation="vertical" className="!mx-1" />
       {button('bulleted', <UnorderedListOutlined />, editor.isActive('bulletList'), () => chain().toggleBulletList().run())}
       {button('numbered', <OrderedListOutlined />, editor.isActive('orderedList'), () => chain().toggleOrderedList().run())}
-      <Divider orientation="vertical" className="!mx-1" />
-      {button('alignLeft', <AlignLeftOutlined />, align === 'left', () => onAlign('left'))}
-      {button('alignCenter', <AlignCenterOutlined />, align === 'center', () => onAlign('center'))}
-      {button('alignRight', <AlignRightOutlined />, align === 'right', () => onAlign('right'))}
+      {onAlign && (
+        <>
+          <Divider orientation="vertical" className="!mx-1" />
+          {button('alignLeft', <AlignLeftOutlined />, align === 'left', () => onAlign('left'))}
+          {button('alignCenter', <AlignCenterOutlined />, align === 'center', () => onAlign('center'))}
+          {button('alignRight', <AlignRightOutlined />, align === 'right', () => onAlign('right'))}
+        </>
+      )}
     </div>
   )
 }

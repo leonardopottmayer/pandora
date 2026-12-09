@@ -1,3 +1,5 @@
+import { isPlaced } from './registry'
+
 /** A mark on a run, as in Notes: `bold`, `italic`, `underline`, `strike`, `code`, `link` (`attrs.href`), `color` and
  * `highlight` (`attrs.color`). Marks the board does not know are kept and not drawn. */
 export interface TextMark {
@@ -49,7 +51,8 @@ export const emptyDocument = (): BoardDocument => ({ version: 1, items: [] })
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 
-/** A document from the API (or anywhere): items missing a common field are dropped, everything else is kept. */
+/** A document from the API (or anywhere): items missing a common field are dropped, everything else is kept. Needs the
+ * built-in types registered (`registerBuiltins`), to know which types are placed by others. */
 export function parseDocument(raw: unknown): BoardDocument {
   if (!raw || typeof raw !== 'object') return emptyDocument()
   const source = raw as Record<string, unknown>
@@ -60,6 +63,13 @@ export function parseDocument(raw: unknown): BoardDocument {
     if (!value || typeof value !== 'object') continue
     const item = value as Record<string, unknown>
     if (typeof item.id !== 'string' || !item.id || seen.has(item.id) || typeof item.type !== 'string') continue
+    // A connector has no place of its own: the store computes it (spec Q3).
+    if (isPlaced(item.type)) {
+      if (!isNumber(item.z)) continue
+      seen.add(item.id)
+      valid.push({ ...item, x: 0, y: 0, w: 1, h: 1, rotation: 0 } as BoardItem)
+      continue
+    }
     if (![item.x, item.y, item.rotation, item.z].every(isNumber)) continue
     if (!isNumber(item.w) || !isNumber(item.h) || item.w <= 0 || item.h <= 0) continue
     seen.add(item.id)

@@ -105,8 +105,9 @@ describe('GridIndex and ItemStore', () => {
 
   it('handles a 20,000 item board', () => {
     const store = new ItemStore(generateBoard(20_000).items)
-    expect(store.size).toBe(20_000)
-    expect(store.inRect({ x: 0, y: 0, w: 1000, h: 800 }).length).toBeLessThan(50)
+    // 20,000 stickies and shapes, plus a connector for a third of them.
+    expect(store.size).toBe(26_620)
+    expect(store.inRect({ x: 0, y: 0, w: 1000, h: 800 }).length).toBeLessThan(70)
   })
 })
 

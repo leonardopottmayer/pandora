@@ -48,6 +48,32 @@ in the format of Notes pages (topic `notes-blocks`), limited to what a board dra
 `whiteboards_get_board` returns `text` as blocks plus `plainText`, the same text without formatting.
 Lists are always drawn left-aligned; `align` applies to paragraphs. Text that does not fit ends with `…`.
 
+## Connectors
+
+A `connector` is a line between two ends. It has no `x`, `y`, `w` or `h`: its ends place it, and it follows
+the items it is attached to when they move.
+
+- `from` and `to`: `{ "item": "<id>", "anchor": "auto" }` (anchors `auto`, `top`, `right`, `bottom`, `left`;
+  `auto` picks the side facing the other end) or a free point `{ "x": 0, "y": 0 }`. Connectors attach to
+  stickies and shapes, not to other connectors.
+- `routing`: `straight` (default), `curved` or `elbow` (horizontal and vertical segments).
+- `label`: text, like an item's `text` (a string or blocks), drawn on the middle of the line.
+- Line: `stroke` (a color, gray by default), `strokeWidth` (`s`, `m`, `l`), `dash` (`solid`, `dashed`,
+  `dotted`), `startArrow` and `endArrow` (`none`, `arrow`, `triangle`, `circle`, `diamond`; by default no start
+  arrow and a `triangle` at the end).
+
+To draw shapes and the arrows between them in one call, give the shapes a `key` and name it in the ends:
+
+```json
+[
+  { "type": "shape", "x": 0, "y": 0, "text": "Start", "key": "start" },
+  { "type": "shape", "shape": "basic.diamond", "x": 300, "y": 0, "text": "Ok?", "key": "check" },
+  { "type": "connector", "from": { "item": "start" }, "to": { "item": "check" }, "routing": "elbow" }
+]
+```
+
+Deleting an item also deletes the connectors attached to it; `whiteboards_delete_items` returns every id removed.
+
 ## Laying out neatly
 
 - Leave a gap of **40** between items. A row of stickies: `x = 0, 240, 480…`, same `y`.

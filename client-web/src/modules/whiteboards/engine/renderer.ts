@@ -1,7 +1,7 @@
 import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import type { BoardItem } from './model'
-import { itemType, type DrawEnv } from './registry'
+import { itemType, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import type { Viewport } from './viewport'
@@ -10,6 +10,8 @@ import type { Viewport } from './viewport'
 export const LOD_ZOOM = 0.3
 
 export const HANDLE_SIZE = 8
+/** How near a connection dot the pointer must be to grab it, in screen pixels. */
+export const ANCHOR_HIT = 8
 export const ROTATE_OFFSET = 24
 
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'rotate'
@@ -28,6 +30,10 @@ export interface OverlayState {
   hover: BoardItem | null
   /** A rectangle being drawn (marquee or a new item), in board units. */
   marquee: Rect | null
+  /** Connection dots to show, in board units. */
+  anchors: Point[]
+  /** The item a connector being dragged would attach to. */
+  target: BoardItem | null
 }
 
 /**
@@ -106,9 +112,22 @@ export class Renderer {
       ctx.lineWidth = 1
       this.outline(ctx, view, state.hover)
     }
+    if (state.target) {
+      ctx.lineWidth = 2
+      this.outline(ctx, view, state.target)
+    }
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.lineWidth = 1.5
+    for (const p of state.anchors) {
+      const at = view.toScreen(p)
+      ctx.beginPath()
+      ctx.arc(at.x, at.y, 4.5, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+    }
     if (state.marquee) {
       const r = view.rectToScreen(state.marquee)
       ctx.globalAlpha = 0.08
@@ -135,23 +154,26 @@ export class Renderer {
   }
 
   private drawHandles(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
-    const points = this.handlePoints(view, item)
+    const ends = itemType(item.type).ends?.(item)
+    const points = ends ? { from: view.toScreen(ends[0]), to: view.toScreen(ends[1]) } : this.handlePoints(view, item)
     ctx.fillStyle = this.host.color('canvas')
     ctx.lineWidth = 1.5
     for (const [name, p] of Object.entries(points)) {
       ctx.beginPath()
-      if (name === 'rotate') ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
+      if (name === 'rotate' || ends) ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
       else ctx.rect(p.x - HANDLE_SIZE / 2, p.y - HANDLE_SIZE / 2, HANDLE_SIZE, HANDLE_SIZE)
       ctx.fill()
       ctx.stroke()
     }
   }
 
+  /** The item's box, or its own line (a connector), on screen. */
   private outline(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
-    const pts = corners(item).map((p) => view.toScreen(p))
+    const line = itemType(item.type).outline?.(item)
+    const pts = (line ?? corners(item)).map((p) => view.toScreen(p))
     ctx.beginPath()
     pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
-    ctx.closePath()
+    if (!line) ctx.closePath()
     ctx.stroke()
   }
 
@@ -161,7 +183,7 @@ export class Renderer {
     ctx.translate(item.x + item.w / 2, item.y + item.h / 2)
     if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180)
     ctx.translate(-item.w / 2, -item.h / 2)
-    itemType(item.type).draw(item.id === this.editing ? { ...item, text: [] } : item, env)
+    itemType(item.type).draw(item.id === this.editing ? { ...item, [textKeyOf(item)]: [] } : item, env)
     ctx.restore()
   }
 

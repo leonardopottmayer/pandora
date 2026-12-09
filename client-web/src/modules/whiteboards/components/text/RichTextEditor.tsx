@@ -17,7 +17,7 @@ interface Props {
   ink: string
   link: string
   resolve: (color: string) => string
-  onAlign: (align: Align) => void
+  onAlign?: (align: Align) => void
   onDone: (text: RichText) => void
 }
 

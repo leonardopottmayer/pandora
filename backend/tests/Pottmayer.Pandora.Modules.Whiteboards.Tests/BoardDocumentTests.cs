@@ -80,7 +80,7 @@ public sealed class BoardDocumentTests
     }
 
     [Theory]
-    [InlineData("circle", null, null, "type circle must be sticky or shape")]
+    [InlineData("circle", null, null, "type circle must be sticky, shape or connector")]
     [InlineData("shape", "Rectangle", null, "shape must be library.name")]
     [InlineData("shape", null, "purpleish", "fill must be a palette color or #rrggbb")]
     public void Adding_refuses_bad_items(string type, string? shape, string? fill, string problem)
@@ -121,9 +121,9 @@ public sealed class BoardDocumentTests
     public void Deleting_removes_the_items()
     {
         var document = Parsed(Sticky, Sticky.Replace("\"id\":\"a\"", "\"id\":\"b\""));
-        Assert.Null(BoardItems.Delete(document, ["a"]));
+        Assert.Equal(["a"], BoardItems.Delete(document, ["a"]).Value!);
         Assert.Equal("b", BoardDocument.Items(document)[0]!["id"]!.GetValue<string>());
-        Assert.Equal("Whiteboards.ItemNotFound", BoardItems.Delete(document, ["a"])!.Code);
+        Assert.Equal("Whiteboards.ItemNotFound", Assert.Single(BoardItems.Delete(document, ["a"]).Errors).Code);
     }
 
     [Fact]
@@ -189,6 +189,111 @@ public sealed class BoardDocumentTests
     {
         var added = BoardItems.Add(Parsed(), [new NewBoardItem("sticky", null, 0, 0, null, null, null, null, null, "justify")]);
         Assert.Contains("align must be left, center or right", Assert.Single(added.Errors).Message);
+    }
+
+    private static string Connector(string from, string to, string extra = "") =>
+        $$"""{"id":"c","type":"connector","z":5,"from":{{from}},"to":{{to}}{{extra}}}""";
+
+    private static readonly string StickyB = Sticky.Replace("\"id\":\"a\"", "\"id\":\"b\"");
+
+    [Fact]
+    public void A_connector_has_no_position_of_its_own_but_a_sticky_still_needs_one()
+    {
+        var connector = Connector("""{"item":"a","anchor":"right"}""", """{"x":400,"y":10}""",
+            ""","routing":"elbow","style":{"stroke":"red","strokeWidth":"l","dash":"dotted","startArrow":"none","endArrow":"diamond"},"label":[{"type":"paragraph","content":[{"text":"yes"}]}] """.Trim());
+        Assert.False(BoardDocument.Parse(Doc(Sticky, connector)).IsFailure);
+
+        var parsed = BoardDocument.Parse(Doc("""{"id":"a","type":"sticky","z":1}"""));
+        Assert.Contains("items[0].x must be a number", Assert.Single(parsed.Errors).Message);
+    }
+
+    [Theory]
+    [InlineData("""{"item":"nope"}""", """{"x":0,"y":0}""", "", "from: item nope is not on the board")]
+    [InlineData("""{"item":"c"}""", """{"x":0,"y":0}""", "", "cannot attach to itself")]
+    [InlineData("""{"item":"a","anchor":"middle"}""", """{"x":0,"y":0}""", "", "anchor must be")]
+    [InlineData("""{"x":0}""", """{"x":0,"y":0}""", "", "from: must name an item or have numbers x and y")]
+    [InlineData("""{"x":0,"y":0}""", "7", "", "to: must be { item, anchor } or { x, y }")]
+    [InlineData("""{"item":"a"}""", """{"item":"b"}""", ""","routing":"zigzag" """, "routing must be straight, curved or elbow")]
+    [InlineData("""{"item":"a"}""", """{"item":"b"}""", ""","style":{"endArrow":"star"}""", "endArrow must be")]
+    [InlineData("""{"item":"a"}""", """{"item":"b"}""", ""","style":{"strokeWidth":"xl"}""", "strokeWidth must be s, m or l")]
+    [InlineData("""{"item":"a"}""", """{"item":"b"}""", ""","style":{"stroke":"neon"}""", "stroke must be a palette color")]
+    [InlineData("""{"item":"a"}""", """{"item":"b"}""", ""","label":7""", "label: it must be an array of blocks")]
+    public void Bad_connectors_are_refused(string from, string to, string extra, string problem)
+    {
+        var parsed = BoardDocument.Parse(Doc(Sticky, StickyB, Connector(from, to, extra.Trim())));
+        var message = Assert.Single(parsed.Errors).Message;
+        Assert.Contains("(connector c)", message);
+        Assert.Contains(problem, message);
+    }
+
+    [Fact]
+    public void A_connector_cannot_attach_to_another_connector()
+    {
+        var other = Connector("""{"x":0,"y":0}""", """{"x":9,"y":9}""").Replace("\"id\":\"c\"", "\"id\":\"d\"");
+        var parsed = BoardDocument.Parse(Doc(other, Connector("""{"item":"d"}""", """{"x":0,"y":0}""")));
+        Assert.Contains("item d is a connector", Assert.Single(parsed.Errors).Message);
+    }
+
+    [Fact]
+    public void One_call_adds_shapes_and_the_connector_between_them_by_key()
+    {
+        var document = Parsed();
+        var added = BoardItems.Add(document, [
+            new NewBoardItem("connector", From: new ConnectorEnd("start", "right"), To: new ConnectorEnd("end"), Label: JsonValue.Create("go")),
+            new NewBoardItem("shape", X: 0, Y: 0, Key: "start"),
+            new NewBoardItem("shape", X: 300, Y: 0, Key: "end"),
+        ]);
+
+        Assert.False(added.IsFailure);
+        var ids = added.Value!;
+        var connector = BoardDocument.Items(document)[0]!.AsObject();
+        Assert.Equal(ids[1], connector["from"]!["item"]!.GetValue<string>());
+        Assert.Equal("right", connector["from"]!["anchor"]!.GetValue<string>());
+        Assert.Equal(ids[2], connector["to"]!["item"]!.GetValue<string>());
+        Assert.Equal("auto", connector["to"]!["anchor"]!.GetValue<string>());
+        Assert.Equal("straight", connector["routing"]!.GetValue<string>());
+        Assert.Equal("triangle", connector["style"]!["endArrow"]!.GetValue<string>());
+        Assert.Null(connector["x"]);
+        Assert.Equal("go", BoardText.PlainText(connector["label"]));
+        Assert.Null(BoardDocument.Check(document));
+    }
+
+    [Theory]
+    [InlineData(10.0, null, "a connector has no x, y, w or h")]
+    [InlineData(null, "a", "used once per call")]
+    public void Adding_refuses_bad_connectors(double? x, string? repeatedKey, string problem)
+    {
+        var items = new List<NewBoardItem> { new("connector", X: x, From: new ConnectorEnd(X: 0, Y: 0), To: new ConnectorEnd(X: 1, Y: 1)) };
+        if (repeatedKey is not null) items.AddRange([new("sticky", X: 0, Y: 0, Key: repeatedKey), new("sticky", X: 0, Y: 0, Key: repeatedKey)]);
+        Assert.Contains(problem, Assert.Single(BoardItems.Add(Parsed(), items).Errors).Message);
+    }
+
+    [Fact]
+    public void A_connector_changes_its_ends_and_line_and_refuses_a_position()
+    {
+        var document = Parsed(Sticky, StickyB, Connector("""{"item":"a"}""", """{"x":0,"y":0}"""));
+
+        Assert.Null(BoardItems.Update(document, [new BoardItemChange("c", To: new ConnectorEnd("b", "left"), Routing: "curved", Dash: "dashed")]));
+        var connector = BoardDocument.Items(document)[2]!.AsObject();
+        Assert.Equal("b", connector["to"]!["item"]!.GetValue<string>());
+        Assert.Equal("curved", connector["routing"]!.GetValue<string>());
+        Assert.Equal("dashed", connector["style"]!["dash"]!.GetValue<string>());
+
+        Assert.Contains("c is a connector", BoardItems.Update(document, [new BoardItemChange("c", X: 5)])!.Message);
+        Assert.Contains("a is not a connector", BoardItems.Update(document, [new BoardItemChange("a", Routing: "elbow")])!.Message);
+    }
+
+    [Fact]
+    public void Deleting_an_item_deletes_its_connectors()
+    {
+        var other = Connector("""{"x":0,"y":0}""", """{"item":"b"}""").Replace("\"id\":\"c\"", "\"id\":\"d\"");
+        var document = Parsed(Sticky, StickyB, Connector("""{"item":"a"}""", """{"x":0,"y":0}"""), other);
+
+        var removed = BoardItems.Delete(document, ["a"]);
+
+        Assert.Equal(["a", "c"], removed.Value!);
+        Assert.Equal(["b", "d"], BoardDocument.Items(document).Select(i => i!["id"]!.GetValue<string>()));
+        Assert.Null(BoardDocument.Check(document));
     }
 
     [Theory]

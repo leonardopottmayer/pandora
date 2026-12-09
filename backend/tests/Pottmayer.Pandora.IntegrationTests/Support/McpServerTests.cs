@@ -296,6 +296,41 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task Whiteboards_tools_connect_two_shapes_in_one_call_and_delete_the_connector_with_a_shape()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Flow" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "shape", x = 0, y = 0, text = "Start", key = "start" },
+                new { type = "shape", shape = "basic.diamond", x = 300, y = 0, text = "Ok?", key = "check" },
+                new { type = "connector", from = new { item = "start", anchor = "right" }, to = new { item = "check" }, routing = "elbow", label = "go" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()).ToList();
+
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        var connector = read.StructuredContent!.Value.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("type").GetString() == "connector");
+        Assert.Equal(ids[0], connector.GetProperty("from").GetProperty("item").GetString());
+        Assert.Equal(ids[1], connector.GetProperty("to").GetProperty("item").GetString());
+        Assert.Equal("elbow", connector.GetProperty("routing").GetString());
+        Assert.Equal("go", connector.GetProperty("plainLabel").GetString());
+        Assert.Equal("triangle", connector.GetProperty("style").GetProperty("endArrow").GetString());
+
+        var deleted = await client.CallToolAsync("whiteboards_delete_items", new Dictionary<string, object?> { ["boardId"] = boardId, ["ids"] = new[] { ids[0] } });
+        var removed = deleted.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()).ToList();
+        Assert.Equal([ids[0], ids[2]], removed);
+        var after = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        Assert.Equal(ids[1], Assert.Single(after.StructuredContent!.Value.GetProperty("items").EnumerateArray()).GetProperty("id").GetString());
+    }
+
+    [Fact]
     public async Task The_usage_log_names_the_tool_called()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

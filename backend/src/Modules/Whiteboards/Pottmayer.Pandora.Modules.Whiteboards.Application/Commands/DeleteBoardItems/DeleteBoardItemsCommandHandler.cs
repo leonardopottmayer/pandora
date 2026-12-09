@@ -7,16 +7,12 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoardItems;
 
 public sealed class DeleteBoardItemsCommandHandler(BoardDocumentEditor editor)
-    : CommandHandlerBase<DeleteBoardItemsCommand, BoardVersionDto>
+    : CommandHandlerBase<DeleteBoardItemsCommand, BoardItemsDeletedDto>
 {
-    protected override async Task<Result<BoardVersionDto>> HandleAsync(DeleteBoardItemsCommand request, CancellationToken ct)
+    protected override async Task<Result<BoardItemsDeletedDto>> HandleAsync(DeleteBoardItemsCommand request, CancellationToken ct)
     {
         var input = request.Input;
-        var result = await editor.EditAsync(input.UserId, input.BoardId, document =>
-        {
-            var error = BoardItems.Delete(document, input.Ids);
-            return error is null ? Result<bool>.Success(true) : Result<bool>.Failure([error]);
-        }, ct);
-        return result.IsFailure ? Fail([.. result.Errors]) : Ok(new BoardVersionDto(result.Value.Version));
+        var result = await editor.EditAsync(input.UserId, input.BoardId, document => BoardItems.Delete(document, input.Ids), ct);
+        return result.IsFailure ? Fail([.. result.Errors]) : Ok(new BoardItemsDeletedDto(result.Value.Value, result.Value.Version));
     }
 }

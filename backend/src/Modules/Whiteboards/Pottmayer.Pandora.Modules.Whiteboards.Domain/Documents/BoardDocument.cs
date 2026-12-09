@@ -9,7 +9,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
-/// the fields every item has, and the shared <c>text</c> slot (<see cref="BoardText"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
+/// the fields every item has, the shared <c>text</c> slot (<see cref="BoardText"/>) and connectors
+/// (<see cref="BoardConnectors"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
 /// </summary>
 public static class BoardDocument
 {
@@ -46,15 +47,25 @@ public static class BoardDocument
         if (document["items"] is not JsonArray items) return BoardErrors.InvalidDocument("items must be an array");
         if (items.Count > MaxItems) return BoardErrors.InvalidDocument($"it has more than {MaxItems} items");
 
-        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        var connectors = new List<(int Index, JsonObject Item)>();
         for (var i = 0; i < items.Count; i++)
         {
             if (items[i] is not JsonObject item) return BoardErrors.InvalidDocument($"items[{i}] must be an object");
             var id = AsString(item["id"]);
             if (string.IsNullOrEmpty(id)) return BoardErrors.InvalidDocument($"items[{i}].id must be a non-empty string");
-            if (!ids.Add(id)) return BoardErrors.InvalidDocument($"items[{i}].id {id} is repeated");
-            if (string.IsNullOrEmpty(AsString(item["type"])))
-                return BoardErrors.InvalidDocument($"items[{i}].type must be a non-empty string");
+            if (types.ContainsKey(id)) return BoardErrors.InvalidDocument($"items[{i}].id {id} is repeated");
+            var type = AsString(item["type"]);
+            if (string.IsNullOrEmpty(type)) return BoardErrors.InvalidDocument($"items[{i}].type must be a non-empty string");
+            types[id] = type;
+            // A connector has no place of its own: its ends say where it goes, once every id is known.
+            if (type == BoardConnectors.Type)
+            {
+                if (!IsNumber(item["z"], out _)) return BoardErrors.InvalidDocument($"items[{i}].z must be a number");
+                connectors.Add((i, item));
+                continue;
+            }
+
             foreach (var field in Numbers)
                 if (!IsNumber(item[field], out _)) return BoardErrors.InvalidDocument($"items[{i}].{field} must be a number");
             foreach (var field in Sizes)
@@ -63,6 +74,10 @@ public static class BoardDocument
             if (item["text"] is { } text && BoardText.Check(text) is { } problem)
                 return BoardErrors.InvalidDocument($"items[{i}].text: {problem}");
         }
+
+        foreach (var (i, connector) in connectors)
+            if (BoardConnectors.Check(connector, types) is { } problem)
+                return BoardErrors.InvalidDocument($"items[{i}] (connector {AsString(connector["id"])}) {problem}");
 
         return Encoding.UTF8.GetByteCount(Serialize(document)) > MaxBytes
             ? BoardErrors.InvalidDocument($"it is larger than {MaxBytes / 1024 / 1024} MB")

@@ -2,10 +2,11 @@ import { registerBuiltins } from './builtins'
 import { AddItems, History, PatchItems, RemoveItems, patchOf, type Command } from './commands'
 import { bounds, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
+import { sidePort, type ConnectorEnd } from './items/connector/routing'
 import { linkAt } from './items/drawText'
 import { newId, parseDocument, type BoardDocument, type BoardItem, type RichText } from './model'
-import { itemType } from './registry'
-import { HANDLE_SIZE, Renderer, type Handle } from './renderer'
+import { isPlaced, itemType, textKeyOf, type Side } from './registry'
+import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { ItemStore } from './store'
 import { MIN_SIZE, resize, rotation } from './tools/transform'
 import { Viewport } from './viewport'
@@ -17,6 +18,16 @@ type Gesture =
   | { kind: 'rotate'; original: BoardItem }
   | { kind: 'marquee'; start: Point; rect: Rect; additive: boolean; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
+  /** Drawing a new connector: from where the drag started to the pointer, attached where it is over an item. */
+  | { kind: 'connect'; from: ConnectorEnd; to: ConnectorEnd; source: string | null; target: BoardItem | null }
+  /** Dragging one end of a selected connector, to attach it elsewhere or let it go. */
+  | { kind: 'end'; side: 'from' | 'to'; original: BoardItem; target: BoardItem | null }
+
+/** The item type the connector tool draws. */
+const CONNECTOR = 'connector'
+const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
+/** How far outside its side a hover dot sits, in screen pixels. */
+const DOT_OFFSET = 14
 
 const DRAG_THRESHOLD = 3
 const NUDGE = 1
@@ -91,7 +102,7 @@ export class Engine {
   // ── Public API ────────────────────────────────────────────────────────────
 
   getDocument(): BoardDocument {
-    return { ...this.extras, version: 1, items: this.store.all() }
+    return { ...this.extras, version: 1, items: this.store.all().map(saved) }
   }
 
   get itemCount(): number {
@@ -119,18 +130,24 @@ export class Engine {
     this.emitState()
   }
 
+  /** Deletes the selection and the connectors attached to it (spec Q3), as one undo step. */
   deleteSelection(): void {
     const items = this.selected()
     if (!items.length) return
+    const ids = new Set(items.map((item) => item.id))
+    const attached = this.store.hangingOn(ids).filter((id) => !ids.has(id)).map((id) => this.store.get(id)!)
     this.selection.clear()
-    this.run(new RemoveItems(items))
+    this.run(new RemoveItems([...items, ...attached]))
   }
 
-  /** Sets a style field (fill, stroke, fontSize) on every selected item that offers it. */
+  /**
+   * Sets a style field on every selected item that offers it: in its `style`, or at the top of the item when the
+   * type keeps it there (a connector's `routing`).
+   */
   setStyle(key: string, value: string): void {
     const patches = this.selected()
       .filter((item) => itemType(item.type).styles.includes(key as never))
-      .map((item) => patchOf(item, { style: { ...(item.style as object), [key]: value } }))
+      .map((item) => patchOf(item, key in item ? { [key]: value } : { style: { ...(item.style as object), [key]: value } }))
     if (patches.length) this.run(new PatchItems(patches))
   }
 
@@ -149,8 +166,10 @@ export class Engine {
   /** The text the editor wrote back; one undo step, nothing when unchanged. */
   setText(id: string, text: RichText): void {
     const item = this.store.get(id)
-    if (!item || JSON.stringify(item.text ?? []) === JSON.stringify(text)) return
-    this.run(new PatchItems([patchOf(item, { text })]))
+    if (!item) return
+    const key = textKeyOf(item)
+    if (JSON.stringify(item[key] ?? []) === JSON.stringify(text)) return
+    this.run(new PatchItems([patchOf(item, { [key]: text })]))
   }
 
   /** Hides an item's text on the canvas while the HTML editor shows it. */
@@ -234,13 +253,27 @@ export class Engine {
       this.updateCursor()
       return
     }
+    if (this.tool === CONNECTOR) {
+      this.startConnect(board, null)
+      return
+    }
     if (this.tool !== 'select') {
       this.gesture = { kind: 'create', start: board, rect: { ...board, w: 0, h: 0 } }
       return
     }
 
     const single = this.selected()
-    const handle = single.length === 1 ? this.handleAt(single[0], screen) : null
+    const end = single.length === 1 ? this.endHandleAt(single[0], screen) : null
+    if (end) {
+      this.gesture = { kind: 'end', side: end, original: single[0], target: null }
+      return
+    }
+    const anchor = this.anchorAt(screen)
+    if (anchor) {
+      this.startConnect(this.dot(anchor.item, anchor.side), { item: anchor.item.id, anchor: anchor.side })
+      return
+    }
+    const handle = single.length === 1 && !itemType(single[0].type).ends ? this.handleAt(single[0], screen) : null
     if (handle === 'rotate') {
       this.gesture = { kind: 'rotate', original: single[0] }
     } else if (handle) {
@@ -272,7 +305,7 @@ export class Engine {
     const board = this.view.toBoard(screen)
     const g = this.gesture
     if (!g) {
-      this.setHover(this.tool === 'select' ? this.itemAt(board) : null)
+      this.setHover(this.tool === 'select' || this.tool === CONNECTOR ? this.itemAt(board) : null)
       const href = this.tool === 'select' ? this.linkAt(board) : null
       this.container.title = href ?? ''
       this.updateCursor(screen, !!href)
@@ -291,7 +324,20 @@ export class Engine {
       case 'move': {
         const dx = board.x - g.start.x
         const dy = board.y - g.start.y
-        g.originals.forEach((o) => this.store.set({ ...o, x: o.x + dx, y: o.y + dy }))
+        g.originals.forEach((o) => this.store.set({ ...o, ...translated(o, dx, dy) }))
+        break
+      }
+      case 'connect': {
+        const { end, target } = this.endAt(board, g.source)
+        g.to = end
+        g.target = target
+        break
+      }
+      case 'end': {
+        const other = g.original[g.side === 'from' ? 'to' : 'from'] as ConnectorEnd
+        const { end, target } = this.endAt(board, 'item' in other ? other.item : null, g.original.id)
+        g.target = target
+        this.store.set({ ...g.original, [g.side]: end })
         break
       }
       case 'resize':
@@ -312,7 +358,7 @@ export class Engine {
         break
     }
     this.requestRender(false)
-    if (g.kind !== 'marquee' && g.kind !== 'create') this.emitState()
+    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end') this.emitState()
   }
 
   private onPointerUp(e: PointerEvent) {
@@ -328,11 +374,14 @@ export class Engine {
       case 'resize':
       case 'rotate': {
         const originals = g.kind === 'move' ? g.originals : [g.original]
-        const patches = originals.map((o) => {
-          const now = this.store.get(o.id)!
-          return { id: o.id, before: { x: o.x, y: o.y, w: o.w, h: o.h, rotation: o.rotation }, after: { x: now.x, y: now.y, w: now.w, h: now.h, rotation: now.rotation } }
-        })
-        if (moved) {
+        const patches = originals
+          .map((o) => {
+            const now = this.store.get(o.id)!
+            const fields = g.kind === 'move' ? Object.keys(translated(o, 0, 0)) : ['x', 'y', 'w', 'h', 'rotation']
+            return { id: o.id, before: pick(o, fields), after: pick(now, fields) }
+          })
+          .filter((p) => Object.keys(p.after).length)
+        if (moved && patches.length) {
           this.history.record(new PatchItems(patches))
           this.changed(true)
         } else if (g.kind === 'move' && !e.shiftKey) {
@@ -345,6 +394,17 @@ export class Engine {
       case 'create':
         this.create(moved ? g.rect : null, g.start)
         break
+      case 'connect':
+        if (moved) this.createConnector(g.from, g.to)
+        break
+      case 'end': {
+        const now = this.store.get(g.original.id)!
+        if (JSON.stringify(now[g.side]) !== JSON.stringify(g.original[g.side])) {
+          this.history.record(new PatchItems([patchOf(g.original, { [g.side]: now[g.side] })]))
+          this.changed(true)
+        }
+        break
+      }
       case 'marquee':
         break
     }
@@ -419,7 +479,8 @@ export class Engine {
     const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0
     const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0
     const items = this.selected()
-    if (items.length) this.run(new PatchItems(items.map((item) => patchOf(item, { x: item.x + dx, y: item.y + dy }))))
+    const patches = items.map((item) => patchOf(item, translated(item, dx, dy))).filter((p) => Object.keys(p.after).length)
+    if (patches.length) this.run(new PatchItems(patches))
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -445,6 +506,78 @@ export class Engine {
     this.tool = 'select'
     this.select([item.id])
     if (createdTool === 'sticky') this.editText(item.id)
+  }
+
+  private startConnect(at: Point, from: ConnectorEnd | null) {
+    const start = from ? null : this.endAt(at, null)
+    const end = from ?? start!.end
+    this.gesture = { kind: 'connect', from: end, to: { x: at.x, y: at.y }, source: 'item' in end ? end.item : null, target: null }
+    this.setHover(null)
+  }
+
+  /** A connector from the gesture, as the store would place it, to draw while it is being dragged out. */
+  private draftConnector(from: ConnectorEnd, to: ConnectorEnd): BoardItem {
+    const definition = itemType(CONNECTOR)
+    const item = { id: '', type: CONNECTOR, x: 0, y: 0, w: 1, h: 1, rotation: 0, z: this.store.topZ() + 1, ...definition.create({}), from, to }
+    return definition.place!(item, (id) => this.store.get(id))
+  }
+
+  private createConnector(from: ConnectorEnd, to: ConnectorEnd) {
+    // Both ends on one item draws nothing useful.
+    if ('item' in from && 'item' in to && from.item === to.item) return
+    const item = { ...this.draftConnector(from, to), id: newId() }
+    this.run(new AddItems([item]))
+    this.tool = 'select'
+    this.select([item.id])
+  }
+
+  /** What an end becomes at a board point: attached to the item under it (at the side under the pointer, else auto), or free. */
+  private endAt(p: Point, exclude: string | null, self?: string): { end: ConnectorEnd; target: BoardItem | null } {
+    const hit = this.itemAt(p, (item) => !!itemType(item.type).connectable && item.id !== exclude && item.id !== self)
+    if (!hit) return { end: { x: p.x, y: p.y }, target: null }
+    const screen = this.view.toScreen(p)
+    const side = SIDES.find((s) => {
+      const at = this.view.toScreen(sidePort(hit, s).point)
+      return Math.hypot(at.x - screen.x, at.y - screen.y) <= ANCHOR_HIT * 1.5
+    })
+    return { end: { item: hit.id, anchor: side ?? 'auto' }, target: hit }
+  }
+
+  /** The item whose connection dots show: the one under the pointer (connector tool, or the select tool's hover). */
+  private anchorItem(): BoardItem | null {
+    const g = this.gesture
+    if (g?.kind === 'connect' || g?.kind === 'end') return g.target
+    if (g || !this.hover || !itemType(this.hover.type).connectable) return null
+    return this.tool === 'select' || this.tool === CONNECTOR ? this.hover : null
+  }
+
+  /** The connection dot under a screen point, on the item showing them. */
+  private anchorAt(screen: Point): { item: BoardItem; side: Side } | null {
+    const item = this.anchorItem()
+    if (!item) return null
+    for (const side of SIDES) {
+      const at = this.view.toScreen(this.dot(item, side))
+      if (Math.hypot(at.x - screen.x, at.y - screen.y) <= ANCHOR_HIT) return { item, side }
+    }
+    return null
+  }
+
+  /** Where a connection dot shows on hover: just outside the side, so grabbing the edge still moves the item. */
+  private dot(item: BoardItem, side: Side): Point {
+    const { point, dir } = sidePort(item, side)
+    const away = DOT_OFFSET / this.view.zoom
+    return { x: point.x + dir!.x * away, y: point.y + dir!.y * away }
+  }
+
+  /** The end handle of a selected connector under a screen point. */
+  private endHandleAt(item: BoardItem, screen: Point): 'from' | 'to' | null {
+    const ends = itemType(item.type).ends?.(item)
+    if (!ends) return null
+    const near = (p: Point) => {
+      const s = this.view.toScreen(p)
+      return Math.hypot(s.x - screen.x, s.y - screen.y) <= HANDLE_SIZE
+    }
+    return near(ends[0]) ? 'from' : near(ends[1]) ? 'to' : null
   }
 
   private editText(id: string) {
@@ -477,11 +610,12 @@ export class Engine {
   }
 
   /** The topmost item under a board point, with a few screen pixels of tolerance. */
-  private itemAt(p: Point): BoardItem | null {
+  private itemAt(p: Point, accept?: (item: BoardItem) => boolean): BoardItem | null {
     const tolerance = 4 / this.view.zoom
     const near = this.store.inRect({ x: p.x - tolerance, y: p.y - tolerance, w: tolerance * 2, h: tolerance * 2 })
     for (let i = near.length - 1; i >= 0; i--) {
       const item = near[i]
+      if (accept && !accept(item)) continue
       if (itemType(item.type).hitTest(item, toLocal(item, p), tolerance)) return item
     }
     return null
@@ -517,8 +651,9 @@ export class Engine {
     else if (this.tool !== 'select') cursor = 'crosshair'
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []
-      const handle = only ? this.handleAt(only, screen) : null
+      const handle = only && !itemType(only.type).ends ? this.handleAt(only, screen) : null
       if (handle) cursor = CURSORS[handle]
+      else if (this.anchorAt(screen) || (only && this.endHandleAt(only, screen))) cursor = 'crosshair'
       else if (overLink) cursor = 'pointer'
       else if (this.hover) cursor = 'move'
     }
@@ -547,8 +682,10 @@ export class Engine {
 
   private render() {
     const g = this.gesture
-    const moved = !!g && (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate')
-    const live = moved ? (g.kind === 'move' ? g.originals : [g.original]).map((o) => this.store.get(o.id)!).filter(Boolean) : []
+    const moved = !!g && (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end')
+    const ids = !moved ? [] : g.kind === 'move' ? g.originals.map((o) => o.id) : [g.original.id]
+    // What hangs on the dragged items moves with them, on the top layer too.
+    const live = [...ids, ...this.store.hangingOn(ids).filter((id) => !ids.includes(id))].map((id) => this.store.get(id)!).filter(Boolean)
     if (this.sceneDirty || moved) {
       // While dragging, the scene leaves the dragged items out once and the top layer draws them every frame.
       const hidden = new Set(live.map((item) => item.id))
@@ -560,8 +697,12 @@ export class Engine {
     }
     const selected = this.selected()
     const creating = g?.kind === 'create' ? g.rect : null
+    const anchors = this.anchorItem()
     this.renderer.drawOverlay(this.view, {
-      live,
+      live: g?.kind === 'connect' ? [...live, this.draftConnector(g.from, g.to)] : live,
+      // While a connector is dragged, the dots sit where it would attach; on hover, just outside.
+      anchors: !anchors ? [] : SIDES.map((side) => (g ? sidePort(anchors, side).point : this.dot(anchors, side))),
+      target: g?.kind === 'connect' || g?.kind === 'end' ? g.target : null,
       selected,
       handles: !g && selected.length === 1,
       hover: g ? null : this.hover,
@@ -588,3 +729,22 @@ export class Engine {
   }
 }
 
+/** The fields that move an item by (dx, dy): its type's own (a connector moves its free ends), else x and y. */
+function translated(item: BoardItem, dx: number, dy: number): Partial<BoardItem> {
+  const definition = itemType(item.type)
+  return definition.translate ? definition.translate(item, dx, dy) : { x: item.x + dx, y: item.y + dy }
+}
+
+function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
+  const out: Partial<BoardItem> = {}
+  for (const field of fields) out[field] = item[field]
+  return out
+}
+
+/** An item as saved: a placed item (a connector) without the box the store computed for it (spec Q3, D1). */
+function saved(item: BoardItem): BoardItem {
+  if (!isPlaced(item.type)) return item
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { x, y, w, h, rotation, ...rest } = item
+  return rest as BoardItem
+}

@@ -41,6 +41,7 @@ export const shapeType: ItemTypeDefinition = {
     return definition ? definition.textBox(item.w, item.h) : { x: 8, y: 8, w: Math.max(1, item.w - 16), h: Math.max(1, item.h - 16) }
   },
   styles: ['fill', 'stroke', 'fontSize', 'align'],
+  connectable: true,
 }
 
 export const registerShapeType = (): void => registerItemType(shapeType)

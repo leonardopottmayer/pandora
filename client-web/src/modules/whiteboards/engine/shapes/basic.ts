@@ -49,6 +49,8 @@ export const BASIC_SHAPES: ShapeDefinition[] = [
     // Apex at the top center: at height y the triangle spans half its width times y / h on each side.
     contains: (w, h, x, y) => y >= 0 && y <= h && Math.abs(x - w / 2) <= (w / 2) * (y / h),
     textBox: (w, h) => ({ x: w * 0.25, y: h * 0.45, w: w * 0.5, h: h * 0.5 }),
+    // The sides' middles are off the outline: the apex, and the middles of the slanted sides.
+    anchors: (w, h) => ({ top: { x: w / 2, y: 0 }, right: { x: w * 0.75, y: h / 2 }, bottom: { x: w / 2, y: h }, left: { x: w * 0.25, y: h / 2 } }),
   },
 ]
 

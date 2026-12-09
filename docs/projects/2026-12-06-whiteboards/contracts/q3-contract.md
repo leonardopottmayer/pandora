@@ -127,3 +127,18 @@ frame), resize at 60 fps; opening under 1 s. Numbers go to the project README un
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets; the
 user reviews before the commit.
+
+## As built
+
+Differences from the plan above, found while building (2026-12-08):
+
+- `routing` lives at the top of the item (not in `style`); the style panel still sets it, as a line setting.
+- The label is laid out in a 240 x 80 box centred on the middle of the line, in font size `s`, on a patch of the
+  board's own color; its editor has no alignment buttons.
+- Hover shows four connection dots 14 px outside the item's sides; dragging from one starts a connector, and letting
+  go over another item attaches it there (`auto`, or that side when dropped within 12 px of the middle of a side). The connector tool draws from any point.
+- `auto` takes the facing side for elbows and the point on the outline toward the other end for straight and curved
+  lines; a triangle's own spots are its apex and the middle of its slanted sides.
+- Moving a connector moves only its free ends; a connector with both ends attached stays with its items.
+- The bench generator joins a third of the items to their right-hand neighbour, so `?bench=5000` holds 5,000 items
+  plus about 1,660 connectors.

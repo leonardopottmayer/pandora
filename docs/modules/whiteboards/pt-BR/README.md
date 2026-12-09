@@ -4,8 +4,8 @@
 > dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: Q1 e Q2 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
-> sozinho, tools MCP; rich text). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
+> **Status: Q1 a Q3 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
+> sozinho, tools MCP; rich text; conectores). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
 > e o [contrato da Q1](../../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) o descrevem.
 
 ## Fatos rápidos
@@ -18,6 +18,12 @@
   aninham em `children`, 3 níveis) e as marcas negrito, itálico, sublinhado, tachado, código, link, cor, marca-texto;
   no máximo 20.000 caracteres. Uma string simples é lida como texto puro. `align` (left, center, right) é um campo de
   estilo. A web edita com um editor TipTap próprio (`components/text/`); o canvas desenha (`engine/textLayout.ts`).
+- **Conectores:** `type: "connector"` não tem `x`, `y`, `w`, `h` nem `rotation`: as pontas o posicionam. Uma ponta é
+  `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) ou um ponto livre `{ x, y }`; nunca se prende a
+  outro conector. `routing` (`straight`, `curved`, `elbow`) e `label` (rich text) ficam no topo do item; `style` tem
+  `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` e `endArrow` (none, arrow, triangle,
+  circle, diamond). Excluir um item exclui os conectores dele no mesmo passo, na web (um desfazer) e pelo MCP.
+  `_add_items` aceita uma `key` por item, então uma chamada só adiciona duas formas e o conector entre elas.
 - **Salvar:** a web envia o documento inteiro com a versão que leu (`PUT …/content`); versão velha responde 409
   `Whiteboards.VersionConflict`. O MCP edita item a item (adicionar, alterar, excluir) e tenta de novo uma vez num conflito.
 - **REST:** `/api/v1.0/whiteboards/boards` (listar, criar, abrir, renomear, arquivar, desarquivar, excluir, salvar conteúdo).

@@ -9,7 +9,7 @@ import { Engine } from '../engine/Engine'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardDocument, BoardItem, RichText } from '../engine/model'
-import { itemType, type StyleKey } from '../engine/registry'
+import { itemType, textKeyOf, type StyleKey } from '../engine/registry'
 import { alignOf, fontSizeOf } from '../engine/textLayout'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { boardColor } from '../lib/palette'
@@ -129,11 +129,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const state = view?.state
   const selected = useMemo(() => view?.selected ?? [], [view])
   const editing = view?.editing
+  // A connector's label sits on the board: no fill of its own, no alignment.
+  const labelOnly = !!editing && !itemType(editing.item.type).styles.includes('align')
   const styles = useMemo(() => {
     const lists = selected.map((i) => itemType(i.type).styles)
     return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
   }, [selected])
-  const styleValues = (selected[0]?.style ?? {}) as Partial<Record<StyleKey, string>>
+  // Style fields, and those a type keeps at the top of the item (a connector's routing).
+  const styleValues = { ...(selected[0] ?? {}), ...((selected[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string>>
 
   return (
     <div className="-m-6 flex h-[calc(100dvh-64px)] flex-col">
@@ -209,14 +212,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           <RichTextEditor
             key={editing.item.id}
             frame={editing.frame}
-            initial={editing.item.text as RichText | undefined}
+            initial={editing.item[textKeyOf(editing.item)] as RichText | undefined}
             fontSize={fontSizeOf(editing.item.style)}
             fontFamily={token.fontFamily}
             align={alignOf(editing.item.style)}
             ink={inkOn(resolve, fillOf(editing.item))}
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
             resolve={resolve}
-            onAlign={(align) => engine.current?.setStyle('align', align)}
+            onAlign={labelOnly ? undefined : (align) => engine.current?.setStyle('align', align)}
             onDone={finishEdit}
           />
         )}
@@ -227,7 +230,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
 
 /** The fill an item's text sits on: its own, or its type's default. */
 const fillOf = (item: BoardItem): string =>
-  (item.style as { fill?: string } | undefined)?.fill ?? (item.type === 'sticky' ? 'yellow' : 'white')
+  (item.style as { fill?: string } | undefined)?.fill ??
+  (item.type === 'sticky' ? 'yellow' : itemType(item.type).styles.includes('fill') ? 'white' : 'canvas')
 
 function SaveLabel({ status }: { status: SaveStatus | null }) {
   const { t } = useTranslation()
