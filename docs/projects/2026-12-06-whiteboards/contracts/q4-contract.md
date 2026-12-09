@@ -146,3 +146,17 @@ drag a frame of 50 items, resize at 60 fps; opening under 1 s. Numbers go to the
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets; the
 user reviews before the commit.
+
+## As built (2026-12-08)
+
+- `registry.ts`: instead of `layer` and `selectBy`, `below` (drawn first) and `fixedRotation`; a frame's `hitTest`
+  takes only its border, and the engine looks for a frame title above a press. A new `relink` seam lets a type
+  re-point its links when copied (a connector's ends).
+- Copying takes the connectors attached to any copied item, not only those with both ends copied: an end on an item
+  left behind becomes a free point where it was.
+- Snapping is to edges and centers while moving; equal-gap snapping and snapping while resizing were left out.
+- Creating a frame takes in the free items whose center is inside it. Resizing a frame lets out the members whose
+  center ends outside; it takes nothing in.
+- The engine listens for `copy`, `cut` and `paste` on its own container (the page does not wire them). The title of a
+  frame is edited in a small input the page puts over it (`onEditTitle`, `titleFrame`).
+- Alt while dragging both copies and turns snapping off.

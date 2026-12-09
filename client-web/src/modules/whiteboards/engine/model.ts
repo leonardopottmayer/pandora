@@ -103,3 +103,11 @@ export function plainText(text: unknown): string {
 }
 
 export const newId = (): string => crypto.randomUUID()
+
+/** An item as saved: a placed item (a connector, a group) without the box the store computed for it (spec Q3 D1). */
+export function savedItem(item: BoardItem): BoardItem {
+  if (!isPlaced(item.type)) return item
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { x, y, w, h, rotation, ...rest } = item
+  return rest as BoardItem
+}

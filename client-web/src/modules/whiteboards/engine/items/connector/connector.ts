@@ -225,6 +225,17 @@ export const connectorType: ItemTypeDefinition = {
     return [line[0], line[line.length - 1]]
   },
   outline: (item) => placementOf(item)?.route.line ?? [],
+  relink(item, id) {
+    const [start, end] = connectorType.ends!(item)
+    const moved: Partial<BoardItem> = {}
+    for (const [key, at] of [['from', start], ['to', end]] as const) {
+      const old = item[key] as ConnectorEnd
+      if (!old || !isAttached(old)) continue
+      const now = id(old.item)
+      moved[key] = now ? { ...old, item: now } : { x: at.x, y: at.y }
+    }
+    return moved
+  },
   translate(item, dx, dy) {
     const moved: Partial<BoardItem> = {}
     for (const key of ['from', 'to'] as const) {

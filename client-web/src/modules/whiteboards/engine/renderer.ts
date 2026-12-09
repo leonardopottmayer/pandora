@@ -4,6 +4,7 @@ import type { BoardItem } from './model'
 import { itemType, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
+import type { Guide } from './tools/arrange'
 import type { Viewport } from './viewport'
 
 /** Under this zoom, items draw cheap (spec §6, level of detail). */
@@ -32,8 +33,10 @@ export interface OverlayState {
   marquee: Rect | null
   /** Connection dots to show, in board units. */
   anchors: Point[]
-  /** The item a connector being dragged would attach to. */
+  /** The item a connector being dragged would attach to, or the frame a moved selection lands in. */
   target: BoardItem | null
+  /** Snapping guides, in board units. */
+  guides: Guide[]
 }
 
 /**
@@ -128,6 +131,15 @@ export class Renderer {
       ctx.fill()
       ctx.stroke()
     }
+    ctx.lineWidth = 1
+    for (const guide of state.guides) {
+      const a = view.toScreen({ x: guide.x1, y: guide.y1 })
+      const b = view.toScreen({ x: guide.x2, y: guide.y2 })
+      ctx.beginPath()
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
+    }
     if (state.marquee) {
       const r = view.rectToScreen(state.marquee)
       ctx.globalAlpha = 0.08
@@ -159,6 +171,7 @@ export class Renderer {
     ctx.fillStyle = this.host.color('canvas')
     ctx.lineWidth = 1.5
     for (const [name, p] of Object.entries(points)) {
+      if (name === 'rotate' && itemType(item.type).fixedRotation) continue
       ctx.beginPath()
       if (name === 'rotate' || ends) ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
       else ctx.rect(p.x - HANDLE_SIZE / 2, p.y - HANDLE_SIZE / 2, HANDLE_SIZE, HANDLE_SIZE)

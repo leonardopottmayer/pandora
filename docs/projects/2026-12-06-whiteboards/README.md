@@ -34,7 +34,7 @@ templates; used by agents through MCP as much as by people.
 | Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | built (37b4ac3e) |
 | Q2 | Rich text | built (1efc1aa0) |
 | Q3 | Connectors | built (c1eb2776) |
-| Q4 | Frames, groups, alignment, copy/paste | planned |
+| Q4 | Frames, groups, alignment, copy/paste | built |
 | Q5 | Images, pen, minimap | planned |
 | Q6 | Export PNG/SVG/PDF, present mode, templates | planned |
 | Q7 | Shape libraries | planned |
@@ -79,6 +79,23 @@ elbow, some with labels), 6,660 items in all:
 | Pan and zoom at 7%, 29% and 111% | 6.9-7.0 / 7.1-9.6 ms |
 | Dragging one item at 29% (its connectors follow) | 6.9 / 7.5 ms |
 | Dragging all 6,660 items at 29% (every connector re-routed) | 45.7 / 52.5 ms (the budget is 200 items) |
+
+Q4, 2026-12-08, same board in 121 frames of 49 items, a tenth of the items grouped in pairs (6,780 items in all).
+The browser pane was hidden, so frames were not paced by the screen: each figure is the synchronous work of one
+frame (the pointer event plus the redraw), median / p95:
+
+| What | Result |
+|---|---|
+| Pan, whole board in view (5%) | 11.1 / 15.8 ms |
+| Zoom, whole board in view | 10.4 / 61.7 ms (the p95 is the switch to cheap drawing) |
+| Pan at 30% | 1.0 / 7.0 ms |
+| Dragging one grouped pair inside a frame, snapping on | 0.2 / 0.5 ms |
+| Dragging a frame of 49 items | 0.7 / 1.8 ms |
+| Dragging 200 items | 7.5 / 23.6 ms |
+| Dragging all 5,000 stickies and shapes | 225 / 261 ms |
+
+Dragging everything is dominated by re-routing its 1,660 connectors (23 µs for an item with connectors, 1.5 µs
+without); Q4 adds nothing there. The budget is 200 items.
 
 ## Outcome
 

@@ -10,9 +10,14 @@ const formatted = (i: number): RichText => [
   { type: 'bulleted', content: [{ text: 'first', marks: [{ type: 'italic' }] }], children: [{ type: 'numbered', content: [{ text: 'nested', marks: [{ type: 'highlight', attrs: { color: 'yellow' } }] }] }] },
 ]
 
+/** Frames take blocks of this many cells a side (49 items, spec Q4). */
+const BLOCK = 7
+const CELL = 240
+
 /**
  * A board of `count` stickies and shapes on a grid, a third of them joined to their right-hand neighbour by a connector
- * (spec Q3), for the performance budgets (spec §6). Same input, same board.
+ * (spec Q3), in frames of about 50 with a tenth grouped in pairs (Q4), for the performance budgets (spec §6). Same
+ * input, same board.
  */
 export function generateBoard(count: number): BoardDocument {
   const columns = Math.ceil(Math.sqrt(count))
@@ -22,8 +27,8 @@ export function generateBoard(count: number): BoardDocument {
     items.push({
       id: `bench-${i}`,
       type: sticky ? 'sticky' : 'shape',
-      x: (i % columns) * 240,
-      y: Math.floor(i / columns) * 240,
+      x: (i % columns) * CELL,
+      y: Math.floor(i / columns) * CELL,
       w: sticky ? 200 : 160,
       h: sticky ? 200 : 100,
       rotation: i % 7 === 0 ? 15 : 0,
@@ -32,7 +37,32 @@ export function generateBoard(count: number): BoardDocument {
         ? { style: { fill: COLORS[i % COLORS.length], fontSize: 'm' } }
         : { shape: SHAPES[i % SHAPES.length], style: { fill: 'white', stroke: 'gray', fontSize: 'm' } }),
       text: i % 3 === 0 ? formatted(i) : richText(`Item ${i} with a few words to wrap`),
+      parent: frameId(i % columns, Math.floor(i / columns)),
     })
+  }
+  const rows = Math.ceil(count / columns)
+  for (let bx = 0; bx * BLOCK < columns; bx++) {
+    for (let by = 0; by * BLOCK < rows; by++) {
+      const w = Math.min(BLOCK, columns - bx * BLOCK)
+      const h = Math.min(BLOCK, rows - by * BLOCK)
+      items.push({
+        id: frameId(bx * BLOCK, by * BLOCK),
+        type: 'frame',
+        x: bx * BLOCK * CELL - 20, y: by * BLOCK * CELL - 20, w: w * CELL, h: h * CELL, rotation: 0,
+        z: 0,
+        title: `Frame ${bx + 1}.${by + 1}`,
+        style: { fill: 'none' },
+      })
+    }
+  }
+  // A tenth of the items in pairs with their right-hand neighbour in the same frame.
+  for (let i = 0; i < count - 1; i += 20) {
+    const col = i % columns
+    if (col % BLOCK === BLOCK - 1 || col === columns - 1) continue
+    const group = `bench-g${i}`
+    items.push({ id: group, type: 'group', x: 0, y: 0, w: 0, h: 0, rotation: 0, z: 0, parent: items[i].parent })
+    items[i].parent = group
+    items[i + 1].parent = group
   }
   for (let i = 0; i < count; i += 3) {
     if ((i + 1) % columns === 0 || i + 1 >= count) continue
@@ -50,3 +80,5 @@ export function generateBoard(count: number): BoardDocument {
   }
   return { version: 1, items }
 }
+
+const frameId = (col: number, row: number) => `bench-f${Math.floor(col / BLOCK)}-${Math.floor(row / BLOCK)}`

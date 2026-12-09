@@ -1,7 +1,7 @@
 import type { Rect } from './geometry'
 import type { BoardDocument, BoardItem } from './model'
 
-export type ToolName = 'select' | 'sticky' | 'shape' | 'connector'
+export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame'
 
 /** What the page shows around the board: it changes when the engine says so, never by polling. */
 export interface EngineState {
@@ -36,4 +36,8 @@ export interface EngineHost {
   onEditText(item: BoardItem): void
   /** Opens a link the user Ctrl/Cmd-clicked (only http, https and mailto reach it). */
   openLink(href: string): void
+  /** The user asked to rename a frame: the host opens an input over {@link Engine.titleFrame}. */
+  onEditTitle(item: BoardItem): void
+  /** The user pressed `?`: the host shows the shortcuts. */
+  onShortcuts(): void
 }

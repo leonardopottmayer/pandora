@@ -36,7 +36,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q1 | Módulo, lista de quadros, base do motor (interface de hospedeiro, registros), formas e post-its, seleção, desfazer, salvar sozinho | construída (37b4ac3e) |
 | Q2 | Rich text | construída (1efc1aa0) |
 | Q3 | Conectores | construída (c1eb2776) |
-| Q4 | Frames, grupos, alinhamento, copiar/colar | planejada |
+| Q4 | Frames, grupos, alinhamento, copiar/colar | construída |
 | Q5 | Imagens, caneta, minimapa | planejada |
 | Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | planejada |
 | Q7 | Bibliotecas de formas | planejada |
@@ -81,6 +81,23 @@ alguns com rótulo), 6.660 itens no total:
 | Pan e zoom em 7%, 29% e 111% | 6,9-7,0 / 7,1-9,6 ms |
 | Arrastar um item em 29% (os conectores acompanham) | 6,9 / 7,5 ms |
 | Arrastar os 6.660 itens em 29% (todo conector recalculado) | 45,7 / 52,5 ms (a meta é 200 itens) |
+
+Q4, 2026-12-08, o mesmo quadro em 121 molduras de 49 itens, um décimo dos itens agrupados em pares (6.780 itens no
+total). O painel do navegador estava oculto, então os quadros não seguiam a tela: cada número é o trabalho síncrono de
+um quadro (o evento do ponteiro mais o redesenho), mediana / p95:
+
+| O quê | Resultado |
+|---|---|
+| Pan, quadro inteiro à vista (5%) | 11,1 / 15,8 ms |
+| Zoom, quadro inteiro à vista | 10,4 / 61,7 ms (o p95 é a troca para o desenho barato) |
+| Pan em 30% | 1,0 / 7,0 ms |
+| Arrastar um par agrupado dentro de uma moldura, com alinhamento automático | 0,2 / 0,5 ms |
+| Arrastar uma moldura de 49 itens | 0,7 / 1,8 ms |
+| Arrastar 200 itens | 7,5 / 23,6 ms |
+| Arrastar os 5.000 post-its e formas | 225 / 261 ms |
+
+Arrastar tudo é dominado por recalcular os 1.660 conectores (23 µs por item com conector, 1,5 µs sem); a Q4 não
+acrescenta nada aí. A meta é 200 itens.
 
 ## Resultado
 

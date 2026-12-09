@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
+import { Alert, App, Button, Dropdown, Input, Result, Spin, Tooltip, Typography, theme } from 'antd'
 import { ArrowLeftOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -17,12 +17,15 @@ import type { BoardDto } from '../models'
 import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
+import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { StylePanel } from '../components/StylePanel'
 import { RichTextEditor } from '../components/text/RichTextEditor'
 
 interface View {
   state: EngineState
   selected: BoardItem[]
+  /** The selection with groups replaced by their members: what the style panel styles. */
+  styled: BoardItem[]
   editing: { item: BoardItem; frame: NonNullable<ReturnType<Engine['editorFrame']>> } | null
 }
 
@@ -52,6 +55,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const editingId = useRef<string | null>(null)
   const [view, setView] = useState<View | null>(null)
   const [name, setName] = useState(board.name)
+  const [shortcuts, setShortcuts] = useState(false)
+  const [titling, setTitling] = useState<{ id: string; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
 
   const read = useCallback(() => engine.current?.getDocument() ?? null, [])
   const { status, changed } = useAutosave(board.id, board.version, read, !bench)
@@ -72,6 +77,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       setView({
         state,
         selected: state.selection.map((sid) => e.item(sid)).filter((i): i is BoardItem => !!i),
+        styled: e.styledItems(),
         editing: item && frame ? { item, frame } : null,
       })
     }
@@ -81,6 +87,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       onChange: () => onChange.current(),
       onStateChange: publish,
       openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
+      onShortcuts: () => setShortcuts(true),
+      onEditTitle: (item) => {
+        const rect = created?.titleFrame(item.id)
+        if (rect) setTitling({ id: item.id, title: typeof item.title === 'string' ? item.title : '', rect })
+      },
       onEditText: (item) => {
         editingId.current = item.id
         created?.setEditing(item.id)
@@ -128,15 +139,23 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
 
   const state = view?.state
   const selected = useMemo(() => view?.selected ?? [], [view])
+  const styled = useMemo(() => view?.styled ?? [], [view])
   const editing = view?.editing
   // A connector's label sits on the board: no fill of its own, no alignment.
   const labelOnly = !!editing && !itemType(editing.item.type).styles.includes('align')
   const styles = useMemo(() => {
-    const lists = selected.map((i) => itemType(i.type).styles)
+    const lists = styled.map((i) => itemType(i.type).styles)
     return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
-  }, [selected])
+  }, [styled])
   // Style fields, and those a type keeps at the top of the item (a connector's routing).
-  const styleValues = { ...(selected[0] ?? {}), ...((selected[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string>>
+  const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string>>
+
+  function finishTitle(value: string | null) {
+    const e = engine.current
+    if (e && titling && value !== null) e.setTitle(titling.id, value.trim().slice(0, 200) || titling.title)
+    setTitling(null)
+    e?.focus()
+  }
 
   return (
     <div className="-m-6 flex h-[calc(100dvh-64px)] flex-col">
@@ -195,7 +214,31 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             engine.current?.setTool(tool, shape)
             engine.current?.focus()
           }}
+          onShortcuts={() => setShortcuts(true)}
         />
+        <ShortcutsDialog
+          open={shortcuts}
+          onClose={() => {
+            setShortcuts(false)
+            engine.current?.focus()
+          }}
+        />
+        {titling && (
+          <Input
+            autoFocus
+            size="small"
+            maxLength={200}
+            aria-label={t('whiteboards.frame.title')}
+            defaultValue={titling.title}
+            className="!absolute z-10"
+            style={{ left: titling.rect.x, top: titling.rect.y - 4, width: Math.max(160, titling.rect.w) }}
+            onBlur={(e) => finishTitle(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') finishTitle(e.currentTarget.value)
+              if (e.key === 'Escape') finishTitle(null)
+            }}
+          />
+        )}
         {state?.selectionRect && !state.busy && !editing && selected.length > 0 && (
           <StylePanel
             rect={state.selectionRect}
@@ -205,6 +248,15 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onStyle={(key, value) => engine.current?.setStyle(key, value)}
             onFront={() => engine.current?.bringToFront()}
             onBack={() => engine.current?.sendToBack()}
+            onForward={() => engine.current?.orderStep(true)}
+            onBackward={() => engine.current?.orderStep(false)}
+            count={selected.length}
+            hasGroup={selected.some((i) => itemType(i.type).container === 'group')}
+            onArrange={(way) =>
+              way === 'horizontal' || way === 'vertical' ? engine.current?.distribute(way) : engine.current?.align(way)
+            }
+            onGroup={() => engine.current?.group()}
+            onUngroup={() => engine.current?.ungroup()}
             onDelete={() => engine.current?.deleteSelection()}
           />
         )}

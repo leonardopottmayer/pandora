@@ -1594,9 +1594,44 @@
       "alignRight": "Alinhar à direita"
     },
     "tools": {
-      "select": "Selecionar (Esc)",
+      "select": "Selecionar",
       "sticky": "Nota adesiva",
-      "connector": "Conector"
+      "connector": "Conector",
+      "frame": "Moldura",
+      "shortcuts": "Atalhos de teclado (?)"
+    },
+    "shortcuts": {
+      "title": "Atalhos de teclado",
+      "select": "Ferramenta de seleção",
+      "sticky": "Nota adesiva",
+      "rectangle": "Retângulo",
+      "ellipse": "Elipse",
+      "diamond": "Losango",
+      "connector": "Conector",
+      "frame": "Moldura",
+      "copy": "Copiar",
+      "cut": "Recortar",
+      "paste": "Colar",
+      "duplicate": "Duplicar",
+      "group": "Agrupar",
+      "ungroup": "Desagrupar",
+      "forward": "Avançar um nível",
+      "backward": "Recuar um nível",
+      "front": "Trazer para frente",
+      "back": "Enviar para trás",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "selectAll": "Selecionar tudo",
+      "delete": "Excluir",
+      "edit": "Editar texto",
+      "nudge": "Mover um pouco (Shift: 10 unidades)",
+      "pan": "Segure e arraste para mover o quadro",
+      "zoom": "Aproximar, afastar, 100%, ajustar",
+      "snapOff": "Segure ao arrastar para desligar o alinhamento automático (e copiar)",
+      "help": "Esta lista"
+    },
+    "frame": {
+      "title": "Título da moldura"
     },
     "shapes": {
       "rectangle": "Retângulo",
@@ -1610,6 +1645,21 @@
       "stroke": "Borda",
       "front": "Trazer para frente",
       "back": "Enviar para trás",
+      "forward": "Avançar um nível",
+      "backward": "Recuar um nível",
+      "group": "Agrupar (Ctrl+G)",
+      "ungroup": "Desagrupar (Ctrl+Shift+G)",
+      "arrange": "Alinhar",
+      "arrangeWays": {
+        "left": "Alinhar à esquerda",
+        "center": "Centralizar na horizontal",
+        "right": "Alinhar à direita",
+        "top": "Alinhar ao topo",
+        "middle": "Centralizar na vertical",
+        "bottom": "Alinhar à base",
+        "horizontal": "Distribuir na horizontal",
+        "vertical": "Distribuir na vertical"
+      },
       "line": "Linha",
       "width": "Espessura",
       "dash": "Traço",

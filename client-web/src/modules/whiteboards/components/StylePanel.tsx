@@ -1,11 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Popover, Segmented, Select, Tooltip, theme } from 'antd'
+import { Button, Dropdown, Popover, Segmented, Select, Tooltip, theme } from 'antd'
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
   AlignRightOutlined,
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  ColumnWidthOutlined,
   DeleteOutlined,
+  GroupOutlined,
+  UngroupOutlined,
   VerticalAlignBottomOutlined,
   VerticalAlignTopOutlined,
 } from '@ant-design/icons'
@@ -21,15 +26,28 @@ interface Props {
   onStyle: (key: StyleKey, value: string) => void
   onFront: () => void
   onBack: () => void
+  onForward: () => void
+  onBackward: () => void
   onDelete: () => void
+  /** How many items are selected: aligning takes two, distributing three, grouping two. */
+  count: number
+  /** A group is among the selection. */
+  hasGroup: boolean
+  onArrange: (way: ArrangeWay) => void
+  onGroup: () => void
+  onUngroup: () => void
 }
+
+export type ArrangeWay = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom' | 'horizontal' | 'vertical'
+const ALIGN_WAYS: ArrangeWay[] = ['left', 'center', 'right', 'top', 'middle', 'bottom']
 
 const PANEL_GAP = 92
 /** Room kept free on the left for the tool bar. */
 const TOOLBAR_ROOM = 64
 
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
-export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onBack, onDelete }: Props) {
+export function StylePanel(props: Props) {
+  const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -153,6 +171,43 @@ export function StylePanel({ rect, styles, values, isDark, onStyle, onFront, onB
           ]}
         />
       )}
+      {count >= 2 && (
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items: [
+              ...ALIGN_WAYS.map((way) => ({ key: way, label: t(`whiteboards.style.arrangeWays.${way}`), onClick: () => onArrange(way) })),
+              { type: 'divider' as const },
+              ...(['horizontal', 'vertical'] as const).map((way) => ({
+                key: way,
+                label: t(`whiteboards.style.arrangeWays.${way}`),
+                disabled: count < 3,
+                onClick: () => onArrange(way),
+              })),
+            ],
+          }}
+        >
+          <Tooltip title={t('whiteboards.style.arrange')}>
+            <Button type="text" size="small" icon={<ColumnWidthOutlined />} aria-label={t('whiteboards.style.arrange')} />
+          </Tooltip>
+        </Dropdown>
+      )}
+      {count >= 2 && (
+        <Tooltip title={t('whiteboards.style.group')}>
+          <Button type="text" size="small" icon={<GroupOutlined />} aria-label={t('whiteboards.style.group')} onClick={onGroup} />
+        </Tooltip>
+      )}
+      {hasGroup && (
+        <Tooltip title={t('whiteboards.style.ungroup')}>
+          <Button type="text" size="small" icon={<UngroupOutlined />} aria-label={t('whiteboards.style.ungroup')} onClick={onUngroup} />
+        </Tooltip>
+      )}
+      <Tooltip title={t('whiteboards.style.forward')}>
+        <Button type="text" size="small" icon={<ArrowUpOutlined />} aria-label={t('whiteboards.style.forward')} onClick={onForward} />
+      </Tooltip>
+      <Tooltip title={t('whiteboards.style.backward')}>
+        <Button type="text" size="small" icon={<ArrowDownOutlined />} aria-label={t('whiteboards.style.backward')} onClick={onBackward} />
+      </Tooltip>
       <Tooltip title={t('whiteboards.style.front')}>
         <Button type="text" size="small" icon={<VerticalAlignTopOutlined />} aria-label={t('whiteboards.style.front')} onClick={onFront} />
       </Tooltip>

@@ -4,8 +4,8 @@
 > agents through MCP, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: Q1 to Q3 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
-> tools; rich text; connectors).
+> **Status: Q1 to Q4 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
+> tools; rich text; connectors; frames, groups, arranging and the clipboard).
 > The full documentation comes with step Q11; until then the [project](../../projects/2026-12-06-whiteboards/README.md)
 > and its [Q1 contract](../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) describe it.
 
@@ -25,11 +25,21 @@
   `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` and `endArrow` (none, arrow, triangle, circle,
   diamond). Deleting an item deletes its connectors in the same step, in the web (one undo) and through MCP.
   `_add_items` takes a `key` per item, so one call can add two shapes and the connector between them.
+- **Frames and groups:** an item names the frame or group it is in with `parent`. A `frame` has a box, a `title`
+  (≤ 200 characters) and `style.fill` (a color or `none`), no rotation and no parent; it is drawn below every other
+  item. A `group` has only `id`, `type`, `z` and an optional `parent`: its box is its members'. A connector's parent
+  can only be a group; no cycles; a group always has a member. Moving a frame moves its contents; deleting a frame or
+  a group deletes its contents (and their connectors) in one step. In the web an item joins the frame its center is
+  dropped in and leaves it when dragged out; Ctrl+G and Ctrl+Shift+G group and ungroup.
+- **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
+  `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
+  elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
 - **Saving:** the web sends the whole document with the version it read (`PUT …/content`); a stale version answers
   409 `Whiteboards.VersionConflict`. MCP edits items one by one (add, update, delete) and retries once on a conflict.
 - **REST:** `/api/v1.0/whiteboards/boards` (list, create, get, rename, archive, unarchive, delete, save content).
 - **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
-  `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`; guide topic `whiteboards`.
+  `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`, `_align_items`; guide topic
+  `whiteboards`.
 - **Frontend:** `client-web/src/modules/whiteboards`. The engine (`engine/`) is plain TypeScript on Canvas 2D and
   imports nothing from the app (an ESLint rule holds it); it talks to the page through `EngineHost`. Item types and
   shapes are registered (`registerItemType`, `registerShape`), so a new one is one definition.

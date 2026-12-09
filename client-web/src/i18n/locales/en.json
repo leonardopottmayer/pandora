@@ -1594,9 +1594,44 @@
       "alignRight": "Align right"
     },
     "tools": {
-      "select": "Select (Esc)",
+      "select": "Select",
       "sticky": "Sticky note",
-      "connector": "Connector"
+      "connector": "Connector",
+      "frame": "Frame",
+      "shortcuts": "Keyboard shortcuts (?)"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "select": "Select tool",
+      "sticky": "Sticky note",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond",
+      "connector": "Connector",
+      "frame": "Frame",
+      "copy": "Copy",
+      "cut": "Cut",
+      "paste": "Paste",
+      "duplicate": "Duplicate",
+      "group": "Group",
+      "ungroup": "Ungroup",
+      "forward": "Bring forward",
+      "backward": "Send backward",
+      "front": "Bring to front",
+      "back": "Send to back",
+      "undo": "Undo",
+      "redo": "Redo",
+      "selectAll": "Select all",
+      "delete": "Delete",
+      "edit": "Edit text",
+      "nudge": "Nudge (Shift: 10 units)",
+      "pan": "Hold and drag to pan",
+      "zoom": "Zoom in, out, 100%, fit",
+      "snapOff": "Hold while dragging to turn snapping off (and copy)",
+      "help": "This list"
+    },
+    "frame": {
+      "title": "Frame title"
     },
     "shapes": {
       "rectangle": "Rectangle",
@@ -1610,6 +1645,21 @@
       "stroke": "Border",
       "front": "Bring to front",
       "back": "Send to back",
+      "forward": "Bring forward",
+      "backward": "Send backward",
+      "group": "Group (Ctrl+G)",
+      "ungroup": "Ungroup (Ctrl+Shift+G)",
+      "arrange": "Align",
+      "arrangeWays": {
+        "left": "Align left",
+        "center": "Align centers",
+        "right": "Align right",
+        "top": "Align top",
+        "middle": "Align middles",
+        "bottom": "Align bottom",
+        "horizontal": "Distribute horizontally",
+        "vertical": "Distribute vertically"
+      },
       "line": "Line",
       "width": "Thickness",
       "dash": "Pattern",

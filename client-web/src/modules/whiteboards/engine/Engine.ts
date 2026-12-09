@@ -1,19 +1,27 @@
 import { registerBuiltins } from './builtins'
-import { AddItems, History, PatchItems, RemoveItems, patchOf, type Command } from './commands'
-import { bounds, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
+import { CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
+import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
+import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
 import { sidePort, type ConnectorEnd } from './items/connector/routing'
 import { linkAt } from './items/drawText'
-import { newId, parseDocument, type BoardDocument, type BoardItem, type RichText } from './model'
-import { isPlaced, itemType, textKeyOf, type Side } from './registry'
+import { titleRect } from './items/frame/frame'
+import { newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type RichText } from './model'
+import { isPlaced, itemType, parentOf, textKeyOf, type Side } from './registry'
 import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
-import { ItemStore } from './store'
+import { toolShortcut } from './shortcuts'
+import { ItemStore, byOrder } from './store'
+import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
 import { MIN_SIZE, resize, rotation } from './tools/transform'
 import { Viewport } from './viewport'
 
 type Gesture =
   | { kind: 'pan'; last: Point }
-  | { kind: 'move'; start: Point; originals: BoardItem[] }
+  /**
+   * Moving the selection: `originals` is everything that moves (members of frames and groups included), `roots` what
+   * was selected, `others` the boxes to snap to, `added` the copies an Alt-drag made.
+   */
+  | { kind: 'move'; start: Point; originals: BoardItem[]; roots: string[]; box: Rect; others: Rect[]; frame: BoardItem | null; added: BoardItem[] | null }
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
   | { kind: 'marquee'; start: Point; rect: Rect; additive: boolean; before: string[] }
@@ -25,11 +33,17 @@ type Gesture =
 
 /** The item type the connector tool draws. */
 const CONNECTOR = 'connector'
+/** The item type Ctrl+G makes. */
+const GROUP = 'group'
 const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 /** How far outside its side a hover dot sits, in screen pixels. */
 const DOT_OFFSET = 14
 
 const DRAG_THRESHOLD = 3
+/** How near another item's edge or center snapping catches, in screen pixels (spec Q4). */
+const SNAP = 6
+/** How far a duplicate or a paste without a pointer lands from the original, in board units. */
+const PASTE_OFFSET = 20
 const NUDGE = 1
 const NUDGE_FAR = 10
 
@@ -54,6 +68,9 @@ export class Engine {
   private gesture: Gesture | null = null
   private downAt: Point | null = null
   private hover: BoardItem | null = null
+  private guides: Guide[] = []
+  /** Where the pointer last was over the board, for pasting there. */
+  private pointer: Point | null = null
   private spaceDown = false
   private sceneDirty = true
   private frame = 0
@@ -88,6 +105,9 @@ export class Engine {
     on('dblclick', (e) => this.onDoubleClick(e))
     on('wheel', (e) => this.onWheel(e), { passive: false })
     on('keydown', (e) => this.onKeyDown(e))
+    on('copy', (e) => this.onCopy(e, false))
+    on('cut', (e) => this.onCopy(e, true))
+    on('paste', (e) => this.onPaste(e))
     on('keyup', (e) => {
       if (e.key === ' ') this.spaceDown = false
       this.updateCursor()
@@ -102,7 +122,7 @@ export class Engine {
   // ── Public API ────────────────────────────────────────────────────────────
 
   getDocument(): BoardDocument {
-    return { ...this.extras, version: 1, items: this.store.all().map(saved) }
+    return { ...this.extras, version: 1, items: this.store.all().map(savedItem) }
   }
 
   get itemCount(): number {
@@ -130,14 +150,33 @@ export class Engine {
     this.emitState()
   }
 
-  /** Deletes the selection and the connectors attached to it (spec Q3), as one undo step. */
+  /**
+   * Deletes the selection, what frames and groups among it hold (spec Q4 D4), the connectors attached to any of it
+   * (Q3 D3) and the groups it leaves empty, as one undo step.
+   */
   deleteSelection(): void {
-    const items = this.selected()
-    if (!items.length) return
-    const ids = new Set(items.map((item) => item.id))
-    const attached = this.store.hangingOn(ids).filter((id) => !ids.has(id)).map((id) => this.store.get(id)!)
+    const ids = new Set([...this.selection, ...this.store.descendants(this.selection)])
+    if (!ids.size) return
+    for (const id of this.store.hangingOn(ids)) ids.add(id)
+    for (let grew = true; grew; ) {
+      grew = false
+      for (const id of ids) {
+        const parent = this.store.get(parentOf(this.store.get(id)!) ?? '')
+        if (parent && !ids.has(parent.id) && this.isGroup(parent) && this.store.membersOf(parent.id).every((m) => ids.has(m))) {
+          ids.add(parent.id)
+          grew = true
+        }
+      }
+    }
     this.selection.clear()
-    this.run(new RemoveItems([...items, ...attached]))
+    this.run(new RemoveItems([...ids].map((id) => this.store.get(id)!)))
+  }
+
+  /** The selected items, groups replaced by their members: what the style panel styles. */
+  styledItems(): BoardItem[] {
+    return this.selected().flatMap((item) =>
+      this.isGroup(item) ? this.store.descendants([item.id]).map((id) => this.store.get(id)!).filter((i) => !this.isGroup(i)) : [item],
+    )
   }
 
   /**
@@ -145,7 +184,7 @@ export class Engine {
    * type keeps it there (a connector's `routing`).
    */
   setStyle(key: string, value: string): void {
-    const patches = this.selected()
+    const patches = this.styledItems()
       .filter((item) => itemType(item.type).styles.includes(key as never))
       .map((item) => patchOf(item, key in item ? { [key]: value } : { style: { ...(item.style as object), [key]: value } }))
     if (patches.length) this.run(new PatchItems(patches))
@@ -153,14 +192,75 @@ export class Engine {
 
   bringToFront(): void {
     let z = this.store.topZ()
-    const items = this.selected().sort((a, b) => a.z - b.z)
+    const items = this.block().sort((a, b) => a.z - b.z)
     if (items.length) this.run(new PatchItems(items.map((item) => patchOf(item, { z: ++z }))))
   }
 
   sendToBack(): void {
     let z = this.store.bottomZ()
-    const items = this.selected().sort((a, b) => b.z - a.z)
+    const items = this.block().sort((a, b) => b.z - a.z)
     if (items.length) this.run(new PatchItems(items.map((item) => patchOf(item, { z: --z }))))
+  }
+
+  /** Moves the selection one step up or down: past the next item it overlaps (spec Q4). */
+  orderStep(up: boolean): void {
+    const block = this.block().filter((item) => !this.isGroup(item))
+    if (!block.length) return
+    const below = !!itemType(block[0].type).below
+    const all = this.store.all().filter((item) => !this.isGroup(item) && !!itemType(item.type).below === below)
+    const zs = stepOrder(all, new Set(block.map((item) => item.id)), (id) => this.store.box(id)!, up)
+    if (zs.size) this.run(new PatchItems([...zs].map(([id, z]) => patchOf(this.store.get(id)!, { z }))))
+  }
+
+  /** Lines up the selected items (two or more) by their boxes. */
+  align(way: AlignWay): void {
+    const boxes = this.rootBoxes()
+    if (boxes.size >= 2) this.shiftRoots(align(boxes, way))
+  }
+
+  /** Spaces the selected items (three or more) evenly. */
+  distribute(way: DistributeWay): void {
+    const boxes = this.rootBoxes()
+    if (boxes.size >= 3) this.shiftRoots(distribute(boxes, way))
+  }
+
+  /** Puts the selection (two or more items, no frames) in a new group, selected. */
+  group(): void {
+    const items = this.selected().filter((item) => itemType(item.type).container !== 'frame')
+    if (items.length < 2) return
+    const parents = new Set(items.map(parentOf))
+    const parent = parents.size === 1 ? [...parents][0] : undefined
+    const group: BoardItem = { id: newId(), type: GROUP, x: 0, y: 0, w: 1, h: 1, rotation: 0, z: Math.max(...items.map((i) => i.z)) }
+    if (parent) group.parent = parent
+    this.run(new Batch([new AddItems([group]), new PatchItems(items.map((item) => patchOf(item, { parent: group.id })))]))
+    this.select([group.id])
+  }
+
+  /** Dissolves the selected groups; their members go to the group's own parent and stay selected. */
+  ungroup(): void {
+    const groups = this.selected().filter((item) => this.isGroup(item))
+    if (!groups.length) return
+    const members = groups.flatMap((g) => this.store.membersOf(g.id).map((id) => this.store.get(id)!))
+    const patches = members.map((m) => patchOf(m, { parent: parentOf(this.store.get(parentOf(m)!)!) }))
+    this.run(new Batch([new PatchItems(patches), new RemoveItems(groups)]))
+    this.select(members.map((m) => m.id))
+  }
+
+  /** A copy of the selection 20 units right and down, selected. */
+  duplicate(): void {
+    if (this.selection.size) this.paste(copyOf([...this.selection], this.store), false)
+  }
+
+  /** The text the title input wrote back; one undo step, nothing when unchanged. */
+  setTitle(id: string, title: string): void {
+    const item = this.store.get(id)
+    if (item && item.title !== title) this.run(new PatchItems([patchOf(item, { title })]))
+  }
+
+  /** Where the frame title input goes: the title band on screen. */
+  titleFrame(id: string): Rect | null {
+    const item = this.store.get(id)
+    return item ? this.view.rectToScreen(titleRect(item, this.view.zoom)) : null
   }
 
   /** The text the editor wrote back; one undo step, nothing when unchanged. */
@@ -273,13 +373,15 @@ export class Engine {
       this.startConnect(this.dot(anchor.item, anchor.side), { item: anchor.item.id, anchor: anchor.side })
       return
     }
-    const handle = single.length === 1 && !itemType(single[0].type).ends ? this.handleAt(single[0], screen) : null
+    const handle = single.length === 1 && this.hasHandles(single[0]) ? this.handleAt(single[0], screen) : null
     if (handle === 'rotate') {
       this.gesture = { kind: 'rotate', original: single[0] }
     } else if (handle) {
       this.gesture = { kind: 'resize', handle, original: single[0] }
     } else {
-      const hit = this.itemAt(board)
+      const found = this.itemAt(board)
+      // A click on a group's member selects the group, unless the member itself is selected (double-click).
+      const hit = found && (this.selection.has(found.id) ? found : this.store.outermost(found))
       if (hit) {
         if (e.shiftKey) {
           if (this.selection.has(hit.id)) this.selection.delete(hit.id)
@@ -287,9 +389,8 @@ export class Engine {
         } else if (!this.selection.has(hit.id)) {
           this.selection = new Set([hit.id])
         }
+        this.startMove(board, e.altKey)
         this.emitState()
-        const originals = this.selected()
-        this.gesture = originals.length ? { kind: 'move', start: board, originals } : null
       } else {
         const before = e.shiftKey ? [...this.selection] : []
         if (!e.shiftKey) this.selection.clear()
@@ -304,6 +405,7 @@ export class Engine {
     const screen = this.local(e)
     const board = this.view.toBoard(screen)
     const g = this.gesture
+    this.pointer = board
     if (!g) {
       this.setHover(this.tool === 'select' || this.tool === CONNECTOR ? this.itemAt(board) : null)
       const href = this.tool === 'select' ? this.linkAt(board) : null
@@ -322,9 +424,21 @@ export class Engine {
 
     switch (g.kind) {
       case 'move': {
-        const dx = board.x - g.start.x
-        const dy = board.y - g.start.y
+        let dx = board.x - g.start.x
+        let dy = board.y - g.start.y
+        const moved = { ...g.box, x: g.box.x + dx, y: g.box.y + dy }
+        this.guides = []
+        // Alt turns snapping off (spec Q4).
+        if (!e.altKey) {
+          const snapped = snap(moved, g.others, SNAP / this.view.zoom)
+          dx += snapped.dx
+          dy += snapped.dy
+          this.guides = snapped.guides
+        }
         g.originals.forEach((o) => this.store.set({ ...o, ...translated(o, dx, dy) }))
+        // The frame the selection lands in when dropped, highlighted (D3).
+        const joining = g.roots.some((id) => itemType(this.store.get(id)!.type).container !== 'frame')
+        g.frame = joining ? this.store.frameAt(center({ ...moved, x: g.box.x + dx, y: g.box.y + dy }), new Set(g.originals.map((o) => o.id))) : null
         break
       }
       case 'connect': {
@@ -348,7 +462,10 @@ export class Engine {
         break
       case 'marquee': {
         g.rect = rectFrom(g.start, board)
-        const inside = this.store.inRect(g.rect).filter((item) => contains(g.rect, this.store.box(item.id)!)).map((item) => item.id)
+        const inside = this.store
+          .inRect(g.rect)
+          .filter((item) => contains(g.rect, this.store.box(item.id)!))
+          .map((item) => this.store.outermost(item).id)
         this.selection = new Set([...g.before, ...inside])
         this.emitState()
         break
@@ -369,6 +486,7 @@ export class Engine {
     const screen = this.local(e)
     const moved = !!this.downAt && Math.hypot(screen.x - this.downAt.x, screen.y - this.downAt.y) >= DRAG_THRESHOLD
 
+    this.guides = []
     switch (g.kind) {
       case 'move':
       case 'resize':
@@ -381,13 +499,20 @@ export class Engine {
             return { id: o.id, before: pick(o, fields), after: pick(now, fields) }
           })
           .filter((p) => Object.keys(p.after).length)
-        if (moved && patches.length) {
-          this.history.record(new PatchItems(patches))
-          this.changed(true)
+        const added = g.kind === 'move' ? g.added : null
+        if (moved && (patches.length || added)) {
+          const commands: Command[] = added ? [new AddItems(added)] : []
+          if (patches.length) commands.push(new PatchItems(patches))
+          if (g.kind === 'move') this.commit(commands, g.roots, new Set(g.originals.map((o) => o.id)))
+          else this.commit(commands, [], new Set(), g.kind === 'resize' ? this.leaving(g.original.id) : [])
+        } else if (added) {
+          // An Alt-click without a drag copies nothing.
+          new AddItems(added).revert(this.store)
+          this.select([])
         } else if (g.kind === 'move' && !e.shiftKey) {
           // A click on one item of a selection selects just that one.
-          const hit = this.itemAt(this.view.toBoard(screen))
-          if (hit) this.select([hit.id])
+          const found = this.itemAt(this.view.toBoard(screen))
+          if (found) this.select([this.selection.has(found.id) ? found.id : this.store.outermost(found).id])
         }
         break
       }
@@ -416,7 +541,56 @@ export class Engine {
   private onDoubleClick(e: MouseEvent) {
     if (this.tool !== 'select') return
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
-    if (hit && itemType(hit.type).textBox(hit)) this.editText(hit.id)
+    if (!hit) return
+    if (itemType(hit.type).container === 'frame') {
+      this.select([hit.id])
+      this.host.onEditTitle(hit)
+    } else if (!this.selection.has(hit.id) && this.store.outermost(hit) !== hit) {
+      // Into a group: the member itself.
+      this.select([hit.id])
+    } else if (itemType(hit.type).textBox(hit)) this.editText(hit.id)
+  }
+
+  // ── Clipboard ─────────────────────────────────────────────────────────────
+
+  private onCopy(e: ClipboardEvent, cut: boolean) {
+    if (!this.selection.size || !e.clipboardData) return
+    const items = copyOf([...this.selection], this.store)
+    e.clipboardData.setData(CLIPBOARD_TYPE, serialize(items))
+    e.clipboardData.setData('text/plain', textOf(items))
+    e.preventDefault()
+    if (cut) this.deleteSelection()
+  }
+
+  private onPaste(e: ClipboardEvent) {
+    if (!e.clipboardData) return
+    e.preventDefault()
+    const items = deserialize(e.clipboardData.getData(CLIPBOARD_TYPE))
+    if (items?.length) return this.paste(items, true)
+    // Text from elsewhere becomes a sticky note (D5).
+    const text = e.clipboardData.getData('text/plain')
+    if (!text.trim()) return
+    const definition = itemType('sticky')
+    const { w, h } = definition.defaultSize
+    const at = this.pointer ?? this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 })
+    const item: BoardItem = { id: newId(), type: 'sticky', x: at.x - w / 2, y: at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, ...definition.create({}), text: richText(text) }
+    this.addItems([item])
+  }
+
+  /** Pastes copied items: at the pointer when it is over the board, else 20 units right and down; selected. */
+  private paste(items: BoardItem[], atPointer: boolean) {
+    const box = union(items.filter((item) => !isPlaced(item.type)).map((item) => item as Rect))
+    let dx = PASTE_OFFSET
+    let dy = PASTE_OFFSET
+    if (atPointer && this.pointer && box) {
+      dx = this.pointer.x - (box.x + box.w / 2)
+      dy = this.pointer.y - (box.y + box.h / 2)
+    }
+    const added = pasted(items, dx, dy, this.store.topZ())
+    const ids = new Set(added.map((item) => item.id))
+    const roots = added.filter((item) => !ids.has(parentOf(item) ?? ''))
+    this.addItems(added, roots.map((item) => item.id))
+    this.select(roots.map((item) => item.id))
   }
 
   private onWheel(e: WheelEvent) {
@@ -450,7 +624,17 @@ export class Engine {
     } else if (mod && key.toLowerCase() === 'y') {
       this.redo()
     } else if (mod && key.toLowerCase() === 'a') {
-      this.select(this.store.all().map((item) => item.id))
+      this.select([...new Set(this.store.all().map((item) => this.store.outermost(item).id))])
+    } else if (mod && key.toLowerCase() === 'd') {
+      this.duplicate()
+    } else if (mod && key.toLowerCase() === 'g') {
+      if (e.shiftKey) this.ungroup()
+      else this.group()
+    } else if (mod && (e.code === 'BracketRight' || e.code === 'BracketLeft' || key === ']' || key === '[' || key === '}' || key === '{')) {
+      const up = e.code === 'BracketRight' || key === ']' || key === '}'
+      if (!e.shiftKey) this.orderStep(up)
+      else if (up) this.bringToFront()
+      else this.sendToBack()
     } else if (key === 'Delete' || key === 'Backspace') {
       this.deleteSelection()
     } else if (key === 'Escape') {
@@ -469,6 +653,11 @@ export class Engine {
       this.zoomTo(1)
     } else if (!mod && key === '1') {
       this.fit()
+    } else if (!mod && key === '?') {
+      this.host.onShortcuts()
+    } else if (!mod && !e.altKey && toolShortcut(key)) {
+      const shortcut = toolShortcut(key)!
+      this.setTool(shortcut.tool!, shortcut.shape)
     } else {
       return
     }
@@ -478,8 +667,7 @@ export class Engine {
   private nudge(key: string, step: number) {
     const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0
     const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0
-    const items = this.selected()
-    const patches = items.map((item) => patchOf(item, translated(item, dx, dy))).filter((p) => Object.keys(p.after).length)
+    const patches = this.moving([...this.selection]).map((item) => patchOf(item, translated(item, dx, dy))).filter((p) => Object.keys(p.after).length)
     if (patches.length) this.run(new PatchItems(patches))
   }
 
@@ -502,7 +690,10 @@ export class Engine {
       ...definition.create({ shape: this.shape }),
     }
     const createdTool = this.tool
-    this.run(new AddItems([item]))
+    if (definition.container === 'frame') {
+      item.title = `Frame ${this.store.all().filter((i) => itemType(i.type).container === 'frame').length + 1}`
+      this.addItems([item], [], this.inside(item))
+    } else this.addItems([item])
     this.tool = 'select'
     this.select([item.id])
     if (createdTool === 'sticky') this.editText(item.id)
@@ -587,6 +778,120 @@ export class Engine {
     this.host.onEditText(item)
   }
 
+  /** Starts moving the selection: what it holds too, and the boxes in view to snap to. Alt moves a copy (spec Q4). */
+  private startMove(start: Point, copy: boolean) {
+    let added: BoardItem[] | null = null
+    if (copy && this.selection.size) {
+      added = pasted(copyOf([...this.selection], this.store), 0, 0, this.store.topZ())
+      new AddItems(added).apply(this.store)
+      const ids = new Set(added.map((item) => item.id))
+      this.selection = new Set(added.filter((item) => !ids.has(parentOf(item) ?? '')).map((item) => item.id))
+    }
+    const roots = [...this.selection]
+    const originals = this.moving(roots)
+    if (!originals.length) return
+    const moving = new Set([...originals.map((o) => o.id), ...this.store.hangingOn(originals.map((o) => o.id))])
+    const box = union(roots.map((id) => this.store.box(id)!))!
+    const others = this.store
+      .inRect(this.view.visible(this.renderer.width, this.renderer.height))
+      .filter((item) => !moving.has(item.id) && !this.isGroup(item) && !itemType(item.type).ends)
+      .map((item) => this.store.box(item.id)!)
+    this.gesture = { kind: 'move', start, originals, roots, box, others, frame: null, added }
+  }
+
+  /** The ids and what they hold, at any depth, without groups (they follow their members). */
+  private moving(ids: string[]): BoardItem[] {
+    return [...new Set([...ids, ...this.store.descendants(ids)])]
+      .map((id) => this.store.get(id)!)
+      .filter((item) => item && !this.isGroup(item))
+  }
+
+  /** The selection and everything it holds, groups included: what orders as one block. */
+  private block(): BoardItem[] {
+    const ids = [...this.selection]
+    return [...new Set([...ids, ...this.store.descendants(ids)])].map((id) => this.store.get(id)!).filter(Boolean)
+  }
+
+  /** The boxes of the selected items that line up (connectors follow their ends). */
+  private rootBoxes(): Map<string, Rect> {
+    return new Map(this.selected().filter((item) => !itemType(item.type).ends).map((item) => [item.id, this.store.box(item.id)!]))
+  }
+
+  /** Moves each selected item, with what it holds, by its own shift; one undo step. */
+  private shiftRoots(moves: Map<string, Shift>) {
+    const patches: ItemPatch[] = []
+    for (const [id, { dx, dy }] of moves) {
+      if (dx || dy) for (const item of this.moving([id])) patches.push(patchOf(item, translated(item, dx, dy)))
+    }
+    const real = patches.filter((p) => Object.keys(p.after).length)
+    if (real.length) this.run(new PatchItems(real))
+  }
+
+  /** Adds items as one undo step, those among `roots` whose center lands in a frame joining it (D3). */
+  private addItems(items: BoardItem[], roots = items.map((item) => item.id), extra: ItemPatch[] = []) {
+    const add = new AddItems(items)
+    add.apply(this.store)
+    this.commit([add], roots, new Set(), extra)
+  }
+
+  /**
+   * Records commands already applied, with the frame joins and leaves they cause for these ids (D3): an item whose
+   * center is in a frame joins it, one outside every frame leaves its own. `skip` are frames that cannot take them.
+   */
+  private commit(commands: Command[], ids: string[], skip: Set<string>, extra: ItemPatch[] = []) {
+    const patches = [...this.joins(ids, skip), ...extra]
+    if (patches.length) {
+      const join = new PatchItems(patches)
+      join.apply(this.store)
+      commands.push(join)
+    }
+    if (!commands.length) return
+    this.history.record(commands.length === 1 ? commands[0] : new Batch(commands))
+    this.changed(true)
+  }
+
+  private joins(ids: string[], skip: Set<string>): ItemPatch[] {
+    const patches: ItemPatch[] = []
+    for (const id of ids) {
+      const item = this.store.get(id)
+      if (!item || itemType(item.type).container === 'frame' || itemType(item.type).ends) continue
+      const parent = this.store.get(parentOf(item) ?? '')
+      if (parent && this.isGroup(parent)) continue
+      const frame = this.store.frameAt(center(this.store.box(id)!), skip)
+      if (frame?.id !== parentOf(item)) patches.push(patchOf(item, { parent: frame?.id }))
+    }
+    return patches
+  }
+
+  /** The items a new frame takes in: free items (not frames, connectors or group members) whose center is in it. */
+  private inside(frame: BoardItem): ItemPatch[] {
+    return this.store
+      .inRect(frame)
+      .filter((item) => !parentOf(item) && !itemType(item.type).container && !itemType(item.type).ends && !this.isGroup(item))
+      .filter((item) => contains(frame, { ...center(this.store.box(item.id)!), w: 0, h: 0 }))
+      .map((item) => patchOf(item, { parent: frame.id }))
+  }
+
+  /** A resized frame's members whose center is now outside it: they leave it (spec Q4). */
+  private leaving(id: string): ItemPatch[] {
+    const frame = this.store.get(id)
+    if (!frame || itemType(frame.type).container !== 'frame') return []
+    return this.store
+      .membersOf(id)
+      .map((m) => this.store.get(m)!)
+      .filter((item) => !contains(frame, { ...center(this.store.box(item.id)!), w: 0, h: 0 }))
+      .map((item) => patchOf(item, { parent: undefined }))
+  }
+
+  private isGroup(item: BoardItem): boolean {
+    return itemType(item.type).container === 'group'
+  }
+
+  /** Resize handles: not for connectors (end handles) nor groups. */
+  private hasHandles(item: BoardItem): boolean {
+    return !itemType(item.type).ends && !this.isGroup(item)
+  }
+
   private run(command: Command) {
     this.history.run(command)
     this.changed(true)
@@ -618,6 +923,14 @@ export class Engine {
       if (accept && !accept(item)) continue
       if (itemType(item.type).hitTest(item, toLocal(item, p), tolerance)) return item
     }
+    // A frame's title sits above its box: look a title's height down for one.
+    const titles = this.store.inRect({ x: p.x, y: p.y, w: 0, h: titleRect({ x: 0, y: 0, w: 0, h: 0 } as BoardItem, this.view.zoom).h })
+    for (let i = titles.length - 1; i >= 0; i--) {
+      const item = titles[i]
+      if (itemType(item.type).container !== 'frame' || (accept && !accept(item))) continue
+      const r = titleRect(item, this.view.zoom)
+      if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return item
+    }
     return null
   }
 
@@ -633,6 +946,7 @@ export class Engine {
   private handleAt(item: BoardItem, screen: Point): Handle | null {
     const points = this.renderer.handlePoints(this.view, item)
     for (const [name, p] of Object.entries(points) as [Handle, Point][]) {
+      if (name === 'rotate' && itemType(item.type).fixedRotation) continue
       if (Math.abs(p.x - screen.x) <= HANDLE_SIZE && Math.abs(p.y - screen.y) <= HANDLE_SIZE) return name
     }
     return null
@@ -651,7 +965,7 @@ export class Engine {
     else if (this.tool !== 'select') cursor = 'crosshair'
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []
-      const handle = only && !itemType(only.type).ends ? this.handleAt(only, screen) : null
+      const handle = only && this.hasHandles(only) ? this.handleAt(only, screen) : null
       if (handle) cursor = CURSORS[handle]
       else if (this.anchorAt(screen) || (only && this.endHandleAt(only, screen))) cursor = 'crosshair'
       else if (overLink) cursor = 'pointer'
@@ -685,7 +999,10 @@ export class Engine {
     const moved = !!g && (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end')
     const ids = !moved ? [] : g.kind === 'move' ? g.originals.map((o) => o.id) : [g.original.id]
     // What hangs on the dragged items moves with them, on the top layer too.
-    const live = [...ids, ...this.store.hangingOn(ids).filter((id) => !ids.includes(id))].map((id) => this.store.get(id)!).filter(Boolean)
+    const live = [...ids, ...this.store.hangingOn(ids).filter((id) => !ids.includes(id))]
+      .map((id) => this.store.get(id)!)
+      .filter(Boolean)
+      .sort(byOrder)
     if (this.sceneDirty || moved) {
       // While dragging, the scene leaves the dragged items out once and the top layer draws them every frame.
       const hidden = new Set(live.map((item) => item.id))
@@ -702,9 +1019,10 @@ export class Engine {
       live: g?.kind === 'connect' ? [...live, this.draftConnector(g.from, g.to)] : live,
       // While a connector is dragged, the dots sit where it would attach; on hover, just outside.
       anchors: !anchors ? [] : SIDES.map((side) => (g ? sidePort(anchors, side).point : this.dot(anchors, side))),
-      target: g?.kind === 'connect' || g?.kind === 'end' ? g.target : null,
+      target: g?.kind === 'connect' || g?.kind === 'end' ? g.target : g?.kind === 'move' ? g.frame : null,
+      guides: this.guides,
       selected,
-      handles: !g && selected.length === 1,
+      handles: !g && selected.length === 1 && this.hasHandles(selected[0]),
       hover: g ? null : this.hover,
       marquee: g?.kind === 'marquee' ? g.rect : creating,
     })
@@ -739,12 +1057,4 @@ function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
   const out: Partial<BoardItem> = {}
   for (const field of fields) out[field] = item[field]
   return out
-}
-
-/** An item as saved: a placed item (a connector) without the box the store computed for it (spec Q3, D1). */
-function saved(item: BoardItem): BoardItem {
-  if (!isPlaced(item.type)) return item
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { x, y, w, h, rotation, ...rest } = item
-  return rest as BoardItem
 }

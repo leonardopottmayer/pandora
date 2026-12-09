@@ -49,6 +49,20 @@ export interface ItemTypeDefinition {
   outline?(item: BoardItem): Point[]
   /** The fields that move it by (dx, dy); its x and y when left out. */
   translate?(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
+  /**
+   * It holds other items, which name it as their `parent` (spec Q4): a frame (a titled box of its own) or a group (no
+   * box of its own: the store makes it the box around its members).
+   */
+  container?: 'frame' | 'group'
+  /** Drawn before every other item, whatever its z (a frame). */
+  below?: boolean
+  /** It cannot be rotated (no rotate handle). */
+  fixedRotation?: boolean
+  /**
+   * Its links to other items, for a copy (spec Q4): `id` gives a linked item's new id, or null when it was not copied.
+   * A connector re-points its ends, and frees an end whose item stayed behind where it was.
+   */
+  relink?(item: BoardItem, id: (old: string) => string | null): Partial<BoardItem>
 }
 
 /** One shape of a library (spec §4): its outline, its inside and where its text goes, for any size. */
@@ -83,8 +97,17 @@ export function itemType(type: string): ItemTypeDefinition {
 
 export const isKnownType = (type: string): boolean => itemTypes.has(type)
 
-/** Whether items of the type have no place of their own (their box is computed, see {@link ItemTypeDefinition.place}). */
-export const isPlaced = (type: string): boolean => !!itemTypes.get(type)?.place
+/**
+ * Whether items of the type have no place of their own: their box is computed (see {@link ItemTypeDefinition.place}),
+ * or made from their members (a group).
+ */
+export const isPlaced = (type: string): boolean => {
+  const definition = itemTypes.get(type)
+  return !!definition?.place || definition?.container === 'group'
+}
+
+/** The frame or group an item is in. */
+export const parentOf = (item: BoardItem): string | undefined => (typeof item.parent === 'string' ? item.parent : undefined)
 
 /** The field an item's text lives in. */
 export const textKeyOf = (item: BoardItem): string => itemType(item.type).textKey ?? 'text'
