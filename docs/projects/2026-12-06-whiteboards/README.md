@@ -33,7 +33,7 @@ templates; used by agents through MCP as much as by people.
 |---|---|---|
 | Q1 | Module, board list, engine basics (host interface, registries), shapes and sticky notes, selection, undo, autosave | built (37b4ac3e) |
 | Q2 | Rich text | built (1efc1aa0) |
-| Q3 | Connectors | built, in review (not committed) |
+| Q3 | Connectors | built (c1eb2776) |
 | Q4 | Frames, groups, alignment, copy/paste | planned |
 | Q5 | Images, pen, minimap | planned |
 | Q6 | Export PNG/SVG/PDF, present mode, templates | planned |
@@ -43,7 +43,7 @@ templates; used by agents through MCP as much as by people.
 | Q10 | OData sets | planned |
 | Q11 | Stable docs | planned |
 
-Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md)).
+Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md)).
 
 ## Measurements
 

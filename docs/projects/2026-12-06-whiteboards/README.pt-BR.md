@@ -35,7 +35,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 |---|---|---|
 | Q1 | Módulo, lista de quadros, base do motor (interface de hospedeiro, registros), formas e post-its, seleção, desfazer, salvar sozinho | construída (37b4ac3e) |
 | Q2 | Rich text | construída (1efc1aa0) |
-| Q3 | Conectores | construída, em revisão (sem commit) |
+| Q3 | Conectores | construída (c1eb2776) |
 | Q4 | Frames, grupos, alinhamento, copiar/colar | planejada |
 | Q5 | Imagens, caneta, minimapa | planejada |
 | Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | planejada |
@@ -45,7 +45,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q10 | Conjuntos OData | planejada |
 | Q11 | Docs estáveis | planejada |
 
-Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), em inglês).
+Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), em inglês).
 
 ## Medições
 
