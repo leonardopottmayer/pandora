@@ -45,7 +45,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q10 | Conjuntos OData | planejada |
 | Q11 | Docs estáveis | planejada |
 
-Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), em inglês).
+Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), em inglês).
 
 ## Medições
 
