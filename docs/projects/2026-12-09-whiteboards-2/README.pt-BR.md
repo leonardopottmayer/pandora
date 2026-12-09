@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1 construída). Início em 2026-12-09.
+> **Status:** em andamento (W1 e W2 construídas). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -29,7 +29,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | Etapa | O quê | Estado |
 |---|---|---|
 | W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | construída |
-| W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`points`), saltos de linha onde conectores se cruzam | planejada |
+| W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`waypoints`), saltos de linha onde conectores se cruzam | construída |
 | W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | planejada |
 | W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | planejada |
 | W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | planejada |
@@ -52,6 +52,21 @@ via script (mediana / p95). O mesmo script no código de antes da W1, no mesmo d
 | Zoom | 11,7 / 18,5 ms |
 | Arrastar o que está no centro | 11,0 / 17,0 ms |
 | Digitar num post-it `auto` | não medido à parte: o editor HTML recebe as teclas; o ajuste roda uma vez, ao terminar a edição |
+
+W2, 2026-12-09, o mesmo painel e script, `?bench=5000` agora também com saltos de linha ligados e um décimo dos
+conectores dobrados para baixo da linha seguinte; o código de antes da W2 medido logo antes, do mesmo jeito (mediana /
+p95):
+
+| O quê | W2 | Antes da W2 |
+|---|---|---|
+| Abertura | 16-24 ms | — |
+| Pan, quadro inteiro (5%, desenho barato, sem saltos) | 15,6 / 27,6 ms | 15,8 / 28,6 ms |
+| Zoom, quadro inteiro | 12,4 / 19,1 ms | 10,9 / 18,1 ms |
+| Pan a 41% (conectores desenhados por inteiro, saltos procurados) | 9,9 / 16,4 ms | 10,2 / 16,4 ms |
+| Arrastar o quadro inteiro (Ctrl+A e arrastar) | 70,9 / 88,1 ms | 67,5 / 80,1 ms |
+
+A W2 quase não custa nada. A linha de arrasto da W1 (11,0 / 17,0 ms) não se repetiu com este script: arrastar todos os
+itens leva uns 70 ms por quadro, com ou sem a W2.
 
 ## Resultado
 

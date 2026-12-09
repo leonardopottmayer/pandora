@@ -11,6 +11,7 @@ import {
   ColumnWidthOutlined,
   ExpandOutlined,
   LockOutlined,
+  NodeExpandOutlined,
   SwapOutlined,
   UnlockOutlined,
   MinusOutlined,
@@ -58,6 +59,8 @@ interface Props {
   onPasteStyle?: () => void
   /** Connectors are selected: their ends can swap (W1). */
   onSwapEnds?: () => void
+  /** Takes the bends out of the selected connectors (W2); absent when none has any. */
+  onResetPath?: () => void
   /** Ready sizes (W1): a sticky note's, or a frame's presets. */
   sizes?: { kind: 'sticky' | 'frame'; onSize: (w: number, h: number) => void }
 }
@@ -78,7 +81,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
-  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, sizes } = props
+  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -255,6 +258,11 @@ export function StylePanel(props: Props) {
       {onSwapEnds && (
         <Tooltip title={t('whiteboards.style.swapEnds')}>
           <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.swapEnds')} onClick={onSwapEnds} />
+        </Tooltip>
+      )}
+      {onResetPath && (
+        <Tooltip title={t('whiteboards.style.resetPath')}>
+          <Button type="text" size="small" icon={<NodeExpandOutlined />} aria-label={t('whiteboards.style.resetPath')} onClick={onResetPath} />
         </Tooltip>
       )}
       {pool && (

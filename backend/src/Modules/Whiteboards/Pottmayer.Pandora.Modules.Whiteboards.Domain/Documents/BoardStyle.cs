@@ -42,7 +42,7 @@ public static class BoardStyle
 
     /// <summary>
     /// The board's own settings (W1 D4), the document's top-level <c>board</c> object: <c>background</c> (a color or
-    /// <c>none</c>) and <c>view</c>, the board rectangle the web fits on opening.
+    /// <c>none</c>), <c>view</c>, the board rectangle the web fits on opening, and <c>lineJumps</c> (W2 D4).
     /// </summary>
     public static string? CheckBoard(JsonNode? board)
     {
@@ -52,6 +52,8 @@ public static class BoardStyle
             && color != "none" && !BoardItems.IsColor(color))
             return "board.background must be a palette color, #rrggbb or none";
         if (settings["view"] is { } view && CheckView(view) is { } problem) return problem;
+        if (settings["lineJumps"] is { } jumps && jumps.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+            return "board.lineJumps must be true or false";
         return null;
     }
 
@@ -67,12 +69,14 @@ public static class BoardStyle
 
     /// <summary>
     /// Sets the board's settings; a null argument leaves that setting as it is, <paramref name="clearView"/> removes
-    /// the view.
+    /// the view; <paramref name="lineJumps"/> false removes the setting (off is the default).
     /// </summary>
-    public static string? SetBoard(JsonObject document, string? background, BoardView? view, bool clearView)
+    public static string? SetBoard(JsonObject document, string? background, BoardView? view, bool clearView, bool? lineJumps = null)
     {
         if (document["board"] is not JsonObject settings) document["board"] = settings = new JsonObject();
         if (background is not null) settings["background"] = background;
+        if (lineJumps == true) settings["lineJumps"] = true;
+        else if (lineJumps == false) settings.Remove("lineJumps");
         if (clearView) settings.Remove("view");
         else if (view is not null)
             settings["view"] = new JsonObject { ["x"] = view.X, ["y"] = view.Y, ["w"] = view.W, ["h"] = view.H };

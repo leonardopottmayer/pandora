@@ -60,14 +60,25 @@
   `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` e `endArrow` (none, arrow, triangle,
   circle, diamond, as vazadas `triangle-open`, `circle-open`, `diamond-open` da UML e o pé de galinha `er-one`,
   `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` do ER). Com a ferramenta de seleção, passar o mouse num item
-  mostra as âncoras; arrastar de uma desenha um conector.
+  (ou selecioná-lo) mostra as âncoras; arrastar de uma desenha um conector, e um clique numa (adição rápida) põe uma
+  cópia do item (mesmo tipo, forma, tamanho e estilo, sem texto) daquele lado, a 80 unidades e depois do que estiver
+  no caminho, conectada e em edição de texto; passar o mouse na âncora mostra a cópia apagada antes. Não vale para
+  itens travados, contêineres e imagens.
+- **Dobras:** `waypoints` (pontos do quadro `[x1, y1, …]`, no máximo 50) são as dobras por onde o conector passa. Um
+  conector selecionado mostra uma alça pequena no meio de cada trecho (no cotovelo, de cada trecho interno, que anda
+  de lado) e uma em cada dobra: arrastar um meio cria uma dobra, arrastar uma dobra a move (com encaixe, como os
+  itens), um clique duplo a tira, e "Tirar as dobras" no painel de estilo tira todas. Trocar o caminho as descarta.
+  Elas ficam no lugar quando um item da ponta se move e andam junto quando as duas pontas se movem.
+- **Saltos de linha:** com `board.lineJumps` ligado (menu do quadro), um conector reto ou de cotovelo desenha um
+  arquinho onde cruza um conector abaixo dele (`z` menor); curvas cruzam sem salto. As exportações também desenham.
 - **Molduras:** uma caixa com `title` (≤ 200 caracteres) e `style.fill` (uma cor ou `none`), sem rotação, desenhada
   abaixo de todos os outros itens. Um item entra na moldura onde seu centro é solto e sai quando é arrastado para
   fora. O `order` da moldura define o lugar dela como slide; as sem `order` seguem pela posição. A ferramenta de
   moldura oferece tamanhos prontos (A4, Carta, 16:9, 4:3, 1:1, celular, tablet, desktop), postos com um clique, e o
   painel de estilo redimensiona uma moldura para um deles.
-- **Configurações do quadro:** `board.background` (uma cor da paleta ou `#rrggbb`; sem ela, segue o tema) e
-  `board.view` (`{ x, y, w, h }`, a área em que o quadro abre; sem ela, enquadra o conteúdo), pelo menu do quadro.
+- **Configurações do quadro:** `board.background` (uma cor da paleta ou `#rrggbb`; sem ela, segue o tema),
+  `board.view` (`{ x, y, w, h }`, a área em que o quadro abre; sem ela, enquadra o conteúdo) e `board.lineJumps`,
+  pelo menu do quadro.
   Ficam gravadas com o quadro, mas o Ctrl+Z não as desfaz.
 - **Grupos:** só `id`, `type`, `z` e um `parent` opcional; a caixa é a dos membros. Ctrl+G e Ctrl+Shift+G.
 - **Raias:** um pool com `title`, `direction` (`horizontal`: raias são linhas, `vertical`: colunas) e `lanes`
@@ -122,4 +133,6 @@
 | Alt (segurando) | Sem encaixe |
 | Ctrl+Shift+L | Travar ou destravar |
 | Ctrl+Alt+C, Ctrl+Alt+V | Copiar estilo, colar estilo |
+| Clique numa âncora | Adição rápida: uma cópia conectada daquele lado |
+| Clique duplo numa dobra | Tirar a dobra |
 | Ctrl+Shift+E, Ctrl+Enter | Exportar, apresentar |

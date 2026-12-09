@@ -21,8 +21,8 @@ const scribble = (n: number): number[] =>
 
 /**
  * A board of `count` stickies, shapes, images and pen strokes on a grid, a third of them joined to their right-hand neighbour by a connector
- * (spec Q3), in frames of about 50 with a tenth grouped in pairs (Q4), for the performance budgets (spec §6). Same
- * input, same board.
+ * (spec Q3), a tenth of those bent down past the next row so they cross its connectors, with line jumps on (W2), in
+ * frames of about 50 with a tenth grouped in pairs (Q4), for the performance budgets (spec §6). Same input, same board.
  */
 export function generateBoard(count: number): BoardDocument {
   const columns = Math.ceil(Math.sqrt(count))
@@ -90,9 +90,10 @@ export function generateBoard(count: number): BoardDocument {
       routing: ROUTINGS[(i / 3) % ROUTINGS.length],
       style: { stroke: 'gray', strokeWidth: 'm', dash: 'solid', startArrow: 'none', endArrow: 'triangle', fontSize: 's' },
       ...(i % 9 === 0 ? { label: richText('yes') } : {}),
+      ...(i % 30 === 0 ? { waypoints: [(i % columns) * CELL + CELL - 20, (Math.floor(i / columns) + 1) * CELL + 220] } : {}),
     })
   }
-  return { version: 1, items }
+  return { version: 1, items, board: { lineJumps: true } }
 }
 
 const frameId = (col: number, row: number) => `bench-f${Math.floor(col / BLOCK)}-${Math.floor(row / BLOCK)}`

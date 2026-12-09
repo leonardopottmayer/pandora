@@ -1,4 +1,4 @@
-import { corners, type Point, type Rect } from './geometry'
+import { bounds, corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import { ImageCache } from './images'
 import { isLocked, type BoardItem } from './model'
@@ -42,6 +42,10 @@ export interface OverlayState {
   uploads: (Rect & { progress: number })[]
   /** The item being resized: its width and height show beside it (W1). */
   sizing: BoardItem | null
+  /** A selected connector's bend handles (W2), in board units: its waypoints, and the middles of its stretches. */
+  bends: { at: Point; waypoint: number | null }[]
+  /** What a click on the hovered dot would add (W2 quick add), drawn faded. */
+  ghosts: BoardItem[]
 }
 
 /**
@@ -63,6 +67,8 @@ export class Renderer {
   editing: { id: string; slot: string } | null = null
   /** The board's background color (W1 D4); the theme's canvas when null. */
   background: string | null = null
+  /** Whether connectors jump over the ones below where they cross (W2 D4). */
+  lineJumps = false
 
   private readonly host: EngineHost
 
@@ -102,6 +108,7 @@ export class Renderer {
     this.drawGrid(ctx, view)
     this.toBoard(ctx, view)
     const env = this.env(ctx, view)
+    if (this.lineJumps) env.under = (item) => store.inRect(bounds(item)).filter((other) => other.type === item.type && other.z < item.z)
     for (const item of store.inRect(view.visible(this.width, this.height))) {
       if (!hidden.has(item.id)) this.drawItem(item, env)
     }
@@ -111,10 +118,13 @@ export class Renderer {
     const ctx = this.overlayCtx
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, this.overlay.width, this.overlay.height)
-    if (state.live.length) {
+    if (state.live.length || state.ghosts.length) {
       this.toBoard(ctx, view)
       const env = this.env(ctx, view)
       state.live.forEach((item) => this.drawItem(item, env))
+      ctx.globalAlpha = 0.4
+      state.ghosts.forEach((item) => this.drawItem(item, env))
+      ctx.globalAlpha = 1
     }
 
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
@@ -140,6 +150,14 @@ export class Renderer {
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
+    for (const bend of state.bends) {
+      const at = view.toScreen(bend.at)
+      ctx.beginPath()
+      ctx.arc(at.x, at.y, bend.waypoint != null ? 4.5 : 3.5, 0, Math.PI * 2)
+      ctx.fillStyle = bend.waypoint != null ? accent : this.host.color('canvas')
+      ctx.fill()
+      ctx.stroke()
+    }
     for (const item of state.selected) if (isLocked(item)) this.drawLock(ctx, view, item)
     if (state.sizing) this.drawSize(ctx, view, state.sizing)
     ctx.fillStyle = this.host.color('canvas')

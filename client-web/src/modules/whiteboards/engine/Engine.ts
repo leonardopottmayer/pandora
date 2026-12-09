@@ -3,7 +3,8 @@ import { CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from '
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
-import { sidePort, type ConnectorEnd } from './items/connector/routing'
+import { bendHandles, flatWaypoints, sidePort, waypointIndex, waypointsOf, type BendHandle, type ConnectorEnd, type Routing } from './items/connector/routing'
+import { placementOf } from './items/connector/connector'
 import { exportRegion, type ExportSource } from './export/export'
 import { linkAt, textLayout } from './items/drawText'
 import { frameView, presentOrder } from './present'
@@ -40,6 +41,11 @@ type Gesture =
   | { kind: 'connect'; from: ConnectorEnd; to: ConnectorEnd; source: string | null; target: BoardItem | null }
   /** Dragging one end of a selected connector, to attach it elsewhere or let it go. */
   | { kind: 'end'; side: 'from' | 'to'; original: BoardItem; target: BoardItem | null }
+  /**
+   * Bending a selected connector (W2): moving waypoint `index` (a new one when the drag started on a stretch);
+   * `axis` keeps an elbow's stretch moving sideways only, `others` are the boxes to snap to.
+   */
+  | { kind: 'bend'; original: BoardItem; index: number; axis: 'x' | 'y' | null; start: Point; others: Rect[]; added: boolean }
   /** Drawing a stroke with the pen: its points so far, in board units. */
   | { kind: 'draw'; points: Point[] }
   /** Erasing: the strokes touched so far, hidden until the pointer lifts (spec Q5 D4). */
@@ -52,6 +58,10 @@ const GROUP = 'group'
 const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 /** How far outside its side a hover dot sits, in screen pixels. */
 const DOT_OFFSET = 14
+/** How far a quick-add copy lands from its item, in board units (W2 D1), and how many places past others it tries. */
+const QUICK_GAP = 80
+const QUICK_TRIES = 10
+const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
 const DRAG_THRESHOLD = 3
 /** How near another item's edge or center snapping catches, in screen pixels (spec Q4). */
@@ -93,6 +103,8 @@ export class Engine {
   private gesture: Gesture | null = null
   private downAt: Point | null = null
   private hover: BoardItem | null = null
+  /** The connection dot under the pointer, whose quick-add copy shows faded (W2). */
+  private hoverDot: { item: BoardItem; side: Side } | null = null
   private guides: Guide[] = []
   /** Where the pointer last was over the board, for pasting there. */
   private pointer: Point | null = null
@@ -150,6 +162,7 @@ export class Engine {
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.renderer.background = this.boardSettings().background ?? null
+    this.renderer.lineJumps = !!this.boardSettings().lineJumps
     this.resize()
     this.home()
   }
@@ -193,6 +206,11 @@ export class Engine {
   }
 
   /** Makes what is on screen now the board's initial view, or clears it (W1 D4). */
+  /** Turns line jumps on or off for the board (W2 D4). Saved, not undone. */
+  setLineJumps(on: boolean): void {
+    this.setBoard({ lineJumps: on || undefined })
+  }
+
   setInitialView(on: boolean): void {
     const v = this.view.visible(this.renderer.width, this.renderer.height)
     const round = (n: number) => Math.round(n * 100) / 100
@@ -238,6 +256,14 @@ export class Engine {
       return [patchOf(item, after)]
     })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Takes the bends out of the selected connectors (W2): their path is the routing's own again. */
+  resetPath(): void {
+    const patches = this.styledItems()
+      .filter((item) => waypointsOf(item).length)
+      .map((item) => patchOf(item, { waypoints: undefined }))
+    if (patches.length) this.run(new PatchItems(patches))
   }
 
   /** Swaps the ends of the selected connectors (W1): the line keeps its arrows, now pointing the other way. */
@@ -371,7 +397,11 @@ export class Engine {
   setStyle(key: string, value: string | number): void {
     const patches = this.styledItems()
       .filter((item) => itemType(item.type).styles.includes(key as never))
-      .map((item) => patchOf(item, key in item ? { [key]: value } : { style: { ...(item.style as object), [key]: value } }))
+      .map((item) => {
+        if (!(key in item)) return patchOf(item, { style: { ...(item.style as object), [key]: value } })
+        // A new routing drops the bends (W2 D3).
+        return patchOf(item, key === 'routing' && item.routing !== value && item.waypoints ? { [key]: value, waypoints: undefined } : { [key]: value })
+      })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
   }
 
@@ -583,14 +613,14 @@ export class Engine {
     }
     if (!region) return null
     const items = this.store.inRect(region).filter((item) => !keep || keep.has(item.id))
-    return { items, region, host, layout: this.renderer.layout, measure: this.renderer.measure }
+    return { items, region, host, layout: this.renderer.layout, measure: this.renderer.measure, lineJumps: this.boardSettings().lineJumps }
   }
 
   /** One source per frame, in presenting order, for a PDF of the board. */
   frameSources(host: EngineHost): ExportSource[] {
     return this.frames().map((frame) => {
       const region = exportRegion([frame])!
-      return { items: this.store.inRect(region), region, host, layout: this.renderer.layout, measure: this.renderer.measure }
+      return { items: this.store.inRect(region), region, host, layout: this.renderer.layout, measure: this.renderer.measure, lineJumps: this.boardSettings().lineJumps }
     })
   }
 
@@ -670,12 +700,18 @@ export class Engine {
       this.gesture = { kind: 'end', side: end, original: single[0], target: null }
       return
     }
-    const anchor = this.anchorAt(screen)
+    const bend = single.length === 1 ? this.bendHandleAt(single[0], screen) : null
+    if (bend) {
+      this.startBend(single[0], bend)
+      return
+    }
+    // A selected item's handles before the dots around it (they sit close, W2).
+    const handle = single.length === 1 && this.hasHandles(single[0]) ? this.handleAt(single[0], screen) : null
+    const anchor = handle ? null : this.anchorAt(screen)
     if (anchor) {
       this.startConnect(this.dot(anchor.item, anchor.side), { item: anchor.item.id, anchor: anchor.side })
       return
     }
-    const handle = single.length === 1 && this.hasHandles(single[0]) ? this.handleAt(single[0], screen) : null
     const lane = handle ? null : this.laneDividerAt(board)
     if (lane) {
       this.gesture = { kind: 'lane', original: lane.item, index: lane.index }
@@ -712,7 +748,14 @@ export class Engine {
     const g = this.gesture
     this.pointer = board
     if (!g) {
-      this.setHover(this.tool === 'select' || this.tool === CONNECTOR ? this.itemAt(board) : null)
+      // On a dot, its item stays the hovered one (the dot sits just outside it).
+      const dot = this.anchorAt(screen)
+      this.setHover(dot ? dot.item : this.tool === 'select' || this.tool === CONNECTOR ? this.itemAt(board) : null)
+      const quick = dot && this.tool === 'select' && this.canQuickAdd(dot.item) ? dot : null
+      if (quick?.item.id !== this.hoverDot?.item.id || quick?.side !== this.hoverDot?.side) {
+        this.hoverDot = quick
+        this.requestRender(false)
+      }
       const href = this.tool === 'select' ? this.linkAt(board) : null
       this.container.title = href ?? ''
       this.updateCursor(screen, !!href)
@@ -773,6 +816,20 @@ export class Engine {
         this.store.set({ ...g.original, [g.side]: end })
         break
       }
+      case 'bend': {
+        let at = g.axis === 'x' ? { x: board.x, y: g.start.y } : g.axis === 'y' ? { x: g.start.x, y: board.y } : board
+        this.guides = []
+        if (!e.altKey) {
+          const snapped = snap({ ...at, w: 0, h: 0 }, g.others, SNAP / this.view.zoom)
+          at = { x: at.x + (g.axis === 'y' ? 0 : snapped.dx), y: at.y + (g.axis === 'x' ? 0 : snapped.dy) }
+          this.guides = snapped.guides
+        }
+        const via = waypointsOf(g.original)
+        if (g.added) via.splice(g.index, 0, at)
+        else via[g.index] = at
+        this.store.set({ ...g.original, waypoints: flatWaypoints(via) })
+        break
+      }
       case 'resize':
         // An image keeps its proportions unless Shift is held; other items the other way round (spec Q5).
         this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, itemType(g.original.type).keepRatio ? !e.shiftKey : e.shiftKey) }))
@@ -800,7 +857,7 @@ export class Engine {
       }
     }
     this.requestRender(false)
-    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end') this.emitState()
+    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end' || g.kind === 'bend') this.emitState()
   }
 
   private onPointerUp(e: PointerEvent) {
@@ -846,6 +903,8 @@ export class Engine {
         break
       case 'connect':
         if (moved) this.createConnector(g.from, g.to)
+        // A click on a dot of the select tool: a connected copy on that side (W2 D1).
+        else if (this.tool === 'select' && 'item' in g.from && g.from.anchor && g.from.anchor !== 'auto') this.quickAdd(g.from.item, g.from.anchor)
         break
       case 'end': {
         const now = this.store.get(g.original.id)!
@@ -853,6 +912,14 @@ export class Engine {
           this.history.record(new PatchItems([patchOf(g.original, { [g.side]: now[g.side] })]))
           this.changed(true)
         }
+        break
+      }
+      case 'bend': {
+        const now = this.store.get(g.original.id)!
+        if (moved && JSON.stringify(now.waypoints) !== JSON.stringify(g.original.waypoints)) {
+          this.history.record(new PatchItems([patchOf(g.original, { waypoints: now.waypoints })]))
+          this.changed(true)
+        } else this.store.set(g.original)
         break
       }
       case 'lane': {
@@ -882,6 +949,15 @@ export class Engine {
 
   private onDoubleClick(e: MouseEvent) {
     if (this.tool !== 'select') return
+    // On a bend of the selected connector: take it out (W2).
+    const [only] = this.selection.size === 1 ? this.selected() : []
+    const bend = only ? this.bendHandleAt(only, this.local(e)) : null
+    if (bend?.waypoint != null) {
+      const via = waypointsOf(only)
+      via.splice(bend.waypoint, 1)
+      this.run(new PatchItems([patchOf(only, { waypoints: flatWaypoints(via) })]))
+      return
+    }
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
     if (!hit) return
     if (isLocked(hit)) return this.select([hit.id])
@@ -1135,8 +1211,60 @@ export class Engine {
   private anchorItem(): BoardItem | null {
     const g = this.gesture
     if (g?.kind === 'connect' || g?.kind === 'end') return g.target
-    if (g || !this.hover || !itemType(this.hover.type).connectable) return null
-    return this.tool === 'select' || this.tool === CONNECTOR ? this.hover : null
+    if (g) return null
+    // The select tool shows the dots of a single selected item too, for quick add (W2).
+    const [only] = this.tool === 'select' && !this.hover && this.selection.size === 1 ? this.selected() : []
+    const item = this.hover ?? (only && this.canQuickAdd(only) ? only : null)
+    if (!item || !itemType(item.type).connectable) return null
+    return this.tool === 'select' || this.tool === CONNECTOR ? item : null
+  }
+
+  /** Quick add (W2 D1) is for sticky notes, shapes and text: not locked items, containers or images. */
+  private canQuickAdd(item: BoardItem): boolean {
+    const definition = itemType(item.type)
+    return !!definition.connectable && !definition.container && !definition.keepRatio && !isLocked(item)
+  }
+
+  /**
+   * A copy of an item (no text) on one side of it, past the items in the way, and a connector between the two:
+   * not yet on the board.
+   */
+  private quickAddItems(source: BoardItem, side: Side): [BoardItem, BoardItem] {
+    const dir = sidePort(source, side).dir!
+    const step = (side === 'left' || side === 'right' ? source.w : source.h) + QUICK_GAP
+    let box = { x: source.x, y: source.y, w: source.w, h: source.h }
+    for (let i = 1; i <= QUICK_TRIES; i++) {
+      box = { ...box, x: source.x + dir.x * step * i, y: source.y + dir.y * step * i }
+      const inside = { x: box.x + 1, y: box.y + 1, w: box.w - 2, h: box.h - 2 }
+      const blocked = this.store
+        .inRect(inside)
+        .some((other) => !this.isGroup(other) && !itemType(other.type).ends && !isBoxContainer(other))
+      if (!blocked) break
+    }
+    const z = this.store.topZ()
+    const copy: BoardItem = { ...savedItem(source), id: newId(), x: box.x, y: box.y, z: z + 1, [textKeyOf(source)]: [] }
+    delete copy.sections
+    const parent = parentOf(source)
+    if (!parent || !isBoxContainer(this.store.get(parent)!)) delete copy.parent
+    const definition = itemType(CONNECTOR)
+    const connector = definition.place!(
+      {
+        id: newId(), type: CONNECTOR, x: 0, y: 0, w: 1, h: 1, rotation: 0, z: z + 2, ...definition.create({}),
+        from: { item: source.id, anchor: side }, to: { item: copy.id, anchor: OPPOSITE[side] },
+      },
+      (id) => (id === copy.id ? copy : this.store.get(id)),
+    )
+    return [copy, connector]
+  }
+
+  /** Puts a connected copy on one side of an item, selected and in text editing (W2 D1); one undo step. */
+  private quickAdd(id: string, side: Side) {
+    const source = this.store.get(id)
+    if (!source || !this.canQuickAdd(source)) return
+    const [copy, connector] = this.quickAddItems(source, side)
+    this.hoverDot = null
+    this.run(new AddItems([copy, connector]))
+    this.editText(copy.id)
   }
 
   /** The connection dot under a screen point, on the item showing them. */
@@ -1155,6 +1283,34 @@ export class Engine {
     const { point, dir } = sidePort(item, side)
     const away = DOT_OFFSET / this.view.zoom
     return { x: point.x + dir!.x * away, y: point.y + dir!.y * away }
+  }
+
+  /** The bend handles of a connector (W2): none for a locked one or anything else. */
+  private bendHandles(item: BoardItem): BendHandle[] {
+    const line = itemType(item.type).ends && !isLocked(item) ? placementOf(item)?.route.line : null
+    return line ? bendHandles(line, (item.routing as Routing | undefined) ?? 'straight', waypointsOf(item)) : []
+  }
+
+  /** The bend handle of a selected connector under a screen point: a waypoint first, else the middle of a stretch. */
+  private bendHandleAt(item: BoardItem, screen: Point): BendHandle | null {
+    let best: BendHandle | null = null
+    let bestDistance = HANDLE_SIZE
+    for (const handle of this.bendHandles(item)) {
+      const at = this.view.toScreen(handle.at)
+      const d = Math.hypot(at.x - screen.x, at.y - screen.y) - (handle.waypoint != null ? 2 : 0)
+      if (d <= bestDistance) [best, bestDistance] = [handle, d]
+    }
+    return best
+  }
+
+  private startBend(item: BoardItem, handle: BendHandle) {
+    const added = handle.waypoint == null
+    const index = handle.waypoint ?? waypointIndex(placementOf(item)!.route.line, waypointsOf(item), handle.at)
+    const others = this.store
+      .inRect(this.view.visible(this.renderer.width, this.renderer.height))
+      .filter((other) => !this.isGroup(other) && !itemType(other.type).ends)
+      .map((other) => this.store.box(other.id)!)
+    this.gesture = { kind: 'bend', original: item, index, axis: handle.axis, start: handle.at, others, added }
   }
 
   /** The end handle of a selected connector under a screen point. */
@@ -1208,6 +1364,13 @@ export class Engine {
     const roots = this.unlocked([...this.selection])
     const originals = this.moving(roots).filter((item) => !isLocked(item))
     if (!originals.length) return
+    // A bent connector whose two ends move moves its bends too (W2 D2).
+    const ids = new Set(originals.map((o) => o.id))
+    for (const id of this.store.hangingOn(ids)) {
+      const connector = this.store.get(id)!
+      const ends = itemType(connector.type).attachedTo?.(connector) ?? []
+      if (!ids.has(id) && !isLocked(connector) && connector.waypoints && ends.length === 2 && ends.every((end) => ids.has(end))) originals.push(connector)
+    }
     const moving = new Set([...originals.map((o) => o.id), ...this.store.hangingOn(originals.map((o) => o.id))])
     const box = union(roots.map((id) => this.store.box(id)!))!
     const others = this.store
@@ -1361,6 +1524,7 @@ export class Engine {
     if (Object.keys(board).length) this.extras.board = board
     else delete this.extras.board
     this.renderer.background = this.boardSettings().background ?? null
+    this.renderer.lineJumps = !!this.boardSettings().lineJumps
     this.requestRender(true)
     this.host.onChange(this.getDocument())
   }
@@ -1430,6 +1594,7 @@ export class Engine {
       if (handle) cursor = CURSORS[handle]
       else if (lane) cursor = isVertical(lane.item) ? 'col-resize' : 'row-resize'
       else if (this.anchorAt(screen) || (only && this.endHandleAt(only, screen))) cursor = 'crosshair'
+      else if (only && this.bendHandleAt(only, screen)) cursor = 'move'
       else if (overLink) cursor = 'pointer'
       else if (this.hover) cursor = 'move'
     }
@@ -1458,7 +1623,7 @@ export class Engine {
 
   private render() {
     const g = this.gesture
-    const moved = !!g && (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end')
+    const moved = !!g && (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end' || g.kind === 'bend')
     const ids = !moved ? [] : g.kind === 'move' ? g.originals.map((o) => o.id) : [g.original.id]
     // What hangs on the dragged items moves with them, on the top layer too.
     const live = [...ids, ...this.store.hangingOn(ids).filter((id) => !ids.includes(id))]
@@ -1492,6 +1657,8 @@ export class Engine {
       hover: g ? null : this.hover,
       marquee: g?.kind === 'marquee' ? g.rect : creating,
       sizing: g?.kind === 'resize' ? (this.store.get(g.original.id) ?? null) : null,
+      bends: !g && selected.length === 1 ? this.bendHandles(selected[0]) : [],
+      ghosts: !g && this.hoverDot ? this.quickAddItems(this.hoverDot.item, this.hoverDot.side) : [],
     })
   }
 

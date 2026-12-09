@@ -72,6 +72,10 @@ the items it is attached to when they move.
   stickies and shapes, not to other connectors.
 - `routing`: `straight` (default), `curved` or `elbow` (horizontal and vertical segments).
 - `label`: text, like an item's `text` (a string or blocks), drawn on the middle of the line.
+- `waypoints`: bends, a flat list `[x1, y1, x2, y2, …]` of board points the line passes through in order (up to
+  50). A straight line becomes a polyline, an elbow keeps right angles through them, a curve passes smoothly
+  through them. They stay put when the end items move. In `update_items`, `[]` removes them, and a new `routing`
+  drops them unless the same change sends new ones.
 - Line: `stroke` (a color, gray by default), `strokeWidth` (`s`, `m`, `l`), `dash` (`solid`, `dashed`,
   `dotted`), `startArrow` and `endArrow` (`none`, `arrow`, `triangle`, `circle`, `diamond`, and those of the
   shape libraries below; by default no start arrow and a `triangle` at the end).
@@ -196,7 +200,8 @@ A pen stroke is `{ "type": "pen", "x", "y", "w", "h", "points": [x0, y0, x1, y1,
 
 `whiteboards_update_board_settings` sets the board's `background` (a color, or `none` to follow the app's theme)
 and its initial `view`, `{ "x", "y", "w", "h" }`: the area fitted on the screen when the board opens (otherwise
-the whole board). `clearView: true` removes it. `whiteboards_get_board` returns them in `board`.
+the whole board). `clearView: true` removes it. `lineJumps: true` draws a small arc where a connector crosses one
+below it (`false` turns it off). `whiteboards_get_board` returns them in `board`.
 
 ## Pictures
 

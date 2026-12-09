@@ -49,7 +49,8 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
             return new BoardItemTextDto(id, BoardConnectors.Type, null, null, null, null, null, null, null, string.Empty,
                 null, null, item["from"]?.DeepClone(), item["to"]?.DeepClone(),
                 item["routing"] is { } routing ? Text(routing) : "straight", item["style"]?.DeepClone(),
-                item["label"]?.DeepClone(), item["label"] is null ? null : BoardText.PlainText(item["label"]));
+                item["label"]?.DeepClone(), item["label"] is null ? null : BoardText.PlainText(item["label"]),
+                Waypoints: item["waypoints"]?.DeepClone());
 
         var dto = new BoardItemTextDto(id, Text(item["type"]), item["shape"] is null ? null : Text(item["shape"]),
             Number(item["x"]), Number(item["y"]), Number(item["w"]), Number(item["h"]), Number(item["rotation"]),

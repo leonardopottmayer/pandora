@@ -1573,7 +1573,9 @@
       "background": "Fundo",
       "backgroundTheme": "Seguir o tema",
       "setView": "Abrir nesta vista",
-      "clearView": "Limpar a vista inicial"
+      "clearView": "Limpar a vista inicial",
+      "lineJumpsOn": "Mostrar saltos de linha",
+      "lineJumpsOff": "Esconder saltos de linha"
     },
     "export": {
       "title": "Exportar",
@@ -1689,7 +1691,9 @@
       "text": "Texto",
       "lock": "Travar ou destravar",
       "copyStyle": "Copiar estilo",
-      "pasteStyle": "Colar estilo"
+      "pasteStyle": "Colar estilo",
+      "quickAdd": "Clique no ponto ao lado de um item: uma cópia conectada (arraste: um conector)",
+      "bend": "Arraste as alças pequenas de um conector selecionado para dobrá-lo; clique duas vezes numa dobra para tirá-la"
     },
     "frame": {
       "title": "Título da moldura"
@@ -1838,6 +1842,7 @@
       "copyStyle": "Copiar estilo (Ctrl+Alt+C)",
       "pasteStyle": "Colar estilo (Ctrl+Alt+V)",
       "swapEnds": "Inverter pontas",
+      "resetPath": "Tirar as dobras",
       "size": "Tamanho",
       "sizes": {"s": "Pequeno", "m": "Médio", "l": "Grande"},
       "proportions": {"square": "Quadrado", "wide": "Largo"},

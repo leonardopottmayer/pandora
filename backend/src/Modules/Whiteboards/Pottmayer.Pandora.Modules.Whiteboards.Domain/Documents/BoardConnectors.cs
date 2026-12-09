@@ -27,6 +27,9 @@ public static class BoardConnectors
     public static readonly IReadOnlyList<string> Widths = ["s", "m", "l"];
     public static readonly IReadOnlyList<string> Dashes = ["solid", "dashed", "dotted"];
 
+    /// <summary>The most bends a connector holds (W2 D2).</summary>
+    public const int MaxWaypoints = 50;
+
     public static bool IsConnector(JsonObject item) => BoardDocument.AsString(item["type"]) == Type;
 
     /// <summary>An end as stored.</summary>
@@ -53,8 +56,29 @@ public static class BoardConnectors
                 if (!OneOf(style[arrow], Arrows)) return $"{arrow} must be one of {string.Join(", ", Arrows)}";
         }
 
+        if (item["waypoints"] is { } node)
+        {
+            if (node is not JsonArray list) return "waypoints must be a list of numbers";
+            var numbers = list.Select(p => BoardDocument.IsNumber(p, out var n) ? n : double.NaN).ToList();
+            if (CheckWaypoints(numbers) is { } problem) return problem;
+        }
+
         return item["label"] is { } label && BoardText.Check(label) is { } bad ? $"label: {bad}" : null;
     }
+
+    /// <summary>
+    /// The first problem of a connector's bends (W2 D2): board coordinates <c>x1, y1, x2, y2, …</c> the line passes
+    /// through, in order.
+    /// </summary>
+    public static string? CheckWaypoints(IReadOnlyList<double> waypoints)
+    {
+        if (waypoints.Count < 2 || waypoints.Count > MaxWaypoints * 2 || waypoints.Count % 2 != 0)
+            return $"waypoints must be an even count of 2 to {MaxWaypoints * 2} numbers";
+        return waypoints.Any(p => !double.IsFinite(p)) ? "waypoints must be numbers" : null;
+    }
+
+    public static JsonArray WaypointsNode(IReadOnlyList<double> waypoints) =>
+        new([.. waypoints.Select(p => (JsonNode)Math.Round(p, 2))]);
 
     private static string? CheckEnd(JsonNode? node, string? self, IReadOnlyDictionary<string, string> types)
     {

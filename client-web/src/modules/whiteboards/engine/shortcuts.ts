@@ -43,6 +43,8 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'pan', keys: 'Space' },
   { action: 'zoom', keys: '+ − 0 1' },
   { action: 'snapOff', keys: 'Alt' },
+  { action: 'quickAdd', keys: '●' },
+  { action: 'bend', keys: '◦' },
   { action: 'export', keys: 'Ctrl+Shift+E' },
   { action: 'present', keys: 'Ctrl+Enter' },
   { action: 'help', keys: '?' },

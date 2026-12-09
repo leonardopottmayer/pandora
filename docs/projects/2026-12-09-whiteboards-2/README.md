@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 built). Started 2026-12-09.
+> **Status:** in progress (W1 and W2 built). Started 2026-12-09.
 
 ## Goal
 
@@ -28,7 +28,7 @@ offer; each feature is designed and built our own way.
 | Step | What | State |
 |---|---|---|
 | W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | built |
-| W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`points`), line jumps where connectors cross | planned |
+| W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`waypoints`), line jumps where connectors cross | built |
 | W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | planned |
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | planned |
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | planned |
@@ -51,6 +51,20 @@ machine was slower than for the Q1 numbers, and W1 costs about nothing on top.
 | Zoom | 11.7 / 18.5 ms |
 | Dragging what is under the center | 11.0 / 17.0 ms |
 | Typing in an `auto` sticky note | not timed apart: the HTML editor takes the keys; the fit runs once, when editing ends |
+
+W2, 2026-12-09, the same pane and script, `?bench=5000` now also with line jumps on and a tenth of the connectors
+bent down past the next row; the code before W2 measured right before, the same way (median / p95):
+
+| What | W2 | Before W2 |
+|---|---|---|
+| Opening | 16-24 ms | — |
+| Pan, whole board (5%, cheap drawing, no jumps) | 15.6 / 27.6 ms | 15.8 / 28.6 ms |
+| Zoom, whole board | 12.4 / 19.1 ms | 10.9 / 18.1 ms |
+| Pan at 41% (connectors drawn in full, jumps looked for) | 9.9 / 16.4 ms | 10.2 / 16.4 ms |
+| Dragging the whole board (Ctrl+A, then drag) | 70.9 / 88.1 ms | 67.5 / 80.1 ms |
+
+W2 costs about nothing. The W1 drag row (11.0 / 17.0 ms) could not be reproduced with this script: dragging every
+item takes about 70 ms a frame with or without W2.
 
 ## Outcome
 

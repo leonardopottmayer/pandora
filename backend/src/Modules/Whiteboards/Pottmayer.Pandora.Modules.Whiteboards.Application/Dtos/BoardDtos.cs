@@ -68,12 +68,13 @@ public sealed record BoardItemsTextDto(
 /// <param name="Label">A connector's label as stored, and <paramref name="PlainLabel"/> without marks.</param>
 /// <param name="Image">An image's uploaded image id, and <paramref name="Name"/> its file name.</param>
 /// <param name="PointCount">How many points a pen stroke has (its points are left out).</param>
+/// <param name="Waypoints">A connector's bends as stored, <c>x1, y1, x2, y2, …</c> in board units (W2 D2); null when it has none.</param>
 public sealed record BoardItemTextDto(
     string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
     JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
     double? Order = null, string? Image = null, string? Name = null, int? PointCount = null, JsonNode? Sections = null,
-    JsonNode? Lanes = null, string? Direction = null, bool? Locked = null);
+    JsonNode? Lanes = null, string? Direction = null, bool? Locked = null, JsonNode? Waypoints = null);
 
 /// <summary>The shape libraries (spec Q7) and the connector ends an agent can use.</summary>
 public sealed record ShapeLibrariesDto(IReadOnlyList<ShapeLibraryDto> Libraries, IReadOnlyList<string> ConnectorEnds)

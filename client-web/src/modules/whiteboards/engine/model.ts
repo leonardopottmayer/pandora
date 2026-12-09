@@ -51,6 +51,8 @@ export const FORMAT_VERSION = 1
 export interface BoardSettings {
   background?: string
   view?: { x: number; y: number; w: number; h: number }
+  /** Connectors jump over the ones below where they cross (W2 D4). */
+  lineJumps?: boolean
 }
 
 /** A locked item (W1 D2): selected, never moved, resized, edited, restyled or deleted until unlocked. */

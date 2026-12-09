@@ -41,11 +41,12 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardItemsQuery(new GetBoardItemsInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_update_board_settings", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Sets a whiteboard's background (white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, #rrggbb, or none to follow the app's theme) and its initial view: the board rectangle (x, y, w, h in board units) the web fits on the screen when the board opens. Left out, each stays as it is; clearView removes the view (the board then opens showing everything).")]
+    [Description("Sets a whiteboard's background (white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, #rrggbb, or none to follow the app's theme) and its initial view: the board rectangle (x, y, w, h in board units) the web fits on the screen when the board opens. Left out, each stays as it is; clearView removes the view (the board then opens showing everything). lineJumps true draws a small jump where a connector crosses one below it.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateSettingsAsync(
-        Guid boardId, string? background = null, BoardView? view = null, bool clearView = false, CancellationToken ct = default) =>
-        (await sender.Send(new UpdateBoardSettingsCommand(new UpdateBoardSettingsInput(UserId, boardId, background, view, clearView)), ct)).Unwrap();
+        Guid boardId, string? background = null, BoardView? view = null, bool clearView = false, bool? lineJumps = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new UpdateBoardSettingsCommand(new UpdateBoardSettingsInput(UserId, boardId, background, view, clearView, lineJumps)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_create_board", OpenWorld = false, UseStructuredContent = true)]
     [Description("Creates a whiteboard, empty or from a template (templateId from whiteboards_list_templates). Returns its id.")]

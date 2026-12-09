@@ -23,16 +23,16 @@ Os bytes das imagens ainda nunca são apagados.
     { "id": "…", "type": "shape", "shape": "flowchart.decision", "x": 0, "y": 0, "w": 160, "h": 110,
       "rotation": 0, "z": 3, "text": [ … ], "style": { "fill": "yellow", "align": "center" } },
     { "id": "…", "type": "connector", "from": { "item": "…", "anchor": "auto" }, "to": { "x": 400, "y": 80 },
-      "routing": "elbow", "label": [ … ], "z": 4, "style": { "endArrow": "triangle" } }
+      "routing": "elbow", "label": [ … ], "waypoints": [200, 160], "z": 4, "style": { "endArrow": "triangle" } }
   ],
-  "board": { "background": "blue", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 } }
+  "board": { "background": "blue", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 }, "lineJumps": true }
 }
 ```
 
 - `version` é a versão do formato (1); uma mudança de formato vem com uma migração na web.
 - Todo item: `id` (string única), `type`, `x`, `y`, `w`, `h` (unidades do quadro, w/h > 0), `rotation` (0 ≤ r < 360),
-  `z` (inteiro), `parent` opcional e os campos do tipo: `shape` e `sections` (forma), `from`, `to`, `routing`, `label`
-  (conector), `title`, `order` (moldura), `direction`, `lanes` (raia), `image`, `name` (imagem), `points` (caneta),
+  `z` (inteiro), `parent` opcional e os campos do tipo: `shape` e `sections` (forma), `from`, `to`, `routing`, `label`,
+  `waypoints` (conector), `title`, `order` (moldura), `direction`, `lanes` (raia), `image`, `name` (imagem), `points` (caneta),
   `text` e `style`. Conectores e grupos não têm caixa; grupos não têm `text` nem `style`, e os membros deles são os
   itens que os citam como `parent` (o MCP aceita `members` ao criar um).
 - Rich text é uma lista de blocos do Notes (veja a [Visão geral](overview.md#itens)); uma string simples é lida como
@@ -40,6 +40,8 @@ Os bytes das imagens ainda nunca são apagados.
 - No máximo 50.000 itens; a requisição com o documento inteiro tem limite de 16 MB.
 - `locked` em qualquer item menos grupo. Conferências de `style`: `fillOpacity` 0,1 a 1, `fontSize` s / m / l / xl /
   auto, `font` sans / serif / mono / hand, `valign` top / middle / bottom; um item `text` pode ter `fill` `none`.
-- `board` é opcional: `background` (uma cor da paleta ou `#rrggbb`) e `view` (`x`, `y`, `w` > 0, `h` > 0).
+- `waypoints` (conector): coordenadas do quadro `[x1, y1, x2, y2, …]`, um número par de 2 a 100 números (W2 D2).
+- `board` é opcional: `background` (uma cor da paleta ou `#rrggbb`), `view` (`x`, `y`, `w` > 0, `h` > 0) e
+  `lineJumps` (booleano, W2 D4).
 - A migração `20261216120013-update-wbd002-sticky-font-auto` pôs `fontSize` `auto` em todo post-it (W1 D3).
 - Tipos e campos desconhecidos ficam como estão.

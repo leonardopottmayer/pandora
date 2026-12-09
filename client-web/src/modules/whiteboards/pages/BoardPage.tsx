@@ -75,8 +75,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [frames, setFrames] = useState<BoardItem[]>([])
   const [presenting, setPresenting] = useState<string[] | null>(null)
   const [framePreset, setFramePreset] = useState<string | null>(null)
-  // The board's background and initial view (W1 D4), as the engine last said.
-  const [settings, setSettings] = useState(() => (board.document as { board?: { background?: string; view?: object } }).board ?? {})
+  // The board's background, initial view (W1 D4) and line jumps (W2 D4), as the engine last said.
+  const [settings, setSettings] = useState(() => (board.document as { board?: { background?: string; view?: object; lineJumps?: boolean } }).board ?? {})
   const stage = useRef<HTMLDivElement>(null)
   const saveAsTemplate = useSaveAsTemplate()
   // The board in the light theme, for exports and pictures: they look the same whoever makes them (spec Q6).
@@ -385,6 +385,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
                 },
                 { key: 'view', label: t('whiteboards.board.setView'), onClick: () => engine.current?.setInitialView(true) },
                 { key: 'clearView', label: t('whiteboards.board.clearView'), disabled: !settings.view, onClick: () => engine.current?.setInitialView(false) },
+                {
+                  key: 'lineJumps',
+                  label: t(settings.lineJumps ? 'whiteboards.board.lineJumpsOff' : 'whiteboards.board.lineJumpsOn'),
+                  onClick: () => engine.current?.setLineJumps(!settings.lineJumps),
+                },
                 { type: 'divider' as const },
                 { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
                 { key: 'template', label: t('whiteboards.templates.saveAs'), disabled: !!bench, onClick: () => setTemplating(true) },
@@ -531,6 +536,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onCopyStyle={() => engine.current?.copyStyle()}
             onPasteStyle={() => engine.current?.pasteStyle()}
             onSwapEnds={styled.length && styled.every((i) => itemType(i.type).ends) ? () => engine.current?.swapEnds() : undefined}
+            onResetPath={styled.some((i) => Array.isArray(i.waypoints)) ? () => engine.current?.resetPath() : undefined}
             sizes={sizeKind ? { kind: sizeKind, onSize: (w, h) => engine.current?.resizeSelection(w, h) } : undefined}
           />
         )}

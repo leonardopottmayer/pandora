@@ -59,13 +59,23 @@
   `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` and `endArrow` (none, arrow,
   triangle, circle, diamond, the open `triangle-open`, `circle-open`, `diamond-open` for UML, and the crow's foot
   `er-one`, `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` for ER). With the select tool, hovering an item
-  shows its anchors; dragging from one draws a connector.
+  (or selecting one) shows its anchors; dragging from one draws a connector, and a click on one (quick add) puts a
+  copy of the item (same type, shape, size and style, no text) on that side, 80 units away and past anything in the
+  way, connected and in text editing; hovering the anchor shows the copy faded first. Not for locked items,
+  containers or images.
+- **Bending:** `waypoints` (board points `[x1, y1, …]`, at most 50) are the bends a connector passes through. A
+  selected connector shows a small handle in the middle of each stretch (of an elbow, each inner run, which moves
+  sideways) and one on each bend: dragging a middle adds a bend, dragging a bend moves it (snapping like items),
+  a double-click removes it, "Remove the bends" in the style panel removes them all. A new routing drops them. They
+  stay put when an end item moves and move with the connector when both its ends move.
+- **Line jumps:** with `board.lineJumps` on (board menu), a straight or elbow connector draws a small arc where it
+  crosses a connector below it (lower `z`); curves cross without one. Exports draw them too.
 - **Frames:** a box with a `title` (≤ 200 characters) and `style.fill` (a color or `none`), no rotation, drawn below
   every other item. An item joins the frame its center is dropped in and leaves it when dragged out. A frame's
   `order` sets its place as a slide; frames without one follow by position. The frame tool offers ready sizes (A4,
   Letter, 16:9, 4:3, 1:1, phone, tablet, desktop), placed with a click, and the style panel resizes a frame to one.
-- **Board settings:** `board.background` (a palette color or `#rrggbb`; none follows the theme) and `board.view`
-  (`{ x, y, w, h }`, the area a board opens on; none fits the content), from the board menu. They are saved with
+- **Board settings:** `board.background` (a palette color or `#rrggbb`; none follows the theme), `board.view`
+  (`{ x, y, w, h }`, the area a board opens on; none fits the content) and `board.lineJumps`, from the board menu. They are saved with
   the board but are not undone with Ctrl+Z.
 - **Groups:** only `id`, `type`, `z` and an optional `parent`; the box is its members'. Ctrl+G and Ctrl+Shift+G.
 - **Swimlanes:** a pool with a `title`, a `direction` (`horizontal`: lanes are rows, `vertical`: columns) and `lanes`
@@ -120,4 +130,6 @@
 | Alt (hold) | No snapping |
 | Ctrl+Shift+L | Lock or unlock |
 | Ctrl+Alt+C, Ctrl+Alt+V | Copy style, paste style |
+| Click an anchor | Quick add: a connected copy on that side |
+| Double-click a bend | Remove it |
 | Ctrl+Shift+E, Ctrl+Enter | Export, present |

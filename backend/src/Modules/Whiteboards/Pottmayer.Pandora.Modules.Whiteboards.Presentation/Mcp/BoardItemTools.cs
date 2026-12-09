@@ -36,7 +36,8 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "left) or a free point { x, y }; routing straight, curved or elbow; label is text like the above; stroke, "
         + "strokeWidth (s, m, l), dash (solid, dashed, dotted), startArrow and endArrow (none, arrow, triangle, circle, "
         + "diamond, triangle-open, diamond-open, circle-open, and crow's feet er-one, er-zero-one, er-many, er-one-many, "
-        + "er-zero-many). "
+        + "er-zero-many); waypoints bend it: a flat list x1, y1, x2, y2, ... of board points the line passes through "
+        + "in order (up to 50; in update_items an empty list removes them, and a new routing drops them unless sent too). "
         + "type frame: a titled box (800x600 by default) drawn under everything, with title and fill (a color or none); "
         + "type swimlane: a titled pool (1200x600 by default) split into lanes, with title, direction (horizontal: lanes "
         + "are rows; vertical: columns), lanes [{ title, size }] (sizes relative to each other, 1 each by default) and "
@@ -66,7 +67,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

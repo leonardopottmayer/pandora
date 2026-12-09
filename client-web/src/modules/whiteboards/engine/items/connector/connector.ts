@@ -3,7 +3,7 @@ import type { BoardItem, RichText } from '../../model'
 import { registerItemType, type DrawEnv, type ItemTypeDefinition } from '../../registry'
 import { LINE_HEIGHT, fontSizeOf } from '../../textLayout'
 import { drawText, textLines } from '../drawText'
-import { distanceTo, endBoxes, isAttached, midpoint, port, reference, route, type ConnectorEnd, type Route, type Routing } from './routing'
+import { crossings, distanceTo, endBoxes, flatWaypoints, isAttached, midpoint, port, reference, route, waypointsOf, type ConnectorEnd, type Route, type Routing } from './routing'
 
 /** Line widths by size, in board units. */
 export const WIDTHS: Record<string, number> = { s: 1.5, m: 2.5, l: 4 }
@@ -49,12 +49,15 @@ function place(item: BoardItem, find: (id: string) => BoardItem | undefined): Bo
   const origin = { x: 0, y: 0 }
   const refFrom = reference(from, find) ?? reference(to, find) ?? origin
   const refTo = reference(to, find) ?? refFrom
-  // Each auto end aims at the other's exact spot, found from a first guess at its own.
-  const guess = port(from, refTo, routing, find) ?? { point: refFrom, dir: null }
-  const b = port(to, guess.point, routing, find) ?? { point: refTo, dir: null }
-  const a = port(from, b.point, routing, find) ?? guess
+  // Each auto end aims at the other's exact spot, found from a first guess at its own; or at its nearest bend (W2).
+  const via = waypointsOf(item)
+  const first = via[0]
+  const last = via[via.length - 1]
+  const guess = port(from, first ?? refTo, routing, find) ?? { point: refFrom, dir: null }
+  const b = port(to, last ?? guess.point, routing, find) ?? { point: refTo, dir: null }
+  const a = port(from, first ?? b.point, routing, find) ?? guess
   const attached = [from, to].map((end) => (isAttached(end) ? find(end.item) : undefined))
-  const path = route(a, b, routing, endBoxes(attached))
+  const path = route(a, b, routing, endBoxes(attached), via)
 
   const mid = midpoint(path.line)
   const label = { x: mid.x - LABEL_WIDTH / 2, y: mid.y - LABEL_HEIGHT / 2, w: LABEL_WIDTH, h: LABEL_HEIGHT }
@@ -237,7 +240,14 @@ function draw(item: BoardItem, env: DrawEnv) {
     ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
   } else {
     const line = pull(pull(path.line, path.startDir, startCut).reverse(), path.endDir, endCut).reverse()
-    line.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+    // Line jumps (W2 D4): a small arc over each connector below that this one crosses; curves cross without one.
+    const jumps = env.under && item.routing !== 'curved' && !env.lod ? jumpsOver(item, env.under(item)) : []
+    const radius = JUMP_RADIUS + width
+    line.forEach((p, i) => {
+      if (!i) return ctx.moveTo(p.x, p.y)
+      if (jumps.length) jumpAlong(ctx, line[i - 1], p, jumps, radius)
+      ctx.lineTo(p.x, p.y)
+    })
   }
   ctx.stroke()
   ctx.setLineDash([])
@@ -250,6 +260,40 @@ function draw(item: BoardItem, env: DrawEnv) {
   ctx.restore()
 
   if (hasLabel(item)) drawLabel(item, env)
+}
+
+/** How big a line jump is, past the line's width, in board units. */
+const JUMP_RADIUS = 4
+
+/** Where a connector crosses the straight and elbow connectors given. */
+function jumpsOver(item: BoardItem, below: BoardItem[]): Point[] {
+  const line = placementOf(item)?.route.line
+  if (!line) return []
+  const others = below
+    .filter((other) => other.id !== item.id && other.routing !== 'curved')
+    .map((other) => placementOf(other)?.route.line)
+    .filter((other): other is Point[] => !!other)
+  return others.length ? crossings(line, others) : []
+}
+
+/** Draws the arcs of the jumps lying on the segment from `a` to `b`, in order, leaving the line at the last one. */
+function jumpAlong(ctx: CanvasRenderingContext2D, a: Point, b: Point, jumps: Point[], radius: number) {
+  const length = Math.hypot(b.x - a.x, b.y - a.y)
+  if (length < radius * 4) return
+  const ux = (b.x - a.x) / length
+  const uy = (b.y - a.y) / length
+  const angle = Math.atan2(uy, ux)
+  const on = jumps
+    .map((c) => ({ c, t: (c.x - a.x) * ux + (c.y - a.y) * uy, off: Math.abs((c.x - a.x) * uy - (c.y - a.y) * ux) }))
+    .filter((j) => j.off < 0.5 && j.t > radius * 2 && j.t < length - radius * 2)
+    .sort((j, k) => j.t - k.t)
+  let last = -Infinity
+  for (const { c, t } of on) {
+    if (t - last < radius * 2) continue
+    last = t
+    ctx.lineTo(c.x - ux * radius, c.y - uy * radius)
+    ctx.arc(c.x, c.y, radius, angle + Math.PI, angle)
+  }
 }
 
 /** The label on a patch of the board's background, so the line does not run through it. */
@@ -319,6 +363,9 @@ export const connectorType: ItemTypeDefinition = {
       const end = item[key] as ConnectorEnd
       if (end && !isAttached(end)) moved[key] = { x: end.x + dx, y: end.y + dy }
     }
+    // Its bends move with it (W2 D2).
+    const via = waypointsOf(item)
+    if (via.length) moved.waypoints = flatWaypoints(via.map((p) => ({ x: p.x + dx, y: p.y + dy })))
     return moved
   },
 }

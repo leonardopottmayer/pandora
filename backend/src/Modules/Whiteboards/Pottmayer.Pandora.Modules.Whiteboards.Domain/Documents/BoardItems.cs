@@ -22,12 +22,13 @@ public sealed record NewBoardItem(
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null,
     string? Image = null, IReadOnlyList<double>? Points = null, IReadOnlyDictionary<string, JsonNode>? Sections = null,
     IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null, bool? Locked = null, double? FillOpacity = null,
-    string? Valign = null, string? Font = null, string? FontSize = null);
+    string? Valign = null, string? Font = null, string? FontSize = null, IReadOnlyList<double>? Waypoints = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
 /// group; an empty string takes it out. <paramref name="Sections"/> sets a shape's sections by key (an empty text
-/// removes one); <paramref name="Lanes"/> replaces a swimlane's lanes.
+/// removes one); <paramref name="Lanes"/> replaces a swimlane's lanes. A connector's <paramref name="Waypoints"/> replace
+/// its bends (an empty list removes them); changing its routing removes them unless the same change sets them (W2 D3).
 /// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
@@ -37,7 +38,7 @@ public sealed record BoardItemChange(
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null,
     IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
     string? Direction = null, bool? Locked = null, double? FillOpacity = null, string? Valign = null, string? Font = null,
-    string? FontSize = null);
+    string? FontSize = null, IReadOnlyList<double>? Waypoints = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -83,6 +84,8 @@ public static partial class BoardItems
             if (n.Image is not null && n.Type != BoardMedia.Image) return Fail<IReadOnlyList<string>>("image is for images");
             if (n.Points is not null && n.Type != BoardMedia.Pen) return Fail<IReadOnlyList<string>>("points are for pen strokes");
             if (n.Sections is not null && n.Type != Shape) return Fail<IReadOnlyList<string>>("sections are for shapes");
+            if (n.Waypoints is not null && n.Type != BoardConnectors.Type)
+                return Fail<IReadOnlyList<string>>("waypoints are for connectors");
             if ((n.Lanes is not null || n.Direction is not null) && n.Type != BoardContainers.Swimlane)
                 return Fail<IReadOnlyList<string>>("lanes and direction are for swimlanes");
             var built = n.Type switch
@@ -337,6 +340,12 @@ public static partial class BoardItems
             item["label"] = label.Value;
         }
 
+        if (n.Waypoints is { Count: > 0 } waypoints)
+        {
+            if (BoardConnectors.CheckWaypoints(waypoints) is { } problem) return Fail<JsonObject>(problem);
+            item["waypoints"] = BoardConnectors.WaypointsNode(waypoints);
+        }
+
         return Result<JsonObject>.Success(item);
     }
 
@@ -408,7 +417,7 @@ public static partial class BoardItems
         }
 
         if (c.From is not null || c.To is not null || c.Routing is not null || c.Label is not null || c.StrokeWidth is not null
-            || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null)
+            || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null || c.Waypoints is not null)
             return BoardErrors.InvalidItem($"{c.Id} is not a connector");
         if (c.Shape is not null && type != Shape) return BoardErrors.InvalidItem($"{c.Id} is not a shape");
         if (c.Stroke is not null && type != Shape) return BoardErrors.InvalidItem($"{c.Id} has no stroke");
@@ -443,7 +452,7 @@ public static partial class BoardItems
         var pen = type == BoardMedia.Pen;
         if (c.Text is not null || c.Fill is not null || c.Shape is not null || c.Align is not null || c.Title is not null
             || c.Order is not null || c.From is not null || c.To is not null || c.Routing is not null || c.Label is not null
-            || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null
+            || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null || c.Waypoints is not null
             || (!pen && (c.Stroke is not null || c.StrokeWidth is not null || c.Points is not null)))
             return BoardErrors.InvalidItem($"{c.Id} is {(pen ? "a pen stroke: change its box, points or line" : "an image: change its box")}");
         if (c.Points is not null && BoardMedia.CheckPoints(c.Points) is { } problem) return BoardErrors.InvalidItem($"{c.Id}: {problem}");
@@ -468,7 +477,16 @@ public static partial class BoardItems
 
         if (c.From is not null) item["from"] = End(c.From);
         if (c.To is not null) item["to"] = End(c.To);
+        if (c.Routing is not null && c.Routing != BoardDocument.AsString(item["routing"]) && c.Waypoints is null)
+            item.Remove("waypoints");
         if (c.Routing is not null) item["routing"] = c.Routing;
+        if (c.Waypoints is { Count: 0 }) item.Remove("waypoints");
+        else if (c.Waypoints is not null)
+        {
+            if (BoardConnectors.CheckWaypoints(c.Waypoints) is { } problem) return BoardErrors.InvalidItem($"{c.Id}: {problem}");
+            item["waypoints"] = BoardConnectors.WaypointsNode(c.Waypoints);
+        }
+
         if (c.Label is not null)
         {
             var label = BoardText.Read(c.Label);
@@ -494,6 +512,10 @@ public static partial class BoardItems
                     end["x"] = x + dx;
                     end["y"] = y + dy;
                 }
+
+            if (item["waypoints"] is JsonArray waypoints)
+                for (var i = 0; i < waypoints.Count; i++)
+                    if (BoardDocument.IsNumber(waypoints[i], out var v)) waypoints[i] = v + (i % 2 == 0 ? dx : dy);
 
             return;
         }

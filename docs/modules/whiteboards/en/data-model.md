@@ -23,22 +23,24 @@ Image bytes are never deleted yet.
     { "id": "…", "type": "shape", "shape": "flowchart.decision", "x": 0, "y": 0, "w": 160, "h": 110,
       "rotation": 0, "z": 3, "text": [ … ], "style": { "fill": "yellow", "align": "center" } },
     { "id": "…", "type": "connector", "from": { "item": "…", "anchor": "auto" }, "to": { "x": 400, "y": 80 },
-      "routing": "elbow", "label": [ … ], "z": 4, "style": { "endArrow": "triangle" } }
+      "routing": "elbow", "label": [ … ], "waypoints": [200, 160], "z": 4, "style": { "endArrow": "triangle" } }
   ],
-  "board": { "background": "blue", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 } }
+  "board": { "background": "blue", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 }, "lineJumps": true }
 }
 ```
 
 - `version` is the format version (1); a change to the format ships a migration in the web.
 - Every item: `id` (a unique string), `type`, `x`, `y`, `w`, `h` (board units, w/h > 0), `rotation`
   (0 ≤ r < 360), `z` (integer), optional `parent`, and its type's fields: `shape` and `sections` (shape), `from`, `to`,
-  `routing`, `label` (connector), `locked` (any item but a group), `title`, `order` (frame), `direction`, `lanes` (swimlane), `image`, `name` (image), `points` (pen), `text` and `style`. Connectors and groups
+  `routing`, `label`, `waypoints` (connector), `locked` (any item but a group), `title`, `order` (frame), `direction`, `lanes` (swimlane), `image`, `name` (image), `points` (pen), `text` and `style`. Connectors and groups
   have no box; groups have no `text` or `style`, and their members are the items that name them as `parent` (MCP
   takes `members` when it creates one).
 - Rich text is an array of Notes blocks (see [Overview](overview.md#items)); a plain string is read as plain text.
 - At most 50,000 items; the request carrying a whole document is capped at 16 MB.
 - `style` checks: `fillOpacity` 0.1 to 1, `fontSize` s / m / l / xl / auto, `font` sans / serif / mono / hand,
   `valign` top / middle / bottom; a `text` item may have `fill` `none`.
-- `board` is optional: `background` (a palette color or `#rrggbb`) and `view` (`x`, `y`, `w` > 0, `h` > 0).
+- `waypoints` (connector): board coordinates `[x1, y1, x2, y2, …]`, an even count of 2 to 100 numbers (W2 D2).
+- `board` is optional: `background` (a palette color or `#rrggbb`), `view` (`x`, `y`, `w` > 0, `h` > 0) and
+  `lineJumps` (a boolean, W2 D4).
 - Migration `20261216120013-update-wbd002-sticky-font-auto` set every sticky note's `fontSize` to `auto` (W1 D3).
 - Unknown types and fields are kept as they are.

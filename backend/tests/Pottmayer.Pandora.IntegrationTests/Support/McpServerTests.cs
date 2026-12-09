@@ -303,6 +303,43 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_bends_a_connector_and_turns_line_jumps_on()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W2" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "sticky", key = "a", x = 0, y = 0 },
+                new { type = "sticky", key = "b", x = 600, y = 0 },
+                new { type = "connector", from = new { item = "a" }, to = new { item = "b" }, waypoints = new[] { 400, 300 } },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var connectorId = added.StructuredContent!.Value.GetProperty("ids")[2].GetString();
+        var jumps = await client.CallToolAsync("whiteboards_update_board_settings",
+            new Dictionary<string, object?> { ["boardId"] = boardId, ["lineJumps"] = true });
+        Assert.NotEqual(true, jumps.IsError);
+
+        var read = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId })).StructuredContent!.Value;
+        var connector = read.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("type").GetString() == "connector");
+        Assert.Equal([400d, 300d], connector.GetProperty("waypoints").EnumerateArray().Select(p => p.GetDouble()));
+        Assert.True(read.GetProperty("board").GetProperty("lineJumps").GetBoolean());
+
+        var cleared = await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["changes"] = new object[] { new { id = connectorId, waypoints = Array.Empty<double>() } },
+        });
+        Assert.NotEqual(true, cleared.IsError);
+        read = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId })).StructuredContent!.Value;
+        connector = read.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("type").GetString() == "connector");
+        Assert.False(connector.TryGetProperty("waypoints", out var left) && left.ValueKind != System.Text.Json.JsonValueKind.Null);
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");

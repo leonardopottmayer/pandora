@@ -23,6 +23,8 @@ export interface ExportSource {
   host: EngineHost
   layout: TextLayoutCache
   measure: Measure
+  /** Connectors jump over the ones below them (W2 D4). */
+  lineJumps?: boolean
 }
 
 /** The area around some boxes, with the margin; null when there are none. */
@@ -97,6 +99,7 @@ function envFor(ctx: CanvasRenderingContext2D, source: ExportSource, images: Map
   return {
     ctx, host: source.host, zoom: 1, dpr: 1, lod: false, layout: source.layout, measure: source.measure,
     images: { get: (id: string) => images.get(id) ?? 'broken' },
+    under: source.lineJumps ? (item) => source.items.filter((other) => other.type === item.type && other.z < item.z) : undefined,
   }
 }
 

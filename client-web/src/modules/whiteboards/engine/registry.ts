@@ -17,6 +17,8 @@ export interface DrawEnv {
   lod: boolean
   layout: TextLayoutCache
   measure: Measure
+  /** With line jumps on (W2 D4): the connectors under a connector that it may cross. */
+  under?: (item: BoardItem) => BoardItem[]
 }
 
 export type StyleKey = 'fill' | 'fillOpacity' | 'stroke' | 'fontSize' | 'font' | 'align' | 'valign' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'

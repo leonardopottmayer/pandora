@@ -28,6 +28,8 @@ export interface Route {
 export const ELBOW_GAP = 24
 const BEND_COST = 30
 const CURVE_SAMPLES = 24
+/** Samples of each stretch of a curve bent through waypoints. */
+const BENT_SAMPLES = 12
 
 const SIDES: Record<Side, Point> = { top: { x: 0, y: -1 }, right: { x: 1, y: 0 }, bottom: { x: 0, y: 1 }, left: { x: -1, y: 0 } }
 
@@ -47,6 +49,19 @@ function axis(v: Point): Point {
 }
 
 export const isAttached = (end: ConnectorEnd): end is { item: string; anchor?: Anchor } => 'item' in end
+
+/** A connector's bends (W2 D2): the board points its line passes through, in order. */
+export function waypointsOf(item: BoardItem): Point[] {
+  const flat = item.waypoints
+  if (!Array.isArray(flat)) return []
+  const out: Point[] = []
+  for (let i = 0; i + 1 < flat.length; i += 2) out.push({ x: flat[i] as number, y: flat[i + 1] as number })
+  return out
+}
+
+/** Bends as stored: a flat list, or undefined (the field left out) when there are none. */
+export const flatWaypoints = (points: Point[]): number[] | undefined =>
+  points.length ? points.flatMap((p) => [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100]) : undefined
 
 /** The middle of each side of an item (the shape's own spots when it has them), and their outward directions. */
 export function sidePort(item: BoardItem, side: Side): Port {
@@ -103,8 +118,15 @@ export function port(end: ConnectorEnd, toward: Point, routing: Routing, find: (
   return routing === 'elbow' ? sidePort(item, facingSide(item, toward)) : outlinePort(item, toward)
 }
 
-/** The path between two ports. `boxes` are the end items' boxes, which an elbow goes around. */
-export function route(a: Port, b: Port, routing: Routing, boxes: Rect[]): Route {
+/**
+ * The path between two ports. `boxes` are the end items' boxes, which an elbow goes around; `via` the connector's
+ * waypoints, which the path passes through instead (W2 D3).
+ */
+export function route(a: Port, b: Port, routing: Routing, boxes: Rect[], via: Point[] = []): Route {
+  if (via.length) {
+    const line = routing === 'elbow' ? elbowThrough(a, b, via) : routing === 'curved' ? smoothThrough(a, b, via) : [a.point, ...via, b.point]
+    return { line, curve: null, startDir: unit(sub(line[0], line[1])), endDir: unit(sub(line[line.length - 1], line[line.length - 2])) }
+  }
   if (routing === 'curved') return curved(a, b)
   const line = routing === 'elbow' ? elbow(a, b, boxes) : [a.point, b.point]
   return { line, curve: null, startDir: unit(sub(line[0], line[1])), endDir: unit(sub(line[line.length - 1], line[line.length - 2])) }
@@ -162,6 +184,114 @@ export function elbow(a: Port, b: Port, boxes: Rect[]): Point[] {
   return best ?? fallback
 }
 
+/**
+ * Right angles through the waypoints: leave `a` along its side, then from each point go on the way the line already
+ * runs (turning first when that would go back) and turn once to reach the next. Dragging the middle stretch of a Z
+ * sideways moves just that stretch.
+ */
+function elbowThrough(a: Port, b: Port, via: Point[]): Point[] {
+  const da = a.dir ? axis(a.dir) : axis(sub(via[0], a.point))
+  const db = b.dir ? axis(b.dir) : axis(sub(via[via.length - 1], b.point))
+  const path = [a.point, add(a.point, mul(da, ELBOW_GAP))]
+  let d = da
+  for (const q of [...via, add(b.point, mul(db, ELBOW_GAP))]) {
+    const p = path[path.length - 1]
+    const ahead = d.x !== 0 ? (q.x - p.x) * d.x : (q.y - p.y) * d.y
+    const corner = (d.x !== 0) === ahead >= 0 ? { x: q.x, y: p.y } : { x: p.x, y: q.y }
+    path.push(corner, q)
+    if (dist(corner, q) > 0) d = axis(sub(q, corner))
+    else if (dist(p, corner) > 0) d = axis(sub(corner, p))
+  }
+  path.push(b.point)
+  return simplify(path)
+}
+
+/** A smooth curve through the waypoints (Catmull-Rom), leaving and reaching items along their sides. */
+function smoothThrough(a: Port, b: Port, via: Point[]): Point[] {
+  const points = [a.point, ...via, b.point]
+  const last = points.length - 1
+  const before = a.dir ? sub(a.point, mul(a.dir, dist(a.point, points[1]))) : points[0]
+  const after = b.dir ? sub(b.point, mul(b.dir, dist(b.point, points[last - 1]))) : points[last]
+  const at = (i: number) => (i < 0 ? before : i > last ? after : points[i])
+  const line = [points[0]]
+  for (let i = 0; i < last; i++) {
+    const p = points[i]
+    const q = points[i + 1]
+    const c1 = add(p, mul(sub(q, at(i - 1)), 1 / 6))
+    const c2 = sub(q, mul(sub(at(i + 2), p), 1 / 6))
+    for (let k = 1; k <= BENT_SAMPLES; k++) line.push(bezier([p, c1, c2, q], k / BENT_SAMPLES))
+  }
+  return line
+}
+
+/** A handle to bend a connector by: on a waypoint, or in the middle of a stretch (`axis`: an elbow's stretch moves only along it). */
+export interface BendHandle {
+  at: Point
+  waypoint: number | null
+  axis: 'x' | 'y' | null
+}
+
+/**
+ * The bend handles of a connector (W2): each waypoint, and the middle of each stretch between them (of an elbow, of
+ * each inner run, which drags sideways).
+ */
+export function bendHandles(line: Point[], routing: Routing, via: Point[]): BendHandle[] {
+  const handles: BendHandle[] = via.map((at, i) => ({ at, waypoint: i, axis: null }))
+  if (line.length < 2) return handles
+  if (routing === 'elbow') {
+    // The runs between the two stubs; a line too short to have stubs, all of it.
+    const inner = line.length > 3 ? 2 : 1
+    for (let i = inner; i <= line.length - inner; i++) {
+      const p = line[i - 1]
+      const q = line[i]
+      if (dist(p, q) < 1) continue
+      handles.push({ at: mul(add(p, q), 0.5), waypoint: null, axis: p.y === q.y ? 'y' : 'x' })
+    }
+    return handles
+  }
+  const stops = [line[0], ...via, line[line.length - 1]]
+  for (let i = 1; i < stops.length; i++) {
+    // On a curve, the point of the line halfway between the two stops.
+    const at = routing === 'curved' ? onLine(line, (along(line, stops[i - 1]) + along(line, stops[i])) / 2) : mul(add(stops[i - 1], stops[i]), 0.5)
+    handles.push({ at, waypoint: null, axis: null })
+  }
+  return handles
+}
+
+/** Where a new waypoint goes among the others: in the order they come along the line. */
+export const waypointIndex = (line: Point[], via: Point[], p: Point): number => {
+  const position = along(line, p)
+  return via.filter((w) => along(line, w) < position).length
+}
+
+/** How far along a line its nearest point to `p` is. */
+function along(line: Point[], p: Point): number {
+  let best = Infinity
+  let at = 0
+  let walked = 0
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1]
+    const ab = sub(line[i], a)
+    const len2 = ab.x * ab.x + ab.y * ab.y
+    const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y) / len2)) : 0
+    const d = dist(p, add(a, mul(ab, t)))
+    if (d < best) [best, at] = [d, walked + Math.sqrt(len2) * t]
+    walked += Math.sqrt(len2)
+  }
+  return at
+}
+
+/** The point at a distance along a line. */
+function onLine(line: Point[], distance: number): Point {
+  let left = distance
+  for (let i = 1; i < line.length; i++) {
+    const step = dist(line[i - 1], line[i])
+    if (step >= left && step > 0) return add(line[i - 1], mul(sub(line[i], line[i - 1]), left / step))
+    left -= step
+  }
+  return line[line.length - 1]
+}
+
 /** Drops repeated points and the middle of three in a row on one line. */
 export function simplify(points: Point[]): Point[] {
   const out: Point[] = []
@@ -198,14 +328,28 @@ export function length(points: Point[]): number {
 }
 
 /** The point halfway along a line, by length. */
-export function midpoint(points: Point[]): Point {
-  let left = length(points) / 2
-  for (let i = 1; i < points.length; i++) {
-    const step = dist(points[i - 1], points[i])
-    if (step >= left && step > 0) return add(points[i - 1], mul(sub(points[i], points[i - 1]), left / step))
-    left -= step
+export const midpoint = (points: Point[]): Point => onLine(points, length(points) / 2)
+
+/** Where a line crosses other lines, away from their ends (W2 line jumps). */
+export function crossings(line: Point[], others: Point[][]): Point[] {
+  const found: Point[] = []
+  for (let i = 1; i < line.length; i++) {
+    const p = line[i - 1]
+    const r = sub(line[i], p)
+    for (const other of others) {
+      for (let j = 1; j < other.length; j++) {
+        const q = other[j - 1]
+        const s = sub(other[j], q)
+        const denominator = r.x * s.y - r.y * s.x
+        if (Math.abs(denominator) < 1e-9) continue
+        const qp = sub(q, p)
+        const t = (qp.x * s.y - qp.y * s.x) / denominator
+        const u = (qp.x * r.y - qp.y * r.x) / denominator
+        if (t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6) found.push(add(p, mul(r, t)))
+      }
+    }
   }
-  return points[points.length - 1]
+  return found
 }
 
 /** The distance from a point to a line of segments. */

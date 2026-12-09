@@ -1573,7 +1573,9 @@
       "background": "Background",
       "backgroundTheme": "Follow the theme",
       "setView": "Open on this view",
-      "clearView": "Clear the initial view"
+      "clearView": "Clear the initial view",
+      "lineJumpsOn": "Show line jumps",
+      "lineJumpsOff": "Hide line jumps"
     },
     "export": {
       "title": "Export",
@@ -1689,7 +1691,9 @@
       "text": "Text",
       "lock": "Lock or unlock",
       "copyStyle": "Copy style",
-      "pasteStyle": "Paste style"
+      "pasteStyle": "Paste style",
+      "quickAdd": "Click a side dot of an item: a connected copy (drag it: a connector)",
+      "bend": "Drag the small handles of a selected connector to bend it; double-click a bend to remove it"
     },
     "frame": {
       "title": "Frame title"
@@ -1838,6 +1842,7 @@
       "copyStyle": "Copy style (Ctrl+Alt+C)",
       "pasteStyle": "Paste style (Ctrl+Alt+V)",
       "swapEnds": "Swap ends",
+      "resetPath": "Remove the bends",
       "size": "Size",
       "sizes": {"s": "Small", "m": "Medium", "l": "Large"},
       "proportions": {"square": "Square", "wide": "Wide"},
