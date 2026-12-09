@@ -17,6 +17,6 @@ public sealed class BoardContent : AggregateRoot<Guid>
 
     private BoardContent() { }
 
-    public static BoardContent Create(Guid boardId, TimeProvider timeProvider) =>
-        new() { Id = boardId, Document = BoardDocument.Empty, Version = 1, UpdatedAt = timeProvider.GetUtcNow() };
+    public static BoardContent Create(Guid boardId, TimeProvider timeProvider, string document = BoardDocument.Empty) =>
+        new() { Id = boardId, Document = document, Version = 1, UpdatedAt = timeProvider.GetUtcNow() };
 }

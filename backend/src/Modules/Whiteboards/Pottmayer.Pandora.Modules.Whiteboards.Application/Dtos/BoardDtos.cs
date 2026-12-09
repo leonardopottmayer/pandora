@@ -4,22 +4,37 @@ using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 
-/// <summary>A board in the list, without its document.</summary>
-public sealed record BoardSummaryDto(Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt)
+/// <summary>A board in the list, without its document; <paramref name="HasPicture"/> when the web took one (its thumbnail).</summary>
+public sealed record BoardSummaryDto(
+    Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, bool HasPicture = false)
 {
-    public static BoardSummaryDto From(Board b) => new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt);
+    public static BoardSummaryDto From(Board b) =>
+        new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt, b.PictureStorageKey is not null);
 }
+
+/// <summary>
+/// A template a board can start from: a built-in one (<paramref name="Id"/> its name, as <c>kanban</c>) or one of the
+/// user's (<paramref name="Id"/> the template board's id).
+/// </summary>
+public sealed record BoardTemplateDto(string Id, string Name, bool BuiltIn, int ItemCount, bool HasPicture, DateTimeOffset? UpdatedAt);
+
+/// <summary>
+/// A board's last picture (spec Q6 D1): PNG bytes, the document version it shows and the board's current one, and the
+/// board area it covers (board units).
+/// </summary>
+public sealed record BoardPictureDto(
+    byte[] Content, string ContentType, int PictureVersion, int CurrentVersion, DateTimeOffset TakenAt, double X, double Y, double W, double H);
 
 /// <summary>A board with its document (spec §4) and the version a save must name.</summary>
 public sealed record BoardDto(
     Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, int Version,
-    JsonElement Document)
+    JsonElement Document, string Kind = Board.KindBoard, int? PictureVersion = null)
 {
     public static BoardDto From(Board b, BoardContent c)
     {
         using var document = JsonDocument.Parse(c.Document);
         return new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt, c.Version,
-            document.RootElement.Clone());
+            document.RootElement.Clone(), b.Kind, b.PictureVersion);
     }
 }
 

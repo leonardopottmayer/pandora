@@ -3,7 +3,8 @@ import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
 import type { UploadedImage } from '../engine/host'
 import type { BoardDocument } from '../engine/model'
-import type { BoardDto, BoardSummaryDto, BoardVersionDto } from '../models'
+import type { Rect } from '../engine/geometry'
+import type { BoardDto, BoardSummaryDto, BoardTemplateDto, BoardVersionDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 export const IMAGES = '/api/v1.0/whiteboards/images'
@@ -18,9 +19,32 @@ export async function getBoard(id: string): Promise<BoardDto> {
   return data
 }
 
-export async function createBoard(name: string): Promise<BoardSummaryDto> {
-  const { data } = await apiClient.post<BoardSummaryDto>(BASE, { name })
+/** A new board, empty or a copy of a template (a built-in template's name or one of the user's template ids). */
+export async function createBoard(name: string, templateId?: string): Promise<BoardSummaryDto> {
+  const { data } = await apiClient.post<BoardSummaryDto>(BASE, { name, templateId })
   return data
+}
+
+export async function listTemplates(): Promise<BoardTemplateDto[]> {
+  const { data } = await apiClient.get<BoardTemplateDto[]>('/api/v1.0/whiteboards/templates')
+  return data
+}
+
+/** Copies a board into a new template of the user. */
+export async function saveAsTemplate(id: string, name: string): Promise<BoardSummaryDto> {
+  const { data } = await apiClient.post<BoardSummaryDto>(`${BASE}/${id}/save-as-template`, { name })
+  return data
+}
+
+export const pictureUrl = (id: string): string => `${BASE}/${id}/picture`
+
+/** Keeps the picture the web took of a board (spec Q6 D1): what agents see and the list's thumbnail. */
+export async function uploadPicture(id: string, png: Blob, version: number, area: Rect): Promise<void> {
+  const form = new FormData()
+  form.append('file', png, 'picture.png')
+  form.append('version', String(version))
+  for (const key of ['x', 'y', 'w', 'h'] as const) form.append(key, String(area[key]))
+  await apiClient.put(pictureUrl(id), form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 
 export async function renameBoard(id: string, name: string): Promise<void> {

@@ -1568,7 +1568,45 @@
       "reload": "Reload",
       "bench": "Benchmark board, not saved",
       "showMinimap": "Show the minimap",
-      "hideMinimap": "Hide the minimap"
+      "hideMinimap": "Hide the minimap",
+      "more": "More"
+    },
+    "export": {
+      "title": "Export",
+      "export": "Export",
+      "what": "What",
+      "board": "Whole board",
+      "frame": "Selected frame",
+      "selection": "Selection",
+      "format": "Format",
+      "pdfFrames": "One page per frame, in presenting order (the whole board when it has none).",
+      "scale": "Scale",
+      "transparent": "Transparent background",
+      "empty": "Nothing to export.",
+      "error": "Could not export the board."
+    },
+    "frames": {
+      "title": "Frames",
+      "empty": "No frames yet. Draw one with the frame tool (F).",
+      "untitled": "Untitled",
+      "hint": "Drag to set the presenting order. Double-click to rename."
+    },
+    "present": {
+      "title": "Presenting",
+      "start": "Present (Ctrl+Enter)",
+      "noFrames": "Add frames to present them, one per slide."
+    },
+    "templates": {
+      "title": "Templates",
+      "blank": "Blank board",
+      "create": "Create",
+      "saveAs": "Save as template",
+      "saved": "Template saved. It shows when you create a board.",
+      "editing": "Template",
+      "edit": "Open to edit",
+      "rename": "Rename template",
+      "deleteConfirm": "Delete this template? Boards made from it stay.",
+      "ownHint": "Your own templates show here: open a board and choose Save as template in its menu."
     },
     "images": {
       "uploadError": "Could not upload {{name}}."
@@ -1638,6 +1676,8 @@
       "pan": "Hold and drag to pan",
       "zoom": "Zoom in, out, 100%, fit",
       "snapOff": "Hold while dragging to turn snapping off (and copy)",
+      "export": "Export",
+      "present": "Present the frames",
       "help": "This list"
     },
     "frame": {

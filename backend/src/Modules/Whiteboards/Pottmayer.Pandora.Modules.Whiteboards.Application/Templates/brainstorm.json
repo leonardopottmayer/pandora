@@ -1,0 +1,274 @@
+{
+  "name": {
+    "en": "Brainstorm",
+    "pt-BR": "Brainstorm"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "frame",
+        "key": "f",
+        "x": 0,
+        "y": 0,
+        "w": 1200,
+        "h": 800,
+        "title": "Brainstorm",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "topic",
+        "x": 480,
+        "y": 330,
+        "w": 240,
+        "h": 140,
+        "fill": "blue",
+        "text": "Topic",
+        "parent": "f"
+      },
+      {
+        "type": "sticky",
+        "x": 80,
+        "y": 80,
+        "text": "Idea",
+        "fill": "yellow",
+        "parent": "f",
+        "key": "i0"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i0"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 480,
+        "y": 60,
+        "text": "Idea",
+        "fill": "pink",
+        "parent": "f",
+        "key": "i1"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i1"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 880,
+        "y": 80,
+        "text": "Idea",
+        "fill": "green",
+        "parent": "f",
+        "key": "i2"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i2"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 80,
+        "y": 520,
+        "text": "Idea",
+        "fill": "orange",
+        "parent": "f",
+        "key": "i3"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i3"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 480,
+        "y": 560,
+        "text": "Idea",
+        "fill": "cyan",
+        "parent": "f",
+        "key": "i4"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i4"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 880,
+        "y": 520,
+        "text": "Idea",
+        "fill": "lime",
+        "parent": "f",
+        "key": "i5"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i5"
+        }
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "frame",
+        "key": "f",
+        "x": 0,
+        "y": 0,
+        "w": 1200,
+        "h": 800,
+        "title": "Brainstorm",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "topic",
+        "x": 480,
+        "y": 330,
+        "w": 240,
+        "h": 140,
+        "fill": "blue",
+        "text": "Tema",
+        "parent": "f"
+      },
+      {
+        "type": "sticky",
+        "x": 80,
+        "y": 80,
+        "text": "Ideia",
+        "fill": "yellow",
+        "parent": "f",
+        "key": "i0"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i0"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 480,
+        "y": 60,
+        "text": "Ideia",
+        "fill": "pink",
+        "parent": "f",
+        "key": "i1"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i1"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 880,
+        "y": 80,
+        "text": "Ideia",
+        "fill": "green",
+        "parent": "f",
+        "key": "i2"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i2"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 80,
+        "y": 520,
+        "text": "Ideia",
+        "fill": "orange",
+        "parent": "f",
+        "key": "i3"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i3"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 480,
+        "y": 560,
+        "text": "Ideia",
+        "fill": "cyan",
+        "parent": "f",
+        "key": "i4"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i4"
+        }
+      },
+      {
+        "type": "sticky",
+        "x": 880,
+        "y": 520,
+        "text": "Ideia",
+        "fill": "lime",
+        "parent": "f",
+        "key": "i5"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "topic"
+        },
+        "to": {
+          "item": "i5"
+        }
+      }
+    ]
+  }
+}

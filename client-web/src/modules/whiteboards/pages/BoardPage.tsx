@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Input, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, CompassOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, BlockOutlined, CompassOutlined, EllipsisOutlined, PlayCircleOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
 import { fetchBlob } from '@/lib/api/blob'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { Engine } from '../engine/Engine'
+import { pngScale, renderCanvas } from '../engine/export/export'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardDocument, BoardItem, RichText } from '../engine/model'
@@ -15,10 +16,14 @@ import { alignOf, fontSizeOf } from '../engine/textLayout'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { boardColor } from '../lib/palette'
 import type { BoardDto } from '../models'
-import { IMAGES, uploadImage } from '../services/whiteboards.service'
-import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
+import { IMAGES, uploadImage, uploadPicture } from '../services/whiteboards.service'
+import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
+import { BoardNameModal } from '../components/BoardNameModal'
 import { BoardToolbar } from '../components/BoardToolbar'
+import { ExportDialog } from '../components/ExportDialog'
+import { FramesPanel } from '../components/FramesPanel'
+import { PresentOverlay } from '../components/PresentOverlay'
 import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { StylePanel } from '../components/StylePanel'
 import { RichTextEditor } from '../components/text/RichTextEditor'
@@ -60,13 +65,63 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [shortcuts, setShortcuts] = useState(false)
   const [minimap, setMinimap] = useState(() => localStorage.getItem(MINIMAP_KEY) !== 'off')
   const [titling, setTitling] = useState<{ id: string; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [templating, setTemplating] = useState(false)
+  const [framesOpen, setFramesOpen] = useState(false)
+  const [frames, setFrames] = useState<BoardItem[]>([])
+  const [presenting, setPresenting] = useState<string[] | null>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const saveAsTemplate = useSaveAsTemplate()
+  // The board in the light theme, for exports and pictures: they look the same whoever makes them (spec Q6).
+  const lightHost = useRef<EngineHost | null>(null)
+  // The engine and that host once created, for what renders with them (the export dialog, present mode).
+  const [live, setLive] = useState<{ engine: Engine; light: EngineHost } | null>(null)
+
+  // The picture the web keeps of the board (spec Q6 D1): taken when idle after a save, at most once a minute, and
+  // when leaving the board with one pending.
+  const savedVersion = useRef(board.version)
+  const lastPicture = useRef(0)
+  const pictureDue = useRef(0)
+  const takePicture = useCallback(async () => {
+    window.clearTimeout(pictureDue.current)
+    pictureDue.current = 0
+    const source = engine.current && lightHost.current && engine.current.exportSource('board', lightHost.current)
+    if (!source || bench) return
+    lastPicture.current = Date.now()
+    try {
+      const canvas = await renderCanvas(source, pngScale(source.region, 1, 2048), false, 'preview')
+      const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (png && png.size <= 5 * 1024 * 1024) await uploadPicture(board.id, png, savedVersion.current, source.region)
+    } catch {
+      // A missing picture only makes an agent's view older; the next save tries again.
+    }
+  }, [board.id, bench])
+  const schedulePicture = useCallback(() => {
+    window.clearTimeout(pictureDue.current)
+    const wait = Math.max(3000, lastPicture.current + 60_000 - Date.now())
+    pictureDue.current = window.setTimeout(() => requestIdleCallback(() => void takePicture(), { timeout: 5000 }), wait)
+  }, [takePicture])
+  const onSaved = useCallback((version: number) => {
+    savedVersion.current = version
+    schedulePicture()
+  }, [schedulePicture])
 
   const read = useCallback(() => engine.current?.getDocument() ?? null, [])
-  const { status, changed } = useAutosave(board.id, board.version, read, !bench)
+  const { status, changed } = useAutosave(board.id, board.version, read, !bench, onSaved)
   const onChange = useRef(changed)
   useEffect(() => {
     onChange.current = changed
   }, [changed])
+
+  useEffect(() => {
+    // A board without a picture of its current version (new, or changed by an agent) gets one soon after it opens.
+    if (!bench && board.pictureVersion !== board.version) schedulePicture()
+    return () => {
+      if (pictureDue.current) void takePicture()
+    }
+    // Once per open board.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     let created: Engine | null = null
@@ -87,7 +142,10 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     const host: EngineHost = {
       color: (c) => boardColor(c, dark.current),
       fontFamily: token.fontFamily,
-      onChange: () => onChange.current(),
+      onChange: () => {
+        onChange.current()
+        if (created) setFrames(created.frames())
+      },
       onStateChange: publish,
       openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
       onShortcuts: () => setShortcuts(true),
@@ -111,11 +169,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         created?.select([item.id])
       },
     }
+    lightHost.current = { ...host, color: (c) => boardColor(c, false) }
     const document: BoardDocument = bench ? generateBoard(bench) : board.document
     const started = performance.now()
     created = new Engine(container.current!, host, document)
     if (bench) console.info(`[whiteboards] ${bench} items opened in ${Math.round(performance.now() - started)} ms`)
     engine.current = created
+    setFrames(created.frames())
+    setLive({ engine: created, light: lightHost.current })
     created.select([])
     created.focus()
     return () => created.destroy()
@@ -124,9 +185,61 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   }, [])
 
   useEffect(() => {
-    engine.current?.setMinimap(minimap)
+    engine.current?.setMinimap(minimap && !presenting)
     localStorage.setItem(MINIMAP_KEY, minimap ? 'on' : 'off')
-  }, [minimap])
+  }, [minimap, presenting])
+
+  // Present mode lives as long as full screen does: Esc or the browser's own exit end both.
+  useEffect(() => {
+    if (!presenting) return
+    const onFullscreen = () => !document.fullscreenElement && setPresenting(null)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => document.removeEventListener('fullscreenchange', onFullscreen)
+  }, [presenting])
+
+  function present() {
+    const e = engine.current
+    const ids = e?.frames().map((f) => f.id) ?? []
+    if (!e || !ids.length) return
+    e.select([])
+    setFramesOpen(false)
+    setPresenting(ids)
+    void stage.current?.requestFullscreen?.().catch(() => {})
+  }
+
+  function stopPresenting() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    setPresenting(null)
+    engine.current?.fit()
+    engine.current?.focus()
+  }
+
+  // Ctrl+Shift+E exports, Ctrl+Enter presents; not while typing in a field or the text editor.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName))
+      if (typing || presenting || !(e.ctrlKey || e.metaKey)) return
+      if (e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault()
+        setExporting(true)
+      } else if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault()
+        present()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  async function submitTemplate(templateName: string) {
+    try {
+      await saveAsTemplate.mutateAsync({ id: board.id, name: templateName })
+      message.success(t('whiteboards.templates.saved'))
+      setTemplating(false)
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.boards.saveError')))
+    }
+  }
 
   useEffect(() => {
     dark.current = isDark
@@ -190,7 +303,20 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           {name}
         </Typography.Text>
         <SaveLabel status={bench ? null : status} />
+        {board.kind === 'template' && <Typography.Text type="secondary" className="shrink-0 text-xs">{t('whiteboards.templates.editing')}</Typography.Text>}
         <div className="ml-auto flex items-center gap-1">
+          <Tooltip title={frames.length ? t('whiteboards.present.start') : t('whiteboards.present.noFrames')}>
+            <Button type="text" icon={<PlayCircleOutlined />} aria-label={t('whiteboards.present.start')} disabled={!frames.length} onClick={present} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.frames.title')}>
+            <Button
+              type={framesOpen ? 'primary' : 'text'}
+              icon={<BlockOutlined />}
+              aria-label={t('whiteboards.frames.title')}
+              aria-pressed={framesOpen}
+              onClick={() => setFramesOpen((o) => !o)}
+            />
+          </Tooltip>
           <Tooltip title={t('whiteboards.board.undo')}>
             <Button type="text" icon={<UndoOutlined />} aria-label={t('whiteboards.board.undo')} disabled={!state?.canUndo} onClick={() => engine.current?.undo()} />
           </Tooltip>
@@ -211,6 +337,18 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           >
             <Button type="text" className="w-16">{Math.round((state?.zoom ?? 1) * 100)}%</Button>
           </Dropdown>
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{
+              items: [
+                { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
+                { key: 'template', label: t('whiteboards.templates.saveAs'), disabled: !!bench, onClick: () => setTemplating(true) },
+              ],
+            }}
+          >
+            <Button type="text" icon={<EllipsisOutlined />} aria-label={t('whiteboards.board.more')} />
+          </Dropdown>
         </div>
       </div>
 
@@ -223,8 +361,18 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         />
       )}
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
         <div ref={container} className="absolute inset-0" aria-label={t('whiteboards.board.canvas')} role="application" />
+        {presenting && live && (
+          <PresentOverlay
+            engine={live.engine}
+            frames={presenting}
+            onExit={stopPresenting}
+            openLink={(href) => window.open(href, '_blank', 'noopener,noreferrer')}
+          />
+        )}
+        {!presenting && (
+        <>
         <BoardToolbar
           tool={state?.tool ?? 'select'}
           shape={state?.shape ?? 'basic.rectangle'}
@@ -248,6 +396,18 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onClick={() => setMinimap((on) => !on)}
           />
         </Tooltip>
+        {framesOpen && (
+          <FramesPanel
+            frames={frames}
+            onOrder={(ids) => engine.current?.setFrameOrder(ids)}
+            onShow={(frameId) => {
+              engine.current?.showFrame(frameId)
+              engine.current?.select([frameId])
+            }}
+            onRename={(frameId, title) => engine.current?.setTitle(frameId, title.slice(0, 200))}
+            onClose={() => setFramesOpen(false)}
+          />
+        )}
         {state?.tool === 'pen' && (
           <StylePanel
             tool
@@ -327,7 +487,27 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onDone={finishEdit}
           />
         )}
+        </>
+        )}
       </div>
+      <ExportDialog
+        open={exporting}
+        engine={live?.engine ?? null}
+        host={live?.light ?? null}
+        boardName={name}
+        onClose={() => {
+          setExporting(false)
+          engine.current?.focus()
+        }}
+      />
+      <BoardNameModal
+        open={templating}
+        title={t('whiteboards.templates.saveAs')}
+        initialName={name}
+        saving={saveAsTemplate.isPending}
+        onSubmit={(templateName) => void submitTemplate(templateName)}
+        onClose={() => setTemplating(false)}
+      />
     </div>
   )
 }

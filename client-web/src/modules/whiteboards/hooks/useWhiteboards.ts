@@ -22,7 +22,15 @@ function useBoardsMutation<V, R>(fn: (vars: V) => Promise<R>) {
   return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: whiteboardKeys.all }) })
 }
 
-export const useCreateBoard = () => useBoardsMutation((name: string) => service.createBoard(name))
+export const useCreateBoard = () =>
+  useBoardsMutation(({ name, templateId }: { name: string; templateId?: string }) => service.createBoard(name, templateId))
+
+export function useTemplates(enabled: boolean) {
+  return useQuery({ queryKey: whiteboardKeys.templates(), queryFn: service.listTemplates, enabled })
+}
+
+export const useSaveAsTemplate = () =>
+  useBoardsMutation(({ id, name }: { id: string; name: string }) => service.saveAsTemplate(id, name))
 export const useRenameBoard = () => useBoardsMutation(({ id, name }: { id: string; name: string }) => service.renameBoard(id, name))
 export const useSetBoardArchived = () =>
   useBoardsMutation(({ id, archived }: { id: string; archived: boolean }) => service.setBoardArchived(id, archived))

@@ -1568,7 +1568,45 @@
       "reload": "Recarregar",
       "bench": "Quadro de teste de desempenho, não é salvo",
       "showMinimap": "Mostrar o minimapa",
-      "hideMinimap": "Esconder o minimapa"
+      "hideMinimap": "Esconder o minimapa",
+      "more": "Mais"
+    },
+    "export": {
+      "title": "Exportar",
+      "export": "Exportar",
+      "what": "O quê",
+      "board": "Quadro inteiro",
+      "frame": "Moldura selecionada",
+      "selection": "Seleção",
+      "format": "Formato",
+      "pdfFrames": "Uma página por moldura, na ordem de apresentação (o quadro inteiro quando não há molduras).",
+      "scale": "Escala",
+      "transparent": "Fundo transparente",
+      "empty": "Nada para exportar.",
+      "error": "Não foi possível exportar o quadro."
+    },
+    "frames": {
+      "title": "Molduras",
+      "empty": "Nenhuma moldura ainda. Desenhe uma com a ferramenta de moldura (F).",
+      "untitled": "Sem título",
+      "hint": "Arraste para definir a ordem de apresentação. Clique duas vezes para renomear."
+    },
+    "present": {
+      "title": "Apresentando",
+      "start": "Apresentar (Ctrl+Enter)",
+      "noFrames": "Adicione molduras para apresentá-las, uma por slide."
+    },
+    "templates": {
+      "title": "Modelos",
+      "blank": "Quadro em branco",
+      "create": "Criar",
+      "saveAs": "Salvar como modelo",
+      "saved": "Modelo salvo. Ele aparece ao criar um quadro.",
+      "editing": "Modelo",
+      "edit": "Abrir para editar",
+      "rename": "Renomear modelo",
+      "deleteConfirm": "Excluir este modelo? Os quadros feitos com ele continuam.",
+      "ownHint": "Seus próprios modelos aparecem aqui: abra um quadro e escolha Salvar como modelo no menu dele."
     },
     "images": {
       "uploadError": "Não foi possível enviar {{name}}."
@@ -1638,6 +1676,8 @@
       "pan": "Segure e arraste para mover o quadro",
       "zoom": "Aproximar, afastar, 100%, ajustar",
       "snapOff": "Segure ao arrastar para desligar o alinhamento automático (e copiar)",
+      "export": "Exportar",
+      "present": "Apresentar as molduras",
       "help": "Esta lista"
     },
     "frame": {

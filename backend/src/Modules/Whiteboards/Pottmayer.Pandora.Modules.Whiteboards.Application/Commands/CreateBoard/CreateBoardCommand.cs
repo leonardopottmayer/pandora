@@ -5,8 +5,9 @@ using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 
-public sealed record CreateBoardInput(Guid UserId, string Name);
+/// <param name="TemplateId">A built-in template's name (as <c>kanban</c>) or the id of one of the user's templates.</param>
+public sealed record CreateBoardInput(Guid UserId, string Name, string? TemplateId = null);
 
-/// <summary>Creates an empty board.</summary>
+/// <summary>Creates a board, empty or with a copy of a template's document.</summary>
 [RequiresPermission(WhiteboardsPermissions.Boards.Create)]
 public sealed class CreateBoardCommand(CreateBoardInput input) : CommandBase<CreateBoardInput, BoardDto>(input);

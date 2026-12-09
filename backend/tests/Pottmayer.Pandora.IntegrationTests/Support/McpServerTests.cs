@@ -263,6 +263,45 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
+    {
+        var key = await CreateKeyAsync("full");
+        var client = await ConnectAsync(key);
+        var templates = await client.CallToolAsync("whiteboards_list_templates");
+        Assert.Contains(templates.StructuredContent!.Value.EnumerateArray(), t => t.GetProperty("id").GetString() == "retrospective");
+        var board = await client.CallToolAsync("whiteboards_create_board",
+            new Dictionary<string, object?> { ["name"] = "Retro", ["templateId"] = "retrospective" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var read = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        var frame = read.StructuredContent!.Value.GetProperty("items").EnumerateArray().First(i => i.GetProperty("type").GetString() == "frame");
+
+        var none = await client.CallToolAsync("whiteboards_get_board_picture", new Dictionary<string, object?> { ["id"] = boardId });
+        Assert.True(none.IsError);
+
+        // The web takes the picture: 1 px a board unit, the area starting at (-40, -40).
+        var http = factory.CreateClient();
+        http.DefaultRequestHeaders.Add("X-Api-Key", key);
+        using var image = new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32>(2000, 900);
+        using var bytes = new MemoryStream();
+        SixLabors.ImageSharp.ImageExtensions.SaveAsPng(image, bytes);
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(bytes.ToArray());
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+        form.Add(file, "file", "picture.png");
+        foreach (var (k, v) in new[] { ("version", "1"), ("x", "-40"), ("y", "-40"), ("w", "2000"), ("h", "900") })
+            form.Add(new StringContent(v), k);
+        Assert.Equal(HttpStatusCode.OK, (await http.PutAsync($"/api/v1/whiteboards/boards/{boardId}/picture", form)).StatusCode);
+
+        var whole = await client.CallToolAsync("whiteboards_get_board_picture", new Dictionary<string, object?> { ["id"] = boardId });
+        Assert.NotEqual(true, whole.IsError);
+        Assert.Equal("image/png", Assert.IsType<ImageContentBlock>(whole.Content[0]).MimeType);
+        var part = await client.CallToolAsync("whiteboards_get_board_picture",
+            new Dictionary<string, object?> { ["id"] = boardId, ["frameId"] = frame.GetProperty("id").GetString() });
+        var cut = SixLabors.ImageSharp.Image.Identify(Assert.IsType<ImageContentBlock>(part.Content[0]).DecodedData.ToArray());
+        Assert.Equal((600, 800), (cut.Width, cut.Height));
+    }
+
+    [Fact]
     public async Task Whiteboards_tools_draw_change_and_read_items_as_text()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

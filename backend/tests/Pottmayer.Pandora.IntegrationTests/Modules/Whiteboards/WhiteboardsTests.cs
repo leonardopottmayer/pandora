@@ -139,6 +139,78 @@ public sealed class WhiteboardsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{ImagesUrl}/{image.Id}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Start_a_board_from_a_template_and_save_one()
+    {
+        await AuthAsync("wbd-templates");
+        var builtIn = await TemplatesAsync();
+        Assert.Equal(["brainstorm", "flowchart", "kanban", "retrospective", "weekly-plan"], builtIn.Select(t => t.Id));
+        Assert.All(builtIn, t => Assert.True(t.BuiltIn && t.ItemCount > 0));
+
+        var kanban = await CreateFromAsync("Sprint", "kanban");
+        Assert.Equal(builtIn.Single(t => t.Id == "kanban").ItemCount, kanban.ItemCount);
+        Assert.Equal(kanban.ItemCount, kanban.Document.GetProperty("items").GetArrayLength());
+
+        var saved = await _client.PostAsJsonAsync($"{Url}/{kanban.Id}/save-as-template", new { name = "My kanban" });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var template = (await saved.Content.ReadFromJsonAsync<Envelope<SummaryNode>>())!.Data;
+
+        // A template stays out of the board list and shows among the templates, after the built-in ones.
+        Assert.DoesNotContain(await ListAsync(""), b => b.Id == template.Id);
+        var all = await TemplatesAsync();
+        Assert.Equal((template.Id.ToString(), false), (all[^1].Id, all[^1].BuiltIn));
+
+        var copy = await CreateFromAsync("Sprint 2", template.Id.ToString());
+        Assert.Equal(kanban.ItemCount, copy.ItemCount);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await _client.PostAsJsonAsync(Url, new { name = "x", templateId = "nope" })).StatusCode);
+        // A board is not a template.
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await _client.PostAsJsonAsync(Url, new { name = "x", templateId = kanban.Id.ToString() })).StatusCode);
+
+        await AuthAsync("wbd-templates-intruder");
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await _client.PostAsJsonAsync(Url, new { name = "x", templateId = template.Id.ToString() })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Keep_the_picture_the_web_takes()
+    {
+        await AuthAsync("wbd-picture");
+        var board = await CreateAsync("Seen");
+        Assert.False((await ListAsync("")).Single(b => b.Id == board.Id).HasPicture);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/{board.Id}/picture")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await PutPictureAsync(board.Id, Png(400, 200))).StatusCode);
+        Assert.True((await ListAsync("")).Single(b => b.Id == board.Id).HasPicture);
+        var picture = await _client.GetAsync($"{Url}/{board.Id}/picture");
+        Assert.Equal("image/png", picture.Content.Headers.ContentType!.MediaType);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutPictureAsync(board.Id, Png(3000, 100))).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutPictureAsync(board.Id, [1, 2, 3])).StatusCode);
+    }
+
+    private async Task<HttpResponseMessage> PutPictureAsync(Guid id, byte[] content)
+    {
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(content);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        form.Add(file, "file", "picture.png");
+        foreach (var (k, v) in new[] { ("version", "1"), ("x", "0"), ("y", "0"), ("w", "800"), ("h", "400") })
+            form.Add(new StringContent(v), k);
+        return await _client.PutAsync($"{Url}/{id}/picture", form);
+    }
+
+    private async Task<IReadOnlyList<TemplateNode>> TemplatesAsync() =>
+        (await _client.GetFromJsonAsync<Envelope<IReadOnlyList<TemplateNode>>>("/api/v1/whiteboards/templates"))!.Data;
+
+    private async Task<BoardNode> CreateFromAsync(string name, string templateId)
+    {
+        var response = await _client.PostAsJsonAsync(Url, new { name, templateId });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<Envelope<BoardNode>>())!.Data;
+    }
+
     private static byte[] Png(int width, int height)
     {
         using var image = new Image<Rgba32>(width, height, new Rgba32(30, 120, 200));
@@ -180,7 +252,9 @@ public sealed class WhiteboardsTests : IAsyncLifetime
 
     private sealed record BoardNode(Guid Id, string Name, int ItemCount, int Version, JsonElement Document);
 
-    private sealed record SummaryNode(Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset? UpdatedAt);
+    private sealed record SummaryNode(Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset? UpdatedAt, bool HasPicture);
+
+    private sealed record TemplateNode(string Id, string Name, bool BuiltIn, int ItemCount);
 
     private sealed record VersionNode(int Version);
 

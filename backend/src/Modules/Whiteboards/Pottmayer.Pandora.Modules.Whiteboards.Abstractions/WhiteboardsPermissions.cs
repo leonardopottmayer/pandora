@@ -21,4 +21,16 @@ public static class WhiteboardsPermissions
         public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
+
+    /// <summary>
+    /// Templates (spec Q6): listing them and saving a board as one. A template is a board, so it is renamed, edited and
+    /// deleted with the <see cref="Boards"/> permissions.
+    /// </summary>
+    public static class Templates
+    {
+        public const string Resource = "templates";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+    }
 }

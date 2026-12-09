@@ -1,12 +1,17 @@
 using Asp.Versioning;
+using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.BoardPicture;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.Templates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SaveBoardContent;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SetBoardArchived;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardPicture;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoards;
 using Pottmayer.Pandora.Modules.Whiteboards.Presentation.Requests;
@@ -39,7 +44,7 @@ public sealed class WhiteboardsController(
     [HttpPost]
     [ProducesEnvelope<BoardDto>]
     public async Task<IActionResult> CreateAsync(CreateBoardRequest r, CancellationToken ct)
-        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name)), ct)).ToActionResult(errorMapper);
+        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("{id:guid}")]
     [ProducesEnvelope<BoardDto>]
@@ -68,6 +73,49 @@ public sealed class WhiteboardsController(
     public async Task<IActionResult> SaveContentAsync(Guid id, SaveBoardContentRequest r, CancellationToken ct)
         => (await sender.Send(new SaveBoardContentCommand(new SaveBoardContentInput(UserId, id, r.Document.GetRawText(), r.Version)), ct))
             .ToActionResult(errorMapper);
+
+    /// <summary>Copies the board into a new template (spec Q6).</summary>
+    [HttpPost("{id:guid}/save-as-template")]
+    [ProducesEnvelope<BoardSummaryDto>]
+    public async Task<IActionResult> SaveAsTemplateAsync(Guid id, SaveAsTemplateRequest r, CancellationToken ct)
+        => (await sender.Send(new SaveAsTemplateCommand(new SaveAsTemplateInput(UserId, id, r.Name)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>
+    /// The picture the web took (spec Q6 D1): a PNG of at most 2048 px and 5 MB, the document version it shows and the
+    /// board area it covers.
+    /// </summary>
+    [HttpPut("{id:guid}/picture")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    [ProducesEnvelope<bool>]
+    public async Task<IActionResult> SetPictureAsync(
+        Guid id, IFormFile file, [FromForm] int version, [FromForm] double x, [FromForm] double y, [FromForm] double w,
+        [FromForm] double h, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms, ct);
+        return (await sender.Send(new SetBoardPictureCommand(new SetBoardPictureInput(UserId, id, ms.ToArray(), version, x, y, w, h)), ct))
+            .ToActionResult(errorMapper);
+    }
+
+    /// <summary>The board's last picture (its thumbnail in the list).</summary>
+    [HttpGet("{id:guid}/picture")]
+    [ProducesResponseType<Stream>(StatusCodes.Status200OK, "image/png")]
+    public async Task<IActionResult> GetPictureAsync(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new GetBoardPictureQuery(new GetBoardPictureInput(UserId, id)), ct);
+        if (result.IsFailure)
+        {
+            var error = result.Errors[0];
+            return StatusCode(errorMapper.MapToStatusCode(error.Type), errorMapper.Map(error));
+        }
+
+        // A new picture replaces it under the same address: the browser asks again each time.
+        Response.Headers.CacheControl = "private, no-cache";
+        Response.Headers.ContentDisposition = new ContentDisposition { Inline = true, FileName = "picture.png" }.ToString();
+        return File(result.Value!.Content, result.Value.ContentType);
+    }
 
     [HttpDelete("{id:guid}")]
     [ProducesEnvelope<bool>]

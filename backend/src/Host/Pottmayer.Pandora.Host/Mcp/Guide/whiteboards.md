@@ -95,6 +95,8 @@ inside.
   of the same call by `parent: "<key>"`. A group needs at least one member. In `whiteboards_update_items`, `parent`
   moves an item into a frame or group, and an empty `parent` takes it out.
 - Moving a frame (`x`, `y` in `whiteboards_update_items`) moves what it holds.
+- A frame's `order` (a number) is its place in present mode and in a PDF export: lowest first. Frames without
+  one present by position, top to bottom, then left to right.
 - Deleting a frame or group deletes what it holds, and their connectors.
 - A frame has no parent; a connector's parent can only be a group.
 
@@ -122,6 +124,24 @@ its `name`.
 A pen stroke is `{ "type": "pen", "x", "y", "w", "h", "points": [x0, y0, x1, y1, ...], "stroke": "blue",
 "strokeWidth": "m" }`: the points are fractions of the box, from 0 to 1, so resizing the box scales the stroke.
 `whiteboards_get_board` shows how many points a stroke has, not the points.
+
+## Pictures
+
+`whiteboards_get_board_picture` shows how the board looks, as an image; with `frameId`, only that frame.
+It is the last picture the web app took, a little after the user's edits, so:
+
+- A board never opened in the web app has none: read it with `whiteboards_get_board` instead.
+- What you just added is not in it until the user opens the board again. The text with the picture
+  names the version it shows and says when the board has changed since.
+
+Use it to check a layout the user drew; to check your own items, read them back.
+
+## Templates
+
+`whiteboards_list_templates` lists the built-in templates (`brainstorm`, `retrospective`, `kanban`,
+`weekly-plan`, `flowchart`) and the user's own. `whiteboards_create_board` with `templateId` starts a
+board as a copy of one; `whiteboards_save_as_template` keeps a board as a new template. A user's
+template is a board: rename or delete it with the board tools.
 
 ## Laying out neatly
 

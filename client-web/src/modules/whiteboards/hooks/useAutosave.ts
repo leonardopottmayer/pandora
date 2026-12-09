@@ -12,7 +12,13 @@ const RETRY = 5000
  * Saves the board 1.5 s after the last change, one save at a time (spec §3). A stale version stops saving and
  * reports a conflict; the page offers a reload. Closing the page sends the last change with keepalive.
  */
-export function useAutosave(boardId: string, initialVersion: number, read: () => BoardDocument | null, enabled: boolean) {
+export function useAutosave(
+  boardId: string,
+  initialVersion: number,
+  read: () => BoardDocument | null,
+  enabled: boolean,
+  onSaved: (version: number) => void = () => {},
+) {
   const [status, setStatus] = useState<SaveStatus>('saved')
   const version = useRef(initialVersion)
   const dirty = useRef(false)
@@ -33,6 +39,7 @@ export function useAutosave(boardId: string, initialVersion: number, read: () =>
     try {
       version.current = (await saveContent(boardId, document, version.current)).version
       setStatus(dirty.current ? 'unsaved' : 'saved')
+      onSaved(version.current)
     } catch (err) {
       dirty.current = true
       if (err instanceof ApiResponseError && err.code === 'Whiteboards.VersionConflict') {
@@ -46,7 +53,7 @@ export function useAutosave(boardId: string, initialVersion: number, read: () =>
       saving.current = false
     }
     if (dirty.current && !stopped.current) timer.current = window.setTimeout(() => again.current(), DELAY)
-  }, [boardId, read])
+  }, [boardId, read, onSaved])
 
   useEffect(() => {
     again.current = () => void save()

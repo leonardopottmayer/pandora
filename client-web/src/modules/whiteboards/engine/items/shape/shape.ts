@@ -11,18 +11,19 @@ export const shapeType: ItemTypeDefinition = {
     const { ctx } = env
     const style = (item.style ?? {}) as { fill?: string; stroke?: string }
     const definition = shapeOf(item.shape)
-    const path = new Path2D()
-    if (definition) definition.outline(path, item.w, item.h)
-    else path.rect(0, 0, item.w, item.h)
+    // Drawn on the context itself, not a Path2D, so the SVG export (export/svgContext.ts) sees the outline.
+    ctx.beginPath()
+    if (definition) definition.outline(ctx, item.w, item.h)
+    else ctx.rect(0, 0, item.w, item.h)
     ctx.fillStyle = env.host.color(style.fill ?? 'white')
-    ctx.fill(path)
+    ctx.fill()
     // A hairline under 2 px on screen is noise when zoomed out.
     if (!env.lod || STROKE * env.zoom >= 2) {
       ctx.lineWidth = STROKE
       ctx.lineJoin = 'round'
       ctx.strokeStyle = env.host.color(style.stroke ?? 'gray')
       if (!definition) ctx.setLineDash([6, 4])
-      ctx.stroke(path)
+      ctx.stroke()
       ctx.setLineDash([])
     }
     drawText(item, shapeType.textBox(item)!, style.fill ?? 'white', env)

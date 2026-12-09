@@ -11,8 +11,8 @@ export interface DrawEnv {
   zoom: number
   /** Device pixels per CSS pixel. */
   dpr: number
-  /** Decoded images, by id (spec Q5). */
-  images: ImageCache
+  /** Decoded images, by id (spec Q5): the board's cache, or the ones an export loaded. */
+  images: Pick<ImageCache, 'get'>
   /** Zoomed far out: draw cheap (text as bars, no shadows). */
   lod: boolean
   layout: TextLayoutCache

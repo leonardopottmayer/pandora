@@ -9,4 +9,7 @@ public interface IBoardRepository : IStandardRepository<Board, Guid>
 
     /// <summary>The user's boards, active or archived, the last edited first.</summary>
     Task<IReadOnlyList<Board>> ListForUserAsync(Guid userId, bool archived, CancellationToken ct = default);
+
+    /// <summary>The user's own templates, the last edited first.</summary>
+    Task<IReadOnlyList<Board>> ListTemplatesForUserAsync(Guid userId, CancellationToken ct = default);
 }

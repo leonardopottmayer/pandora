@@ -23,6 +23,15 @@ public static class BoardErrors
         Error.NotFound("Whiteboards.ItemNotFound", $"The board has no item {id}.",
             new Dictionary<string, object?> { ["id"] = id });
 
+    public static Error TemplateNotFound =>
+        Error.NotFound("Whiteboards.TemplateNotFound", "The template was not found.");
+
+    public static Error NoPicture =>
+        Error.NotFound("Whiteboards.NoPicture", "The board has no picture yet: open it in the web app once, and it takes one.");
+
+    public static Error InvalidPicture =>
+        Error.Validation("Whiteboards.InvalidPicture", "The picture must be a PNG of at most 2048 pixels a side and 5 MB.");
+
     public static Error ImageNotFound =>
         Error.NotFound("Whiteboards.ImageNotFound", "The image was not found.");
 

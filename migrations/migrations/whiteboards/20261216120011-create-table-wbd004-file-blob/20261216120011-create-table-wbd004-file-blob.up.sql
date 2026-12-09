@@ -1,4 +1,4 @@
--- 20261216120004-create-table-wbd004-file-blob.up.sql
+-- 20261216120011-create-table-wbd004-file-blob.up.sql
 
 -- The blob store behind the module's IFileStorage (DatabaseFileStorage): the bytes of images (wbd003) and their
 -- previews. The row id is the storage key they point at.

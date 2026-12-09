@@ -1,0 +1,158 @@
+{
+  "name": {
+    "en": "Kanban",
+    "pt-BR": "Kanban"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "frame",
+        "key": "f0",
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "To do",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "f1",
+        "x": 440,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "Doing",
+        "order": 2,
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "f2",
+        "x": 880,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "Done",
+        "order": 3,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 60,
+        "text": "Task",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 320,
+        "text": "Task",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 580,
+        "text": "Task",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 540,
+        "y": 60,
+        "text": "Task",
+        "fill": "orange",
+        "parent": "f1"
+      },
+      {
+        "type": "sticky",
+        "x": 980,
+        "y": 60,
+        "text": "Task",
+        "fill": "green",
+        "parent": "f2"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "frame",
+        "key": "f0",
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "A fazer",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "f1",
+        "x": 440,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "Fazendo",
+        "order": 2,
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "f2",
+        "x": 880,
+        "y": 0,
+        "w": 400,
+        "h": 900,
+        "title": "Feito",
+        "order": 3,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 60,
+        "text": "Tarefa",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 320,
+        "text": "Tarefa",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 580,
+        "text": "Tarefa",
+        "fill": "yellow",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 540,
+        "y": 60,
+        "text": "Tarefa",
+        "fill": "orange",
+        "parent": "f1"
+      },
+      {
+        "type": "sticky",
+        "x": 980,
+        "y": 60,
+        "text": "Tarefa",
+        "fill": "green",
+        "parent": "f2"
+      }
+    ]
+  }
+}

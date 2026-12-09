@@ -205,13 +205,7 @@ export class Renderer {
   }
 
   private drawItem(item: BoardItem, env: DrawEnv) {
-    const { ctx } = env
-    ctx.save()
-    ctx.translate(item.x + item.w / 2, item.y + item.h / 2)
-    if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180)
-    ctx.translate(-item.w / 2, -item.h / 2)
-    itemType(item.type).draw(item.id === this.editing ? { ...item, [textKeyOf(item)]: [] } : item, env)
-    ctx.restore()
+    drawItem(item.id === this.editing ? { ...item, [textKeyOf(item)]: [] } : item, env)
   }
 
   /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */
@@ -240,6 +234,17 @@ export class Renderer {
       ctx, host: this.host, zoom: view.zoom, dpr: this.dpr, images: this.images, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure,
     }
   }
+}
+
+/** Draws an item in its place: the context is moved and turned into the item's frame first. */
+export function drawItem(item: BoardItem, env: DrawEnv): void {
+  const { ctx } = env
+  ctx.save()
+  ctx.translate(item.x + item.w / 2, item.y + item.h / 2)
+  if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180)
+  ctx.translate(-item.w / 2, -item.h / 2)
+  itemType(item.type).draw(item, env)
+  ctx.restore()
 }
 
 function layer(container: HTMLElement): HTMLCanvasElement {

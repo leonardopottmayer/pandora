@@ -1,0 +1,174 @@
+{
+  "name": {
+    "en": "Retrospective",
+    "pt-BR": "Retrospectiva"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "frame",
+        "key": "f0",
+        "x": 0,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "Went well",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 40,
+        "y": 60,
+        "text": "",
+        "fill": "green",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 300,
+        "y": 60,
+        "text": "",
+        "fill": "green",
+        "parent": "f0"
+      },
+      {
+        "type": "frame",
+        "key": "f1",
+        "x": 640,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "To improve",
+        "order": 2,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 680,
+        "y": 60,
+        "text": "",
+        "fill": "pink",
+        "parent": "f1"
+      },
+      {
+        "type": "sticky",
+        "x": 940,
+        "y": 60,
+        "text": "",
+        "fill": "pink",
+        "parent": "f1"
+      },
+      {
+        "type": "frame",
+        "key": "f2",
+        "x": 1280,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "Actions",
+        "order": 3,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 1320,
+        "y": 60,
+        "text": "",
+        "fill": "blue",
+        "parent": "f2"
+      },
+      {
+        "type": "sticky",
+        "x": 1580,
+        "y": 60,
+        "text": "",
+        "fill": "blue",
+        "parent": "f2"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "frame",
+        "key": "f0",
+        "x": 0,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "O que foi bem",
+        "order": 1,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 40,
+        "y": 60,
+        "text": "",
+        "fill": "green",
+        "parent": "f0"
+      },
+      {
+        "type": "sticky",
+        "x": 300,
+        "y": 60,
+        "text": "",
+        "fill": "green",
+        "parent": "f0"
+      },
+      {
+        "type": "frame",
+        "key": "f1",
+        "x": 640,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "O que melhorar",
+        "order": 2,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 680,
+        "y": 60,
+        "text": "",
+        "fill": "pink",
+        "parent": "f1"
+      },
+      {
+        "type": "sticky",
+        "x": 940,
+        "y": 60,
+        "text": "",
+        "fill": "pink",
+        "parent": "f1"
+      },
+      {
+        "type": "frame",
+        "key": "f2",
+        "x": 1280,
+        "y": 0,
+        "w": 600,
+        "h": 800,
+        "title": "Ações",
+        "order": 3,
+        "fill": "white"
+      },
+      {
+        "type": "sticky",
+        "x": 1320,
+        "y": 60,
+        "text": "",
+        "fill": "blue",
+        "parent": "f2"
+      },
+      {
+        "type": "sticky",
+        "x": 1580,
+        "y": 60,
+        "text": "",
+        "fill": "blue",
+        "parent": "f2"
+      }
+    ]
+  }
+}

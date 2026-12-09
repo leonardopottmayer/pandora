@@ -1,13 +1,17 @@
 using System.ComponentModel;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SetBoardArchived;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.Templates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardPicture;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoards;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.Templates;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -23,7 +27,7 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_list_boards", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Lists the user's whiteboards, the last edited first. Archived boards only when archived is true.")]
+    [Description("Lists the user's whiteboards, the last edited first (templates are not listed: whiteboards_list_templates). Archived boards only when archived is true.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
     public async Task<IReadOnlyList<BoardSummaryDto>> ListAsync(bool archived = false, CancellationToken ct = default) =>
         (await sender.Send(new GetBoardsQuery(new GetBoardsInput(UserId, archived)), ct)).Unwrap();
@@ -35,13 +39,44 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardItemsQuery(new GetBoardItemsInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_create_board", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates an empty whiteboard. Returns its id (the document comes back empty).")]
+    [Description("Creates a whiteboard, empty or from a template (templateId from whiteboards_list_templates). Returns its id.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Create)]
-    public async Task<BoardSummaryDto> CreateAsync(string name, CancellationToken ct = default)
+    public async Task<BoardSummaryDto> CreateAsync(string name, string? templateId = null, CancellationToken ct = default)
     {
-        var board = (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name)), ct)).Unwrap();
+        var board = (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId)), ct)).Unwrap();
         return new BoardSummaryDto(board.Id, board.Name, board.Archived, board.ItemCount, board.CreatedAt, board.UpdatedAt);
     }
+
+    [McpServerTool(Name = "whiteboards_get_board_picture", ReadOnly = true, OpenWorld = false)]
+    [Description("A picture of the board (PNG), or of one frame of it (frameId), to see how it looks. It is the last one the web app took, after the user's edits: the text says which document version it shows; when the board changed since, it may be out of date. Fails when the board was never opened in the web app.")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
+    public async Task<IEnumerable<ContentBlock>> GetPictureAsync(Guid id, string? frameId = null, CancellationToken ct = default)
+    {
+        var picture = (await sender.Send(new GetBoardPictureQuery(new GetBoardPictureInput(UserId, id, frameId)), ct)).Unwrap();
+        var stale = picture.PictureVersion < picture.CurrentVersion
+            ? $" The board is now at version {picture.CurrentVersion}: edits made since are not in it."
+            : string.Empty;
+        return
+        [
+            ImageContentBlock.FromBytes(picture.Content, picture.ContentType),
+            new TextContentBlock
+            {
+                Text = $"Picture of document version {picture.PictureVersion}, taken {picture.TakenAt:u}, covering x={picture.X:0.#}, y={picture.Y:0.#}, w={picture.W:0.#}, h={picture.H:0.#} (board units).{stale}",
+            },
+        ];
+    }
+
+    [McpServerTool(Name = "whiteboards_list_templates", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists the templates a board can start from: the built-in ones (id a name, as kanban) and the user's own (id a board id; open, rename or delete them as boards).")]
+    [RequiresPermission(WhiteboardsPermissions.Templates.Read)]
+    public async Task<IReadOnlyList<BoardTemplateDto>> ListTemplatesAsync(CancellationToken ct = default) =>
+        (await sender.Send(new GetTemplatesQuery(new GetTemplatesInput(UserId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_save_as_template", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Copies a board into a new template of the user, named name (the board's when left out).")]
+    [RequiresPermission(WhiteboardsPermissions.Templates.Create)]
+    public async Task<BoardSummaryDto> SaveAsTemplateAsync(Guid id, string? name = null, CancellationToken ct = default) =>
+        (await sender.Send(new SaveAsTemplateCommand(new SaveAsTemplateInput(UserId, id, name)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_rename_board", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a whiteboard.")]

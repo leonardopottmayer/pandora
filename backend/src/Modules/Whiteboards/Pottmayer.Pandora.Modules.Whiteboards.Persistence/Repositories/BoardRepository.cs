@@ -12,7 +12,12 @@ public sealed class BoardRepository(IDataContextAccessor accessor) : StandardRep
         Set.FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId, ct);
 
     public async Task<IReadOnlyList<Board>> ListForUserAsync(Guid userId, bool archived, CancellationToken ct = default) =>
-        await Set.Where(b => b.UserId == userId && (b.ArchivedAt != null) == archived)
+        await Set.Where(b => b.UserId == userId && b.Kind == Board.KindBoard && (b.ArchivedAt != null) == archived)
+                 .OrderByDescending(b => b.UpdatedAt ?? b.CreatedAt)
+                 .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Board>> ListTemplatesForUserAsync(Guid userId, CancellationToken ct = default) =>
+        await Set.Where(b => b.UserId == userId && b.Kind == Board.KindTemplate)
                  .OrderByDescending(b => b.UpdatedAt ?? b.CreatedAt)
                  .ToListAsync(ct);
 }

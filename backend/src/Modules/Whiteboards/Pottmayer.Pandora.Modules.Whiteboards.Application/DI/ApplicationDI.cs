@@ -3,6 +3,7 @@ using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Services;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Tars.Security.Authorization.DI;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.DI;
@@ -21,7 +22,8 @@ public static class ApplicationDI
         services.AddTarsPermissionDefinitions(p => p
             .CheckUsagesIn(typeof(ApplicationDI).Assembly)
             .Module(WhiteboardsPermissions.Module, feature: WhiteboardsFeatures.Whiteboards)
-                .Resource(WhiteboardsPermissions.Boards.Resource).Crud());
+                .Resource(WhiteboardsPermissions.Boards.Resource).Crud()
+                .Resource(WhiteboardsPermissions.Templates.Resource).Read().Actions(PermissionActions.Create));
 
         return services;
     }

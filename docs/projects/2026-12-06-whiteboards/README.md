@@ -36,7 +36,7 @@ templates; used by agents through MCP as much as by people.
 | Q3 | Connectors | built (c1eb2776) |
 | Q4 | Frames, groups, alignment, copy/paste | built |
 | Q5 | Images, pen, minimap | built |
-| Q6 | Export PNG/SVG/PDF, present mode, templates | planned |
+| Q6 | Export PNG/SVG/PDF, present mode, templates | built |
 | Q7 | Shape libraries | planned |
 | Q8 | Code → board: flowchart | planned |
 | Q9 | Code → board: more diagram kinds | planned |
@@ -112,6 +112,20 @@ median / p95:
 | Resizing an image | 0.1 ms |
 | Drawing a stroke (each pointer move) | 0.0 / 0.1 ms |
 | Bitmaps held after panning the board | 15 MB (20 previews drawn at that point; the budget is 256 MB) |
+
+Q6, 2026-12-08, the same board (6,977 items, 121 frames). Pane hidden. Frames are timed with a 16 ms pause between
+them, as the browser paces them: rendered back to back, every twelfth frame waits ~90 ms on the GPU's queue in a
+hidden pane, which no user sees.
+
+| What | Result |
+|---|---|
+| Pan, whole board in view | 8.4 / 12.8 ms |
+| Zoom, whole board in view | 8.3 / 14.8 ms |
+| Pan at 30% | 1.3 / 3.1 ms |
+| Whole board to PNG at 1x (capped to 8,192 × 8,192 px) | 122 ms drawing, 1.6 s with the PNG encoding; 14.8 MB |
+| Whole board to SVG | 166 ms; 16.4 MB (the 200 images embedded) |
+| One frame to PDF | 1.0 s (decoding its images, drawing at 2,400 px, JPEG); 388 KB |
+| Taking the picture after a save | off the frame budget: it runs when the browser is idle |
 
 ## Outcome
 

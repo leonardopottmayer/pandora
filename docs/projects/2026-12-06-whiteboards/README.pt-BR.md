@@ -38,7 +38,7 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q3 | Conectores | construída (c1eb2776) |
 | Q4 | Frames, grupos, alinhamento, copiar/colar | construída |
 | Q5 | Imagens, caneta, minimapa | construída |
-| Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | planejada |
+| Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | construída |
 | Q7 | Bibliotecas de formas | planejada |
 | Q8 | Código → quadro: fluxograma | planejada |
 | Q9 | Código → quadro: mais tipos de diagrama | planejada |
@@ -114,6 +114,20 @@ síncrono de um quadro, mediana / p95:
 | Redimensionar uma imagem | 0,1 ms |
 | Desenhar um traço (cada movimento do ponteiro) | 0,0 / 0,1 ms |
 | Bitmaps guardados depois de percorrer o quadro | 15 MB (20 previews desenhadas até ali; o limite é 256 MB) |
+
+Q6, 2026-12-08, o mesmo quadro (6.977 itens, 121 molduras). Painel escondido. Os quadros são medidos com 16 ms de
+pausa entre eles, como o navegador os espaça: desenhados em sequência, a cada doze um espera ~90 ms pela fila da GPU
+num painel escondido, o que nenhum usuário vê.
+
+| O quê | Resultado |
+|---|---|
+| Mover, quadro inteiro à vista | 8,4 / 12,8 ms |
+| Zoom, quadro inteiro à vista | 8,3 / 14,8 ms |
+| Mover a 30% | 1,3 / 3,1 ms |
+| Quadro inteiro em PNG a 1x (limitado a 8.192 × 8.192 px) | 122 ms desenhando, 1,6 s com a codificação PNG; 14,8 MB |
+| Quadro inteiro em SVG | 166 ms; 16,4 MB (as 200 imagens embutidas) |
+| Uma moldura em PDF | 1,0 s (decodificar as imagens, desenhar a 2.400 px, JPEG); 388 KB |
+| Tirar a foto depois de salvar | fora do orçamento do quadro: roda quando o navegador está ocioso |
 
 ## Resultado
 

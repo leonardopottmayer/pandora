@@ -124,3 +124,40 @@ is idle). Numbers go to the project README under Measurements.
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets; the
 user reviews before the commit.
+
+## As built
+
+- **SVG without a `toSvg` per type**: `export/svgContext.ts` is a recording canvas context: the subset of the 2D API
+  the types draw with, writing SVG elements instead of pixels. Every type's `draw` is its SVG export as is, so text
+  breaks on the canvas's lines by construction and a new type (or an unknown one) exports with no work. Each text
+  segment is a `<text>` at the position the layout found (no `<tspan>`s); sticky shadows are left out. Shapes now
+  outline on the context instead of a `Path2D` (the recording context cannot read one); the frame budget did not move.
+- **PNG in one canvas, no tiles**: capped at 8,192 px on the longer side, one canvas holds any export (8,192² is far
+  under the browsers' area limit), and the PNG encoder needs the whole image anyway. The "tiles cover the region"
+  test went with it.
+- **Exports draw what is in the region**: the board, or a frame with its 40-unit margin, draws every item whose box
+  touches it (as on screen); the selection draws only the selection and what its frames and groups hold.
+- **PDF**: one page per frame in presenting order when exporting the board and it has frames; otherwise one page.
+  Pages are JPEG (quality 0.9) at up to 2,400 px a side, a board unit being 0.75 pt.
+- **Present mode** is an overlay over the board that takes every key, click and wheel (so the engine stays read-only
+  with no mode of its own); a click on a link opens it, anywhere else goes forward; Enter and Backspace also move.
+  Full screen is asked on the board area; where the browser refuses it, the presentation runs in the board area.
+  Leaving fits the whole board.
+- **Frames' order**: frames with an `order` present first (by `order`, then `z`), then those without, by position
+  (rows by overlapping heights, then left to right). Reordering in the panel numbers every frame from 1 in one undo
+  step; new frames have no order, so they go last.
+- **The picture (D1)**: the board in the light theme with its image previews, at most 2,048 px, taken when idle 3 s
+  after a save (at most once a minute), on opening a board whose picture is not of its current version (so boards
+  changed by an agent or made before Q6 get one), and when leaving a board with one pending. `wbd001` keeps the area
+  it covers (`picture_x/y/w/h`), which is how a frame is cut out of it. `BoardDto` carries `kind` and
+  `pictureVersion`. The previous picture's bytes stay in storage, as images' do.
+- **Templates**: permissions are `whiteboards.templates.read` and `.create` only: a user's template is a board, so it
+  is renamed, edited and deleted with `whiteboards.boards.*`. A template copies the document only; its picture is
+  taken the first time it is opened. MCP also gained `whiteboards_save_as_template`.
+- Built-in templates are written as `whiteboards_add_items` input (`Templates/*.json` in the Application project) and
+  built through `BoardItems.Add`, so the same checks run on them whenever the list or a board is made from them.
+- Migration `20261216120012-alter-wbd001-kind-picture`. The headers of `…010` and `…011` named their old versions and
+  were fixed (comments only; neither is in production).
+- Not checked in the browser: real full screen (the app's browser pane refuses it), dragging a frame in the panel with
+  a real mouse (checked with dispatched drag events), and downloading the files (the exports were built and viewed in
+  the page; the download is a plain object-URL link).

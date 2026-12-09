@@ -12,11 +12,36 @@ public sealed class Board : AggregateRoot<Guid>
 {
     public const int NameMaxLength = 100;
 
+    /// <summary>A board the user draws on.</summary>
+    public const string KindBoard = "board";
+
+    /// <summary>A template (spec Q6 D2): a board new ones are copied from, kept out of the board list.</summary>
+    public const string KindTemplate = "template";
+
+    /// <summary>The longest side of a picture the web uploads, in pixels.</summary>
+    public const int PictureMaxSide = 2048;
+
+    /// <summary>The largest picture file taken.</summary>
+    public const long PictureMaxBytes = 5 * 1024 * 1024;
+
     public Guid UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>How many items the document holds, kept on each save for the list.</summary>
     public int ItemCount { get; private set; }
+
+    public string Kind { get; private set; } = KindBoard;
+
+    /// <summary>The last picture the web took (D1): where its bytes are, the version it shows and the area it covers.</summary>
+    public string? PictureStorageBackend { get; private set; }
+
+    public string? PictureStorageKey { get; private set; }
+    public int? PictureVersion { get; private set; }
+    public DateTimeOffset? PictureTakenAt { get; private set; }
+    public double? PictureX { get; private set; }
+    public double? PictureY { get; private set; }
+    public double? PictureW { get; private set; }
+    public double? PictureH { get; private set; }
 
     public DateTimeOffset? ArchivedAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
@@ -24,14 +49,30 @@ public sealed class Board : AggregateRoot<Guid>
 
     private Board() { }
 
-    public static Result<Board> Create(Guid userId, string name, TimeProvider timeProvider)
+    public static Result<Board> Create(Guid userId, string name, TimeProvider timeProvider, string kind = KindBoard, int itemCount = 0)
     {
         var clean = CleanName(name);
         if (clean is null) return Result<Board>.Failure([BoardErrors.InvalidName]);
         return Result<Board>.Success(new Board
         {
-            Id = Guid.CreateVersion7(), UserId = userId, Name = clean, CreatedAt = timeProvider.GetUtcNow(),
+            Id = Guid.CreateVersion7(), UserId = userId, Name = clean, Kind = kind, ItemCount = itemCount,
+            CreatedAt = timeProvider.GetUtcNow(),
         });
+    }
+
+    public bool IsTemplate => Kind == KindTemplate;
+
+    /// <summary>The web took a new picture of the board, showing <paramref name="version"/>.</summary>
+    public void SetPicture(string backend, string key, int version, double x, double y, double w, double h, TimeProvider timeProvider)
+    {
+        PictureStorageBackend = backend;
+        PictureStorageKey = key;
+        PictureVersion = version;
+        PictureX = x;
+        PictureY = y;
+        PictureW = w;
+        PictureH = h;
+        PictureTakenAt = timeProvider.GetUtcNow();
     }
 
     public Error? Rename(string name, TimeProvider timeProvider)

@@ -20,4 +20,9 @@
     <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The built-in templates (spec Q6 D2), read by BuiltInTemplates. -->
+    <EmbeddedResource Include="Templates/*.json" />
+  </ItemGroup>
+
 </Project>

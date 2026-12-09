@@ -1,0 +1,230 @@
+{
+  "name": {
+    "en": "Flowchart starter",
+    "pt-BR": "Fluxograma inicial"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "start",
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 80,
+        "text": "Start",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "step",
+        "x": -20,
+        "y": 160,
+        "w": 200,
+        "h": 100,
+        "text": "Step",
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.diamond",
+        "key": "ask",
+        "x": -20,
+        "y": 340,
+        "w": 200,
+        "h": 140,
+        "text": "Decision?",
+        "fill": "yellow"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "do",
+        "x": -20,
+        "y": 560,
+        "w": 200,
+        "h": 100,
+        "text": "Do it",
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "end",
+        "x": 0,
+        "y": 740,
+        "w": 160,
+        "h": 80,
+        "text": "End",
+        "fill": "red"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "step"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "step"
+        },
+        "to": {
+          "item": "ask"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ask"
+        },
+        "to": {
+          "item": "do"
+        },
+        "routing": "straight",
+        "label": "Yes"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "do"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ask",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "step",
+          "anchor": "right"
+        },
+        "routing": "elbow",
+        "label": "No"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "start",
+        "x": 0,
+        "y": 0,
+        "w": 160,
+        "h": 80,
+        "text": "Início",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "step",
+        "x": -20,
+        "y": 160,
+        "w": 200,
+        "h": 100,
+        "text": "Etapa",
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.diamond",
+        "key": "ask",
+        "x": -20,
+        "y": 340,
+        "w": 200,
+        "h": 140,
+        "text": "Decisão?",
+        "fill": "yellow"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "do",
+        "x": -20,
+        "y": 560,
+        "w": 200,
+        "h": 100,
+        "text": "Fazer",
+        "fill": "white"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "end",
+        "x": 0,
+        "y": 740,
+        "w": 160,
+        "h": 80,
+        "text": "Fim",
+        "fill": "red"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "start"
+        },
+        "to": {
+          "item": "step"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "step"
+        },
+        "to": {
+          "item": "ask"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ask"
+        },
+        "to": {
+          "item": "do"
+        },
+        "routing": "straight",
+        "label": "Sim"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "do"
+        },
+        "to": {
+          "item": "end"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "ask",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "step",
+          "anchor": "right"
+        },
+        "routing": "elbow",
+        "label": "Não"
+      }
+    ]
+  }
+}

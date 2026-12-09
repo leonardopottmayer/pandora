@@ -10,6 +10,8 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import type { BoardSummaryDto } from '../models'
 import { useBoards, useCreateBoard, useDeleteBoard, useRenameBoard, useSetBoardArchived } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
+import { BoardThumb } from '../components/BoardThumb'
+import { NewBoardModal } from '../components/NewBoardModal'
 
 export function WhiteboardsListPage() {
   const { t, i18n } = useTranslation()
@@ -27,10 +29,10 @@ export function WhiteboardsListPage() {
 
   const boards = (data ?? []).filter((b) => b.name.toLowerCase().includes(search.trim().toLowerCase()))
 
-  async function submitName(name: string) {
+  async function submitName(name: string, templateId?: string) {
     try {
       if (naming === 'new') {
-        const board = await create.mutateAsync(name)
+        const board = await create.mutateAsync({ name, templateId })
         navigate(`/whiteboards/${board.id}`)
       } else if (naming) {
         await rename.mutateAsync({ id: naming.id, name })
@@ -74,6 +76,8 @@ export function WhiteboardsListPage() {
       title: t('whiteboards.boards.board'),
       dataIndex: 'name',
       render: (name: string, board) => (
+        <div className="flex min-w-0 items-center gap-3">
+        <BoardThumb id={board.id} hasPicture={board.hasPicture} at={board.updatedAt} className="h-12 w-20" />
         <div className="flex min-w-0 flex-col">
           <span className="flex flex-wrap items-center gap-2">
             <Link to={`/whiteboards/${board.id}`} style={board.archived ? { color: token.colorTextTertiary } : undefined}>
@@ -87,6 +91,7 @@ export function WhiteboardsListPage() {
               t('whiteboards.boards.updated', { date: new Date(board.updatedAt ?? board.createdAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) }),
             ].join(' · ')}
           </Typography.Text>
+        </div>
         </div>
       ),
     },
@@ -159,11 +164,12 @@ export function WhiteboardsListPage() {
         />
       </SettingsSection>
 
+      <NewBoardModal open={naming === 'new'} saving={create.isPending} onSubmit={(name, templateId) => void submitName(name, templateId)} onClose={() => setNaming(null)} />
       <BoardNameModal
-        open={naming !== null}
-        title={naming === 'new' ? t('whiteboards.boards.new') : t('whiteboards.boards.rename')}
+        open={naming !== null && naming !== 'new'}
+        title={t('whiteboards.boards.rename')}
         initialName={naming && naming !== 'new' ? naming.name : ''}
-        saving={create.isPending || rename.isPending}
+        saving={rename.isPending}
         onSubmit={(name) => void submitName(name)}
         onClose={() => setNaming(null)}
       />

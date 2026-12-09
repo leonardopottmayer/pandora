@@ -70,4 +70,23 @@ public sealed class ImageSharpProcessor : IImageProcessor
             return null;
         }
     }
+
+    public EncodedImage? Crop(byte[] content, int x, int y, int width, int height)
+    {
+        try
+        {
+            using var image = Image.Load(Decoding, content);
+            image.Mutate(i => i.AutoOrient());
+            var area = Rectangle.Intersect(new Rectangle(x, y, width, height), image.Bounds);
+            if (area.Width <= 0 || area.Height <= 0) return null;
+            image.Mutate(i => i.Crop(area));
+            using var output = new MemoryStream();
+            image.Save(output, new PngEncoder());
+            return new EncodedImage(output.ToArray(), "image/png", image.Width, image.Height);
+        }
+        catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
 }

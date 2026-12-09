@@ -4,7 +4,9 @@ import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Comman
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
 import { sidePort, type ConnectorEnd } from './items/connector/routing'
+import { exportRegion, type ExportSource } from './export/export'
 import { linkAt } from './items/drawText'
+import { frameView, presentOrder } from './present'
 import { titleRect } from './items/frame/frame'
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
@@ -396,6 +398,71 @@ export class Engine {
       this.view.y = -this.renderer.height / 2
     }
     this.viewChanged()
+  }
+
+  /** The board's frames in presenting order (spec Q6). */
+  frames(): BoardItem[] {
+    return presentOrder(this.store.all().filter((item) => itemType(item.type).container === 'frame'))
+  }
+
+  /** Puts the frames in this order (one undo step): each gets its place, from 1. */
+  setFrameOrder(ids: string[]): void {
+    const patches = ids.flatMap((id, i) => {
+      const item = this.store.get(id)
+      return item && item.order !== i + 1 ? [patchOf(item, { order: i + 1 })] : []
+    })
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /** Shows a frame: whole and as big as it fits when presenting, else as `fit` would. */
+  showFrame(id: string, present = false): void {
+    const frame = this.store.get(id)
+    if (!frame) return
+    if (present) Object.assign(this.view, frameView(frame, this.renderer.width, this.renderer.height))
+    else this.view.fit(frame, this.renderer.width, this.renderer.height)
+    this.viewChanged()
+  }
+
+  /** The safe link at a screen point (CSS pixels in the container), for present mode's clicks. */
+  linkAtScreen(screen: Point): string | null {
+    return this.linkAt(this.view.toBoard(screen))
+  }
+
+  /**
+   * What to export (spec Q6): the whole board, the selected frame, or the selection with what its frames and groups
+   * hold; drawn with `host` (the light theme). Null when there is nothing.
+   */
+  exportSource(what: 'board' | 'frame' | 'selection', host: EngineHost): ExportSource | null {
+    let region: Rect | null
+    let keep: Set<string> | null = null
+    if (what === 'board') region = exportRegion(this.store.all().map((item) => this.store.box(item.id)!))
+    else if (what === 'frame') {
+      const frame = this.selectedFrame()
+      region = frame && exportRegion([frame])
+    } else {
+      keep = new Set([...this.selection, ...this.store.descendants(this.selection)])
+      region = exportRegion([...keep].map((id) => this.store.box(id)).filter((box): box is Rect => !!box))
+    }
+    if (!region) return null
+    const items = this.store.inRect(region).filter((item) => !keep || keep.has(item.id))
+    return { items, region, host, layout: this.renderer.layout, measure: this.renderer.measure }
+  }
+
+  /** One source per frame, in presenting order, for a PDF of the board. */
+  frameSources(host: EngineHost): ExportSource[] {
+    return this.frames().map((frame) => {
+      const region = exportRegion([frame])!
+      return { items: this.store.inRect(region), region, host, layout: this.renderer.layout, measure: this.renderer.measure }
+    })
+  }
+
+  /** The one frame selected (or the frame of the one item selected), if any. */
+  selectedFrame(): BoardItem | null {
+    const [only, ...rest] = this.selected()
+    if (!only || rest.length) return null
+    if (itemType(only.type).container === 'frame') return only
+    const parent = parentOf(only) && this.store.get(parentOf(only)!)
+    return parent && itemType(parent.type).container === 'frame' ? parent : null
   }
 
   /** Redraws everything, for when the host's colors changed (theme switch). */

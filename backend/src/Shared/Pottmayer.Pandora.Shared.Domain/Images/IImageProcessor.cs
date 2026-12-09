@@ -17,4 +17,10 @@ public interface IImageProcessor
 
     /// <summary>The image fit within <paramref name="maxSide"/> on its longer side, rotated upright.</summary>
     EncodedImage? Thumbnail(byte[] content, int maxSide);
+
+    /// <summary>
+    /// The part of the image inside the rectangle (pixels, clamped to the image), as PNG; null when nothing of it is
+    /// inside.
+    /// </summary>
+    EncodedImage? Crop(byte[] content, int x, int y, int width, int height);
 }

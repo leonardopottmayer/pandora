@@ -1,4 +1,4 @@
--- 20261216120003-create-table-wbd003-image.up.sql
+-- 20261216120010-create-table-wbd003-image.up.sql
 
 -- An image uploaded to a board (spec Q5). It belongs to the user, so any of their boards can show it; board_id only
 -- records where it was uploaded. The original's bytes and, for an image over 1024 px, a WebP preview live in the
