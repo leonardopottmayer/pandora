@@ -1569,7 +1569,11 @@
       "bench": "Benchmark board, not saved",
       "showMinimap": "Show the minimap",
       "hideMinimap": "Hide the minimap",
-      "more": "More"
+      "more": "More",
+      "background": "Background",
+      "backgroundTheme": "Follow the theme",
+      "setView": "Open on this view",
+      "clearView": "Clear the initial view"
     },
     "export": {
       "title": "Export",
@@ -1646,7 +1650,8 @@
       "eraser": "Eraser",
       "swimlane": "Swimlane",
       "moreShapes": "More shapes",
-      "shortcuts": "Keyboard shortcuts (?)"
+      "shortcuts": "Keyboard shortcuts (?)",
+      "text": "Text"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -1680,7 +1685,11 @@
       "snapOff": "Hold while dragging to turn snapping off (and copy)",
       "export": "Export",
       "present": "Present the frames",
-      "help": "This list"
+      "help": "This list",
+      "text": "Text",
+      "lock": "Lock or unlock",
+      "copyStyle": "Copy style",
+      "pasteStyle": "Paste style"
     },
     "frame": {
       "title": "Frame title"
@@ -1690,10 +1699,27 @@
       "rounded": "Rounded rectangle",
       "ellipse": "Ellipse",
       "diamond": "Diamond",
-      "triangle": "Triangle"
+      "triangle": "Triangle",
+      "star": "Star",
+      "arrow-right": "Right arrow",
+      "arrow-left": "Left arrow",
+      "arrow-both": "Double arrow",
+      "pentagon": "Pentagon",
+      "hexagon": "Hexagon",
+      "octagon": "Octagon",
+      "parallelogram": "Parallelogram",
+      "trapezoid": "Trapezoid",
+      "cylinder": "Cylinder",
+      "cloud": "Cloud",
+      "cross": "Cross",
+      "speech-bubble": "Speech bubble",
+      "brace-left": "Left brace",
+      "brace-right": "Right brace",
+      "chevron": "Chevron"
     },
     "libraries": {
       "search": "Search shapes",
+      "basic": {"title": "Basic"},
       "flowchart": {
         "title": "Flowchart",
         "process": "Process",
@@ -1773,6 +1799,7 @@
       "removeLane": "Remove last lane"
     },
     "style": {
+      "valignLabel": "Vertical alignment",
       "fill": "Fill",
       "stroke": "Border",
       "front": "Bring to front",
@@ -1800,7 +1827,21 @@
       "routings": { "straight": "Straight", "curved": "Curved", "elbow": "Elbow" },
       "startArrow": "Start",
       "endArrow": "End",
-      "arrows": { "none": "None", "arrow": "Arrow", "triangle": "Triangle", "triangle-open": "Open triangle", "circle": "Circle", "circle-open": "Open circle", "diamond": "Diamond", "diamond-open": "Open diamond", "er-one": "One", "er-zero-one": "Zero or one", "er-many": "Many", "er-one-many": "One or many", "er-zero-many": "Zero or many" }
+      "arrows": { "none": "None", "arrow": "Arrow", "triangle": "Triangle", "triangle-open": "Open triangle", "circle": "Circle", "circle-open": "Open circle", "diamond": "Diamond", "diamond-open": "Open diamond", "er-one": "One", "er-zero-one": "Zero or one", "er-many": "Many", "er-one-many": "One or many", "er-zero-many": "Zero or many" },
+      "fillOpacity": "Fill opacity",
+      "font": "Font",
+      "fonts": {"sans": "Sans", "serif": "Serif", "mono": "Monospace", "hand": "Handwriting"},
+      "fontAuto": "Fit",
+      "valign": {"top": "Top", "middle": "Middle", "bottom": "Bottom"},
+      "lock": "Lock (Ctrl+Shift+L)",
+      "unlock": "Unlock (Ctrl+Shift+L)",
+      "copyStyle": "Copy style (Ctrl+Alt+C)",
+      "pasteStyle": "Paste style (Ctrl+Alt+V)",
+      "swapEnds": "Swap ends",
+      "size": "Size",
+      "sizes": {"s": "Small", "m": "Medium", "l": "Large"},
+      "proportions": {"square": "Square", "wide": "Wide"},
+      "presets": {"custom": "Custom (drag)", "a4": "A4", "letter": "Letter", "16:9": "16:9", "4:3": "4:3", "1:1": "1:1", "phone": "Phone", "tablet": "Tablet", "desktop": "Desktop"}
     },
     "colors": {
       "white": "White",

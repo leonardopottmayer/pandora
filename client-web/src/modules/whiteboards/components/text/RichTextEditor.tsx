@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import type { Rect } from '../../engine/geometry'
 import type { RichText } from '../../engine/model'
-import { LINE_HEIGHT, type Align } from '../../engine/textLayout'
+import { LINE_HEIGHT, type Align, type VAlign } from '../../engine/textLayout'
 import { fromDoc, toDoc } from './convert'
 import { boardTextExtensions } from './extensions'
 import { TextToolbar } from './TextToolbar'
 import './boardText.css'
 
 interface Props {
-  frame: { rect: Rect; rotation: number; zoom: number; text: Rect; top?: boolean }
+  /** `valign` places the text in its box; `grow` lets the box grow with it (free text, W1 D1). */
+  frame: { rect: Rect; rotation: number; zoom: number; text: Rect; valign: VAlign; grow?: boolean }
   initial: RichText | undefined
   fontSize: number
   fontFamily: string
@@ -20,6 +21,8 @@ interface Props {
   onAlign?: (align: Align) => void
   onDone: (text: RichText) => void
 }
+
+const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-center', bottom: 'items-end' }
 
 /**
  * TipTap laid exactly over the item's text box (same font, line height, list indent and alignment as the canvas),
@@ -84,14 +87,14 @@ export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, in
       >
         <div
           ref={root}
-          className={`wb-text pointer-events-auto absolute flex ${frame.top ? 'items-start' : 'items-center'}`}
-          style={{ left: text.x * zoom, top: text.y * zoom, width: text.w * zoom, height: text.h * zoom }}
+          className={`wb-text pointer-events-auto absolute flex ${PLACE[frame.valign]}`}
+          style={{ left: text.x * zoom, top: text.y * zoom, width: text.w * zoom, [frame.grow ? 'minHeight' : 'height']: text.h * zoom }}
           // Keys typed here are the editor's, not the board's or the app's (Ctrl+K search, Delete…).
           onKeyDown={(e) => e.stopPropagation()}
         >
           <EditorContent
             editor={editor}
-            className="max-h-full w-full overflow-y-auto"
+            className={frame.grow ? 'w-full' : 'max-h-full w-full overflow-y-auto'}
             style={{
               fontFamily,
               fontSize: fontSize * zoom,

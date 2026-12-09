@@ -13,6 +13,7 @@ export interface Shortcut {
 export const SHORTCUTS: Shortcut[] = [
   { action: 'select', keys: 'V', tool: 'select' },
   { action: 'sticky', keys: 'N', tool: 'sticky' },
+  { action: 'text', keys: 'T', tool: 'text' },
   { action: 'rectangle', keys: 'R', tool: 'shape', shape: 'basic.rectangle' },
   { action: 'ellipse', keys: 'O', tool: 'shape', shape: 'basic.ellipse' },
   { action: 'diamond', keys: 'D', tool: 'shape', shape: 'basic.diamond' },
@@ -25,6 +26,9 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'paste', keys: 'Ctrl+V' },
   { action: 'duplicate', keys: 'Ctrl+D' },
   { action: 'group', keys: 'Ctrl+G' },
+  { action: 'lock', keys: 'Ctrl+Shift+L' },
+  { action: 'copyStyle', keys: 'Ctrl+Alt+C' },
+  { action: 'pasteStyle', keys: 'Ctrl+Alt+V' },
   { action: 'ungroup', keys: 'Ctrl+Shift+G' },
   { action: 'forward', keys: 'Ctrl+]' },
   { action: 'backward', keys: 'Ctrl+[' },

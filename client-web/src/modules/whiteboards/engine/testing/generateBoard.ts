@@ -39,8 +39,10 @@ export function generateBoard(count: number): BoardDocument {
       rotation: i % 7 === 0 ? 15 : 0,
       z: i + 1,
       ...(sticky
-        ? { style: { fill: COLORS[i % COLORS.length], fontSize: 'm' } }
-        : { shape: SHAPES[i % SHAPES.length], style: { fill: 'white', stroke: 'gray', fontSize: 'm' } }),
+        ? // A fifth of the stickies fit their text (W1 D3).
+          { style: { fill: COLORS[i % COLORS.length], fontSize: i % 10 === 0 ? 'auto' : 'm' } }
+        : // A tenth of the shapes see through (W1).
+          { shape: SHAPES[i % SHAPES.length], style: { fill: 'white', stroke: 'gray', fontSize: 'm', ...(i % 20 === 1 ? { fillOpacity: 0.5 } : {}) } }),
       text: i % 3 === 0 ? formatted(i) : richText(`Item ${i} with a few words to wrap`),
       parent: frameId(i % columns, Math.floor(i / columns)),
     })

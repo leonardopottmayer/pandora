@@ -14,9 +14,11 @@ import { sectionText } from '../engine/items/shape/shape'
 import { isVertical, lanesOf } from '../engine/items/swimlane/swimlane'
 import type { BoardDocument, BoardItem, RichText } from '../engine/model'
 import { itemType, MAIN_SLOT, textKeyOf, type StyleKey } from '../engine/registry'
-import { alignOf, fontSizeOf } from '../engine/textLayout'
+import { alignOf } from '../engine/textLayout'
+import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { generateBoard } from '../engine/testing/generateBoard'
-import { boardColor } from '../lib/palette'
+import { PALETTE_NAMES, boardColor } from '../lib/palette'
+import '@fontsource/caveat/400.css'
 import type { BoardDto } from '../models'
 import { IMAGES, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
@@ -72,6 +74,9 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [framesOpen, setFramesOpen] = useState(false)
   const [frames, setFrames] = useState<BoardItem[]>([])
   const [presenting, setPresenting] = useState<string[] | null>(null)
+  const [framePreset, setFramePreset] = useState<string | null>(null)
+  // The board's background and initial view (W1 D4), as the engine last said.
+  const [settings, setSettings] = useState(() => (board.document as { board?: { background?: string; view?: object } }).board ?? {})
   const stage = useRef<HTMLDivElement>(null)
   const saveAsTemplate = useSaveAsTemplate()
   // The board in the light theme, for exports and pictures: they look the same whoever makes them (spec Q6).
@@ -146,7 +151,10 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       fontFamily: token.fontFamily,
       onChange: () => {
         onChange.current()
-        if (created) setFrames(created.frames())
+        if (created) {
+          setFrames(created.frames())
+          setSettings(created.boardSettings())
+        }
       },
       onStateChange: publish,
       openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
@@ -182,6 +190,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     setLive({ engine: created, light: lightHost.current })
     created.select([])
     created.focus()
+    // The handwriting font (W1 D6) loads on its own: measure and draw again once it has.
+    void window.document.fonts?.load('16px Caveat').then(() => created?.redraw())
     return () => created.destroy()
     // The engine lives as long as the board is open; the board's key remounts this for another board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -283,7 +293,12 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
   }, [styled])
   // Style fields, and those a type keeps at the top of the item (a connector's routing).
-  const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string>>
+  const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string | number>>
+  // Ready sizes (W1): sticky notes', or one frame's presets.
+  const sizeKind =
+    styled.length && styled.every((i) => i.type === 'sticky') ? 'sticky'
+      : selected.length === 1 && itemType(selected[0].type).container === 'frame' && !selected[0].locked ? 'frame'
+        : null
 
   // One swimlane selected: its lane and direction actions (spec Q7 D2).
   const pool = selected.length === 1 && itemType(selected[0].type).container === 'pool' ? selected[0] : null
@@ -359,9 +374,25 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             placement="bottomRight"
             menu={{
               items: [
+                {
+                  key: 'background',
+                  label: t('whiteboards.board.background'),
+                  children: ['none', ...PALETTE_NAMES].map((color) => ({
+                    key: `bg-${color}`,
+                    label: color === 'none' ? t('whiteboards.board.backgroundTheme') : t(`whiteboards.colors.${color}`),
+                    icon: <span className="inline-block h-3 w-3 rounded-full" style={{ background: color === 'none' ? token.colorBgContainer : boardColor(color, isDark), border: `1px solid ${token.colorBorder}` }} />,
+                  })),
+                },
+                { key: 'view', label: t('whiteboards.board.setView'), onClick: () => engine.current?.setInitialView(true) },
+                { key: 'clearView', label: t('whiteboards.board.clearView'), disabled: !settings.view, onClick: () => engine.current?.setInitialView(false) },
+                { type: 'divider' as const },
                 { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
                 { key: 'template', label: t('whiteboards.templates.saveAs'), disabled: !!bench, onClick: () => setTemplating(true) },
               ],
+              // A background color picked in the submenu (W1 D4).
+              onClick: ({ key }) => {
+                if (key.startsWith('bg-')) engine.current?.setBackground(key.slice(3))
+              },
             }}
           >
             <Button type="text" icon={<EllipsisOutlined />} aria-label={t('whiteboards.board.more')} />
@@ -402,6 +433,12 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             engine.current?.uploadImages(files)
             engine.current?.focus()
           }}
+          framePreset={framePreset}
+          onFramePreset={(key) => {
+            setFramePreset(key)
+            engine.current?.setFramePreset(FRAME_PRESETS.find((p) => p.key === key) ?? null)
+            engine.current?.focus()
+          }}
         />
         <Tooltip title={t(minimap ? 'whiteboards.board.hideMinimap' : 'whiteboards.board.showMinimap')} placement="left">
           <Button
@@ -432,7 +469,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             styles={['stroke', 'strokeWidth']}
             values={state.pen}
             isDark={isDark}
-            onStyle={(key, value) => engine.current?.setPen(key as 'stroke' | 'strokeWidth', value)}
+            onStyle={(key, value) => engine.current?.setPen(key as 'stroke' | 'strokeWidth', String(value))}
             onFront={noop}
             onBack={noop}
             onForward={noop}
@@ -488,6 +525,13 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onUngroup={() => engine.current?.ungroup()}
             onDelete={() => engine.current?.deleteSelection()}
             pool={pool ? { lanes: lanesOf(pool).length, onAction: poolAction } : undefined}
+            locked={state.locked}
+            onLock={() => engine.current?.toggleLock()}
+            canPasteStyle={state.canPasteStyle}
+            onCopyStyle={() => engine.current?.copyStyle()}
+            onPasteStyle={() => engine.current?.pasteStyle()}
+            onSwapEnds={styled.length && styled.every((i) => itemType(i.type).ends) ? () => engine.current?.swapEnds() : undefined}
+            sizes={sizeKind ? { kind: sizeKind, onSize: (w, h) => engine.current?.resizeSelection(w, h) } : undefined}
           />
         )}
         {editing && (
@@ -497,8 +541,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             initial={
               (editing.slot === MAIN_SLOT ? editing.item[textKeyOf(editing.item)] : sectionText(editing.item, editing.slot)) as RichText | undefined
             }
-            fontSize={fontSizeOf(editing.item.style)}
-            fontFamily={token.fontFamily}
+            fontSize={editing.frame.size}
+            fontFamily={editing.frame.family}
             align={editing.slot === MAIN_SLOT ? alignOf(editing.item.style) : 'left'}
             ink={inkOn(resolve, fillOf(editing.item))}
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
@@ -551,9 +595,11 @@ function benchBitmap(id: string): Promise<ImageBitmap> {
 }
 
 /** The fill an item's text sits on: its own, or its type's default. */
-const fillOf = (item: BoardItem): string =>
-  (item.style as { fill?: string } | undefined)?.fill ??
-  (item.type === 'sticky' ? 'yellow' : itemType(item.type).styles.includes('fill') ? 'white' : 'canvas')
+const fillOf = (item: BoardItem): string => {
+  const fill = (item.style as { fill?: string } | undefined)?.fill
+  if (fill === 'none') return 'canvas'
+  return fill ?? (item.type === 'sticky' ? 'yellow' : itemType(item.type).styles.includes('fill') ? 'white' : 'canvas')
+}
 
 function SaveLabel({ status }: { status: SaveStatus | null }) {
   const { t } = useTranslation()

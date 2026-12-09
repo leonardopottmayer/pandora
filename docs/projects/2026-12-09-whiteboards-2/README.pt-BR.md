@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** planejado. Início em 2026-12-09.
+> **Status:** em andamento (W1 construída). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -28,7 +28,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | planejada |
+| W1 | Básico do dia a dia: item de texto avulso, mais formas básicas, travar, opacidade, alinhamento vertical do texto, fonte, copiar e colar estilo, post-it com texto que encolhe e tamanhos de post-it, medidas ao redimensionar, molduras com tamanhos prontos, fundo e vista inicial do quadro, inverter as pontas do conector | construída |
 | W2 | Conectar rápido: criação rápida pelos lados do item (um clique cria uma cópia ligada), dobrar conector à mão (`points`), saltos de linha onde conectores se cruzam | planejada |
 | W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | planejada |
 | W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | planejada |
@@ -37,6 +37,21 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | planejada |
 | W8 | Histórico de versões do quadro | planejada |
 | W9 | Docs estáveis | planejada |
+
+## Medições
+
+W1, 2026-12-09, Chrome no painel de navegador do app desktop, `?bench=5000` com um quinto dos post-its em `auto` e um
+décimo das formas com metade da opacidade, tema escuro, o quadro inteiro à vista (zoom 5%), cronometrado por quadro
+via script (mediana / p95). O mesmo script no código de antes da W1, no mesmo dia, deu pan 15,0 / 26,6 ms e zoom
+12,2 / 15,8 ms: a máquina estava mais lenta que nas medições da Q1, e a W1 quase não custa nada a mais.
+
+| O quê | Resultado |
+|---|---|
+| Abertura | 16-26 ms |
+| Pan | 15,7 / 28,4 ms (de novo: 14,9 / 23,6 ms) |
+| Zoom | 11,7 / 18,5 ms |
+| Arrastar o que está no centro | 11,0 / 17,0 ms |
+| Digitar num post-it `auto` | não medido à parte: o editor HTML recebe as teclas; o ajuste roda uma vez, ao terminar a edição |
 
 ## Resultado
 

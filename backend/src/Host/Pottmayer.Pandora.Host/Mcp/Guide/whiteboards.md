@@ -16,12 +16,26 @@ call changes only the items it names; the user may have the board open, and thei
 | type | Default size | Fields |
 |---|---|---|
 | `sticky` | 200 × 200 | `text`, `fill` (yellow by default) |
-| `shape` | the shape's own (160 × 100 for `basic.*`) | `shape`, `text`, `sections`, `fill`, `stroke` |
+| `shape` | the shape's own (160 × 100 for most `basic.*`) | `shape`, `text`, `sections`, `fill`, `stroke` |
+| `text` | 240 wide; its height follows its text | `text`, `fill` (`none` by default) |
 
 Shapes are named `library.name`: `basic.rectangle` (the default), `basic.rounded`, `basic.ellipse`,
-`basic.diamond`, `basic.triangle`, and the libraries in "Shape libraries" below.
+`basic.diamond`, `basic.triangle`, `basic.star`, `basic.arrow-right`, `basic.arrow-left`, `basic.arrow-both`,
+`basic.pentagon`, `basic.hexagon`, `basic.octagon`, `basic.parallelogram`, `basic.trapezoid`, `basic.cylinder`,
+`basic.cloud`, `basic.cross`, `basic.speech-bubble`, `basic.brace-left`, `basic.brace-right`, `basic.chevron`,
+and the libraries in "Shape libraries" below.
 
-Both types also take `align`: `left`, `center` (default) or `right`.
+The three types also take:
+
+- `align`: `left`, `center` (default) or `right`; `valign`: `top`, `middle` (default) or `bottom`;
+- `font`: `sans` (default), `serif`, `mono` or `hand` (handwriting);
+- `fontSize`: `s`, `m`, `l`, `xl` or `auto`. Sticky notes are `auto`: the text shrinks to fit the note. A size
+  pins it;
+- `fillOpacity`: 0.1 to 1, fading only the fill (text and border stay solid): overlapping circles of a Venn
+  diagram, a highlight area behind other items. Frames and swimlanes take it too.
+
+Any item but a group takes `locked: true`: the user then cannot move, edit or delete it in the web by accident
+(backgrounds, titles, a template's structure). It does not stop you; `locked: false` unlocks it.
 
 Colors: `white`, `gray`, `black`, `yellow`, `orange`, `red`, `pink`, `purple`, `blue`, `cyan`,
 `green`, `lime`, or a hex `#rrggbb`. Prefer the names: they follow the user's light or dark theme.
@@ -177,6 +191,12 @@ its `name`.
 A pen stroke is `{ "type": "pen", "x", "y", "w", "h", "points": [x0, y0, x1, y1, ...], "stroke": "blue",
 "strokeWidth": "m" }`: the points are fractions of the box, from 0 to 1, so resizing the box scales the stroke.
 `whiteboards_get_board` shows how many points a stroke has, not the points.
+
+## Board settings
+
+`whiteboards_update_board_settings` sets the board's `background` (a color, or `none` to follow the app's theme)
+and its initial `view`, `{ "x", "y", "w", "h" }`: the area fitted on the screen when the board opens (otherwise
+the whole board). `clearView: true` removes it. `whiteboards_get_board` returns them in `board`.
 
 ## Pictures
 

@@ -2,7 +2,7 @@ import type { Rect } from '../geometry'
 import type { EngineHost } from '../host'
 import type { BoardItem, RichText, TextMark } from '../model'
 import { textKeyOf, type DrawEnv } from '../registry'
-import { alignOf, fontSizeOf, LINE_HEIGHT, type Line, type Measure, type TextLayoutCache } from '../textLayout'
+import { alignOf, familyOf, fontSizeOf, isAutoSize, LINE_HEIGHT, valignOf, type Line, type Measure, type TextLayoutCache } from '../textLayout'
 
 const MIN_SCREEN_SIZE = 4
 
@@ -21,17 +21,42 @@ export function inkOn(color: EngineHost['color'], fill: string): string {
 /** The link color that reads on the same fill as `ink`. */
 export const linkOn = (color: EngineHost['color'], ink: string): string => color(ink === color('ink') ? 'link' : 'linkOnDark')
 
-/** An item's text (its main text, or `text` given: a section's) laid out in its box (the item's frame), from the shared cache. */
-export function textLines(
+/**
+ * An item's text (its main text, or `text` given: a section's) laid out in its box (the item's frame), from the shared
+ * cache, with the size it is drawn at: its own, or the one that fits when `auto` (W1 D3). `family` is the board's.
+ */
+export function textLayout(
   item: BoardItem,
   box: Rect,
   layout: TextLayoutCache,
   measure: Measure,
   family: string,
   text = item[textKeyOf(item)] as RichText | undefined,
-): Line[] {
-  if (!Array.isArray(text) || !text.length) return []
-  return layout.lines(text, { width: box.w, height: box.h, size: fontSizeOf(item.style), family, align: alignOf(item.style) }, measure)
+): { lines: Line[]; size: number } {
+  const size = fontSizeOf(item.style)
+  if (!Array.isArray(text) || !text.length) return { lines: [], size }
+  const o = { width: box.w, height: box.h, size, family: familyOf(item.style, family), align: alignOf(item.style) }
+  return isAutoSize(item.style) ? layout.fitted(text, o, measure) : { lines: layout.lines(text, o, measure), size }
+}
+
+export const textLines = (...args: Parameters<typeof textLayout>): Line[] => textLayout(...args).lines
+
+/** Where the first line starts: at the top, the middle or the bottom of the box (W1), or the top when `top`. */
+const firstLineY = (item: BoardItem, box: Rect, height: number, top: boolean): number => {
+  const valign = top ? 'top' : valignOf(item.style)
+  return valign === 'top' ? box.y : valign === 'bottom' ? box.y + box.h - height : box.y + (box.h - height) / 2
+}
+
+/** Fills the current path, or `rect`, with `fill` at the item's fill opacity (W1 D5); text and lines stay solid. */
+export function fillWith(item: BoardItem, env: DrawEnv, fill: string, rect?: Rect): void {
+  const { ctx } = env
+  const opacity = (item.style as { fillOpacity?: number } | undefined)?.fillOpacity
+  const alpha = ctx.globalAlpha
+  if (typeof opacity === 'number' && opacity < 1) ctx.globalAlpha = alpha * Math.max(0.1, opacity)
+  ctx.fillStyle = env.host.color(fill)
+  if (rect) ctx.fillRect(rect.x, rect.y, rect.w, rect.h)
+  else ctx.fill()
+  ctx.globalAlpha = alpha
 }
 
 const attr = (marks: TextMark[], type: string, key: string): string | null => {
@@ -42,17 +67,17 @@ const attr = (marks: TextMark[], type: string, key: string): string | null => {
 const has = (marks: TextMark[], type: string) => marks.some((m) => m.type === type)
 
 /**
- * Draws an item's text (its main text, or `text` given: a section's) in `box` (the item's frame) on `fill`, centered
- * vertically or from the `top`. Zoomed far out, lines become bars.
+ * Draws an item's text (its main text, or `text` given: a section's) in `box` (the item's frame) on `fill`, placed by
+ * its vertical alignment or from the `top`. Zoomed far out, lines become bars.
  */
 export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv, text?: RichText, top = false): void {
-  const size = fontSizeOf(item.style)
-  // Under 4 px on screen a line is not even a readable bar: skip it (this keeps a whole zoomed-out board fast).
-  if (size * env.zoom < MIN_SCREEN_SIZE) return
-  const lines = textLines(item, box, env.layout, env.measure, env.host.fontFamily, text ?? (item[textKeyOf(item)] as RichText | undefined))
-  if (!lines.length) return
+  // Under 4 px on screen a line is not even a readable bar: skip it (this keeps a whole zoomed-out board fast). An
+  // `auto` text is never larger than its own size, so the check holds before laying it out.
+  if (fontSizeOf(item.style) * env.zoom < MIN_SCREEN_SIZE) return
+  const { lines, size } = textLayout(item, box, env.layout, env.measure, env.host.fontFamily, text ?? (item[textKeyOf(item)] as RichText | undefined))
+  if (!lines.length || size * env.zoom < MIN_SCREEN_SIZE) return
   const lineHeight = size * LINE_HEIGHT
-  let y = top ? box.y : box.y + (box.h - lines.length * lineHeight) / 2
+  let y = firstLineY(item, box, lines.length * lineHeight, top)
   const { ctx, host } = env
   const ink = inkOn(host.color, fill)
   const linkColor = linkOn(host.color, ink)
@@ -102,9 +127,9 @@ export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv,
 
 /** The link under a point of the item's frame, if any. */
 export function linkAt(item: BoardItem, box: Rect, local: { x: number; y: number }, layout: TextLayoutCache, measure: Measure, family: string): string | null {
-  const lines = textLines(item, box, layout, measure, family)
-  const lineHeight = fontSizeOf(item.style) * LINE_HEIGHT
-  const top = box.y + (box.h - lines.length * lineHeight) / 2
+  const { lines, size } = textLayout(item, box, layout, measure, family)
+  const lineHeight = size * LINE_HEIGHT
+  const top = firstLineY(item, box, lines.length * lineHeight, false)
   const line = lines[Math.floor((local.y - top) / lineHeight)]
   const s = line?.segments.find((seg) => local.x >= box.x + seg.x && local.x <= box.x + seg.x + seg.width)
   return s ? attr(s.marks, 'link', 'href') : null

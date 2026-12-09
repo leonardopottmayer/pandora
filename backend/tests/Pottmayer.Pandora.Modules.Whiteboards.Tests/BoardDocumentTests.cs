@@ -80,7 +80,7 @@ public sealed class BoardDocumentTests
     }
 
     [Theory]
-    [InlineData("circle", null, null, "type circle must be sticky, shape, connector, frame, swimlane, group, image or pen")]
+    [InlineData("circle", null, null, "type circle must be sticky, shape, text, connector, frame, swimlane, group, image or pen")]
     [InlineData("shape", "Rectangle", null, "shape must be library.name")]
     [InlineData("shape", null, "purpleish", "fill must be a palette color or #rrggbb")]
     public void Adding_refuses_bad_items(string type, string? shape, string? fill, string problem)

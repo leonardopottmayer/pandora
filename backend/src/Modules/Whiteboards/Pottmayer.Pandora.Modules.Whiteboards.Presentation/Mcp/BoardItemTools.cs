@@ -21,7 +21,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
 {
     private const string Values =
         "Coordinates are board units (x to the right, y down; about pixels at 100% zoom). "
-        + "type: sticky (200x200 by default) or shape. "
+        + "type: sticky (200x200 by default), shape or text (free text, no fill by default, 240 wide; its height follows its text). "
         + "shape: library.name, from whiteboards_list_shape_libraries (basic, flowchart, org, mindmap, bpmn, uml, er), "
         + "which gives each shape's default size and colors; basic.rectangle by default. "
         + "sections: a shape's other texts by key, as { \"attributes\": \"id: int\nname: string\", \"methods\": \"save()\" } "
@@ -29,7 +29,9 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "Colors: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or #rrggbb. "
         + "text: a plain string (a line per paragraph) or rich-text blocks in Notes' format: paragraph, bulleted, "
         + "numbered (sub-items in children), runs { text, marks } (see pandora_guide(\"whiteboards\")). "
-        + "align: left, center or right. "
+        + "align: left, center or right; valign: top, middle or bottom; font: sans, serif, mono or hand; fontSize: s, m, l, xl or "
+        + "auto (a sticky note's default: the text shrinks to fit it); fillOpacity: 0.1 to 1, the fill only. "
+        + "locked: true keeps the user from moving, editing or deleting the item in the web by accident (agents are not blocked). "
         + "type connector: no x, y, w or h; from and to are each { item, anchor } (anchor auto, top, right, bottom, "
         + "left) or a free point { x, y }; routing straight, curved or elbow; label is text like the above; stroke, "
         + "strokeWidth (s, m, l), dash (solid, dashed, dotted), startArrow and endArrow (none, arrow, triangle, circle, "
@@ -64,7 +66,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape or align; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

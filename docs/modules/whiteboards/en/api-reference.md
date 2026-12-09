@@ -42,6 +42,7 @@ connectors, containers and shape libraries with examples.
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | The shape catalog: libraries, shapes, default sizes and sections |
 | `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them |
-| `whiteboards_update_items` | Change only the fields named, per item |
+| `whiteboards_update_items` | Change only the fields named, per item (including `locked`) |
+| `whiteboards_update_board_settings` | The board's background and initial view (`clearView` removes it) |
 | `whiteboards_align_items` | Align or distribute items |
 | `whiteboards_delete_items` | Delete items, with their connectors and the contents of containers |

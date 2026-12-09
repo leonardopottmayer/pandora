@@ -42,6 +42,7 @@ contêineres e bibliotecas de formas com exemplos.
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | O catálogo de formas: bibliotecas, formas, tamanhos padrão e seções |
 | `whiteboards_add_items` | Incluir itens; uma `key` por item deixa uma chamada incluir formas e os conectores entre elas |
-| `whiteboards_update_items` | Mudar só os campos citados, por item |
+| `whiteboards_update_items` | Mudar só os campos citados, por item (inclusive `locked`) |
+| `whiteboards_update_board_settings` | Fundo e vista inicial do quadro (`clearView` remove a vista) |
 | `whiteboards_align_items` | Alinhar ou distribuir itens |
 | `whiteboards_delete_items` | Excluir itens, com os conectores e o conteúdo dos contêineres |

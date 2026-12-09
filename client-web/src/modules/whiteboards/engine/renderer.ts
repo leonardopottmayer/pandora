@@ -1,7 +1,7 @@
 import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import { ImageCache } from './images'
-import type { BoardItem } from './model'
+import { isLocked, type BoardItem } from './model'
 import { itemType, MAIN_SLOT, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
@@ -40,6 +40,8 @@ export interface OverlayState {
   guides: Guide[]
   /** Images being uploaded: grey boxes with their progress (0 to 1), in board units. */
   uploads: (Rect & { progress: number })[]
+  /** The item being resized: its width and height show beside it (W1). */
+  sizing: BoardItem | null
 }
 
 /**
@@ -59,6 +61,8 @@ export class Renderer {
   private overlayCtx: CanvasRenderingContext2D
   /** The item and text slot the HTML editor shows meanwhile; drawn without that text. */
   editing: { id: string; slot: string } | null = null
+  /** The board's background color (W1 D4); the theme's canvas when null. */
+  background: string | null = null
 
   private readonly host: EngineHost
 
@@ -93,7 +97,7 @@ export class Renderer {
   drawScene(store: ItemStore, view: Viewport, hidden: Set<string>): void {
     const ctx = this.sceneCtx
     ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.fillStyle = this.host.color('canvas')
+    ctx.fillStyle = this.host.color(this.background ?? 'canvas')
     ctx.fillRect(0, 0, this.scene.width, this.scene.height)
     this.drawGrid(ctx, view)
     this.toBoard(ctx, view)
@@ -136,6 +140,8 @@ export class Renderer {
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
+    for (const item of state.selected) if (isLocked(item)) this.drawLock(ctx, view, item)
+    if (state.sizing) this.drawSize(ctx, view, state.sizing)
     ctx.fillStyle = this.host.color('canvas')
     ctx.lineWidth = 1.5
     for (const p of state.anchors) {
@@ -192,6 +198,41 @@ export class Renderer {
       ctx.fill()
       ctx.stroke()
     }
+  }
+
+  /** A small padlock at a locked item's top-right corner (W1 D2). */
+  private drawLock(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
+    const corner = view.toScreen(corners(item)[1])
+    const x = corner.x + 6
+    const y = corner.y - 16
+    ctx.save()
+    ctx.fillStyle = this.host.color('selection')
+    ctx.strokeStyle = this.host.color('selection')
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.arc(x + 5, y + 6, 3.2, Math.PI, 0)
+    ctx.stroke()
+    ctx.fillRect(x, y + 6, 10, 8)
+    ctx.restore()
+  }
+
+  /** `w × h` in board units under the item being resized. */
+  private drawSize(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
+    const box = view.rectToScreen({ x: item.x, y: item.y, w: item.w, h: item.h })
+    const text = `${Math.round(item.w)} × ${Math.round(item.h)}`
+    ctx.save()
+    ctx.font = `12px ${this.host.fontFamily}`
+    const w = ctx.measureText(text).width + 12
+    const x = box.x + box.w / 2 - w / 2
+    const y = box.y + box.h + 10
+    ctx.fillStyle = this.host.color('selection')
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, 20, 4)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(text, x + 6, y + 10)
+    ctx.restore()
   }
 
   /** The item's box, or its own line (a connector), on screen. */

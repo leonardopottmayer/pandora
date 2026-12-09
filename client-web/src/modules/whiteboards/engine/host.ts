@@ -3,7 +3,7 @@ import type { BoardDocument, BoardItem } from './model'
 
 import type { Bitmap, ImageSize } from './images'
 
-export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame' | 'swimlane' | 'pen' | 'eraser'
+export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'swimlane' | 'pen' | 'eraser'
 
 /** An image the host uploaded (spec Q5). */
 export interface UploadedImage {
@@ -28,6 +28,10 @@ export interface EngineState {
   canRedo: boolean
   /** True while dragging, resizing or rotating: panels hide. */
   busy: boolean
+  /** Every selected item is locked (W1 D2). */
+  locked: boolean
+  /** A style was copied (W1), so it can be pasted. */
+  canPasteStyle: boolean
 }
 
 /**

@@ -8,8 +8,8 @@
 |---|---|
 | **Quadro** | A tela infinita de um usuário: nome, documento, uma versão que cresce a cada gravação e uma imagem dele. Pode ser arquivado. |
 | **Modelo** | Um quadro com `kind = template`: fica fora da lista de quadros e serve para começar quadros novos. Os prontos vêm com o módulo. |
-| **Documento** | `{ "version": 1, "items": [...] }`, o quadro inteiro em JSON. O canvas só o desenha. |
-| **Item** | Qualquer coisa no quadro: `sticky`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
+| **Documento** | `{ "version": 1, "items": [...], "board": {...} }`, o quadro inteiro em JSON. O canvas só o desenha. |
+| **Item** | Qualquer coisa no quadro: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
 | **Biblioteca de formas** | Um conjunto nomeado de formas (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`); uma forma é `biblioteca.nome`. |
 | **Slide** | Uma moldura, no modo apresentação. |
 
@@ -35,14 +35,27 @@
   aninham em `children`, 3 níveis) e as marcas negrito, itálico, sublinhado, tachado, código, link, cor e
   marca-texto. Uma string simples é lida como texto puro. `align` (left, center, right) é um campo de estilo. A web
   edita com um editor TipTap próprio (`components/text/`); o canvas desenha (`engine/textLayout.ts`).
-- **Post-its e formas:** `fill`, `stroke`, `fontSize` e `align`; as cores são a paleta do quadro (white, gray, black,
-  yellow, orange, red, pink, purple, blue, cyan, green, lime), mapeadas para o tema, ou um hex `#rrggbb`.
+- **Post-its e formas:** `fill`, `fillOpacity` (0,1 a 1), `stroke`, `fontSize` (s, m, l, xl, ou `auto`: o maior
+  tamanho que cabe, nunca abaixo de 10 px; todo post-it começa em `auto`), `font` (sans, serif, mono, hand), `align` e
+  `valign` (top, middle, bottom); as cores são a paleta do quadro (white, gray, black, yellow, orange, red, pink,
+  purple, blue, cyan, green, lime), mapeadas para o tema, ou um hex `#rrggbb`. Post-its têm tamanhos prontos (P, M, G,
+  quadrado ou largo 3:2). A fonte manuscrita é a Caveat (SIL Open Font License), embutida na web.
+- **Texto livre** (`text`): texto sem caixa desenhada, `fill` `none` por padrão; tem a altura do texto e cresce ao
+  digitar; se ficar vazio, é apagado. Ferramenta T.
+- **Trava:** `locked: true` em qualquer item menos grupo. Um item travado pode ser selecionado e destravado
+  (Ctrl+Shift+L), mas não movido, redimensionado, editado, estilizado, apagado nem agrupado, e a seleção por área o
+  ignora. Só a web aplica a trava; o MCP lê e define.
+- **Copiar e colar estilo** (Ctrl+Alt+C, Ctrl+Alt+V): o estilo do primeiro item selecionado, colado nas chaves que
+  cada item aceita, um passo de desfazer.
+- **Formas básicas:** retângulo, arredondado, elipse, losango, triângulo, estrela, as setas (direita, esquerda,
+  dupla), pentágono, hexágono, octógono, paralelogramo, trapézio, cilindro, nuvem, cruz, balão de fala, as chaves
+  (esquerda, direita) e chevron. A barra mostra as cinco primeiras; todas estão em "Mais formas".
 - **Bibliotecas de formas:** o catálogo (nomes, tamanhos e cores padrão, seções) é `Domain/Shapes/shapes.json`, que
   os testes do motor também leem. Algumas formas têm **seções**, rich text por chave ao lado do `text` principal
   (`uml.class`: `attributes`, `methods`; `er.entity`: `attributes`; `org.person`: `role`…), desenhadas em
   compartimentos que dividem a altura pelas linhas; um duplo clique edita a que está sob o ponteiro. "Mais formas"
   abre as bibliotecas com busca; a última usada fica na barra.
-- **Conectores:** as pontas são `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) ou um ponto solto
+- **Conectores:** um botão inverte as pontas. As pontas são `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) ou um ponto solto
   `{ x, y }`, nunca outro conector. `routing` é `straight`, `curved` ou `elbow`; `label` é rich text. Estilo:
   `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` e `endArrow` (none, arrow, triangle,
   circle, diamond, as vazadas `triangle-open`, `circle-open`, `diamond-open` da UML e o pé de galinha `er-one`,
@@ -50,7 +63,12 @@
   mostra as âncoras; arrastar de uma desenha um conector.
 - **Molduras:** uma caixa com `title` (≤ 200 caracteres) e `style.fill` (uma cor ou `none`), sem rotação, desenhada
   abaixo de todos os outros itens. Um item entra na moldura onde seu centro é solto e sai quando é arrastado para
-  fora. O `order` da moldura define o lugar dela como slide; as sem `order` seguem pela posição.
+  fora. O `order` da moldura define o lugar dela como slide; as sem `order` seguem pela posição. A ferramenta de
+  moldura oferece tamanhos prontos (A4, Carta, 16:9, 4:3, 1:1, celular, tablet, desktop), postos com um clique, e o
+  painel de estilo redimensiona uma moldura para um deles.
+- **Configurações do quadro:** `board.background` (uma cor da paleta ou `#rrggbb`; sem ela, segue o tema) e
+  `board.view` (`{ x, y, w, h }`, a área em que o quadro abre; sem ela, enquadra o conteúdo), pelo menu do quadro.
+  Ficam gravadas com o quadro, mas o Ctrl+Z não as desfaz.
 - **Grupos:** só `id`, `type`, `z` e um `parent` opcional; a caixa é a dos membros. Ctrl+G e Ctrl+Shift+G.
 - **Raias:** um pool com `title`, `direction` (`horizontal`: raias são linhas, `vertical`: colunas) e `lanes`
   (`{ title, size }`, tamanhos relativos, então redimensionar o pool escala as raias). Guarda os itens soltos nas
@@ -72,7 +90,7 @@
   multifuncional; nomeados pelo idioma da interface) e os do usuário, que são abertos, renomeados e excluídos dali.
 - **Quadro** (`/whiteboards/:id`): a barra de ferramentas à esquerda, o painel de estilo sobre a seleção, o painel de
   molduras, o minimapa embaixo à direita (mostrado ou escondido, guardado no navegador), o cabeçalho com exportar,
-  apresentar e "Salvar como modelo".
+  apresentar, "Salvar como modelo" e as configurações do quadro. Ao redimensionar, a medida aparece embaixo do item.
 - **Área de transferência:** copiar, recortar e colar passam pela área de transferência do sistema, os itens como JSON
   em `application/x-pandora-whiteboard` mais o texto puro, então colam entre quadros e abas; texto puro de fora vira um
   post-it. Ctrl+D e Alt+arrastar duplicam.
@@ -92,7 +110,7 @@
 
 | Teclas | O quê |
 |---|---|
-| V, N, R, O, D, C, F, P, E | Seleção, post-it, retângulo, elipse, losango, conector, moldura, caneta, borracha |
+| V, N, T, R, O, D, C, F, P, E | Seleção, post-it, texto, retângulo, elipse, losango, conector, moldura, caneta, borracha |
 | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D | Copiar, recortar, colar, duplicar |
 | Ctrl+G, Ctrl+Shift+G | Agrupar, desagrupar |
 | Ctrl+], Ctrl+[, Ctrl+Shift+], Ctrl+Shift+[ | Avançar, recuar, para a frente, para trás |
@@ -102,4 +120,6 @@
 | Espaço (segurando) | Arrastar a vista |
 | +, −, 0, 1 | Aproximar, afastar, 100 %, ajustar |
 | Alt (segurando) | Sem encaixe |
+| Ctrl+Shift+L | Travar ou destravar |
+| Ctrl+Alt+C, Ctrl+Alt+V | Copiar estilo, colar estilo |
 | Ctrl+Shift+E, Ctrl+Enter | Exportar, apresentar |

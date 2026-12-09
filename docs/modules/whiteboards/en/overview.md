@@ -8,8 +8,8 @@
 |---|---|
 | **Board** | A user's infinite canvas: a name, its document, a version that grows with every save, and a picture of it. Can be archived. |
 | **Template** | A board with `kind = template`: kept out of the board list, used to start new boards. Built-in ones come with the module. |
-| **Document** | `{ "version": 1, "items": [...] }`, the whole board as JSON. The canvas only draws it. |
-| **Item** | Anything on the board: `sticky`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
+| **Document** | `{ "version": 1, "items": [...], "board": {...} }`, the whole board as JSON. The canvas only draws it. |
+| **Item** | Anything on the board: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
 | **Shape library** | A named set of shapes (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`); a shape is `library.name`. |
 | **Slide** | A frame, in present mode. |
 
@@ -34,14 +34,27 @@
   `children`, 3 levels) and the marks bold, italic, underline, strike, code, link, color, highlight. A plain string is
   read as plain text. `align` (left, center, right) is a style field. The web edits it with a TipTap editor of its own
   (`components/text/`); the canvas draws it (`engine/textLayout.ts`).
-- **Sticky notes and shapes:** `fill`, `stroke`, `fontSize` and `align`; colors are the board palette (white, gray,
-  black, yellow, orange, red, pink, purple, blue, cyan, green, lime), mapped to the theme, or a `#rrggbb` hex.
+- **Sticky notes and shapes:** `fill`, `fillOpacity` (0.1 to 1), `stroke`, `fontSize` (s, m, l, xl, or `auto`: the
+  biggest size that fits, never under 10 px; every sticky note starts on `auto`), `font` (sans, serif, mono, hand),
+  `align` and `valign` (top, middle, bottom); colors are the board palette (white, gray, black, yellow, orange, red,
+  pink, purple, blue, cyan, green, lime), mapped to the theme, or a `#rrggbb` hex. Sticky notes have ready sizes
+  (S, M, L, square or wide 3:2). The handwriting font is Caveat (SIL Open Font License), bundled with the web.
+- **Free text** (`text`): text with no box drawn, `fill` `none` by default; it is as tall as its text and grows
+  while typing; left empty, it is deleted. Tool T.
+- **Lock:** `locked: true` on any item but a group. A locked item can be selected and unlocked (Ctrl+Shift+L), but
+  not moved, resized, edited, styled, deleted or grouped, and a marquee skips it. Only the web enforces it; MCP reads
+  and sets it.
+- **Copy and paste style** (Ctrl+Alt+C, Ctrl+Alt+V): the style of the first selected item, pasted on the keys each
+  item supports, one undo step.
+- **Basic shapes:** rectangle, rounded, ellipse, diamond, triangle, star, the arrows (right, left, both), pentagon,
+  hexagon, octagon, parallelogram, trapezoid, cylinder, cloud, cross, speech bubble, the braces (left, right) and
+  chevron. The toolbar keeps the first five; all are in "More shapes".
 - **Shape libraries:** the catalog (names, default sizes and colors, sections) is `Domain/Shapes/shapes.json`, which
   the engine's tests read too. Some shapes have **sections**, rich text by key next to the main `text`
   (`uml.class`: `attributes`, `methods`; `er.entity`: `attributes`; `org.person`: `role`…), drawn in compartments
   that share the height by their lines; a double-click edits the one under the pointer. "More shapes" opens the
   libraries with a search; the last one used stays on the toolbar.
-- **Connectors:** ends are `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) or a free point
+- **Connectors:** a button swaps the ends. Ends are `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) or a free point
   `{ x, y }`, never another connector. `routing` is `straight`, `curved` or `elbow`; `label` is rich text. Style:
   `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` and `endArrow` (none, arrow,
   triangle, circle, diamond, the open `triangle-open`, `circle-open`, `diamond-open` for UML, and the crow's foot
@@ -49,7 +62,11 @@
   shows its anchors; dragging from one draws a connector.
 - **Frames:** a box with a `title` (≤ 200 characters) and `style.fill` (a color or `none`), no rotation, drawn below
   every other item. An item joins the frame its center is dropped in and leaves it when dragged out. A frame's
-  `order` sets its place as a slide; frames without one follow by position.
+  `order` sets its place as a slide; frames without one follow by position. The frame tool offers ready sizes (A4,
+  Letter, 16:9, 4:3, 1:1, phone, tablet, desktop), placed with a click, and the style panel resizes a frame to one.
+- **Board settings:** `board.background` (a palette color or `#rrggbb`; none follows the theme) and `board.view`
+  (`{ x, y, w, h }`, the area a board opens on; none fits the content), from the board menu. They are saved with
+  the board but are not undone with Ctrl+Z.
 - **Groups:** only `id`, `type`, `z` and an optional `parent`; the box is its members'. Ctrl+G and Ctrl+Shift+G.
 - **Swimlanes:** a pool with a `title`, a `direction` (`horizontal`: lanes are rows, `vertical`: columns) and `lanes`
   (`{ title, size }`, sizes relative, so resizing the pool scales them). It holds the items dropped in its lanes; a
@@ -70,7 +87,8 @@
   Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram, Cross-functional flowchart; named by
   the UI language) and the user's own, which are opened, renamed and deleted from there.
 - **Board** (`/whiteboards/:id`): the toolbar on the left, the style panel over the selection, the frames panel, the
-  minimap bottom right (shown or hidden, kept in the browser), the header with export, present and "Save as template".
+  minimap bottom right (shown or hidden, kept in the browser), the header with export, present, "Save as template"
+  and the board settings. While resizing, the size shows under the item.
 - **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
   `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
   elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
@@ -90,7 +108,7 @@
 
 | Keys | What |
 |---|---|
-| V, N, R, O, D, C, F, P, E | Select, sticky note, rectangle, ellipse, diamond, connector, frame, pen, eraser |
+| V, N, T, R, O, D, C, F, P, E | Select, sticky note, text, rectangle, ellipse, diamond, connector, frame, pen, eraser |
 | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D | Copy, cut, paste, duplicate |
 | Ctrl+G, Ctrl+Shift+G | Group, ungroup |
 | Ctrl+], Ctrl+[, Ctrl+Shift+], Ctrl+Shift+[ | Forward, backward, to front, to back |
@@ -100,4 +118,6 @@
 | Space (hold) | Pan |
 | +, −, 0, 1 | Zoom in, out, 100 %, fit |
 | Alt (hold) | No snapping |
+| Ctrl+Shift+L | Lock or unlock |
+| Ctrl+Alt+C, Ctrl+Alt+V | Copy style, paste style |
 | Ctrl+Shift+E, Ctrl+Enter | Export, present |

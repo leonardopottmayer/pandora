@@ -21,7 +21,8 @@ public sealed record NewBoardItem(
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null,
     string? Image = null, IReadOnlyList<double>? Points = null, IReadOnlyDictionary<string, JsonNode>? Sections = null,
-    IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null);
+    IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null, bool? Locked = null, double? FillOpacity = null,
+    string? Valign = null, string? Font = null, string? FontSize = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
@@ -35,7 +36,8 @@ public sealed record BoardItemChange(
     string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
     string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<double>? Points = null,
     IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
-    string? Direction = null);
+    string? Direction = null, bool? Locked = null, double? FillOpacity = null, string? Valign = null, string? Font = null,
+    string? FontSize = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -95,6 +97,8 @@ public static partial class BoardItems
             };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
             var item = built.Value!;
+            if (SetShared(item, n.Locked, n.FillOpacity, n.Valign, n.Font, n.FontSize) is { } sharedProblem)
+                return Fail<IReadOnlyList<string>>(sharedProblem);
             if (n.Parent is { } parent) item["parent"] = keys.GetValueOrDefault(parent, parent);
             if (n.Members is { Count: > 0 } members)
             {
@@ -117,22 +121,25 @@ public static partial class BoardItems
 
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
-        if (n.Type is not (Sticky or Shape))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame, swimlane, group, image or pen");
+        if (n.Type is not (Sticky or Shape or BoardStyle.Text))
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, text, connector, frame, swimlane, group, image or pen");
         if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
             return Fail<JsonObject>("from, to, routing, label, strokeWidth, dash and arrows are for connectors");
         if (n.X is not { } x || n.Y is not { } y) return Fail<JsonObject>($"a {n.Type} needs x and y");
         var sticky = n.Type == Sticky;
-        if (sticky && n.Shape is not null) return Fail<JsonObject>("a sticky note has no shape");
-        if (sticky && n.Stroke is not null) return Fail<JsonObject>("a sticky note has no stroke");
+        var free = n.Type == BoardStyle.Text;
+        if ((sticky || free) && n.Shape is not null) return Fail<JsonObject>($"a {n.Type} has no shape");
+        if ((sticky || free) && n.Stroke is not null) return Fail<JsonObject>($"a {n.Type} has no stroke");
+        if (free && n.Sections is not null) return Fail<JsonObject>("sections are for shapes");
 
         // A catalog shape brings its size and colors (Q7 D3); one outside it keeps the basic defaults.
-        var info = sticky ? null : ShapeCatalog.Find(n.Shape ?? "basic.rectangle");
-        var style = new JsonObject { ["fill"] = n.Fill ?? (sticky ? "yellow" : info?.Fill ?? "white") };
-        if (!sticky) style["stroke"] = n.Stroke ?? info?.Stroke ?? "gray";
-        style["fontSize"] = "m";
+        var info = sticky || free ? null : ShapeCatalog.Find(n.Shape ?? "basic.rectangle");
+        var style = new JsonObject { ["fill"] = n.Fill ?? (sticky ? "yellow" : free ? "none" : info?.Fill ?? "white") };
+        if (!sticky && !free) style["stroke"] = n.Stroke ?? info?.Stroke ?? "gray";
+        // A sticky note's text shrinks to fit it (W1 D3); a free text item's box grows with it instead.
+        style["fontSize"] = sticky ? "auto" : "m";
         if (n.Align is not null) style["align"] = n.Align;
         var text = n.Text is null ? Result<JsonArray>.Success([]) : BoardText.Read(n.Text);
         if (!text.IsSuccess) return Result<JsonObject>.Failure(text.Errors);
@@ -143,14 +150,14 @@ public static partial class BoardItems
             ["type"] = n.Type,
             ["x"] = x,
             ["y"] = y,
-            ["w"] = n.W ?? (sticky ? 200 : info?.W ?? 160),
-            ["h"] = n.H ?? (sticky ? 200 : info?.H ?? 100),
+            ["w"] = n.W ?? (sticky ? 200 : free ? 240 : info?.W ?? 160),
+            ["h"] = n.H ?? (sticky ? 200 : free ? TextHeight(text.Value!, n.FontSize) : info?.H ?? 100),
             ["rotation"] = 0,
             ["z"] = z,
             ["style"] = style,
             ["text"] = text.Value,
         };
-        if (!sticky) item["shape"] = n.Shape ?? "basic.rectangle";
+        if (!sticky && !free) item["shape"] = n.Shape ?? "basic.rectangle";
         if (n.Sections is { Count: > 0 })
         {
             var sections = new JsonObject();
@@ -159,6 +166,46 @@ public static partial class BoardItems
         }
 
         return Result<JsonObject>.Success(item);
+    }
+
+    /// <summary>
+    /// A first height for a free text item: a line per paragraph. The web measures the real one when it draws the item
+    /// (W1 D1).
+    /// </summary>
+    private static double TextHeight(JsonArray text, string? fontSize)
+    {
+        var px = fontSize switch { "s" => 14, "l" => 28, "xl" => 40, _ => 18 };
+        return Math.Ceiling(Math.Max(1, text.Count) * px * 1.4 + 8);
+    }
+
+    /// <summary>
+    /// The lock (W1 D2) and the shared styles (W1: fill opacity, vertical alignment, font, font size) on any item but a
+    /// group; the text styles only on items with text, the fill opacity only on items with a fill.
+    /// </summary>
+    private static string? SetShared(JsonObject item, bool? locked, double? fillOpacity, string? valign, string? font, string? fontSize)
+    {
+        var type = BoardDocument.AsString(item["type"]);
+        var id = BoardDocument.AsString(item["id"]);
+        if (locked is not null && type == BoardContainers.Group) return $"{id} is a group: lock its members";
+        var text = type is Sticky or Shape or BoardStyle.Text;
+        if ((valign ?? font ?? fontSize) is not null && !text)
+            return $"{id}: valign, font and fontSize are for sticky notes, shapes and text";
+        if (fillOpacity is not null && !(text || type is BoardContainers.Frame or BoardContainers.Swimlane))
+            return $"{id} has no fill";
+        if (locked is { } isLocked)
+        {
+            if (isLocked) item["locked"] = true;
+            else item.Remove("locked");
+        }
+
+        if (fillOpacity is { } opacity)
+        {
+            if (item["style"] is not JsonObject style) item["style"] = style = new JsonObject();
+            style["fillOpacity"] = Math.Round(opacity, 2);
+        }
+
+        SetStyle(item, ("valign", valign), ("font", font), ("fontSize", fontSize));
+        return null;
     }
 
     private static Result<JsonObject> NewImage(NewBoardItem n, string id, double z, IReadOnlyDictionary<string, BoardImageInfo>? images)
@@ -307,6 +354,8 @@ public static partial class BoardItems
                 : BoardConnectors.IsConnector(item) ? UpdateConnector(item, c)
                 : UpdateBox(item, c, byId);
             if (problem is not null) return problem;
+            if (SetShared(item, c.Locked, c.FillOpacity, c.Valign, c.Font, c.FontSize) is { } sharedProblem)
+                return BoardErrors.InvalidItem(sharedProblem);
             if (c.Parent is { } parent)
             {
                 if (parent.Length == 0) item.Remove("parent");
@@ -321,7 +370,7 @@ public static partial class BoardItems
     }
 
     private static Error? UpdateGroup(BoardItemChange c) =>
-        c with { Parent = null } == new BoardItemChange(c.Id)
+        c with { Parent = null, Locked = null } == new BoardItemChange(c.Id)
             ? null
             : BoardErrors.InvalidItem($"{c.Id} is a group: change its parent, or its members");
 
@@ -503,13 +552,14 @@ public static partial class BoardItems
         if (item["style"] is JsonObject style)
             foreach (var field in new[] { "fill", "stroke" })
                 if (style[field] is { } color && !IsColor(BoardDocument.AsString(color))
-                    && !(field == "fill" && BoardContainers.IsFrame(item) && BoardDocument.AsString(color) == "none"))
+                    && !(field == "fill" && BoardDocument.AsString(color) == "none"
+                        && (BoardContainers.IsFrame(item) || BoardDocument.AsString(item["type"]) == BoardStyle.Text)))
                     return BoardErrors.InvalidItem($"{id}: {field} must be a palette color or #rrggbb");
         if (item["style"]?["align"] is { } align && !Alignments.Contains(BoardDocument.AsString(align)))
             return BoardErrors.InvalidItem($"{id}: align must be left, center or right");
         if (item["shape"] is { } shape && !ShapeName().IsMatch(BoardDocument.AsString(shape) ?? string.Empty))
             return BoardErrors.InvalidItem($"{id}: shape must be library.name, as basic.rectangle");
-        return null;
+        return BoardStyle.Check(item) is { } styleProblem ? BoardErrors.InvalidItem($"{id}: {styleProblem}") : null;
     }
 
     public static bool IsColor(string? color) => color is not null && (Palette.Contains(color) || HexColor().IsMatch(color));

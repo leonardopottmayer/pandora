@@ -263,6 +263,46 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_adds_text_and_a_locked_shape_and_sets_the_board()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W1" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "text", x = 0, y = 0, text = "Title", font = "serif", valign = "top" },
+                new { type = "shape", shape = "basic.star", x = 300, y = 0, locked = true, fillOpacity = 0.5 },
+                new { type = "sticky", x = 600, y = 0, text = "Fits" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var settings = await client.CallToolAsync("whiteboards_update_board_settings", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["background"] = "gray", ["view"] = new { x = 0, y = 0, w = 900, h = 300 },
+        });
+        Assert.NotEqual(true, settings.IsError);
+
+        var read = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId })).StructuredContent!.Value;
+        var items = read.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(("text", "serif"), (items[0].GetProperty("type").GetString(), items[0].GetProperty("style").GetProperty("font").GetString()));
+        Assert.True(items[1].GetProperty("locked").GetBoolean());
+        Assert.Equal(0.5, items[1].GetProperty("style").GetProperty("fillOpacity").GetDouble());
+        Assert.Equal("auto", items[2].GetProperty("style").GetProperty("fontSize").GetString());
+        Assert.Equal("gray", read.GetProperty("board").GetProperty("background").GetString());
+        Assert.Equal(900, read.GetProperty("board").GetProperty("view").GetProperty("w").GetDouble());
+
+        var cleared = await client.CallToolAsync("whiteboards_update_board_settings",
+            new Dictionary<string, object?> { ["boardId"] = boardId, ["clearView"] = true });
+        Assert.NotEqual(true, cleared.IsError);
+        var bad = await client.CallToolAsync("whiteboards_update_board_settings",
+            new Dictionary<string, object?> { ["boardId"] = boardId, ["background"] = "nope" });
+        Assert.True(bad.IsError);
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");

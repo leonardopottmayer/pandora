@@ -1,7 +1,7 @@
 import type { Point, Rect } from '../../geometry'
 import type { BoardItem } from '../../model'
 import { registerItemType, type ItemTypeDefinition } from '../../registry'
-import { inkOn } from '../drawText'
+import { inkOn, fillWith } from '../drawText'
 
 /** The pool's title strip and each lane's, across the lanes, in board units. */
 export const POOL_HEADER = 40
@@ -111,8 +111,7 @@ export const swimlaneType: ItemTypeDefinition = {
     const { ctx, host } = env
     const fill = (item.style as { fill?: string } | undefined)?.fill ?? 'white'
     const vertical = isVertical(item)
-    ctx.fillStyle = host.color(fill)
-    ctx.fillRect(0, 0, item.w, item.h)
+    fillWith(item, env, fill, { x: 0, y: 0, w: item.w, h: item.h })
     ctx.strokeStyle = host.color('gray')
     ctx.lineWidth = Math.max(1.5, 1 / env.zoom)
     ctx.strokeRect(0, 0, item.w, item.h)
@@ -155,7 +154,7 @@ export const swimlaneType: ItemTypeDefinition = {
     return !(p.x > tolerance && p.y > tolerance && p.x < item.w - tolerance && p.y < item.h - tolerance)
   },
   textBox: () => null,
-  styles: ['fill'],
+  styles: ['fill', 'fillOpacity'],
   connectable: true,
   container: 'pool',
   layer: 1,

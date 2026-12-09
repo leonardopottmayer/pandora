@@ -1,13 +1,18 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dropdown, Popover, Segmented, Select, Tooltip, theme } from 'antd'
+import { Button, Dropdown, Popover, Segmented, Select, Slider, Tooltip, theme } from 'antd'
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
   AlignRightOutlined,
   ArrowDownOutlined,
   ArrowUpOutlined,
+  BgColorsOutlined,
   ColumnWidthOutlined,
+  ExpandOutlined,
+  LockOutlined,
+  SwapOutlined,
+  UnlockOutlined,
   MinusOutlined,
   PlusOutlined,
   RetweetOutlined,
@@ -19,14 +24,15 @@ import {
 } from '@ant-design/icons'
 import type { Rect } from '../engine/geometry'
 import type { StyleKey } from '../engine/registry'
+import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
 
 interface Props {
   rect: Rect
   styles: StyleKey[]
-  values: Partial<Record<StyleKey, string>>
+  values: Partial<Record<StyleKey, string | number>>
   isDark: boolean
-  onStyle: (key: StyleKey, value: string) => void
+  onStyle: (key: StyleKey, value: string | number) => void
   onFront: () => void
   onBack: () => void
   onForward: () => void
@@ -43,7 +49,21 @@ interface Props {
   tool?: boolean
   /** One swimlane is selected: how many lanes it has, and its actions (spec Q7 D2). */
   pool?: { lanes: number; onAction: (action: 'direction' | 'add' | 'remove') => void }
+  /** The selection's lock (W1 D2): a locked selection shows only the unlock button. */
+  locked?: boolean
+  onLock?: () => void
+  /** Copy and paste a style (W1). */
+  canPasteStyle?: boolean
+  onCopyStyle?: () => void
+  onPasteStyle?: () => void
+  /** Connectors are selected: their ends can swap (W1). */
+  onSwapEnds?: () => void
+  /** Ready sizes (W1): a sticky note's, or a frame's presets. */
+  sizes?: { kind: 'sticky' | 'frame'; onSize: (w: number, h: number) => void }
 }
+
+/** A sticky note's sizes (W1), square or wide (3:2). */
+const STICKY_SIZES = { s: 160, m: 200, l: 280 }
 
 /** The connector ends (spec Q7): plain, open (UML) and crow's foot (ER). */
 const HEADS = ['none', 'arrow', 'triangle', 'triangle-open', 'circle', 'circle-open', 'diamond', 'diamond-open', 'er-one', 'er-zero-one', 'er-many', 'er-one-many', 'er-zero-many']
@@ -58,6 +78,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
+  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, sizes } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -72,6 +93,7 @@ export function StylePanel(props: Props) {
   const left = Math.max(TOOLBAR_ROOM, Math.min(rect.x + rect.w / 2 - size.width / 2, size.room - size.width - 8))
 
   const colors = (key: StyleKey) => (
+    <div className="flex flex-col gap-2">
     <div className="grid grid-cols-6 gap-1">
       {PALETTE_NAMES.map((name) => (
         <button
@@ -87,6 +109,21 @@ export function StylePanel(props: Props) {
           }}
         />
       ))}
+    </div>
+      {key === 'fill' && styles.includes('fillOpacity') && (
+        <div>
+          <div className="text-xs" style={{ color: token.colorTextSecondary }}>{t('whiteboards.style.fillOpacity')}</div>
+          <Slider
+            min={10}
+            max={100}
+            step={10}
+            defaultValue={Math.round(Number(values.fillOpacity ?? 1) * 100)}
+            tooltip={{ formatter: (v) => `${v}%` }}
+            onChangeComplete={(v) => onStyle('fillOpacity', v / 100)}
+            aria-label={t('whiteboards.style.fillOpacity')}
+          />
+        </div>
+      )}
     </div>
   )
 
@@ -120,14 +157,20 @@ export function StylePanel(props: Props) {
               className="inline-block h-4 w-4 rounded-full"
               style={
                 key === 'stroke'
-                  ? { border: `3px solid ${boardColor(values.stroke ?? 'gray', isDark)}` }
-                  : { background: boardColor(values.fill ?? 'white', isDark), border: `1px solid ${token.colorBorder}` }
+                  ? { border: `3px solid ${boardColor(String(values.stroke ?? 'gray'), isDark)}` }
+                  : { background: boardColor(String(values.fill ?? 'white'), isDark), opacity: Number(values.fillOpacity ?? 1), border: `1px solid ${token.colorBorder}` }
               }
             />
           }
         />
       </Tooltip>
     </Popover>
+  )
+
+  const lockButton = onLock && (
+    <Tooltip title={t(locked ? 'whiteboards.style.unlock' : 'whiteboards.style.lock')}>
+      <Button type={locked ? 'primary' : 'text'} size="small" icon={locked ? <LockOutlined /> : <UnlockOutlined />} aria-label={t(locked ? 'whiteboards.style.unlock' : 'whiteboards.style.lock')} aria-pressed={!!locked} onClick={onLock} />
+    </Tooltip>
   )
 
   return (
@@ -143,6 +186,8 @@ export function StylePanel(props: Props) {
       }}
       onPointerDown={(e) => e.stopPropagation()}
     >
+      {locked ? lockButton : (
+        <>
       {styles.includes('fill') && swatch('fill', t('whiteboards.style.fill'))}
       {styles.includes('stroke') && swatch('stroke', t(styles.includes('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
       {styles.includes('strokeWidth') && (
@@ -166,9 +211,13 @@ export function StylePanel(props: Props) {
           size="small"
           value={values.fontSize ?? 'm'}
           onChange={(v) => onStyle('fontSize', String(v))}
-          options={['s', 'm', 'l', 'xl'].map((v) => ({ value: v, label: v.toUpperCase() }))}
+          options={[
+            ...(styles.includes('valign') ? [{ value: 'auto', label: t('whiteboards.style.fontAuto') }] : []),
+            ...['s', 'm', 'l', 'xl'].map((v) => ({ value: v, label: v.toUpperCase() })),
+          ]}
         />
       )}
+      {styles.includes('font') && choice('font', t('whiteboards.style.font'), ['sans', 'serif', 'mono', 'hand'], 'fonts', 'sans')}
       {styles.includes('align') && (
         <Segmented
           size="small"
@@ -180,6 +229,33 @@ export function StylePanel(props: Props) {
             { value: 'right', icon: <AlignRightOutlined />, title: t('whiteboards.text.alignRight') },
           ]}
         />
+      )}
+      {styles.includes('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
+      {sizes && (
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items:
+              sizes.kind === 'frame'
+                ? FRAME_PRESETS.map((p) => ({ key: p.key, label: t(`whiteboards.style.presets.${p.key}`, { nsSeparator: false }), extra: `${p.w}×${p.h}`, onClick: () => sizes.onSize(p.w, p.h) }))
+                : (['square', 'wide'] as const).flatMap((shape) =>
+                    (['s', 'm', 'l'] as const).map((size) => {
+                      const h = STICKY_SIZES[size]
+                      const w = shape === 'wide' ? h * 1.5 : h
+                      return { key: `${shape}-${size}`, label: `${t(`whiteboards.style.sizes.${size}`)} · ${t(`whiteboards.style.proportions.${shape}`)}`, extra: `${w}×${h}`, onClick: () => sizes.onSize(w, h) }
+                    }),
+                  ),
+          }}
+        >
+          <Tooltip title={t('whiteboards.style.size')}>
+            <Button type="text" size="small" icon={<ExpandOutlined />} aria-label={t('whiteboards.style.size')} />
+          </Tooltip>
+        </Dropdown>
+      )}
+      {onSwapEnds && (
+        <Tooltip title={t('whiteboards.style.swapEnds')}>
+          <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.swapEnds')} onClick={onSwapEnds} />
+        </Tooltip>
       )}
       {pool && (
         <>
@@ -196,6 +272,22 @@ export function StylePanel(props: Props) {
       )}
       {!tool && (
         <>
+      {onCopyStyle && (
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items: [
+              { key: 'copy', label: t('whiteboards.style.copyStyle'), onClick: onCopyStyle },
+              { key: 'paste', label: t('whiteboards.style.pasteStyle'), disabled: !canPasteStyle, onClick: onPasteStyle },
+            ],
+          }}
+        >
+          <Tooltip title={t('whiteboards.style.copyStyle')}>
+            <Button type="text" size="small" icon={<BgColorsOutlined />} aria-label={t('whiteboards.style.copyStyle')} />
+          </Tooltip>
+        </Dropdown>
+      )}
+      {lockButton}
       {count >= 2 && (
         <Dropdown
           trigger={['click']}
@@ -242,6 +334,8 @@ export function StylePanel(props: Props) {
       <Tooltip title={t('common.delete')}>
         <Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} onClick={onDelete} />
       </Tooltip>
+        </>
+      )}
         </>
       )}
     </div>

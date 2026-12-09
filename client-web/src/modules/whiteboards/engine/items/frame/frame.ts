@@ -1,6 +1,7 @@
 import type { Rect } from '../../geometry'
 import type { BoardItem } from '../../model'
 import { registerItemType, type ItemTypeDefinition } from '../../registry'
+import { fillWith } from '../drawText'
 
 /** The title's size and its gap above the frame, in screen pixels: it reads the same at every zoom. */
 export const TITLE_SIZE = 13
@@ -11,6 +12,18 @@ export function titleRect(item: BoardItem, zoom: number): Rect {
   const h = (TITLE_SIZE + TITLE_GAP) / zoom
   return { x: item.x, y: item.y - h, w: item.w, h }
 }
+
+/** Sizes a frame can take with one click (W1), in board units. */
+export const FRAME_PRESETS: { key: string; w: number; h: number }[] = [
+  { key: 'a4', w: 794, h: 1123 },
+  { key: 'letter', w: 816, h: 1056 },
+  { key: '16:9', w: 1600, h: 900 },
+  { key: '4:3', w: 1200, h: 900 },
+  { key: '1:1', w: 1000, h: 1000 },
+  { key: 'phone', w: 390, h: 844 },
+  { key: 'tablet', w: 820, h: 1180 },
+  { key: 'desktop', w: 1440, h: 900 },
+]
 
 export const frameTitle = (item: BoardItem): string => (typeof item.title === 'string' ? item.title : '')
 
@@ -25,10 +38,7 @@ export const frameType: ItemTypeDefinition = {
   draw(item, env) {
     const { ctx } = env
     const fill = (item.style as { fill?: string } | undefined)?.fill ?? 'white'
-    if (fill !== 'none') {
-      ctx.fillStyle = env.host.color(fill)
-      ctx.fillRect(0, 0, item.w, item.h)
-    }
+    if (fill !== 'none') fillWith(item, env, fill, { x: 0, y: 0, w: item.w, h: item.h })
     ctx.strokeStyle = env.host.color('muted')
     ctx.lineWidth = 1 / env.zoom
     ctx.strokeRect(0, 0, item.w, item.h)
@@ -52,7 +62,7 @@ export const frameType: ItemTypeDefinition = {
     return near && !inside
   },
   textBox: () => null,
-  styles: ['fill'],
+  styles: ['fill', 'fillOpacity'],
   container: 'frame',
   layer: 0,
   fixedRotation: true,

@@ -5,6 +5,7 @@ import { registerImage } from './items/image/image'
 import { registerPen } from './items/pen/pen'
 import { registerShapeType } from './items/shape/shape'
 import { registerSticky } from './items/sticky/sticky'
+import { registerText } from './items/text/text'
 import { registerUnknown } from './items/unknown/unknown'
 import { registerBasicShapes } from './shapes/basic'
 import { registerBpmnShapes } from './shapes/bpmn'
@@ -23,6 +24,7 @@ export function registerBuiltins(): void {
   registered = true
   registerUnknown()
   registerSticky()
+  registerText()
   registerShapeType()
   registerConnector()
   registerFrame()

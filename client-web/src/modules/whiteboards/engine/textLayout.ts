@@ -3,6 +3,14 @@ import { isList, type RichText, type TextBlock, type TextMark } from './model'
 export type Measure = (text: string, font: string) => number
 
 export const FONT_SIZES: Record<string, number> = { s: 14, m: 18, l: 28, xl: 40 }
+/** `auto` (W1 D3): the largest size from `m` down to this one that fits the box. */
+export const AUTO_MIN_SIZE = 10
+/** The font families besides the board's own (`sans`), W1 D6; `hand` is self-hosted by the web. */
+export const FONT_FAMILIES: Record<string, string> = {
+  serif: 'Georgia, "Times New Roman", serif',
+  mono: 'ui-monospace, SFMono-Regular, Consolas, monospace',
+  hand: '"Caveat", "Segoe Print", "Comic Sans MS", cursive',
+}
 export const LINE_HEIGHT = 1.3
 /** A list level's indent, in ems; the marker sits in it, right-aligned before the text. */
 export const LIST_INDENT = 1.5
@@ -14,6 +22,20 @@ export type Align = 'left' | 'center' | 'right'
 
 export const fontSizeOf = (style: unknown): number =>
   FONT_SIZES[(style as { fontSize?: string } | undefined)?.fontSize ?? 'm'] ?? FONT_SIZES.m
+
+/** Whether the text shrinks to fit its box (W1 D3). */
+export const isAutoSize = (style: unknown): boolean => (style as { fontSize?: string } | undefined)?.fontSize === 'auto'
+
+/** The item's font family: one of {@link FONT_FAMILIES}, else the board's. */
+export const familyOf = (style: unknown, board: string): string =>
+  FONT_FAMILIES[(style as { font?: string } | undefined)?.font ?? ''] ?? board
+
+export type VAlign = 'top' | 'middle' | 'bottom'
+
+export const valignOf = (style: unknown): VAlign => {
+  const valign = (style as { valign?: string } | undefined)?.valign
+  return valign === 'top' || valign === 'bottom' ? valign : 'middle'
+}
 
 export const alignOf = (style: unknown): Align => {
   const align = (style as { align?: string } | undefined)?.align
@@ -189,16 +211,42 @@ function cut(lines: Line[], o: LayoutOptions, measure: Measure): Line[] {
   return kept
 }
 
+/**
+ * The text at the largest size from `o.size` down to {@link AUTO_MIN_SIZE} whose lines all fit the box's height; at the
+ * smallest, cut like any text (W1 D3).
+ */
+export function fitText(text: RichText, o: LayoutOptions, measure: Measure): { lines: Line[]; size: number } {
+  for (let size = o.size; size > AUTO_MIN_SIZE; size--) {
+    const lines = layoutText(text, { ...o, size, height: Infinity }, measure)
+    if (lines.length * size * LINE_HEIGHT <= o.height) return { lines, size }
+  }
+  return { lines: layoutText(text, { ...o, size: AUTO_MIN_SIZE }, measure), size: AUTO_MIN_SIZE }
+}
+
 /** Lines per text value: the text array is replaced on every edit, so it is the cache key with the box and style. */
 export class TextLayoutCache {
-  private cache = new WeakMap<object, { key: string; lines: Line[] }>()
+  private cache = new WeakMap<object, { key: string; lines: Line[]; size: number }>()
 
   lines(text: RichText, o: LayoutOptions, measure: Measure): Line[] {
-    const key = `${o.width}|${o.height}|${o.size}|${o.family}|${o.align}`
+    return this.laid(text, o, measure, false).lines
+  }
+
+  /** The lines at the size that fits (`o.size` the largest), and that size. */
+  fitted(text: RichText, o: LayoutOptions, measure: Measure): { lines: Line[]; size: number } {
+    return this.laid(text, o, measure, true)
+  }
+
+  /** Forgets every layout: a font loaded, so widths changed. */
+  clear(): void {
+    this.cache = new WeakMap()
+  }
+
+  private laid(text: RichText, o: LayoutOptions, measure: Measure, fit: boolean) {
+    const key = `${o.width}|${o.height}|${o.size}|${o.family}|${o.align}|${fit}`
     const hit = this.cache.get(text)
-    if (hit?.key === key) return hit.lines
-    const lines = layoutText(text, o, measure)
-    this.cache.set(text, { key, lines })
-    return lines
+    if (hit?.key === key) return hit
+    const laid = fit ? fitText(text, o, measure) : { lines: layoutText(text, o, measure), size: o.size }
+    this.cache.set(text, { key, ...laid })
+    return laid
   }
 }

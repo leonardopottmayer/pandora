@@ -1569,7 +1569,11 @@
       "bench": "Quadro de teste de desempenho, não é salvo",
       "showMinimap": "Mostrar o minimapa",
       "hideMinimap": "Esconder o minimapa",
-      "more": "Mais"
+      "more": "Mais",
+      "background": "Fundo",
+      "backgroundTheme": "Seguir o tema",
+      "setView": "Abrir nesta vista",
+      "clearView": "Limpar a vista inicial"
     },
     "export": {
       "title": "Exportar",
@@ -1646,7 +1650,8 @@
       "eraser": "Borracha",
       "swimlane": "Raias",
       "moreShapes": "Mais formas",
-      "shortcuts": "Atalhos de teclado (?)"
+      "shortcuts": "Atalhos de teclado (?)",
+      "text": "Texto"
     },
     "shortcuts": {
       "title": "Atalhos de teclado",
@@ -1680,7 +1685,11 @@
       "snapOff": "Segure ao arrastar para desligar o alinhamento automático (e copiar)",
       "export": "Exportar",
       "present": "Apresentar as molduras",
-      "help": "Esta lista"
+      "help": "Esta lista",
+      "text": "Texto",
+      "lock": "Travar ou destravar",
+      "copyStyle": "Copiar estilo",
+      "pasteStyle": "Colar estilo"
     },
     "frame": {
       "title": "Título da moldura"
@@ -1690,10 +1699,27 @@
       "rounded": "Retângulo arredondado",
       "ellipse": "Elipse",
       "diamond": "Losango",
-      "triangle": "Triângulo"
+      "triangle": "Triângulo",
+      "star": "Estrela",
+      "arrow-right": "Seta para a direita",
+      "arrow-left": "Seta para a esquerda",
+      "arrow-both": "Seta dupla",
+      "pentagon": "Pentágono",
+      "hexagon": "Hexágono",
+      "octagon": "Octógono",
+      "parallelogram": "Paralelogramo",
+      "trapezoid": "Trapézio",
+      "cylinder": "Cilindro",
+      "cloud": "Nuvem",
+      "cross": "Cruz",
+      "speech-bubble": "Balão de fala",
+      "brace-left": "Chave à esquerda",
+      "brace-right": "Chave à direita",
+      "chevron": "Chevron"
     },
     "libraries": {
       "search": "Buscar formas",
+      "basic": {"title": "Básicas"},
       "flowchart": {
         "title": "Fluxograma",
         "process": "Processo",
@@ -1773,6 +1799,7 @@
       "removeLane": "Remover última raia"
     },
     "style": {
+      "valignLabel": "Alinhamento vertical",
       "fill": "Preenchimento",
       "stroke": "Borda",
       "front": "Trazer para frente",
@@ -1800,7 +1827,21 @@
       "routings": { "straight": "Reto", "curved": "Curvo", "elbow": "Cotovelo" },
       "startArrow": "Início",
       "endArrow": "Fim",
-      "arrows": { "none": "Nenhuma", "arrow": "Seta", "triangle": "Triângulo", "triangle-open": "Triângulo vazado", "circle": "Círculo", "circle-open": "Círculo vazado", "diamond": "Losango", "diamond-open": "Losango vazado", "er-one": "Um", "er-zero-one": "Zero ou um", "er-many": "Muitos", "er-one-many": "Um ou muitos", "er-zero-many": "Zero ou muitos" }
+      "arrows": { "none": "Nenhuma", "arrow": "Seta", "triangle": "Triângulo", "triangle-open": "Triângulo vazado", "circle": "Círculo", "circle-open": "Círculo vazado", "diamond": "Losango", "diamond-open": "Losango vazado", "er-one": "Um", "er-zero-one": "Zero ou um", "er-many": "Muitos", "er-one-many": "Um ou muitos", "er-zero-many": "Zero ou muitos" },
+      "fillOpacity": "Opacidade do preenchimento",
+      "font": "Fonte",
+      "fonts": {"sans": "Sem serifa", "serif": "Serifada", "mono": "Monoespaçada", "hand": "Manuscrita"},
+      "fontAuto": "Ajustar",
+      "valign": {"top": "Topo", "middle": "Meio", "bottom": "Base"},
+      "lock": "Travar (Ctrl+Shift+L)",
+      "unlock": "Destravar (Ctrl+Shift+L)",
+      "copyStyle": "Copiar estilo (Ctrl+Alt+C)",
+      "pasteStyle": "Colar estilo (Ctrl+Alt+V)",
+      "swapEnds": "Inverter pontas",
+      "size": "Tamanho",
+      "sizes": {"s": "Pequeno", "m": "Médio", "l": "Grande"},
+      "proportions": {"square": "Quadrado", "wide": "Largo"},
+      "presets": {"custom": "Livre (arrastar)", "a4": "A4", "letter": "Carta", "16:9": "16:9", "4:3": "4:3", "1:1": "1:1", "phone": "Celular", "tablet": "Tablet", "desktop": "Desktop"}
     },
     "colors": {
       "white": "Branco",

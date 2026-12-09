@@ -24,7 +24,8 @@ Os bytes das imagens ainda nunca são apagados.
       "rotation": 0, "z": 3, "text": [ … ], "style": { "fill": "yellow", "align": "center" } },
     { "id": "…", "type": "connector", "from": { "item": "…", "anchor": "auto" }, "to": { "x": 400, "y": 80 },
       "routing": "elbow", "label": [ … ], "z": 4, "style": { "endArrow": "triangle" } }
-  ]
+  ],
+  "board": { "background": "blue", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 } }
 }
 ```
 
@@ -37,4 +38,8 @@ Os bytes das imagens ainda nunca são apagados.
 - Rich text é uma lista de blocos do Notes (veja a [Visão geral](overview.md#itens)); uma string simples é lida como
   texto puro.
 - No máximo 50.000 itens; a requisição com o documento inteiro tem limite de 16 MB.
+- `locked` em qualquer item menos grupo. Conferências de `style`: `fillOpacity` 0,1 a 1, `fontSize` s / m / l / xl /
+  auto, `font` sans / serif / mono / hand, `valign` top / middle / bottom; um item `text` pode ter `fill` `none`.
+- `board` é opcional: `background` (uma cor da paleta ou `#rrggbb`) e `view` (`x`, `y`, `w` > 0, `h` > 0).
+- A migração `20261216120013-update-wbd002-sticky-font-auto` pôs `fontSize` `auto` em todo post-it (W1 D3).
 - Tipos e campos desconhecidos ficam como estão.

@@ -8,7 +8,8 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
-/// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
+/// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...], "board": {...} }</c>, the
+/// optional <c>board</c> holding the board's own settings (<see cref="BoardStyle.CheckBoard"/>). The backend checks only
 /// the fields every item has, the shared <c>text</c> slot and a shape's <c>sections</c> (<see cref="BoardText"/>), connectors
 /// (<see cref="BoardConnectors"/>), frames, swimlanes and groups (<see cref="BoardContainers"/>) and images and pen strokes
 /// (<see cref="BoardMedia"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
@@ -47,6 +48,7 @@ public static class BoardDocument
             return BoardErrors.InvalidDocument($"version must be {FormatVersion}");
         if (document["items"] is not JsonArray items) return BoardErrors.InvalidDocument("items must be an array");
         if (items.Count > MaxItems) return BoardErrors.InvalidDocument($"it has more than {MaxItems} items");
+        if (BoardStyle.CheckBoard(document["board"]) is { } boardProblem) return BoardErrors.InvalidDocument(boardProblem);
 
         var types = new Dictionary<string, string>(StringComparer.Ordinal);
         var byId = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
@@ -61,6 +63,7 @@ public static class BoardDocument
             if (string.IsNullOrEmpty(type)) return BoardErrors.InvalidDocument($"items[{i}].type must be a non-empty string");
             types[id] = type;
             byId[id] = item;
+            if (BoardStyle.Check(item) is { } styleProblem) return BoardErrors.InvalidDocument($"items[{i}] {styleProblem}");
             // A connector and a group have no place of their own: their ends or members say where they go.
             if (type is BoardConnectors.Type or BoardContainers.Group)
             {

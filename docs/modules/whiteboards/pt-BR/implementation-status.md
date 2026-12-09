@@ -17,6 +17,7 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | Q6 | Exportar PNG / SVG / PDF, modo apresentação, modelos (prontos e do usuário), a imagem do quadro para a lista e para agentes |
 | Q7 | Bibliotecas de formas (fluxograma, organograma, mapa mental, BPMN, UML, ER), seções, raias, as pontas UML e pé de galinha, um modelo por biblioteca |
 | Q11 | Estas docs |
+| W1 | Texto livre, 16 formas básicas a mais, trava, opacidade do preenchimento, alinhamento vertical, fontes, copiar e colar estilo, texto do post-it que se ajusta e tamanhos de post-it, medidas ao redimensionar, tamanhos prontos de moldura, fundo e vista inicial do quadro, inverter as pontas do conector, `_update_board_settings` ([Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md)) |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos
@@ -33,8 +34,7 @@ arquivos.
 ## Ideias futuras
 
 Planejadas no [Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md). O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: criação rápida
-pelos lados do item, texto do post-it que encolhe para caber, copiar e colar estilo, medidas ao redimensionar, saltos
-de linha, dobrar conector à mão; mapa mental pelo teclado com layout automático; pacotes de ícones e logos de
+pelos lados do item, saltos de linha, dobrar conector à mão; mapa mental pelo teclado com layout automático; pacotes de ícones e logos de
 tecnologia para desenhos de system design e modelos para os tipos de diagrama que faltam (Venn, espinha de peixe,
-T-chart, árvore de decisão…); camadas, links para itens, vista inicial, fundo do quadro, histórico de versões; blocos
+T-chart, árvore de decisão…); camadas, links para itens, histórico de versões; blocos
 de código, grades, cartas viráveis e um documento embutido reaproveitando os blocos do Notes.

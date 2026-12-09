@@ -25,7 +25,7 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
 
         var document = (JsonObject)JsonNode.Parse(found.content.Document)!;
         var items = BoardDocument.Items(document).OfType<JsonObject>().Select(Dto).ToList();
-        return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items));
+        return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items, document["board"]?.DeepClone()));
     }
 
     private static BoardItemTextDto Dto(JsonObject item)
@@ -36,6 +36,7 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
             Parent = BoardContainers.ParentOf(item),
             Title = item["title"] is { } title ? Text(title) : null,
             Order = item["order"] is { } order ? Number(order) : null,
+            Locked = item["locked"] is JsonValue locked && locked.TryGetValue<bool>(out var isLocked) && isLocked ? true : null,
         };
     }
 
@@ -56,8 +57,8 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
             item["style"]?["fill"] is { } fill ? Text(fill) : null,
             item["style"]?["align"] is { } align ? Text(align) : null);
         if (BoardMedia.IsImage(item)) return dto with { Image = Text(item["image"]), Name = Text(item["name"]) };
-        if (BoardMedia.IsPen(item))
-            return dto with { Style = item["style"]?.DeepClone(), PointCount = (item["points"] as JsonArray)?.Count / 2 };
+        dto = dto with { Style = item["style"]?.DeepClone() };
+        if (BoardMedia.IsPen(item)) return dto with { PointCount = (item["points"] as JsonArray)?.Count / 2 };
         if (BoardContainers.IsSwimlane(item))
             return dto with { Lanes = item["lanes"]?.DeepClone(), Direction = item["direction"] is { } d ? Text(d) : "horizontal" };
         return dto with { Sections = item["sections"]?.DeepClone() };

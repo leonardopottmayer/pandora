@@ -5,20 +5,22 @@ import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Re
 import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
 import { sidePort, type ConnectorEnd } from './items/connector/routing'
 import { exportRegion, type ExportSource } from './export/export'
-import { linkAt } from './items/drawText'
+import { linkAt, textLayout } from './items/drawText'
 import { frameView, presentOrder } from './present'
+import { textHeight } from './items/text/text'
 import { titleRect } from './items/frame/frame'
 import { sectionText } from './items/shape/shape'
 import { dividerAt, isVertical, laneHeader, lanesOf, movedDivider, poolHeader, titleAt, type Lane } from './items/swimlane/swimlane'
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
-import { newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type RichText } from './model'
+import { isLocked, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardSettings, type RichText } from './model'
 import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, textKeyOf, type Side } from './registry'
 import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { toolShortcut } from './shortcuts'
 import { ItemStore, byOrder, layer } from './store'
 import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
 import { MIN_SIZE, resize, rotation } from './tools/transform'
+import { familyOf, valignOf, type VAlign } from './textLayout'
 import { Viewport } from './viewport'
 
 type Gesture =
@@ -81,6 +83,10 @@ export class Engine {
   private tool: ToolName = 'select'
   private shape = 'basic.rectangle'
   private pen = { stroke: 'black', strokeWidth: 'm' }
+  /** The size the frame tool places with a click (W1); null to draw one. */
+  private framePreset: { w: number; h: number } | null = null
+  /** The style Ctrl+Alt+C copied (W1). */
+  private copiedStyle: Record<string, unknown> | null = null
   private readonly uploads = new Map<number, Rect & { progress: number }>()
   private uploadKey = 0
   private minimap: Minimap | null = null
@@ -143,8 +149,9 @@ export class Engine {
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
+    this.renderer.background = this.boardSettings().background ?? null
     this.resize()
-    this.fit()
+    this.home()
   }
 
   // ── Public API ────────────────────────────────────────────────────────────
@@ -168,6 +175,91 @@ export class Engine {
   setPen(key: 'stroke' | 'strokeWidth', value: string): void {
     this.pen = { ...this.pen, [key]: value }
     this.emitState()
+  }
+
+  /** The size the frame tool places with a click (W1), or null to drag one out. */
+  setFramePreset(size: { w: number; h: number } | null): void {
+    this.framePreset = size
+  }
+
+  /** The board's own settings (W1 D4). */
+  boardSettings(): BoardSettings {
+    return (this.extras.board as BoardSettings | undefined) ?? {}
+  }
+
+  /** The board's background color; `none` follows the theme. Saved, not undone. */
+  setBackground(color: string): void {
+    this.setBoard({ background: color === 'none' ? undefined : color })
+  }
+
+  /** Makes what is on screen now the board's initial view, or clears it (W1 D4). */
+  setInitialView(on: boolean): void {
+    const v = this.view.visible(this.renderer.width, this.renderer.height)
+    const round = (n: number) => Math.round(n * 100) / 100
+    this.setBoard({ view: on ? { x: round(v.x), y: round(v.y), w: round(v.w), h: round(v.h) } : undefined })
+  }
+
+  /** Shows the board's initial view whole, else every item. */
+  home(): void {
+    const view = this.boardSettings().view
+    if (!view) return this.fit()
+    Object.assign(this.view, frameView(view, this.renderer.width, this.renderer.height, 0))
+    this.viewChanged()
+  }
+
+  /** Locks the selection, or unlocks it when all of it is locked (W1 D2); a group through its members. One undo step. */
+  toggleLock(): void {
+    const items = this.styledItems(true)
+    if (!items.length) return
+    const lock = items.some((item) => !isLocked(item))
+    this.run(new PatchItems(items.map((item) => patchOf(item, { locked: lock || undefined }))))
+  }
+
+  /** Keeps the first selected item's style, to paste on others (W1). */
+  copyStyle(): void {
+    const [first] = this.styledItems(true)
+    if (!first) return
+    this.copiedStyle = { ...(first.style as object), ...(typeof first.routing === 'string' ? { routing: first.routing } : {}) }
+    this.emitState()
+  }
+
+  /** Gives the selected items the copied style, each only the keys its type offers; one undo step. */
+  pasteStyle(): void {
+    const copied = this.copiedStyle
+    if (!copied) return
+    const patches = this.styledItems().flatMap((item) => {
+      const keys = itemType(item.type).styles.filter((key) => key in copied)
+      if (!keys.length) return []
+      const after: Partial<BoardItem> = { style: { ...(item.style as object) } }
+      for (const key of keys) {
+        if (key in item) after[key] = copied[key]
+        else (after.style as Record<string, unknown>)[key] = copied[key]
+      }
+      return [patchOf(item, after)]
+    })
+    if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Swaps the ends of the selected connectors (W1): the line keeps its arrows, now pointing the other way. */
+  swapEnds(): void {
+    const patches = this.styledItems()
+      .filter((item) => itemType(item.type).ends)
+      .map((item) => patchOf(item, { from: item.to, to: item.from }))
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /**
+   * Gives the selected items a size (W1 presets): a frame or a swimlane keeps its top-left corner, anything else its
+   * center. One undo step; members a frame no longer covers leave it.
+   */
+  resizeSelection(w: number, h: number): void {
+    const items = this.selected().filter((item) => this.hasHandles(item))
+    if (!items.length) return
+    const command = new PatchItems(
+      items.map((item) => patchOf(item, isBoxContainer(item) ? { w, h } : { x: item.x + (item.w - w) / 2, y: item.y + (item.h - h) / 2, w, h })),
+    )
+    command.apply(this.store)
+    this.commit([command], [], new Set(), items.flatMap((item) => this.leaving(item.id)))
   }
 
   /**
@@ -245,7 +337,8 @@ export class Engine {
    * (Q3 D3) and the groups it leaves empty, as one undo step.
    */
   deleteSelection(): void {
-    const ids = new Set([...this.selection, ...this.store.descendants(this.selection)])
+    const roots = this.unlocked([...this.selection])
+    const ids = new Set([...roots, ...this.store.descendants(roots)])
     if (!ids.size) return
     for (const id of this.store.hangingOn(ids)) ids.add(id)
     for (let grew = true; grew; ) {
@@ -258,26 +351,28 @@ export class Engine {
         }
       }
     }
-    this.selection.clear()
+    for (const id of ids) this.selection.delete(id)
     this.run(new RemoveItems([...ids].map((id) => this.store.get(id)!)))
   }
 
-  /** The selected items, groups replaced by their members: what the style panel styles. */
-  styledItems(): BoardItem[] {
-    return this.selected().flatMap((item) =>
-      this.isGroup(item) ? this.store.descendants([item.id]).map((id) => this.store.get(id)!).filter((i) => !this.isGroup(i)) : [item],
-    )
+  /** The selected items, groups replaced by their members: what the style panel styles; locked ones only when asked. */
+  styledItems(locked = false): BoardItem[] {
+    return this.selected()
+      .flatMap((item) =>
+        this.isGroup(item) ? this.store.descendants([item.id]).map((id) => this.store.get(id)!).filter((i) => !this.isGroup(i)) : [item],
+      )
+      .filter((item) => locked || !isLocked(item))
   }
 
   /**
    * Sets a style field on every selected item that offers it: in its `style`, or at the top of the item when the
    * type keeps it there (a connector's `routing`).
    */
-  setStyle(key: string, value: string): void {
+  setStyle(key: string, value: string | number): void {
     const patches = this.styledItems()
       .filter((item) => itemType(item.type).styles.includes(key as never))
       .map((item) => patchOf(item, key in item ? { [key]: value } : { style: { ...(item.style as object), [key]: value } }))
-    if (patches.length) this.run(new PatchItems(patches))
+    if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
   }
 
   bringToFront(): void {
@@ -316,7 +411,7 @@ export class Engine {
 
   /** Puts the selection (two or more items, no frames) in a new group, selected. */
   group(): void {
-    const items = this.selected().filter((item) => !isBoxContainer(item))
+    const items = this.selected().filter((item) => !isBoxContainer(item) && !isLocked(item))
     if (items.length < 2) return
     const parents = new Set(items.map(parentOf))
     const parent = parents.size === 1 ? [...parents][0] : undefined
@@ -372,10 +467,13 @@ export class Engine {
   setText(id: string, text: RichText, slot = MAIN_SLOT): void {
     const item = this.store.get(id)
     if (!item) return
+    if (isLocked(item)) return
     if (slot === MAIN_SLOT) {
       const key = textKeyOf(item)
+      // A free text item left empty goes away, as in other boards (W1).
+      if (itemType(item.type).autoHeight && !text.length) return this.run(new RemoveItems([item]))
       if (JSON.stringify(item[key] ?? []) === JSON.stringify(text)) return
-      this.run(new PatchItems([patchOf(item, { [key]: text })]))
+      this.run(new PatchItems(this.fitHeights([patchOf(item, { [key]: text })])))
       return
     }
     if (JSON.stringify(sectionText(item, slot) ?? []) === JSON.stringify(text)) return
@@ -393,15 +491,26 @@ export class Engine {
 
   /**
    * Where the HTML text editor goes: the item's unrotated rectangle on screen, the rotation to apply around its
-   * center, the text box inside it in board units (multiply by zoom), and whether the text starts at its top (a
-   * section) or is centered.
+   * center, the text box inside it in board units (multiply by zoom), where the text sits in it (a section and free
+   * text from the top), the size and family it is drawn with (an `auto` size as it fits now), and whether the box
+   * grows with the text (free text, W1 D1).
    */
-  editorFrame(id: string, slot = MAIN_SLOT): { rect: Rect; rotation: number; zoom: number; text: Rect; top: boolean } | null {
+  editorFrame(
+    id: string,
+    slot = MAIN_SLOT,
+  ): { rect: Rect; rotation: number; zoom: number; text: Rect; top: boolean; valign: VAlign; size: number; family: string; grow: boolean } | null {
     const item = this.store.get(id)
     if (!item) return null
     const text = slot === MAIN_SLOT ? itemType(item.type).textBox(item) : itemType(item.type).sections?.(item).find((s) => s.key === slot)?.box
     if (!text) return null
-    return { rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, top: slot !== MAIN_SLOT }
+    const grow = !!itemType(item.type).autoHeight
+    const top = slot !== MAIN_SLOT || grow
+    const content = slot === MAIN_SLOT ? undefined : sectionText(item, slot)
+    const { size } = textLayout(item, text, this.renderer.layout, this.renderer.measure, this.host.fontFamily, content)
+    return {
+      rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, top, grow, size,
+      valign: top ? 'top' : valignOf(item.style), family: familyOf(item.style, this.host.fontFamily),
+    }
   }
 
   item(id: string): BoardItem | undefined {
@@ -494,8 +603,9 @@ export class Engine {
     return parent && itemType(parent.type).container === 'frame' ? parent : null
   }
 
-  /** Redraws everything, for when the host's colors changed (theme switch). */
+  /** Redraws everything, for when the host's colors or fonts changed (theme switch, a font loaded). */
   redraw(): void {
+    this.renderer.layout.clear()
     this.requestRender(true)
   }
 
@@ -665,7 +775,7 @@ export class Engine {
       }
       case 'resize':
         // An image keeps its proportions unless Shift is held; other items the other way round (spec Q5).
-        this.store.set({ ...g.original, ...resize(g.original, g.handle, board, itemType(g.original.type).keepRatio ? !e.shiftKey : e.shiftKey) })
+        this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, itemType(g.original.type).keepRatio ? !e.shiftKey : e.shiftKey) }))
         break
       case 'rotate':
         this.store.set({ ...g.original, rotation: rotation(g.original, board, e.shiftKey) })
@@ -674,7 +784,7 @@ export class Engine {
         g.rect = rectFrom(g.start, board)
         const inside = this.store
           .inRect(g.rect)
-          .filter((item) => contains(g.rect, this.store.box(item.id)!))
+          .filter((item) => !isLocked(item) && contains(g.rect, this.store.box(item.id)!))
           .map((item) => this.store.outermost(item).id)
         this.selection = new Set([...g.before, ...inside])
         this.emitState()
@@ -774,6 +884,7 @@ export class Engine {
     if (this.tool !== 'select') return
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
     if (!hit) return
+    if (isLocked(hit)) return this.select([hit.id])
     const board = this.view.toBoard(this.local(e))
     if (itemType(hit.type).container === 'frame') {
       this.select([hit.id])
@@ -859,7 +970,12 @@ export class Engine {
       e.preventDefault()
       return
     }
-    if (mod && key.toLowerCase() === 'z') {
+    if (mod && e.altKey && (e.code === 'KeyC' || e.code === 'KeyV')) {
+      if (e.code === 'KeyC') this.copyStyle()
+      else this.pasteStyle()
+    } else if (mod && e.shiftKey && e.code === 'KeyL') {
+      this.toggleLock()
+    } else if (mod && key.toLowerCase() === 'z') {
       if (e.shiftKey) this.redo()
       else this.undo()
     } else if (mod && key.toLowerCase() === 'y') {
@@ -883,7 +999,7 @@ export class Engine {
       else this.select([])
     } else if (key === 'Enter') {
       const [only] = this.selected()
-      if (only && itemType(only.type).textBox(only)) this.editText(only.id)
+      if (only && !isLocked(only) && itemType(only.type).textBox(only)) this.editText(only.id)
     } else if (key.startsWith('Arrow')) {
       this.nudge(key, e.shiftKey ? NUDGE_FAR : NUDGE)
     } else if (!mod && (key === '+' || key === '=')) {
@@ -908,7 +1024,7 @@ export class Engine {
   private nudge(key: string, step: number) {
     const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0
     const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0
-    const patches = this.moving([...this.selection]).map((item) => patchOf(item, translated(item, dx, dy))).filter((p) => Object.keys(p.after).length)
+    const patches = this.moving(this.unlocked([...this.selection])).map((item) => patchOf(item, translated(item, dx, dy))).filter((p) => Object.keys(p.after).length)
     if (patches.length) this.run(new PatchItems(patches))
   }
 
@@ -917,8 +1033,11 @@ export class Engine {
   private create(rect: Rect | null, at: Point) {
     const definition = itemType(this.tool)
     const size = rect && rect.w >= MIN_SIZE && rect.h >= MIN_SIZE ? rect : null
-    // A library shape has a size of its own (spec Q7).
-    const base = (definition.type === 'shape' && shapeOf(this.shape)?.defaultSize) || definition.defaultSize
+    // A library shape has a size of its own (spec Q7); a frame a preset's, when one is picked (W1).
+    const base =
+      (definition.type === 'shape' && shapeOf(this.shape)?.defaultSize) ||
+      (definition.container === 'frame' && this.framePreset) ||
+      definition.defaultSize
     const w = size?.w ?? base.w
     const h = size?.h ?? base.h
     const item: BoardItem = {
@@ -932,6 +1051,7 @@ export class Engine {
       z: this.store.topZ() + 1,
       ...definition.create({ shape: this.shape }),
     }
+    if (definition.autoHeight) item.h = this.fitHeight(item).h
     const createdTool = this.tool
     if (definition.container === 'frame') {
       item.title = `Frame ${this.store.all().filter((i) => itemType(i.type).container === 'frame').length + 1}`
@@ -942,7 +1062,7 @@ export class Engine {
     } else this.addItems([item])
     this.tool = 'select'
     this.select([item.id])
-    if (createdTool === 'sticky') this.editText(item.id)
+    if (createdTool === 'sticky' || definition.autoHeight) this.editText(item.id)
   }
 
   /** An image item for an uploaded image, centered on `at`, at its own size fit within 800 units. */
@@ -969,7 +1089,7 @@ export class Engine {
     const before = g.ids.size
     for (let i = 1; i <= steps; i++) {
       const p = { x: g.last.x + ((to.x - g.last.x) * i) / steps, y: g.last.y + ((to.y - g.last.y) * i) / steps }
-      const hit = this.itemAt(p, (item) => item.type === 'pen' && !g.ids.has(item.id))
+      const hit = this.itemAt(p, (item) => item.type === 'pen' && !isLocked(item) && !g.ids.has(item.id))
       if (hit) g.ids.add(hit.id)
     }
     g.last = to
@@ -1039,7 +1159,7 @@ export class Engine {
 
   /** The end handle of a selected connector under a screen point. */
   private endHandleAt(item: BoardItem, screen: Point): 'from' | 'to' | null {
-    const ends = itemType(item.type).ends?.(item)
+    const ends = !isLocked(item) && itemType(item.type).ends?.(item)
     if (!ends) return null
     const near = (p: Point) => {
       const s = this.view.toScreen(p)
@@ -1069,7 +1189,7 @@ export class Engine {
     const found = this.store.inRect({ x: p.x, y: p.y, w: 0, h: 0 })
     for (let i = found.length - 1; i >= 0; i--) {
       const item = found[i]
-      if (itemType(item.type).container !== 'pool') continue
+      if (itemType(item.type).container !== 'pool' || isLocked(item)) continue
       const index = dividerAt(item, toLocal(item, p), ANCHOR_HIT / this.view.zoom)
       if (index !== null) return { item, index }
     }
@@ -1085,8 +1205,8 @@ export class Engine {
       const ids = new Set(added.map((item) => item.id))
       this.selection = new Set(added.filter((item) => !ids.has(parentOf(item) ?? '')).map((item) => item.id))
     }
-    const roots = [...this.selection]
-    const originals = this.moving(roots)
+    const roots = this.unlocked([...this.selection])
+    const originals = this.moving(roots).filter((item) => !isLocked(item))
     if (!originals.length) return
     const moving = new Set([...originals.map((o) => o.id), ...this.store.hangingOn(originals.map((o) => o.id))])
     const box = union(roots.map((id) => this.store.box(id)!))!
@@ -1106,13 +1226,13 @@ export class Engine {
 
   /** The selection and everything it holds, groups included: what orders as one block. */
   private block(): BoardItem[] {
-    const ids = [...this.selection]
+    const ids = this.unlocked([...this.selection])
     return [...new Set([...ids, ...this.store.descendants(ids)])].map((id) => this.store.get(id)!).filter(Boolean)
   }
 
   /** The boxes of the selected items that line up (connectors follow their ends). */
   private rootBoxes(): Map<string, Rect> {
-    return new Map(this.selected().filter((item) => !itemType(item.type).ends).map((item) => [item.id, this.store.box(item.id)!]))
+    return new Map(this.selected().filter((item) => !itemType(item.type).ends && !isLocked(item)).map((item) => [item.id, this.store.box(item.id)!]))
   }
 
   /** Moves each selected item, with what it holds, by its own shift; one undo step. */
@@ -1197,7 +1317,29 @@ export class Engine {
 
   /** Resize handles: not for connectors (end handles) nor groups. */
   private hasHandles(item: BoardItem): boolean {
-    return !itemType(item.type).ends && !this.isGroup(item)
+    return !itemType(item.type).ends && !this.isGroup(item) && !isLocked(item)
+  }
+
+  /** The ids that can change: not locked (W1 D2). */
+  private unlocked(ids: string[]): string[] {
+    return ids.filter((id) => !isLocked(this.store.get(id) ?? ({} as BoardItem)))
+  }
+
+  /** The item with its height following its text, when its type wants that (W1 D1). */
+  private fitHeight(item: BoardItem): BoardItem {
+    if (!itemType(item.type).autoHeight) return item
+    const h = textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+    return h === item.h ? item : { ...item, h }
+  }
+
+  /** The patches with the heights their text items now need. */
+  private fitHeights(patches: ItemPatch[]): ItemPatch[] {
+    return patches.map((p) => {
+      const item = this.store.get(p.id)
+      if (!item || !itemType(item.type).autoHeight) return p
+      const h = this.fitHeight({ ...item, ...p.after } as BoardItem).h
+      return h === item.h ? p : { ...p, before: { ...p.before, h: item.h }, after: { ...p.after, h } }
+    })
   }
 
   private run(command: Command) {
@@ -1210,6 +1352,16 @@ export class Engine {
     for (const id of this.selection) if (!this.store.has(id)) this.selection.delete(id)
     this.requestRender(scene)
     this.emitState()
+    this.host.onChange(this.getDocument())
+  }
+
+  private setBoard(fields: Partial<BoardSettings>) {
+    const board: Record<string, unknown> = { ...this.boardSettings(), ...fields }
+    for (const key of Object.keys(board)) if (board[key] === undefined) delete board[key]
+    if (Object.keys(board).length) this.extras.board = board
+    else delete this.extras.board
+    this.renderer.background = this.boardSettings().background ?? null
+    this.requestRender(true)
     this.host.onChange(this.getDocument())
   }
 
@@ -1339,6 +1491,7 @@ export class Engine {
       handles: !g && selected.length === 1 && this.hasHandles(selected[0]),
       hover: g ? null : this.hover,
       marquee: g?.kind === 'marquee' ? g.rect : creating,
+      sizing: g?.kind === 'resize' ? (this.store.get(g.original.id) ?? null) : null,
     })
   }
 
@@ -1357,6 +1510,8 @@ export class Engine {
       canUndo: this.history.canUndo,
       canRedo: this.history.canRedo,
       busy: !!this.gesture && this.gesture.kind !== 'pan',
+      locked: this.selection.size > 0 && this.styledItems(true).every(isLocked),
+      canPasteStyle: !!this.copiedStyle,
     }
     this.host.onStateChange(state)
   }

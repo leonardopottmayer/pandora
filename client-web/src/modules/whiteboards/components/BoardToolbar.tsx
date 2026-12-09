@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Divider, Popover, Tooltip, theme } from 'antd'
 import { useRef, useState } from 'react'
-import { AppstoreOutlined, ArrowRightOutlined, BorderOutlined, ClearOutlined, DragOutlined, EditOutlined, FileTextOutlined, PictureOutlined, QuestionOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, ArrowRightOutlined, BorderOutlined, ClearOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, PictureOutlined, QuestionOutlined } from '@ant-design/icons'
 import type { ToolName } from '../engine/host'
+import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { BASIC_SHAPES } from '../engine/shapes/basic'
 import { SHORTCUTS } from '../engine/shortcuts'
 import { ShapeIcon } from './ShapeIcon'
@@ -16,7 +17,13 @@ interface Props {
   onShortcuts: () => void
   /** Image files the user picked to upload. */
   onImages: (files: File[]) => void
+  /** The frame size a click places (W1): a key of FRAME_PRESETS, or null to drag one. */
+  framePreset: string | null
+  onFramePreset: (key: string | null) => void
 }
+
+/** The basic shapes on the bar; the others are in the shapes panel with every library. */
+const BAR_SHAPES = BASIC_SHAPES.slice(0, 5)
 
 /** A tool's label with its key, when it has one. */
 const withKey = (label: string, tool: string, shape?: string) => {
@@ -28,7 +35,7 @@ const withKey = (label: string, tool: string, shape?: string) => {
  * The tools on the left of the board: select, sticky note, connector, frame, images, pen, eraser, the basic shapes, the
  * last library shape used, more shapes and the shortcuts.
  */
-export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages }: Props) {
+export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages, framePreset, onFramePreset }: Props) {
   const { t } = useTranslation()
   const picker = useRef<HTMLInputElement>(null)
   const { token } = theme.useToken()
@@ -55,8 +62,24 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages }: Pro
     >
       {button('select', withKey(t('whiteboards.tools.select'), 'select'), <DragOutlined />, tool === 'select', () => onTool('select'))}
       {button('sticky', withKey(t('whiteboards.tools.sticky'), 'sticky'), <FileTextOutlined />, tool === 'sticky', () => onTool('sticky'))}
+      {button('text', withKey(t('whiteboards.tools.text'), 'text'), <FontSizeOutlined />, tool === 'text', () => onTool('text'))}
       {button('connector', withKey(t('whiteboards.tools.connector'), 'connector'), <ArrowRightOutlined />, tool === 'connector', () => onTool('connector'))}
-      {button('frame', withKey(t('whiteboards.tools.frame'), 'frame'), <BorderOutlined />, tool === 'frame', () => onTool('frame'))}
+      {/* The frame tool shows its sizes while it is picked (W1). */}
+      <Popover
+        open={tool === 'frame'}
+        placement="right"
+        content={
+          <div className="flex w-36 flex-col">
+            {[null, ...FRAME_PRESETS.map((p) => p.key)].map((key) => (
+              <Button key={key ?? 'custom'} size="small" type={framePreset === key ? 'primary' : 'text'} className="!justify-start" onClick={() => onFramePreset(key)}>
+                {t(`whiteboards.style.presets.${key ?? 'custom'}`, { nsSeparator: false })}
+              </Button>
+            ))}
+          </div>
+        }
+      >
+        {button('frame', withKey(t('whiteboards.tools.frame'), 'frame'), <BorderOutlined />, tool === 'frame', () => onTool('frame'))}
+      </Popover>
       <Tooltip title={t('whiteboards.tools.image')} placement="right">
         <Button type="text" icon={<PictureOutlined />} aria-label={t('whiteboards.tools.image')} onClick={() => picker.current?.click()} />
       </Tooltip>
@@ -74,7 +97,7 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages }: Pro
       {button('pen', withKey(t('whiteboards.tools.pen'), 'pen'), <EditOutlined />, tool === 'pen', () => onTool('pen'))}
       {button('eraser', withKey(t('whiteboards.tools.eraser'), 'eraser'), <ClearOutlined />, tool === 'eraser', () => onTool('eraser'))}
       <Divider className="!my-1" />
-      {BASIC_SHAPES.map((s) =>
+      {BAR_SHAPES.map((s) =>
         button(s.name, withKey(t(`whiteboards.shapes.${s.name.split('.')[1]}`), 'shape', s.name), <ShapeIcon shape={s.name} />, tool === 'shape' && shape === s.name, () =>
           onTool('shape', s.name),
         ),

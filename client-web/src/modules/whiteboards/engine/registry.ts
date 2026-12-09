@@ -19,7 +19,7 @@ export interface DrawEnv {
   measure: Measure
 }
 
-export type StyleKey = 'fill' | 'stroke' | 'fontSize' | 'align' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
+export type StyleKey = 'fill' | 'fillOpacity' | 'stroke' | 'fontSize' | 'font' | 'align' | 'valign' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
 
 /** A side of an item a connector attaches to. */
 export type Side = 'top' | 'right' | 'bottom' | 'left'
@@ -39,6 +39,8 @@ export interface ItemTypeDefinition {
   styles: StyleKey[]
   /** Connectors attach to it (spec Q3). */
   connectable?: boolean
+  /** Its height follows its text (a free text item, W1 D1): the engine sets it after edits and resizes. */
+  autoHeight?: boolean
   /** The field its text lives in; `text` when left out (a connector's is `label`). */
   textKey?: string
   /**

@@ -16,6 +16,7 @@
     "@ant-design/cssinjs": "^2.2.0",
     "@ant-design/icons": "^6.3.4",
     "@ant-design/plots": "^2.6.8",
+    "@fontsource/caveat": "^5.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",

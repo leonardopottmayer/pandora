@@ -17,6 +17,7 @@ its contract, its MCP tools and the fluidity budget measured on a 5,000-item boa
 | Q6 | Export PNG / SVG / PDF, present mode, templates (built-in and the user's), the board's picture for the list and for agents |
 | Q7 | Shape libraries (flowchart, org chart, mind map, BPMN, UML, ER), sections, swimlanes, the UML and crow's foot connector ends, a template per library |
 | Q11 | These docs |
+| W1 | Free text, 16 more basic shapes, lock, fill opacity, vertical alignment, fonts, copy and paste style, sticky text that fits and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends, `_update_board_settings` ([Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md)) |
 
 Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integration tests
 (`IntegrationTests/Modules/Whiteboards`, plus the MCP coverage test) and the engine's Vitest tests next to its files.
@@ -31,8 +32,7 @@ Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integ
 ## Future ideas
 
 Planned in [Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md). What a survey of other whiteboards suggested, roughly from cheapest to most work: quick add from an item's sides,
-sticky text that shrinks to fit, copy and paste style, sizes while resizing, line jumps, bending a connector by
-hand; mind maps driven by the keyboard with automatic layout; icon and technology logo packs for system design
+line jumps, bending a connector by hand; mind maps driven by the keyboard with automatic layout; icon and technology logo packs for system design
 pictures and templates for the remaining diagram kinds (Venn, fishbone, T-chart, decision tree…); layers, links to
-items, an initial view, a board background, version history; code blocks, grids, flip cards and an embedded
+items, version history; code blocks, grids, flip cards and an embedded
 document reusing the Notes blocks.

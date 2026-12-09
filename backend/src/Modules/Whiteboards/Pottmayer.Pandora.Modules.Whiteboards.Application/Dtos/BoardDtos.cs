@@ -48,8 +48,12 @@ public sealed record BoardItemsAddedDto(IReadOnlyList<string> Ids, int Version);
 /// <summary>The ids removed (those asked for and the connectors attached to them) and the version the document reached.</summary>
 public sealed record BoardItemsDeletedDto(IReadOnlyList<string> Ids, int Version);
 
-/// <summary>A board's items as an agent reads them: common fields, the text (exact and plain), fill and alignment.</summary>
-public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, IReadOnlyList<BoardItemTextDto> Items);
+/// <summary>
+/// A board's items as an agent reads them: common fields, the text (exact and plain), fill and alignment; and
+/// <paramref name="Board"/>, the board's own settings as stored (background, view), null when it has none.
+/// </summary>
+public sealed record BoardItemsTextDto(
+    Guid BoardId, string Name, int Version, IReadOnlyList<BoardItemTextDto> Items, JsonNode? Board = null);
 
 /// <param name="Shape">The shape's library name; null for other types.</param>
 /// <param name="Text">The rich-text blocks as stored; null when the item holds no text.</param>
@@ -58,7 +62,9 @@ public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, I
 /// <param name="Lanes">A swimlane's lanes, <c>{ title, size }</c> (sizes relative to each other), and <paramref name="Direction"/>.</param>
 /// <param name="X">Null for a connector, which has no place of its own (likewise Y, W, H and Rotation).</param>
 /// <param name="From">A connector's ends, as stored: <c>{ item, anchor }</c> or <c>{ x, y }</c>; null for other types.</param>
-/// <param name="Style">A connector's line: stroke, strokeWidth, dash, startArrow, endArrow; null for other types.</param>
+/// <param name="Style">The item's style as stored: a connector's line (stroke, strokeWidth, dash, startArrow, endArrow), a box's fill,
+/// stroke, fillOpacity, fontSize, align, valign and font; null for groups.</param>
+/// <param name="Locked">True when the item is locked in the web (W1 D2); null otherwise.</param>
 /// <param name="Label">A connector's label as stored, and <paramref name="PlainLabel"/> without marks.</param>
 /// <param name="Image">An image's uploaded image id, and <paramref name="Name"/> its file name.</param>
 /// <param name="PointCount">How many points a pen stroke has (its points are left out).</param>
@@ -67,7 +73,7 @@ public sealed record BoardItemTextDto(
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
     JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
     double? Order = null, string? Image = null, string? Name = null, int? PointCount = null, JsonNode? Sections = null,
-    JsonNode? Lanes = null, string? Direction = null);
+    JsonNode? Lanes = null, string? Direction = null, bool? Locked = null);
 
 /// <summary>The shape libraries (spec Q7) and the connector ends an agent can use.</summary>
 public sealed record ShapeLibrariesDto(IReadOnlyList<ShapeLibraryDto> Libraries, IReadOnlyList<string> ConnectorEnds)

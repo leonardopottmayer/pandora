@@ -1,6 +1,6 @@
 import type { BoardItem, RichText } from '../../model'
 import { registerItemType, shapeOf, type ItemTypeDefinition, type TextSlot } from '../../registry'
-import { drawText } from '../drawText'
+import { drawText, fillWith } from '../drawText'
 import { sectionLines } from '../../shapes/common'
 
 const STROKE = 2
@@ -30,10 +30,7 @@ export const shapeType: ItemTypeDefinition = {
     ctx.beginPath()
     if (definition) definition.outline(ctx, item.w, item.h)
     else ctx.rect(0, 0, item.w, item.h)
-    if (!definition?.open) {
-      ctx.fillStyle = env.host.color(style.fill ?? 'white')
-      ctx.fill()
-    }
+    if (!definition?.open) fillWith(item, env, style.fill ?? 'white')
     // A hairline under 2 px on screen is noise when zoomed out.
     if (!env.lod || STROKE * env.zoom >= 2) {
       ctx.lineWidth = STROKE
@@ -71,7 +68,7 @@ export const shapeType: ItemTypeDefinition = {
     return definition ? definition.textBox(item.w, item.h) : { x: 8, y: 8, w: Math.max(1, item.w - 16), h: Math.max(1, item.h - 16) }
   },
   sections: shapeSections,
-  styles: ['fill', 'stroke', 'fontSize', 'align'],
+  styles: ['fill', 'fillOpacity', 'stroke', 'fontSize', 'font', 'align', 'valign'],
   connectable: true,
 }
 

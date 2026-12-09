@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** planned. Started 2026-12-09.
+> **Status:** in progress (W1 built). Started 2026-12-09.
 
 ## Goal
 
@@ -27,7 +27,7 @@ offer; each feature is designed and built our own way.
 
 | Step | What | State |
 |---|---|---|
-| W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | planned |
+| W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | built |
 | W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`points`), line jumps where connectors cross | planned |
 | W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | planned |
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | planned |
@@ -36,6 +36,21 @@ offer; each feature is designed and built our own way.
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
 | W8 | Version history of a board | planned |
 | W9 | Stable docs | planned |
+
+## Measurements
+
+W1, 2026-12-09, Chrome in the desktop app's browser pane, `?bench=5000` with a fifth of the sticky notes on `auto` and
+a tenth of the shapes at half opacity, dark theme, whole board in view (5% zoom), timed per frame by script (median /
+p95). The same script on the code before W1, the same day, gave pan 15.0 / 26.6 ms and zoom 12.2 / 15.8 ms: the
+machine was slower than for the Q1 numbers, and W1 costs about nothing on top.
+
+| What | Result |
+|---|---|
+| Opening | 16-26 ms |
+| Pan | 15.7 / 28.4 ms (again: 14.9 / 23.6 ms) |
+| Zoom | 11.7 / 18.5 ms |
+| Dragging what is under the center | 11.0 / 17.0 ms |
+| Typing in an `auto` sticky note | not timed apart: the HTML editor takes the keys; the fit runs once, when editing ends |
 
 ## Outcome
 

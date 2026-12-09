@@ -21,9 +21,7 @@ export function ShapesPanel({ onShape, onSwimlane }: Props) {
     <div className="flex w-72 flex-col gap-2">
       <Input.Search allowClear autoFocus size="small" placeholder={t('whiteboards.libraries.search')} onChange={(e) => setSearch(e.target.value)} />
       <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
-        {shapeLibraries()
-          .filter((library) => library !== 'basic')
-          .map((library) => {
+        {shapeLibraries().map((library) => {
             const shapes = shapesOf(library).filter((s) => !term || shapeLabel(t, s.name).toLowerCase().includes(term))
             const pool = library === 'bpmn' && (!term || swimlane.toLowerCase().includes(term))
             if (!shapes.length && !pool) return null

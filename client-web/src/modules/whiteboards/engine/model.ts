@@ -47,6 +47,15 @@ export interface BoardDocument {
 
 export const FORMAT_VERSION = 1
 
+/** The board's own settings (W1 D4), the document's `board`: its background and the area it opens on. */
+export interface BoardSettings {
+  background?: string
+  view?: { x: number; y: number; w: number; h: number }
+}
+
+/** A locked item (W1 D2): selected, never moved, resized, edited, restyled or deleted until unlocked. */
+export const isLocked = (item: BoardItem): boolean => item.locked === true
+
 export const emptyDocument = (): BoardDocument => ({ version: 1, items: [] })
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
