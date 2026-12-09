@@ -54,7 +54,7 @@ export const frameType: ItemTypeDefinition = {
   textBox: () => null,
   styles: ['fill'],
   container: 'frame',
-  below: true,
+  layer: 0,
   fixedRotation: true,
 }
 

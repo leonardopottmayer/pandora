@@ -33,11 +33,12 @@ const widthOf = (item: BoardItem): number => WIDTHS[styleOf(item).strokeWidth ??
 
 const arrowSize = (width: number): number => 6 + width * 2.5
 
-/** How far the line stops short of the end, so a filled head covers its tip. */
-function inset(kind: string | undefined, size: number): number {
+/** How far the line stops short of the end, so a head covers its tip (an open one is drawn on the background). */
+export function inset(kind: string | undefined, size: number): number {
   if (kind === 'triangle') return size * 0.9
-  if (kind === 'diamond') return size * 1.2
-  if (kind === 'circle') return size * 0.8
+  if (kind === 'triangle-open') return size
+  if (kind === 'diamond' || kind === 'diamond-open') return size * 1.2
+  if (kind === 'circle' || kind === 'circle-open') return size * 0.8
   return 0
 }
 
@@ -78,12 +79,33 @@ function place(item: BoardItem, find: (id: string) => BoardItem | undefined): Bo
   return placed
 }
 
-function drawHead(ctx: CanvasRenderingContext2D, kind: string | undefined, tip: Point, dir: Point, size: number) {
+function drawHead(ctx: CanvasRenderingContext2D, kind: string | undefined, tip: Point, dir: Point, size: number, background: string) {
   if (!kind || kind === 'none') return
   // `dir` points out of the line: the head's back is behind the tip, against it.
   const back = (k: number): Point => ({ x: tip.x - dir.x * size * k, y: tip.y - dir.y * size * k })
   const side = (p: Point, k: number): Point => ({ x: p.x - dir.y * size * k, y: p.y + dir.x * size * k })
+  if (kind.startsWith('er-')) {
+    crowsFoot(ctx, kind, back, side, size, background)
+    return
+  }
+  const open = kind.endsWith('-open')
+  if (open) kind = kind.slice(0, -'-open'.length)
   ctx.beginPath()
+  if (open) {
+    // Drawn on the background, its outline in the line's color.
+    if (kind === 'circle') {
+      const c = back(0.4)
+      ctx.moveTo(c.x + size * 0.4, c.y)
+      ctx.arc(c.x, c.y, size * 0.4, 0, Math.PI * 2)
+    } else headPath(ctx, kind, tip, back, side)
+    ctx.closePath()
+    const fill = ctx.fillStyle
+    ctx.fillStyle = background
+    ctx.fill()
+    ctx.fillStyle = fill
+    ctx.stroke()
+    return
+  }
   if (kind === 'circle') {
     const c = back(0.4)
     ctx.arc(c.x, c.y, size * 0.4, 0, Math.PI * 2)
@@ -100,6 +122,13 @@ function drawHead(ctx: CanvasRenderingContext2D, kind: string | undefined, tip: 
     ctx.stroke()
     return
   }
+  headPath(ctx, kind, tip, back, side)
+  ctx.closePath()
+  ctx.fill()
+}
+
+/** A diamond's or a triangle's outline from the tip. */
+function headPath(ctx: CanvasRenderingContext2D, kind: string, tip: Point, back: (k: number) => Point, side: (p: Point, k: number) => Point) {
   if (kind === 'diamond') {
     const mid = back(0.6)
     const end = back(1.2)
@@ -117,8 +146,55 @@ function drawHead(ctx: CanvasRenderingContext2D, kind: string | undefined, tip: 
     ctx.lineTo(left.x, left.y)
     ctx.lineTo(right.x, right.y)
   }
-  ctx.closePath()
-  ctx.fill()
+}
+
+/**
+ * A crow's foot end (spec Q7): from the entity outward, the most (a bar for one, the foot for many) then the least
+ * (a bar for one, a circle for zero).
+ */
+function crowsFoot(
+  ctx: CanvasRenderingContext2D,
+  kind: string,
+  back: (k: number) => Point,
+  side: (p: Point, k: number) => Point,
+  size: number,
+  background: string,
+) {
+  const many = kind === 'er-many' || kind.endsWith('-many')
+  const bar = (k: number) => {
+    const p = back(k)
+    const a = side(p, 0.5)
+    const b = side(p, -0.5)
+    ctx.beginPath()
+    ctx.moveTo(a.x, a.y)
+    ctx.lineTo(b.x, b.y)
+    ctx.stroke()
+  }
+  if (many) {
+    const root = back(1)
+    const tip = back(0)
+    ctx.beginPath()
+    for (const k of [0.55, 0, -0.55]) {
+      const end = side(tip, k)
+      ctx.moveTo(root.x, root.y)
+      ctx.lineTo(end.x, end.y)
+    }
+    ctx.stroke()
+  } else bar(0.45)
+  const least = kind === 'er-many' ? null : kind === 'er-one' || kind === 'er-one-many' ? 'one' : 'zero'
+  const at = many ? 1.35 : 0.9
+  if (least === 'one') bar(at)
+  else if (least === 'zero') {
+    const c = back(at + 0.3)
+    ctx.beginPath()
+    ctx.moveTo(c.x + size * 0.3, c.y)
+    ctx.arc(c.x, c.y, size * 0.3, 0, Math.PI * 2)
+    const fill = ctx.fillStyle
+    ctx.fillStyle = background
+    ctx.fill()
+    ctx.fillStyle = fill
+    ctx.stroke()
+  }
 }
 
 /** A copy of the line with its first point moved toward the second by `by` (to leave room for a head). */
@@ -167,8 +243,9 @@ function draw(item: BoardItem, env: DrawEnv) {
   ctx.setLineDash([])
   if (!env.lod) {
     ctx.lineCap = 'round'
-    drawHead(ctx, style.startArrow, path.line[0], path.startDir, size)
-    drawHead(ctx, style.endArrow, path.line[path.line.length - 1], path.endDir, size)
+    const background = host.color('canvas')
+    drawHead(ctx, style.startArrow, path.line[0], path.startDir, size, background)
+    drawHead(ctx, style.endArrow, path.line[path.line.length - 1], path.endDir, size, background)
   }
   ctx.restore()
 

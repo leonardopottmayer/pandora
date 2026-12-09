@@ -7,6 +7,13 @@ import { registerShapeType } from './items/shape/shape'
 import { registerSticky } from './items/sticky/sticky'
 import { registerUnknown } from './items/unknown/unknown'
 import { registerBasicShapes } from './shapes/basic'
+import { registerBpmnShapes } from './shapes/bpmn'
+import { registerErShapes } from './shapes/er'
+import { registerFlowchartShapes } from './shapes/flowchart'
+import { registerMindmapShapes } from './shapes/mindmap'
+import { registerOrgShapes } from './shapes/org'
+import { registerUmlShapes } from './shapes/uml'
+import { registerSwimlane } from './items/swimlane/swimlane'
 
 let registered = false
 
@@ -22,5 +29,12 @@ export function registerBuiltins(): void {
   registerGroup()
   registerImage()
   registerPen()
+  registerSwimlane()
   registerBasicShapes()
+  registerFlowchartShapes()
+  registerOrgShapes()
+  registerMindmapShapes()
+  registerBpmnShapes()
+  registerUmlShapes()
+  registerErShapes()
 }

@@ -9,7 +9,7 @@ import { TextToolbar } from './TextToolbar'
 import './boardText.css'
 
 interface Props {
-  frame: { rect: Rect; rotation: number; zoom: number; text: Rect }
+  frame: { rect: Rect; rotation: number; zoom: number; text: Rect; top?: boolean }
   initial: RichText | undefined
   fontSize: number
   fontFamily: string
@@ -84,7 +84,7 @@ export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, in
       >
         <div
           ref={root}
-          className="wb-text pointer-events-auto absolute flex items-center"
+          className={`wb-text pointer-events-auto absolute flex ${frame.top ? 'items-start' : 'items-center'}`}
           style={{ left: text.x * zoom, top: text.y * zoom, width: text.w * zoom, height: text.h * zoom }}
           // Keys typed here are the editor's, not the board's or the app's (Ctrl+K search, Delete…).
           onKeyDown={(e) => e.stopPropagation()}

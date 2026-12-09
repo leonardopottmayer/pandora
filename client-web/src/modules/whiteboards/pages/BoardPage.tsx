@@ -10,8 +10,10 @@ import { Engine } from '../engine/Engine'
 import { pngScale, renderCanvas } from '../engine/export/export'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
+import { sectionText } from '../engine/items/shape/shape'
+import { isVertical, lanesOf } from '../engine/items/swimlane/swimlane'
 import type { BoardDocument, BoardItem, RichText } from '../engine/model'
-import { itemType, textKeyOf, type StyleKey } from '../engine/registry'
+import { itemType, MAIN_SLOT, textKeyOf, type StyleKey } from '../engine/registry'
 import { alignOf, fontSizeOf } from '../engine/textLayout'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { boardColor } from '../lib/palette'
@@ -33,7 +35,7 @@ interface View {
   selected: BoardItem[]
   /** The selection with groups replaced by their members: what the style panel styles. */
   styled: BoardItem[]
-  editing: { item: BoardItem; frame: NonNullable<ReturnType<Engine['editorFrame']>> } | null
+  editing: { item: BoardItem; slot: string; frame: NonNullable<ReturnType<Engine['editorFrame']>> } | null
 }
 
 export function BoardPage() {
@@ -59,12 +61,12 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const engine = useRef<Engine | null>(null)
   const dark = useRef(isDark)
   const resolve = useCallback((c: string) => boardColor(c, isDark), [isDark])
-  const editingId = useRef<string | null>(null)
+  const editingId = useRef<{ id: string; slot: string } | null>(null)
   const [view, setView] = useState<View | null>(null)
   const [name, setName] = useState(board.name)
   const [shortcuts, setShortcuts] = useState(false)
   const [minimap, setMinimap] = useState(() => localStorage.getItem(MINIMAP_KEY) !== 'off')
-  const [titling, setTitling] = useState<{ id: string; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
+  const [titling, setTitling] = useState<{ id: string; lane?: number; title: string; rect: NonNullable<ReturnType<Engine['titleFrame']>> } | null>(null)
   const [exporting, setExporting] = useState(false)
   const [templating, setTemplating] = useState(false)
   const [framesOpen, setFramesOpen] = useState(false)
@@ -129,14 +131,14 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     const publish = (state: EngineState) => {
       if (!created) return
       const e = created
-      const id = editingId.current
-      const item = id ? e.item(id) : undefined
-      const frame = id ? e.editorFrame(id) : null
+      const at = editingId.current
+      const item = at ? e.item(at.id) : undefined
+      const frame = at ? e.editorFrame(at.id, at.slot) : null
       setView({
         state,
         selected: state.selection.map((sid) => e.item(sid)).filter((i): i is BoardItem => !!i),
         styled: e.styledItems(),
-        editing: item && frame ? { item, frame } : null,
+        editing: at && item && frame ? { item, slot: at.slot, frame } : null,
       })
     }
     const host: EngineHost = {
@@ -149,9 +151,10 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       onStateChange: publish,
       openLink: (href) => window.open(href, '_blank', 'noopener,noreferrer'),
       onShortcuts: () => setShortcuts(true),
-      onEditTitle: (item) => {
-        const rect = created?.titleFrame(item.id)
-        if (rect) setTitling({ id: item.id, title: typeof item.title === 'string' ? item.title : '', rect })
+      onEditTitle: (item, lane) => {
+        const rect = created?.titleFrame(item.id, lane)
+        const title = lane === undefined ? item.title : lanesOf(item)[lane]?.title
+        if (rect) setTitling({ id: item.id, lane, title: typeof title === 'string' ? title : '', rect })
       },
       image: async (imageId, size) =>
         bench ? benchBitmap(imageId) : createImageBitmap(await fetchBlob(`${IMAGES}/${imageId}${size === 'preview' ? '/preview' : ''}`)),
@@ -163,9 +166,9 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           return null
         }
       },
-      onEditText: (item) => {
-        editingId.current = item.id
-        created?.setEditing(item.id)
+      onEditText: (item, slot) => {
+        editingId.current = { id: item.id, slot }
+        created?.setEditing(item.id, slot)
         created?.select([item.id])
       },
     }
@@ -259,10 +262,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
 
   function finishEdit(text: RichText) {
     const e = engine.current
-    const id = editingId.current
-    if (!e || !id) return
+    const at = editingId.current
+    if (!e || !at) return
+    const { id, slot } = at
     editingId.current = null
-    e.setText(id, text)
+    e.setText(id, text, slot)
     e.setEditing(null)
     e.select([id])
     e.focus()
@@ -281,9 +285,22 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   // Style fields, and those a type keeps at the top of the item (a connector's routing).
   const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string>>
 
+  // One swimlane selected: its lane and direction actions (spec Q7 D2).
+  const pool = selected.length === 1 && itemType(selected[0].type).container === 'pool' ? selected[0] : null
+  function poolAction(action: 'direction' | 'add' | 'remove') {
+    if (!pool) return
+    const lanes = lanesOf(pool)
+    if (action === 'direction') engine.current?.setPool(pool.id, { direction: isVertical(pool) ? 'horizontal' : 'vertical' })
+    else if (action === 'remove') engine.current?.setPool(pool.id, { lanes: lanes.slice(0, -1) })
+    else {
+      const size = lanes.reduce((sum, l) => sum + l.size, 0) / lanes.length
+      engine.current?.setPool(pool.id, { lanes: [...lanes, { title: `Lane ${lanes.length + 1}`, size }] })
+    }
+  }
+
   function finishTitle(value: string | null) {
     const e = engine.current
-    if (e && titling && value !== null) e.setTitle(titling.id, value.trim().slice(0, 200) || titling.title)
+    if (e && titling && value !== null) e.setTitle(titling.id, value.trim().slice(0, 200) || titling.title, titling.lane)
     setTitling(null)
     e?.focus()
   }
@@ -470,16 +487,19 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onGroup={() => engine.current?.group()}
             onUngroup={() => engine.current?.ungroup()}
             onDelete={() => engine.current?.deleteSelection()}
+            pool={pool ? { lanes: lanesOf(pool).length, onAction: poolAction } : undefined}
           />
         )}
         {editing && (
           <RichTextEditor
-            key={editing.item.id}
+            key={`${editing.item.id}:${editing.slot}`}
             frame={editing.frame}
-            initial={editing.item[textKeyOf(editing.item)] as RichText | undefined}
+            initial={
+              (editing.slot === MAIN_SLOT ? editing.item[textKeyOf(editing.item)] : sectionText(editing.item, editing.slot)) as RichText | undefined
+            }
             fontSize={fontSizeOf(editing.item.style)}
             fontFamily={token.fontFamily}
-            align={alignOf(editing.item.style)}
+            align={editing.slot === MAIN_SLOT ? alignOf(editing.item.style) : 'left'}
             ink={inkOn(resolve, fillOf(editing.item))}
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
             resolve={resolve}

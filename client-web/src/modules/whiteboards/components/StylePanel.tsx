@@ -8,6 +8,9 @@ import {
   ArrowDownOutlined,
   ArrowUpOutlined,
   ColumnWidthOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  RetweetOutlined,
   DeleteOutlined,
   GroupOutlined,
   UngroupOutlined,
@@ -38,7 +41,12 @@ interface Props {
   onUngroup: () => void
   /** Styles a tool (the pen), not a selection: only the style fields show. */
   tool?: boolean
+  /** One swimlane is selected: how many lanes it has, and its actions (spec Q7 D2). */
+  pool?: { lanes: number; onAction: (action: 'direction' | 'add' | 'remove') => void }
 }
+
+/** The connector ends (spec Q7): plain, open (UML) and crow's foot (ER). */
+const HEADS = ['none', 'arrow', 'triangle', 'triangle-open', 'circle', 'circle-open', 'diamond', 'diamond-open', 'er-one', 'er-zero-one', 'er-many', 'er-one-many', 'er-zero-many']
 
 export type ArrangeWay = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom' | 'horizontal' | 'vertical'
 const ALIGN_WAYS: ArrangeWay[] = ['left', 'center', 'right', 'top', 'middle', 'bottom']
@@ -49,7 +57,7 @@ const TOOLBAR_ROOM = 64
 
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
-  const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool } = props
+  const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -150,9 +158,9 @@ export function StylePanel(props: Props) {
       {styles.includes('dash') && choice('dash', t('whiteboards.style.dash'), ['solid', 'dashed', 'dotted'], 'dashes', 'solid')}
       {styles.includes('routing') && choice('routing', t('whiteboards.style.routing'), ['straight', 'curved', 'elbow'], 'routings', 'straight')}
       {styles.includes('startArrow') &&
-        choice('startArrow', t('whiteboards.style.startArrow'), ['none', 'arrow', 'triangle', 'circle', 'diamond'], 'arrows', 'none')}
+        choice('startArrow', t('whiteboards.style.startArrow'), HEADS, 'arrows', 'none')}
       {styles.includes('endArrow') &&
-        choice('endArrow', t('whiteboards.style.endArrow'), ['none', 'arrow', 'triangle', 'circle', 'diamond'], 'arrows', 'triangle')}
+        choice('endArrow', t('whiteboards.style.endArrow'), HEADS, 'arrows', 'triangle')}
       {styles.includes('fontSize') && (
         <Segmented
           size="small"
@@ -172,6 +180,19 @@ export function StylePanel(props: Props) {
             { value: 'right', icon: <AlignRightOutlined />, title: t('whiteboards.text.alignRight') },
           ]}
         />
+      )}
+      {pool && (
+        <>
+          <Tooltip title={t('whiteboards.swimlane.direction')}>
+            <Button type="text" size="small" icon={<RetweetOutlined />} aria-label={t('whiteboards.swimlane.direction')} onClick={() => pool.onAction('direction')} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.swimlane.addLane')}>
+            <Button type="text" size="small" icon={<PlusOutlined />} aria-label={t('whiteboards.swimlane.addLane')} disabled={pool.lanes >= 20} onClick={() => pool.onAction('add')} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.swimlane.removeLane')}>
+            <Button type="text" size="small" icon={<MinusOutlined />} aria-label={t('whiteboards.swimlane.removeLane')} disabled={pool.lanes <= 1} onClick={() => pool.onAction('remove')} />
+          </Tooltip>
+        </>
       )}
       {!tool && (
         <>

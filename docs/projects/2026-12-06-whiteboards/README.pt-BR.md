@@ -39,13 +39,13 @@ exportação, templates; usado por agentes pelo MCP tanto quanto por pessoas.
 | Q4 | Frames, grupos, alinhamento, copiar/colar | construída |
 | Q5 | Imagens, caneta, minimapa | construída |
 | Q6 | Exportar PNG/SVG/PDF, modo apresentação, templates | construída |
-| Q7 | Bibliotecas de formas | planejada |
+| Q7 | Bibliotecas de formas | construída |
 | Q8 | Código → quadro: fluxograma | planejada |
 | Q9 | Código → quadro: mais tipos de diagrama | planejada |
 | Q10 | Conjuntos OData | planejada |
 | Q11 | Docs estáveis | planejada |
 
-Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md), em inglês).
+Toda etapa também entrega as suas tools MCP e começa pelo contrato em [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md), [Q7](contracts/q7-contract.md), em inglês).
 
 ## Medições
 
@@ -128,6 +128,10 @@ num painel escondido, o que nenhum usuário vê.
 | Quadro inteiro em SVG | 166 ms; 16,4 MB (as 200 imagens embutidas) |
 | Uma moldura em PDF | 1,0 s (decodificar as imagens, desenhar a 2.400 px, JPEG); 388 KB |
 | Tirar a foto depois de salvar | fora do orçamento do quadro: roda quando o navegador está ocioso |
+
+Q7, 2026-12-09, `?bench=5000` com metade das formas vindas das bibliotecas (documento, banco de dados, gateway de
+eventos, classe UML, entidade ER). Abertura: 17-25 ms, como antes. Pan e zoom não foram medidos de novo: desenhar uma
+forma de biblioteca é o contorno mais algumas linhas, como as básicas.
 
 ## Resultado
 

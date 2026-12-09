@@ -1644,6 +1644,8 @@
       "image": "Image",
       "pen": "Pen",
       "eraser": "Eraser",
+      "swimlane": "Swimlane",
+      "moreShapes": "More shapes",
       "shortcuts": "Keyboard shortcuts (?)"
     },
     "shortcuts": {
@@ -1690,6 +1692,86 @@
       "diamond": "Diamond",
       "triangle": "Triangle"
     },
+    "libraries": {
+      "search": "Search shapes",
+      "flowchart": {
+        "title": "Flowchart",
+        "process": "Process",
+        "decision": "Decision",
+        "terminator": "Start / end",
+        "data": "Data (input/output)",
+        "document": "Document",
+        "multi-document": "Documents",
+        "predefined": "Predefined process",
+        "manual-input": "Manual input",
+        "manual-operation": "Manual operation",
+        "preparation": "Preparation",
+        "database": "Database",
+        "delay": "Delay",
+        "display": "Display",
+        "merge": "Merge",
+        "connector": "On-page connector",
+        "off-page": "Off-page connector",
+        "annotation": "Annotation"
+      },
+      "org": {
+        "title": "Org chart",
+        "person": "Person",
+        "team": "Team",
+        "vacancy": "Open position"
+      },
+      "mindmap": {
+        "title": "Mind map",
+        "root": "Central idea",
+        "topic": "Topic",
+        "subtopic": "Subtopic"
+      },
+      "bpmn": {
+        "title": "BPMN",
+        "task": "Task",
+        "subprocess": "Subprocess",
+        "start-event": "Start event",
+        "intermediate-event": "Intermediate event",
+        "end-event": "End event",
+        "gateway-exclusive": "Exclusive gateway",
+        "gateway-parallel": "Parallel gateway",
+        "gateway-inclusive": "Inclusive gateway",
+        "gateway-event": "Event-based gateway",
+        "data-object": "Data object",
+        "data-store": "Data store",
+        "annotation": "Text annotation",
+        "group": "Group"
+      },
+      "uml": {
+        "title": "UML",
+        "class": "Class",
+        "interface": "Interface",
+        "enum": "Enumeration",
+        "note": "Note",
+        "package": "Package",
+        "component": "Component",
+        "actor": "Actor",
+        "use-case": "Use case",
+        "state": "State",
+        "initial": "Initial state",
+        "final": "Final state",
+        "bar": "Fork / join",
+        "object": "Object"
+      },
+      "er": {
+        "title": "Entity-relationship",
+        "entity": "Entity",
+        "weak-entity": "Weak entity",
+        "relationship": "Relationship",
+        "attribute": "Attribute",
+        "key-attribute": "Key attribute"
+      }
+    },
+    "swimlane": {
+      "direction": "Rows or columns",
+      "addLane": "Add lane",
+      "removeLane": "Remove last lane"
+    },
     "style": {
       "fill": "Fill",
       "stroke": "Border",
@@ -1718,7 +1800,7 @@
       "routings": { "straight": "Straight", "curved": "Curved", "elbow": "Elbow" },
       "startArrow": "Start",
       "endArrow": "End",
-      "arrows": { "none": "None", "arrow": "Arrow", "triangle": "Triangle", "circle": "Circle", "diamond": "Diamond" }
+      "arrows": { "none": "None", "arrow": "Arrow", "triangle": "Triangle", "triangle-open": "Open triangle", "circle": "Circle", "circle-open": "Open circle", "diamond": "Diamond", "diamond-open": "Open diamond", "er-one": "One", "er-zero-one": "Zero or one", "er-many": "Many", "er-one-many": "One or many", "er-zero-many": "Zero or many" }
     },
     "colors": {
       "white": "White",

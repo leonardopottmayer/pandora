@@ -42,6 +42,11 @@ export interface ItemTypeDefinition {
   /** The field its text lives in; `text` when left out (a connector's is `label`). */
   textKey?: string
   /**
+   * Its text parts besides the main one (a shape's sections, spec Q7 D1), in the item's frame: each stored in
+   * `sections[key]`, laid out from the top of its box.
+   */
+  sections?(item: BoardItem): TextSlot[]
+  /**
    * For a type with no place of its own (a connector): the item with its box (x, y, w, h, rotation 0) computed from
    * the items it hangs on. The store calls it whenever the item or those items change; the box is never saved.
    */
@@ -58,9 +63,9 @@ export interface ItemTypeDefinition {
    * It holds other items, which name it as their `parent` (spec Q4): a frame (a titled box of its own) or a group (no
    * box of its own: the store makes it the box around its members).
    */
-  container?: 'frame' | 'group'
-  /** Drawn before every other item, whatever its z (a frame). */
-  below?: boolean
+  container?: 'frame' | 'pool' | 'group'
+  /** Its drawing layer, bottom first: frames 0, swimlanes 1, every other type 2 (the default), whatever their z. */
+  layer?: number
   /** Resizing by a corner keeps its proportions, unless Shift is held (an image). */
   keepRatio?: boolean
   /** It cannot be rotated (no rotate handle). */
@@ -72,6 +77,22 @@ export interface ItemTypeDefinition {
   relink?(item: BoardItem, id: (old: string) => string | null): Partial<BoardItem>
 }
 
+/** A text part of an item besides its main text: its key in `sections` and its box in the item's frame. */
+export interface TextSlot {
+  key: string
+  box: Rect
+}
+
+/** The main text's slot: `text` (or the type's text key), centered in its box. */
+export const MAIN_SLOT = 'text'
+
+/** A shape's section (spec Q7 D1): its key and where it goes for a size. */
+export interface ShapeSection {
+  key: string
+  /** Its box for a size; `lines` counts each section's lines, for compartments that share the height by content. */
+  box(w: number, h: number, lines?: Record<string, number>): Rect
+}
+
 /** One shape of a library (spec §4): its outline, its inside and where its text goes, for any size. */
 export interface ShapeDefinition {
   name: string
@@ -81,6 +102,22 @@ export interface ShapeDefinition {
   textBox(w: number, h: number): Rect
   /** Where connectors attach on each side; the middle of each side of the box when left out. */
   anchors?(w: number, h: number): Record<Side, Point>
+  /** Its size when placed with a click; the shape type's when left out. Kept equal to the backend's catalog. */
+  defaultSize?: { w: number; h: number }
+  /** Its fill and stroke when placed; white and gray when left out. Kept equal to the backend's catalog. */
+  style?: { fill?: string; stroke?: string }
+  /** Its outline is only a line, never filled (an annotation's bracket, a subtopic's underline, a stick figure). */
+  open?: boolean
+  /** Its outline is dashed (a vacancy, a BPMN group). */
+  dashed?: boolean
+  /**
+   * Lines and marks inside it (a BPMN marker, a UML compartment line), after the outline: the context's stroke and
+   * fill are the shape's stroke color; `family` is the board's font, for a word drawn as a mark («interface»); `lines`
+   * counts each section's lines, for compartment lines that follow them.
+   */
+  decorate?(ctx: CanvasRenderingContext2D, w: number, h: number, family: string, lines?: Record<string, number>): void
+  /** Its text parts besides the main one (spec Q7 D1). */
+  sections?: ShapeSection[]
 }
 
 const itemTypes = new Map<string, ItemTypeDefinition>()
@@ -127,3 +164,6 @@ export const shapeOf = (name: unknown): ShapeDefinition | undefined =>
   typeof name === 'string' ? shapes.get(name) : undefined
 
 export const shapesOf = (library: string): ShapeDefinition[] => [...shapes.values()].filter((s) => s.library === library)
+
+/** The libraries, in the order their shapes were registered. */
+export const shapeLibraries = (): string[] => [...new Set([...shapes.values()].map((s) => s.library))]

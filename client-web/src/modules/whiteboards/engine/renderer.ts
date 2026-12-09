@@ -2,7 +2,7 @@ import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import { ImageCache } from './images'
 import type { BoardItem } from './model'
-import { itemType, textKeyOf, type DrawEnv } from './registry'
+import { itemType, MAIN_SLOT, textKeyOf, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import type { Guide } from './tools/arrange'
@@ -57,8 +57,8 @@ export class Renderer {
   private dpr = 1
   private sceneCtx: CanvasRenderingContext2D
   private overlayCtx: CanvasRenderingContext2D
-  /** The item whose text the HTML editor shows meanwhile; drawn without its text. */
-  editing: string | null = null
+  /** The item and text slot the HTML editor shows meanwhile; drawn without that text. */
+  editing: { id: string; slot: string } | null = null
 
   private readonly host: EngineHost
 
@@ -205,7 +205,7 @@ export class Renderer {
   }
 
   private drawItem(item: BoardItem, env: DrawEnv) {
-    drawItem(item.id === this.editing ? { ...item, [textKeyOf(item)]: [] } : item, env)
+    drawItem(item.id === this.editing?.id ? withoutText(item, this.editing.slot) : item, env)
   }
 
   /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */
@@ -254,4 +254,10 @@ function layer(container: HTMLElement): HTMLCanvasElement {
   canvas.style.display = 'block'
   container.appendChild(canvas)
   return canvas
+}
+
+/** The item without one of its texts: the main one, or a section. */
+function withoutText(item: BoardItem, slot: string): BoardItem {
+  if (slot === MAIN_SLOT) return { ...item, [textKeyOf(item)]: [] }
+  return { ...item, sections: { ...(item.sections as Record<string, unknown> | undefined), [slot]: [] } }
 }

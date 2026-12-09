@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Divider, Tooltip, theme } from 'antd'
-import { useRef } from 'react'
-import { ArrowRightOutlined, BorderOutlined, ClearOutlined, DragOutlined, EditOutlined, FileTextOutlined, PictureOutlined, QuestionOutlined } from '@ant-design/icons'
+import { Button, Divider, Popover, Tooltip, theme } from 'antd'
+import { useRef, useState } from 'react'
+import { AppstoreOutlined, ArrowRightOutlined, BorderOutlined, ClearOutlined, DragOutlined, EditOutlined, FileTextOutlined, PictureOutlined, QuestionOutlined } from '@ant-design/icons'
 import type { ToolName } from '../engine/host'
 import { BASIC_SHAPES } from '../engine/shapes/basic'
 import { SHORTCUTS } from '../engine/shortcuts'
 import { ShapeIcon } from './ShapeIcon'
+import { shapeLabel } from '../lib/shapeLabel'
+import { PoolIcon, ShapesPanel } from './ShapesPanel'
 
 interface Props {
   tool: ToolName
@@ -22,11 +24,23 @@ const withKey = (label: string, tool: string, shape?: string) => {
   return shortcut ? `${label} (${shortcut.keys})` : label
 }
 
-/** The tools on the left of the board: select, sticky note, connector, frame, images, pen, eraser, the basic shapes and the shortcuts. */
+/**
+ * The tools on the left of the board: select, sticky note, connector, frame, images, pen, eraser, the basic shapes, the
+ * last library shape used, more shapes and the shortcuts.
+ */
 export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages }: Props) {
   const { t } = useTranslation()
   const picker = useRef<HTMLInputElement>(null)
   const { token } = theme.useToken()
+  const [more, setMore] = useState(false)
+  // The last library shape (or the swimlane) picked, kept on the bar for the next one (spec Q7 D4).
+  const [recent, setRecent] = useState<string | null>(null)
+  const pick = (name: string) => {
+    setRecent(name)
+    setMore(false)
+    if (name === 'swimlane') onTool('swimlane')
+    else onTool('shape', name)
+  }
 
   const button = (key: string, label: string, icon: React.ReactNode, active: boolean, onClick: () => void) => (
     <Tooltip key={key} title={label} placement="right">
@@ -65,6 +79,20 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages }: Pro
           onTool('shape', s.name),
         ),
       )}
+      {recent === 'swimlane' && button('recent', t('whiteboards.tools.swimlane'), <PoolIcon />, tool === 'swimlane', () => onTool('swimlane'))}
+      {recent && recent !== 'swimlane' &&
+        button('recent', shapeLabel(t, recent), <ShapeIcon shape={recent} />, tool === 'shape' && shape === recent, () => onTool('shape', recent))}
+      <Popover
+        open={more}
+        onOpenChange={setMore}
+        trigger="click"
+        placement="rightTop"
+        content={<ShapesPanel onShape={pick} onSwimlane={() => pick('swimlane')} />}
+      >
+        <Tooltip title={t('whiteboards.tools.moreShapes')} placement="right" open={more ? false : undefined}>
+          <Button type="text" icon={<AppstoreOutlined />} aria-label={t('whiteboards.tools.moreShapes')} />
+        </Tooltip>
+      </Popover>
       <Divider className="!my-1" />
       {button('shortcuts', t('whiteboards.tools.shortcuts'), <QuestionOutlined />, false, onShortcuts)}
     </div>

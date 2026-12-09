@@ -1644,6 +1644,8 @@
       "image": "Imagem",
       "pen": "Caneta",
       "eraser": "Borracha",
+      "swimlane": "Raias",
+      "moreShapes": "Mais formas",
       "shortcuts": "Atalhos de teclado (?)"
     },
     "shortcuts": {
@@ -1690,6 +1692,86 @@
       "diamond": "Losango",
       "triangle": "Triângulo"
     },
+    "libraries": {
+      "search": "Buscar formas",
+      "flowchart": {
+        "title": "Fluxograma",
+        "process": "Processo",
+        "decision": "Decisão",
+        "terminator": "Início / fim",
+        "data": "Dados (entrada/saída)",
+        "document": "Documento",
+        "multi-document": "Documentos",
+        "predefined": "Processo predefinido",
+        "manual-input": "Entrada manual",
+        "manual-operation": "Operação manual",
+        "preparation": "Preparação",
+        "database": "Banco de dados",
+        "delay": "Espera",
+        "display": "Exibição",
+        "merge": "Junção",
+        "connector": "Conector na página",
+        "off-page": "Conector fora da página",
+        "annotation": "Anotação"
+      },
+      "org": {
+        "title": "Organograma",
+        "person": "Pessoa",
+        "team": "Equipe",
+        "vacancy": "Vaga"
+      },
+      "mindmap": {
+        "title": "Mapa mental",
+        "root": "Ideia central",
+        "topic": "Tópico",
+        "subtopic": "Subtópico"
+      },
+      "bpmn": {
+        "title": "BPMN",
+        "task": "Tarefa",
+        "subprocess": "Subprocesso",
+        "start-event": "Evento de início",
+        "intermediate-event": "Evento intermediário",
+        "end-event": "Evento de fim",
+        "gateway-exclusive": "Gateway exclusivo",
+        "gateway-parallel": "Gateway paralelo",
+        "gateway-inclusive": "Gateway inclusivo",
+        "gateway-event": "Gateway baseado em eventos",
+        "data-object": "Objeto de dados",
+        "data-store": "Armazenamento de dados",
+        "annotation": "Anotação de texto",
+        "group": "Grupo"
+      },
+      "uml": {
+        "title": "UML",
+        "class": "Classe",
+        "interface": "Interface",
+        "enum": "Enumeração",
+        "note": "Nota",
+        "package": "Pacote",
+        "component": "Componente",
+        "actor": "Ator",
+        "use-case": "Caso de uso",
+        "state": "Estado",
+        "initial": "Estado inicial",
+        "final": "Estado final",
+        "bar": "Bifurcação / junção",
+        "object": "Objeto"
+      },
+      "er": {
+        "title": "Entidade-relacionamento",
+        "entity": "Entidade",
+        "weak-entity": "Entidade fraca",
+        "relationship": "Relacionamento",
+        "attribute": "Atributo",
+        "key-attribute": "Atributo-chave"
+      }
+    },
+    "swimlane": {
+      "direction": "Linhas ou colunas",
+      "addLane": "Adicionar raia",
+      "removeLane": "Remover última raia"
+    },
     "style": {
       "fill": "Preenchimento",
       "stroke": "Borda",
@@ -1718,7 +1800,7 @@
       "routings": { "straight": "Reto", "curved": "Curvo", "elbow": "Cotovelo" },
       "startArrow": "Início",
       "endArrow": "Fim",
-      "arrows": { "none": "Nenhuma", "arrow": "Seta", "triangle": "Triângulo", "circle": "Círculo", "diamond": "Losango" }
+      "arrows": { "none": "Nenhuma", "arrow": "Seta", "triangle": "Triângulo", "triangle-open": "Triângulo vazado", "circle": "Círculo", "circle-open": "Círculo vazado", "diamond": "Losango", "diamond-open": "Losango vazado", "er-one": "Um", "er-zero-one": "Zero ou um", "er-many": "Muitos", "er-one-many": "Um ou muitos", "er-zero-many": "Zero ou muitos" }
     },
     "colors": {
       "white": "Branco",

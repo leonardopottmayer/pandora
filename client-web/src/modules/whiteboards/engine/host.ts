@@ -3,7 +3,7 @@ import type { BoardDocument, BoardItem } from './model'
 
 import type { Bitmap, ImageSize } from './images'
 
-export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame' | 'pen' | 'eraser'
+export type ToolName = 'select' | 'sticky' | 'shape' | 'connector' | 'frame' | 'swimlane' | 'pen' | 'eraser'
 
 /** An image the host uploaded (spec Q5). */
 export interface UploadedImage {
@@ -44,12 +44,18 @@ export interface EngineHost {
   /** The document changed (after every command, undo or redo). */
   onChange(document: BoardDocument): void
   onStateChange(state: EngineState): void
-  /** The user asked to edit an item's text: the host opens its editor over {@link Engine.editorFrame}. */
-  onEditText(item: BoardItem): void
+  /**
+   * The user asked to edit an item's text, its main one or a section (`slot`, spec Q7 D1): the host opens its editor
+   * over {@link Engine.editorFrame}.
+   */
+  onEditText(item: BoardItem, slot: string): void
   /** Opens a link the user Ctrl/Cmd-clicked (only http, https and mailto reach it). */
   openLink(href: string): void
-  /** The user asked to rename a frame: the host opens an input over {@link Engine.titleFrame}. */
-  onEditTitle(item: BoardItem): void
+  /**
+   * The user asked to rename a frame or a swimlane, or one of its lanes (`lane`, its index): the host opens an input
+   * over {@link Engine.titleFrame}.
+   */
+  onEditTitle(item: BoardItem, lane?: number): void
   /** The user pressed `?`: the host shows the shortcuts. */
   onShortcuts(): void
   /** An uploaded image's preview or original, decoded; the engine never fetches. */

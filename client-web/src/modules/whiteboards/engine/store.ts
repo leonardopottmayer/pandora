@@ -8,8 +8,8 @@ import { GridIndex } from './spatial'
  * their own are placed here: connectors from the items they hang on, groups from their members (spec Q4), and placed
  * again whenever those change. It also keeps who holds whom (an item's `parent`).
  */
-const layer = (item: BoardItem): number => (itemType(item.type).below ? 0 : 1)
-/** Bottom to top: frames first, then by z. */
+export const layer = (item: BoardItem): number => itemType(item.type).layer ?? 2
+/** Bottom to top: frames first, then swimlanes, then by z. */
 export const byOrder = (a: BoardItem, b: BoardItem): number => layer(a) - layer(b) || a.z - b.z
 
 export class ItemStore {
@@ -167,14 +167,14 @@ export class ItemStore {
     return found.sort(byOrder)
   }
 
-  /** The topmost frame whose box holds the point, leaving out some ids. */
-  frameAt(p: { x: number; y: number }, skip: Set<string>): BoardItem | null {
-    const found = this.inRect({ x: p.x, y: p.y, w: 0, h: 0 })
-    for (let i = found.length - 1; i >= 0; i--) {
-      const item = found[i]
-      if (itemType(item.type).container === 'frame' && !skip.has(item.id)) return item
-    }
-    return null
+  /**
+   * The container an item dropped at the point lands in, leaving out some ids: the topmost swimlane there, else the
+   * topmost frame (only frames when `framesOnly`: a swimlane's own landing).
+   */
+  frameAt(p: { x: number; y: number }, skip: Set<string>, framesOnly = false): BoardItem | null {
+    const found = this.inRect({ x: p.x, y: p.y, w: 0, h: 0 }).filter((item) => !skip.has(item.id))
+    const topmost = (container: string) => found.findLast((item) => itemType(item.type).container === container) ?? null
+    return (!framesOnly && topmost('pool')) || topmost('frame')
   }
 
   topZ(): number {

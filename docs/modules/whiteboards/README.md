@@ -4,9 +4,9 @@
 > agents through MCP, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: Q1 to Q6 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
+> **Status: Q1 to Q7 built** (boards, engine base, basic shapes and sticky notes, selection, undo, autosave, MCP
 > tools; rich text; connectors; frames, groups, arranging and the clipboard; images, pen and minimap; export, present
-> mode and templates).
+> mode and templates; shape libraries and swimlanes).
 > The full documentation comes with step Q11; until then the [project](../../projects/2026-12-06-whiteboards/README.md)
 > and its [Q1 contract](../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) describe it.
 
@@ -26,7 +26,8 @@
   `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) or a free point `{ x, y }`; it never attaches to
   another connector. Top-level `routing` (`straight`, `curved`, `elbow`) and `label` (rich text); `style` has `stroke`,
   `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` and `endArrow` (none, arrow, triangle, circle,
-  diamond). Deleting an item deletes its connectors in the same step, in the web (one undo) and through MCP.
+  diamond, the open `triangle-open`, `circle-open`, `diamond-open` for UML, and the crow's foot `er-one`,
+  `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` for ER). Deleting an item deletes its connectors in the same step, in the web (one undo) and through MCP.
   `_add_items` takes a `key` per item, so one call can add two shapes and the connector between them.
 - **Frames and groups:** an item names the frame or group it is in with `parent`. A `frame` has a box, a `title`
   (≤ 200 characters) and `style.fill` (a color or `none`), no rotation and no parent; it is drawn below every other
@@ -34,6 +35,18 @@
   can only be a group; no cycles; a group always has a member. Moving a frame moves its contents; deleting a frame or
   a group deletes its contents (and their connectors) in one step. In the web an item joins the frame its center is
   dropped in and leaves it when dragged out; Ctrl+G and Ctrl+Shift+G group and ungroup.
+- **Shape libraries:** a shape's `shape` is `library.name`: `basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`,
+  `er`. The catalog (names, default sizes and colors, sections) is `Domain/Shapes/shapes.json`, which the engine's
+  tests read too; `whiteboards_list_shape_libraries` returns it. Some shapes have **sections**, rich text by key next to
+  the main `text` (`uml.class`: `attributes`, `methods`; `er.entity`: `attributes`; `org.person`: `role`…), drawn
+  from the left in compartments that share the height by their lines; a double-click edits the one under the pointer.
+  In the web the "More shapes" button opens the libraries with a search; the last one used stays on the toolbar.
+- **Swimlanes:** `type: "swimlane"`, a pool with a `title`, `direction` (`horizontal`: lanes are rows, `vertical`:
+  columns) and `lanes` (`{ title, size }`, at most 20; sizes are relative, so resizing the pool scales them). Like a
+  frame it holds the items that name it as `parent` and is grabbed by its title strips and border; its own parent can
+  only be a frame, and it is not a slide. In the web an item dropped in a lane joins it; dragging the line between two
+  lanes resizes them; a double-click renames the pool or a lane; the style panel switches rows and columns and adds or
+  removes the last lane.
 - **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
   `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
   elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
@@ -57,7 +70,8 @@
   A frame's `order` (a number) sets its place; frames without one follow by position. The frames panel reorders them
   by dragging (one undo step), goes to one and renames it.
 - **Templates:** a template is a board with `kind = template`, kept out of the board list. Built-in ones (Brainstorm,
-  Retrospective, Kanban, Weekly plan, Flowchart starter; named in English or Portuguese by the UI language) are JSON in
+  Retrospective, Kanban, Weekly plan, Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram,
+  Cross-functional flowchart; named in English or Portuguese by the UI language) are JSON in
   the Application project's `Templates/`. "New board" shows a gallery (blank, built-in, the user's, which are opened,
   renamed and deleted from there); "Save as template" is on the board's menu.
 - **Picture:** the web keeps a PNG of the board (at most 2,048 px, light theme), taken when idle after saves (at most
@@ -73,7 +87,8 @@
   `version`, `x`, `y`, `w`, `h`; PNG, ≤ 2,048 px, ≤ 5 MB); `GET /api/v1.0/whiteboards/templates`.
 - **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
   `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`, `_align_items`,
-  `_get_board_picture`, `_list_templates`, `_save_as_template` (`_create_board` takes `templateId`); guide topic
+  `_get_board_picture`, `_list_templates`, `_save_as_template`, `_list_shape_libraries` (`_create_board` takes
+  `templateId`); guide topic
   `whiteboards`.
 - **Frontend:** `client-web/src/modules/whiteboards`. The engine (`engine/`) is plain TypeScript on Canvas 2D and
   imports nothing from the app (an ESLint rule holds it); it talks to the page through `EngineHost`. Item types and

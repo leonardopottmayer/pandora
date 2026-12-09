@@ -21,9 +21,15 @@ export function inkOn(color: EngineHost['color'], fill: string): string {
 /** The link color that reads on the same fill as `ink`. */
 export const linkOn = (color: EngineHost['color'], ink: string): string => color(ink === color('ink') ? 'link' : 'linkOnDark')
 
-/** An item's text laid out in its text box (the item's frame), from the shared cache. */
-export function textLines(item: BoardItem, box: Rect, layout: TextLayoutCache, measure: Measure, family: string): Line[] {
-  const text = item[textKeyOf(item)] as RichText | undefined
+/** An item's text (its main text, or `text` given: a section's) laid out in its box (the item's frame), from the shared cache. */
+export function textLines(
+  item: BoardItem,
+  box: Rect,
+  layout: TextLayoutCache,
+  measure: Measure,
+  family: string,
+  text = item[textKeyOf(item)] as RichText | undefined,
+): Line[] {
   if (!Array.isArray(text) || !text.length) return []
   return layout.lines(text, { width: box.w, height: box.h, size: fontSizeOf(item.style), family, align: alignOf(item.style) }, measure)
 }
@@ -35,15 +41,18 @@ const attr = (marks: TextMark[], type: string, key: string): string | null => {
 
 const has = (marks: TextMark[], type: string) => marks.some((m) => m.type === type)
 
-/** Draws an item's text centered vertically in `box` (the item's frame) on `fill`. Zoomed far out, lines become bars. */
-export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv): void {
+/**
+ * Draws an item's text (its main text, or `text` given: a section's) in `box` (the item's frame) on `fill`, centered
+ * vertically or from the `top`. Zoomed far out, lines become bars.
+ */
+export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv, text?: RichText, top = false): void {
   const size = fontSizeOf(item.style)
   // Under 4 px on screen a line is not even a readable bar: skip it (this keeps a whole zoomed-out board fast).
   if (size * env.zoom < MIN_SCREEN_SIZE) return
-  const lines = textLines(item, box, env.layout, env.measure, env.host.fontFamily)
+  const lines = textLines(item, box, env.layout, env.measure, env.host.fontFamily, text ?? (item[textKeyOf(item)] as RichText | undefined))
   if (!lines.length) return
   const lineHeight = size * LINE_HEIGHT
-  let y = box.y + (box.h - lines.length * lineHeight) / 2
+  let y = top ? box.y : box.y + (box.h - lines.length * lineHeight) / 2
   const { ctx, host } = env
   const ink = inkOn(host.color, fill)
   const linkColor = linkOn(host.color, ink)

@@ -8,13 +8,15 @@ import { exportRegion, type ExportSource } from './export/export'
 import { linkAt } from './items/drawText'
 import { frameView, presentOrder } from './present'
 import { titleRect } from './items/frame/frame'
+import { sectionText } from './items/shape/shape'
+import { dividerAt, isVertical, laneHeader, lanesOf, movedDivider, poolHeader, titleAt, type Lane } from './items/swimlane/swimlane'
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
 import { newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type RichText } from './model'
-import { isPlaced, itemType, parentOf, textKeyOf, type Side } from './registry'
+import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, textKeyOf, type Side } from './registry'
 import { ANCHOR_HIT, HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { toolShortcut } from './shortcuts'
-import { ItemStore, byOrder } from './store'
+import { ItemStore, byOrder, layer } from './store'
 import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
 import { MIN_SIZE, resize, rotation } from './tools/transform'
 import { Viewport } from './viewport'
@@ -28,6 +30,8 @@ type Gesture =
   | { kind: 'move'; start: Point; originals: BoardItem[]; roots: string[]; box: Rect; others: Rect[]; frame: BoardItem | null; added: BoardItem[] | null }
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
+  /** Dragging the line between lane `index` and the next one of a swimlane (spec Q7 D2). */
+  | { kind: 'lane'; original: BoardItem; index: number }
   | { kind: 'marquee'; start: Point; rect: Rect; additive: boolean; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
   /** Drawing a new connector: from where the drag started to the pointer, attached where it is over an item. */
@@ -292,8 +296,8 @@ export class Engine {
   orderStep(up: boolean): void {
     const block = this.block().filter((item) => !this.isGroup(item))
     if (!block.length) return
-    const below = !!itemType(block[0].type).below
-    const all = this.store.all().filter((item) => !this.isGroup(item) && !!itemType(item.type).below === below)
+    const level = layer(block[0])
+    const all = this.store.all().filter((item) => !this.isGroup(item) && layer(item) === level)
     const zs = stepOrder(all, new Set(block.map((item) => item.id)), (id) => this.store.box(id)!, up)
     if (zs.size) this.run(new PatchItems([...zs].map(([id, z]) => patchOf(this.store.get(id)!, { z }))))
   }
@@ -312,7 +316,7 @@ export class Engine {
 
   /** Puts the selection (two or more items, no frames) in a new group, selected. */
   group(): void {
-    const items = this.selected().filter((item) => itemType(item.type).container !== 'frame')
+    const items = this.selected().filter((item) => !isBoxContainer(item))
     if (items.length < 2) return
     const parents = new Set(items.map(parentOf))
     const parent = parents.size === 1 ? [...parents][0] : undefined
@@ -337,42 +341,67 @@ export class Engine {
     if (this.selection.size) this.paste(copyOf([...this.selection], this.store), false)
   }
 
-  /** The text the title input wrote back; one undo step, nothing when unchanged. */
-  setTitle(id: string, title: string): void {
-    const item = this.store.get(id)
-    if (item && item.title !== title) this.run(new PatchItems([patchOf(item, { title })]))
-  }
-
-  /** Where the frame title input goes: the title band on screen. */
-  titleFrame(id: string): Rect | null {
-    const item = this.store.get(id)
-    return item ? this.view.rectToScreen(titleRect(item, this.view.zoom)) : null
-  }
-
-  /** The text the editor wrote back; one undo step, nothing when unchanged. */
-  setText(id: string, text: RichText): void {
+  /** The title the title input wrote back (a swimlane's `lane`'s, given its index); one undo step, nothing when unchanged. */
+  setTitle(id: string, title: string, lane?: number): void {
     const item = this.store.get(id)
     if (!item) return
-    const key = textKeyOf(item)
-    if (JSON.stringify(item[key] ?? []) === JSON.stringify(text)) return
-    this.run(new PatchItems([patchOf(item, { [key]: text })]))
+    if (lane === undefined) {
+      if (item.title !== title) this.run(new PatchItems([patchOf(item, { title })]))
+      return
+    }
+    const lanes = lanesOf(item)
+    if (lanes[lane] && lanes[lane].title !== title) this.setPool(id, { lanes: lanes.map((l, i) => (i === lane ? { ...l, title } : l)) })
   }
 
-  /** Hides an item's text on the canvas while the HTML editor shows it. */
-  setEditing(id: string | null): void {
-    this.renderer.editing = id
+  /** Where the title input goes on screen: a frame's band above it, a swimlane's title strip or a lane's. */
+  titleFrame(id: string, lane?: number): Rect | null {
+    const item = this.store.get(id)
+    if (!item) return null
+    if (itemType(item.type).container !== 'pool') return this.view.rectToScreen(titleRect(item, this.view.zoom))
+    const r = lane === undefined ? poolHeader(item) : laneHeader(item, lane)
+    return this.view.rectToScreen({ x: item.x + r.x, y: item.y + r.y, w: r.w, h: r.h })
+  }
+
+  /** Changes a swimlane's lanes or direction; one undo step. */
+  setPool(id: string, fields: { lanes?: Lane[]; direction?: 'horizontal' | 'vertical' }): void {
+    const item = this.store.get(id)
+    if (item && itemType(item.type).container === 'pool') this.run(new PatchItems([patchOf(item, fields)]))
+  }
+
+  /** The text the editor wrote back, to the main text or a section (`slot`); one undo step, nothing when unchanged. */
+  setText(id: string, text: RichText, slot = MAIN_SLOT): void {
+    const item = this.store.get(id)
+    if (!item) return
+    if (slot === MAIN_SLOT) {
+      const key = textKeyOf(item)
+      if (JSON.stringify(item[key] ?? []) === JSON.stringify(text)) return
+      this.run(new PatchItems([patchOf(item, { [key]: text })]))
+      return
+    }
+    if (JSON.stringify(sectionText(item, slot) ?? []) === JSON.stringify(text)) return
+    const sections = { ...(item.sections as Record<string, RichText> | undefined) }
+    if (text.length) sections[slot] = text
+    else delete sections[slot]
+    this.run(new PatchItems([patchOf(item, { sections: Object.keys(sections).length ? sections : undefined })]))
+  }
+
+  /** Hides an item's text (or one section's) on the canvas while the HTML editor shows it. */
+  setEditing(id: string | null, slot = MAIN_SLOT): void {
+    this.renderer.editing = id ? { id, slot } : null
     this.requestRender(true)
   }
 
   /**
    * Where the HTML text editor goes: the item's unrotated rectangle on screen, the rotation to apply around its
-   * center, and the text box inside it in board units (multiply by zoom).
+   * center, the text box inside it in board units (multiply by zoom), and whether the text starts at its top (a
+   * section) or is centered.
    */
-  editorFrame(id: string): { rect: Rect; rotation: number; zoom: number; text: Rect } | null {
+  editorFrame(id: string, slot = MAIN_SLOT): { rect: Rect; rotation: number; zoom: number; text: Rect; top: boolean } | null {
     const item = this.store.get(id)
-    const text = item && itemType(item.type).textBox(item)
-    if (!item || !text) return null
-    return { rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text }
+    if (!item) return null
+    const text = slot === MAIN_SLOT ? itemType(item.type).textBox(item) : itemType(item.type).sections?.(item).find((s) => s.key === slot)?.box
+    if (!text) return null
+    return { rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, top: slot !== MAIN_SLOT }
   }
 
   item(id: string): BoardItem | undefined {
@@ -537,7 +566,10 @@ export class Engine {
       return
     }
     const handle = single.length === 1 && this.hasHandles(single[0]) ? this.handleAt(single[0], screen) : null
-    if (handle === 'rotate') {
+    const lane = handle ? null : this.laneDividerAt(board)
+    if (lane) {
+      this.gesture = { kind: 'lane', original: lane.item, index: lane.index }
+    } else if (handle === 'rotate') {
       this.gesture = { kind: 'rotate', original: single[0] }
     } else if (handle) {
       this.gesture = { kind: 'resize', handle, original: single[0] }
@@ -609,8 +641,13 @@ export class Engine {
         }
         g.originals.forEach((o) => this.store.set({ ...o, ...translated(o, dx, dy) }))
         // The frame the selection lands in when dropped, highlighted (D3).
-        const joining = g.roots.some((id) => itemType(this.store.get(id)!.type).container !== 'frame')
-        g.frame = joining ? this.store.frameAt(center({ ...moved, x: g.box.x + dx, y: g.box.y + dy }), new Set(g.originals.map((o) => o.id))) : null
+        const roots = g.roots.map((id) => this.store.get(id)!)
+        const joining = roots.some((item) => itemType(item.type).container !== 'frame')
+        // Swimlanes land only in frames; other items in a swimlane first (spec Q7 D2).
+        const framesOnly = roots.every((item) => isBoxContainer(item))
+        g.frame = joining
+          ? this.store.frameAt(center({ ...moved, x: g.box.x + dx, y: g.box.y + dy }), new Set(g.originals.map((o) => o.id)), framesOnly)
+          : null
         break
       }
       case 'connect': {
@@ -646,6 +683,11 @@ export class Engine {
       case 'create':
         g.rect = rectFrom(g.start, board)
         break
+      case 'lane': {
+        const p = toLocal(g.original, board)
+        this.store.set({ ...g.original, lanes: movedDivider(g.original, g.index, isVertical(g.original) ? p.x : p.y) })
+        break
+      }
     }
     this.requestRender(false)
     if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end') this.emitState()
@@ -703,6 +745,14 @@ export class Engine {
         }
         break
       }
+      case 'lane': {
+        const now = this.store.get(g.original.id)!
+        if (JSON.stringify(now.lanes) !== JSON.stringify(g.original.lanes)) {
+          this.history.record(new PatchItems([patchOf(g.original, { lanes: now.lanes })]))
+          this.changed(true)
+        }
+        break
+      }
       case 'draw':
         this.addStroke(g.points)
         break
@@ -724,13 +774,19 @@ export class Engine {
     if (this.tool !== 'select') return
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
     if (!hit) return
+    const board = this.view.toBoard(this.local(e))
     if (itemType(hit.type).container === 'frame') {
       this.select([hit.id])
       this.host.onEditTitle(hit)
+    } else if (itemType(hit.type).container === 'pool') {
+      // A swimlane's title, or a lane's, under the pointer.
+      this.select([hit.id])
+      const title = titleAt(hit, toLocal(hit, board))
+      if (title !== null) this.host.onEditTitle(hit, title < 0 ? undefined : title)
     } else if (!this.selection.has(hit.id) && this.store.outermost(hit) !== hit) {
       // Into a group: the member itself.
       this.select([hit.id])
-    } else if (itemType(hit.type).textBox(hit)) this.editText(hit.id)
+    } else if (itemType(hit.type).textBox(hit)) this.editText(hit.id, this.slotAt(hit, board))
   }
 
   // ── Clipboard ─────────────────────────────────────────────────────────────
@@ -861,8 +917,10 @@ export class Engine {
   private create(rect: Rect | null, at: Point) {
     const definition = itemType(this.tool)
     const size = rect && rect.w >= MIN_SIZE && rect.h >= MIN_SIZE ? rect : null
-    const w = size?.w ?? definition.defaultSize.w
-    const h = size?.h ?? definition.defaultSize.h
+    // A library shape has a size of its own (spec Q7).
+    const base = (definition.type === 'shape' && shapeOf(this.shape)?.defaultSize) || definition.defaultSize
+    const w = size?.w ?? base.w
+    const h = size?.h ?? base.h
     const item: BoardItem = {
       id: newId(),
       type: this.tool,
@@ -878,6 +936,9 @@ export class Engine {
     if (definition.container === 'frame') {
       item.title = `Frame ${this.store.all().filter((i) => itemType(i.type).container === 'frame').length + 1}`
       this.addItems([item], [], this.inside(item))
+    } else if (definition.container === 'pool') {
+      // A swimlane takes in what it is drawn over, and joins the frame it lands in.
+      this.addItems([item], [item.id], this.inside(item))
     } else this.addItems([item])
     this.tool = 'select'
     this.select([item.id])
@@ -987,11 +1048,32 @@ export class Engine {
     return near(ends[0]) ? 'from' : near(ends[1]) ? 'to' : null
   }
 
-  private editText(id: string) {
+  private editText(id: string, slot = MAIN_SLOT) {
     const item = this.store.get(id)
     if (!item) return
     this.select([id])
-    this.host.onEditText(item)
+    this.host.onEditText(item, slot)
+  }
+
+  /** The text slot of an item under a board point: the section there, or its main text. */
+  private slotAt(item: BoardItem, p: Point): string {
+    const local = toLocal(item, p)
+    const hit = itemType(item.type)
+      .sections?.(item)
+      .find(({ box }) => local.x >= box.x && local.y >= box.y && local.x <= box.x + box.w && local.y <= box.y + box.h)
+    return hit?.key ?? MAIN_SLOT
+  }
+
+  /** The line between two lanes of a swimlane under a board point, if any. */
+  private laneDividerAt(p: Point): { item: BoardItem; index: number } | null {
+    const found = this.store.inRect({ x: p.x, y: p.y, w: 0, h: 0 })
+    for (let i = found.length - 1; i >= 0; i--) {
+      const item = found[i]
+      if (itemType(item.type).container !== 'pool') continue
+      const index = dividerAt(item, toLocal(item, p), ANCHOR_HIT / this.view.zoom)
+      if (index !== null) return { item, index }
+    }
+    return null
   }
 
   /** Starts moving the selection: what it holds too, and the boxes in view to snap to. Alt moves a copy (spec Q4). */
@@ -1073,17 +1155,27 @@ export class Engine {
       if (!item || itemType(item.type).container === 'frame' || itemType(item.type).ends) continue
       const parent = this.store.get(parentOf(item) ?? '')
       if (parent && this.isGroup(parent)) continue
-      const frame = this.store.frameAt(center(this.store.box(id)!), skip)
+      const frame = this.store.frameAt(center(this.store.box(id)!), skip, itemType(item.type).container === 'pool')
       if (frame?.id !== parentOf(item)) patches.push(patchOf(item, { parent: frame?.id }))
     }
     return patches
   }
 
-  /** The items a new frame takes in: free items (not frames, connectors or group members) whose center is in it. */
+  /**
+   * The items a new frame takes in: free items (not frames, connectors or group members) whose center is in it,
+   * swimlanes too. A new swimlane takes in the items that are free or in a frame.
+   */
   private inside(frame: BoardItem): ItemPatch[] {
+    const pool = itemType(frame.type).container === 'pool'
     return this.store
       .inRect(frame)
-      .filter((item) => !parentOf(item) && !itemType(item.type).container && !itemType(item.type).ends && !this.isGroup(item))
+      .filter((item) => item.id !== frame.id && !itemType(item.type).ends && !this.isGroup(item))
+      .filter((item) => {
+        const container = itemType(item.type).container
+        const parent = this.store.get(parentOf(item) ?? '')
+        if (pool) return !container && (!parent || itemType(parent.type).container === 'frame')
+        return !parent && (!container || container === 'pool')
+      })
       .filter((item) => contains(frame, { ...center(this.store.box(item.id)!), w: 0, h: 0 }))
       .map((item) => patchOf(item, { parent: frame.id }))
   }
@@ -1091,7 +1183,7 @@ export class Engine {
   /** A resized frame's members whose center is now outside it: they leave it (spec Q4). */
   private leaving(id: string): ItemPatch[] {
     const frame = this.store.get(id)
-    if (!frame || itemType(frame.type).container !== 'frame') return []
+    if (!frame || !isBoxContainer(frame)) return []
     return this.store
       .membersOf(id)
       .map((m) => this.store.get(m)!)
@@ -1154,7 +1246,7 @@ export class Engine {
   private linkAt(p: Point): string | null {
     const item = this.itemAt(p)
     const box = item && itemType(item.type).textBox(item)
-    if (!item || !box || item.id === this.renderer.editing) return null
+    if (!item || !box || item.id === this.renderer.editing?.id) return null
     const href = linkAt(item, box, toLocal(item, p), this.renderer.layout, this.renderer.measure, this.host.fontFamily)
     return href && /^(https?:|mailto:)/i.test(href) ? href : null
   }
@@ -1182,7 +1274,9 @@ export class Engine {
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []
       const handle = only && this.hasHandles(only) ? this.handleAt(only, screen) : null
+      const lane = handle ? null : this.laneDividerAt(this.view.toBoard(screen))
       if (handle) cursor = CURSORS[handle]
+      else if (lane) cursor = isVertical(lane.item) ? 'col-resize' : 'row-resize'
       else if (this.anchorAt(screen) || (only && this.endHandleAt(only, screen))) cursor = 'crosshair'
       else if (overLink) cursor = 'pointer'
       else if (this.hover) cursor = 'move'
@@ -1281,4 +1375,10 @@ function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
   const out: Partial<BoardItem> = {}
   for (const field of fields) out[field] = item[field]
   return out
+}
+
+/** A frame or a swimlane: a container with a box of its own, which items land in. */
+const isBoxContainer = (item: BoardItem): boolean => {
+  const container = itemType(item.type).container
+  return container === 'frame' || container === 'pool'
 }

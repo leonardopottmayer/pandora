@@ -4,9 +4,9 @@
 > dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: Q1 a Q6 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
+> **Status: Q1 a Q7 construídas** (quadros, base do motor, formas básicas e post-its, seleção, desfazer, salvar
 > sozinho, tools MCP; rich text; conectores; molduras, grupos, organizar e área de transferência; imagens, caneta e
-> minimapa; exportar, modo apresentação e modelos). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
+> minimapa; exportar, modo apresentação e modelos; bibliotecas de formas e raias). A documentação completa vem na etapa Q11; até lá, o [projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md)
 > e o [contrato da Q1](../../../projects/2026-12-06-whiteboards/contracts/q1-contract.md) o descrevem.
 
 ## Fatos rápidos
@@ -25,7 +25,8 @@
   `{ item, anchor }` (anchor `auto`, `top`, `right`, `bottom`, `left`) ou um ponto livre `{ x, y }`; nunca se prende a
   outro conector. `routing` (`straight`, `curved`, `elbow`) e `label` (rich text) ficam no topo do item; `style` tem
   `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `startArrow` e `endArrow` (none, arrow, triangle,
-  circle, diamond). Excluir um item exclui os conectores dele no mesmo passo, na web (um desfazer) e pelo MCP.
+  circle, diamond, os vazados `triangle-open`, `circle-open`, `diamond-open` para UML e os pés de galinha `er-one`,
+  `er-zero-one`, `er-many`, `er-one-many`, `er-zero-many` para ER). Excluir um item exclui os conectores dele no mesmo passo, na web (um desfazer) e pelo MCP.
   `_add_items` aceita uma `key` por item, então uma chamada só adiciona duas formas e o conector entre elas.
 - **Molduras e grupos:** um item diz em qual moldura ou grupo está com `parent`. Uma `frame` tem caixa, `title`
   (≤ 200 caracteres) e `style.fill` (uma cor ou `none`), sem rotação e sem parent; é desenhada abaixo de todos os
@@ -55,8 +56,21 @@
   Espaço, Page Down, Enter ou um clique avançam, ←, ↑, Page Up, Backspace voltam, Home e End, Esc sai; só leitura, links
   abrem. O `order` de uma moldura (um número) define o lugar dela; as sem ordem vêm depois, pela posição. O painel de
   molduras as reordena arrastando (um passo de desfazer), vai até uma e a renomeia.
+- **Bibliotecas de formas:** o `shape` de uma forma é `biblioteca.nome`: `basic`, `flowchart`, `org`, `mindmap`,
+  `bpmn`, `uml`, `er`. O catálogo (nomes, tamanhos e cores padrão, seções) é `Domain/Shapes/shapes.json`, que os testes
+  do motor também leem; `whiteboards_list_shape_libraries` o devolve. Algumas formas têm **seções**, rich text por chave
+  ao lado do `text` principal (`uml.class`: `attributes`, `methods`; `er.entity`: `attributes`; `org.person`:
+  `role`…), desenhadas à esquerda em compartimentos que dividem a altura pelas linhas; um duplo clique edita a que está
+  sob o ponteiro. Na web o botão "Mais formas" abre as bibliotecas com busca; a última usada fica na barra.
+- **Raias:** `type: "swimlane"`, um pool com `title`, `direction` (`horizontal`: raias em linhas, `vertical`: em
+  colunas) e `lanes` (`{ title, size }`, até 20; tamanhos relativos, então redimensionar o pool as escala). Como uma
+  moldura, guarda os itens que o citam como `parent` e é pego pelas faixas de título e pela borda; o pai dele só pode
+  ser uma moldura, e ele não é slide. Na web um item solto numa raia entra nela; arrastar a linha entre duas raias as
+  redimensiona; um duplo clique renomeia o pool ou uma raia; o painel de estilo troca linhas por colunas e adiciona ou
+  remove a última raia.
 - **Modelos:** um modelo é um quadro com `kind = template`, fora da lista de quadros. Os embutidos (Brainstorm,
-  Retrospectiva, Kanban, Plano da semana, Fluxograma inicial; nomeados em inglês ou português pelo idioma da UI) são
+  Retrospectiva, Kanban, Plano da semana, Fluxograma, Organograma, Mapa mental, Processo BPMN, Diagrama de classes UML,
+  Diagrama ER, Fluxograma multifuncional; nomeados em inglês ou português pelo idioma da UI) são
   JSON em `Templates/` do projeto Application. "Novo quadro" mostra uma galeria (em branco, embutidos, os do usuário,
   que se abrem, renomeiam e excluem dali); "Salvar como modelo" fica no menu do quadro.
 - **Foto:** a web guarda um PNG do quadro (até 2.048 px, tema claro), tirado quando ocioso depois de salvar (no máximo
@@ -72,7 +86,8 @@
   `version`, `x`, `y`, `w`, `h`; PNG, ≤ 2.048 px, ≤ 5 MB); `GET /api/v1.0/whiteboards/templates`.
 - **MCP:** `whiteboards_list_boards`, `_get_board`, `_create_board`, `_rename_board`, `_archive_board`,
   `_unarchive_board`, `_delete_board`, `_add_items`, `_update_items`, `_delete_items`, `_align_items`,
-  `_get_board_picture`, `_list_templates`, `_save_as_template` (`_create_board` aceita `templateId`); tópico do guia
+  `_get_board_picture`, `_list_templates`, `_save_as_template`, `_list_shape_libraries` (`_create_board` aceita
+  `templateId`); tópico do guia
   `whiteboards`.
 - **Frontend:** `client-web/src/modules/whiteboards`. O motor (`engine/`) é TypeScript puro sobre Canvas 2D e não
   importa nada do app (uma regra do ESLint garante); fala com a página pelo `EngineHost`. Tipos de item e formas são

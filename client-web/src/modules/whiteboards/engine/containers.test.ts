@@ -177,6 +177,26 @@ describe('Engine with frames and groups', () => {
     expect(find(items(), 'c').from).toEqual({ x: 220, y: 350 })
   })
 
+  it('drops items into a swimlane inside a frame, moves the pool with them and drags a lane line (spec Q7 D2)', () => {
+    const pool = {
+      id: 'p', type: 'swimlane', x: 100, y: 100, w: 600, h: 400, rotation: 0, z: 1, parent: 'f', title: 'P',
+      direction: 'horizontal', lanes: [{ title: 'A', size: 1 }, { title: 'B', size: 1 }],
+    } as BoardItem
+    const { engine, drag, items } = open([frame('f'), pool, sticky('a', { x: 800, y: 800 })])
+    // Into the pool, not just the frame around it.
+    drag([850, 850], [450, 250])
+    expect(find(items(), 'a').parent).toBe('p')
+    // Grabbed by its title strip, the pool carries its items and stays in the frame.
+    drag([110, 300], [160, 300])
+    expect(find(items(), 'p')).toMatchObject({ x: 150, parent: 'f' })
+    expect(find(items(), 'a').x).toBe(450)
+    // The line between the lanes (y 300) moved down to 400, one undo step.
+    drag([500, 300], [500, 400])
+    expect((find(items(), 'p').lanes as { size: number }[]).map((l) => l.size)).toEqual([300, 100])
+    engine.undo()
+    expect((find(items(), 'p').lanes as { size: number }[]).map((l) => l.size)).toEqual([1, 1])
+  })
+
   it('selects a group on click, groups, ungroups, and deletes a frame with its contents in one undo step', () => {
     const { engine, drag, items } = open([frame('f', { w: 600, h: 400 }), sticky('a', { x: 100, y: 100, parent: 'f' }), sticky('b', { x: 300, y: 100, parent: 'f' })])
     engine.select(['a', 'b'])

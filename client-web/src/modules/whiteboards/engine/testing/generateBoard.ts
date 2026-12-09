@@ -1,7 +1,8 @@
 import { richText, type BoardDocument, type BoardItem, type RichText } from '../model'
 
 const COLORS = ['yellow', 'orange', 'green', 'blue', 'pink', 'purple']
-const SHAPES = ['basic.rectangle', 'basic.rounded', 'basic.ellipse', 'basic.diamond', 'basic.triangle']
+// Basic shapes and library ones (spec Q7), their decorations included.
+const SHAPES = ['basic.rectangle', 'basic.rounded', 'basic.ellipse', 'basic.diamond', 'basic.triangle', 'flowchart.document', 'flowchart.database', 'bpmn.gateway-event', 'uml.class', 'er.entity']
 const ROUTINGS = ['straight', 'curved', 'elbow']
 
 /** Rich text for a third of the items, so the budgets measure marks and lists (spec Q2). */

@@ -136,3 +136,22 @@ shape libraries, network diagrams.
 ## Checks before the commit
 
 Backend build and tests; frontend lint, typecheck and Vitest; the browser check of "done when" and the budgets.
+
+## As built
+
+- **Lane sizes are relative** to each other: they need not add up to anything, and resizing the pool needs no change
+  to them. Dragging the line between two lanes writes their sizes in board units. Lanes are at most 20.
+- **Compartments share the height by their lines** (at least one each), so a class with three attributes and one
+  method gives the attributes three quarters; equal parts cut lines off. Sections are drawn from the left, whatever
+  the main text's alignment.
+- **Small shapes write under themselves**: BPMN events, gateways, data objects and stores, the UML actor and the
+  initial and final states keep their text in a band below the shape.
+- **Layers** replace the frames' `below` flag: an item type has a `layer` (frames 0, swimlanes 1, the rest 2), and the
+  drawing order is layer, then `z`.
+- **Landing**: an item dropped in a swimlane joins it before the frame around it; a swimlane lands only in frames. A
+  new swimlane takes in the free items under it and those of the frame it is drawn in.
+- **Default names** of a new swimlane and its lanes are English ("Pool", "Lane 1"), like a new frame's ("Frame 1").
+- **Icons**: the shapes panel and the toolbar draw each shape with the engine (`shapeIcon.ts`); the swimlane has a
+  small SVG of its own.
+- The ER template and the MCP guide's ER example use the crow's foot ends; the Chen shapes (relationship, attribute)
+  stay in the library for those who draw that way.

@@ -37,13 +37,13 @@ templates; used by agents through MCP as much as by people.
 | Q4 | Frames, groups, alignment, copy/paste | built |
 | Q5 | Images, pen, minimap | built |
 | Q6 | Export PNG/SVG/PDF, present mode, templates | built |
-| Q7 | Shape libraries | planned |
+| Q7 | Shape libraries | built |
 | Q8 | Code → board: flowchart | planned |
 | Q9 | Code → board: more diagram kinds | planned |
 | Q10 | OData sets | planned |
 | Q11 | Stable docs | planned |
 
-Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md)).
+Each step also ships its MCP tools, and starts with its contract in [contracts/](contracts/) ([Q1](contracts/q1-contract.md), [Q2](contracts/q2-contract.md), [Q3](contracts/q3-contract.md), [Q4](contracts/q4-contract.md), [Q5](contracts/q5-contract.md), [Q6](contracts/q6-contract.md), [Q7](contracts/q7-contract.md)).
 
 ## Measurements
 
@@ -126,6 +126,10 @@ hidden pane, which no user sees.
 | Whole board to SVG | 166 ms; 16.4 MB (the 200 images embedded) |
 | One frame to PDF | 1.0 s (decoding its images, drawing at 2,400 px, JPEG); 388 KB |
 | Taking the picture after a save | off the frame budget: it runs when the browser is idle |
+
+Q7, 2026-12-09, `?bench=5000` with half of the shapes from the libraries (document, database, event gateway, UML
+class, ER entity). Opening: 17-25 ms, as before. Pan and zoom were not timed again: the drawing of a library shape is
+its outline plus a few lines, like the basic ones.
 
 ## Outcome
 
