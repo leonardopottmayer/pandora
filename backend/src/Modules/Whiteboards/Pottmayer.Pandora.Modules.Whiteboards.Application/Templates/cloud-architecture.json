@@ -1,0 +1,394 @@
+{
+  "name": {
+    "en": "Cloud architecture",
+    "pt-BR": "Arquitetura de nuvem"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "frame",
+        "key": "edge",
+        "x": 160,
+        "y": 0,
+        "w": 280,
+        "h": 520,
+        "title": "Edge",
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "app",
+        "x": 480,
+        "y": 0,
+        "w": 420,
+        "h": 520,
+        "title": "Private network",
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "data",
+        "x": 940,
+        "y": 0,
+        "w": 280,
+        "h": 520,
+        "title": "Data",
+        "fill": "white"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:users",
+        "key": "users",
+        "x": 30,
+        "y": 228,
+        "text": "Users"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:cloudflare",
+        "key": "cdn",
+        "x": 268,
+        "y": 100,
+        "text": "CDN",
+        "parent": "edge"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:nginx",
+        "key": "lb",
+        "x": 268,
+        "y": 340,
+        "text": "Load balancer",
+        "parent": "edge"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:server",
+        "key": "api",
+        "x": 560,
+        "y": 130,
+        "text": "API",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:cog",
+        "key": "worker",
+        "x": 760,
+        "y": 130,
+        "text": "Worker",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:rabbitmq",
+        "key": "queue",
+        "x": 660,
+        "y": 360,
+        "text": "Queue",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:postgresql",
+        "key": "db",
+        "x": 1048,
+        "y": 80,
+        "text": "Database",
+        "parent": "data"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:redis",
+        "key": "cache",
+        "x": 1048,
+        "y": 240,
+        "text": "Cache",
+        "parent": "data"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:hard-drive",
+        "key": "files",
+        "x": 1048,
+        "y": 400,
+        "text": "Object storage",
+        "parent": "data"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "users"
+        },
+        "to": {
+          "item": "cdn"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "users"
+        },
+        "to": {
+          "item": "lb"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "lb"
+        },
+        "to": {
+          "item": "api"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "queue"
+        },
+        "routing": "straight",
+        "label": "jobs"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "queue"
+        },
+        "to": {
+          "item": "worker"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "db"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "cache"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "worker"
+        },
+        "to": {
+          "item": "files"
+        },
+        "routing": "straight"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "frame",
+        "key": "edge",
+        "x": 160,
+        "y": 0,
+        "w": 280,
+        "h": 520,
+        "title": "Borda",
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "app",
+        "x": 480,
+        "y": 0,
+        "w": 420,
+        "h": 520,
+        "title": "Rede privada",
+        "fill": "white"
+      },
+      {
+        "type": "frame",
+        "key": "data",
+        "x": 940,
+        "y": 0,
+        "w": 280,
+        "h": 520,
+        "title": "Dados",
+        "fill": "white"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:users",
+        "key": "users",
+        "x": 30,
+        "y": 228,
+        "text": "Usuários"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:cloudflare",
+        "key": "cdn",
+        "x": 268,
+        "y": 100,
+        "text": "CDN",
+        "parent": "edge"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:nginx",
+        "key": "lb",
+        "x": 268,
+        "y": 340,
+        "text": "Balanceador",
+        "parent": "edge"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:server",
+        "key": "api",
+        "x": 560,
+        "y": 130,
+        "text": "API",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:cog",
+        "key": "worker",
+        "x": 760,
+        "y": 130,
+        "text": "Worker",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:rabbitmq",
+        "key": "queue",
+        "x": 660,
+        "y": 360,
+        "text": "Fila",
+        "parent": "app"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:postgresql",
+        "key": "db",
+        "x": 1048,
+        "y": 80,
+        "text": "Banco de dados",
+        "parent": "data"
+      },
+      {
+        "type": "icon",
+        "icon": "simple:redis",
+        "key": "cache",
+        "x": 1048,
+        "y": 240,
+        "text": "Cache",
+        "parent": "data"
+      },
+      {
+        "type": "icon",
+        "icon": "lucide:hard-drive",
+        "key": "files",
+        "x": 1048,
+        "y": 400,
+        "text": "Armazenamento de objetos",
+        "parent": "data"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "users"
+        },
+        "to": {
+          "item": "cdn"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "users"
+        },
+        "to": {
+          "item": "lb"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "lb"
+        },
+        "to": {
+          "item": "api"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "queue"
+        },
+        "routing": "straight",
+        "label": "tarefas"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "queue"
+        },
+        "to": {
+          "item": "worker"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "db"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "api"
+        },
+        "to": {
+          "item": "cache"
+        },
+        "routing": "straight"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "worker"
+        },
+        "to": {
+          "item": "files"
+        },
+        "routing": "straight"
+      }
+    ]
+  }
+}

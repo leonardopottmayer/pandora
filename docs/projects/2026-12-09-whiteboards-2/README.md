@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1, W2 and W3 built). Started 2026-12-09.
+> **Status:** in progress (W1 to W4 built). Started 2026-12-09.
 
 ## Goal
 
@@ -30,7 +30,7 @@ offer; each feature is designed and built our own way.
 | W1 | Everyday basics: a free text item, more basic shapes, lock, opacity, vertical text alignment, font family, copy and paste style, sticky text that shrinks to fit and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends | built |
 | W2 | Faster connecting: quick add from an item's sides (a click makes a connected copy), bending a connector by hand (`waypoints`), line jumps where connectors cross | built |
 | W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | built |
-| W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | planned |
+| W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | built |
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | planned |
 | W6 | Structured items: code block with highlighting, grid, flip card | planned |
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
@@ -80,6 +80,21 @@ its drawing (median / p95):
 
 Pan and zoom are in line with W2 (the p95 a little higher, one run); a tree change costs one layout of its tree,
 well under a tenth of a second at 500 nodes.
+
+W4, 2026-12-09, the same pane, `?bench=5000` now also with 300 icons under the grid (half Lucide icons, half
+logos, a third with a label), dark theme, same script (median / p95):
+
+| What | W4 |
+|---|---|
+| Opening | 19-27 ms |
+| Pan, whole board (5%) | 19.0 / 32.0 ms |
+| Zoom, whole board | 12.9 / 21.3 ms |
+| Pan over the icons (50%) | 0.7 / 10.5 ms |
+| Icon sets (production build) | Lucide 358 KB, 97 KB gzipped (2,181 icons); logos 366 KB, 148 KB gzipped (333) |
+| Loading both sets (dev server, cached) | about 3 ms; on first use the panel shows a loading state |
+| Searching both sets | 0.1-0.3 ms a keystroke |
+
+In line with W3 (one run each); the icons cost nothing visible, and a board without icons loads neither set.
 
 ## Outcome
 

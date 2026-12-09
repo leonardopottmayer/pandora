@@ -23,7 +23,7 @@ const scribble = (n: number): number[] =>
 /**
  * A board of `count` stickies, shapes, images and pen strokes on a grid, a third of them joined to their right-hand neighbour by a connector
  * (spec Q3), a tenth of those bent down past the next row so they cross its connectors, with line jumps on (W2), in
- * frames of about 50 with a tenth grouped in pairs (Q4), for the performance budgets (spec §6). Same input, same board.
+ * frames of about 50 with a tenth grouped in pairs (Q4), plus a 500-node mind map (W3) and 300 icons (W4), for the performance budgets (spec §6). Same input, same board.
  */
 export function generateBoard(count: number): BoardDocument {
   const columns = Math.ceil(Math.sqrt(count))
@@ -95,6 +95,7 @@ export function generateBoard(count: number): BoardDocument {
     })
   }
   items.push(...mindMap(columns * CELL + 400, (rows * CELL) / 2, count * 2 + 1))
+  items.push(...icons(rows * CELL + 200, count * 2 + 600))
   return { version: 1, items, board: { lineJumps: true } }
 }
 
@@ -123,6 +124,20 @@ function mindMap(left: number, top: number, z: number): BoardItem[] {
   const kids = (id: string) => nodes.filter((n) => n.treeParent === id)
   for (const [id, at] of layoutTree(root, kids)) Object.assign(nodes.find((n) => n.id === id)!, at)
   return nodes
+}
+
+/** 300 icons (W4) in rows under the grid, half Lucide icons and half logos, a third with a label. */
+const ICONS = ['lucide:server', 'lucide:database', 'lucide:cloud', 'lucide:user', 'lucide:cog', 'simple:postgresql', 'simple:redis', 'simple:docker', 'simple:kubernetes', 'simple:nginx']
+function icons(top: number, z: number): BoardItem[] {
+  return Array.from({ length: 300 }, (_, k) => {
+    const icon = ICONS[k % ICONS.length]
+    const logo = icon.startsWith('simple:')
+    return {
+      id: `bench-i${k}`, type: 'icon', icon, x: (k % 30) * 120, y: top + Math.floor(k / 30) * 120, w: 64, h: 64, rotation: 0, z: z + k,
+      style: { ...(logo ? { fill: 'blue' } : { stroke: 'black' }), fontSize: 's' },
+      ...(k % 3 === 0 ? { text: richText(`Icon ${k}`) } : {}),
+    }
+  })
 }
 
 const frameId = (col: number, row: number) => `bench-f${Math.floor(col / BLOCK)}-${Math.floor(row / BLOCK)}`

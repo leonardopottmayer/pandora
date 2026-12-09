@@ -33,7 +33,7 @@ export interface ItemTypeDefinition {
   type: string
   defaultSize: { w: number; h: number }
   /** The type's own fields for a new item; the engine adds id, position, size, rotation and z. */
-  create(options: { shape?: string }): Record<string, unknown>
+  create(options: { shape?: string; icon?: string }): Record<string, unknown>
   draw(item: BoardItem, env: DrawEnv): void
   /** Whether a point in the item's frame touches it. */
   hitTest(item: BoardItem, local: Point, tolerance: number): boolean
@@ -41,6 +41,8 @@ export interface ItemTypeDefinition {
   textBox(item: BoardItem): Rect | null
   /** What the style panel offers for it. */
   styles: StyleKey[]
+  /** What it offers for this item, when that depends on the item (a logo's fill, an icon's stroke, W4). */
+  stylesFor?(item: BoardItem): StyleKey[]
   /** Connectors attach to it (spec Q3). */
   connectable?: boolean
   /** Its height follows its text (a free text item, W1 D1): the engine sets it after edits and resizes. */
@@ -160,6 +162,12 @@ export const isPlaced = (type: string): boolean => {
 
 /** The frame or group an item is in. */
 export const parentOf = (item: BoardItem): string | undefined => (typeof item.parent === 'string' ? item.parent : undefined)
+
+/** What the style panel offers for an item. */
+export const stylesOf = (item: BoardItem): StyleKey[] => {
+  const definition = itemType(item.type)
+  return definition.stylesFor?.(item) ?? definition.styles
+}
 
 /** The field an item's text lives in. */
 export const textKeyOf = (item: BoardItem): string => itemType(item.type).textKey ?? 'text'

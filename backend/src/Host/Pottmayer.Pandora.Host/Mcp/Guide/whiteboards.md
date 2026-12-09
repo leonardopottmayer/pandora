@@ -18,6 +18,7 @@ call changes only the items it names; the user may have the board open, and thei
 | `sticky` | 200 × 200 | `text`, `fill` (yellow by default) |
 | `shape` | the shape's own (160 × 100 for most `basic.*`) | `shape`, `text`, `sections`, `fill`, `stroke` |
 | `text` | 240 wide; its height follows its text | `text`, `fill` (`none` by default) |
+| `icon` | 64 × 64 | `icon`, `text` (its label), `stroke` or `fill` (see "Icons and logos") |
 
 Shapes are named `library.name`: `basic.rectangle` (the default), `basic.rounded`, `basic.ellipse`,
 `basic.diamond`, `basic.triangle`, `basic.star`, `basic.arrow-right`, `basic.arrow-left`, `basic.arrow-both`,
@@ -158,6 +159,9 @@ out and a shape takes its own size; give them to make it bigger.
 | `bpmn` | `task`, `subprocess`, `start-event`, `intermediate-event`, `end-event`, `gateway-exclusive`, `gateway-parallel`, `gateway-inclusive`, `gateway-event`, `data-object`, `data-store`, `annotation`, `group` |
 | `uml` | `class` (sections: `attributes`, `methods`), `interface` (`methods`), `enum` (`values`), `note`, `package`, `component`, `actor`, `use-case`, `state`, `initial`, `final`, `bar`, `object` |
 | `er` | `entity` (sections: `attributes`), `weak-entity`, `relationship`, `attribute`, `key-attribute` |
+| `dfd` | Yourdon: `process`, `entity`, `store`; Gane-Sarson: `gs-process`, `gs-entity`, `gs-store` |
+| `vsm` | `process` (sections: `data`), `inventory`, `factory`, `truck`, `supermarket`, `kaizen`, `operator`, `timeline` |
+| `ai` | `agent`, `model`, `memory`, `prompt`, `tool`, `vector-store` |
 
 **Sections.** A shape with sections keeps its name or title in `text` and its other parts in `sections`, each text
 like `text` (a string, a line per paragraph, or blocks). In `update_items` a section left out stays, and an empty
@@ -238,11 +242,29 @@ It is the last picture the web app took, a little after the user's edits, so:
 
 Use it to check a layout the user drew; to check your own items, read them back.
 
+## Icons and logos
+
+An `icon` item is a general icon or a technology logo, square, with an optional label under it (`text`), and
+connectors attach to it like to a shape. `icon` is `lucide:<name>` (Lucide's names: `lucide:server`,
+`lucide:database`, `lucide:cloud`, `lucide:user`…) or `simple:<slug>` (Simple Icons' slugs, a curated set:
+`simple:postgresql`, `simple:redis`, `simple:docker`, `simple:kubernetes`…). An unknown name fails with up to 5 close
+ones; try one of them. Size: `w` (or `h`), 64 by default; both must be equal. A general icon takes `stroke` (default
+`black`), a logo `fill` (its brand color by default; leave it out). Otherwise `fontSize`, `font`, `align` for the label.
+
+```json
+[
+  { "type": "icon", "icon": "lucide:server", "x": 0, "y": 0, "text": "API", "key": "api" },
+  { "type": "icon", "icon": "simple:postgresql", "x": 240, "y": 0, "text": "Database", "key": "db" },
+  { "type": "connector", "from": { "item": "api" }, "to": { "item": "db" } }
+]
+```
+
 ## Templates
 
 `whiteboards_list_templates` lists the built-in templates (`brainstorm`, `retrospective`, `kanban`,
 `weekly-plan`, one per shape library: `flowchart`, `org-chart`, `mind-map`, `bpmn-process`, `uml-class`,
-`er-diagram`, `cross-functional`) and the user's own. A template is also a good example of a diagram's layout. `whiteboards_create_board` with `templateId` starts a
+`er-diagram`, `cross-functional`, `data-flow`, and `venn`, `fishbone`, `t-chart`, `decision-tree`, `concept-map`,
+`cloud-architecture`) and the user's own. A template is also a good example of a diagram's layout. `whiteboards_create_board` with `templateId` starts a
 board as a copy of one; `whiteboards_save_as_template` keeps a board as a new template. A user's
 template is a board: rename or delete it with the board tools.
 

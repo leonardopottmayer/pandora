@@ -1,0 +1,234 @@
+{
+  "name": {
+    "en": "Data flow diagram",
+    "pt-BR": "Diagrama de fluxo de dados"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "dfd.process",
+        "key": "sys",
+        "x": 400,
+        "y": 220,
+        "w": 180,
+        "h": 180,
+        "fill": "blue",
+        "text": "0\nOrder system"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "customer",
+        "x": 0,
+        "y": 270,
+        "text": "Customer"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "warehouse",
+        "x": 820,
+        "y": 120,
+        "text": "Warehouse"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "bank",
+        "x": 820,
+        "y": 420,
+        "text": "Bank"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.store",
+        "key": "orders",
+        "x": 410,
+        "y": 560,
+        "text": "D1 Orders"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "sys",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "label": "order"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "customer"
+        },
+        "routing": "curved",
+        "label": "receipt"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "warehouse"
+        },
+        "routing": "straight",
+        "label": "pick list"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "bank"
+        },
+        "routing": "straight",
+        "label": "payment"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "bank"
+        },
+        "to": {
+          "item": "sys"
+        },
+        "routing": "curved",
+        "label": "confirmation"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "orders"
+        },
+        "routing": "straight",
+        "label": "order details"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "dfd.process",
+        "key": "sys",
+        "x": 400,
+        "y": 220,
+        "w": 180,
+        "h": 180,
+        "fill": "blue",
+        "text": "0\nSistema de pedidos"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "customer",
+        "x": 0,
+        "y": 270,
+        "text": "Cliente"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "warehouse",
+        "x": 820,
+        "y": 120,
+        "text": "Depósito"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.entity",
+        "key": "bank",
+        "x": 820,
+        "y": 420,
+        "text": "Banco"
+      },
+      {
+        "type": "shape",
+        "shape": "dfd.store",
+        "key": "orders",
+        "x": 410,
+        "y": 560,
+        "text": "D1 Pedidos"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "customer",
+          "anchor": "right"
+        },
+        "to": {
+          "item": "sys",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "label": "pedido"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "customer"
+        },
+        "routing": "curved",
+        "label": "recibo"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "warehouse"
+        },
+        "routing": "straight",
+        "label": "lista de separação"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "bank"
+        },
+        "routing": "straight",
+        "label": "pagamento"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "bank"
+        },
+        "to": {
+          "item": "sys"
+        },
+        "routing": "curved",
+        "label": "confirmação"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sys"
+        },
+        "to": {
+          "item": "orders"
+        },
+        "routing": "straight",
+        "label": "dados do pedido"
+      }
+    ]
+  }
+}

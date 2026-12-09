@@ -67,6 +67,8 @@ interface Props {
   sizes?: { kind: 'sticky' | 'frame'; onSize: (w: number, h: number) => void }
   /** A tree's root is selected (W3): its layout. */
   tree?: { layout: TreeLayout; onLayout: (layout: TreeLayout) => void }
+  /** Only icons are selected (W4): their color is "Color"; with logos among them, the brand color comes back. */
+  icons?: { onBrandColor?: () => void }
 }
 
 /** A sticky note's sizes (W1), square or wide (3:2). */
@@ -85,7 +87,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
-  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree } = props
+  const { locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree, icons } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -117,6 +119,11 @@ export function StylePanel(props: Props) {
         />
       ))}
     </div>
+      {key === 'fill' && icons?.onBrandColor && (
+        <Button size="small" onClick={icons.onBrandColor}>
+          {t('whiteboards.style.brandColor')}
+        </Button>
+      )}
       {key === 'fill' && styles.includes('fillOpacity') && (
         <div>
           <div className="text-xs" style={{ color: token.colorTextSecondary }}>{t('whiteboards.style.fillOpacity')}</div>
@@ -195,8 +202,8 @@ export function StylePanel(props: Props) {
     >
       {locked ? lockButton : (
         <>
-      {styles.includes('fill') && swatch('fill', t('whiteboards.style.fill'))}
-      {styles.includes('stroke') && swatch('stroke', t(styles.includes('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
+      {styles.includes('fill') && swatch('fill', t(icons ? 'whiteboards.style.color' : 'whiteboards.style.fill'))}
+      {styles.includes('stroke') && swatch('stroke', t(icons ? 'whiteboards.style.color' : styles.includes('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
       {styles.includes('strokeWidth') && (
         <Tooltip title={t('whiteboards.style.width')}>
           <Segmented

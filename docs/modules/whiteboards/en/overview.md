@@ -9,8 +9,8 @@
 | **Board** | A user's infinite canvas: a name, its document, a version that grows with every save, and a picture of it. Can be archived. |
 | **Template** | A board with `kind = template`: kept out of the board list, used to start new boards. Built-in ones come with the module. |
 | **Document** | `{ "version": 1, "items": [...], "board": {...} }`, the whole board as JSON. The canvas only draws it. |
-| **Item** | Anything on the board: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
-| **Shape library** | A named set of shapes (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`); a shape is `library.name`. |
+| **Item** | Anything on the board: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
+| **Shape library** | A named set of shapes (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`, `dfd`, `vsm`, `ai`); a shape is `library.name`. |
 | **Slide** | A frame, in present mode. |
 
 ## Rules
@@ -100,6 +100,13 @@
 - **Images:** `image` (the id) and `name`. PNG, JPEG, GIF or WebP, measured upright (EXIF); a WebP preview of at most
   1024 px is made for bigger ones, and the canvas loads the original only when drawing it bigger than that. Added by
   the toolbar button, paste or drop; corner resize keeps proportions unless Shift is held.
+- **Icons (W4):** `icon` names a general icon (`lucide:<name>`, from Lucide) or a technology logo
+  (`simple:<slug>`, from a curated set of Simple Icons). An icon is square (64 by default), keeps its proportions,
+  takes connectors and has a label under it (`text`, one line per paragraph). A general icon is drawn with
+  `style.stroke` (default `black`); a logo is filled with `style.fill`, its brand color when placed, which the style
+  panel changes and puts back ("Brand color"). A logo too close to the canvas color is drawn in ink so it stays
+  visible. Both sets load on first use, one chunk each; "More shapes" searches shapes, icons and logos in one box,
+  and a click places the picked icon. The names and their licenses are in `client-web/src/modules/whiteboards/icons/LICENSES.md`.
 - **Pen:** `points` is a flat list `x0, y0, x1, y1, …` relative to the item's box (0 to 1), so resizing scales the
   stroke; `stroke` and `strokeWidth`. The pen smooths while drawing and simplifies when the stroke ends; the eraser
   removes whole strokes it touches.
@@ -109,7 +116,8 @@
 - **Board list** (`/whiteboards`): thumbnails (the board's picture), new board, rename, archive, delete; archived
   boards apart.
 - **New board:** a gallery with blank, the built-in templates (Brainstorm, Retrospective, Kanban, Weekly plan,
-  Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram, Cross-functional flowchart; named by
+  Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram, Cross-functional flowchart, Venn
+  diagram, Fishbone, T-chart, Decision tree, Concept map, Data flow diagram, Cloud architecture; named by
   the UI language) and the user's own, which are opened, renamed and deleted from there.
 - **Board** (`/whiteboards/:id`): the toolbar on the left, the style panel over the selection, the frames panel, the
   minimap bottom right (shown or hidden, kept in the browser), the header with export, present, "Save as template"

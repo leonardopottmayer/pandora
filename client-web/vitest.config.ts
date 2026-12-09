@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react'
 // (deterministic API base for MSW) and jsdom setup don't leak into the build.
 export default defineConfig({
   plugins: [react()],
+  // The whiteboard engine's tests read the backend's shape catalog (`?raw`), which Vite 8.4 serves only from allowed folders.
+  server: { fs: { allow: ['.', '../backend/src/Modules/Whiteboards'] } },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

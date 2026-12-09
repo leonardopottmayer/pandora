@@ -9,8 +9,8 @@
 | **Quadro** | A tela infinita de um usuário: nome, documento, uma versão que cresce a cada gravação e uma imagem dele. Pode ser arquivado. |
 | **Modelo** | Um quadro com `kind = template`: fica fora da lista de quadros e serve para começar quadros novos. Os prontos vêm com o módulo. |
 | **Documento** | `{ "version": 1, "items": [...], "board": {...} }`, o quadro inteiro em JSON. O canvas só o desenha. |
-| **Item** | Qualquer coisa no quadro: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
-| **Biblioteca de formas** | Um conjunto nomeado de formas (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`); uma forma é `biblioteca.nome`. |
+| **Item** | Qualquer coisa no quadro: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
+| **Biblioteca de formas** | Um conjunto nomeado de formas (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`, `dfd`, `vsm`, `ai`); uma forma é `biblioteca.nome`. |
 | **Slide** | Uma moldura, no modo apresentação. |
 
 ## Regras
@@ -101,6 +101,13 @@
   (`{ title, size }`, tamanhos relativos, então redimensionar o pool escala as raias). Guarda os itens soltos nas
   raias; os itens de uma raia são achados pela posição. Arrastar a linha entre duas raias as redimensiona; um duplo
   clique renomeia o pool ou uma raia.
+- **Ícones (W4):** `icon` cita um ícone geral (`lucide:<nome>`, do Lucide) ou um logo de tecnologia
+  (`simple:<slug>`, de uma seleção do Simple Icons). Um ícone é quadrado (64 por padrão), mantém a proporção, recebe
+  conectores e tem um rótulo embaixo (`text`, uma linha por parágrafo). Um ícone geral é desenhado com `style.stroke`
+  (padrão `black`); um logo é preenchido com `style.fill`, a cor da marca ao ser colocado, que o painel de estilo troca
+  e devolve ("Cor da marca"). Um logo perto demais da cor do quadro é desenhado em tinta para continuar visível. Os
+  dois conjuntos carregam no primeiro uso, um pedaço cada; "Mais formas" busca formas, ícones e logos numa caixa só, e
+  um clique coloca o ícone escolhido. Os nomes e as licenças estão em `client-web/src/modules/whiteboards/icons/LICENSES.md`.
 - **Imagens:** `image` (o id) e `name`. PNG, JPEG, GIF ou WebP, medidas em pé (EXIF); uma prévia WebP de até 1024 px é
   feita para as maiores, e o canvas só carrega o original quando o desenha maior que isso. Entram pelo botão da barra,
   colando ou soltando; o redimensionamento pelo canto mantém a proporção, a não ser com Shift.
@@ -114,7 +121,8 @@
   arquivados à parte.
 - **Novo quadro:** uma galeria com em branco, os modelos prontos (Brainstorm, Retrospectiva, Kanban, Plano da semana,
   Fluxograma, Organograma, Mapa mental, Processo BPMN, Diagrama de classes UML, Diagrama ER, Fluxograma
-  multifuncional; nomeados pelo idioma da interface) e os do usuário, que são abertos, renomeados e excluídos dali.
+  multifuncional, Diagrama de Venn, Espinha de peixe, Prós e contras, Árvore de decisão, Mapa conceitual, Diagrama de
+  fluxo de dados, Arquitetura de nuvem; nomeados pelo idioma da interface) e os do usuário, que são abertos, renomeados e excluídos dali.
 - **Quadro** (`/whiteboards/:id`): a barra de ferramentas à esquerda, o painel de estilo sobre a seleção, o painel de
   molduras, o minimapa embaixo à direita (mostrado ou escondido, guardado no navegador), o cabeçalho com exportar,
   apresentar, "Salvar como modelo" e as configurações do quadro. Ao redimensionar, a medida aparece embaixo do item.

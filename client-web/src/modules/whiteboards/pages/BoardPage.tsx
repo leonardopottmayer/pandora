@@ -14,7 +14,7 @@ import { inkOn, linkOn } from '../engine/items/drawText'
 import { sectionText } from '../engine/items/shape/shape'
 import { isVertical, lanesOf } from '../engine/items/swimlane/swimlane'
 import type { BoardDocument, BoardItem, RichText } from '../engine/model'
-import { itemType, MAIN_SLOT, textKeyOf, type StyleKey } from '../engine/registry'
+import { itemType, MAIN_SLOT, stylesOf, textKeyOf, type StyleKey } from '../engine/registry'
 import { alignOf } from '../engine/textLayout'
 import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { generateBoard } from '../engine/testing/generateBoard'
@@ -321,9 +321,9 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const styled = useMemo(() => view?.styled ?? [], [view])
   const editing = view?.editing
   // A connector's label sits on the board: no fill of its own, no alignment.
-  const labelOnly = !!editing && !itemType(editing.item.type).styles.includes('align')
+  const labelOnly = !!editing && !stylesOf(editing.item).includes('align')
   const styles = useMemo(() => {
-    const lists = styled.map((i) => itemType(i.type).styles)
+    const lists = styled.map(stylesOf)
     return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
   }, [styled])
   // Style fields, and those a type keeps at the top of the item (a connector's routing).
@@ -571,6 +571,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onCopyStyle={() => engine.current?.copyStyle()}
             onPasteStyle={() => engine.current?.pasteStyle()}
             onSwapEnds={styled.length && styled.every((i) => itemType(i.type).ends) ? () => engine.current?.swapEnds() : undefined}
+            icons={
+              styled.length && styled.every((i) => i.type === 'icon')
+                ? { onBrandColor: styled.some((i) => String(i.icon).startsWith('simple:')) ? () => engine.current?.resetBrandColors() : undefined }
+                : undefined
+            }
             onResetPath={styled.some((i) => Array.isArray(i.waypoints)) ? () => engine.current?.resetPath() : undefined}
             sizes={sizeKind ? { kind: sizeKind, onSize: (w, h) => engine.current?.resizeSelection(w, h) } : undefined}
             tree={treeLayout ? { layout: treeLayout, onLayout: (layout) => engine.current?.setTreeLayout(layout) } : undefined}
@@ -647,8 +652,9 @@ function benchBitmap(id: string): Promise<ImageBitmap> {
 /** The fill an item's text sits on: its own, or its type's default. */
 const fillOf = (item: BoardItem): string => {
   const fill = (item.style as { fill?: string } | undefined)?.fill
-  if (fill === 'none') return 'canvas'
-  return fill ?? (item.type === 'sticky' ? 'yellow' : itemType(item.type).styles.includes('fill') ? 'white' : 'canvas')
+  // An icon's label sits under it, on the board (W4).
+  if (fill === 'none' || item.type === 'icon') return 'canvas'
+  return fill ?? (item.type === 'sticky' ? 'yellow' : stylesOf(item).includes('fill') ? 'white' : 'canvas')
 }
 
 function SaveLabel({ status }: { status: SaveStatus | null }) {

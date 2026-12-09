@@ -129,6 +129,11 @@ export class SvgContext {
     this.last = [x, y]
   }
 
+  /** Adds SVG path data as it is, in the current transform (an icon's paths, W4). */
+  pathData(d: string): void {
+    this.path += d
+  }
+
   closePath(): void {
     this.path += 'Z'
   }

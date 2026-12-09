@@ -13,7 +13,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 /// <paramref name="Members"/> puts items already on the board into a new group. <paramref name="Sections"/> are a
 /// shape's texts besides its main one (Q7 D1); <paramref name="Lanes"/> and <paramref name="Direction"/> make a
 /// swimlane (Q7 D2). <paramref name="TreeParent"/> (an id or a key of the call) adds a tree node (W3): its place comes
-/// from the layout, its shape, size and style from its parent when not given.
+/// from the layout, its shape, size and style from its parent when not given. <paramref name="Icon"/> names an icon item's
+/// icon (W4, <see cref="BoardIcons"/>).
 /// </summary>
 public sealed record NewBoardItem(
     string Type, string? Shape = null, double? X = null, double? Y = null, double? W = null, double? H = null,
@@ -24,7 +25,7 @@ public sealed record NewBoardItem(
     string? Image = null, IReadOnlyList<double>? Points = null, IReadOnlyDictionary<string, JsonNode>? Sections = null,
     IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null, bool? Locked = null, double? FillOpacity = null,
     string? Valign = null, string? Font = null, string? FontSize = null, IReadOnlyList<double>? Waypoints = null,
-    string? TreeParent = null, string? TreeLayout = null, bool? Collapsed = null);
+    string? TreeParent = null, string? TreeLayout = null, bool? Collapsed = null, string? Icon = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
@@ -32,6 +33,7 @@ public sealed record NewBoardItem(
 /// removes one); <paramref name="Lanes"/> replaces a swimlane's lanes. A connector's <paramref name="Waypoints"/> replace
 /// its bends (an empty list removes them); changing its routing removes them unless the same change sets them (W2 D3).
 /// <paramref name="TreeParent"/> moves a node under another one (an empty string takes it out of its tree, W3).
+/// <paramref name="Icon"/> swaps an icon item's icon; a logo takes the new one's brand color unless the change sets a fill.
 /// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
@@ -42,7 +44,7 @@ public sealed record BoardItemChange(
     IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
     string? Direction = null, bool? Locked = null, double? FillOpacity = null, string? Valign = null, string? Font = null,
     string? FontSize = null, IReadOnlyList<double>? Waypoints = null, string? TreeParent = null, string? TreeLayout = null,
-    bool? Collapsed = null);
+    bool? Collapsed = null, string? Icon = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -86,6 +88,7 @@ public static partial class BoardItems
             if (n.Members is not null && n.Type != BoardContainers.Group)
                 return Fail<IReadOnlyList<string>>("members are for groups");
             if (n.Image is not null && n.Type != BoardMedia.Image) return Fail<IReadOnlyList<string>>("image is for images");
+            if (n.Icon is not null && n.Type != BoardIcons.Type) return Fail<IReadOnlyList<string>>("icon is for icons");
             if (n.Points is not null && n.Type != BoardMedia.Pen) return Fail<IReadOnlyList<string>>("points are for pen strokes");
             if (n.Sections is not null && n.Type != Shape) return Fail<IReadOnlyList<string>>("sections are for shapes");
             if (n.Waypoints is not null && n.Type != BoardConnectors.Type)
@@ -103,6 +106,7 @@ public static partial class BoardItems
                 BoardContainers.Group => NewGroup(n, ids[i], ++z),
                 BoardMedia.Image => NewImage(n, ids[i], ++z, images),
                 BoardMedia.Pen => NewPen(n, ids[i], ++z),
+                BoardIcons.Type => NewIcon(n, ids[i], ++z),
                 _ => NewBox(treeParent is null ? n : n with { X = n.X ?? 0, Y = n.Y ?? 0 }, ids[i], ++z),
             };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
@@ -137,7 +141,7 @@ public static partial class BoardItems
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
         if (n.Type is not (Sticky or Shape or BoardStyle.Text))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, text, connector, frame, swimlane, group, image or pen");
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, text, icon, connector, frame, swimlane, group, image or pen");
         if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
@@ -203,8 +207,10 @@ public static partial class BoardItems
         var id = BoardDocument.AsString(item["id"]);
         if (locked is not null && type == BoardContainers.Group) return $"{id} is a group: lock its members";
         var text = type is Sticky or Shape or BoardStyle.Text;
+        if ((font ?? fontSize) is not null && type == BoardIcons.Type) text = true;
+        if (valign is not null && type == BoardIcons.Type) return $"{id} is an icon: its label is always under it";
         if ((valign ?? font ?? fontSize) is not null && !text)
-            return $"{id}: valign, font and fontSize are for sticky notes, shapes and text";
+            return $"{id}: valign, font and fontSize are for sticky notes, shapes, text and icon labels";
         if (fillOpacity is not null && !(text || type is BoardContainers.Frame or BoardContainers.Swimlane))
             return $"{id} has no fill";
         if (locked is { } isLocked)
@@ -254,6 +260,39 @@ public static partial class BoardItems
             ["id"] = id, ["type"] = BoardMedia.Pen, ["x"] = x, ["y"] = y, ["w"] = w, ["h"] = h, ["rotation"] = 0, ["z"] = z,
             ["points"] = new JsonArray([.. n.Points.Select(p => (JsonNode)Math.Round(p, 4))]),
             ["style"] = new JsonObject { ["stroke"] = n.Stroke ?? "black", ["strokeWidth"] = n.StrokeWidth ?? "m" },
+        });
+    }
+
+    /// <summary>
+    /// An icon (W4 D1): square, 64 when no size is given, its label under it; a general icon in its stroke (black when
+    /// none: ink in either theme), a logo in its fill (its brand color when none, D4).
+    /// </summary>
+    private static Result<JsonObject> NewIcon(NewBoardItem n, string id, double z)
+    {
+        if (BoardIcons.CheckName(n.Icon) is { } nameProblem) return Fail<JsonObject>(nameProblem);
+        if (n.Shape is not null || n.Title is not null || n.Order is not null || n.From is not null || n.To is not null
+            || n.Routing is not null || n.Label is not null || n.Dash is not null || n.StartArrow is not null
+            || n.EndArrow is not null || n.StrokeWidth is not null || n.Sections is not null || n.Image is not null
+            || n.Points is not null || n.FillOpacity is not null || n.Valign is not null)
+            return Fail<JsonObject>("an icon takes its box, icon, text (its label), align, font, fontSize and color");
+        if (n.X is not { } x || n.Y is not { } y) return Fail<JsonObject>("an icon needs x and y");
+        if (n.W is { } w0 && n.H is { } h0 && w0 != h0) return Fail<JsonObject>("an icon is square: w and h must be equal");
+        var icon = n.Icon!;
+        var logo = BoardIcons.IsLogo(icon);
+        if (logo && n.Stroke is not null) return Fail<JsonObject>("a logo's color is its fill");
+        if (!logo && n.Fill is not null) return Fail<JsonObject>("a general icon's color is its stroke");
+        var text = n.Text is null ? Result<JsonArray>.Success([]) : BoardText.Read(n.Text);
+        if (!text.IsSuccess) return Result<JsonObject>.Failure(text.Errors);
+        var size = n.W ?? n.H ?? BoardIcons.DefaultSize;
+        var style = logo
+            ? new JsonObject { ["fill"] = n.Fill ?? BoardIcons.BrandColor(icon) }
+            : new JsonObject { ["stroke"] = n.Stroke ?? "black" };
+        style["fontSize"] = "s";
+        if (n.Align is not null) style["align"] = n.Align;
+        return Result<JsonObject>.Success(new JsonObject
+        {
+            ["id"] = id, ["type"] = BoardIcons.Type, ["x"] = x, ["y"] = y, ["w"] = size, ["h"] = size, ["rotation"] = 0,
+            ["z"] = z, ["icon"] = icon, ["style"] = style, ["text"] = text.Value,
         });
     }
 
@@ -453,6 +492,8 @@ public static partial class BoardItems
             || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null || c.Waypoints is not null)
             return BoardErrors.InvalidItem($"{c.Id} is not a connector");
         if (c.Shape is not null && type != Shape) return BoardErrors.InvalidItem($"{c.Id} is not a shape");
+        if (type == BoardIcons.Type) return UpdateIcon(item, c);
+        if (c.Icon is not null) return BoardErrors.InvalidItem($"{c.Id} is not an icon");
         if (c.Stroke is not null && type != Shape) return BoardErrors.InvalidItem($"{c.Id} has no stroke");
 
         if (c.X is { } x) item["x"] = x;
@@ -478,6 +519,47 @@ public static partial class BoardItems
 
         SetStyle(item, ("fill", c.Fill), ("stroke", c.Stroke), ("align", c.Align));
         return pool ? BoardContainers.CheckSwimlane(item) is { } poolProblem ? BoardErrors.InvalidItem($"{c.Id}: {poolProblem}") : null : null;
+    }
+
+    /// <summary>An icon's box (kept square: one side given sets both), label, icon and color (W4 D4).</summary>
+    private static Error? UpdateIcon(JsonObject item, BoardItemChange c)
+    {
+        if (c.Title is not null || c.Order is not null || c.Sections is not null || c.Lanes is not null || c.Direction is not null)
+            return BoardErrors.InvalidItem($"{c.Id} is an icon: change its box, icon, label or color");
+        if (c.W is { } w0 && c.H is { } h0 && w0 != h0) return BoardErrors.InvalidItem($"{c.Id} is an icon: w and h must be equal");
+        if (c.Icon is not null && BoardIcons.CheckName(c.Icon) is { } nameProblem) return BoardErrors.InvalidItem(nameProblem);
+        var icon = c.Icon ?? BoardDocument.AsString(item["icon"]) ?? string.Empty;
+        var logo = BoardIcons.IsLogo(icon);
+        if (logo && c.Stroke is not null) return BoardErrors.InvalidItem($"{c.Id}: a logo's color is its fill");
+        if (!logo && c.Fill is not null) return BoardErrors.InvalidItem($"{c.Id}: a general icon's color is its stroke");
+
+        if (c.X is { } x) item["x"] = x;
+        if (c.Y is { } y) item["y"] = y;
+        if ((c.W ?? c.H) is { } size)
+        {
+            item["w"] = size;
+            item["h"] = size;
+        }
+
+        if (c.Rotation is { } r) item["rotation"] = ((r % 360) + 360) % 360;
+        if (c.Text is not null)
+        {
+            var text = BoardText.Read(c.Text);
+            if (!text.IsSuccess) return text.Errors[0];
+            item["text"] = text.Value;
+        }
+
+        if (c.Icon is not null && c.Icon != BoardDocument.AsString(item["icon"]))
+        {
+            item["icon"] = c.Icon;
+            if (item["style"] is not JsonObject style) item["style"] = style = new JsonObject();
+            style.Remove(logo ? "stroke" : "fill");
+            if (logo) style["fill"] = BoardIcons.BrandColor(c.Icon);
+            else style["stroke"] ??= "black";
+        }
+
+        SetStyle(item, ("fill", c.Fill), ("stroke", c.Stroke), ("align", c.Align));
+        return null;
     }
 
     private static Error? UpdateMedia(JsonObject item, string type, BoardItemChange c)

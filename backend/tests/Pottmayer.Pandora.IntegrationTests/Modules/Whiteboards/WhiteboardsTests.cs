@@ -146,8 +146,9 @@ public sealed class WhiteboardsTests : IAsyncLifetime
         await AuthAsync("wbd-templates");
         var builtIn = await TemplatesAsync();
         Assert.Equal(
-            ["bpmn-process", "brainstorm", "cross-functional", "er-diagram", "flowchart", "kanban", "mind-map", "org-chart",
-                "retrospective", "uml-class", "weekly-plan"],
+            ["bpmn-process", "brainstorm", "cloud-architecture", "concept-map", "cross-functional", "data-flow", "decision-tree",
+                "er-diagram", "fishbone", "flowchart", "kanban", "mind-map", "org-chart", "retrospective", "t-chart", "uml-class",
+                "venn", "weekly-plan"],
             builtIn.Select(t => t.Id));
         Assert.All(builtIn, t => Assert.True(t.BuiltIn && t.ItemCount > 0));
         // Every built-in one makes a valid board, and draws only shapes the web knows (spec Q7 D3).

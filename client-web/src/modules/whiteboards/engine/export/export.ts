@@ -5,6 +5,7 @@ import type { BoardItem } from '../model'
 import type { DrawEnv } from '../registry'
 import { drawItem } from '../renderer'
 import type { Measure, TextLayoutCache } from '../textLayout'
+import { loadIconSet, setOf } from '../icons'
 import { branchesBefore, treeParentOf } from '../tree'
 import { writePdf, type PdfPage } from './pdf'
 import { SvgContext } from './svgContext'
@@ -109,6 +110,9 @@ function envFor(ctx: CanvasRenderingContext2D, source: ExportSource, images: Map
 
 /** Every image the items show, at full size, decoded before drawing (a missing one draws as missing). */
 async function loadImages(source: ExportSource, size: 'original' | 'preview'): Promise<Map<string, Bitmap>> {
+  // The icon sets the items use, so their icons draw instead of waiting (W4).
+  const sets = new Set(source.items.map((item) => setOf(item.icon)).filter((set) => set !== null))
+  await Promise.allSettled([...sets].map(loadIconSet))
   const ids = [...new Set(source.items.map((item) => item.image).filter((id): id is string => typeof id === 'string' && !!id))]
   const loaded = await Promise.allSettled(ids.map((id) => source.host.image(id, size)))
   const images = new Map<string, Bitmap>()

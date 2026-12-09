@@ -1,0 +1,276 @@
+{
+  "name": {
+    "en": "Concept map",
+    "pt-BR": "Mapa conceitual"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "plants",
+        "x": 400,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "green",
+        "text": "Plants"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "sun",
+        "x": 400,
+        "y": 0,
+        "w": 180,
+        "h": 70,
+        "fill": "yellow",
+        "text": "The sun"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "water",
+        "x": 0,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "blue",
+        "text": "Water"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "oxygen",
+        "x": 800,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "cyan",
+        "text": "Oxygen"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "animals",
+        "x": 800,
+        "y": 540,
+        "w": 180,
+        "h": 70,
+        "fill": "orange",
+        "text": "Animals"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "soil",
+        "x": 400,
+        "y": 540,
+        "w": 180,
+        "h": 70,
+        "fill": "white",
+        "text": "Soil"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sun"
+        },
+        "to": {
+          "item": "plants"
+        },
+        "routing": "straight",
+        "label": "gives light to"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "water"
+        },
+        "routing": "straight",
+        "label": "need"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "oxygen"
+        },
+        "routing": "straight",
+        "label": "make"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "animals"
+        },
+        "to": {
+          "item": "oxygen"
+        },
+        "routing": "straight",
+        "label": "breathe"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "animals"
+        },
+        "to": {
+          "item": "plants"
+        },
+        "routing": "straight",
+        "label": "eat"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "soil"
+        },
+        "routing": "straight",
+        "label": "grow in"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "plants",
+        "x": 400,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "green",
+        "text": "Plantas"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "sun",
+        "x": 400,
+        "y": 0,
+        "w": 180,
+        "h": 70,
+        "fill": "yellow",
+        "text": "O sol"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "water",
+        "x": 0,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "blue",
+        "text": "Água"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "oxygen",
+        "x": 800,
+        "y": 260,
+        "w": 180,
+        "h": 70,
+        "fill": "cyan",
+        "text": "Oxigênio"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "animals",
+        "x": 800,
+        "y": 540,
+        "w": 180,
+        "h": 70,
+        "fill": "orange",
+        "text": "Animais"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "soil",
+        "x": 400,
+        "y": 540,
+        "w": 180,
+        "h": 70,
+        "fill": "white",
+        "text": "Solo"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "sun"
+        },
+        "to": {
+          "item": "plants"
+        },
+        "routing": "straight",
+        "label": "dá luz para"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "water"
+        },
+        "routing": "straight",
+        "label": "precisam de"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "oxygen"
+        },
+        "routing": "straight",
+        "label": "produzem"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "animals"
+        },
+        "to": {
+          "item": "oxygen"
+        },
+        "routing": "straight",
+        "label": "respiram"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "animals"
+        },
+        "to": {
+          "item": "plants"
+        },
+        "routing": "straight",
+        "label": "comem"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "plants"
+        },
+        "to": {
+          "item": "soil"
+        },
+        "routing": "straight",
+        "label": "crescem no"
+      }
+    ]
+  }
+}

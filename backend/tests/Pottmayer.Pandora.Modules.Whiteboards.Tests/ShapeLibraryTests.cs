@@ -36,7 +36,7 @@ public sealed class ShapeLibraryTests
     {
         var shapes = ShapeCatalog.Shapes;
         Assert.Equal(shapes.Count, shapes.Select(s => s.Name).Distinct().Count());
-        Assert.Equal(["basic", "flowchart", "org", "mindmap", "bpmn", "uml", "er"], shapes.Select(s => s.Library).Distinct());
+        Assert.Equal(["basic", "flowchart", "org", "mindmap", "bpmn", "uml", "er", "dfd", "vsm", "ai"], shapes.Select(s => s.Library).Distinct());
         Assert.All(shapes, s =>
         {
             Assert.True(s.W > 0 && s.H > 0, s.Name);

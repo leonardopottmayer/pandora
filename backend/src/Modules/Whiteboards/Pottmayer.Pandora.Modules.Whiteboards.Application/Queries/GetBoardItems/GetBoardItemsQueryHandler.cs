@@ -65,6 +65,7 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
         if (BoardMedia.IsPen(item)) return dto with { PointCount = (item["points"] as JsonArray)?.Count / 2 };
         if (BoardContainers.IsSwimlane(item))
             return dto with { Lanes = item["lanes"]?.DeepClone(), Direction = item["direction"] is { } d ? Text(d) : "horizontal" };
+        if (BoardDocument.AsString(item["type"]) == BoardIcons.Type) return dto with { Icon = Text(item["icon"]) };
         return dto with { Sections = item["sections"]?.DeepClone() };
     }
 

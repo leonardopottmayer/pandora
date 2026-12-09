@@ -11,8 +11,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 /// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...], "board": {...} }</c>, the
 /// optional <c>board</c> holding the board's own settings (<see cref="BoardStyle.CheckBoard"/>). The backend checks only
 /// the fields every item has, the shared <c>text</c> slot and a shape's <c>sections</c> (<see cref="BoardText"/>), connectors
-/// (<see cref="BoardConnectors"/>), frames, swimlanes and groups (<see cref="BoardContainers"/>) and images and pen strokes
-/// (<see cref="BoardMedia"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
+/// (<see cref="BoardConnectors"/>), frames, swimlanes and groups (<see cref="BoardContainers"/>), images and pen strokes
+/// (<see cref="BoardMedia"/>) and icons (<see cref="BoardIcons"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
 /// </summary>
 public static class BoardDocument
 {
@@ -89,6 +89,8 @@ public static class BoardDocument
                 return BoardErrors.InvalidDocument($"items[{i}] (image {id}) {imageProblem}");
             if (type == BoardMedia.Pen && BoardMedia.CheckPen(item) is { } penProblem)
                 return BoardErrors.InvalidDocument($"items[{i}] (pen {id}) {penProblem}");
+            if (type == BoardIcons.Type && BoardIcons.Check(item) is { } iconProblem)
+                return BoardErrors.InvalidDocument($"items[{i}] (icon {id}) {iconProblem}");
         }
 
         foreach (var (i, connector) in connectors)

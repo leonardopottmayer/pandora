@@ -1,0 +1,102 @@
+{
+  "name": {
+    "en": "Venn diagram",
+    "pt-BR": "Diagrama de Venn"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "text",
+        "x": 0,
+        "y": -90,
+        "w": 580,
+        "text": "What the three have in common",
+        "fontSize": "l",
+        "align": "center"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 0,
+        "y": 0,
+        "w": 360,
+        "h": 360,
+        "fill": "blue",
+        "fillOpacity": 0.5,
+        "valign": "top",
+        "text": "Group A"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 220,
+        "y": 0,
+        "w": 360,
+        "h": 360,
+        "fill": "green",
+        "fillOpacity": 0.5,
+        "valign": "top",
+        "text": "Group B"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 110,
+        "y": 190,
+        "w": 360,
+        "h": 360,
+        "fill": "pink",
+        "fillOpacity": 0.5,
+        "valign": "bottom",
+        "text": "Group C"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "text",
+        "x": 0,
+        "y": -90,
+        "w": 580,
+        "text": "O que os três têm em comum",
+        "fontSize": "l",
+        "align": "center"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 0,
+        "y": 0,
+        "w": 360,
+        "h": 360,
+        "fill": "blue",
+        "fillOpacity": 0.5,
+        "valign": "top",
+        "text": "Grupo A"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 220,
+        "y": 0,
+        "w": 360,
+        "h": 360,
+        "fill": "green",
+        "fillOpacity": 0.5,
+        "valign": "top",
+        "text": "Grupo B"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "x": 110,
+        "y": 190,
+        "w": 360,
+        "h": 360,
+        "fill": "pink",
+        "fillOpacity": 0.5,
+        "valign": "bottom",
+        "text": "Grupo C"
+      }
+    ]
+  }
+}

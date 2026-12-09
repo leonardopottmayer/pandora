@@ -30,7 +30,7 @@ Erros (prefixo `Whiteboards.`): `NotFound`, `TemplateNotFound`, `ItemNotFound`, 
 ## Tools MCP
 
 Sob a feature flag `whiteboards`, com as mesmas permissões. O tópico `whiteboards` do guia explica itens, conectores,
-contêineres e bibliotecas de formas com exemplos.
+contêineres, bibliotecas de formas e ícones com exemplos.
 
 | Tool | O quê |
 |---|---|
@@ -41,8 +41,8 @@ contêineres e bibliotecas de formas com exemplos.
 | `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | O catálogo de formas: bibliotecas, formas, tamanhos padrão e seções |
-| `whiteboards_add_items` | Incluir itens; uma `key` por item deixa uma chamada incluir formas e os conectores entre elas. Um `treeParent` (key ou id) inclui um nó de árvore: sem `x`/`y`, forma, tamanho, estilo e cor do ramo vêm do pai, e a árvore é arrumada |
-| `whiteboards_update_items` | Mudar só os campos citados, por item (inclusive `locked`, os `waypoints` de um conector e `treeParent` (vazio tira o nó da árvore), `treeLayout`, `collapsed`); as árvores são arrumadas depois |
+| `whiteboards_add_items` | Incluir itens; uma `key` por item deixa uma chamada incluir formas e os conectores entre elas. Um `treeParent` (key ou id) inclui um nó de árvore: sem `x`/`y`, forma, tamanho, estilo e cor do ramo vêm do pai, e a árvore é arrumada. Um `icon` (`lucide:<nome>` ou `simple:<slug>`) inclui um ícone ou logo; um nome desconhecido falha com até 5 parecidos |
+| `whiteboards_update_items` | Mudar só os campos citados, por item (inclusive `locked`, os `waypoints` de um conector e `treeParent` (vazio tira o nó da árvore), `treeLayout`, `collapsed`, o `icon` de um ícone); as árvores são arrumadas depois |
 | `whiteboards_update_board_settings` | Fundo, vista inicial (`clearView` remove a vista) e saltos de linha do quadro |
 | `whiteboards_align_items` | Alinhar ou distribuir itens |
 | `whiteboards_delete_items` | Excluir itens, com os conectores e o conteúdo dos contêineres |

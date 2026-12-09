@@ -20,6 +20,7 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | W1 | Texto livre, 16 formas básicas a mais, trava, opacidade do preenchimento, alinhamento vertical, fontes, copiar e colar estilo, texto do post-it que se ajusta e tamanhos de post-it, medidas ao redimensionar, tamanhos prontos de moldura, fundo e vista inicial do quadro, inverter as pontas do conector, `_update_board_settings` ([Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md)) |
 | W2 | Adição rápida pelas âncoras do item, dobrar conector à mão (`waypoints`), saltos de linha (`board.lineJumps`) |
 | W3 | Mapas mentais e árvores: `treeParent`, `treeLayout`, `collapsed`, Tab e Enter, layouts automáticos (direita, dois lados, para baixo), cores de ramo, recolher com contagem, trocar o pai arrastando, apagar e copiar a subárvore, nós de árvore pelo MCP |
+| W4 | Ícones e logos (`icon`: Lucide e uma seleção do Simple Icons, carregados no uso, buscados com as formas, cor da marca), bibliotecas de fluxo de dados (Yourdon e Gane-Sarson), fluxo de valor e agentes de IA, 7 modelos (Venn, espinha de peixe, prós e contras, árvore de decisão, mapa conceitual, fluxo de dados, arquitetura de nuvem), ícones pelo MCP com nomes parecidos no erro |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos

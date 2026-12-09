@@ -31,7 +31,7 @@ Image bytes are never deleted yet.
 
 - `version` is the format version (1); a change to the format ships a migration in the web.
 - Every item: `id` (a unique string), `type`, `x`, `y`, `w`, `h` (board units, w/h > 0), `rotation`
-  (0 ≤ r < 360), `z` (integer), optional `parent`, and its type's fields: `shape` and `sections` (shape), `from`, `to`,
+  (0 ≤ r < 360), `z` (integer), optional `parent`, and its type's fields: `shape` and `sections` (shape), `icon` (icon), `from`, `to`,
   `routing`, `label`, `waypoints` (connector), `locked` (any item but a group), `title`, `order` (frame), `direction`, `lanes` (swimlane), `image`, `name` (image), `points` (pen), `text` and `style`. Connectors and groups
   have no box; groups have no `text` or `style`, and their members are the items that name them as `parent` (MCP
   takes `members` when it creates one).
@@ -40,6 +40,11 @@ Image bytes are never deleted yet.
 - `style` checks: `fillOpacity` 0.1 to 1, `fontSize` s / m / l / xl / auto, `font` sans / serif / mono / hand,
   `valign` top / middle / bottom; a `text` item may have `fill` `none`.
 - `waypoints` (connector): board coordinates `[x1, y1, x2, y2, …]`, an even count of 2 to 100 numbers (W2 D2).
+- Icons (W4): `icon` is `lucide:<name>` or `simple:<slug>`, `w` equal to `h`, and `style` only `stroke` (a general
+  icon) or `fill` (a logo), `fontSize`, `font`, `align`. Adding or renaming one through the API refuses a name the set
+  does not have and lists up to 5 close ones; a whole-document save checks only the form, so a name a later set drops
+  is kept. The backend's list of names and brand colors is `Domain/IconSets/icons.json`, generated with the web's sets
+  by `client-web/scripts/build-board-icons.mjs`.
 - Trees (W3): `treeParent` (a sticky, shape or text item, itself one of those three; no cycles), `treeLayout` on a
   root only (`right`, `both`, `down`) and `collapsed` (a boolean, kept only when true). Branch lines are not items.
   The shape catalog's `child` names the shape a new node of that shape gets (`mindmap.root` → `mindmap.topic` →

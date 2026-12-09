@@ -79,5 +79,28 @@
   { "name": "er.weak-entity", "w": 160, "h": 80 },
   { "name": "er.relationship", "w": 140, "h": 90 },
   { "name": "er.attribute", "w": 140, "h": 60 },
-  { "name": "er.key-attribute", "w": 140, "h": 60 }
+  { "name": "er.key-attribute", "w": 140, "h": 60 },
+
+  { "name": "dfd.process", "w": 120, "h": 120 },
+  { "name": "dfd.entity", "w": 140, "h": 80 },
+  { "name": "dfd.store", "w": 160, "h": 60 },
+  { "name": "dfd.gs-process", "w": 140, "h": 110 },
+  { "name": "dfd.gs-entity", "w": 110, "h": 90 },
+  { "name": "dfd.gs-store", "w": 170, "h": 50 },
+
+  { "name": "vsm.process", "w": 160, "h": 130, "sections": ["data"] },
+  { "name": "vsm.inventory", "w": 70, "h": 60, "fill": "yellow" },
+  { "name": "vsm.factory", "w": 140, "h": 100 },
+  { "name": "vsm.truck", "w": 140, "h": 80 },
+  { "name": "vsm.supermarket", "w": 80, "h": 90 },
+  { "name": "vsm.kaizen", "w": 140, "h": 100, "fill": "yellow", "stroke": "red" },
+  { "name": "vsm.operator", "w": 60, "h": 70 },
+  { "name": "vsm.timeline", "w": 320, "h": 60 },
+
+  { "name": "ai.agent", "w": 170, "h": 80, "fill": "purple" },
+  { "name": "ai.model", "w": 170, "h": 80, "fill": "blue" },
+  { "name": "ai.memory", "w": 170, "h": 80, "fill": "green" },
+  { "name": "ai.prompt", "w": 170, "h": 90, "fill": "yellow" },
+  { "name": "ai.tool", "w": 170, "h": 80, "fill": "orange" },
+  { "name": "ai.vector-store", "w": 130, "h": 110, "fill": "cyan" }
 ]

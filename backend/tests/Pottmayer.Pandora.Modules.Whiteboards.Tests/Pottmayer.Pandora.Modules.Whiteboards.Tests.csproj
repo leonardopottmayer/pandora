@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Domain/Pottmayer.Pandora.Modules.Whiteboards.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Application/Pottmayer.Pandora.Modules.Whiteboards.Application.csproj" />
   </ItemGroup>
 
 </Project>

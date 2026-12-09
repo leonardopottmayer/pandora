@@ -15,7 +15,8 @@ import { dividerAt, isVertical, laneHeader, lanesOf, movedDivider, poolHeader, t
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
 import { isLocked, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardSettings, type RichText } from './model'
-import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, textKeyOf, type Side } from './registry'
+import { brandColor, onIconSet } from './icons'
+import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, stylesOf, textKeyOf, type Side } from './registry'
 import { ANCHOR_HIT, FOLD_OFFSET, FOLD_RADIUS, foldPoint, HANDLE_SIZE, Renderer, type Handle } from './renderer'
 import { toolShortcut } from './shortcuts'
 import { ItemStore, byOrder, layer } from './store'
@@ -95,6 +96,8 @@ export class Engine {
   private selection = new Set<string>()
   private tool: ToolName = 'select'
   private shape = 'basic.rectangle'
+  /** The icon the icon tool places (W4). */
+  private icon = 'lucide:circle'
   private pen = { stroke: 'black', strokeWidth: 'm' }
   /** The size the frame tool places with a click (W1); null to draw one. */
   private framePreset: { w: number; h: number } | null = null
@@ -133,6 +136,8 @@ export class Engine {
       return moves.length ? new PatchItems(moves) : null
     })
     this.renderer = new Renderer(container, host, () => this.requestRender(true))
+    // An icon set arriving draws the icons that waited for it (W4 D3).
+    this.cleanup.push(onIconSet(() => this.requestRender(true)))
 
     container.tabIndex = 0
     container.style.outline = 'none'
@@ -184,9 +189,11 @@ export class Engine {
     return this.store.size
   }
 
+  /** Picks a tool; `shape` is the shape the shape tool places, or the icon the icon tool places (W4). */
   setTool(tool: ToolName, shape?: string): void {
     this.tool = tool
-    if (shape) this.shape = shape
+    if (shape && tool === 'icon') this.icon = shape
+    else if (shape) this.shape = shape
     this.updateCursor()
     this.emitState()
   }
@@ -253,7 +260,7 @@ export class Engine {
     const copied = this.copiedStyle
     if (!copied) return
     const patches = this.styledItems().flatMap((item) => {
-      const keys = itemType(item.type).styles.filter((key) => key in copied)
+      const keys = stylesOf(item).filter((key) => key in copied)
       if (!keys.length) return []
       const after: Partial<BoardItem> = { style: { ...(item.style as object) } }
       for (const key of keys) {
@@ -463,13 +470,21 @@ export class Engine {
    */
   setStyle(key: string, value: string | number): void {
     const patches = this.styledItems()
-      .filter((item) => itemType(item.type).styles.includes(key as never))
+      .filter((item) => stylesOf(item).includes(key as never))
       .map((item) => {
         if (!(key in item)) return patchOf(item, { style: { ...(item.style as object), [key]: value } })
         // A new routing drops the bends (W2 D3).
         return patchOf(item, key === 'routing' && item.routing !== value && item.waypoints ? { [key]: value, waypoints: undefined } : { [key]: value })
       })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Puts the selected logos back in their brand colors (W4 D4). */
+  resetBrandColors(): void {
+    const patches = this.styledItems()
+      .filter((item) => item.type === 'icon' && brandColor(String(item.icon)))
+      .map((item) => patchOf(item, { style: { ...(item.style as object), fill: brandColor(String(item.icon)) } }))
+    if (patches.length) this.run(new PatchItems(patches))
   }
 
   bringToFront(): void {
@@ -1201,7 +1216,7 @@ export class Engine {
       h,
       rotation: 0,
       z: this.store.topZ() + 1,
-      ...definition.create({ shape: this.shape }),
+      ...definition.create({ shape: this.shape, icon: this.icon }),
     }
     if (definition.autoHeight) item.h = this.fitHeight(item).h
     const createdTool = this.tool

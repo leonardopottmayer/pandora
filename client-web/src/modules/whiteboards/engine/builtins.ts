@@ -1,19 +1,23 @@
 import { registerConnector } from './items/connector/connector'
 import { registerFrame } from './items/frame/frame'
 import { registerGroup } from './items/group/group'
+import { registerIcon } from './items/icon/icon'
 import { registerImage } from './items/image/image'
 import { registerPen } from './items/pen/pen'
 import { registerShapeType } from './items/shape/shape'
 import { registerSticky } from './items/sticky/sticky'
 import { registerText } from './items/text/text'
 import { registerUnknown } from './items/unknown/unknown'
+import { registerAiShapes } from './shapes/ai'
 import { registerBasicShapes } from './shapes/basic'
 import { registerBpmnShapes } from './shapes/bpmn'
+import { registerDfdShapes } from './shapes/dfd'
 import { registerErShapes } from './shapes/er'
 import { registerFlowchartShapes } from './shapes/flowchart'
 import { registerMindmapShapes } from './shapes/mindmap'
 import { registerOrgShapes } from './shapes/org'
 import { registerUmlShapes } from './shapes/uml'
+import { registerVsmShapes } from './shapes/vsm'
 import { registerSwimlane } from './items/swimlane/swimlane'
 
 let registered = false
@@ -30,6 +34,7 @@ export function registerBuiltins(): void {
   registerFrame()
   registerGroup()
   registerImage()
+  registerIcon()
   registerPen()
   registerSwimlane()
   registerBasicShapes()
@@ -39,4 +44,7 @@ export function registerBuiltins(): void {
   registerBpmnShapes()
   registerUmlShapes()
   registerErShapes()
+  registerDfdShapes()
+  registerVsmShapes()
+  registerAiShapes()
 }

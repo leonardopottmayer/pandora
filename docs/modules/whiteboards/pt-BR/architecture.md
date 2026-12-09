@@ -47,7 +47,8 @@ exportar, o editor TipTap).
 | `textLayout.ts` | Layout do rich text, em cache por item até mudar texto, largura ou estilo. |
 | `registry.ts` | Tipos de item e formas (abaixo). |
 | `builtins.ts` | Registra o que vem com o motor, do mesmo jeito que um plugin faria. |
-| `items/` | Uma pasta por tipo: `sticky`, `shape`, `connector` (com `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `unknown`. |
+| `items/` | Uma pasta por tipo: `sticky`, `shape`, `connector` (com `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `unknown`. |
+| `icons.ts` | Os conjuntos de ícones (`../icons/*.json`, gerados por `scripts/build-board-icons.mjs`): carga sob demanda, consulta, busca, cores de marca. |
 | `shapes/` | Um arquivo por biblioteca, mais `common.ts` (contornos, margens, compartimentos). |
 | `tools/`, `clipboard.ts`, `images.ts`, `minimap.ts`, `present.ts`, `export/` | Organizar e transformar, a área de transferência, o cache de imagens, o minimapa, o modo apresentação, PNG / SVG (`svgContext.ts`) / PDF (`pdf.ts`). |
 

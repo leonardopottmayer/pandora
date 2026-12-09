@@ -1,0 +1,182 @@
+{
+  "name": {
+    "en": "T-chart",
+    "pt-BR": "Gráfico T"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "text",
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "fontSize": "xl",
+        "align": "center",
+        "text": "The question"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 0,
+          "y": 140
+        },
+        "to": {
+          "x": 800,
+          "y": 140
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "l",
+        "stroke": "black"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 400,
+          "y": 140
+        },
+        "to": {
+          "x": 400,
+          "y": 760
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "l",
+        "stroke": "black"
+      },
+      {
+        "type": "text",
+        "x": 0,
+        "y": 80,
+        "w": 400,
+        "fontSize": "l",
+        "align": "center",
+        "text": "Pros"
+      },
+      {
+        "type": "text",
+        "x": 400,
+        "y": 80,
+        "w": 400,
+        "fontSize": "l",
+        "align": "center",
+        "text": "Cons"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 180,
+        "fill": "green",
+        "text": "A reason for"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 410,
+        "fill": "green",
+        "text": "Another one"
+      },
+      {
+        "type": "sticky",
+        "x": 500,
+        "y": 180,
+        "fill": "red",
+        "text": "A reason against"
+      },
+      {
+        "type": "sticky",
+        "x": 500,
+        "y": 410,
+        "fill": "red",
+        "text": "Another one"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "text",
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "fontSize": "xl",
+        "align": "center",
+        "text": "A pergunta"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 0,
+          "y": 140
+        },
+        "to": {
+          "x": 800,
+          "y": 140
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "l",
+        "stroke": "black"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 400,
+          "y": 140
+        },
+        "to": {
+          "x": 400,
+          "y": 760
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "l",
+        "stroke": "black"
+      },
+      {
+        "type": "text",
+        "x": 0,
+        "y": 80,
+        "w": 400,
+        "fontSize": "l",
+        "align": "center",
+        "text": "Prós"
+      },
+      {
+        "type": "text",
+        "x": 400,
+        "y": 80,
+        "w": 400,
+        "fontSize": "l",
+        "align": "center",
+        "text": "Contras"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 180,
+        "fill": "green",
+        "text": "Um motivo a favor"
+      },
+      {
+        "type": "sticky",
+        "x": 100,
+        "y": 410,
+        "fill": "green",
+        "text": "Outro"
+      },
+      {
+        "type": "sticky",
+        "x": 500,
+        "y": 180,
+        "fill": "red",
+        "text": "Um motivo contra"
+      },
+      {
+        "type": "sticky",
+        "x": 500,
+        "y": 410,
+        "fill": "red",
+        "text": "Outro"
+      }
+    ]
+  }
+}

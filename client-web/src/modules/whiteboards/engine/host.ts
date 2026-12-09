@@ -3,7 +3,7 @@ import type { BoardDocument, BoardItem } from './model'
 
 import type { Bitmap, ImageSize } from './images'
 
-export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'swimlane' | 'pen' | 'eraser'
+export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'swimlane' | 'pen' | 'eraser' | 'icon'
 
 /** An image the host uploaded (spec Q5). */
 export interface UploadedImage {

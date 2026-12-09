@@ -1725,7 +1725,6 @@
       "chevron": "Chevron"
     },
     "libraries": {
-      "search": "Buscar formas",
       "basic": {"title": "Básicas"},
       "flowchart": {
         "title": "Fluxograma",
@@ -1798,7 +1797,43 @@
         "relationship": "Relacionamento",
         "attribute": "Atributo",
         "key-attribute": "Atributo-chave"
+      },
+      "dfd": {
+        "title": "Fluxo de dados",
+        "process": "Processo (Yourdon)",
+        "entity": "Entidade externa",
+        "store": "Depósito de dados",
+        "gs-process": "Processo (Gane-Sarson)",
+        "gs-entity": "Entidade externa (Gane-Sarson)",
+        "gs-store": "Depósito de dados (Gane-Sarson)"
+      },
+      "vsm": {
+        "title": "Fluxo de valor",
+        "process": "Processo",
+        "inventory": "Estoque",
+        "factory": "Fornecedor / cliente",
+        "truck": "Remessa",
+        "supermarket": "Supermercado",
+        "kaizen": "Explosão kaizen",
+        "operator": "Operador",
+        "timeline": "Linha do tempo"
+      },
+      "ai": {
+        "title": "Agentes de IA",
+        "agent": "Agente",
+        "model": "Modelo",
+        "memory": "Memória",
+        "prompt": "Prompt",
+        "tool": "Ferramenta",
+        "vector-store": "Banco vetorial"
       }
+    },
+    "icons": {
+      "title": "Ícones e logos",
+      "search": "Buscar formas, ícones e logos",
+      "loading": "Carregando ícones…",
+      "empty": "Nenhum ícone ou logo com esse nome",
+      "failed": "Os ícones não carregaram"
     },
     "swimlane": {
       "direction": "Linhas ou colunas",
@@ -1806,6 +1841,8 @@
       "removeLane": "Remover última raia"
     },
     "style": {
+      "color": "Cor",
+      "brandColor": "Cor da marca",
       "valignLabel": "Alinhamento vertical",
       "fill": "Preenchimento",
       "stroke": "Borda",

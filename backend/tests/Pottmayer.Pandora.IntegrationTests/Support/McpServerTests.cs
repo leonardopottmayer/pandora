@@ -389,6 +389,40 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_adds_an_icon_and_a_logo_and_an_unknown_name_gets_a_hint()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W4" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "icon", icon = "lucide:server", key = "api", x = 0, y = 0, text = "API" },
+                new { type = "icon", icon = "simple:postgresql", key = "db", x = 200, y = 0, w = 96, text = "Orders" },
+                new { type = "connector", from = new { item = "api" }, to = new { item = "db" } },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()!).ToList();
+
+        var items = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId }))
+            .StructuredContent!.Value.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
+        Assert.Equal("lucide:server", items[ids[0]].GetProperty("icon").GetString());
+        Assert.Equal("API", items[ids[0]].GetProperty("plainText").GetString());
+        Assert.Equal("#4169E1", items[ids[1]].GetProperty("fill").GetString());
+        Assert.Equal(96, items[ids[1]].GetProperty("h").GetDouble());
+
+        var wrong = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["items"] = new object[] { new { type = "icon", icon = "simple:postgres", x = 0, y = 0 } },
+        });
+        Assert.True(wrong.IsError);
+        Assert.Contains("simple:postgresql", Assert.IsType<TextContentBlock>(Assert.Single(wrong.Content)).Text);
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");
@@ -583,7 +617,7 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
         Assert.NotEqual(true, libraries.IsError);
         var byName = libraries.StructuredContent!.Value.GetProperty("libraries").EnumerateArray()
             .ToDictionary(l => l.GetProperty("name").GetString()!, l => l.GetProperty("shapes"));
-        Assert.Equal(["basic", "flowchart", "org", "mindmap", "bpmn", "uml", "er"], byName.Keys);
+        Assert.Equal(["basic", "flowchart", "org", "mindmap", "bpmn", "uml", "er", "dfd", "vsm", "ai"], byName.Keys);
         var entity = byName["er"].EnumerateArray().Single(s => s.GetProperty("name").GetString() == "er.entity");
         Assert.Equal("attributes", Assert.Single(entity.GetProperty("sections").EnumerateArray()).GetString());
         Assert.Contains("er-zero-many", libraries.StructuredContent!.Value.GetProperty("connectorEnds").EnumerateArray().Select(e => e.GetString()));

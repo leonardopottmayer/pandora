@@ -1,0 +1,458 @@
+{
+  "name": {
+    "en": "Fishbone (cause and effect)",
+    "pt-BR": "Espinha de peixe (causa e efeito)"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "head",
+        "x": 1100,
+        "y": 270,
+        "w": 220,
+        "h": 120,
+        "fill": "red",
+        "text": "The problem"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 0,
+          "y": 330
+        },
+        "to": {
+          "item": "head",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "endArrow": "triangle",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c0",
+        "x": 60,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "People"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c0",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 360,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 170,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c1",
+        "x": 380,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Methods"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c1",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 680,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 490,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c2",
+        "x": 700,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Machines"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c2",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 1000,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 810,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c3",
+        "x": 60,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Materials"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c3",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 360,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 170,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c4",
+        "x": 380,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Measurement"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c4",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 680,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 490,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c5",
+        "x": 700,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Environment"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c5",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 1000,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 810,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "A cause"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "basic.rounded",
+        "key": "head",
+        "x": 1100,
+        "y": 270,
+        "w": 220,
+        "h": 120,
+        "fill": "red",
+        "text": "O problema"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "x": 0,
+          "y": 330
+        },
+        "to": {
+          "item": "head",
+          "anchor": "left"
+        },
+        "routing": "straight",
+        "endArrow": "triangle",
+        "strokeWidth": "l"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c0",
+        "x": 60,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Pessoas"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c0",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 360,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 170,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c1",
+        "x": 380,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Métodos"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c1",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 680,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 490,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c2",
+        "x": 700,
+        "y": 40,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Máquinas"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c2",
+          "anchor": "bottom"
+        },
+        "to": {
+          "x": 1000,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 810,
+        "y": 150,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c3",
+        "x": 60,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Materiais"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c3",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 360,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 170,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c4",
+        "x": 380,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Medição"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c4",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 680,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 490,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.rectangle",
+        "key": "c5",
+        "x": 700,
+        "y": 560,
+        "w": 180,
+        "h": 60,
+        "fill": "yellow",
+        "text": "Ambiente"
+      },
+      {
+        "type": "connector",
+        "from": {
+          "item": "c5",
+          "anchor": "top"
+        },
+        "to": {
+          "x": 1000,
+          "y": 330
+        },
+        "routing": "straight",
+        "endArrow": "none",
+        "strokeWidth": "m"
+      },
+      {
+        "type": "text",
+        "x": 810,
+        "y": 460,
+        "w": 160,
+        "fontSize": "s",
+        "text": "Uma causa"
+      }
+    ]
+  }
+}

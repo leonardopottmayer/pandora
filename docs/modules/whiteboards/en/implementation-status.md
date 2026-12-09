@@ -20,6 +20,7 @@ its contract, its MCP tools and the fluidity budget measured on a 5,000-item boa
 | W1 | Free text, 16 more basic shapes, lock, fill opacity, vertical alignment, fonts, copy and paste style, sticky text that fits and sticky sizes, sizes while resizing, frame presets, board background and initial view, swapping a connector's ends, `_update_board_settings` ([Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md)) |
 | W2 | Quick add from an item's anchors, bending a connector by hand (`waypoints`), line jumps (`board.lineJumps`) |
 | W3 | Mind maps and trees: `treeParent`, `treeLayout`, `collapsed`, Tab and Enter, automatic layouts (right, both, down), branch colors, collapse with a count, reparenting by drag, subtree delete and copy, MCP tree nodes |
+| W4 | Icons and logos (`icon`: Lucide and a curated Simple Icons set, loaded on use, searched with the shapes, brand color), data flow (Yourdon and Gane-Sarson), value stream and AI-agent libraries, 7 templates (Venn, fishbone, T-chart, decision tree, concept map, data flow, cloud architecture), MCP icons with close-name hints |
 
 Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integration tests
 (`IntegrationTests/Modules/Whiteboards`, plus the MCP coverage test) and the engine's Vitest tests next to its files.

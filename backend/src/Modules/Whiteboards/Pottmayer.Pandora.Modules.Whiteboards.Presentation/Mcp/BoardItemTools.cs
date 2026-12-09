@@ -22,7 +22,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     private const string Values =
         "Coordinates are board units (x to the right, y down; about pixels at 100% zoom). "
         + "type: sticky (200x200 by default), shape or text (free text, no fill by default, 240 wide; its height follows its text). "
-        + "shape: library.name, from whiteboards_list_shape_libraries (basic, flowchart, org, mindmap, bpmn, uml, er), "
+        + "shape: library.name, from whiteboards_list_shape_libraries (basic, flowchart, org, mindmap, bpmn, uml, er, dfd, vsm, ai), "
         + "which gives each shape's default size and colors; basic.rectangle by default. "
         + "sections: a shape's other texts by key, as { \"attributes\": \"id: int\nname: string\", \"methods\": \"save()\" } "
         + "for uml.class (the list gives each shape's keys); text is its name. "
@@ -55,26 +55,31 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "right (default), both or down (org charts; the default for org shapes). collapsed: true hides a node's "
         + "descendants. Siblings keep their order across the layout (by y, or by x for down): move one past another to "
         + "reorder. In update_items an empty treeParent takes a node out of its tree; deleting a node deletes its subtree. "
+        + "type icon: a general icon or a technology logo, square (64 by default), with its label as text (under it); "
+        + "icon is lucide:<name> (Lucide's names, as lucide:server, lucide:database, lucide:user) or simple:<name> (Simple "
+        + "Icons' slugs, as simple:postgresql, simple:redis, simple:apachekafka, simple:docker; a few hundred technology "
+        + "logos); an unknown name fails and the error lists close ones. A general icon's color is stroke (black by default), "
+        + "a logo's is fill (its brand color by default; in update_items a new logo takes its own brand color). "
         + "type pen: a freehand stroke; points is a flat list x0, y0, x1, y1, ... from 0 to 1 relative to its box "
         + "(x, y, w, h all needed), stroke a color (black by default) and strokeWidth s, m or l.";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_add_items", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Adds sticky notes, shapes, connectors, frames, swimlanes, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
+    [Description("Adds sticky notes, shapes, icons, connectors, frames, swimlanes, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
         + "Give an item a key and a connector of the same call can attach to it (from: { item: \"<key>\" }), or an item join it (parent: \"<key>\"). " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsAddedDto> AddAsync(Guid boardId, NewBoardItem[] items, CancellationToken ct = default) =>
         (await sender.Send(new AddBoardItemsCommand(new AddBoardItemsInput(UserId, boardId, items)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_list_shape_libraries", ReadOnly = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Lists the shape libraries a board draws (basic, flowchart, org chart, mind map, BPMN, UML, ER): each shape's name, default size, "
+    [Description("Lists the shape libraries a board draws (basic, flowchart, org chart, mind map, BPMN, UML, ER, data flow, value stream, AI agents): each shape's name, default size, "
         + "text sections and colors; and the connector ends (UML, ER crow's feet, BPMN). Swimlanes are a type of their own (swimlane).")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
     public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; parent for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; for an icon, icon; parent for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

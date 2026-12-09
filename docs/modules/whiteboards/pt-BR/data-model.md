@@ -31,7 +31,7 @@ Os bytes das imagens ainda nunca são apagados.
 
 - `version` é a versão do formato (1); uma mudança de formato vem com uma migração na web.
 - Todo item: `id` (string única), `type`, `x`, `y`, `w`, `h` (unidades do quadro, w/h > 0), `rotation` (0 ≤ r < 360),
-  `z` (inteiro), `parent` opcional e os campos do tipo: `shape` e `sections` (forma), `from`, `to`, `routing`, `label`,
+  `z` (inteiro), `parent` opcional e os campos do tipo: `shape` e `sections` (forma), `icon` (ícone), `from`, `to`, `routing`, `label`,
   `waypoints` (conector), `title`, `order` (moldura), `direction`, `lanes` (raia), `image`, `name` (imagem), `points` (caneta),
   `text` e `style`. Conectores e grupos não têm caixa; grupos não têm `text` nem `style`, e os membros deles são os
   itens que os citam como `parent` (o MCP aceita `members` ao criar um).
@@ -41,6 +41,11 @@ Os bytes das imagens ainda nunca são apagados.
 - `locked` em qualquer item menos grupo. Conferências de `style`: `fillOpacity` 0,1 a 1, `fontSize` s / m / l / xl /
   auto, `font` sans / serif / mono / hand, `valign` top / middle / bottom; um item `text` pode ter `fill` `none`.
 - `waypoints` (conector): coordenadas do quadro `[x1, y1, x2, y2, …]`, um número par de 2 a 100 números (W2 D2).
+- Ícones (W4): `icon` é `lucide:<nome>` ou `simple:<slug>`, `w` igual a `h`, e `style` só `stroke` (ícone geral) ou
+  `fill` (logo), `fontSize`, `font`, `align`. Incluir ou trocar um pela API recusa um nome que o conjunto não tem e
+  lista até 5 parecidos; salvar o documento inteiro confere só o formato, então um nome que um conjunto futuro tirar é
+  mantido. A lista de nomes e cores de marca do backend é `Domain/IconSets/icons.json`, gerada junto com os conjuntos
+  do web por `client-web/scripts/build-board-icons.mjs`.
 - Árvores (W3): `treeParent` (um item post-it, forma ou texto, também um desses três; sem ciclos), `treeLayout` só na
   raiz (`right`, `both`, `down`) e `collapsed` (booleano, guardado só quando verdadeiro). As linhas dos ramos não são
   itens. O `child` do catálogo de formas diz a forma que um nó novo daquela forma recebe (`mindmap.root` →

@@ -8,7 +8,7 @@ import { BASIC_SHAPES } from '../engine/shapes/basic'
 import { SHORTCUTS } from '../engine/shortcuts'
 import { ShapeIcon } from './ShapeIcon'
 import { shapeLabel } from '../lib/shapeLabel'
-import { PoolIcon, ShapesPanel } from './ShapesPanel'
+import { IconGlyph, PoolIcon, ShapesPanel } from './ShapesPanel'
 
 interface Props {
   tool: ToolName
@@ -24,6 +24,9 @@ interface Props {
 
 /** The basic shapes on the bar; the others are in the shapes panel with every library. */
 const BAR_SHAPES = BASIC_SHAPES.slice(0, 5)
+
+/** An icon's name (W4), not a shape's. */
+const isIcon = (name: string) => name.startsWith('lucide:') || name.startsWith('simple:')
 
 /** A tool's label with its key, when it has one. */
 const withKey = (label: string, tool: string, shape?: string) => {
@@ -46,6 +49,7 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages, frame
     setRecent(name)
     setMore(false)
     if (name === 'swimlane') onTool('swimlane')
+    else if (isIcon(name)) onTool('icon', name)
     else onTool('shape', name)
   }
 
@@ -103,14 +107,15 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages, frame
         ),
       )}
       {recent === 'swimlane' && button('recent', t('whiteboards.tools.swimlane'), <PoolIcon />, tool === 'swimlane', () => onTool('swimlane'))}
-      {recent && recent !== 'swimlane' &&
+      {recent && isIcon(recent) && button('recent', recent.slice(recent.indexOf(':') + 1), <IconGlyph icon={recent} />, tool === 'icon', () => onTool('icon', recent))}
+      {recent && recent !== 'swimlane' && !isIcon(recent) &&
         button('recent', shapeLabel(t, recent), <ShapeIcon shape={recent} />, tool === 'shape' && shape === recent, () => onTool('shape', recent))}
       <Popover
         open={more}
         onOpenChange={setMore}
         trigger="click"
         placement="rightTop"
-        content={<ShapesPanel onShape={pick} onSwimlane={() => pick('swimlane')} />}
+        content={<ShapesPanel onShape={pick} onSwimlane={() => pick('swimlane')} onIcon={pick} />}
       >
         <Tooltip title={t('whiteboards.tools.moreShapes')} placement="right" open={more ? false : undefined}>
           <Button type="text" icon={<AppstoreOutlined />} aria-label={t('whiteboards.tools.moreShapes')} />

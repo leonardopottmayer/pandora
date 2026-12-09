@@ -1,0 +1,140 @@
+{
+  "name": {
+    "en": "Decision tree",
+    "pt-BR": "Árvore de decisão"
+  },
+  "items": {
+    "en": [
+      {
+        "type": "shape",
+        "shape": "flowchart.decision",
+        "key": "d",
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 130,
+        "fill": "yellow",
+        "treeLayout": "right",
+        "text": "Launch now?"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "a",
+        "treeParent": "d",
+        "w": 170,
+        "h": 80,
+        "fill": "blue",
+        "text": "Launch now"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "b",
+        "treeParent": "d",
+        "w": 170,
+        "h": 80,
+        "fill": "blue",
+        "text": "Wait a month"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "a1",
+        "treeParent": "a",
+        "text": "Users love it (60%)",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "a2",
+        "treeParent": "a",
+        "text": "Bugs hurt it (40%)",
+        "fill": "red"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "b1",
+        "treeParent": "b",
+        "text": "Polished launch (80%)",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "b2",
+        "treeParent": "b",
+        "text": "A rival ships first (20%)",
+        "fill": "red"
+      }
+    ],
+    "pt-BR": [
+      {
+        "type": "shape",
+        "shape": "flowchart.decision",
+        "key": "d",
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 130,
+        "fill": "yellow",
+        "treeLayout": "right",
+        "text": "Lançar agora?"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "a",
+        "treeParent": "d",
+        "w": 170,
+        "h": 80,
+        "fill": "blue",
+        "text": "Lançar agora"
+      },
+      {
+        "type": "shape",
+        "shape": "basic.ellipse",
+        "key": "b",
+        "treeParent": "d",
+        "w": 170,
+        "h": 80,
+        "fill": "blue",
+        "text": "Esperar um mês"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "a1",
+        "treeParent": "a",
+        "text": "Usuários adoram (60%)",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "a2",
+        "treeParent": "a",
+        "text": "Bugs atrapalham (40%)",
+        "fill": "red"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "b1",
+        "treeParent": "b",
+        "text": "Lançamento redondo (80%)",
+        "fill": "green"
+      },
+      {
+        "type": "shape",
+        "shape": "flowchart.terminator",
+        "key": "b2",
+        "treeParent": "b",
+        "text": "Um rival lança antes (20%)",
+        "fill": "red"
+      }
+    ]
+  }
+}

@@ -1725,7 +1725,6 @@
       "chevron": "Chevron"
     },
     "libraries": {
-      "search": "Search shapes",
       "basic": {"title": "Basic"},
       "flowchart": {
         "title": "Flowchart",
@@ -1798,7 +1797,43 @@
         "relationship": "Relationship",
         "attribute": "Attribute",
         "key-attribute": "Key attribute"
+      },
+      "dfd": {
+        "title": "Data flow",
+        "process": "Process (Yourdon)",
+        "entity": "External entity",
+        "store": "Data store",
+        "gs-process": "Process (Gane-Sarson)",
+        "gs-entity": "External entity (Gane-Sarson)",
+        "gs-store": "Data store (Gane-Sarson)"
+      },
+      "vsm": {
+        "title": "Value stream",
+        "process": "Process",
+        "inventory": "Inventory",
+        "factory": "Supplier / customer",
+        "truck": "Shipment",
+        "supermarket": "Supermarket",
+        "kaizen": "Kaizen burst",
+        "operator": "Operator",
+        "timeline": "Timeline"
+      },
+      "ai": {
+        "title": "AI agents",
+        "agent": "Agent",
+        "model": "Model",
+        "memory": "Memory",
+        "prompt": "Prompt",
+        "tool": "Tool",
+        "vector-store": "Vector store"
       }
+    },
+    "icons": {
+      "title": "Icons and logos",
+      "search": "Search shapes, icons and logos",
+      "loading": "Loading icons…",
+      "empty": "No icon or logo by that name",
+      "failed": "The icons could not load"
     },
     "swimlane": {
       "direction": "Rows or columns",
@@ -1806,6 +1841,8 @@
       "removeLane": "Remove last lane"
     },
     "style": {
+      "color": "Color",
+      "brandColor": "Brand color",
       "valignLabel": "Vertical alignment",
       "fill": "Fill",
       "stroke": "Border",
