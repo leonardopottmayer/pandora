@@ -6,22 +6,28 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
-/// An item to add: a sticky note, a shape or a connector. Text (and a connector's label) is a plain string or rich-text
-/// blocks (<see cref="BoardText"/>). <paramref name="Key"/> names the item within one add call, so a connector of the
-/// same call can attach to it before it has an id.
+/// An item to add: a sticky note, a shape, a connector, a frame or a group. Text (and a connector's label) is a plain
+/// string or rich-text blocks (<see cref="BoardText"/>). <paramref name="Key"/> names the item within one add call, so a
+/// connector's end or another item's <paramref name="Parent"/> of the same call can name it before it has an id.
+/// <paramref name="Members"/> puts items already on the board into a new group.
 /// </summary>
 public sealed record NewBoardItem(
     string Type, string? Shape = null, double? X = null, double? Y = null, double? W = null, double? H = null,
     JsonNode? Text = null, string? Fill = null, string? Stroke = null, string? Align = null, string? Key = null,
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
-    string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null);
+    string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
+    string? Title = null, string? Parent = null, double? Order = null, IReadOnlyList<string>? Members = null);
 
-/// <summary>Fields to change on one item; null leaves a field as it is.</summary>
+/// <summary>
+/// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
+/// group; an empty string takes it out.
+/// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
     JsonNode? Text = null, string? Fill = null, string? Stroke = null, string? Shape = null, string? Align = null,
     ConnectorEnd? From = null, ConnectorEnd? To = null, string? Routing = null, JsonNode? Label = null,
-    string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null);
+    string? StrokeWidth = null, string? Dash = null, string? StartArrow = null, string? EndArrow = null,
+    string? Title = null, string? Parent = null, double? Order = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -58,12 +64,33 @@ public static partial class BoardItems
                 return Fail<IReadOnlyList<string>>($"key {key} must be non-empty and used once per call");
         }
 
+        var frames = items.OfType<JsonObject>().Count(BoardContainers.IsFrame);
         for (var i = 0; i < newItems.Count; i++)
         {
             var n = newItems[i];
-            var built = n.Type == BoardConnectors.Type ? NewConnector(n, ids[i], ++z, keys) : NewBox(n, ids[i], ++z);
+            if (n.Members is not null && n.Type != BoardContainers.Group)
+                return Fail<IReadOnlyList<string>>("members are for groups");
+            var built = n.Type switch
+            {
+                BoardConnectors.Type => NewConnector(n, ids[i], ++z, keys),
+                BoardContainers.Frame => NewFrame(n, ids[i], ++z, ++frames),
+                BoardContainers.Group => NewGroup(n, ids[i], ++z),
+                _ => NewBox(n, ids[i], ++z),
+            };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
             var item = built.Value!;
+            if (n.Parent is { } parent) item["parent"] = keys.GetValueOrDefault(parent, parent);
+            if (n.Members is { Count: > 0 } members)
+            {
+                var byId = ById(document);
+                foreach (var member in members)
+                {
+                    if (!byId.TryGetValue(member, out var existing))
+                        return Result<IReadOnlyList<string>>.Failure([BoardErrors.ItemNotFound(member)]);
+                    existing["parent"] = ids[i];
+                }
+            }
+
             var problem = CheckKnownFields(item);
             if (problem is not null) return Result<IReadOnlyList<string>>.Failure([problem]);
             items.Add(item);
@@ -75,7 +102,8 @@ public static partial class BoardItems
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
         if (n.Type is not (Sticky or Shape))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape or connector");
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, connector, frame or group");
+        if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
             return Fail<JsonObject>("from, to, routing, label, strokeWidth, dash and arrows are for connectors");
@@ -106,6 +134,36 @@ public static partial class BoardItems
         };
         if (!sticky) item["shape"] = n.Shape ?? "basic.rectangle";
         return Result<JsonObject>.Success(item);
+    }
+
+    private static Result<JsonObject> NewFrame(NewBoardItem n, string id, double z, int number)
+    {
+        if (n.X is not { } x || n.Y is not { } y) return Fail<JsonObject>("a frame needs x and y");
+        if (n.Shape is not null || n.Text is not null || n.Stroke is not null || n.Align is not null || n.From is not null
+            || n.To is not null || n.Label is not null)
+            return Fail<JsonObject>("a frame has a title, a fill and an order; it holds items through their parent");
+        var item = new JsonObject
+        {
+            ["id"] = id,
+            ["type"] = BoardContainers.Frame,
+            ["x"] = x,
+            ["y"] = y,
+            ["w"] = n.W ?? 800,
+            ["h"] = n.H ?? 600,
+            ["rotation"] = 0,
+            ["z"] = z,
+            ["title"] = n.Title ?? $"Frame {number}",
+            ["style"] = new JsonObject { ["fill"] = n.Fill ?? "white" },
+        };
+        if (n.Order is { } order) item["order"] = order;
+        return Result<JsonObject>.Success(item);
+    }
+
+    private static Result<JsonObject> NewGroup(NewBoardItem n, string id, double z)
+    {
+        if (n with { Type = BoardContainers.Group, Key = null, Parent = null, Members = null } != new NewBoardItem(BoardContainers.Group))
+            return Fail<JsonObject>("a group has only a key, a parent and members: items name it as their parent, or it names them");
+        return Result<JsonObject>.Success(new JsonObject { ["id"] = id, ["type"] = BoardContainers.Group, ["z"] = z });
     }
 
     private static Result<JsonObject> NewConnector(NewBoardItem n, string id, double z, Dictionary<string, string> keys)
@@ -153,8 +211,16 @@ public static partial class BoardItems
         foreach (var c in changes)
         {
             if (!byId.TryGetValue(c.Id, out var item)) return BoardErrors.ItemNotFound(c.Id);
-            var problem = BoardConnectors.IsConnector(item) ? UpdateConnector(item, c) : UpdateBox(item, c);
+            var problem = BoardContainers.IsGroup(item) ? UpdateGroup(c)
+                : BoardConnectors.IsConnector(item) ? UpdateConnector(item, c)
+                : UpdateBox(item, c, byId);
             if (problem is not null) return problem;
+            if (c.Parent is { } parent)
+            {
+                if (parent.Length == 0) item.Remove("parent");
+                else item["parent"] = parent;
+            }
+
             problem = CheckKnownFields(item);
             if (problem is not null) return problem;
         }
@@ -162,9 +228,35 @@ public static partial class BoardItems
         return null;
     }
 
-    private static Error? UpdateBox(JsonObject item, BoardItemChange c)
+    private static Error? UpdateGroup(BoardItemChange c) =>
+        c with { Parent = null } == new BoardItemChange(c.Id)
+            ? null
+            : BoardErrors.InvalidItem($"{c.Id} is a group: change its parent, or its members");
+
+    private static Error? UpdateBox(JsonObject item, BoardItemChange c, IReadOnlyDictionary<string, JsonObject> byId)
     {
         var type = BoardDocument.AsString(item["type"]);
+        var frame = type == BoardContainers.Frame;
+        if ((c.Title is not null || c.Order is not null) && !frame) return BoardErrors.InvalidItem($"{c.Id} is not a frame");
+        if (frame && (c.Rotation is not null || c.Text is not null || c.Align is not null))
+            return BoardErrors.InvalidItem($"{c.Id} is a frame: change its box, title, fill or order");
+        // A frame carries what is in it (Q4 D2: members keep board coordinates).
+        if (frame)
+        {
+            var dx = c.X is { } toX && BoardDocument.IsNumber(item["x"], out var fromX) ? toX - fromX : 0;
+            var dy = c.Y is { } toY && BoardDocument.IsNumber(item["y"], out var fromY) ? toY - fromY : 0;
+            if (dx != 0 || dy != 0)
+                foreach (var member in BoardContainers.Descendants(byId, [c.Id])) Shift(byId[member], dx, dy);
+            if (c.Title is not null)
+            {
+                if (c.Title.Length > BoardContainers.MaxTitleLength)
+                    return BoardErrors.InvalidItem($"{c.Id}: title must be at most {BoardContainers.MaxTitleLength} characters");
+                item["title"] = c.Title;
+            }
+
+            if (c.Order is { } order) item["order"] = order;
+        }
+
         if (c.From is not null || c.To is not null || c.Routing is not null || c.Label is not null || c.StrokeWidth is not null
             || c.Dash is not null || c.StartArrow is not null || c.EndArrow is not null)
             return BoardErrors.InvalidItem($"{c.Id} is not a connector");
@@ -210,6 +302,26 @@ public static partial class BoardItems
         return null;
     }
 
+    /// <summary>Moves an item with a box, or a connector's free ends; a group moves through its members.</summary>
+    internal static void Shift(JsonObject item, double dx, double dy)
+    {
+        if (BoardConnectors.IsConnector(item))
+        {
+            foreach (var side in new[] { "from", "to" })
+                if (item[side] is JsonObject end && end["item"] is null
+                    && BoardDocument.IsNumber(end["x"], out var x) && BoardDocument.IsNumber(end["y"], out var y))
+                {
+                    end["x"] = x + dx;
+                    end["y"] = y + dy;
+                }
+
+            return;
+        }
+
+        if (BoardDocument.IsNumber(item["x"], out var ix)) item["x"] = ix + dx;
+        if (BoardDocument.IsNumber(item["y"], out var iy)) item["y"] = iy + dy;
+    }
+
     private static void SetStyle(JsonObject item, params (string Field, string? Value)[] fields)
     {
         if (fields.All(f => f.Value is null)) return;
@@ -218,7 +330,10 @@ public static partial class BoardItems
             if (value is not null) style[field] = value;
     }
 
-    /// <summary>Removes the items, and the connectors attached to any of them (spec Q3 D3); returns every id removed.</summary>
+    /// <summary>
+    /// Removes the items, what frames and groups among them hold (Q4 D4), and the connectors attached to any of those
+    /// (Q3 D3); returns every id removed. A group left without members goes too.
+    /// </summary>
     public static Result<IReadOnlyList<string>> Delete(JsonObject document, IReadOnlyList<string> ids)
     {
         var items = BoardDocument.Items(document);
@@ -227,9 +342,20 @@ public static partial class BoardItems
             if (!byId.ContainsKey(id)) return Result<IReadOnlyList<string>>.Failure([BoardErrors.ItemNotFound(id)]);
 
         var gone = new HashSet<string>(ids, StringComparer.Ordinal);
+        gone.UnionWith(BoardContainers.Descendants(byId, ids));
         foreach (var (id, item) in byId)
             if (BoardConnectors.IsConnector(item) && (AttachedTo(item["from"], gone) || AttachedTo(item["to"], gone)))
                 gone.Add(id);
+        // Groups emptied by the removal go too, and their own groups after them.
+        for (var emptied = true; emptied;)
+        {
+            emptied = false;
+            var left = byId.Values.Where(i => !gone.Contains(BoardDocument.AsString(i["id"])!))
+                .Select(BoardContainers.ParentOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            foreach (var (id, item) in byId)
+                if (BoardContainers.IsGroup(item) && !gone.Contains(id) && !left.Contains(id)) emptied = gone.Add(id);
+        }
+
         foreach (var id in gone) items.Remove(byId[id]);
         return Result<IReadOnlyList<string>>.Success([.. gone]);
     }
@@ -240,12 +366,13 @@ public static partial class BoardItems
     private static Error? CheckKnownFields(JsonObject item)
     {
         var id = BoardDocument.AsString(item["id"]);
-        foreach (var field in BoardConnectors.IsConnector(item) ? Array.Empty<string>() : ["w", "h"])
+        foreach (var field in BoardConnectors.IsConnector(item) || BoardContainers.IsGroup(item) ? Array.Empty<string>() : ["w", "h"])
             if (!BoardDocument.IsNumber(item[field], out var size) || size <= 0)
                 return BoardErrors.InvalidItem($"{id}: {field} must be positive");
         if (item["style"] is JsonObject style)
             foreach (var field in new[] { "fill", "stroke" })
-                if (style[field] is { } color && !IsColor(BoardDocument.AsString(color)))
+                if (style[field] is { } color && !IsColor(BoardDocument.AsString(color))
+                    && !(field == "fill" && BoardContainers.IsFrame(item) && BoardDocument.AsString(color) == "none"))
                     return BoardErrors.InvalidItem($"{id}: {field} must be a palette color or #rrggbb");
         if (item["style"]?["align"] is { } align && !Alignments.Contains(BoardDocument.AsString(align)))
             return BoardErrors.InvalidItem($"{id}: align must be left, center or right");

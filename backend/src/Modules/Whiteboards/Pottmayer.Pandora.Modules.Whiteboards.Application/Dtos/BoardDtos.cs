@@ -45,4 +45,5 @@ public sealed record BoardItemsTextDto(Guid BoardId, string Name, int Version, I
 public sealed record BoardItemTextDto(
     string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
-    JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null);
+    JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
+    double? Order = null);

@@ -30,7 +30,20 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
 
     private static BoardItemTextDto Dto(JsonObject item)
     {
+        var dto = Own(item);
+        return dto with
+        {
+            Parent = BoardContainers.ParentOf(item),
+            Title = item["title"] is { } title ? Text(title) : null,
+            Order = item["order"] is { } order ? Number(order) : null,
+        };
+    }
+
+    private static BoardItemTextDto Own(JsonObject item)
+    {
         var id = Text(item["id"]);
+        if (BoardContainers.IsGroup(item))
+            return new BoardItemTextDto(id, BoardContainers.Group, null, null, null, null, null, null, null, string.Empty, null, null);
         if (BoardConnectors.IsConnector(item))
             return new BoardItemTextDto(id, BoardConnectors.Type, null, null, null, null, null, null, null, string.Empty,
                 null, null, item["from"]?.DeepClone(), item["to"]?.DeepClone(),

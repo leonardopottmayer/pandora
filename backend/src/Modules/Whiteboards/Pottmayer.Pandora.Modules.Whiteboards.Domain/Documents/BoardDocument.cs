@@ -9,8 +9,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// The board document (format version 1, spec §4): <c>{ "version": 1, "items": [...] }</c>. The backend checks only
-/// the fields every item has, the shared <c>text</c> slot (<see cref="BoardText"/>) and connectors
-/// (<see cref="BoardConnectors"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
+/// the fields every item has, the shared <c>text</c> slot (<see cref="BoardText"/>), connectors
+/// (<see cref="BoardConnectors"/>) and frames and groups (<see cref="BoardContainers"/>), so items of types it does not know (a newer web, a future plugin) pass untouched.
 /// </summary>
 public static class BoardDocument
 {
@@ -48,6 +48,7 @@ public static class BoardDocument
         if (items.Count > MaxItems) return BoardErrors.InvalidDocument($"it has more than {MaxItems} items");
 
         var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        var byId = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         var connectors = new List<(int Index, JsonObject Item)>();
         for (var i = 0; i < items.Count; i++)
         {
@@ -58,11 +59,12 @@ public static class BoardDocument
             var type = AsString(item["type"]);
             if (string.IsNullOrEmpty(type)) return BoardErrors.InvalidDocument($"items[{i}].type must be a non-empty string");
             types[id] = type;
-            // A connector has no place of its own: its ends say where it goes, once every id is known.
-            if (type == BoardConnectors.Type)
+            byId[id] = item;
+            // A connector and a group have no place of their own: their ends or members say where they go.
+            if (type is BoardConnectors.Type or BoardContainers.Group)
             {
                 if (!IsNumber(item["z"], out _)) return BoardErrors.InvalidDocument($"items[{i}].z must be a number");
-                connectors.Add((i, item));
+                if (type == BoardConnectors.Type) connectors.Add((i, item));
                 continue;
             }
 
@@ -73,11 +75,15 @@ public static class BoardDocument
                     return BoardErrors.InvalidDocument($"items[{i}].{field} must be positive");
             if (item["text"] is { } text && BoardText.Check(text) is { } problem)
                 return BoardErrors.InvalidDocument($"items[{i}].text: {problem}");
+            if (type == BoardContainers.Frame && BoardContainers.CheckFrame(item) is { } frameProblem)
+                return BoardErrors.InvalidDocument($"items[{i}] (frame {id}) {frameProblem}");
         }
 
         foreach (var (i, connector) in connectors)
             if (BoardConnectors.Check(connector, types) is { } problem)
                 return BoardErrors.InvalidDocument($"items[{i}] (connector {AsString(connector["id"])}) {problem}");
+
+        if (BoardContainers.CheckParents(byId) is { } parentProblem) return BoardErrors.InvalidDocument(parentProblem);
 
         return Encoding.UTF8.GetByteCount(Serialize(document)) > MaxBytes
             ? BoardErrors.InvalidDocument($"it is larger than {MaxBytes / 1024 / 1024} MB")

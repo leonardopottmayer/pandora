@@ -74,6 +74,33 @@ To draw shapes and the arrows between them in one call, give the shapes a `key` 
 
 Deleting an item also deletes the connectors attached to it; `whiteboards_delete_items` returns every id removed.
 
+## Frames and groups
+
+A **frame** is a titled box drawn under everything else (`type: "frame"`, 800x600 by default, `title`, `fill`
+a color or `none`, never rotated). A **group** holds items so they move and delete as one (`type: "group"`, no
+`x`, `y`, `w` or `h`: its members make it). An item is in a frame or group by its `parent`: the frame's or group's
+id, or a `key` of the same call. Positions stay board coordinates: put an item inside a frame's box to have it look
+inside.
+
+```json
+[
+  { "type": "frame", "x": 0, "y": 0, "w": 760, "h": 300, "title": "This week", "key": "week" },
+  { "type": "sticky", "x": 40, "y": 60, "text": "Mon", "parent": "week" },
+  { "type": "sticky", "x": 280, "y": 60, "text": "Tue", "parent": "week" },
+  { "type": "sticky", "x": 520, "y": 60, "text": "Wed", "parent": "week" }
+]
+```
+
+- Group items already on the board: add `{ "type": "group", "members": ["<id>", "<id>"] }`. New items join a group
+  of the same call by `parent: "<key>"`. A group needs at least one member. In `whiteboards_update_items`, `parent`
+  moves an item into a frame or group, and an empty `parent` takes it out.
+- Moving a frame (`x`, `y` in `whiteboards_update_items`) moves what it holds.
+- Deleting a frame or group deletes what it holds, and their connectors.
+- A frame has no parent; a connector's parent can only be a group.
+
+`whiteboards_align_items` lines items up by their boxes (`left`, `center`, `right`, `top`, `middle`, `bottom`) or
+spaces them evenly (`distribute-horizontally`, `distribute-vertically`, three or more; the first and last stay).
+
 ## Laying out neatly
 
 - Leave a gap of **40** between items. A row of stickies: `x = 0, 240, 480…`, same `y`.

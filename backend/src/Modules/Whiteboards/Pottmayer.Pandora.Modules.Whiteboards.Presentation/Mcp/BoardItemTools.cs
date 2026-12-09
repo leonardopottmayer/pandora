@@ -2,6 +2,7 @@ using System.ComponentModel;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.AddBoardItems;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.AlignBoardItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoardItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.UpdateBoardItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
@@ -29,25 +30,37 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "type connector: no x, y, w or h; from and to are each { item, anchor } (anchor auto, top, right, bottom, "
         + "left) or a free point { x, y }; routing straight, curved or elbow; label is text like the above; stroke, "
         + "strokeWidth (s, m, l), dash (solid, dashed, dotted), startArrow and endArrow (none, arrow, triangle, circle, "
-        + "diamond).";
+        + "diamond). "
+        + "type frame: a titled box (800x600 by default) drawn under everything, with title and fill (a color or none); "
+        + "type group: no x, y, w or h, its members make it; members lists items already on the board to put in it. An item joins a frame or group with parent (its id, or a "
+        + "key of the same call); in update_items an empty parent takes it out. Positions stay board coordinates; moving "
+        + "a frame moves what it holds. A frame has no parent; a connector's parent can only be a group.";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_add_items", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Adds sticky notes, shapes and connectors to a whiteboard, on top of what is there; returns their ids in the order sent. "
-        + "Give an item a key and a connector of the same call can attach to it: from: { item: \"<key>\" }. " + Values)]
+    [Description("Adds sticky notes, shapes, connectors, frames and groups to a whiteboard, on top of what is there; returns their ids in the order sent. "
+        + "Give an item a key and a connector of the same call can attach to it (from: { item: \"<key>\" }), or an item join it (parent: \"<key>\"). " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsAddedDto> AddAsync(Guid boardId, NewBoardItem[] items, CancellationToken ct = default) =>
         (await sender.Send(new AddBoardItemsCommand(new AddBoardItemsInput(UserId, boardId, items)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape or align; for a connector, from, to, routing, label (empty removes it) and its line. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape or align; for a connector, from, to, routing, label (empty removes it) and its line; for a frame, its title; parent for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();
 
+    [McpServerTool(Name = "whiteboards_align_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lines items of a whiteboard up by their boxes: left, center, right, top, middle or bottom (two or more items); "
+        + "or spaces them evenly: distribute-horizontally or distribute-vertically (three or more; the first and last stay). "
+        + "A frame or group moves with what it holds. Connectors follow their ends and cannot be aligned.")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
+    public async Task<BoardVersionDto> AlignAsync(Guid boardId, string[] ids, string how, CancellationToken ct = default) =>
+        (await sender.Send(new AlignBoardItemsCommand(new AlignBoardItemsInput(UserId, boardId, ids, how)), ct)).Unwrap();
+
     [McpServerTool(Name = "whiteboards_delete_items", Destructive = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Removes items from a whiteboard by id, and the connectors attached to them; returns every id removed.")]
+    [Description("Removes items from a whiteboard by id, what removed frames and groups hold, and the connectors attached to any of them; returns every id removed.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsDeletedDto> DeleteAsync(Guid boardId, string[] ids, CancellationToken ct = default) =>
         (await sender.Send(new DeleteBoardItemsCommand(new DeleteBoardItemsInput(UserId, boardId, ids)), ct)).Unwrap();
