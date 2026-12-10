@@ -4,4 +4,5 @@ export const whiteboardKeys = {
   board: (id: string) => [...whiteboardKeys.all, 'board', id] as const,
   templates: () => [...whiteboardKeys.all, 'templates'] as const,
   picture: (id: string, at: string | null) => [...whiteboardKeys.all, 'picture', id, at] as const,
+  versions: (id: string) => [...whiteboardKeys.all, 'versions', id] as const,
 }

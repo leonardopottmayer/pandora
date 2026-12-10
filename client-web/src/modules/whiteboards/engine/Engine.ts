@@ -138,9 +138,13 @@ export class Engine {
   private readonly container: HTMLElement
   private readonly host: EngineHost
 
-  constructor(container: HTMLElement, host: EngineHost, document: BoardDocument) {
+  /** A board looked at, not edited (an earlier version, W8): the pointer pans, links work, nothing changes it. */
+  readonly readOnly: boolean
+
+  constructor(container: HTMLElement, host: EngineHost, document: BoardDocument, options: { readOnly?: boolean } = {}) {
     this.container = container
     this.host = host
+    this.readOnly = !!options.readOnly
     registerBuiltins()
     const { items, ...extras } = parseDocument(document)
     this.extras = extras
@@ -181,7 +185,7 @@ export class Engine {
     })
     on('drop', (e) => {
       const files = imageFiles(e.dataTransfer?.files)
-      if (!files.length) return
+      if (!files.length || this.readOnly) return
       e.preventDefault()
       this.uploadImages(files, this.view.toBoard(this.local(e)))
     })
@@ -997,7 +1001,7 @@ export class Engine {
       const href = this.linkAt(board, screen)
       if (href) return this.follow(href)
     }
-    if (e.button === 1 || this.spaceDown) {
+    if (e.button === 1 || this.spaceDown || this.readOnly) {
       this.gesture = { kind: 'pan', last: screen }
       this.updateCursor()
       return
@@ -1289,7 +1293,7 @@ export class Engine {
   }
 
   private onDoubleClick(e: MouseEvent) {
-    if (this.tool !== 'select') return
+    if (this.tool !== 'select' || this.readOnly) return
     // On a bend of the selected connector: take it out (W2).
     const [only] = this.selection.size === 1 ? this.selected() : []
     const bend = only ? this.bendHandleAt(only, this.local(e)) : null
@@ -1325,11 +1329,11 @@ export class Engine {
     e.clipboardData.setData(CLIPBOARD_TYPE, serialize(items))
     e.clipboardData.setData('text/plain', textOf(items))
     e.preventDefault()
-    if (cut) this.deleteSelection()
+    if (cut && !this.readOnly) this.deleteSelection()
   }
 
   private onPaste(e: ClipboardEvent) {
-    if (!e.clipboardData) return
+    if (!e.clipboardData || this.readOnly) return
     e.preventDefault()
     // Image files first: a screenshot or a file copied elsewhere (spec Q5).
     const files = imageFiles(e.clipboardData.files)
@@ -1387,6 +1391,8 @@ export class Engine {
       e.preventDefault()
       return
     }
+    // Read-only: select all (to copy), find and Back; nothing that changes the board.
+    if (this.readOnly && !(mod && (key.toLowerCase() === 'a' || key.toLowerCase() === 'f')) && !(e.altKey && key === 'ArrowLeft')) return
     if (mod && e.altKey && (e.code === 'KeyC' || e.code === 'KeyV')) {
       if (e.code === 'KeyC') this.copyStyle()
       else this.pasteStyle()
@@ -2059,6 +2065,7 @@ export class Engine {
     let cursor = 'default'
     if (this.gesture?.kind === 'pan') cursor = 'grabbing'
     else if (this.spaceDown) cursor = 'grab'
+    else if (this.readOnly) cursor = overLink ? 'pointer' : 'grab'
     else if (this.tool !== 'select' || this.linking) cursor = 'crosshair'
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []

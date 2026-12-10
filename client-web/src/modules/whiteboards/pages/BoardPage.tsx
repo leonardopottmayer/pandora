@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Input, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, BlockOutlined, CompassOutlined, EllipsisOutlined, PlayCircleOutlined, RedoOutlined, RollbackOutlined, SearchOutlined, SwitcherOutlined, UndoOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, BlockOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, RollbackOutlined, SearchOutlined, SwitcherOutlined, UndoOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { fetchBlob } from '@/lib/api/blob'
 import { BACKUP_WARN_BYTES, buildBackup, fetchImages } from '../services/backup'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
@@ -22,8 +22,8 @@ import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { generateBoard } from '../engine/testing/generateBoard'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
 import '@fontsource/caveat/400.css'
-import type { BoardDto } from '../models'
-import { IMAGES, uploadImage, uploadPicture } from '../services/whiteboards.service'
+import type { BoardDto, BoardHistoryEntryDto } from '../models'
+import { getVersion, IMAGES, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardNameModal } from '../components/BoardNameModal'
@@ -39,6 +39,8 @@ import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { StylePanel, type GridAction } from '../components/StylePanel'
 import { RichTextEditor, type EditNext } from '../components/text/RichTextEditor'
 import { CodeEditor } from '../components/CodeEditor'
+import { HistoryPanel } from '../components/HistoryPanel'
+import { VersionPreview } from '../components/VersionPreview'
 
 interface View {
   state: EngineState
@@ -56,17 +58,23 @@ export function BoardPage() {
   const { id = '' } = useParams()
   const [params] = useSearchParams()
   const { t } = useTranslation()
-  const { data, isLoading, error } = useBoard(id)
+  const { data, isLoading, error, refetch } = useBoard(id)
+  // Bumped by a restore (W8): the editor opens again on the restored document, with a fresh undo stack.
+  const [generation, setGeneration] = useState(0)
   // A generated board to measure the budgets (spec §6); development only, never saved.
   const bench = import.meta.env.DEV ? Number(params.get('bench')) || 0 : 0
 
   if (isLoading) return <Spin className="m-auto block" />
   if (error || !data) return <Result status="404" title={t('whiteboards.board.notFound')} extra={<Link to="/whiteboards">{t('whiteboards.board.back')}</Link>} />
-  return <BoardEditor key={data.id} board={data} bench={bench} />
+  const reload = async () => {
+    await refetch()
+    setGeneration((g) => g + 1)
+  }
+  return <BoardEditor key={`${data.id}:${generation}`} board={data} bench={bench} onReload={reload} />
 }
 
-function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
-  const { t } = useTranslation()
+function BoardEditor({ board, bench, onReload }: { board: BoardDto; bench: number; onReload: () => Promise<void> }) {
+  const { t, i18n } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const { isDark } = usePreferences()
@@ -84,7 +92,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   const [exporting, setExporting] = useState(false)
   const [templating, setTemplating] = useState(false)
   // The side panel open (W5 adds the layers and the list); one at a time.
-  const [panel, setPanel] = useState<'frames' | 'layers' | 'list' | null>(null)
+  const [panel, setPanel] = useState<'frames' | 'layers' | 'list' | 'history' | null>(null)
   const framesOpen = panel === 'frames'
   const setFramesOpen = (open: boolean | ((was: boolean) => boolean)) =>
     setPanel((was) => ((typeof open === 'function' ? open(was === 'frames') : open) ? 'frames' : was === 'frames' ? null : was))
@@ -102,7 +110,11 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   // The board in the light theme, for exports and pictures: they look the same whoever makes them (spec Q6).
   const lightHost = useRef<EngineHost | null>(null)
   // The engine and that host once created, for what renders with them (the export dialog, present mode).
-  const [live, setLive] = useState<{ engine: Engine; light: EngineHost } | null>(null)
+  // `readOnly` is the host of the engine an earlier version is shown in (W8).
+  const [live, setLive] = useState<{ engine: Engine; light: EngineHost; readOnly: EngineHost } | null>(null)
+  // The earlier version shown, and its engine.
+  const [preview, setPreview] = useState<{ entry: BoardHistoryEntryDto; document: BoardDocument } | null>(null)
+  const [previewEngine, setPreviewEngine] = useState<Engine | null>(null)
 
   // The picture the web keeps of the board (spec Q6 D1): taken when idle after a save, at most once a minute, and
   // when leaving the board with one pending.
@@ -134,7 +146,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
   }, [schedulePicture])
 
   const read = useCallback(() => engine.current?.getDocument() ?? null, [])
-  const { status, changed } = useAutosave(board.id, board.version, read, !bench, onSaved)
+  const { status, changed, saveNow } = useAutosave(board.id, board.version, read, !bench, onSaved)
   const onChange = useRef(changed)
   useEffect(() => {
     onChange.current = changed
@@ -208,6 +220,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       },
     }
     lightHost.current = { ...host, color: (c) => boardColor(c, false) }
+    // An earlier version changes nothing: its engine reports no changes and opens no editor.
+    const readOnly: EngineHost = { ...host, onChange: noop, onStateChange: noop, onEditText: noop, onEditTitle: noop, uploadImage: async () => null }
     const document: BoardDocument = bench ? generateBoard(bench) : board.document
     const started = performance.now()
     created = new Engine(container.current!, host, document)
@@ -219,7 +233,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     engine.current = created
     setFrames(created.frames())
     setLayers(created.layers())
-    setLive({ engine: created, light: lightHost.current })
+    setLive({ engine: created, light: lightHost.current, readOnly })
     created.select([])
     created.focus()
     // A link to an item (W5 D2): the board opens on it, selected.
@@ -278,6 +292,46 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  /** The history panel (W8): what is typed is saved first, so the newest state is in it. */
+  function toggleHistory() {
+    if (panel !== 'history') void saveNow()
+    else setPreview(null)
+    setPanel((p) => (p === 'history' ? null : 'history'))
+  }
+
+  const versionLabel = (entry: BoardHistoryEntryDto) => {
+    const when = new Date(entry.createdAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+    return entry.name ? `${when} · ${entry.name}` : when
+  }
+
+  async function showVersion(entry: BoardHistoryEntryDto) {
+    try {
+      const version = await getVersion(board.id, entry.number)
+      setPreview({ entry, document: version.document })
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.history.loadError')))
+    }
+  }
+
+  /** Makes a version the board (W8): the board as last saved is kept first, so this can be taken back too. */
+  function restore(entry: BoardHistoryEntryDto) {
+    if (status !== 'saved') return void message.warning(t('whiteboards.history.unsaved'))
+    modal.confirm({
+      title: t('whiteboards.history.restoreTitle', { label: versionLabel(entry) }),
+      content: t('whiteboards.history.restoreHint'),
+      okText: t('whiteboards.history.restore'),
+      onOk: async () => {
+        try {
+          await restoreVersion(board.id, entry.number, savedVersion.current)
+          message.success(t('whiteboards.history.restored'))
+          await onReload()
+        } catch (err) {
+          message.error(toErrorMessage(err, t('whiteboards.history.restoreError')))
+        }
+      },
+    })
+  }
 
   /** Copies a link that opens this board on the one selected item (W5 D2). */
   function copyItemLink(itemId: string) {
@@ -452,6 +506,9 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
           <Tooltip title={t('whiteboards.list.title')}>
             <Button type={panel === 'list' ? 'primary' : 'text'} icon={<UnorderedListOutlined />} aria-label={t('whiteboards.list.title')} aria-pressed={panel === 'list'} onClick={() => setPanel((p) => (p === 'list' ? null : 'list'))} />
           </Tooltip>
+          <Tooltip title={t('whiteboards.history.title')}>
+            <Button type={panel === 'history' ? 'primary' : 'text'} icon={<HistoryOutlined />} aria-label={t('whiteboards.history.title')} aria-pressed={panel === 'history'} disabled={!!bench} onClick={toggleHistory} />
+          </Tooltip>
           <Tooltip title={t('whiteboards.layers.title')}>
             <Button type={panel === 'layers' ? 'primary' : 'text'} icon={<SwitcherOutlined />} aria-label={t('whiteboards.layers.title')} aria-pressed={panel === 'layers'} onClick={() => setPanel((p) => (p === 'layers' ? null : 'layers'))} />
           </Tooltip>
@@ -541,7 +598,34 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             frameOf={(itemId) => live.engine.frameOf(itemId)}
           />
         )}
-        {!presenting && (
+        {preview && live && (
+          <VersionPreview
+            host={live.readOnly}
+            document={preview.document}
+            label={versionLabel(preview.entry)}
+            canRestore={status === 'saved'}
+            onEngine={setPreviewEngine}
+            onRestore={() => restore(preview.entry)}
+            onBack={() => {
+              setPreview(null)
+              engine.current?.focus()
+            }}
+          >
+            {panel === 'list' && previewEngine && <ListPanel engine={previewEngine} version={0} selection={[]} onClose={() => setPanel(null)} />}
+            {finding && previewEngine && <FindBar engine={previewEngine} right={panel ? 352 : 16} onClose={() => setFinding(false)} />}
+          </VersionPreview>
+        )}
+        {panel === 'history' && !presenting && (
+          <HistoryPanel
+            boardId={board.id}
+            previewing={preview?.entry.number ?? null}
+            saved={status === 'saved'}
+            onPreview={(entry) => void showVersion(entry)}
+            onRestore={restore}
+            onClose={toggleHistory}
+          />
+        )}
+        {!presenting && !preview && (
         <>
         <BoardToolbar
           tool={state?.tool ?? 'select'}

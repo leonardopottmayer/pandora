@@ -1537,6 +1537,36 @@
       "previous": "Anterior (Shift+Enter)",
       "next": "Próximo (Enter)"
     },
+    "history": {
+      "title": "Histórico",
+      "save": "Salvar versão",
+      "name": "Dar nome",
+      "rename": "Renomear",
+      "namePlaceholder": "Antes da reforma",
+      "restore": "Restaurar",
+      "back": "Voltar ao atual",
+      "actions": "Ações da versão",
+      "empty": "Ainda não há versões anteriores. O quadro guarda uma a cada 10 minutos de edição e antes de um agente mudá-lo.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "more": "+{{count}}",
+      "less": "Menos",
+      "sources": {
+        "edit": "Edições",
+        "agent": "Antes da mudança de um agente",
+        "restore": "Antes de restaurar a nº {{number}}",
+        "named": "Salva à mão"
+      },
+      "preview": "Versão de {{label}}",
+      "previewing": "Versão de {{label}}",
+      "unsaved": "Espere o quadro salvar antes de restaurar.",
+      "restoreTitle": "Restaurar a versão de {{label}}?",
+      "restoreHint": "O quadro passa a ser essa versão. O quadro como está agora fica guardado no histórico, e dá para voltar a ele.",
+      "restored": "Versão restaurada.",
+      "restoreError": "Não foi possível restaurar a versão.",
+      "loadError": "Não foi possível abrir a versão.",
+      "saveError": "Não foi possível salvar a versão."
+    },
     "list": {
       "title": "Lista",
       "empty": "O quadro está vazio.",

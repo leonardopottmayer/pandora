@@ -4,7 +4,7 @@ import i18n from '@/i18n'
 import type { UploadedImage } from '../engine/host'
 import type { BoardDocument } from '../engine/model'
 import type { Rect } from '../engine/geometry'
-import type { BoardDto, BoardSummaryDto, BoardTemplateDto, BoardVersionDto } from '../models'
+import type { BoardDto, BoardHistoryEntryDto, BoardHistoryVersionDto, BoardSummaryDto, BoardTemplateDto, BoardVersionDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 export const IMAGES = '/api/v1.0/whiteboards/images'
@@ -91,4 +91,32 @@ export function saveContentOnExit(id: string, document: BoardDocument, version: 
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}`, 'Accept-Language': i18n.language },
     body,
   })
+}
+
+/** A board's history (W8), newest first, 100 at a time below `before`. */
+export async function listVersions(id: string, before?: number): Promise<BoardHistoryEntryDto[]> {
+  const { data } = await apiClient.get<BoardHistoryEntryDto[]>(`${BASE}/${id}/versions`, { params: { before } })
+  return data
+}
+
+export async function getVersion(id: string, number: number): Promise<BoardHistoryVersionDto> {
+  const { data } = await apiClient.get<BoardHistoryVersionDto>(`${BASE}/${id}/versions/${number}`)
+  return data
+}
+
+/** "Save version": keeps the board as last saved, with a name. */
+export async function saveVersion(id: string, name: string): Promise<BoardHistoryEntryDto> {
+  const { data } = await apiClient.post<BoardHistoryEntryDto>(`${BASE}/${id}/versions`, { name })
+  return data
+}
+
+/** Names a version; an empty name clears it. */
+export async function renameVersion(id: string, number: number, name: string): Promise<void> {
+  await apiClient.patch(`${BASE}/${id}/versions/${number}`, { name })
+}
+
+/** Makes a version the board's document if the board is still at `expectedVersion`; the board's state before is kept. */
+export async function restoreVersion(id: string, number: number, expectedVersion: number): Promise<BoardVersionDto> {
+  const { data } = await apiClient.post<BoardVersionDto>(`${BASE}/${id}/versions/${number}/restore`, { expectedVersion })
+  return data
 }

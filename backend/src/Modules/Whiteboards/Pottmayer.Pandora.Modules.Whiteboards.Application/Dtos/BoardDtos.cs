@@ -42,6 +42,25 @@ public sealed record BoardDto(
 /// <summary>The version a board's document reached after a change.</summary>
 public sealed record BoardVersionDto(int Version);
 
+/// <summary>An entry of a board's history (W8), without its document.</summary>
+public sealed record BoardHistoryEntryDto(
+    long Number, DateTimeOffset CreatedAt, string Source, long? RestoredFrom, string? Name, int ItemCount)
+{
+    public static BoardHistoryEntryDto From(BoardVersionSummary v) =>
+        new(v.Number, v.CreatedAt, v.Source, v.RestoredFrom, v.Name, v.ItemCount);
+}
+
+/// <summary>An earlier state of a board with its document.</summary>
+public sealed record BoardHistoryVersionDto(
+    long Number, DateTimeOffset CreatedAt, string Source, long? RestoredFrom, string? Name, int ItemCount, JsonElement Document)
+{
+    public static BoardHistoryVersionDto From(BoardVersion v)
+    {
+        using var document = JsonDocument.Parse(v.Document);
+        return new(v.Number, v.CreatedAt, v.Source, v.RestoredFrom, v.Name, v.ItemCount, document.RootElement.Clone());
+    }
+}
+
 /// <summary>The ids of the items added and the version the document reached.</summary>
 public sealed record BoardItemsAddedDto(IReadOnlyList<string> Ids, int Version);
 

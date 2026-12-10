@@ -11,8 +11,20 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/` (and th
 | `wbd002_board_content` | The board's document | PK `board_id` (cascade), `document` jsonb, `version` (≥ 1, +1 per save), `updated_at` |
 | `wbd003_image` | An uploaded image, the user's | `user_id`, `board_id` (where it was uploaded, nullable), `name`, `content_type`, `size_bytes`, `width`/`height` (upright, after EXIF), `storage_backend`/`storage_key` (the original), `preview_storage_backend`/`preview_storage_key` (null when the original is its own preview) |
 | `wbd004_file_blob` | Bytes of images, previews and pictures | `file_name`, `content_type`, `size_bytes`, `content` bytea; the row id is the storage key |
+| `wbd005_board_version` | Earlier states of a board's document (W8) | `board_id` (cascade), `number` (per board, unique with it), `created_at`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from` (on the state kept before a restore), `name` (≤ 80), `item_count`, `document` jsonb |
 
-Image bytes are never deleted yet.
+Image bytes are never deleted yet, so an earlier version still shows its pictures.
+
+**History (W8).** A version is a copy of `wbd002`'s document made by the database in the statement of the save that
+replaces it, so a refused save keeps nothing and a save that changes nothing keeps nothing. When:
+
+- a save from the web, when the newest version is 10 minutes old or more (or there is none);
+- a change through the MCP tools, unless a version was kept in the last minute;
+- a restore, always (`restored_from` names the version restored);
+- "Save version", with a name.
+
+After a version is kept, the unnamed versions past the 100 newest are deleted; named ones stay. Boards that existed
+before W8 start with no versions.
 
 ## The document
 

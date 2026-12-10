@@ -104,3 +104,14 @@ README.
 `dotnet build` and the module's tests, the integration tests of the module, the migration applied on the local
 database, `npm run lint`, `npm test` and `npm run build` in client-web; the history checked in the browser (light and
 dark).
+
+## Built differently
+
+- **`whiteboards_get_board` takes `historyVersion`**, not `version`: the board it returns already has a `version` (the
+  save counter), and one name for two things would mislead an agent.
+- **No index on `created_at`:** versions are read by `(board_id, number)`, and the number grows with time, so the
+  unique index serves the list and the newest-version check.
+- **The history is a side panel** like the list and the layers, not an antd Drawer, so the board stays usable beside it;
+  the preview bar is centred in the room the panel leaves.
+- **Copying from a version** works through select all (Ctrl A) and the list; the preview refuses every other key that
+  would change it.

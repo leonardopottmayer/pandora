@@ -13,14 +13,35 @@ public sealed class BoardContentRepository(IDataContextAccessor accessor)
         Set.AsNoTracking().FirstOrDefaultAsync(c => c.Id == boardId, ct);
 
     public async Task<int?> ReplaceAsync(
-        Guid boardId, int expectedVersion, string document, DateTimeOffset at, CancellationToken ct = default)
+        Guid boardId, int expectedVersion, string document, DateTimeOffset at, VersionToKeep? keep = null,
+        CancellationToken ct = default)
     {
-        // One conditional UPDATE: the version check and the write cannot be split by another save.
-        var changed = await Set.Where(c => c.Id == boardId && c.Version == expectedVersion)
-            .ExecuteUpdateAsync(s => s
-                .SetProperty(c => c.Document, document)
-                .SetProperty(c => c.Version, c => c.Version + 1)
-                .SetProperty(c => c.UpdatedAt, at), ct);
-        return changed == 1 ? expectedVersion + 1 : null;
+        // One conditional UPDATE: the version check and the write cannot be split by another save. The copy into the
+        // history, when asked, is in the same statement, so a refused save keeps nothing.
+        var saved = keep is null
+            ? DbContext.Database.SqlQuery<int>($"""
+                UPDATE whiteboards.wbd002_board_content
+                SET document = CAST({document} AS jsonb), version = version + 1, updated_at = {at}
+                WHERE board_id = {boardId} AND version = {expectedVersion}
+                RETURNING version AS "Value"
+                """)
+            : DbContext.Database.SqlQuery<int>($"""
+                WITH kept AS (
+                    INSERT INTO whiteboards.wbd005_board_version
+                        (board_id, number, created_at, source, restored_from, item_count, document)
+                    SELECT c.board_id,
+                        COALESCE((SELECT max(v.number) FROM whiteboards.wbd005_board_version v WHERE v.board_id = c.board_id), 0) + 1,
+                        {at}, CAST({keep.Source} AS varchar), CAST({keep.RestoredFrom} AS bigint), b.item_count, c.document
+                    FROM whiteboards.wbd002_board_content c
+                    JOIN whiteboards.wbd001_board b ON b.id = c.board_id
+                    WHERE c.board_id = {boardId} AND c.version = {expectedVersion}
+                        AND c.document <> CAST({document} AS jsonb)
+                    RETURNING number)
+                UPDATE whiteboards.wbd002_board_content
+                SET document = CAST({document} AS jsonb), version = version + 1, updated_at = {at}
+                WHERE board_id = {boardId} AND version = {expectedVersion}
+                RETURNING version AS "Value"
+                """);
+        return await saved.ToListAsync(ct) is [var version] ? version : null;
     }
 }

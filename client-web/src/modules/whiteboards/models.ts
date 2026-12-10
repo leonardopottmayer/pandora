@@ -32,3 +32,21 @@ export interface BoardDto extends BoardSummaryDto {
 export interface BoardVersionDto {
   version: number
 }
+
+/** How an earlier state of a board was kept (W8): web edits, before an agent's change, before a restore, by hand. */
+export type BoardHistorySource = 'edit' | 'agent' | 'restore' | 'named'
+
+/** An entry of a board's history, without its document. */
+export interface BoardHistoryEntryDto {
+  number: number
+  createdAt: string
+  source: BoardHistorySource
+  /** On the entry kept before a restore: the version that restore brought back. */
+  restoredFrom: number | null
+  name: string | null
+  itemCount: number
+}
+
+export interface BoardHistoryVersionDto extends BoardHistoryEntryDto {
+  document: BoardDocument
+}

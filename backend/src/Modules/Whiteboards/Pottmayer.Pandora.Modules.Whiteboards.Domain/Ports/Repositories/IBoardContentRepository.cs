@@ -9,7 +9,13 @@ public interface IBoardContentRepository : IStandardRepository<BoardContent, Gui
 
     /// <summary>
     /// Stores <paramref name="document"/> when the stored version is still <paramref name="expectedVersion"/>, and
-    /// returns the new version; null when another save got there first.
+    /// returns the new version; null when another save got there first. With <paramref name="keep"/>, the document it
+    /// replaces is kept as a version in the same statement, unless it equals the new one (W8).
     /// </summary>
-    Task<int?> ReplaceAsync(Guid boardId, int expectedVersion, string document, DateTimeOffset at, CancellationToken ct = default);
+    Task<int?> ReplaceAsync(
+        Guid boardId, int expectedVersion, string document, DateTimeOffset at, VersionToKeep? keep = null,
+        CancellationToken ct = default);
 }
+
+/// <summary>How the state a save replaces is recorded in the board's history.</summary>
+public sealed record VersionToKeep(string Source, long? RestoredFrom = null);

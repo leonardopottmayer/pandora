@@ -23,6 +23,7 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | W4 | Ícones e logos (`icon`: Lucide e uma seleção do Simple Icons, carregados no uso, buscados com as formas, cor da marca), bibliotecas de fluxo de dados (Yourdon e Gane-Sarson), fluxo de valor e agentes de IA, 7 modelos (Venn, espinha de peixe, prós e contras, árvore de decisão, mapa conceitual, fluxo de dados, arquitetura de nuvem), ícones pelo MCP com nomes parecidos no erro |
 | W5 | Quadros grandes: busca (Ctrl+F), o quadro como lista, links (URL ou item, `?item=`, Voltar), camadas que ocultam e travam (`board.layers`, `layer`), exportar e importar o arquivo do quadro (`.board.json` com imagens), `link`, `layer` e `layers` pelo MCP |
 | W6 | Itens estruturados: blocos de código coloridos pelo highlight.js (22 linguagens, números de linha, tema do quadro ou escuro), grades de células com rich text (cabeçalho, largura das colunas, preenchimento de célula, Tab e Enter entre células), cartões que viram com o lado salvo; campos pelo MCP em incluir e mudar |
+| W8 | Histórico de versões: pontos de restauração guardados pelo banco nos salvamentos (a cada 10 minutos de edição, antes da mudança de um agente, antes de uma restauração), versões com nome, as 100 sem nome mais novas mantidas, visualização só leitura no canvas, restaurar; `_list_versions`, `_restore_version` e `_get_board` com `historyVersion` pelo MCP (W7 pulada) |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos
@@ -34,7 +35,7 @@ arquivos.
 - **Conjuntos OData** (Q10): foram para o [projeto do OData](../../../projects/2026-12-06-odata/README.pt-BR.md),
   etapa O7.
 - **Fora de propósito:** colaboração em tempo real, comentários, votação, desenho pensado para toque, carregar
-  plugins, histórico de versões do quadro (o número de versão serve só para gravar), apagar bytes de imagens.
+  plugins, apagar bytes de imagens.
 
 ## Ideias futuras
 

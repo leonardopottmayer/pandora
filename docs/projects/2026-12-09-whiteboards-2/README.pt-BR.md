@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1 a W6 construídas). Início em 2026-12-09.
+> **Status:** em andamento (W1 a W6 e W8 construídas; W7 pulada). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -35,7 +35,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | construída |
 | W6 | Itens estruturados: bloco de código com realce, grade, carta virável | construída |
 | W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | pulada |
-| W8 | Histórico de versões do quadro | planejada |
+| W8 | Histórico de versões do quadro | construída |
 | W9 | Docs estáveis | planejada |
 
 ## Medições
@@ -136,6 +136,22 @@ p95):
 As medianas batem com as da W5; o p95 oscila mais neste laço (a coleta de lixo cai dentro dele) e não foi comparado no
 mesmo laço antes da W6. Os blocos de código ganham cor ao entrar na tela, um por vez, então os 77 ms nunca rodam de uma
 vez.
+
+W8, 2026-12-10, o mesmo painel e a API local, o documento da bancada da W6 (8.227 itens, 4,0 MB de JSON) salvo num
+quadro de verdade, já que o quadro de bancada nunca é salvo. Os tempos são a ida e volta do navegador, com o envio
+(mediana de 5 a 7 execuções); uma versão ficava devida recuando 11 minutos as versões do quadro entre os salvamentos:
+
+| O quê | W8 |
+|---|---|
+| Salvar sem guardar versão | 321 ms |
+| Salvar guardando antes o documento anterior | 446 ms |
+| Uma versão no banco (`pg_column_size`) | 1,07 MB (os 4,0 MB comprimidos) |
+| Listar o histórico | 8 ms |
+| Ler uma versão | 102 ms |
+| Abrir uma versão na prévia (ler, montar o motor, primeiro quadro) | 251 ms |
+
+A cópia custa uns 125 ms por versão guardada, no máximo uma vez a cada 10 minutos de edição; as 100 versões sem nome
+limitam o histórico de um quadro assim a perto de 107 MB.
 
 ## Resultado
 

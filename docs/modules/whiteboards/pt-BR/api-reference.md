@@ -19,13 +19,18 @@ funcionam, então um agente envia uma imagem com `curl`.
 | PUT | `boards/{id}/picture` | boards.update | A imagem do quadro: multipart `file` (PNG, ≤ 2.048 px, ≤ 5 MB), `version`, `x`, `y`, `w`, `h` |
 | GET | `boards/{id}/picture` | boards.read | O PNG da imagem |
 | DELETE | `boards/{id}` | boards.delete | Um quadro ou um modelo do usuário |
+| GET | `boards/{id}/versions?before=` | boards.read | O histórico do quadro (W8), do mais novo ao mais antigo, 100 por vez abaixo de `before`; sem documentos |
+| GET | `boards/{id}/versions/{number}` | boards.read | Um estado anterior com o documento |
+| POST | `boards/{id}/versions` | boards.update | "Salvar versão": o quadro como foi salvo por último, com um `name` (1 a 80 caracteres) |
+| PATCH | `boards/{id}/versions/{number}` | boards.update | Dar nome a uma versão (`name`; vazio tira o nome) |
+| POST | `boards/{id}/versions/{number}/restore` | boards.update | Torná-la o documento do quadro: `{ expectedVersion }`, 409 quando velha; o estado substituído é guardado antes. Devolve a nova `{ version }` |
 | GET | `templates` | templates.read | Os modelos prontos (nomeados pelo idioma da interface) e os do usuário |
 | POST | `images` | boards.update | Envio: multipart `file` (PNG, JPEG, GIF ou WebP, ≤ 20 MB) e `boardId` opcional; 422 `Whiteboards.UnsupportedImage` para bytes que não são imagem |
 | GET | `images/{id}`, `images/{id}/preview` | boards.read | O original e a prévia, com cache imutável |
 
 Erros (prefixo `Whiteboards.`): `NotFound`, `TemplateNotFound`, `ItemNotFound`, `ImageNotFound`, `NoPicture`,
 `InvalidName`, `InvalidDocument`, `InvalidItem`, `InvalidPicture`, `VersionConflict`, `EmptyImage`, `ImageTooLarge`,
-`UnsupportedImage`.
+`UnsupportedImage`, `VersionNotFound`, `InvalidVersionName`.
 
 ## Tools MCP
 
@@ -35,7 +40,9 @@ contêineres, bibliotecas de formas e ícones com exemplos.
 | Tool | O quê |
 |---|---|
 | `whiteboards_list_boards` | Os quadros, arquivados ou não |
-| `whiteboards_get_board` | Os itens de um quadro como texto: id, tipo, forma, caixa, texto puro, estilo, pai, pontas dos conectores, link, camada, o código e a linguagem de um bloco de código, as células de uma grade e o verso e o lado de um cartão; e `board.layers` |
+| `whiteboards_get_board` | Os itens de um quadro como texto: id, tipo, forma, caixa, texto puro, estilo, pai, pontas dos conectores, link, camada, o código e a linguagem de um bloco de código, as células de uma grade e o verso e o lado de um cartão; e `board.layers`. Com `historyVersion`, um estado anterior |
+| `whiteboards_list_versions` | O histórico do quadro: número, hora, origem, `restoredFrom`, nome, quantidade de itens (W8) |
+| `whiteboards_restore_version` | Tornar um estado anterior o quadro de novo; o estado substituído é guardado, e dá para voltar |
 | `whiteboards_get_board_picture` | A última imagem do quadro, ou uma moldura recortada dela, e se o quadro mudou desde então |
 | `whiteboards_create_board` | Criar, opcionalmente de um modelo (`templateId`) |
 | `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |

@@ -137,6 +137,14 @@
   the card (one undo step); double-click edits the side shown. Find matches either side and turns a card whose match
   is only on its back.
 
+- **History (W8):** the board keeps earlier states of itself: one every 10 minutes of editing, one before every change
+  an agent makes (at most one a minute), one before every restore, and the ones saved by hand with a name. The clock
+  button in the header opens them, newest first (the same source within an hour shows as one row until opened). A
+  row shows that state on the canvas, read-only (pan, zoom, find, the list, select all and copy), with "Restore" and
+  "Back to current"; the live board underneath keeps its unsaved changes. Restoring waits for the board to be saved,
+  keeps the board as it was, and opens the restored one with an empty undo stack. The 100 newest unnamed states are
+  kept; named ones always.
+
 ## Screens
 
 - **Board list** (`/whiteboards`): thumbnails (the board's picture), new board, rename, archive, delete; archived

@@ -46,4 +46,10 @@ public static class BoardErrors
 
     public static Error VersionConflict =>
         Error.Conflict("Whiteboards.VersionConflict", "The board changed somewhere else; reload it and try again.");
+
+    public static Error VersionNotFound =>
+        Error.NotFound("Whiteboards.VersionNotFound", "The board has no such version; it may have been pruned.");
+
+    public static Error InvalidVersionName =>
+        Error.Validation("Whiteboards.InvalidVersionName", "A version's name must have 1 to 80 characters.");
 }

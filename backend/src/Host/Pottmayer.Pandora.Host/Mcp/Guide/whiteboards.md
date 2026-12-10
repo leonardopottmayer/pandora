@@ -264,6 +264,18 @@ Three item types hold more than a line of text:
 `whiteboards_get_board` gives them back with the same fields and a plain text: a grid's cells joined with ` | `, a
 card's back after `back: `.
 
+## Versions
+
+Every board keeps earlier states of its document. Before each change made through these tools the board is kept as it
+was (source `agent`), unless a state was kept in the last minute; the web keeps one every 10 minutes of editing
+(`edit`), a restore keeps the state it replaces (`restore`, with `restoredFrom`), and the user keeps named ones
+(`named`). The 100 newest unnamed states stay, named ones always.
+
+- `whiteboards_list_versions` lists them, newest first; `whiteboards_get_board` with `historyVersion` reads one.
+- `whiteboards_restore_version` makes one the board again. To take back what you just did, restore the newest version
+  with source `agent`; the state you replace is kept too, so the restore can be undone the same way.
+- Tell the user before restoring: it replaces the whole board, including what they changed since.
+
 ## Pictures
 
 `whiteboards_get_board_picture` shows how the board looks, as an image; with `frameId`, only that frame.

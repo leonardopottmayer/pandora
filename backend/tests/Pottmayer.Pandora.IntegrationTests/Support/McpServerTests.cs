@@ -613,6 +613,35 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_takes_its_own_change_back_from_the_board_history()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "Undo" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var sticky = new object[] { new { type = "sticky", x = 0, y = 0, text = "Mess" } };
+
+        // The first change keeps the empty board; a second one within the minute keeps nothing.
+        await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?> { ["boardId"] = boardId, ["items"] = sticky });
+        await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?> { ["boardId"] = boardId, ["items"] = sticky });
+        static List<JsonElement> Entries(CallToolResult r) =>
+            [.. (r.StructuredContent!.Value.ValueKind == JsonValueKind.Array ? r.StructuredContent!.Value : r.StructuredContent!.Value.GetProperty("result")).EnumerateArray()];
+        var versions = Entries(await client.CallToolAsync("whiteboards_list_versions", new Dictionary<string, object?> { ["boardId"] = boardId }));
+        var before = Assert.Single(versions);
+        Assert.Equal("agent", before.GetProperty("source").GetString());
+
+        var old = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId, ["historyVersion"] = 1 });
+        Assert.Equal(0, old.StructuredContent!.Value.GetProperty("items").GetArrayLength());
+
+        var restored = await client.CallToolAsync("whiteboards_restore_version", new Dictionary<string, object?> { ["boardId"] = boardId, ["number"] = 1 });
+        Assert.NotEqual(true, restored.IsError);
+        var now = await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId });
+        Assert.Equal(0, now.StructuredContent!.Value.GetProperty("items").GetArrayLength());
+        var kept = Entries(await client.CallToolAsync("whiteboards_list_versions", new Dictionary<string, object?> { ["boardId"] = boardId }))[0];
+        Assert.Equal(("restore", 1L, 2), (kept.GetProperty("source").GetString(), kept.GetProperty("restoredFrom").GetInt64(), kept.GetProperty("itemCount").GetInt32()));
+        Assert.True((await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId, ["historyVersion"] = 9 })).IsError);
+    }
+
+    [Fact]
     public async Task Whiteboards_tools_connect_two_shapes_in_one_call_and_delete_the_connector_with_a_shape()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));

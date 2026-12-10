@@ -1537,6 +1537,36 @@
       "previous": "Previous (Shift+Enter)",
       "next": "Next (Enter)"
     },
+    "history": {
+      "title": "History",
+      "save": "Save version",
+      "name": "Name version",
+      "rename": "Rename",
+      "namePlaceholder": "Before the redesign",
+      "restore": "Restore",
+      "back": "Back to current",
+      "actions": "Version actions",
+      "empty": "No earlier versions yet. The board keeps one every 10 minutes of editing and before an agent changes it.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "more": "+{{count}}",
+      "less": "Less",
+      "sources": {
+        "edit": "Edits",
+        "agent": "Before an agent's change",
+        "restore": "Before restoring #{{number}}",
+        "named": "Saved by hand"
+      },
+      "preview": "Version of {{label}}",
+      "previewing": "Version of {{label}}",
+      "unsaved": "Wait for the board to save before restoring.",
+      "restoreTitle": "Restore the version of {{label}}?",
+      "restoreHint": "The board becomes that version. The board as it is now is kept in the history, so you can restore it back.",
+      "restored": "Version restored.",
+      "restoreError": "The version could not be restored.",
+      "loadError": "The version could not be opened.",
+      "saveError": "The version could not be saved."
+    },
     "list": {
       "title": "List",
       "empty": "The board is empty.",

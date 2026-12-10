@@ -19,11 +19,16 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
         {
             var board = await ctx.AcquireRepository<IBoardRepository>().FindForUserAsync(input.BoardId, input.UserId, token);
             var content = board is null ? null : await ctx.AcquireRepository<IBoardContentRepository>().FindByBoardAsync(board.Id, token);
-            return (board, content);
+            var old = board is null || input.HistoryVersion is not { } number
+                ? null
+                : await ctx.AcquireRepository<IBoardVersionRepository>().FindAsync(board.Id, number, token);
+            return (board, content, old);
         }, cancellationToken: ct);
         if (found.board is null || found.content is null) return Fail([BoardErrors.NotFound]);
+        if (input.HistoryVersion is not null && found.old is null) return Fail([BoardErrors.VersionNotFound]);
 
-        var document = (JsonObject)JsonNode.Parse(found.content.Document)!;
+        // An earlier state is read like the current one; Version stays the board's current one, the one a change names.
+        var document = (JsonObject)JsonNode.Parse(found.old?.Document ?? found.content.Document)!;
         var items = BoardDocument.Items(document).OfType<JsonObject>().Select(Dto).ToList();
         return Ok(new BoardItemsTextDto(found.board.Id, found.board.Name, found.content.Version, items, document["board"]?.DeepClone()));
     }

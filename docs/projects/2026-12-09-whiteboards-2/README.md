@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 to W6 built). Started 2026-12-09.
+> **Status:** in progress (W1 to W6 and W8 built; W7 skipped). Started 2026-12-09.
 
 ## Goal
 
@@ -34,7 +34,7 @@ offer; each feature is designed and built our own way.
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | built |
 | W6 | Structured items: code block with highlighting, grid, flip card | built |
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | skipped |
-| W8 | Version history of a board | planned |
+| W8 | Version history of a board | built |
 | W9 | Stable docs | planned |
 
 ## Measurements
@@ -130,6 +130,22 @@ dark theme. Timed with `render()` called in a loop rather than per animation fra
 
 The medians match W5's; the p95 is noisier in this loop (garbage collection lands inside it) and was not compared on
 the same loop before W6. Code blocks color as they come into view, a block at a time, so the 77 ms never runs at once.
+
+W8, 2026-12-10, the same pane and local API, the W6 bench document (8,227 items, 4.0 MB of JSON) saved into a real
+board, since the bench board itself is never saved. Times are the browser's round trip, upload included (median of 5
+to 7 runs); a version was made due by moving the board's versions 11 minutes back between saves:
+
+| What | W8 |
+|---|---|
+| Save, no version kept | 321 ms |
+| Save that first keeps the previous document | 446 ms |
+| One version in the database (`pg_column_size`) | 1.07 MB (the 4.0 MB compressed) |
+| Listing the history | 8 ms |
+| Reading one version | 102 ms |
+| Opening a version in preview (read, build the engine, first frame) | 251 ms |
+
+The copy costs about 125 ms per kept version, at most once every 10 minutes of editing; the 100 unnamed versions
+kept cap such a board's history near 107 MB.
 
 ## Outcome
 

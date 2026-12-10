@@ -2,6 +2,7 @@ using System.ComponentModel;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.BoardVersions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoard;
@@ -10,6 +11,7 @@ using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.Templates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.UpdateBoardSettings;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardPicture;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardVersions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoards;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.Templates;
@@ -35,10 +37,22 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardsQuery(new GetBoardsInput(UserId, archived)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_get_board", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Reads a board's items: id, type, shape, position (x, y), size (w, h), rotation, text (rich-text blocks, and plainText), fill and align; connectors have no position or size but from, to, routing, style and label (and plainLabel); groups have no position either; parent names the frame or group an item is in; frames have a title; style as stored; locked when the user cannot move it by accident; link (a URL or item:<id>) and layer when set; a code block's code and language, a grid's cells, columns and header, a flip card's back and flipped (plainText covers them all). board holds the board's background, initial view and layers. Read pandora_guide(\"whiteboards\") before drawing.")]
+    [Description("Reads a board's items: id, type, shape, position (x, y), size (w, h), rotation, text (rich-text blocks, and plainText), fill and align; connectors have no position or size but from, to, routing, style and label (and plainLabel); groups have no position either; parent names the frame or group an item is in; frames have a title; style as stored; locked when the user cannot move it by accident; link (a URL or item:<id>) and layer when set; a code block's code and language, a grid's cells, columns and header, a flip card's back and flipped (plainText covers them all). board holds the board's background, initial view and layers. With historyVersion (a number from whiteboards_list_versions), reads that earlier state instead; version stays the board's current one. Read pandora_guide(\"whiteboards\") before drawing.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
-    public async Task<BoardItemsTextDto> GetAsync(Guid id, CancellationToken ct = default) =>
-        (await sender.Send(new GetBoardItemsQuery(new GetBoardItemsInput(UserId, id)), ct)).Unwrap();
+    public async Task<BoardItemsTextDto> GetAsync(Guid id, long? historyVersion = null, CancellationToken ct = default) =>
+        (await sender.Send(new GetBoardItemsQuery(new GetBoardItemsInput(UserId, id, historyVersion)), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_list_versions", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists a board's earlier states, newest first, 100 at a time (before: a number, for the next page). A state is kept when the web saves after 10 minutes without one, before every change an agent makes through these tools (unless one was kept in the last minute), before a restore (restoredFrom names the version restored), and by hand with a name; source says which (edit, agent, restore, named). The 100 newest unnamed ones are kept, named ones always.")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
+    public async Task<IReadOnlyList<BoardHistoryEntryDto>> ListVersionsAsync(Guid boardId, long? before = null, CancellationToken ct = default) =>
+        (await sender.Send(new ListBoardVersionsQuery(new ListBoardVersionsInput(UserId, boardId, before)), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_restore_version", Destructive = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Makes an earlier state (number from whiteboards_list_versions) the board's document. The current state is kept first as a version, so a restore can be taken back the same way. Use it to undo changes an agent made: the version with source agent holds the board as it was before them. Returns the board's new version.")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
+    public async Task<BoardVersionDto> RestoreVersionAsync(Guid boardId, long number, CancellationToken ct = default) =>
+        (await sender.Send(new RestoreBoardVersionCommand(new RestoreBoardVersionInput(UserId, boardId, number, null)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_update_board_settings", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Sets a whiteboard's background (white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, #rrggbb, or none to follow the app's theme) and its initial view: the board rectangle (x, y, w, h in board units) the web fits on the screen when the board opens. Left out, each stays as it is; clearView removes the view (the board then opens showing everything). lineJumps true draws a small jump where a connector crosses one below it. layers replaces the board's layers, the whole list in panel order: [{ id, name, hidden, locked }]; a layer is a named set of items (an item's layer field) that hides and locks together in the web, not a stacking level; the base layer, id base, holds items without a layer and takes only hidden and locked; items on a layer the list drops go to the base layer; an empty list removes them all.")]

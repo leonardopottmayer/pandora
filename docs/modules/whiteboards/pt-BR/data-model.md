@@ -11,8 +11,20 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/` (e a pe
 | `wbd002_board_content` | O documento do quadro | PK `board_id` (cascade), `document` jsonb, `version` (≥ 1, +1 por gravação), `updated_at` |
 | `wbd003_image` | Uma imagem enviada, do usuário | `user_id`, `board_id` (onde foi enviada, opcional), `name`, `content_type`, `size_bytes`, `width`/`height` (em pé, depois do EXIF), `storage_backend`/`storage_key` (o original), `preview_storage_backend`/`preview_storage_key` (nulos quando o original é a própria prévia) |
 | `wbd004_file_blob` | Bytes de imagens, prévias e imagens dos quadros | `file_name`, `content_type`, `size_bytes`, `content` bytea; o id da linha é a chave de armazenamento |
+| `wbd005_board_version` | Estados anteriores do documento de um quadro (W8) | `board_id` (cascade), `number` (por quadro, único com ele), `created_at`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from` (no estado guardado antes de uma restauração), `name` (≤ 80), `item_count`, `document` jsonb |
 
-Os bytes das imagens ainda nunca são apagados.
+Os bytes das imagens ainda nunca são apagados, então uma versão anterior continua mostrando suas imagens.
+
+**Histórico (W8).** Uma versão é uma cópia do documento do `wbd002` feita pelo banco no mesmo comando do salvamento
+que o substitui: um salvamento recusado não guarda nada, e um salvamento que não muda nada também não. Quando:
+
+- um salvamento da web, quando a versão mais nova tem 10 minutos ou mais (ou não há nenhuma);
+- uma mudança pelas ferramentas do MCP, a menos que uma versão tenha sido guardada no último minuto;
+- uma restauração, sempre (`restored_from` diz qual versão foi restaurada);
+- "Salvar versão", com um nome.
+
+Depois de guardar uma versão, as versões sem nome além das 100 mais novas são apagadas; as com nome ficam. Quadros
+que existiam antes da W8 começam sem versões.
 
 ## O documento
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.BoardPicture;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.BoardVersions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.Templates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
@@ -12,6 +13,7 @@ using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SaveBoardConten
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SetBoardArchived;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardPicture;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.BoardVersions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoards;
 using Pottmayer.Pandora.Modules.Whiteboards.Presentation.Requests;
@@ -72,6 +74,36 @@ public sealed class WhiteboardsController(
     [ProducesEnvelope<BoardVersionDto>]
     public async Task<IActionResult> SaveContentAsync(Guid id, SaveBoardContentRequest r, CancellationToken ct)
         => (await sender.Send(new SaveBoardContentCommand(new SaveBoardContentInput(UserId, id, r.Document.GetRawText(), r.Version)), ct))
+            .ToActionResult(errorMapper);
+
+    /// <summary>The board's history (W8), newest first, 100 at a time below <paramref name="before"/>.</summary>
+    [HttpGet("{id:guid}/versions")]
+    [ProducesEnvelope<IReadOnlyList<BoardHistoryEntryDto>>]
+    public async Task<IActionResult> ListVersionsAsync(Guid id, [FromQuery] long? before, CancellationToken ct)
+        => (await sender.Send(new ListBoardVersionsQuery(new ListBoardVersionsInput(UserId, id, before)), ct)).ToActionResult(errorMapper);
+
+    [HttpGet("{id:guid}/versions/{number:long}")]
+    [ProducesEnvelope<BoardHistoryVersionDto>]
+    public async Task<IActionResult> GetVersionAsync(Guid id, long number, CancellationToken ct)
+        => (await sender.Send(new GetBoardVersionQuery(new GetBoardVersionInput(UserId, id, number)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>"Save version": keeps the current document with a name.</summary>
+    [HttpPost("{id:guid}/versions")]
+    [ProducesEnvelope<BoardHistoryEntryDto>]
+    public async Task<IActionResult> SaveVersionAsync(Guid id, BoardVersionNameRequest r, CancellationToken ct)
+        => (await sender.Send(new SaveBoardVersionCommand(new SaveBoardVersionInput(UserId, id, r.Name ?? "")), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Names a version; an empty name clears it.</summary>
+    [HttpPatch("{id:guid}/versions/{number:long}")]
+    [ProducesEnvelope<bool>]
+    public async Task<IActionResult> RenameVersionAsync(Guid id, long number, BoardVersionNameRequest r, CancellationToken ct)
+        => (await sender.Send(new RenameBoardVersionCommand(new RenameBoardVersionInput(UserId, id, number, r.Name)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Makes a version the board's document; 409 when the board changed after <c>expectedVersion</c>.</summary>
+    [HttpPost("{id:guid}/versions/{number:long}/restore")]
+    [ProducesEnvelope<BoardVersionDto>]
+    public async Task<IActionResult> RestoreVersionAsync(Guid id, long number, RestoreBoardVersionRequest r, CancellationToken ct)
+        => (await sender.Send(new RestoreBoardVersionCommand(new RestoreBoardVersionInput(UserId, id, number, r.ExpectedVersion)), ct))
             .ToActionResult(errorMapper);
 
     /// <summary>Copies the board into a new template (spec Q6).</summary>

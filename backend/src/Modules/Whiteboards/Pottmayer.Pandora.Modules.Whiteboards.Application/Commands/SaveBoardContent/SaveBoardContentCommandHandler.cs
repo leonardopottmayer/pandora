@@ -1,5 +1,6 @@
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Services;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Errors;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Ports.Repositories;
@@ -25,9 +26,13 @@ public sealed class SaveBoardContentCommandHandler(IUnitOfWorkFactory factory, T
             var boards = ctx.AcquireRepository<IBoardRepository>();
             var board = await boards.FindForUserAsync(input.BoardId, input.UserId, token);
             if (board is null) return Result<int>.Failure([BoardErrors.NotFound]);
+            var versions = ctx.AcquireRepository<IBoardVersionRepository>();
+            var now = timeProvider.GetUtcNow();
+            var keep = await BoardHistory.DueAsync(versions, input.BoardId, BoardVersionSource.Edit, now, token);
             var version = await ctx.AcquireRepository<IBoardContentRepository>().ReplaceAsync(
-                input.BoardId, input.Version, BoardDocument.Serialize(document), timeProvider.GetUtcNow(), token);
+                input.BoardId, input.Version, BoardDocument.Serialize(document), now, keep, token);
             if (version is null) return Result<int>.Failure([BoardErrors.VersionConflict]);
+            if (keep is not null) await versions.PruneAsync(input.BoardId, token);
             board.ContentSaved(BoardDocument.ItemCount(document), timeProvider);
             await boards.UpdateAsync(board, token);
             return Result<int>.Success(version.Value);

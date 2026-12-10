@@ -142,6 +142,14 @@
 - **Arquivo do quadro (W5):** "Exportar arquivo do quadro" salva um `.board.json` com o documento e as imagens em
   base64 (aviso acima de 50 MB); "Importar quadro" na lista cria um quadro novo a partir dele, enviando as imagens de novo.
 
+- **Histórico (W8):** o quadro guarda estados anteriores de si mesmo: um a cada 10 minutos de edição, um antes de
+  cada mudança de um agente (no máximo um por minuto), um antes de cada restauração, e os salvos à mão com um nome. O
+  botão de relógio no cabeçalho abre a lista, do mais novo ao mais antigo (a mesma origem dentro de uma hora aparece
+  como uma linha até ser aberta). Uma linha mostra aquele estado no canvas, só para leitura (mover, zoom, busca, a
+  lista, selecionar tudo e copiar), com "Restaurar" e "Voltar ao atual"; o quadro vivo embaixo mantém o que não foi
+  salvo. Restaurar espera o quadro estar salvo, guarda o quadro como estava e abre o restaurado com o desfazer vazio.
+  Ficam as 100 versões sem nome mais novas; as com nome, sempre.
+
 ## Telas
 
 - **Lista de quadros** (`/whiteboards`): miniaturas (a imagem do quadro), novo quadro, renomear, arquivar, excluir;
