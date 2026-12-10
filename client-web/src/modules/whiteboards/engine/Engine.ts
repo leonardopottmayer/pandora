@@ -1,7 +1,7 @@
 import { registerBuiltins } from './builtins'
 import { CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
-import { bounds, center, contains, intersects, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
+import { bounds, center, contains, intersects, rectFrom, rotate, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName, UploadedImage } from './host'
 import { bendHandles, flatWaypoints, sidePort, waypointIndex, waypointsOf, type BendHandle, type ConnectorEnd, type Routing } from './items/connector/routing'
 import { placementOf } from './items/connector/connector'
@@ -10,15 +10,17 @@ import { linkAt, textLayout } from './items/drawText'
 import { frameView, presentOrder } from './present'
 import { textHeight } from './items/text/text'
 import { titleRect } from './items/frame/frame'
-import { sectionText } from './items/shape/shape'
-import { dividerAt, isVertical, laneHeader, lanesOf, movedDivider, poolHeader, titleAt, type Lane } from './items/swimlane/swimlane'
+import { laneHeader, lanesOf, poolHeader, titleAt, type Lane } from './items/swimlane/swimlane'
 import { penItem, simplified, smoothed } from './items/pen/pen'
 import { Minimap } from './minimap'
-import { BASE_LAYER, isLocked, linkOf, newId, parseDocument, richText, savedItem, type BoardDocument, type BoardItem, type BoardLayer, type BoardSettings, type RichText } from './model'
+import { BASE_LAYER, isLocked, linkOf, newId, parseDocument, plainText, richText, savedItem, type BoardDocument, type BoardItem, type BoardLayer, type BoardSettings, type RichText } from './model'
 import { brandColor, onIconSet } from './icons'
-import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, stylesOf, textKeyOf, type Side } from './registry'
+import { onHighlighter } from './highlight'
+import { TURN_MS, turnedTo } from './items/card/card'
+import { cellAt, cellKey, cellOf, cellRect, cellsOf } from './items/grid/grid'
+import { isPlaced, itemType, MAIN_SLOT, parentOf, shapeOf, slotTextOf, stylesOf, textKeyOf, withSlotText, type Side, type TextFit } from './registry'
 import { ANCHOR_HIT, FOLD_OFFSET, FOLD_RADIUS, foldPoint, HANDLE_SIZE, LINK_RADIUS, linkMarkAt, Renderer, type Handle } from './renderer'
-import { findMatches, readingOrder, type ListNode } from './order'
+import { findMatches, folded, readingOrder, type ListNode } from './order'
 import { toolShortcut } from './shortcuts'
 import { ItemStore, byOrder, layer } from './store'
 import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide, type Shift } from './tools/arrange'
@@ -37,7 +39,7 @@ type Gesture =
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
   /** Dragging the line between lane `index` and the next one of a swimlane (spec Q7 D2). */
-  | { kind: 'lane'; original: BoardItem; index: number }
+  | { kind: 'divider'; original: BoardItem; index: number }
   | { kind: 'marquee'; start: Point; rect: Rect; additive: boolean; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
   /** Drawing a new connector: from where the drag started to the pointer, attached where it is over an item. */
@@ -108,6 +110,10 @@ export class Engine {
   private activeLayer = BASE_LAYER
   /** The find match shown now (W5 D1). */
   private found: string | null = null
+  /** The last query found (W5 D1): a match only on a card's back turns it (W6). */
+  private query = ''
+  /** The grid cell picked by a click on a selected grid (W6): rows and columns are added and removed around it. */
+  private cell: { id: string; row: number; column: number } | null = null
   /** The views before following item links, the last on top (W5 D2). */
   private backStack: { x: number; y: number; zoom: number }[] = []
   /** The items getting a link to the next item clicked ("Link to item…", W5 D2); null when not picking. */
@@ -145,8 +151,12 @@ export class Engine {
       return moves.length ? new PatchItems(moves) : null
     })
     this.renderer = new Renderer(container, host, () => this.requestRender(true))
-    // An icon set arriving draws the icons that waited for it (W4 D3).
+    // An icon set arriving draws the icons that waited for it (W4 D3); the highlighter, the code blocks' colors (W6).
     this.cleanup.push(onIconSet(() => this.requestRender(true)))
+    this.cleanup.push(onHighlighter(() => this.requestRender(true)))
+    // Heights worked out from content (a grid's rows, a code block's lines, W6) as this browser lays them out; an agent
+    // only guesses them. Not a change: nothing is saved until the board is edited.
+    for (const item of this.store.all()) if (itemType(item.type).fitHeight) this.store.set(this.fitHeight(item))
 
     container.tabIndex = 0
     container.style.outline = 'none'
@@ -478,7 +488,7 @@ export class Engine {
    * Sets a style field on every selected item that offers it: in its `style`, or at the top of the item when the
    * type keeps it there (a connector's `routing`).
    */
-  setStyle(key: string, value: string | number): void {
+  setStyle(key: string, value: string | number | boolean): void {
     const patches = this.styledItems()
       .filter((item) => stylesOf(item).includes(key as never))
       .map((item) => {
@@ -590,19 +600,11 @@ export class Engine {
     const item = this.store.get(id)
     if (!item) return
     if (this.store.isLocked(item)) return
-    if (slot === MAIN_SLOT) {
-      const key = textKeyOf(item)
-      // A free text item left empty goes away, as in other boards (W1).
-      if (itemType(item.type).autoHeight && !text.length) return this.run(new RemoveItems([item]))
-      if (JSON.stringify(item[key] ?? []) === JSON.stringify(text)) return
-      this.run(new PatchItems(this.fitHeights([patchOf(item, { [key]: text })])))
-      return
-    }
-    if (JSON.stringify(sectionText(item, slot) ?? []) === JSON.stringify(text)) return
-    const sections = { ...(item.sections as Record<string, RichText> | undefined) }
-    if (text.length) sections[slot] = text
-    else delete sections[slot]
-    this.run(new PatchItems([patchOf(item, { sections: Object.keys(sections).length ? sections : undefined })]))
+    const definition = itemType(item.type)
+    // A free text item left empty goes away, as in other boards (W1).
+    if (slot === MAIN_SLOT && definition.autoHeight && !definition.fitHeight && !text.length) return this.run(new RemoveItems([item]))
+    if (JSON.stringify(slotTextOf(item, slot) ?? []) === JSON.stringify(text)) return
+    this.run(new PatchItems(this.fitHeights([patchOf(item, withSlotText(item, slot, text))])))
   }
 
   /** Hides an item's text (or one section's) on the canvas while the HTML editor shows it. */
@@ -623,11 +625,11 @@ export class Engine {
   ): { rect: Rect; rotation: number; zoom: number; text: Rect; top: boolean; valign: VAlign; size: number; family: string; grow: boolean } | null {
     const item = this.store.get(id)
     if (!item) return null
-    const text = slot === MAIN_SLOT ? itemType(item.type).textBox(item) : itemType(item.type).sections?.(item).find((s) => s.key === slot)?.box
+    const text = slot === MAIN_SLOT ? itemType(item.type).textBox(item) : itemType(item.type).sections?.(item, this.textFit()).find((s) => s.key === slot)?.box
     if (!text) return null
     const grow = !!itemType(item.type).autoHeight
     const top = slot !== MAIN_SLOT || grow
-    const content = slot === MAIN_SLOT ? undefined : sectionText(item, slot)
+    const content = slot === MAIN_SLOT ? undefined : slotTextOf(item, slot)
     const { size } = textLayout(item, text, this.renderer.layout, this.renderer.measure, this.host.fontFamily, content)
     return {
       rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, top, grow, size,
@@ -804,6 +806,7 @@ export class Engine {
 
   /** The ids of the items whose text holds the query (W5 D1), in reading order; hidden layers left out. */
   find(query: string): string[] {
+    this.query = query
     return findMatches(this.store, query, (item) => !this.store.onHiddenLayer(item.id)).map((item) => item.id)
   }
 
@@ -812,9 +815,55 @@ export class Engine {
     this.found = id
     if (id && this.store.has(id)) {
       this.unfold(id)
+      this.turnToMatch(id)
       this.bringIntoView(id)
     }
     this.requestRender(false)
+  }
+
+  /** A flip card whose match is only on its back turns over (W6 D4); one undo step. */
+  private turnToMatch(id: string) {
+    const item = this.store.get(id)!
+    const q = folded(this.query.trim())
+    if (item.type !== 'card' || !q || folded(plainText(item.text)).includes(q) || !folded(plainText(item.back)).includes(q)) return
+    const turn = turnedTo(item, true)
+    if (turn) {
+      this.run(new PatchItems([patchOf(item, turn)]))
+      this.animate(TURN_MS)
+    }
+  }
+
+  /**
+   * Edits the grid cell after a cell (W6 D3): the next one (Tab, on to the next row), the previous one (Shift+Tab), or
+   * the one below (Enter). Nothing past the grid's ends.
+   */
+  editCell(id: string, slot: string, way: 'next' | 'previous' | 'below'): void {
+    const item = this.store.get(id)
+    const at = cellOf(slot)
+    if (!item || !at) return
+    const cells = cellsOf(item)
+    const columns = cells[0]?.length ?? 0
+    const index = at.row * columns + at.column + (way === 'next' ? 1 : way === 'previous' ? -1 : columns)
+    if (index < 0 || index >= cells.length * columns) return
+    const row = Math.floor(index / columns)
+    const column = index % columns
+    this.editText(id, cellKey(row, column))
+  }
+
+  /** The grid cell picked (W6), if it is still on a selected grid. */
+  gridCell(): { id: string; row: number; column: number } | null {
+    const cell = this.cell
+    const item = cell && this.selection.size === 1 && this.selection.has(cell.id) ? this.store.get(cell.id) : undefined
+    if (!item || item.type !== 'grid') return null
+    const cells = cellsOf(item)
+    return cell!.row < cells.length && cell!.column < (cells[0]?.length ?? 0) ? cell : null
+  }
+
+  /** Changes a grid: rows, columns, a cell's fill (W6); its height fits its rows again. One undo step. */
+  setGrid(id: string, fields: Partial<BoardItem>): void {
+    const item = this.store.get(id)
+    if (!item || item.type !== 'grid' || this.store.isLocked(item) || !Object.keys(fields).length) return
+    this.run(new PatchItems(this.fitHeights([patchOf(item, fields)])))
   }
 
   /** Shows an item (a list row, `?item=`): its collapsed branch opened, in view, selected. False when it is not on the board. */
@@ -972,6 +1021,12 @@ export class Engine {
       return
     }
 
+    const pressed = this.buttonAt(screen)
+    if (pressed) {
+      this.run(new PatchItems([patchOf(pressed, itemType(pressed.type).button!.press(pressed))]))
+      this.animate(TURN_MS)
+      return
+    }
     const fold = this.foldAt(screen)
     if (fold) {
       this.run(new PatchItems([patchOf(fold, { collapsed: fold.collapsed === true ? undefined : true })]))
@@ -995,9 +1050,9 @@ export class Engine {
       this.startConnect(this.dot(anchor.item, anchor.side), { item: anchor.item.id, anchor: anchor.side })
       return
     }
-    const lane = handle ? null : this.laneDividerAt(board)
+    const lane = handle ? null : this.dividerAt(board)
     if (lane) {
-      this.gesture = { kind: 'lane', original: lane.item, index: lane.index }
+      this.gesture = { kind: 'divider', original: lane.item, index: lane.index }
     } else if (handle === 'rotate') {
       this.gesture = { kind: 'rotate', original: single[0] }
     } else if (handle) {
@@ -1006,6 +1061,9 @@ export class Engine {
       const found = this.itemAt(board)
       // A click on a group's member selects the group, unless the member itself is selected (double-click).
       const hit = found && (this.selection.has(found.id) ? found : this.store.outermost(found))
+      // A click on a grid already selected picks the cell under it (W6).
+      const picked = hit?.type === 'grid' && this.selection.size === 1 && this.selection.has(hit.id) ? cellAt(hit, toLocal(hit, board), this.textFit()) : null
+      this.cell = picked && hit ? { id: hit.id, ...picked } : null
       if (hit) {
         if (e.shiftKey) {
           if (this.selection.has(hit.id)) this.selection.delete(hit.id)
@@ -1134,11 +1192,9 @@ export class Engine {
       case 'create':
         g.rect = rectFrom(g.start, board)
         break
-      case 'lane': {
-        const p = toLocal(g.original, board)
-        this.store.set({ ...g.original, lanes: movedDivider(g.original, g.index, isVertical(g.original) ? p.x : p.y) })
+      case 'divider':
+        this.store.set(this.fitHeight({ ...g.original, ...itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board)) }))
         break
-      }
     }
     this.requestRender(false)
     if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end' || g.kind === 'bend') this.emitState()
@@ -1206,10 +1262,11 @@ export class Engine {
         } else this.store.set(g.original)
         break
       }
-      case 'lane': {
+      case 'divider': {
         const now = this.store.get(g.original.id)!
-        if (JSON.stringify(now.lanes) !== JSON.stringify(g.original.lanes)) {
-          this.history.record(new PatchItems([patchOf(g.original, { lanes: now.lanes })]))
+        const fields = [...Object.keys(itemType(now.type).divider!.move(g.original, g.index, { x: 0, y: 0 })), 'h']
+        if (fields.some((key) => JSON.stringify(now[key]) !== JSON.stringify(g.original[key]))) {
+          this.history.record(new PatchItems([{ id: now.id, before: pick(g.original, fields), after: pick(now, fields) }]))
           this.changed(true)
         }
         break
@@ -1257,7 +1314,7 @@ export class Engine {
     } else if (!this.selection.has(hit.id) && this.store.outermost(hit) !== hit) {
       // Into a group: the member itself.
       this.select([hit.id])
-    } else if (itemType(hit.type).textBox(hit)) this.editText(hit.id, this.slotAt(hit, board))
+    } else if (itemType(hit.type).textBox(hit) || itemType(hit.type).sections) this.editText(hit.id, this.slotAt(hit, board))
   }
 
   // ── Clipboard ─────────────────────────────────────────────────────────────
@@ -1434,7 +1491,9 @@ export class Engine {
     } else this.addItems([item])
     this.tool = 'select'
     this.select([item.id])
-    if (createdTool === 'sticky' || definition.autoHeight) this.editText(item.id)
+    // A new item opens for typing: its text, or its first part (a grid's title, a code block's code, W6).
+    if (createdTool === 'sticky' || createdTool === 'card' || definition.autoHeight)
+      this.editText(item.id, definition.textBox(item) ? MAIN_SLOT : (definition.sections?.(item, this.textFit())[0]?.key ?? MAIN_SLOT))
   }
 
   /** An image item for an uploaded image, centered on `at`, at its own size fit within 800 units. */
@@ -1693,6 +1752,9 @@ export class Engine {
   private editText(id: string, slot = MAIN_SLOT) {
     const item = this.store.get(id)
     if (!item) return
+    // Editing a cell picks it, for the row and column actions after (W6).
+    const cell = item.type === 'grid' ? cellOf(slot) : null
+    if (cell) this.cell = { id, ...cell }
     this.select([id])
     this.host.onEditText(item, slot)
   }
@@ -1700,20 +1762,36 @@ export class Engine {
   /** The text slot of an item under a board point: the section there, or its main text. */
   private slotAt(item: BoardItem, p: Point): string {
     const local = toLocal(item, p)
-    const hit = itemType(item.type)
-      .sections?.(item)
-      .find(({ box }) => local.x >= box.x && local.y >= box.y && local.x <= box.x + box.w && local.y <= box.y + box.h)
+    const definition = itemType(item.type)
+    const sections = definition.sections?.(item, this.textFit()) ?? []
+    const away = ({ box }: (typeof sections)[number]) =>
+      Math.hypot(Math.max(box.x - local.x, 0, local.x - box.x - box.w), Math.max(box.y - local.y, 0, local.y - box.y - box.h))
+    const hit = sections.find((s) => away(s) === 0)
+    // A type with no main text (a grid's cell padding, W6): the nearest section.
+    if (!hit && sections.length && !definition.textBox(item)) return sections.reduce((a, b) => (away(b) < away(a) ? b : a)).key
     return hit?.key ?? MAIN_SLOT
   }
 
-  /** The line between two lanes of a swimlane under a board point, if any. */
-  private laneDividerAt(p: Point): { item: BoardItem; index: number } | null {
+  /** The line a drag moves under a board point, if any: between two lanes of a swimlane, two columns of a grid (W6). */
+  private dividerAt(p: Point): { item: BoardItem; index: number } | null {
     const found = this.store.inRect({ x: p.x, y: p.y, w: 0, h: 0 })
     for (let i = found.length - 1; i >= 0; i--) {
       const item = found[i]
-      if (itemType(item.type).container !== 'pool' || this.store.isLocked(item)) continue
-      const index = dividerAt(item, toLocal(item, p), ANCHOR_HIT / this.view.zoom)
+      const divider = itemType(item.type).divider
+      if (!divider || this.store.isLocked(item)) continue
+      const index = divider.at(item, toLocal(item, p), ANCHOR_HIT / this.view.zoom)
       if (index !== null) return { item, index }
+    }
+    return null
+  }
+
+  /** The item whose button (a flip card's, W6) is under a screen point. */
+  private buttonAt(screen: Point): BoardItem | null {
+    const board = this.view.toBoard(screen)
+    const found = this.store.inRect({ x: board.x, y: board.y, w: 0, h: 0 })
+    for (let i = found.length - 1; i >= 0; i--) {
+      const item = found[i]
+      if (itemType(item.type).button?.at(item, toLocal(item, board), this.view.zoom) && !this.store.isLocked(item)) return item
     }
     return null
   }
@@ -1858,9 +1936,15 @@ export class Engine {
 
   /** The item with its height following its text, when its type wants that (W1 D1). */
   private fitHeight(item: BoardItem): BoardItem {
-    if (!itemType(item.type).autoHeight) return item
-    const h = textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+    const definition = itemType(item.type)
+    if (!definition.autoHeight) return item
+    const h = definition.fitHeight ? definition.fitHeight(item, this.textFit()) : textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
     return h === item.h ? item : { ...item, h }
+  }
+
+  /** What laying text out needs (W6: a grid's rows). */
+  private textFit(): TextFit {
+    return { layout: this.renderer.layout, measure: this.renderer.measure, family: this.host.fontFamily }
   }
 
   /** The patches with the heights their text items now need. */
@@ -1979,9 +2063,10 @@ export class Engine {
     else if (screen) {
       const [only] = this.selection.size === 1 ? this.selected() : []
       const handle = only && this.hasHandles(only) ? this.handleAt(only, screen) : null
-      const lane = handle ? null : this.laneDividerAt(this.view.toBoard(screen))
+      const lane = handle ? null : this.dividerAt(this.view.toBoard(screen))
       if (handle) cursor = CURSORS[handle]
-      else if (lane) cursor = isVertical(lane.item) ? 'col-resize' : 'row-resize'
+      else if (lane) cursor = itemType(lane.item.type).divider!.cursor(lane.item)
+      else if (this.buttonAt(screen)) cursor = 'pointer'
       else if (this.anchorAt(screen) || (only && this.endHandleAt(only, screen))) cursor = 'crosshair'
       else if (only && this.bendHandleAt(only, screen)) cursor = 'move'
       else if (overLink) cursor = 'pointer'
@@ -1999,6 +2084,16 @@ export class Engine {
     const r = this.container.getBoundingClientRect()
     this.renderer.resize(Math.max(1, r.width), Math.max(1, r.height), window.devicePixelRatio || 1)
     this.requestRender(true)
+  }
+
+  /** Draws the scene every frame for a while (a flip card turning, W6). */
+  private animate(ms: number) {
+    const end = performance.now() + ms
+    const step = () => {
+      this.requestRender(true)
+      if (performance.now() < end) requestAnimationFrame(step)
+    }
+    step()
   }
 
   private requestRender(scene: boolean) {
@@ -2050,8 +2145,23 @@ export class Engine {
       ghosts: !g && this.hoverDot ? this.quickAddItems(this.hoverDot.item, this.hoverDot.side) : [],
       store: this.store,
       found: this.found ? (this.store.get(this.found) ?? null) : null,
+      cell: this.cellCorners(),
       folds: g || this.tool !== 'select' ? [] : [this.hover, ...selected].filter((item, i, all): item is BoardItem => !!item && item.collapsed !== true && all.findIndex((other) => other?.id === item.id) === i && this.foldable(item)).map((item) => foldPoint(item, this.store, this.view.zoom)),
     })
+  }
+
+  /** The picked grid cell's corners in board units, for the overlay. */
+  private cellCorners(): Point[] | null {
+    const cell = this.gridCell()
+    if (!cell) return null
+    const item = this.store.get(cell.id)!
+    const r = cellRect(item, cell.row, cell.column, this.textFit())
+    return [
+      { x: r.x, y: r.y },
+      { x: r.x + r.w, y: r.y },
+      { x: r.x + r.w, y: r.y + r.h },
+      { x: r.x, y: r.y + r.h },
+    ].map((p) => rotate({ x: item.x + p.x, y: item.y + p.y }, center(item), item.rotation))
   }
 
   private hiddenKey = ''

@@ -157,6 +157,11 @@ export const swimlaneType: ItemTypeDefinition = {
   styles: ['fill', 'fillOpacity'],
   connectable: true,
   container: 'pool',
+  divider: {
+    at: dividerAt,
+    cursor: (item) => (isVertical(item) ? 'col-resize' : 'row-resize'),
+    move: (item, index, p) => ({ lanes: movedDivider(item, index, isVertical(item) ? p.x : p.y) }),
+  },
   layer: 1,
   fixedRotation: true,
 }

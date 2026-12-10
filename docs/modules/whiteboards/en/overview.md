@@ -125,6 +125,18 @@
 - **Board file (W5):** "Export board file" saves a `.board.json` with the document and its images in base64 (a
   warning past 50 MB); "Import board" on the list creates a new board from one, uploading the images again.
 
+- **Code blocks (W6):** `code` (plain text, at most 20,000 characters), `language` (one of 22, `plaintext` when
+  absent), `style.lineNumbers` and `style.codeTheme` (`board`, which follows the board's light or dark, or `dark`).
+  Colors come from highlight.js, loaded on the first code block; the height follows the lines. Double-click opens a
+  plain editor over the block (Tab and Shift+Tab indent, Esc or a click outside ends it).
+- **Grids (W6):** `title`, `cells` (rows of `{ text, fill }`, rich text, at most 50 rows by 20 columns), `columns`
+  (proportions, so resizing keeps them) and `header` (the first row tinted). Rows grow with their text.
+  Tab and Shift+Tab move between cells while typing, Enter to the cell below. Clicking a selected grid picks a cell:
+  the style panel then adds or removes its row or column and sets its fill. Dragging a column line resizes it.
+- **Flip cards (W6):** front `text`, `back`, `flipped` and `style.backFill`. The round button in the corner turns
+  the card (one undo step); double-click edits the side shown. Find matches either side and turns a card whose match
+  is only on its back.
+
 ## Screens
 
 - **Board list** (`/whiteboards`): thumbnails (the board's picture), new board, rename, archive, delete; archived

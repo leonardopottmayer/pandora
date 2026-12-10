@@ -68,6 +68,18 @@ public sealed class GetBoardItemsQueryHandler(IUnitOfWorkFactory factory) : Quer
         if (BoardContainers.IsSwimlane(item))
             return dto with { Lanes = item["lanes"]?.DeepClone(), Direction = item["direction"] is { } d ? Text(d) : "horizontal" };
         if (BoardDocument.AsString(item["type"]) == BoardIcons.Type) return dto with { Icon = Text(item["icon"]) };
+        if (BoardStructured.Is(BoardDocument.AsString(item["type"])))
+            return dto with
+            {
+                PlainText = BoardStructured.PlainText(item),
+                Code = BoardDocument.AsString(item["code"]),
+                Language = BoardDocument.AsString(item["language"]),
+                Cells = item["cells"]?.DeepClone(),
+                Columns = item["columns"]?.DeepClone(),
+                Header = item["header"] is JsonValue header && header.TryGetValue<bool>(out var isHeader) && isHeader ? true : null,
+                Back = item["back"]?.DeepClone(),
+                Flipped = item["flipped"] is JsonValue flipped && flipped.TryGetValue<bool>(out var isFlipped) && isFlipped ? true : null,
+            };
         return dto with { Sections = item["sections"]?.DeepClone() };
     }
 

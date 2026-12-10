@@ -73,13 +73,19 @@ public sealed record BoardItemsTextDto(
 /// its descendants are hidden; null otherwise.</param>
 /// <param name="Icon">An icon item's icon, <c>lucide:name</c> or <c>simple:name</c> (W4); null for other types.</param>
 /// <param name="Link">Where the item links (W5): a URL or <c>item:{id}</c>; <paramref name="Layer"/> the layer it is on; null when none.</param>
+/// <param name="Code">A code block's code and <paramref name="Language"/> (W6); null for other types.</param>
+/// <param name="Cells">A grid's rows of cells <c>{ text, fill }</c> as stored, <paramref name="Columns"/> its column widths (proportions)
+/// and <paramref name="Header"/> true when its first row is a header (W6); its title is <paramref name="Title"/>.</param>
+/// <param name="Back">A flip card's back as stored, its front being <paramref name="Text"/>; <paramref name="Flipped"/> true when the back shows (W6).</param>
 public sealed record BoardItemTextDto(
     string Id, string Type, string? Shape, double? X, double? Y, double? W, double? H, double? Rotation, JsonNode? Text,
     string PlainText, string? Fill, string? Align, JsonNode? From = null, JsonNode? To = null, string? Routing = null,
     JsonNode? Style = null, JsonNode? Label = null, string? PlainLabel = null, string? Parent = null, string? Title = null,
     double? Order = null, string? Image = null, string? Name = null, int? PointCount = null, JsonNode? Sections = null,
     JsonNode? Lanes = null, string? Direction = null, bool? Locked = null, JsonNode? Waypoints = null, string? TreeParent = null,
-    string? TreeLayout = null, bool? Collapsed = null, string? Icon = null, string? Link = null, string? Layer = null);
+    string? TreeLayout = null, bool? Collapsed = null, string? Icon = null, string? Link = null, string? Layer = null,
+    string? Code = null, string? Language = null, JsonNode? Cells = null, JsonNode? Columns = null, bool? Header = null,
+    JsonNode? Back = null, bool? Flipped = null);
 
 /// <summary>The shape libraries (spec Q7) and the connector ends an agent can use.</summary>
 public sealed record ShapeLibrariesDto(IReadOnlyList<ShapeLibraryDto> Libraries, IReadOnlyList<string> ConnectorEnds)

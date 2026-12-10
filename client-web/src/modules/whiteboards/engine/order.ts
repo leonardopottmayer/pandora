@@ -66,6 +66,10 @@ export function textOf(item: BoardItem): string {
   if (typeof item.title === 'string') parts.push(item.title)
   if (Array.isArray(item.lanes)) for (const lane of item.lanes as { title?: unknown }[]) if (typeof lane?.title === 'string') parts.push(lane.title)
   if (item.sections && typeof item.sections === 'object') for (const text of Object.values(item.sections as Record<string, RichText>)) parts.push(plainText(text))
+  // W6: a code block's code, a grid's cells, a flip card's back.
+  if (typeof item.code === 'string') parts.push(item.code)
+  if (Array.isArray(item.cells)) for (const row of item.cells) if (Array.isArray(row)) for (const cell of row) parts.push(plainText((cell as { text?: unknown } | null)?.text))
+  parts.push(plainText(item.back))
   return parts.filter(Boolean).join('\n')
 }
 

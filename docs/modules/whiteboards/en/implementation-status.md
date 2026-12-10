@@ -22,6 +22,7 @@ its contract, its MCP tools and the fluidity budget measured on a 5,000-item boa
 | W3 | Mind maps and trees: `treeParent`, `treeLayout`, `collapsed`, Tab and Enter, automatic layouts (right, both, down), branch colors, collapse with a count, reparenting by drag, subtree delete and copy, MCP tree nodes |
 | W4 | Icons and logos (`icon`: Lucide and a curated Simple Icons set, loaded on use, searched with the shapes, brand color), data flow (Yourdon and Gane-Sarson), value stream and AI-agent libraries, 7 templates (Venn, fishbone, T-chart, decision tree, concept map, data flow, cloud architecture), MCP icons with close-name hints |
 | W5 | Big boards: find (Ctrl+F), the board as a list, links (URL or item, `?item=`, Back), layers that hide and lock (`board.layers`, `layer`), board file export and import (`.board.json` with images), MCP `link`, `layer` and `layers` |
+| W6 | Structured items: code blocks colored by highlight.js (22 languages, line numbers, board or dark theme), grids of rich-text cells (header, column widths, cell fills, Tab and Enter between cells), flip cards with a saved side; MCP fields on add and update |
 
 Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integration tests
 (`IntegrationTests/Modules/Whiteboards`, plus the MCP coverage test) and the engine's Vitest tests next to its files.

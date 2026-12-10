@@ -2,7 +2,7 @@ import { bounds, corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import { ImageCache } from './images'
 import { isLocked, linkOf, type BoardItem } from './model'
-import { itemType, MAIN_SLOT, textKeyOf, type DrawEnv } from './registry'
+import { itemType, withSlotText, type DrawEnv } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import { branchesBefore, foldSpot, rootOf } from './tree'
@@ -74,6 +74,8 @@ export interface OverlayState {
   folds: Point[]
   /** The find match shown now (W5 D1), outlined. */
   found?: BoardItem | null
+  /** The grid cell picked (W6), as its corners in board units. */
+  cell?: Point[] | null
 }
 
 /**
@@ -230,6 +232,16 @@ export class Renderer {
     }
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))
+    if (state.cell) {
+      ctx.save()
+      ctx.lineWidth = 2.5
+      const pts = state.cell.map((p) => view.toScreen(p))
+      ctx.beginPath()
+      pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+      ctx.closePath()
+      ctx.stroke()
+      ctx.restore()
+    }
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
     for (const bend of state.bends) {
       const at = view.toScreen(bend.at)
@@ -415,11 +427,8 @@ function layer(container: HTMLElement): HTMLCanvasElement {
   return canvas
 }
 
-/** The item without one of its texts: the main one, or a section. */
-function withoutText(item: BoardItem, slot: string): BoardItem {
-  if (slot === MAIN_SLOT) return { ...item, [textKeyOf(item)]: [] }
-  return { ...item, sections: { ...(item.sections as Record<string, unknown> | undefined), [slot]: [] } }
-}
+/** The item without one of its texts: the main one, a section, a cell (W6). */
+const withoutText = (item: BoardItem, slot: string): BoardItem => ({ ...item, ...withSlotText(item, slot, []) })
 
 /**
  * The branch lines before each item (W3): its own, and those to children that `drawn` says are drawn elsewhere (out of

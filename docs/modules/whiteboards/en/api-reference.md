@@ -35,14 +35,14 @@ connectors, containers, shape libraries and icons with examples.
 | Tool | What |
 |---|---|
 | `whiteboards_list_boards` | The boards, archived or not |
-| `whiteboards_get_board` | A board's items as text: id, type, shape, box, plain text, style, parent, connector ends, link, layer; and `board.layers` |
+| `whiteboards_get_board` | A board's items as text: id, type, shape, box, plain text, style, parent, connector ends, link, layer, a code block's code and language, a grid's cells and a card's back and side; and `board.layers` |
 | `whiteboards_get_board_picture` | The board's last picture, or a frame cut out of it, and whether the board changed since |
 | `whiteboards_create_board` | Create, optionally from a template (`templateId`) |
 | `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | The shape catalog: libraries, shapes, default sizes and sections |
-| `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them. A `treeParent` (key or id) adds a tree node: no `x`/`y` needed, the shape, size, style and branch color come from the parent, and the tree is laid out. An `icon` (`lucide:<name>` or `simple:<slug>`) adds an icon or logo; an unknown name fails with up to 5 close ones |
-| `whiteboards_update_items` | Change only the fields named, per item (including `locked`, a connector's `waypoints`, and `treeParent` (empty takes the node out), `treeLayout`, `collapsed`, an icon's `icon`, `link` and `layer` for any item, an empty string removes them); trees are laid out after |
+| `whiteboards_add_items` | Add items; a `key` per item lets one call add shapes and the connectors between them. A `treeParent` (key or id) adds a tree node: no `x`/`y` needed, the shape, size, style and branch color come from the parent, and the tree is laid out. An `icon` (`lucide:<name>` or `simple:<slug>`) adds an icon or logo; an unknown name fails with up to 5 close ones. `code`, `grid` and `card` take `code`, `language`, `lineNumbers`, `codeTheme`, `title`, `cells`, `columns`, `header`, `back`, `flipped`, `backFill` |
+| `whiteboards_update_items` | Change only the fields named, per item (including `locked`, a connector's `waypoints`, and `treeParent` (empty takes the node out), `treeLayout`, `collapsed`, an icon's `icon`, `link` and `layer` for any item, an empty string removes them, and the code, grid and card fields); trees are laid out after |
 | `whiteboards_update_board_settings` | The board's background, initial view (`clearView` removes it), line jumps and `layers` (the whole list; an empty one removes it) |
 | `whiteboards_align_items` | Align or distribute items |
 | `whiteboards_delete_items` | Delete items, with their connectors and the contents of containers |

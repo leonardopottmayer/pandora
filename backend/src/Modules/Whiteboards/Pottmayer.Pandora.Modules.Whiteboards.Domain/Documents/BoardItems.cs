@@ -15,7 +15,8 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 /// swimlane (Q7 D2). <paramref name="TreeParent"/> (an id or a key of the call) adds a tree node (W3): its place comes
 /// from the layout, its shape, size and style from its parent when not given. <paramref name="Icon"/> names an icon item's
 /// icon (W4, <see cref="BoardIcons"/>). <paramref name="Link"/> and <paramref name="Layer"/> are W5's (<see cref="BoardLinks"/>);
-/// an <c>item:</c> link may name a key of the call.
+/// an <c>item:</c> link may name a key of the call. A code block, a grid and a flip card take W6's fields
+/// (<see cref="BoardStructured"/>).
 /// </summary>
 public sealed record NewBoardItem(
     string Type, string? Shape = null, double? X = null, double? Y = null, double? W = null, double? H = null,
@@ -27,7 +28,9 @@ public sealed record NewBoardItem(
     IReadOnlyList<SwimlaneLane>? Lanes = null, string? Direction = null, bool? Locked = null, double? FillOpacity = null,
     string? Valign = null, string? Font = null, string? FontSize = null, IReadOnlyList<double>? Waypoints = null,
     string? TreeParent = null, string? TreeLayout = null, bool? Collapsed = null, string? Icon = null,
-    string? Link = null, string? Layer = null);
+    string? Link = null, string? Layer = null, string? Code = null, string? Language = null, bool? LineNumbers = null,
+    string? CodeTheme = null, JsonNode? Cells = null, IReadOnlyList<double>? Columns = null, bool? Header = null,
+    JsonNode? Back = null, bool? Flipped = null, string? BackFill = null);
 
 /// <summary>
 /// Fields to change on one item; null leaves a field as it is. <paramref name="Parent"/> moves the item into a frame or
@@ -36,7 +39,8 @@ public sealed record NewBoardItem(
 /// its bends (an empty list removes them); changing its routing removes them unless the same change sets them (W2 D3).
 /// <paramref name="TreeParent"/> moves a node under another one (an empty string takes it out of its tree, W3).
 /// <paramref name="Icon"/> swaps an icon item's icon; a logo takes the new one's brand color unless the change sets a fill.
-/// <paramref name="Link"/> and <paramref name="Layer"/> (W5): an empty string removes either.
+/// <paramref name="Link"/> and <paramref name="Layer"/> (W5): an empty string removes either. A code block's, a grid's and a
+/// flip card's own fields (W6, <see cref="BoardStructured"/>): <paramref name="Cells"/> replaces a grid's cells whole.
 /// </summary>
 public sealed record BoardItemChange(
     string Id, double? X = null, double? Y = null, double? W = null, double? H = null, double? Rotation = null,
@@ -47,7 +51,10 @@ public sealed record BoardItemChange(
     IReadOnlyDictionary<string, JsonNode>? Sections = null, IReadOnlyList<SwimlaneLane>? Lanes = null,
     string? Direction = null, bool? Locked = null, double? FillOpacity = null, string? Valign = null, string? Font = null,
     string? FontSize = null, IReadOnlyList<double>? Waypoints = null, string? TreeParent = null, string? TreeLayout = null,
-    bool? Collapsed = null, string? Icon = null, string? Link = null, string? Layer = null);
+    bool? Collapsed = null, string? Icon = null, string? Link = null, string? Layer = null, string? Code = null,
+    string? Language = null, bool? LineNumbers = null, string? CodeTheme = null, JsonNode? Cells = null,
+    IReadOnlyList<double>? Columns = null, bool? Header = null, JsonNode? Back = null, bool? Flipped = null,
+    string? BackFill = null);
 
 /// <summary>
 /// Item-level edits of a board document, for agents (the web saves whole documents). Each edit touches only the
@@ -99,6 +106,8 @@ public static partial class BoardItems
                 return Fail<IReadOnlyList<string>>("waypoints are for connectors");
             if ((n.Lanes is not null || n.Direction is not null) && n.Type != BoardContainers.Swimlane)
                 return Fail<IReadOnlyList<string>>("lanes and direction are for swimlanes");
+            if (BoardStructured.Misplaced(n.Type, n.Code, n.Language, n.LineNumbers, n.CodeTheme, n.Cells, n.Columns, n.Header, n.Back, n.Flipped, n.BackFill) is { } misplaced)
+                return Fail<IReadOnlyList<string>>(misplaced);
             JsonObject? treeParent = null;
             if (n.TreeParent is { } treeKey && !ById(document).TryGetValue(keys.GetValueOrDefault(treeKey, treeKey), out treeParent))
                 return Result<IReadOnlyList<string>>.Failure([BoardErrors.ItemNotFound(treeKey)]);
@@ -111,6 +120,7 @@ public static partial class BoardItems
                 BoardMedia.Image => NewImage(n, ids[i], ++z, images),
                 BoardMedia.Pen => NewPen(n, ids[i], ++z),
                 BoardIcons.Type => NewIcon(n, ids[i], ++z),
+                BoardStructured.Code or BoardStructured.Grid or BoardStructured.Card => BoardStructured.New(n, ids[i], ++z),
                 _ => NewBox(treeParent is null ? n : n with { X = n.X ?? 0, Y = n.Y ?? 0 }, ids[i], ++z),
             };
             if (!built.IsSuccess) return Result<IReadOnlyList<string>>.Failure(built.Errors);
@@ -148,7 +158,7 @@ public static partial class BoardItems
     private static Result<JsonObject> NewBox(NewBoardItem n, string id, double z)
     {
         if (n.Type is not (Sticky or Shape or BoardStyle.Text))
-            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, text, icon, connector, frame, swimlane, group, image or pen");
+            return Fail<JsonObject>($"type {n.Type} must be sticky, shape, text, icon, code, grid, card, connector, frame, swimlane, group, image or pen");
         if (n.Title is not null || n.Order is not null) return Fail<JsonObject>("title and order are for frames");
         if (n.From is not null || n.To is not null || n.Routing is not null || n.Label is not null || n.StrokeWidth is not null
             || n.Dash is not null || n.StartArrow is not null || n.EndArrow is not null)
@@ -213,12 +223,15 @@ public static partial class BoardItems
         var type = BoardDocument.AsString(item["type"]);
         var id = BoardDocument.AsString(item["id"]);
         if (locked is not null && type == BoardContainers.Group) return $"{id} is a group: lock its members";
-        var text = type is Sticky or Shape or BoardStyle.Text;
-        if ((font ?? fontSize) is not null && type == BoardIcons.Type) text = true;
+        var text = type is Sticky or Shape or BoardStyle.Text or BoardStructured.Card;
+        if ((font ?? fontSize) is not null && type is BoardIcons.Type or BoardStructured.Grid) text = true;
+        if (valign is not null && type == BoardStructured.Grid) return $"{id} is a grid: its cells' text starts at the top";
+        if (type == BoardStructured.Code && (fillOpacity is not null || (valign ?? font ?? fontSize) is not null))
+            return $"{id} is a code block: its look is its language, lineNumbers and codeTheme";
         if (valign is not null && type == BoardIcons.Type) return $"{id} is an icon: its label is always under it";
         if ((valign ?? font ?? fontSize) is not null && !text)
             return $"{id}: valign, font and fontSize are for sticky notes, shapes, text and icon labels";
-        if (fillOpacity is not null && !(text || type is BoardContainers.Frame or BoardContainers.Swimlane))
+        if (fillOpacity is not null && !(text || type is BoardContainers.Frame or BoardContainers.Swimlane or BoardStructured.Grid))
             return $"{id} has no fill";
         if (locked is { } isLocked)
         {
@@ -467,6 +480,9 @@ public static partial class BoardItems
     {
         var type = BoardDocument.AsString(item["type"]);
         if (type is BoardMedia.Image or BoardMedia.Pen) return UpdateMedia(item, type, c);
+        if (BoardStructured.Is(type)) return BoardStructured.Update(item, c);
+        if (BoardStructured.Misplaced(type!, c.Code, c.Language, c.LineNumbers, c.CodeTheme, c.Cells, c.Columns, c.Header, c.Back, c.Flipped, c.BackFill) is { } misplaced)
+            return BoardErrors.InvalidItem($"{c.Id}: {misplaced}");
         var frame = type == BoardContainers.Frame;
         var pool = type == BoardContainers.Swimlane;
         if (c.Order is not null && !frame) return BoardErrors.InvalidItem($"{c.Id} is not a frame");

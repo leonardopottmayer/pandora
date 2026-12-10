@@ -23,7 +23,14 @@ import {
   UngroupOutlined,
   VerticalAlignBottomOutlined,
   VerticalAlignTopOutlined,
+  OrderedListOutlined,
+  InsertRowAboveOutlined,
+  InsertRowBelowOutlined,
+  InsertRowRightOutlined,
+  DeleteRowOutlined,
+  DeleteColumnOutlined,
 } from '@ant-design/icons'
+import { CODE_LANGUAGES } from '../engine/highlight'
 import type { Rect } from '../engine/geometry'
 import type { StyleKey } from '../engine/registry'
 import { TREE_LAYOUTS, type TreeLayout } from '../engine/tree'
@@ -33,9 +40,9 @@ import { PALETTE_NAMES, boardColor } from '../lib/palette'
 interface Props {
   rect: Rect
   styles: StyleKey[]
-  values: Partial<Record<StyleKey, string | number>>
+  values: Partial<Record<StyleKey, string | number | boolean>>
   isDark: boolean
-  onStyle: (key: StyleKey, value: string | number) => void
+  onStyle: (key: StyleKey, value: string | number | boolean) => void
   onFront: () => void
   onBack: () => void
   onForward: () => void
@@ -71,7 +78,14 @@ interface Props {
   tree?: { layout: TreeLayout; onLayout: (layout: TreeLayout) => void }
   /** Only icons are selected (W4): their color is "Color"; with logos among them, the brand color comes back. */
   icons?: { onBrandColor?: () => void }
+  /**
+   * One grid is selected (W6 D3): rows and columns are added after the picked cell (at the end without one) and the
+   * picked cell's row or column removed (the last without one); the picked cell takes a fill.
+   */
+  grid?: { cell: boolean; cellFill?: string; rows: number; columns: number; onAction: (action: GridAction) => void; onCellFill: (fill: string) => void }
 }
+
+export type GridAction = 'addRow' | 'addColumn' | 'removeRow' | 'removeColumn'
 
 /** A sticky note's sizes (W1), square or wide (3:2). */
 const STICKY_SIZES = { s: 160, m: 200, l: 280 }
@@ -89,7 +103,7 @@ const TOOLBAR_ROOM = 64
 /** Floats above the selection with what its items offer: colors, font size, order, delete. */
 export function StylePanel(props: Props) {
   const { rect, styles, values, isDark, onStyle, onFront, onBack, onForward, onBackward, onDelete, count, hasGroup, onArrange, onGroup, onUngroup, tool, pool } = props
-  const { extra, locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree, icons } = props
+  const { extra, locked, onLock, canPasteStyle, onCopyStyle, onPasteStyle, onSwapEnds, onResetPath, sizes, tree, icons, grid } = props
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -103,7 +117,8 @@ export function StylePanel(props: Props) {
   // Centred over the selection, but kept inside the board and clear of the tool bar.
   const left = Math.max(TOOLBAR_ROOM, Math.min(rect.x + rect.w / 2 - size.width / 2, size.room - size.width - 8))
 
-  const colors = (key: StyleKey) => (
+  /** The palette for a style key, or for something else (`pick`, `current`: a grid cell's fill), without its extras. */
+  const colors = (key: StyleKey, pick?: (name: string) => void, current = values[key]) => (
     <div className="flex flex-col gap-2">
     <div className="grid grid-cols-6 gap-1">
       {PALETTE_NAMES.map((name) => (
@@ -112,21 +127,21 @@ export function StylePanel(props: Props) {
           type="button"
           aria-label={t(`whiteboards.colors.${name}`)}
           title={t(`whiteboards.colors.${name}`)}
-          onClick={() => onStyle(key, name)}
+          onClick={() => (pick ? pick(name) : onStyle(key, name))}
           className="h-6 w-6 cursor-pointer rounded-full"
           style={{
             background: boardColor(name, isDark),
-            border: `2px solid ${values[key] === name ? token.colorPrimary : token.colorBorderSecondary}`,
+            border: `2px solid ${current === name ? token.colorPrimary : token.colorBorderSecondary}`,
           }}
         />
       ))}
     </div>
-      {key === 'fill' && icons?.onBrandColor && (
+      {key === 'fill' && !pick && icons?.onBrandColor && (
         <Button size="small" onClick={icons.onBrandColor}>
           {t('whiteboards.style.brandColor')}
         </Button>
       )}
-      {key === 'fill' && styles.includes('fillOpacity') && (
+      {key === 'fill' && !pick && styles.includes('fillOpacity') && (
         <div>
           <div className="text-xs" style={{ color: token.colorTextSecondary }}>{t('whiteboards.style.fillOpacity')}</div>
           <Slider
@@ -174,7 +189,7 @@ export function StylePanel(props: Props) {
               style={
                 key === 'stroke'
                   ? { border: `3px solid ${boardColor(String(values.stroke ?? 'gray'), isDark)}` }
-                  : { background: boardColor(String(values.fill ?? 'white'), isDark), opacity: Number(values.fillOpacity ?? 1), border: `1px solid ${token.colorBorder}` }
+                  : { background: boardColor(String(values[key] ?? (key === 'backFill' ? 'yellow' : 'white')), isDark), opacity: Number(values.fillOpacity ?? 1), border: `1px solid ${token.colorBorder}` }
               }
             />
           }
@@ -205,6 +220,7 @@ export function StylePanel(props: Props) {
       {locked ? lockButton : (
         <>
       {styles.includes('fill') && swatch('fill', t(icons ? 'whiteboards.style.color' : 'whiteboards.style.fill'))}
+      {styles.includes('backFill') && swatch('backFill', t('whiteboards.style.backFill'))}
       {styles.includes('stroke') && swatch('stroke', t(icons ? 'whiteboards.style.color' : styles.includes('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
       {styles.includes('strokeWidth') && (
         <Tooltip title={t('whiteboards.style.width')}>
@@ -247,6 +263,71 @@ export function StylePanel(props: Props) {
         />
       )}
       {styles.includes('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
+      {styles.includes('language') && (
+        <Tooltip title={t('whiteboards.code.language')}>
+          <span>
+            <Select
+              size="small"
+              variant="borderless"
+              showSearch
+              optionFilterProp="label"
+              popupMatchSelectWidth={false}
+              aria-label={t('whiteboards.code.language')}
+              value={String(values.language ?? 'plaintext')}
+              onChange={(v) => onStyle('language', v)}
+              options={Object.entries(CODE_LANGUAGES).map(([value, label]) => ({ value, label: value === 'plaintext' ? t('whiteboards.code.plaintext') : label }))}
+            />
+          </span>
+        </Tooltip>
+      )}
+      {styles.includes('lineNumbers') && (
+        <Tooltip title={t('whiteboards.code.lineNumbers')}>
+          <Button type={values.lineNumbers ? 'primary' : 'text'} size="small" icon={<OrderedListOutlined />} aria-label={t('whiteboards.code.lineNumbers')} aria-pressed={!!values.lineNumbers} onClick={() => onStyle('lineNumbers', !values.lineNumbers)} />
+        </Tooltip>
+      )}
+      {styles.includes('codeTheme') && choice('codeTheme', t('whiteboards.code.theme'), ['board', 'dark'], 'codeThemes', 'board')}
+      {styles.includes('header') && (
+        <Tooltip title={t('whiteboards.grid.header')}>
+          <Button type={values.header ? 'primary' : 'text'} size="small" icon={<InsertRowAboveOutlined />} aria-label={t('whiteboards.grid.header')} aria-pressed={!!values.header} onClick={() => onStyle('header', !values.header)} />
+        </Tooltip>
+      )}
+      {grid && (
+        <>
+          <Tooltip title={t('whiteboards.grid.addRow')}>
+            <Button type="text" size="small" icon={<InsertRowBelowOutlined />} aria-label={t('whiteboards.grid.addRow')} disabled={grid.rows >= 50} onClick={() => grid.onAction('addRow')} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.grid.addColumn')}>
+            <Button type="text" size="small" icon={<InsertRowRightOutlined />} aria-label={t('whiteboards.grid.addColumn')} disabled={grid.columns >= 20} onClick={() => grid.onAction('addColumn')} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.grid.removeRow')}>
+            <Button type="text" size="small" icon={<DeleteRowOutlined />} aria-label={t('whiteboards.grid.removeRow')} disabled={grid.rows <= 1} onClick={() => grid.onAction('removeRow')} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.grid.removeColumn')}>
+            <Button type="text" size="small" icon={<DeleteColumnOutlined />} aria-label={t('whiteboards.grid.removeColumn')} disabled={grid.columns <= 1} onClick={() => grid.onAction('removeColumn')} />
+          </Tooltip>
+          {grid.cell && (
+            <Popover
+              trigger="click"
+              placement="bottom"
+              content={
+                <div className="flex flex-col gap-2">
+                  {colors('fill', grid.onCellFill, grid.cellFill)}
+                  <Button size="small" onClick={() => grid.onCellFill('none')}>{t('whiteboards.grid.noFill')}</Button>
+                </div>
+              }
+            >
+              <Tooltip title={t('whiteboards.grid.cellFill')}>
+                <Button
+                  type="text"
+                  size="small"
+                  aria-label={t('whiteboards.grid.cellFill')}
+                  icon={<span className="inline-block h-4 w-4 rounded" style={{ background: grid.cellFill ? boardColor(grid.cellFill, isDark) : 'transparent', border: `1px dashed ${token.colorBorder}` }} />}
+                />
+              </Tooltip>
+            </Popover>
+          )}
+        </>
+      )}
       {sizes && (
         <Dropdown
           trigger={['click']}

@@ -8,6 +8,9 @@ import { boardTextExtensions } from './extensions'
 import { TextToolbar } from './TextToolbar'
 import './boardText.css'
 
+/** Where an edit goes on when it ends with a key: a tree's child or sibling (W3), a grid's next, previous or lower cell (W6). */
+export type EditNext = 'child' | 'sibling' | 'next' | 'previous' | 'below'
+
 interface Props {
   /** `valign` places the text in its box; `grow` lets the box grow with it (free text, W1 D1). */
   frame: { rect: Rect; rotation: number; zoom: number; text: Rect; valign: VAlign; grow?: boolean }
@@ -21,10 +24,12 @@ interface Props {
   onAlign?: (align: Align) => void
   /** In a tree (W3 D6): Tab ends the edit and adds a child, Enter a sibling (Shift+Enter is a new line); not in a list. */
   treeKeys?: { child: boolean; sibling: boolean }
+  /** In a grid cell (W6 D3): Tab ends the edit and goes to the next cell, Shift+Tab the previous, Enter the one below. */
+  cellKeys?: boolean
   /** What was typed before the editor opened (between two tree nodes): text put in once it is ready, and a Tab or Enter
    * typed after it, which ends this edit at once. */
-  typed?: () => { text: string; next?: 'child' | 'sibling' }
-  onDone: (text: RichText, next?: 'child' | 'sibling') => void
+  typed?: () => { text: string; next?: EditNext }
+  onDone: (text: RichText, next?: EditNext) => void
 }
 
 const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-center', bottom: 'items-end' }
@@ -33,11 +38,11 @@ const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-cente
  * TipTap laid exactly over the item's text box (same font, line height, list indent and alignment as the canvas),
  * rotated with the item, with a formatting bar above it. Esc or a click outside ends the edit.
  */
-export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, ink, link, resolve, onAlign, treeKeys, typed, onDone }: Props) {
+export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, ink, link, resolve, onAlign, treeKeys, cellKeys, typed, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(false)
   const [linkOpen, setLinkOpen] = useState(false)
-  const finish = useRef<(next?: 'child' | 'sibling') => void>(() => {})
+  const finish = useRef<(next?: EditNext) => void>(() => {})
   const keys = useRef(treeKeys)
   useEffect(() => {
     keys.current = treeKeys
@@ -56,7 +61,8 @@ export function RichTextEditor({ frame, initial, fontSize, fontFamily, align, in
         }
         const { $from } = view.state.selection
         const inList = [...Array($from.depth + 1).keys()].some((d) => $from.node(d).type.name === 'listItem')
-        const next = event.shiftKey || inList ? null : event.key === 'Tab' && keys.current?.child ? 'child' : event.key === 'Enter' && keys.current?.sibling ? 'sibling' : null
+        const cell = cellKeys && !inList ? (event.key === 'Tab' ? (event.shiftKey ? 'previous' : 'next') : event.key === 'Enter' && !event.shiftKey ? 'below' : null) : null
+        const next = cell ?? (event.shiftKey || inList ? null : event.key === 'Tab' && keys.current?.child ? 'child' : event.key === 'Enter' && keys.current?.sibling ? 'sibling' : null)
         if (!next) return false
         event.preventDefault()
         finish.current(next)

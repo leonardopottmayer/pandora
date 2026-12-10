@@ -108,3 +108,16 @@ usable meanwhile); typing in a grid cell. The size of the `highlight.js` chunk. 
 
 `dotnet build` and the module's tests, the integration tests of the module, `npm run lint`, `npm test` and
 `npm run build` in client-web; the board checked in the browser (light and dark).
+
+## Built differently
+
+- **Columns are stored as proportions**, not board units, so resizing the grid keeps them; a dragged column line is
+  saved in rounded units, which are proportions too.
+- **Rows and columns are added and removed from the style panel**, after or at the picked cell (a click on a selected
+  grid picks one), not from a bar on the grid; with no cell picked they go at the end. The cell fill sits there too:
+  the panel is hidden while a cell is being typed in.
+- **The grid's title is a plain string**, edited through a text slot like a cell.
+- **Turning a card is an undo step**, like collapsing a branch in W3; find turning a card over is one too.
+- **While editing, code shows no line numbers and no colors:** the editor is a plain `textarea` over the block.
+- **The registry got generic hooks** (`fitHeight`, `sections` with a text fit, `slotText`/`withSlotText`, `divider`,
+  `button`) instead of type checks in the engine; the swimlane's lane divider moved onto `divider`.

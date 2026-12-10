@@ -460,6 +460,47 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task An_agent_adds_a_code_block_a_grid_and_a_flip_card_and_reads_them_back()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+        var board = await client.CallToolAsync("whiteboards_create_board", new Dictionary<string, object?> { ["name"] = "W6" });
+        var boardId = board.StructuredContent!.Value.GetProperty("id").GetGuid();
+        var added = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId,
+            ["items"] = new object[]
+            {
+                new { type = "code", x = 0, y = 0, code = "SELECT 1;\nSELECT 2;", language = "sql", lineNumbers = true },
+                new { type = "grid", x = 600, y = 0, title = "Plan", cells = new object[] { new object[] { "Step", "Owner" }, new object[] { "Build", new { text = "Ana", fill = "green" } } } },
+                new { type = "card", x = 0, y = 400, text = "Question", back = "Answer" },
+            },
+        });
+        Assert.NotEqual(true, added.IsError);
+        var ids = added.StructuredContent!.Value.GetProperty("ids").EnumerateArray().Select(i => i.GetString()!).ToList();
+
+        var turned = await client.CallToolAsync("whiteboards_update_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["changes"] = new object[] { new { id = ids[2], flipped = true } },
+        });
+        Assert.NotEqual(true, turned.IsError);
+
+        var read = (await client.CallToolAsync("whiteboards_get_board", new Dictionary<string, object?> { ["id"] = boardId })).StructuredContent!.Value;
+        var items = read.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetString()!);
+        Assert.Equal("sql", items[ids[0]].GetProperty("language").GetString());
+        Assert.Equal("SELECT 1;\nSELECT 2;", items[ids[0]].GetProperty("code").GetString());
+        Assert.Equal("Plan\nStep | Owner\nBuild | Ana", items[ids[1]].GetProperty("plainText").GetString());
+        Assert.Equal("green", items[ids[1]].GetProperty("cells")[1][1].GetProperty("fill").GetString());
+        Assert.True(items[ids[2]].GetProperty("flipped").GetBoolean());
+        Assert.Equal("Question\nback: Answer", items[ids[2]].GetProperty("plainText").GetString());
+
+        var wrong = await client.CallToolAsync("whiteboards_add_items", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["items"] = new object[] { new { type = "code", x = 0, y = 0, language = "cobol" } },
+        });
+        Assert.True(wrong.IsError);
+    }
+
+    [Fact]
     public async Task An_agent_starts_a_board_from_a_template_and_sees_its_picture()
     {
         var key = await CreateKeyAsync("full");

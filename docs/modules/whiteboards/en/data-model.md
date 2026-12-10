@@ -51,6 +51,12 @@ Image bytes are never deleted yet.
   characters) for every layer but `base`. Through the API an `item:` link must name an item on the board (or a `key`
   in the same call) and a layer must exist; a whole-document save checks only the form. Replacing the layers clears
   `layer` on items whose layer was dropped.
+- Structured items (W6): a `code` item has `code` (a string, at most 20,000 characters), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml) and
+  `style` only `lineNumbers` (boolean) and `codeTheme` (`board` or `dark`). A `grid` has `title` (at most 200
+  characters), `cells` (1 to 50 rows, all as long as `columns`; a cell is `{ text?, fill? }`), `columns` (1 to 20
+  positive proportions), `header` (boolean) and `style` `fill`, `fillOpacity`, `fontSize`, `font`, `align`. A `card` has
+  `text` (front), `back` (rich text), `flipped` (kept only when true) and `style.backFill`. Through the API a grid's cells
+  may be strings, block lists or objects, and short rows are filled; heights are first guesses the web fits on load.
 - Trees (W3): `treeParent` (a sticky, shape or text item, itself one of those three; no cycles), `treeLayout` on a
   root only (`right`, `both`, `down`) and `collapsed` (a boolean, kept only when true). Branch lines are not items.
   The shape catalog's `child` names the shape a new node of that shape gets (`mindmap.root` → `mindmap.topic` →

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Divider, Popover, Tooltip, theme } from 'antd'
 import { useRef, useState } from 'react'
-import { AppstoreOutlined, ArrowRightOutlined, BorderOutlined, ClearOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, PictureOutlined, QuestionOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, ArrowRightOutlined, BorderOutlined, ClearOutlined, CodeOutlined, CreditCardOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, PictureOutlined, QuestionOutlined, TableOutlined } from '@ant-design/icons'
 import type { ToolName } from '../engine/host'
 import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { BASIC_SHAPES } from '../engine/shapes/basic'
@@ -35,8 +35,8 @@ const withKey = (label: string, tool: string, shape?: string) => {
 }
 
 /**
- * The tools on the left of the board: select, sticky note, connector, frame, images, pen, eraser, the basic shapes, the
- * last library shape used, more shapes and the shortcuts.
+ * The tools on the left of the board: select, sticky note, connector, frame, images, pen, eraser, code block, grid and
+ * flip card (W6), the basic shapes, the last library shape used, more shapes and the shortcuts.
  */
 export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages, framePreset, onFramePreset }: Props) {
   const { t } = useTranslation()
@@ -100,6 +100,9 @@ export function BoardToolbar({ tool, shape, onTool, onShortcuts, onImages, frame
       />
       {button('pen', withKey(t('whiteboards.tools.pen'), 'pen'), <EditOutlined />, tool === 'pen', () => onTool('pen'))}
       {button('eraser', withKey(t('whiteboards.tools.eraser'), 'eraser'), <ClearOutlined />, tool === 'eraser', () => onTool('eraser'))}
+      {button('code', t('whiteboards.tools.code'), <CodeOutlined />, tool === 'code', () => onTool('code'))}
+      {button('grid', t('whiteboards.tools.grid'), <TableOutlined />, tool === 'grid', () => onTool('grid'))}
+      {button('card', t('whiteboards.tools.card'), <CreditCardOutlined />, tool === 'card', () => onTool('card'))}
       <Divider className="!my-1" />
       {BAR_SHAPES.map((s) =>
         button(s.name, withKey(t(`whiteboards.shapes.${s.name.split('.')[1]}`), 'shape', s.name), <ShapeIcon shape={s.name} />, tool === 'shape' && shape === s.name, () =>

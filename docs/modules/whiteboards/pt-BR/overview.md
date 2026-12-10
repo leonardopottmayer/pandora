@@ -127,6 +127,18 @@
   existe. Elas não mudam o que fica por cima (isso continua no `z`). Uma camada oculta não é desenhada, clicada,
   selecionada, buscada nem exportada; uma travada não se move nem se edita. Itens novos vão para a camada ativa; apagar
   uma camada leva os itens para a base.
+- **Blocos de código (W6):** `code` (texto puro, até 20.000 caracteres), `language` (uma de 22, `plaintext` quando
+  ausente), `style.lineNumbers` e `style.codeTheme` (`board`, que segue o claro ou escuro do quadro, ou `dark`). As
+  cores vêm do highlight.js, carregado no primeiro bloco de código; a altura segue as linhas. O clique duplo abre um
+  editor simples sobre o bloco (Tab e Shift+Tab indentam, Esc ou um clique fora termina).
+- **Grades (W6):** `title`, `cells` (linhas de `{ text, fill }`, rich text, até 50 linhas por 20 colunas), `columns`
+  (proporções, então redimensionar as mantém) e `header` (a primeira linha tingida). As linhas crescem
+  com o texto. Tab e Shift+Tab passam de célula enquanto digita, Enter vai para a célula de baixo. Clicar numa grade
+  selecionada escolhe uma célula: o painel de estilo então inclui ou tira a linha ou coluna dela e define o
+  preenchimento. Arrastar a linha de uma coluna muda a largura.
+- **Cartões que viram (W6):** frente `text`, `back`, `flipped` e `style.backFill`. O botão redondo no canto vira o
+  cartão (um passo de desfazer); o clique duplo edita o lado à mostra. A busca acha qualquer lado e vira o cartão
+  cujo resultado está só no verso.
 - **Arquivo do quadro (W5):** "Exportar arquivo do quadro" salva um `.board.json` com o documento e as imagens em
   base64 (aviso acima de 50 MB); "Importar quadro" na lista cria um quadro novo a partir dele, enviando as imagens de novo.
 

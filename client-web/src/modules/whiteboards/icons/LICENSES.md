@@ -12,4 +12,7 @@ Simple Icons' drawings are CC0, but the logos are trademarks of their owners: CC
 marks. Using a logo to name a technology in a diagram is the use they are meant for; see
 https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md.
 
+Code blocks (W6) are colored by highlight.js 11.12.0 (BSD-3-Clause, https://github.com/highlightjs/highlight.js/blob/main/LICENSE),
+a runtime dependency loaded on the first code block; its grammars are not copied here.
+
 The backend's names list (`Pottmayer.Pandora.Modules.Whiteboards.Domain/IconSets/icons.json`) comes from the same run.

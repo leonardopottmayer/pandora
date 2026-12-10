@@ -1,5 +1,8 @@
+import { registerCard } from './items/card/card'
+import { registerCode } from './items/code/code'
 import { registerConnector } from './items/connector/connector'
 import { registerFrame } from './items/frame/frame'
+import { registerGrid } from './items/grid/grid'
 import { registerGroup } from './items/group/group'
 import { registerIcon } from './items/icon/icon'
 import { registerImage } from './items/image/image'
@@ -37,6 +40,9 @@ export function registerBuiltins(): void {
   registerIcon()
   registerPen()
   registerSwimlane()
+  registerCode()
+  registerGrid()
+  registerCard()
   registerBasicShapes()
   registerFlowchartShapes()
   registerOrgShapes()

@@ -23,7 +23,8 @@ const scribble = (n: number): number[] =>
 /**
  * A board of `count` stickies, shapes, images and pen strokes on a grid, a third of them joined to their right-hand neighbour by a connector
  * (spec Q3), a tenth of those bent down past the next row so they cross its connectors, with line jumps on (W2), in
- * frames of about 50 with a tenth grouped in pairs (Q4), plus a 500-node mind map (W3) and 300 icons (W4), for the performance budgets (spec §6). Same input, same board.
+ * frames of about 50 with a tenth grouped in pairs (Q4), plus a 500-node mind map (W3), 300 icons (W4) and 200 code blocks,
+ * 50 grids and 200 flip cards (W6), for the performance budgets (spec §6). Same input, same board.
  */
 export function generateBoard(count: number): BoardDocument {
   const columns = Math.ceil(Math.sqrt(count))
@@ -96,6 +97,7 @@ export function generateBoard(count: number): BoardDocument {
   }
   items.push(...mindMap(columns * CELL + 400, (rows * CELL) / 2, count * 2 + 1))
   items.push(...icons(rows * CELL + 200, count * 2 + 600))
+  items.push(...structured(rows * CELL + 1600, count * 2 + 1000))
   // W5: every other grid item on a second layer (shown), to time hiding half the board; one in fifty links to the next.
   for (let i = 0; i < count; i++) {
     if (i % 2) items[i].layer = 'half'
@@ -143,6 +145,38 @@ function icons(top: number, z: number): BoardItem[] {
       ...(k % 3 === 0 ? { text: richText(`Icon ${k}`) } : {}),
     }
   })
+}
+
+/** W6: 200 code blocks of 20 to 60 lines, 50 grids of 10 rows by 5 columns, 200 flip cards, in bands under the icons. */
+const LANGUAGES = ['typescript', 'python', 'csharp', 'sql', 'go']
+function structured(top: number, z: number): BoardItem[] {
+  const items: BoardItem[] = []
+  const codeLine = (k: number, n: number) => `${'  '.repeat(n % 3)}const value${n} = compute("item ${k}", ${n}) // step ${n}`
+  for (let k = 0; k < 200; k++) {
+    const lines = 20 + ((k * 7) % 41)
+    items.push({
+      id: `bench-code${k}`, type: 'code', x: (k % 20) * 520, y: top + Math.floor(k / 20) * 1300, w: 480, h: 30 + lines * 20 + 12, rotation: 0,
+      z: z + k, code: Array.from({ length: lines }, (_, n) => codeLine(k, n)).join('\n'), language: LANGUAGES[k % LANGUAGES.length],
+      style: k % 4 === 0 ? { lineNumbers: true } : {},
+    })
+  }
+  const gridTop = top + 10 * 1300
+  for (let k = 0; k < 50; k++) {
+    items.push({
+      id: `bench-grid${k}`, type: 'grid', x: (k % 10) * 620, y: gridTop + Math.floor(k / 10) * 500, w: 560, h: 400, rotation: 0, z: z + 200 + k,
+      title: `Grid ${k}`, columns: [1, 1, 1, 1, 1], header: true, style: { fill: 'white', fontSize: 's', align: 'left' },
+      cells: Array.from({ length: 10 }, (_, r) => Array.from({ length: 5 }, (_, c) => ({ text: richText(r === 0 ? `Column ${c}` : `Cell ${r}.${c}`) }))),
+    })
+  }
+  const cardTop = gridTop + 5 * 500
+  for (let k = 0; k < 200; k++) {
+    items.push({
+      id: `bench-card${k}`, type: 'card', x: (k % 20) * 280, y: cardTop + Math.floor(k / 20) * 200, w: 240, h: 160, rotation: 0, z: z + 250 + k,
+      text: richText(`Question ${k}`), back: richText(`Answer ${k}`), ...(k % 2 ? { flipped: true } : {}),
+      style: { fill: 'white', backFill: COLORS[k % COLORS.length], fontSize: 'auto' },
+    })
+  }
+  return items
 }
 
 const frameId = (col: number, row: number) => `bench-f${Math.floor(col / BLOCK)}-${Math.floor(row / BLOCK)}`

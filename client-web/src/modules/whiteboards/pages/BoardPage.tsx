@@ -12,10 +12,11 @@ import type { TreeLayout } from '../engine/tree'
 import { pngScale, renderCanvas } from '../engine/export/export'
 import type { EngineHost, EngineState, ToolName } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
-import { sectionText } from '../engine/items/shape/shape'
+import { isDarkBlock } from '../engine/items/code/code'
+import { cellsOf, columnsOf, withCellFill, withColumn, withoutColumn, withoutRow, withRow } from '../engine/items/grid/grid'
 import { isVertical, lanesOf } from '../engine/items/swimlane/swimlane'
-import { BASE_LAYER, type BoardDocument, type BoardItem, type BoardLayer, type RichText } from '../engine/model'
-import { itemType, MAIN_SLOT, stylesOf, textKeyOf, type StyleKey } from '../engine/registry'
+import { BASE_LAYER, richText, type BoardDocument, type BoardItem, type BoardLayer, type RichText } from '../engine/model'
+import { itemType, MAIN_SLOT, slotTextOf, stylesOf, type StyleKey } from '../engine/registry'
 import { alignOf } from '../engine/textLayout'
 import { FRAME_PRESETS } from '../engine/items/frame/frame'
 import { generateBoard } from '../engine/testing/generateBoard'
@@ -35,8 +36,9 @@ import { LayersPanel } from '../components/LayersPanel'
 import { ListPanel } from '../components/ListPanel'
 import { PresentOverlay } from '../components/PresentOverlay'
 import { ShortcutsDialog } from '../components/ShortcutsDialog'
-import { StylePanel } from '../components/StylePanel'
-import { RichTextEditor } from '../components/text/RichTextEditor'
+import { StylePanel, type GridAction } from '../components/StylePanel'
+import { RichTextEditor, type EditNext } from '../components/text/RichTextEditor'
+import { CodeEditor } from '../components/CodeEditor'
 
 interface View {
   state: EngineState
@@ -46,6 +48,8 @@ interface View {
   editing: { item: BoardItem; slot: string; frame: NonNullable<ReturnType<Engine['editorFrame']>>; treeKeys: { child: boolean; sibling: boolean } } | null
   /** One tree root selected: its layout (W3). */
   treeLayout: TreeLayout | null
+  /** The grid cell picked (W6). */
+  cell: ReturnType<Engine['gridCell']>
 }
 
 export function BoardPage() {
@@ -161,6 +165,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         styled: e.styledItems(),
         editing: at && item && frame ? { item, slot: at.slot, frame, treeKeys: e.treeKeys(item.id) } : null,
         treeLayout: e.treeLayout(),
+        cell: e.gridCell(),
       })
     }
     const host: EngineHost = {
@@ -344,7 +349,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
-  function finishEdit(text: RichText, next?: 'child' | 'sibling') {
+  function finishEdit(text: RichText, next?: EditNext) {
     const e = engine.current
     const at = editingId.current
     if (!e || !at) return
@@ -360,7 +365,8 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
       gap.current ??= ''
       const turn = ++gapTurn.current
       setTimeout(() => {
-        e.addTreeNode(id, next)
+        if (next === 'child' || next === 'sibling') e.addTreeNode(id, next)
+        else e.editCell(id, slot, next)
         // No new editor after all (the node could not be added): the keys go back to the board.
         setTimeout(() => turn === gapTurn.current && (gap.current = null), 1000)
       })
@@ -378,7 +384,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
     return lists.length ? lists[0].filter((s) => lists.every((l) => l.includes(s))) : []
   }, [styled])
   // Style fields, and those a type keeps at the top of the item (a connector's routing).
-  const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string | number>>
+  const styleValues = { ...(styled[0] ?? {}), ...((styled[0]?.style ?? {}) as object) } as Partial<Record<StyleKey, string | number | boolean>>
   // Ready sizes (W1): sticky notes', or one frame's presets.
   const sizeKind =
     styled.length && styled.every((i) => i.type === 'sticky') ? 'sticky'
@@ -386,6 +392,20 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
         : null
 
   const treeLayout = view?.treeLayout
+  // One grid selected (W6 D3): rows and columns around the picked cell.
+  const grid = selected.length === 1 && selected[0].type === 'grid' && !selected[0].locked ? selected[0] : null
+  const cell = grid && view?.cell?.id === grid.id ? view.cell : null
+  function gridAction(action: GridAction) {
+    if (!grid) return
+    const rows = cellsOf(grid).length
+    const columns = columnsOf(grid).length
+    const fields =
+      action === 'addRow' ? withRow(grid, cell ? cell.row + 1 : rows)
+        : action === 'addColumn' ? withColumn(grid, cell ? cell.column + 1 : columns)
+          : action === 'removeRow' ? withoutRow(grid, cell?.row ?? rows - 1)
+            : withoutColumn(grid, cell?.column ?? columns - 1)
+    engine.current?.setGrid(grid.id, fields)
+  }
   // One swimlane selected: its lane and direction actions (spec Q7 D2).
   const pool = selected.length === 1 && itemType(selected[0].type).container === 'pool' ? selected[0] : null
   function poolAction(action: 'direction' | 'add' | 'remove') {
@@ -651,6 +671,18 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             onUngroup={() => engine.current?.ungroup()}
             onDelete={() => engine.current?.deleteSelection()}
             pool={pool ? { lanes: lanesOf(pool).length, onAction: poolAction } : undefined}
+            grid={
+              grid
+                ? {
+                    cell: !!cell,
+                    cellFill: cell ? cellsOf(grid)[cell.row]?.[cell.column]?.fill : undefined,
+                    rows: cellsOf(grid).length,
+                    columns: columnsOf(grid).length,
+                    onAction: gridAction,
+                    onCellFill: (fill) => cell && engine.current?.setGrid(grid.id, withCellFill(grid, cell.row, cell.column, fill)),
+                  }
+                : undefined
+            }
             extra={
               <ItemLinkButton
                 key={selected.map((i) => i.id).join()}
@@ -679,12 +711,21 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             tree={treeLayout ? { layout: treeLayout, onLayout: (layout) => engine.current?.setTreeLayout(layout) } : undefined}
           />
         )}
-        {editing && (
+        {editing?.item.type === 'code' && (
+          <CodeEditor
+            key={editing.item.id}
+            frame={editing.frame}
+            initial={typeof editing.item.code === 'string' ? editing.item.code : ''}
+            dark={isDarkBlock(editing.item, resolve('canvas'))}
+            onDone={(code) => finishEdit(richText(code))}
+          />
+        )}
+        {editing && editing.item.type !== 'code' && (
           <RichTextEditor
             key={`${editing.item.id}:${editing.slot}`}
             frame={editing.frame}
             initial={
-              (editing.slot === MAIN_SLOT ? editing.item[textKeyOf(editing.item)] : sectionText(editing.item, editing.slot)) as RichText | undefined
+              slotTextOf(editing.item, editing.slot)
             }
             fontSize={editing.frame.size}
             fontFamily={editing.frame.family}
@@ -694,6 +735,7 @@ function BoardEditor({ board, bench }: { board: BoardDto; bench: number }) {
             resolve={resolve}
             onAlign={labelOnly ? undefined : (align) => engine.current?.setStyle('align', align)}
             treeKeys={editing.slot === MAIN_SLOT ? editing.treeKeys : undefined}
+            cellKeys={editing.item.type === 'grid' && editing.slot !== 'title'}
             typed={() => {
               // The text up to a Tab or Enter typed meanwhile; what follows waits for the node after.
               const keys = gap.current ?? ''

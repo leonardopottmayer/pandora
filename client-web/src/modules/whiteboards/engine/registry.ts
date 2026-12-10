@@ -1,7 +1,7 @@
 import type { Point, Rect } from './geometry'
 import type { EngineHost } from './host'
 import type { ImageCache } from './images'
-import type { BoardItem } from './model'
+import type { BoardItem, RichText } from './model'
 import type { Measure, TextLayoutCache } from './textLayout'
 
 /** What a type's drawing gets: the context is already in the item's frame ((0, 0) its top-left corner). */
@@ -23,7 +23,17 @@ export interface DrawEnv {
   branches?: (item: BoardItem) => BoardItem[]
 }
 
-export type StyleKey = 'fill' | 'fillOpacity' | 'stroke' | 'fontSize' | 'font' | 'align' | 'valign' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
+export type StyleKey =
+  | 'fill' | 'fillOpacity' | 'stroke' | 'fontSize' | 'font' | 'align' | 'valign' | 'routing' | 'strokeWidth' | 'dash' | 'startArrow' | 'endArrow'
+  // W6: a flip card's back, a code block's language, line numbers and theme, a grid's header row.
+  | 'backFill' | 'language' | 'lineNumbers' | 'codeTheme' | 'header'
+
+/** What laying text out needs, for a type whose parts are sized by their text (a grid's rows, W6). */
+export interface TextFit {
+  layout: TextLayoutCache
+  measure: Measure
+  family: string
+}
 
 /** A side of an item a connector attaches to. */
 export type Side = 'top' | 'right' | 'bottom' | 'left'
@@ -47,13 +57,33 @@ export interface ItemTypeDefinition {
   connectable?: boolean
   /** Its height follows its text (a free text item, W1 D1): the engine sets it after edits and resizes. */
   autoHeight?: boolean
+  /** The height it needs, for an `autoHeight` type that is not a free text (a grid, a code block, W6). */
+  fitHeight?(item: BoardItem, fit: TextFit): number
   /** The field its text lives in; `text` when left out (a connector's is `label`). */
   textKey?: string
   /**
    * Its text parts besides the main one (a shape's sections, spec Q7 D1), in the item's frame: each stored in
    * `sections[key]`, laid out from the top of its box.
    */
-  sections?(item: BoardItem): TextSlot[]
+  sections?(item: BoardItem, fit?: TextFit): TextSlot[]
+  /** A slot's text, for a type that keeps it elsewhere than `sections` (a grid's cells, a card's back, W6). */
+  slotText?(item: BoardItem, key: string): RichText | undefined
+  /** The fields that set a slot's text, with {@link slotText}. */
+  withSlotText?(item: BoardItem, key: string, text: RichText): Partial<BoardItem>
+  /**
+   * Lines inside it a drag moves (a swimlane's lanes, a grid's columns): the one under a point of its frame, its
+   * cursor, and the fields after moving line `index` to that point.
+   */
+  divider?: {
+    at(item: BoardItem, local: Point, tolerance: number): number | null
+    cursor(item: BoardItem): 'col-resize' | 'row-resize'
+    move(item: BoardItem, index: number, local: Point): Partial<BoardItem>
+  }
+  /** A button drawn on it (a flip card's turn button, W6): whether a point of its frame is on it at a zoom, and what a click changes. */
+  button?: {
+    at(item: BoardItem, local: Point, zoom: number): boolean
+    press(item: BoardItem): Partial<BoardItem>
+  }
   /**
    * For a type with no place of its own (a connector): the item with its box (x, y, w, h, rotation 0) computed from
    * the items it hangs on. The store calls it whenever the item or those items change; the box is never saved.
@@ -167,6 +197,25 @@ export const parentOf = (item: BoardItem): string | undefined => (typeof item.pa
 export const stylesOf = (item: BoardItem): StyleKey[] => {
   const definition = itemType(item.type)
   return definition.stylesFor?.(item) ?? definition.styles
+}
+
+/** The text of an item's slot: its main text, a section, or wherever its type keeps it (W6). */
+export function slotTextOf(item: BoardItem, slot: string): RichText | undefined {
+  if (slot === MAIN_SLOT) return item[textKeyOf(item)] as RichText | undefined
+  const definition = itemType(item.type)
+  if (definition.slotText) return definition.slotText(item, slot)
+  return (item.sections as Record<string, RichText> | undefined)?.[slot]
+}
+
+/** The fields that set an item's slot text; an empty section goes away. */
+export function withSlotText(item: BoardItem, slot: string, text: RichText): Partial<BoardItem> {
+  if (slot === MAIN_SLOT) return { [textKeyOf(item)]: text }
+  const definition = itemType(item.type)
+  if (definition.withSlotText) return definition.withSlotText(item, slot, text)
+  const sections = { ...(item.sections as Record<string, RichText> | undefined) }
+  if (text.length) sections[slot] = text
+  else delete sections[slot]
+  return { sections: Object.keys(sections).length ? sections : undefined }
 }
 
 /** The field an item's text lives in. */

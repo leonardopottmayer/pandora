@@ -52,6 +52,13 @@ Os bytes das imagens ainda nunca são apagados.
   toda camada menos `base`. Pela API um link `item:` precisa citar um item do quadro (ou uma `key` da mesma chamada) e a
   camada precisa existir; salvar o documento inteiro só confere o formato. Trocar as camadas tira o `layer` dos itens
   cuja camada saiu.
+- Itens estruturados (W6): um item `code` tem `code` (string, até 20.000 caracteres), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml) e `style`
+  só `lineNumbers` (booleano) e `codeTheme` (`board` ou `dark`). Uma `grid` tem `title` (até 200 caracteres), `cells`
+  (1 a 50 linhas, todas do tamanho de `columns`; uma célula é `{ text?, fill? }`), `columns` (1 a 20 proporções
+  positivas), `header` (booleano) e `style` `fill`, `fillOpacity`, `fontSize`, `font`, `align`. Um `card` tem `text`
+  (frente), `back` (rich text), `flipped` (guardado só quando verdadeiro) e `style.backFill`. Pela API as células de uma
+  grade podem ser strings, listas de blocos ou objetos, e as linhas curtas são completadas; as alturas são um primeiro
+  palpite que o web ajusta ao abrir.
 - Árvores (W3): `treeParent` (um item post-it, forma ou texto, também um desses três; sem ciclos), `treeLayout` só na
   raiz (`right`, `both`, `down`) e `collapsed` (booleano, guardado só quando verdadeiro). As linhas dos ramos não são
   itens. O `child` do catálogo de formas diz a forma que um nó novo daquela forma recebe (`mindmap.root` →

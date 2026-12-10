@@ -35,14 +35,14 @@ contêineres, bibliotecas de formas e ícones com exemplos.
 | Tool | O quê |
 |---|---|
 | `whiteboards_list_boards` | Os quadros, arquivados ou não |
-| `whiteboards_get_board` | Os itens de um quadro como texto: id, tipo, forma, caixa, texto puro, estilo, pai, pontas dos conectores, link, camada; e `board.layers` |
+| `whiteboards_get_board` | Os itens de um quadro como texto: id, tipo, forma, caixa, texto puro, estilo, pai, pontas dos conectores, link, camada, o código e a linguagem de um bloco de código, as células de uma grade e o verso e o lado de um cartão; e `board.layers` |
 | `whiteboards_get_board_picture` | A última imagem do quadro, ou uma moldura recortada dela, e se o quadro mudou desde então |
 | `whiteboards_create_board` | Criar, opcionalmente de um modelo (`templateId`) |
 | `whiteboards_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | |
 | `whiteboards_list_templates`, `whiteboards_save_as_template` | |
 | `whiteboards_list_shape_libraries` | O catálogo de formas: bibliotecas, formas, tamanhos padrão e seções |
-| `whiteboards_add_items` | Incluir itens; uma `key` por item deixa uma chamada incluir formas e os conectores entre elas. Um `treeParent` (key ou id) inclui um nó de árvore: sem `x`/`y`, forma, tamanho, estilo e cor do ramo vêm do pai, e a árvore é arrumada. Um `icon` (`lucide:<nome>` ou `simple:<slug>`) inclui um ícone ou logo; um nome desconhecido falha com até 5 parecidos |
-| `whiteboards_update_items` | Mudar só os campos citados, por item (inclusive `locked`, os `waypoints` de um conector e `treeParent` (vazio tira o nó da árvore), `treeLayout`, `collapsed`, o `icon` de um ícone, `link` e `layer` em qualquer item, texto vazio remove); as árvores são arrumadas depois |
+| `whiteboards_add_items` | Incluir itens; uma `key` por item deixa uma chamada incluir formas e os conectores entre elas. Um `treeParent` (key ou id) inclui um nó de árvore: sem `x`/`y`, forma, tamanho, estilo e cor do ramo vêm do pai, e a árvore é arrumada. Um `icon` (`lucide:<nome>` ou `simple:<slug>`) inclui um ícone ou logo; um nome desconhecido falha com até 5 parecidos. `code`, `grid` e `card` recebem `code`, `language`, `lineNumbers`, `codeTheme`, `title`, `cells`, `columns`, `header`, `back`, `flipped`, `backFill` |
+| `whiteboards_update_items` | Mudar só os campos citados, por item (inclusive `locked`, os `waypoints` de um conector e `treeParent` (vazio tira o nó da árvore), `treeLayout`, `collapsed`, o `icon` de um ícone, `link` e `layer` em qualquer item, texto vazio remove, e os campos de código, grade e cartão); as árvores são arrumadas depois |
 | `whiteboards_update_board_settings` | Fundo, vista inicial (`clearView` remove a vista), saltos de linha e `layers` do quadro (a lista toda; vazia remove) |
 | `whiteboards_align_items` | Alinhar ou distribuir itens |
 | `whiteboards_delete_items` | Excluir itens, com os conectores e o conteúdo dos contêineres |

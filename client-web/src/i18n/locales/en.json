@@ -1551,7 +1551,10 @@
         "image": "Image",
         "pen": "Drawing",
         "icon": "Icon",
-        "group": "Group"
+        "group": "Group",
+        "code": "Code block",
+        "grid": "Grid",
+        "card": "Flip card"
       }
     },
     "layers": {
@@ -1723,7 +1726,10 @@
       "swimlane": "Swimlane",
       "moreShapes": "More shapes",
       "shortcuts": "Keyboard shortcuts (?)",
-      "text": "Text"
+      "text": "Text",
+      "code": "Code block",
+      "grid": "Grid",
+      "card": "Flip card"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -1905,12 +1911,30 @@
       "empty": "No icon or logo by that name",
       "failed": "The icons could not load"
     },
+    "code": {
+      "editor": "Code",
+      "language": "Language",
+      "plaintext": "Plain text",
+      "lineNumbers": "Line numbers",
+      "theme": "Colors"
+    },
+    "grid": {
+      "header": "Header row",
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "removeRow": "Remove row",
+      "removeColumn": "Remove column",
+      "cellFill": "Cell color",
+      "noFill": "No color"
+    },
     "swimlane": {
       "direction": "Rows or columns",
       "addLane": "Add lane",
       "removeLane": "Remove last lane"
     },
     "style": {
+      "backFill": "Back color",
+      "codeThemes": {"board": "Like the board", "dark": "Always dark"},
       "color": "Color",
       "brandColor": "Brand color",
       "valignLabel": "Vertical alignment",

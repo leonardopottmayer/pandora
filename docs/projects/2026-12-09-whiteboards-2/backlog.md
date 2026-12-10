@@ -42,7 +42,7 @@ libraries (flowchart, org chart, mind map, BPMN, UML, ER) with sections; the boa
 | | Layers: hide and lock a set of items | M–L | W5 |
 | | The board as a list (read in order; accessibility; agents) | M | W5 |
 | | Board backup: export and import the document as a file | S | W5 |
-| Structured items | Code block with syntax highlighting (reusing Notes') | M | W6 |
+| Structured items | Code block with syntax highlighting (highlight.js; Notes has none to reuse) | M | W6 |
 | | Grid: a titled table of cells | M | W6 |
 | | Flip card: two sides and a flip button | S | W6 |
 | Pandora only | A Notes page, an Agenda task or a Projects item, live on a board, through the web host (the backend module keeps no dependency) | L | W7 |

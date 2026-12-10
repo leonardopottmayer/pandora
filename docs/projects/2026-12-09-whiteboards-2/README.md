@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 to W5 built). Started 2026-12-09.
+> **Status:** in progress (W1 to W6 built). Started 2026-12-09.
 
 ## Goal
 
@@ -32,7 +32,7 @@ offer; each feature is designed and built our own way.
 | W3 | Mind maps that work (`Tab` child, `Enter` sibling, automatic layouts, collapse with a count, branch colors) and the same tree layout for org charts and work breakdowns; MCP "add child" | built |
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | built |
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | built |
-| W6 | Structured items: code block with highlighting, grid, flip card | planned |
+| W6 | Structured items: code block with highlighting, grid, flip card | built |
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
 | W8 | Version history of a board | planned |
 | W9 | Stable docs | planned |
@@ -113,6 +113,23 @@ linking to the next: 7,777 items in all, light theme, whole board in view (5%), 
 
 All inside the budgets (find under 30 ms, list under 200 ms). The import's upload and save were not timed on the bench
 board, which is never saved; on a 21-item board, export and import each took well under a second.
+
+W6, 2026-12-09, the same pane, `?bench=5000` now also with 200 code blocks of 20 to 60 lines (five languages, a
+quarter with line numbers), 50 grids of 10 × 5 and 200 flip cards (half turned) under the icons: 8,227 items in all,
+dark theme. Timed with `render()` called in a loop rather than per animation frame (median / p95):
+
+| What | W6 |
+|---|---|
+| Pan, whole board (5%), three runs | 10.9 / 28.8, 10.6 / 37.1, 8.7 / 42.5 ms |
+| Zoom, whole board, two runs | 7.3 / 28.4, 7.3 / 40.4 ms |
+| First frame at 100% over code blocks (coloring included) | 2.5 ms |
+| Pan / zoom at 100% over code blocks | 0.3 / 6.1 ms, 0.2 / 0.6 ms |
+| Coloring all 200 code blocks at once (cold / cached) | 77 ms / 0.2 ms |
+| Typing in a grid cell (write, fit the rows, draw) | 2.0 / 3.2 ms |
+| highlight.js (production build) | 22 chunks (core and 21 grammars), 104 KB, 44 KB gzipped, loaded on the first code block |
+
+The medians match W5's; the p95 is noisier in this loop (garbage collection lands inside it) and was not compared on
+the same loop before W6. Code blocks color as they come into view, a block at a time, so the 77 ms never runs at once.
 
 ## Outcome
 

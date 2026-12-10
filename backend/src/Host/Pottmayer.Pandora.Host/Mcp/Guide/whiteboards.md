@@ -242,6 +242,28 @@ Set the whole list with `whiteboards_update_board_settings` `layers`: `[{ "id": 
 "name": "Notes" }]` (the base layer needs no name; `hidden` and `locked` are booleans). Put an item on one with
 `layer: "notes"` (`""` moves it back to the base). Items on a hidden layer are still listed by `whiteboards_get_board`.
 
+## Structured items
+
+Three item types hold more than a line of text:
+
+- `code`: a code block. `code` is the source (plain text), `language` one of plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml; `lineNumbers: true` shows
+  them, `codeTheme: "dark"` keeps it dark on a light board. Width 480 by default; the height follows the lines.
+- `grid`: a table. `cells` is a list of rows; a cell is a string, rich text or `{ "text": …, "fill": "blue" }`, and
+  short rows are filled. `title` above it, `header: false` drops the tinted first row, `columns` gives relative widths.
+  At most 50 rows by 20 columns. To change one cell, send the whole `cells` back.
+- `card`: a flip card. `text` is the front, `back` the back, `flipped: true` shows the back, `backFill` its color.
+
+```json
+[
+  { "type": "code", "x": 0, "y": 0, "language": "sql", "code": "SELECT id, name\nFROM users;" },
+  { "type": "grid", "x": 600, "y": 0, "title": "Plan", "cells": [["Step", "Owner"], ["Build", "Ana"]] },
+  { "type": "card", "x": 0, "y": 300, "text": "What is a monad?", "back": "A monoid in the category of endofunctors" }
+]
+```
+
+`whiteboards_get_board` gives them back with the same fields and a plain text: a grid's cells joined with ` | `, a
+card's back after `back: `.
+
 ## Pictures
 
 `whiteboards_get_board_picture` shows how the board looks, as an image; with `frameId`, only that frame.

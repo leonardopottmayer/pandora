@@ -43,7 +43,7 @@ usuário); bibliotecas de formas (fluxograma, organograma, mapa mental, BPMN, UM
 | | Camadas: esconder e travar um conjunto de itens | M–G | W5 |
 | | O quadro como lista (ler em ordem; acessibilidade; agentes) | M | W5 |
 | | Backup do quadro: exportar e importar o documento como arquivo | P | W5 |
-| Itens estruturados | Bloco de código com realce (reaproveitando o do Notes) | M | W6 |
+| Itens estruturados | Bloco de código com realce (highlight.js; o Notes não tem um para reaproveitar) | M | W6 |
 | | Grade: uma tabela de células com título | M | W6 |
 | | Carta virável: dois lados e um botão de virar | P | W6 |
 | Só do Pandora | Uma página do Notes, uma tarefa da Agenda ou um item do Projects, vivos no quadro, pelo host da web (o módulo do backend continua sem dependências) | G | W7 |

@@ -1551,7 +1551,10 @@
         "image": "Imagem",
         "pen": "Desenho",
         "icon": "Ícone",
-        "group": "Grupo"
+        "group": "Grupo",
+        "code": "Bloco de código",
+        "grid": "Grade",
+        "card": "Cartão que vira"
       }
     },
     "layers": {
@@ -1723,7 +1726,10 @@
       "swimlane": "Raias",
       "moreShapes": "Mais formas",
       "shortcuts": "Atalhos de teclado (?)",
-      "text": "Texto"
+      "text": "Texto",
+      "code": "Bloco de código",
+      "grid": "Grade",
+      "card": "Cartão que vira"
     },
     "shortcuts": {
       "title": "Atalhos de teclado",
@@ -1905,12 +1911,30 @@
       "empty": "Nenhum ícone ou logo com esse nome",
       "failed": "Os ícones não carregaram"
     },
+    "code": {
+      "editor": "Código",
+      "language": "Linguagem",
+      "plaintext": "Texto puro",
+      "lineNumbers": "Números de linha",
+      "theme": "Cores"
+    },
+    "grid": {
+      "header": "Linha de cabeçalho",
+      "addRow": "Adicionar linha",
+      "addColumn": "Adicionar coluna",
+      "removeRow": "Remover linha",
+      "removeColumn": "Remover coluna",
+      "cellFill": "Cor da célula",
+      "noFill": "Sem cor"
+    },
     "swimlane": {
       "direction": "Linhas ou colunas",
       "addLane": "Adicionar raia",
       "removeLane": "Remover última raia"
     },
     "style": {
+      "backFill": "Cor do verso",
+      "codeThemes": {"board": "Como o quadro", "dark": "Sempre escuro"},
       "color": "Cor",
       "brandColor": "Cor da marca",
       "valignLabel": "Alinhamento vertical",

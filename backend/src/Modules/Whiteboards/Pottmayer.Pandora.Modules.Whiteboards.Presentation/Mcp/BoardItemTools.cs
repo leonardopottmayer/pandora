@@ -63,13 +63,21 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         + "link (any item with a box): a URL (https://, http://, mailto:) or item:<id> (or item:<key> of the same call), "
         + "another item of the board the web takes the view to; layer: the id of one of the board's layers "
         + "(whiteboards_update_board_settings), base or none for the base layer; in update_items an empty string removes either. "
+        + "type code: a code block (480 wide; its height follows its lines): code (the source, up to 20,000 characters), "
+        + "language (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, "
+        + "python, ruby, rust, sql, swift, typescript, yaml; the web colors it), lineNumbers true, codeTheme board (light or dark "
+        + "with the board) or dark. type grid: a table (480 wide; rows grow with their text): title, cells as rows of cells, "
+        + "each a plain string, rich-text blocks or { text, fill } (up to 50 rows and 20 columns; short rows are filled with "
+        + "empty cells), columns the widths as proportions (equal when left out), header true (the default) tints the first "
+        + "row; in update_items cells replaces them all. type card: a flip card (240x160) with text on its front and back on "
+        + "its back (both text like the above), flipped true to show the back, fill and backFill (yellow by default). "
         + "type pen: a freehand stroke; points is a flat list x0, y0, x1, y1, ... from 0 to 1 relative to its box "
         + "(x, y, w, h all needed), stroke a color (black by default) and strokeWidth s, m or l.";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_add_items", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Adds sticky notes, shapes, icons, connectors, frames, swimlanes, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
+    [Description("Adds sticky notes, shapes, icons, code blocks, grids, flip cards, connectors, frames, swimlanes, groups, images and pen strokes to a whiteboard, on top of what is there; returns their ids in the order sent. "
         + "Give an item a key and a connector of the same call can attach to it (from: { item: \"<key>\" }), or an item join it (parent: \"<key>\"). " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsAddedDto> AddAsync(Guid boardId, NewBoardItem[] items, CancellationToken ct = default) =>
@@ -82,7 +90,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     public ShapeLibrariesDto ListShapeLibraries() => ShapeLibrariesDto.Current();
 
     [McpServerTool(Name = "whiteboards_update_items", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; for an icon, icon; parent, link and layer for any item. Fields left out stay as they are. " + Values)]
+    [Description("Changes items of a whiteboard by id: position, size, rotation (degrees), text, fill, stroke, shape, align, valign, font, fontSize, fillOpacity or locked; for a connector, from, to, routing, label (empty removes it), waypoints and its line; for a frame, its title; for a shape, sections (by key; an empty text removes one); for a swimlane, title, direction and lanes (replaced whole); for a pen stroke, points, stroke and strokeWidth; for an icon, icon; for a code block, code, language, lineNumbers and codeTheme; for a grid, title, cells (replaced whole), columns and header; for a flip card, text, back, flipped and backFill; parent, link and layer for any item. Fields left out stay as they are. " + Values)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardVersionDto> UpdateAsync(Guid boardId, BoardItemChange[] changes, CancellationToken ct = default) =>
         (await sender.Send(new UpdateBoardItemsCommand(new UpdateBoardItemsInput(UserId, boardId, changes)), ct)).Unwrap();

@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1 a W5 construídas). Início em 2026-12-09.
+> **Status:** em andamento (W1 a W6 construídas). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -33,7 +33,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W3 | Mapa mental de verdade (`Tab` filho, `Enter` irmão, layouts automáticos, recolher com contador, cor por ramo) e o mesmo layout de árvore para organograma e WBS; "adicionar filho" no MCP | construída |
 | W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | construída |
 | W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | construída |
-| W6 | Itens estruturados: bloco de código com realce, grade, carta virável | planejada |
+| W6 | Itens estruturados: bloco de código com realce, grade, carta virável | construída |
 | W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | planejada |
 | W8 | Histórico de versões do quadro | planejada |
 | W9 | Docs estáveis | planejada |
@@ -117,6 +117,25 @@ script (mediana / p95):
 Tudo dentro das metas (busca abaixo de 30 ms, lista abaixo de 200 ms). O envio e o salvamento da importação não foram
 medidos no quadro de bancada, que nunca é salvo; num quadro de 21 itens, exportar e importar levaram bem menos de um
 segundo cada.
+
+W6, 2026-12-09, o mesmo painel, `?bench=5000` agora também com 200 blocos de código de 20 a 60 linhas (cinco
+linguagens, um quarto com números de linha), 50 grades de 10 × 5 e 200 cartões que viram (metade virada) abaixo dos
+ícones: 8.227 itens ao todo, tema escuro. Medido chamando `render()` num laço, não por quadro de animação (mediana /
+p95):
+
+| O quê | W6 |
+|---|---|
+| Mover, quadro inteiro (5%), três rodadas | 10,9 / 28,8, 10,6 / 37,1, 8,7 / 42,5 ms |
+| Zoom, quadro inteiro, duas rodadas | 7,3 / 28,4, 7,3 / 40,4 ms |
+| Primeiro quadro a 100% sobre blocos de código (com as cores) | 2,5 ms |
+| Mover / zoom a 100% sobre blocos de código | 0,3 / 6,1 ms, 0,2 / 0,6 ms |
+| Colorir os 200 blocos de uma vez (frio / em cache) | 77 ms / 0,2 ms |
+| Digitar numa célula da grade (gravar, ajustar as linhas, desenhar) | 2,0 / 3,2 ms |
+| highlight.js (build de produção) | 22 pedaços (núcleo e 21 gramáticas), 104 KB, 44 KB com gzip, carregados no primeiro bloco de código |
+
+As medianas batem com as da W5; o p95 oscila mais neste laço (a coleta de lixo cai dentro dele) e não foi comparado no
+mesmo laço antes da W6. Os blocos de código ganham cor ao entrar na tela, um por vez, então os 77 ms nunca rodam de uma
+vez.
 
 ## Resultado
 
