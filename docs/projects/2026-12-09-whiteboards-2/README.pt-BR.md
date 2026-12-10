@@ -34,7 +34,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W4 | System design: ícones gerais e logos de tecnologia com licença aberta, bibliotecas de fluxo de dados, fluxo de valor e agentes de IA, modelos para os tipos de diagrama que faltam | construída |
 | W5 | Quadros grandes: buscar (Ctrl F), links para um item e entre itens, camadas (esconder, travar), o quadro como lista, backup do quadro (exportar e importar o JSON) | construída |
 | W6 | Itens estruturados: bloco de código com realce, grade, carta virável | construída |
-| W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | planejada |
+| W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | pulada |
 | W8 | Histórico de versões do quadro | planejada |
 | W9 | Docs estáveis | planejada |
 

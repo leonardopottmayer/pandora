@@ -33,7 +33,7 @@ offer; each feature is designed and built our own way.
 | W4 | System design: open-license general icons and technology logos, data flow, value stream and AI-agent shape libraries, templates for the missing diagram kinds | built |
 | W5 | Big boards: find (Ctrl F), links to an item and between items, layers (hide, lock), the board as a list, board backup (export and import the JSON) | built |
 | W6 | Structured items: code block with highlighting, grid, flip card | built |
-| W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | planned |
+| W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | skipped |
 | W8 | Version history of a board | planned |
 | W9 | Stable docs | planned |
 

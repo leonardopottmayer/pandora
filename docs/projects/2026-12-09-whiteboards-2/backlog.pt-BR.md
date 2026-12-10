@@ -46,7 +46,7 @@ usuário); bibliotecas de formas (fluxograma, organograma, mapa mental, BPMN, UM
 | Itens estruturados | Bloco de código com realce (highlight.js; o Notes não tem um para reaproveitar) | M | W6 |
 | | Grade: uma tabela de células com título | M | W6 |
 | | Carta virável: dois lados e um botão de virar | P | W6 |
-| Só do Pandora | Uma página do Notes, uma tarefa da Agenda ou um item do Projects, vivos no quadro, pelo host da web (o módulo do backend continua sem dependências) | G | W7 |
+| Só do Pandora | Uma página do Notes, uma tarefa da Agenda ou um item do Projects, vivos no quadro, pelo host da web (o módulo do backend continua sem dependências) | G | W7, pulada |
 | Segurança | Histórico de versões do quadro | G | W8 |
 
 ## Fora
@@ -56,7 +56,7 @@ usuário); bibliotecas de formas (fluxograma, organograma, mapa mental, BPMN, UM
 | Comentários, cursores, presença, votação, cronômetro, reações, compartilhar | Colaboração em tempo real está fora do módulo por enquanto |
 | IA dentro do quadro (barra de prompt, criar diagrama por texto, traduzir) | Os agentes já desenham pelo MCP |
 | Atividades ao vivo, vídeos gravados de explicação, protótipos, figurinhas e GIFs | Não é o propósito do quadro aqui |
-| Registros como tabela / kanban / timeline / matriz | Papel do Projects e do módulo Databases planejado; um quadro pode mostrar os dados deles (W7) |
+| Registros como tabela / kanban / timeline / matriz | Papel do Projects e do módulo Databases planejado; mostrar os dados deles no quadro era a W7, pulada |
 | Diagramas por código (Mermaid) | Adiado: nada de Mermaid no Pandora por enquanto |
 | Metadados do item (criado por, alterado por), tags, mostrar autor | Um usuário por quadro; só vale com colaboração |
 | Desenho inteligente (traço vira forma), marca-texto, laço | Talvez depois; sem demanda ainda |

@@ -45,7 +45,7 @@ libraries (flowchart, org chart, mind map, BPMN, UML, ER) with sections; the boa
 | Structured items | Code block with syntax highlighting (highlight.js; Notes has none to reuse) | M | W6 |
 | | Grid: a titled table of cells | M | W6 |
 | | Flip card: two sides and a flip button | S | W6 |
-| Pandora only | A Notes page, an Agenda task or a Projects item, live on a board, through the web host (the backend module keeps no dependency) | L | W7 |
+| Pandora only | A Notes page, an Agenda task or a Projects item, live on a board, through the web host (the backend module keeps no dependency) | L | W7, skipped |
 | Safety | Version history of a board | L | W8 |
 
 ## Out
@@ -55,7 +55,7 @@ libraries (flowchart, org chart, mind map, BPMN, UML, ER) with sections; the boa
 | Comments, cursors, presence, voting, timer, reactions, sharing | Real-time collaboration is out of the module for now |
 | AI inside the board (prompt bar, create diagram from text, translate) | Agents already draw through MCP |
 | Live audience activities, recorded walkthroughs, prototypes, stickers and GIFs | Not what the board is for here |
-| Records shown as table / kanban / timeline / matrix | Projects and the planned Databases module do it; a board may show their data (W7) |
+| Records shown as table / kanban / timeline / matrix | Projects and the planned Databases module do it; a board showing their data was W7, skipped |
 | Diagrams from code (Mermaid) | Postponed: no Mermaid in Pandora for now |
 | Item metadata (created by, changed by), tags, show author | One user per board; worth it only with collaboration |
 | Smart drawing (strokes become shapes), highlighter, lasso | Maybe later; no demand yet |
