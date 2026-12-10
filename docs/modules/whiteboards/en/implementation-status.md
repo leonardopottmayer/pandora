@@ -2,8 +2,9 @@
 
 # Implementation status
 
-Built in the [Whiteboards project](../../../projects/2026-12-06-whiteboards/README.md), one step at a time, each with
-its contract, its MCP tools and the fluidity budget measured on a 5,000-item board.
+Built in the [Whiteboards project](../../../projects/2026-12-06-whiteboards/README.md) (Q) and
+[Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md) (W), one step at a time, each with its contract,
+its MCP tools and the fluidity budget measured on a 5,000-item board.
 
 ## Built
 
@@ -23,7 +24,8 @@ its contract, its MCP tools and the fluidity budget measured on a 5,000-item boa
 | W4 | Icons and logos (`icon`: Lucide and a curated Simple Icons set, loaded on use, searched with the shapes, brand color), data flow (Yourdon and Gane-Sarson), value stream and AI-agent libraries, 7 templates (Venn, fishbone, T-chart, decision tree, concept map, data flow, cloud architecture), MCP icons with close-name hints |
 | W5 | Big boards: find (Ctrl+F), the board as a list, links (URL or item, `?item=`, Back), layers that hide and lock (`board.layers`, `layer`), board file export and import (`.board.json` with images), MCP `link`, `layer` and `layers` |
 | W6 | Structured items: code blocks colored by highlight.js (22 languages, line numbers, board or dark theme), grids of rich-text cells (header, column widths, cell fills, Tab and Enter between cells), flip cards with a saved side; MCP fields on add and update |
-| W8 | Version history: checkpoints kept by the database on saves (every 10 minutes of editing, before an agent's change, before a restore), named versions, the 100 newest unnamed kept, a read-only preview on the canvas, restore; MCP `_list_versions`, `_restore_version` and `_get_board` with `historyVersion` (W7 skipped) |
+| W8 | Version history: checkpoints kept by the database on saves (every 10 minutes of editing, before an agent's change, before a restore), named versions, the 100 newest unnamed kept, a read-only preview on the canvas, restore; MCP `_list_versions`, `_restore_version` and `_get_board` with `historyVersion` |
+| W9 | These docs brought up to date |
 
 Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integration tests
 (`IntegrationTests/Modules/Whiteboards`, plus the MCP coverage test) and the engine's Vitest tests next to its files.
@@ -31,13 +33,13 @@ Tests: backend unit tests (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), integ
 ## Not built
 
 - **Diagrams from code** (Q8, Q9): postponed on 2026-12-09, no Mermaid in Pandora for now.
+- **Live Pandora items on a board** (W7: a Notes page, an Agenda task, a Projects item): skipped on 2026-12-09.
 - **OData sets** (Q10): moved to the [OData project](../../../projects/2026-12-06-odata/README.md), step O7.
 - **Left out on purpose:** real-time collaboration, comments, voting, touch-first drawing, plugin loading,
   deleting image bytes.
 
 ## Future ideas
 
-Planned in [Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md). What a survey of other whiteboards suggested, roughly from cheapest to most work: icon and technology logo packs for system design
-pictures and templates for the remaining diagram kinds (Venn, fishbone, T-chart, decision tree…); layers, links to
-items, version history; code blocks, grids, flip cards and an embedded
-document reusing the Notes blocks.
+What the Whiteboards 2 [backlog](../../../projects/2026-12-09-whiteboards-2/backlog.md) left out, for when there
+is a need: smart drawing (strokes that become shapes), a highlighter and a lasso; diagrams from code; collaboration
+and what comes with it (comments, presence, voting, item authors); and spinning the board off as a product of its own.

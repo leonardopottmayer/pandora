@@ -19,7 +19,7 @@ funcionam, então um agente envia uma imagem com `curl`.
 | PUT | `boards/{id}/picture` | boards.update | A imagem do quadro: multipart `file` (PNG, ≤ 2.048 px, ≤ 5 MB), `version`, `x`, `y`, `w`, `h` |
 | GET | `boards/{id}/picture` | boards.read | O PNG da imagem |
 | DELETE | `boards/{id}` | boards.delete | Um quadro ou um modelo do usuário |
-| GET | `boards/{id}/versions?before=` | boards.read | O histórico do quadro (W8), do mais novo ao mais antigo, 100 por vez abaixo de `before`; sem documentos |
+| GET | `boards/{id}/versions?before=` | boards.read | O histórico do quadro, do mais novo ao mais antigo, 100 por vez abaixo de `before`; sem documentos |
 | GET | `boards/{id}/versions/{number}` | boards.read | Um estado anterior com o documento |
 | POST | `boards/{id}/versions` | boards.update | "Salvar versão": o quadro como foi salvo por último, com um `name` (1 a 80 caracteres) |
 | PATCH | `boards/{id}/versions/{number}` | boards.update | Dar nome a uma versão (`name`; vazio tira o nome) |
@@ -41,7 +41,7 @@ contêineres, bibliotecas de formas e ícones com exemplos.
 |---|---|
 | `whiteboards_list_boards` | Os quadros, arquivados ou não |
 | `whiteboards_get_board` | Os itens de um quadro como texto: id, tipo, forma, caixa, texto puro, estilo, pai, pontas dos conectores, link, camada, o código e a linguagem de um bloco de código, as células de uma grade e o verso e o lado de um cartão; e `board.layers`. Com `historyVersion`, um estado anterior |
-| `whiteboards_list_versions` | O histórico do quadro: número, hora, origem, `restoredFrom`, nome, quantidade de itens (W8) |
+| `whiteboards_list_versions` | O histórico do quadro: número, hora, origem, `restoredFrom`, nome, quantidade de itens |
 | `whiteboards_restore_version` | Tornar um estado anterior o quadro de novo; o estado substituído é guardado, e dá para voltar |
 | `whiteboards_get_board_picture` | A última imagem do quadro, ou uma moldura recortada dela, e se o quadro mudou desde então |
 | `whiteboards_create_board` | Criar, opcionalmente de um modelo (`templateId`) |

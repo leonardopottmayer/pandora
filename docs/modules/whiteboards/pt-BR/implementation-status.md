@@ -2,8 +2,9 @@
 
 # Status da implementação
 
-Construído no [projeto Quadros](../../../projects/2026-12-06-whiteboards/README.pt-BR.md), uma etapa por vez, cada uma
-com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 5.000 itens.
+Construído nos projetos [Quadros](../../../projects/2026-12-06-whiteboards/README.pt-BR.md) (Q) e
+[Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md) (W), uma etapa por vez, cada uma com seu
+contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 5.000 itens.
 
 ## Construído
 
@@ -23,7 +24,8 @@ com seu contrato, suas tools MCP e o orçamento de fluidez medido num quadro de 
 | W4 | Ícones e logos (`icon`: Lucide e uma seleção do Simple Icons, carregados no uso, buscados com as formas, cor da marca), bibliotecas de fluxo de dados (Yourdon e Gane-Sarson), fluxo de valor e agentes de IA, 7 modelos (Venn, espinha de peixe, prós e contras, árvore de decisão, mapa conceitual, fluxo de dados, arquitetura de nuvem), ícones pelo MCP com nomes parecidos no erro |
 | W5 | Quadros grandes: busca (Ctrl+F), o quadro como lista, links (URL ou item, `?item=`, Voltar), camadas que ocultam e travam (`board.layers`, `layer`), exportar e importar o arquivo do quadro (`.board.json` com imagens), `link`, `layer` e `layers` pelo MCP |
 | W6 | Itens estruturados: blocos de código coloridos pelo highlight.js (22 linguagens, números de linha, tema do quadro ou escuro), grades de células com rich text (cabeçalho, largura das colunas, preenchimento de célula, Tab e Enter entre células), cartões que viram com o lado salvo; campos pelo MCP em incluir e mudar |
-| W8 | Histórico de versões: pontos de restauração guardados pelo banco nos salvamentos (a cada 10 minutos de edição, antes da mudança de um agente, antes de uma restauração), versões com nome, as 100 sem nome mais novas mantidas, visualização só leitura no canvas, restaurar; `_list_versions`, `_restore_version` e `_get_board` com `historyVersion` pelo MCP (W7 pulada) |
+| W8 | Histórico de versões: pontos de restauração guardados pelo banco nos salvamentos (a cada 10 minutos de edição, antes da mudança de um agente, antes de uma restauração), versões com nome, as 100 sem nome mais novas mantidas, visualização só leitura no canvas, restaurar; `_list_versions`, `_restore_version` e `_get_board` com `historyVersion` pelo MCP |
+| W9 | Estas docs postas em dia |
 
 Testes: unitários do backend (`Pottmayer.Pandora.Modules.Whiteboards.Tests`), de integração
 (`IntegrationTests/Modules/Whiteboards`, mais o teste de cobertura do MCP) e os testes Vitest do motor ao lado dos
@@ -32,6 +34,8 @@ arquivos.
 ## Não construído
 
 - **Diagramas por código** (Q8, Q9): adiados em 2026-12-09, nada de Mermaid no Pandora por enquanto.
+- **Itens vivos do Pandora no quadro** (W7: uma página do Notes, uma tarefa da Agenda, um item do Projects): pulada
+  em 2026-12-09.
 - **Conjuntos OData** (Q10): foram para o [projeto do OData](../../../projects/2026-12-06-odata/README.pt-BR.md),
   etapa O7.
 - **Fora de propósito:** colaboração em tempo real, comentários, votação, desenho pensado para toque, carregar
@@ -39,7 +43,6 @@ arquivos.
 
 ## Ideias futuras
 
-Planejadas no [Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md). O que uma pesquisa de outros quadros brancos sugeriu, mais ou menos do mais barato ao mais trabalhoso: pacotes de ícones e logos de
-tecnologia para desenhos de system design e modelos para os tipos de diagrama que faltam (Venn, espinha de peixe,
-T-chart, árvore de decisão…); camadas, links para itens, histórico de versões; blocos
-de código, grades, cartas viráveis e um documento embutido reaproveitando os blocos do Notes.
+O que o [backlog](../../../projects/2026-12-09-whiteboards-2/backlog.pt-BR.md) do Quadros 2 deixou de fora, para quando
+houver necessidade: desenho inteligente (traços que viram formas), marca-texto e laço; diagramas por código; colaboração
+e o que vem com ela (comentários, presença, votação, autor dos itens); e tirar o quadro para um produto próprio.

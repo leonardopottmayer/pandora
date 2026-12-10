@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md)
 
-> **Status:** em andamento (W1 a W6 e W8 construídas; W7 pulada). Início em 2026-12-09.
+> **Status:** concluído (W1 a W6, W8 e W9 construídas; W7 pulada). Início em 2026-12-09.
 
 ## Objetivo
 
@@ -36,7 +36,7 @@ quadros brancos pagos oferecem; cada funcionalidade é desenhada e feita do noss
 | W6 | Itens estruturados: bloco de código com realce, grade, carta virável | construída |
 | W7 | Itens vivos do Pandora no quadro (uma página do Notes, uma tarefa da Agenda, um item do Projects), só pelo host da web | pulada |
 | W8 | Histórico de versões do quadro | construída |
-| W9 | Docs estáveis | planejada |
+| W9 | Docs estáveis | construída |
 
 ## Medições
 
@@ -155,4 +155,9 @@ limitam o histórico de um quadro assim a perto de 107 MB.
 
 ## Resultado
 
-Preenchido ao terminar.
+W1–W6 e W8 construídas e documentadas nas [docs do módulo](../../modules/whiteboards/pt-BR/README.md): texto livre,
+mais formas básicas, trava e fontes; criação rápida, conectores dobrados à mão e saltos de linha; mapas mentais e
+árvores pelo teclado; ícones, logos e mais três bibliotecas com sete modelos; busca, lista, links, camadas e o arquivo
+do quadro; blocos de código, grades e cartões que viram; e um histórico de versões com visualização só leitura e
+restauração. O MCP chegou a 18 tools, toda etapa dentro do orçamento de fluidez no quadro de 5.000 itens. A W7 (itens
+vivos do Pandora no quadro) foi pulada; o que fica de fora está no [backlog](backlog.pt-BR.md#fora).

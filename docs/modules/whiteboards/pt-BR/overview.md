@@ -9,9 +9,11 @@
 | **Quadro** | A tela infinita de um usuário: nome, documento, uma versão que cresce a cada gravação e uma imagem dele. Pode ser arquivado. |
 | **Modelo** | Um quadro com `kind = template`: fica fora da lista de quadros e serve para começar quadros novos. Os prontos vêm com o módulo. |
 | **Documento** | `{ "version": 1, "items": [...], "board": {...} }`, o quadro inteiro em JSON. O canvas só o desenha. |
-| **Item** | Qualquer coisa no quadro: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
+| **Item** | Qualquer coisa no quadro: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `code`, `grid`, `card`. Todo item tem `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` e os campos do seu tipo. |
 | **Biblioteca de formas** | Um conjunto nomeado de formas (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`, `dfd`, `vsm`, `ai`); uma forma é `biblioteca.nome`. |
 | **Slide** | Uma moldura, no modo apresentação. |
+| **Camada** | Um conjunto de itens com nome que se ocultam e travam juntos; todo quadro tem a camada base. |
+| **Versão** | Um estado anterior do documento do quadro, guardado pelo histórico; pode ter um nome. |
 
 ## Regras
 
@@ -101,7 +103,7 @@
   (`{ title, size }`, tamanhos relativos, então redimensionar o pool escala as raias). Guarda os itens soltos nas
   raias; os itens de uma raia são achados pela posição. Arrastar a linha entre duas raias as redimensiona; um duplo
   clique renomeia o pool ou uma raia.
-- **Ícones (W4):** `icon` cita um ícone geral (`lucide:<nome>`, do Lucide) ou um logo de tecnologia
+- **Ícones:** `icon` cita um ícone geral (`lucide:<nome>`, do Lucide) ou um logo de tecnologia
   (`simple:<slug>`, de uma seleção do Simple Icons). Um ícone é quadrado (64 por padrão), mantém a proporção, recebe
   conectores e tem um rótulo embaixo (`text`, uma linha por parágrafo). Um ícone geral é desenhado com `style.stroke`
   (padrão `black`); um logo é preenchido com `style.fill`, a cor da marca ao ser colocado, que o painel de estilo troca
@@ -114,35 +116,34 @@
 - **Caneta:** `points` é uma lista plana `x0, y0, x1, y1, …` relativa à caixa do item (0 a 1), então redimensionar
   escala o traço; `stroke` e `strokeWidth`. A caneta suaviza enquanto desenha e simplifica no fim do traço; a borracha
   remove os traços inteiros que toca.
-- **Quadros grandes (W5):** Ctrl+F abre uma barra de busca no texto, nos títulos e nos rótulos do que está visível
+- **Busca e lista:** Ctrl+F abre uma barra de busca no texto, nos títulos e nos rótulos do que está visível
   (sem diferenciar maiúsculas e acentos), na ordem de leitura; Enter e Shift+Enter passam pelos resultados, cada um
   centralizado e contornado, e um resultado dentro de um nó recolhido abre o ramo. O painel "Lista" mostra o quadro na
   ordem de leitura (molduras na ordem da apresentação, depois o resto de cima para baixo, o conector sob a sua origem);
   um clique centraliza o item.
-- **Links (W5):** qualquer item menos grupo e conector pode ter `link`: uma URL (`https`, `http`, `mailto`) ou
+- **Links:** qualquer item menos grupo e conector pode ter `link`: uma URL (`https`, `http`, `mailto`) ou
   `item:<id>`. Uma marquinha no canto superior direito segue o link (Ctrl+clique no item também): a URL abre numa aba
   nova, o link de item centraliza e seleciona o destino e mostra "Voltar" (Alt+←). O link para um item apagado aparece
   riscado. "Copiar link" dá o endereço do quadro com `?item=<id>`, que abre o quadro nesse item.
-- **Camadas (W5):** `board.layers` nomeia conjuntos de itens que se ocultam e travam juntos; a camada base sempre
+- **Camadas:** `board.layers` nomeia conjuntos de itens que se ocultam e travam juntos; a camada base sempre
   existe. Elas não mudam o que fica por cima (isso continua no `z`). Uma camada oculta não é desenhada, clicada,
   selecionada, buscada nem exportada; uma travada não se move nem se edita. Itens novos vão para a camada ativa; apagar
   uma camada leva os itens para a base.
-- **Blocos de código (W6):** `code` (texto puro, até 20.000 caracteres), `language` (uma de 22, `plaintext` quando
+- **Blocos de código:** `code` (texto puro, até 20.000 caracteres), `language` (uma de 22, `plaintext` quando
   ausente), `style.lineNumbers` e `style.codeTheme` (`board`, que segue o claro ou escuro do quadro, ou `dark`). As
   cores vêm do highlight.js, carregado no primeiro bloco de código; a altura segue as linhas. O clique duplo abre um
   editor simples sobre o bloco (Tab e Shift+Tab indentam, Esc ou um clique fora termina).
-- **Grades (W6):** `title`, `cells` (linhas de `{ text, fill }`, rich text, até 50 linhas por 20 colunas), `columns`
+- **Grades:** `title`, `cells` (linhas de `{ text, fill }`, rich text, até 50 linhas por 20 colunas), `columns`
   (proporções, então redimensionar as mantém) e `header` (a primeira linha tingida). As linhas crescem
   com o texto. Tab e Shift+Tab passam de célula enquanto digita, Enter vai para a célula de baixo. Clicar numa grade
   selecionada escolhe uma célula: o painel de estilo então inclui ou tira a linha ou coluna dela e define o
   preenchimento. Arrastar a linha de uma coluna muda a largura.
-- **Cartões que viram (W6):** frente `text`, `back`, `flipped` e `style.backFill`. O botão redondo no canto vira o
+- **Cartões que viram:** frente `text`, `back`, `flipped` e `style.backFill`. O botão redondo no canto vira o
   cartão (um passo de desfazer); o clique duplo edita o lado à mostra. A busca acha qualquer lado e vira o cartão
   cujo resultado está só no verso.
-- **Arquivo do quadro (W5):** "Exportar arquivo do quadro" salva um `.board.json` com o documento e as imagens em
+- **Arquivo do quadro:** "Exportar arquivo do quadro" salva um `.board.json` com o documento e as imagens em
   base64 (aviso acima de 50 MB); "Importar quadro" na lista cria um quadro novo a partir dele, enviando as imagens de novo.
-
-- **Histórico (W8):** o quadro guarda estados anteriores de si mesmo: um a cada 10 minutos de edição, um antes de
+- **Histórico:** o quadro guarda estados anteriores de si mesmo: um a cada 10 minutos de edição, um antes de
   cada mudança de um agente (no máximo um por minuto), um antes de cada restauração, e os salvos à mão com um nome. O
   botão de relógio no cabeçalho abre a lista, do mais novo ao mais antigo (a mesma origem dentro de uma hora aparece
   como uma linha até ser aberta). Uma linha mostra aquele estado no canvas, só para leitura (mover, zoom, busca, a
@@ -158,9 +159,10 @@
   Fluxograma, Organograma, Mapa mental, Processo BPMN, Diagrama de classes UML, Diagrama ER, Fluxograma
   multifuncional, Diagrama de Venn, Espinha de peixe, Prós e contras, Árvore de decisão, Mapa conceitual, Diagrama de
   fluxo de dados, Arquitetura de nuvem; nomeados pelo idioma da interface) e os do usuário, que são abertos, renomeados e excluídos dali.
-- **Quadro** (`/whiteboards/:id`): a barra de ferramentas à esquerda, o painel de estilo sobre a seleção, o painel de
-  molduras, o minimapa embaixo à direita (mostrado ou escondido, guardado no navegador), o cabeçalho com exportar,
-  apresentar, "Salvar como modelo" e as configurações do quadro. Ao redimensionar, a medida aparece embaixo do item.
+- **Quadro** (`/whiteboards/:id`): a barra de ferramentas à esquerda, o painel de estilo sobre a seleção, o minimapa
+  embaixo à direita (mostrado ou escondido, guardado no navegador), o cabeçalho com apresentar, buscar, os painéis
+  Lista, Histórico, Camadas e Molduras à direita, desfazer e refazer, e o menu do quadro (exportar, arquivo do quadro,
+  "Salvar como modelo", as configurações do quadro). Ao redimensionar, a medida aparece embaixo do item.
 - **Área de transferência:** copiar, recortar e colar passam pela área de transferência do sistema, os itens como JSON
   em `application/x-pandora-whiteboard` mais o texto puro, então colam entre quadros e abas; texto puro de fora vira um
   post-it. Ctrl+D e Alt+arrastar duplicam.
@@ -198,3 +200,5 @@
 | Tab | Incluir um filho no item selecionado (nó de árvore, ou árvore nova) |
 | Tab, Enter (editando um nó) | Próximo nó: um filho, um irmão |
 | Clique no círculo de um nó | Recolher ou expandir a subárvore |
+| Ctrl+F, Enter, Shift+Enter | Buscar, próximo resultado, resultado anterior |
+| Ctrl+clique, Alt+← | Seguir o link de um item, voltar para onde o link foi seguido |

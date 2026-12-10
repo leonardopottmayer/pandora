@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md)
 
-> **Status:** in progress (W1 to W6 and W8 built; W7 skipped). Started 2026-12-09.
+> **Status:** done (W1 to W6, W8 and W9 built; W7 skipped). Started 2026-12-09.
 
 ## Goal
 
@@ -35,7 +35,7 @@ offer; each feature is designed and built our own way.
 | W6 | Structured items: code block with highlighting, grid, flip card | built |
 | W7 | Live Pandora items on a board (a Notes page, an Agenda task, a Projects item), through the web host only | skipped |
 | W8 | Version history of a board | built |
-| W9 | Stable docs | planned |
+| W9 | Stable docs | built |
 
 ## Measurements
 
@@ -149,4 +149,9 @@ kept cap such a board's history near 107 MB.
 
 ## Outcome
 
-Filled when done.
+W1–W6 and W8 built and documented in the [module docs](../../modules/whiteboards/README.md): free text, more basic
+shapes, lock and fonts; quick add, hand-bent connectors and line jumps; mind maps and trees by keyboard; icons, logos and
+three more libraries with seven templates; find, the list, links, layers and the board file; code blocks, grids and
+flip cards; and a version history with a read-only preview and restore. MCP grew to 18 tools, every step inside the
+fluidity budget on the 5,000-item board. W7 (live Pandora items on a board) was skipped; what stays out is in the
+[backlog](backlog.md#out).

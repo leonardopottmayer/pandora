@@ -19,7 +19,7 @@ work, so an agent can upload an image with `curl`.
 | PUT | `boards/{id}/picture` | boards.update | The board's picture: multipart `file` (PNG, ≤ 2,048 px, ≤ 5 MB), `version`, `x`, `y`, `w`, `h` |
 | GET | `boards/{id}/picture` | boards.read | The picture's PNG |
 | DELETE | `boards/{id}` | boards.delete | A board or one of the user's templates |
-| GET | `boards/{id}/versions?before=` | boards.read | The board's history (W8), newest first, 100 at a time below `before`; no documents |
+| GET | `boards/{id}/versions?before=` | boards.read | The board's history, newest first, 100 at a time below `before`; no documents |
 | GET | `boards/{id}/versions/{number}` | boards.read | One earlier state with its document |
 | POST | `boards/{id}/versions` | boards.update | "Save version": the board as last saved, with a `name` (1 to 80 characters) |
 | PATCH | `boards/{id}/versions/{number}` | boards.update | Name a version (`name`; empty clears it) |
@@ -41,7 +41,7 @@ connectors, containers, shape libraries and icons with examples.
 |---|---|
 | `whiteboards_list_boards` | The boards, archived or not |
 | `whiteboards_get_board` | A board's items as text: id, type, shape, box, plain text, style, parent, connector ends, link, layer, a code block's code and language, a grid's cells and a card's back and side; and `board.layers`. With `historyVersion`, an earlier state |
-| `whiteboards_list_versions` | The board's history: number, time, source, `restoredFrom`, name, item count (W8) |
+| `whiteboards_list_versions` | The board's history: number, time, source, `restoredFrom`, name, item count |
 | `whiteboards_restore_version` | Make an earlier state the board again; the state replaced is kept, so it can be taken back |
 | `whiteboards_get_board_picture` | The board's last picture, or a frame cut out of it, and whether the board changed since |
 | `whiteboards_create_board` | Create, optionally from a template (`templateId`) |

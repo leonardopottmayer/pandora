@@ -12,29 +12,32 @@ de nenhum outro módulo, e o motor da web não importa nada do app.
 | Projeto | O quê |
 |---|---|
 | Abstractions | Nome do módulo, schema, feature flag e permissões. |
-| Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardImage`); `Documents/`, funções estáticas sobre o documento como `JsonObject` (`BoardDocument` lê e confere, `BoardItems` inclui, altera e exclui itens, `BoardText` confere o rich text, `BoardConnectors`, `BoardContainers`, `BoardMedia`, `BoardAlign`); `Shapes/` (`ShapeCatalog` sobre o `shapes.json` embutido). |
-| Application | Comandos e consultas; `Services/BuiltInTemplates` sobre os `Templates/*.json` embutidos. |
+| Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardImage`, `BoardVersion` com a regra de quando guardar uma versão); `Documents/`, funções estáticas sobre o documento como `JsonObject` (`BoardDocument` lê e confere, `BoardItems` inclui, altera e exclui itens, `BoardText` confere o rich text, `BoardStyle` estilos, trava e texto livre, `BoardConnectors`, `BoardContainers`, `BoardMedia` imagens e caneta, `BoardTrees`, `BoardLinks` links e camadas, `BoardStructured` código, grades e cartões, `BoardAlign`); `Shapes/` (`ShapeCatalog` sobre o `shapes.json` embutido); `IconSets/` (`BoardIcons` sobre o `icons.json` embutido). |
+| Application | Comandos e consultas; `Services/BuiltInTemplates` sobre os `Templates/*.json` embutidos, `BoardDocumentEditor` (o ciclo ler, mudar, conferir e salvar das tools de itens do MCP) e `BoardHistory` (se um salvamento guarda uma versão). |
 | Persistence | Mapeamentos EF Core e repositórios; os bytes das imagens pelo `IFileStorage` do próprio módulo (`DatabaseFileStorage` na `wbd004_file_blob`). |
 | Presentation | `WhiteboardsController`, `BoardImagesController`, `BoardTemplatesController`; tools MCP em `Mcp/` (`BoardTools`, `BoardItemTools`) e o tópico `whiteboards` do guia. |
 
 - **O documento é JSON de ponta a ponta.** O backend nunca mapeia itens para classes: percorre uma árvore `JsonNode`,
-  confere o que conhece e deixa tipos e campos desconhecidos como estão. Uma gravação guarda o documento e sobe a
-  versão numa unidade de trabalho; `wbd001.item_count` e `updated_at` acompanham, então a lista nunca lê documentos.
+  confere o que conhece e deixa tipos e campos desconhecidos como estão. Uma gravação troca o documento e sobe a
+  versão num só comando SQL, que antes copia o documento antigo para o `wbd005` quando uma versão é devida, então uma
+  gravação recusada não guarda nada; `wbd001.item_count` e `updated_at` acompanham, então a lista nunca lê documentos.
 - **O MCP edita itens, a web salva documentos.** `_add_items`, `_update_items` e `_delete_items` leem o documento,
   mudam só os campos citados, conferem e salvam com a versão lida; num conflito tentam de novo uma vez com uma leitura
   nova.
 - **Imagens** são conferidas e medidas pelo processador ImageSharp compartilhado (`Shared.Infrastructure/Images`);
   acima de 1024 px é feita uma prévia WebP.
 - **Testes:** `backend/tests/Pottmayer.Pandora.Modules.Whiteboards.Tests` (documentos, contêineres, imagens e
-  caneta, bibliotecas de formas) e `IntegrationTests/Modules/Whiteboards` (REST e MCP).
+  caneta, bibliotecas de formas, árvores, links, itens estruturados, a regra do histórico) e
+  `IntegrationTests/Modules/Whiteboards` (REST, MCP e o histórico).
 
 ## Motor (web)
 
 `client-web/src/modules/whiteboards/engine/`, TypeScript puro sobre Canvas 2D. Uma regra do ESLint proíbe que ele
 importe o app, React ou antd: ele fala com a página só pelo `EngineHost` (`host.ts`): cores e fonte do tema, avisos de
 mudança, abrir os editores de texto e de título, links, carregar e enviar imagens. A página (`pages/BoardPage.tsx`) é
-o host; `components/` tem as partes React em volta do canvas (barra, painel de estilo, painel de molduras, diálogo de
-exportar, o editor TipTap).
+o host; `components/` tem as partes React em volta do canvas (barra, painel de estilo, os painéis de
+molduras, lista, camadas e histórico, a barra de busca, a visualização de versão, diálogo de exportar, o editor TipTap
+e o editor de código).
 
 | Arquivo | O quê |
 |---|---|
@@ -47,14 +50,22 @@ exportar, o editor TipTap).
 | `textLayout.ts` | Layout do rich text, em cache por item até mudar texto, largura ou estilo. |
 | `registry.ts` | Tipos de item e formas (abaixo). |
 | `builtins.ts` | Registra o que vem com o motor, do mesmo jeito que um plugin faria. |
-| `items/` | Uma pasta por tipo: `sticky`, `shape`, `connector` (com `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `unknown`. |
+| `items/` | Uma pasta por tipo: `sticky`, `text`, `shape`, `connector` (com `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `code`, `grid`, `card`, `unknown`. |
+| `tree.ts` | Mapas mentais e árvores: o layout a partir de cada raiz, cores de ramo, recolher. |
+| `order.ts` | Ordem de leitura, para a busca e a lista. |
+| `highlight.ts` | Cores do código: highlight.js carregado no primeiro bloco de código, em cache por linguagem e código. |
+| `viewport.ts`, `geometry.ts`, `shortcuts.ts`, `shapeIcon.ts` | Quadro para tela, caixas giradas, a lista única de atalhos, formas desenhadas como ícones para a barra. |
 | `icons.ts` | Os conjuntos de ícones (`../icons/*.json`, gerados por `scripts/build-board-icons.mjs`): carga sob demanda, consulta, busca, cores de marca. |
 | `shapes/` | Um arquivo por biblioteca, mais `common.ts` (contornos, margens, compartimentos). |
 | `tools/`, `clipboard.ts`, `images.ts`, `minimap.ts`, `present.ts`, `export/` | Organizar e transformar, a área de transferência, o cache de imagens, o minimapa, o modo apresentação, PNG / SVG (`svgContext.ts`) / PDF (`pdf.ts`). |
 
+`new Engine(container, host, document, { readOnly: true })` é o motor só leitura que a visualização de versão usa:
+arrasta a vista, dá zoom, busca e seleciona, e recusa toda edição.
+
 Só se desenha em `requestAnimationFrame` e só quando algo mudou. O orçamento é 60 fps para arrastar a vista, zoom,
-arrastar e redimensionar num quadro de 5.000 itens e abrir em menos de um segundo; as medições de cada etapa estão no
-[projeto](../../../projects/2026-12-06-whiteboards/README.pt-BR.md). `?bench=5000` numa página de quadro gera o quadro
+arrastar e redimensionar num quadro de 5.000 itens e abrir em menos de um segundo; as medições de cada etapa estão nos
+projetos [Quadros](../../../projects/2026-12-06-whiteboards/README.pt-BR.md#medições) e
+[Quadros 2](../../../projects/2026-12-09-whiteboards-2/README.pt-BR.md#medições). `?bench=5000` numa página de quadro gera o quadro
 de teste.
 
 ## Como estender

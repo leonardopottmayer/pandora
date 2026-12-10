@@ -9,9 +9,11 @@
 | **Board** | A user's infinite canvas: a name, its document, a version that grows with every save, and a picture of it. Can be archived. |
 | **Template** | A board with `kind = template`: kept out of the board list, used to start new boards. Built-in ones come with the module. |
 | **Document** | `{ "version": 1, "items": [...], "board": {...} }`, the whole board as JSON. The canvas only draws it. |
-| **Item** | Anything on the board: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
+| **Item** | Anything on the board: `sticky`, `text`, `shape`, `connector`, `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `code`, `grid`, `card`. Every item has `id`, `type`, `x`, `y`, `w`, `h`, `rotation`, `z` and its type's own fields. |
 | **Shape library** | A named set of shapes (`basic`, `flowchart`, `org`, `mindmap`, `bpmn`, `uml`, `er`, `dfd`, `vsm`, `ai`); a shape is `library.name`. |
 | **Slide** | A frame, in present mode. |
+| **Layer** | A named set of items that hide and lock together; every board has the base layer. |
+| **Version** | An earlier state of the board's document, kept by the history; it may have a name. |
 
 ## Rules
 
@@ -100,7 +102,7 @@
 - **Images:** `image` (the id) and `name`. PNG, JPEG, GIF or WebP, measured upright (EXIF); a WebP preview of at most
   1024 px is made for bigger ones, and the canvas loads the original only when drawing it bigger than that. Added by
   the toolbar button, paste or drop; corner resize keeps proportions unless Shift is held.
-- **Icons (W4):** `icon` names a general icon (`lucide:<name>`, from Lucide) or a technology logo
+- **Icons:** `icon` names a general icon (`lucide:<name>`, from Lucide) or a technology logo
   (`simple:<slug>`, from a curated set of Simple Icons). An icon is square (64 by default), keeps its proportions,
   takes connectors and has a label under it (`text`, one line per paragraph). A general icon is drawn with
   `style.stroke` (default `black`); a logo is filled with `style.fill`, its brand color when placed, which the style
@@ -110,34 +112,32 @@
 - **Pen:** `points` is a flat list `x0, y0, x1, y1, …` relative to the item's box (0 to 1), so resizing scales the
   stroke; `stroke` and `strokeWidth`. The pen smooths while drawing and simplifies when the stroke ends; the eraser
   removes whole strokes it touches.
-- **Big boards (W5):** Ctrl+F opens a find bar that searches the text, titles and labels of what is shown (case
+- **Find and the list:** Ctrl+F opens a find bar that searches the text, titles and labels of what is shown (case
   and accents left out), in reading order; Enter and Shift+Enter step through the matches, each one centered and
   outlined, and a match under a collapsed node opens its branch. The "List" panel shows the board in reading order
   (frames in presenting order, then the rest top to bottom, a connector under its start); a click centers the item.
-- **Links (W5):** any item but a group or connector may have a `link`: a URL (`https`, `http`, `mailto`) or
+- **Links:** any item but a group or connector may have a `link`: a URL (`https`, `http`, `mailto`) or
   `item:<id>`. A small mark in the item's top-right corner follows it (Ctrl+click on the item too): a URL opens in a new
   tab, an item link centers and selects the target and shows "Back" (Alt+←). A link to a deleted item is struck
   through. "Copy link" gives the board's address with `?item=<id>`, which opens the board on that item.
-- **Layers (W5):** `board.layers` names sets of items that hide and lock together; the base layer is always there.
+- **Layers:** `board.layers` names sets of items that hide and lock together; the base layer is always there.
   They do not change what is drawn on top (that stays `z`). A hidden layer is not drawn, hit, selected, found or
   exported; a locked one cannot be moved or edited. New items go to the active layer; deleting a layer moves its items
   to the base.
-- **Board file (W5):** "Export board file" saves a `.board.json` with the document and its images in base64 (a
+- **Board file:** "Export board file" saves a `.board.json` with the document and its images in base64 (a
   warning past 50 MB); "Import board" on the list creates a new board from one, uploading the images again.
-
-- **Code blocks (W6):** `code` (plain text, at most 20,000 characters), `language` (one of 22, `plaintext` when
+- **Code blocks:** `code` (plain text, at most 20,000 characters), `language` (one of 22, `plaintext` when
   absent), `style.lineNumbers` and `style.codeTheme` (`board`, which follows the board's light or dark, or `dark`).
   Colors come from highlight.js, loaded on the first code block; the height follows the lines. Double-click opens a
   plain editor over the block (Tab and Shift+Tab indent, Esc or a click outside ends it).
-- **Grids (W6):** `title`, `cells` (rows of `{ text, fill }`, rich text, at most 50 rows by 20 columns), `columns`
+- **Grids:** `title`, `cells` (rows of `{ text, fill }`, rich text, at most 50 rows by 20 columns), `columns`
   (proportions, so resizing keeps them) and `header` (the first row tinted). Rows grow with their text.
   Tab and Shift+Tab move between cells while typing, Enter to the cell below. Clicking a selected grid picks a cell:
   the style panel then adds or removes its row or column and sets its fill. Dragging a column line resizes it.
-- **Flip cards (W6):** front `text`, `back`, `flipped` and `style.backFill`. The round button in the corner turns
+- **Flip cards:** front `text`, `back`, `flipped` and `style.backFill`. The round button in the corner turns
   the card (one undo step); double-click edits the side shown. Find matches either side and turns a card whose match
   is only on its back.
-
-- **History (W8):** the board keeps earlier states of itself: one every 10 minutes of editing, one before every change
+- **History:** the board keeps earlier states of itself: one every 10 minutes of editing, one before every change
   an agent makes (at most one a minute), one before every restore, and the ones saved by hand with a name. The clock
   button in the header opens them, newest first (the same source within an hour shows as one row until opened). A
   row shows that state on the canvas, read-only (pan, zoom, find, the list, select all and copy), with "Restore" and
@@ -153,9 +153,10 @@
   Flowchart, Org chart, Mind map, BPMN process, UML class diagram, ER diagram, Cross-functional flowchart, Venn
   diagram, Fishbone, T-chart, Decision tree, Concept map, Data flow diagram, Cloud architecture; named by
   the UI language) and the user's own, which are opened, renamed and deleted from there.
-- **Board** (`/whiteboards/:id`): the toolbar on the left, the style panel over the selection, the frames panel, the
-  minimap bottom right (shown or hidden, kept in the browser), the header with export, present, "Save as template"
-  and the board settings. While resizing, the size shows under the item.
+- **Board** (`/whiteboards/:id`): the toolbar on the left, the style panel over the selection, the minimap bottom
+  right (shown or hidden, kept in the browser), the header with present, find, and the List, History, Layers and
+  Frames panels on the right, undo and redo, and the board menu (export, board file, "Save as template", the board
+  settings). While resizing, the size shows under the item.
 - **Clipboard:** copy, cut and paste go through the system clipboard, the items as JSON under
   `application/x-pandora-whiteboard` plus their plain text, so they paste between boards and tabs; plain text from
   elsewhere becomes a sticky note. Ctrl+D and Alt+drag duplicate.
@@ -193,3 +194,5 @@
 | Tab | Add a child to the selected item (a tree node, or a new tree) |
 | Tab, Enter (editing a node) | Next node: a child, a sibling |
 | Click a node's circle | Collapse or expand its subtree |
+| Ctrl+F, Enter, Shift+Enter | Find, next match, previous match |
+| Ctrl+click, Alt+← | Follow an item's link, back to where the link was followed |

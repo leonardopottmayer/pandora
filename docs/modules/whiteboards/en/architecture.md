@@ -12,21 +12,23 @@ module, and the web engine imports nothing from the app.
 | Project | What |
 |---|---|
 | Abstractions | Module name, schema, feature flag and permissions. |
-| Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardImage`); `Documents/`, static functions over the document as a `JsonObject` (`BoardDocument` reads and checks it, `BoardItems` adds, updates and deletes items, `BoardText` checks rich text, `BoardConnectors`, `BoardContainers`, `BoardMedia`, `BoardAlign`); `Shapes/` (`ShapeCatalog` over the embedded `shapes.json`). |
-| Application | Commands and queries; `Services/BuiltInTemplates` over the embedded `Templates/*.json`. |
+| Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardImage`, `BoardVersion` with the rule of when a version is kept); `Documents/`, static functions over the document as a `JsonObject` (`BoardDocument` reads and checks it, `BoardItems` adds, updates and deletes items, `BoardText` checks rich text, `BoardStyle` styles, lock and free text, `BoardConnectors`, `BoardContainers`, `BoardMedia` images and pens, `BoardTrees`, `BoardLinks` links and layers, `BoardStructured` code, grids and cards, `BoardAlign`); `Shapes/` (`ShapeCatalog` over the embedded `shapes.json`); `IconSets/` (`BoardIcons` over the embedded `icons.json`). |
+| Application | Commands and queries; `Services/BuiltInTemplates` over the embedded `Templates/*.json`, `BoardDocumentEditor` (the read, change, check and save loop of the MCP item tools) and `BoardHistory` (whether a save keeps a version). |
 | Persistence | EF Core mappings and repositories; the images' bytes through the module's own `IFileStorage` (`DatabaseFileStorage` on `wbd004_file_blob`). |
 | Presentation | `WhiteboardsController`, `BoardImagesController`, `BoardTemplatesController`; MCP tools in `Mcp/` (`BoardTools`, `BoardItemTools`) and the guide topic `whiteboards`. |
 
 - **The document is JSON, end to end.** The backend never maps items to classes: it walks a `JsonNode` tree, checks
-  what it knows and leaves unknown types and fields as they are. A save stores the document and bumps the version in
-  one unit of work; `wbd001.item_count` and `updated_at` follow it, so the list never reads documents.
+  what it knows and leaves unknown types and fields as they are. A save replaces the document and bumps the version
+  in one SQL statement that first copies the old document into `wbd005` when a version is due, so a refused save
+  keeps nothing; `wbd001.item_count` and `updated_at` follow it, so the list never reads documents.
 - **MCP edits items, the web saves documents.** An agent's `_add_items`, `_update_items` and `_delete_items` read the
   document, change only the fields they name, check it and save it with the version they read; on a conflict they
   retry once from a fresh read.
 - **Images** are checked and measured by the shared ImageSharp processor (`Shared.Infrastructure/Images`); a WebP
   preview is made over 1024 px.
 - **Tests:** `backend/tests/Pottmayer.Pandora.Modules.Whiteboards.Tests` (documents, containers, images and pens, shape
-  libraries) and `IntegrationTests/Modules/Whiteboards` (REST and MCP).
+  libraries, trees, links, structured items, the history rule) and `IntegrationTests/Modules/Whiteboards` (REST, MCP
+  and the history).
 
 ## Engine (web)
 
@@ -34,7 +36,8 @@ module, and the web engine imports nothing from the app.
 app, React or antd: it talks to the page only through `EngineHost` (`host.ts`): theme colors and font, change
 callbacks, opening the text and title editors, links, and loading and uploading images. The page
 (`pages/BoardPage.tsx`) is the host; `components/` holds the React parts around the canvas (toolbar, style panel,
-frames panel, export dialog, the TipTap text editor).
+the frames, list, layers and history panels, the find bar, the version preview, export dialog, the TipTap text editor
+and the code editor).
 
 | File | What |
 |---|---|
@@ -47,14 +50,22 @@ frames panel, export dialog, the TipTap text editor).
 | `textLayout.ts` | Rich text layout, cached per item until its text, width or style changes. |
 | `registry.ts` | Item types and shapes (below). |
 | `builtins.ts` | Registers what comes with the engine, the same way a plugin would. |
-| `items/` | One folder per item type: `sticky`, `shape`, `connector` (with `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `unknown`. |
+| `items/` | One folder per item type: `sticky`, `text`, `shape`, `connector` (with `routing.ts`), `frame`, `group`, `swimlane`, `image`, `pen`, `icon`, `code`, `grid`, `card`, `unknown`. |
+| `tree.ts` | Mind maps and trees: the layout from each root, branch colors, collapse. |
+| `order.ts` | Reading order, for find and the list. |
+| `highlight.ts` | Code colors: highlight.js loaded on the first code block, cached per language and code. |
+| `viewport.ts`, `geometry.ts`, `shortcuts.ts`, `shapeIcon.ts` | Board to screen, rotated boxes, the one list of shortcuts, shapes drawn as icons for the toolbar. |
 | `icons.ts` | The icon sets (`../icons/*.json`, generated by `scripts/build-board-icons.mjs`): lazy load, lookup, search, brand colors. |
 | `shapes/` | One file per library, plus `common.ts` (outlines, padding, compartments). |
 | `tools/`, `clipboard.ts`, `images.ts`, `minimap.ts`, `present.ts`, `export/` | Arranging and transforms, the system clipboard, the image cache, the minimap, present mode, PNG / SVG (`svgContext.ts`) / PDF (`pdf.ts`). |
 
+`new Engine(container, host, document, { readOnly: true })` is the read-only engine the version preview uses: it pans,
+zooms, finds and selects, and refuses every edit.
+
 Drawing happens on `requestAnimationFrame` only when something changed. The budget is 60 fps for pan, zoom, drag and
 resize on a 5,000-item board and opening in under a second; the measurements per step are in the
-[project](../../../projects/2026-12-06-whiteboards/README.md#measurements). `?bench=5000` on a board page generates
+[Whiteboards](../../../projects/2026-12-06-whiteboards/README.md#measurements) and
+[Whiteboards 2](../../../projects/2026-12-09-whiteboards-2/README.md#measurements) projects. `?bench=5000` on a board page generates
 the test board.
 
 ## Extending
