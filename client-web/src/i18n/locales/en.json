@@ -211,6 +211,7 @@
     "goals": "Goals",
     "goalsToday": "Today",
     "projects": "Projects",
+    "whiteboards": "Whiteboards",
     "goalsAll": "All goals",
     "assistant": "Assistant",
     "sectionDaily": "Day to day",
@@ -4766,6 +4767,47 @@
         "keys": "API keys",
         "audit": "Audit"
       }
+    }
+  },
+  "whiteboards": {
+    "boards": {
+      "subtitle": "Free canvases for ideas, flows and diagrams.",
+      "new": "New board",
+      "board": "Board",
+      "name": "Name",
+      "nameRequired": "Give the board a name.",
+      "search": "Search boards",
+      "showArchived": "Show archived",
+      "archivedStatus": "Archived",
+      "empty": "No boards yet. Create one to start drawing.",
+      "items_zero": "No items",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "updated": "updated {{date}}",
+      "rename": "Rename",
+      "renamed": "Board renamed.",
+      "archive": "Archive",
+      "unarchive": "Unarchive",
+      "archived": "Board archived.",
+      "unarchived": "Board unarchived.",
+      "deleteConfirm": "Delete this board and everything on it?",
+      "deleted": "Board deleted.",
+      "deleteError": "Could not delete the board.",
+      "saveError": "Could not save the board.",
+      "moreActions": "More actions for {{name}}"
+    },
+    "templates": {
+      "title": "Templates",
+      "blank": "Blank board",
+      "create": "Create",
+      "rename": "Rename template",
+      "deleteConfirm": "Delete this template? Boards made from it stay.",
+      "ownHint": "Your own templates show here: open a board and save it as a template.",
+      "saveError": "Could not save the template.",
+      "deleteError": "Could not delete the template."
+    },
+    "board": {
+      "editorSoon": "The editor comes in the next piece."
     }
   }
 }

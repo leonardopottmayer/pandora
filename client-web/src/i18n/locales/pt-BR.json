@@ -211,6 +211,7 @@
     "goals": "Metas",
     "goalsToday": "Hoje",
     "projects": "Projetos",
+    "whiteboards": "Quadros",
     "goalsAll": "Todas as metas",
     "assistant": "Assistente",
     "sectionDaily": "Dia a dia",
@@ -4766,6 +4767,47 @@
         "keys": "Chaves de API",
         "audit": "Auditoria"
       }
+    }
+  },
+  "whiteboards": {
+    "boards": {
+      "subtitle": "Telas livres para ideias, fluxos e diagramas.",
+      "new": "Novo quadro",
+      "board": "Quadro",
+      "name": "Nome",
+      "nameRequired": "Dê um nome ao quadro.",
+      "search": "Buscar quadros",
+      "showArchived": "Mostrar arquivados",
+      "archivedStatus": "Arquivado",
+      "empty": "Nenhum quadro ainda. Crie um para começar a desenhar.",
+      "items_zero": "Nenhum item",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "updated": "atualizado {{date}}",
+      "rename": "Renomear",
+      "renamed": "Quadro renomeado.",
+      "archive": "Arquivar",
+      "unarchive": "Desarquivar",
+      "archived": "Quadro arquivado.",
+      "unarchived": "Quadro desarquivado.",
+      "deleteConfirm": "Excluir este quadro e tudo o que há nele?",
+      "deleted": "Quadro excluído.",
+      "deleteError": "Não foi possível excluir o quadro.",
+      "saveError": "Não foi possível salvar o quadro.",
+      "moreActions": "Mais ações para {{name}}"
+    },
+    "templates": {
+      "title": "Modelos",
+      "blank": "Quadro em branco",
+      "create": "Criar",
+      "rename": "Renomear modelo",
+      "deleteConfirm": "Excluir este modelo? Os quadros feitos com ele continuam.",
+      "ownHint": "Seus próprios modelos aparecem aqui: abra um quadro e salve-o como modelo.",
+      "saveError": "Não foi possível salvar o modelo.",
+      "deleteError": "Não foi possível excluir o modelo."
+    },
+    "board": {
+      "editorSoon": "O editor chega na próxima peça."
     }
   }
 }
