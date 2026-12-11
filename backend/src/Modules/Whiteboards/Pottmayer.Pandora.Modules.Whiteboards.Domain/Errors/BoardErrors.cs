@@ -2,7 +2,7 @@ using Pottmayer.Tars.Core.Primitives.Outcomes;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Errors;
 
-/// <summary>Errors of boards, their pictures, images, versions and user templates.</summary>
+/// <summary>Errors of boards, their pictures, images, versions and user templates. <see cref="InvalidDocument"/> names the problem ({0}).</summary>
 public static class BoardErrors
 {
     public static Error NotFound =>
@@ -10,6 +10,10 @@ public static class BoardErrors
 
     public static Error InvalidName =>
         Error.Validation("Whiteboards.InvalidName", "The name must have 1 to 100 characters.");
+
+    public static Error InvalidDocument(string problem) =>
+        Error.Validation("Whiteboards.InvalidDocument", $"The board document is invalid: {problem}.",
+            new Dictionary<string, object?> { ["problem"] = problem });
 
     public static Error VersionConflict =>
         Error.Conflict("Whiteboards.VersionConflict", "The board changed somewhere else; reload it and try again.");

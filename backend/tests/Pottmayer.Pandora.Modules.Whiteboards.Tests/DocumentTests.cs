@@ -1,0 +1,133 @@
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
+using Xunit;
+
+namespace Pottmayer.Pandora.Modules.Whiteboards.Tests;
+
+public sealed class DocumentTests
+{
+    private static readonly BoardItemTypes Types = new(BoardItemTypes.BuiltIn);
+
+    private static string Doc(params string[] items) => $$"""{"version":1,"items":[{{string.Join(",", items)}}]}""";
+
+    private static string Box(string id, string type, string data, string extra = "") =>
+        $$"""{"id":"{{id}}","type":"{{type}}","x":0,"y":0,"w":100,"h":50,"rotation":0,"z":1{{extra}},"data":{{data}}}""";
+
+    private static string Sticky(string id = "a", string data = """{"text":[{"type":"paragraph","content":[{"text":"hi"}]}]}""", string extra = "") =>
+        Box(id, "sticky", data, extra);
+
+    private static string Connector(string id, string from, string to, string extra = "") =>
+        $$$"""{"id":"{{{id}}}","type":"connector","z":2{{{extra}}},"data":{"from":{{{from}}},"to":{{{to}}}}}""";
+
+    private static string? Problem(string json) => BoardDocument.Parse(json, Types) is { IsSuccess: false } r ? r.Errors[0].Message : null;
+
+    [Fact]
+    public void The_empty_document_is_valid() => Assert.Null(Problem(BoardDocument.Empty));
+
+    [Fact]
+    public void A_board_with_every_builtin_type_is_valid() =>
+        Assert.Null(Problem(Doc(
+            Box("f", "frame", """{"title":"Ideas","order":1,"style":{"fill":"none"}}"""),
+            Sticky("s", extra: ""","parent":"f","locked":true"""),
+            Box("sh", "shape", """{"shape":"basic.rectangle","style":{"fill":"#aabbcc","fillOpacity":0.5,"dash":"dotted"}}""", ""","parent":"g" """),
+            Box("t", "text", """{"style":{"fill":"none","fontSize":"xl"}}""", ""","parent":"g" """),
+            """{"id":"g","type":"group","z":3,"data":{}}""",
+            Connector("c", """{"item":"s","anchor":"top"}""", """{"x":10,"y":20}""")
+                .Replace("\"to\":{\"x\":10,\"y\":20}}", "\"to\":{\"x\":10,\"y\":20},\"waypoints\":[1,2],\"style\":{\"endArrow\":\"er-many\"}}"))));
+
+    [Theory]
+    [InlineData("""{"version":2,"items":[]}""", "version must be 1")]
+    [InlineData("""{"version":1,"items":[],"extra":1}""", "the document has no field extra")]
+    [InlineData("""{"version":1,"items":[],"board":{"background":"plaid"}}""", "board.background")]
+    [InlineData("not json", "not valid JSON")]
+    public void The_document_itself_is_checked(string json, string expected) => Assert.Contains(expected, Problem(json));
+
+    [Fact]
+    public void An_unknown_type_is_refused() =>
+        Assert.Contains("type must be connector, frame, group, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
+
+    [Fact]
+    public void A_type_field_outside_data_is_refused() =>
+        Assert.Contains("a sticky's own fields go in data", Problem(Doc(Sticky(extra: ""","text":"hi" """))));
+
+    [Fact]
+    public void A_boxless_item_cannot_have_a_box() =>
+        Assert.Contains("a group has no x", Problem(Doc(Sticky(extra: ""","parent":"g" """), """{"id":"g","type":"group","x":0,"z":1,"data":{}}""")));
+
+    [Theory]
+    [InlineData("\"rotation\":360", "rotation must be a number from 0 up to 360")]
+    [InlineData("\"w\":0", "w and h must be positive")]
+    public void The_box_is_checked(string field, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Sticky().Replace(field.Split(':')[0] + ":" + (field.StartsWith("\"w") ? "100" : "0"), field))));
+
+    [Fact]
+    public void Repeated_ids_are_refused() => Assert.Contains("is repeated", Problem(Doc(Sticky(), Sticky())));
+
+    [Theory]
+    [InlineData("""{"style":{"stroke":"red"}}""", "style has no field stroke")]
+    [InlineData("""{"style":{"fill":"plaid"}}""", "style.fill must be a palette color")]
+    [InlineData("""{"style":{"fontSize":"auto"}}""", null)]
+    [InlineData("""{"text":[{"type":"heading","content":[]}]}""", "a block's type must be")]
+    [InlineData("""{"text":[{"type":"paragraph","content":[{"text":"x","marks":[{"type":"link","attrs":{"href":"javascript:x"}}]}]}]}""", "attrs.href")]
+    [InlineData("""{"title":"x"}""", "data has no field title")]
+    public void A_sticky_checks_its_data(string data, string? expected)
+    {
+        var problem = Problem(Doc(Sticky(data: data)));
+        if (expected is null) Assert.Null(problem);
+        else Assert.Contains(expected, problem);
+    }
+
+    [Fact]
+    public void A_shape_needs_a_shape_name() =>
+        Assert.Contains("data.shape", Problem(Doc(Box("a", "shape", """{"shape":"rectangle"}"""))));
+
+    [Fact]
+    public void Only_text_shrinks_to_fit_on_a_sticky() =>
+        Assert.Contains("style.fontSize", Problem(Doc(Box("a", "shape", """{"shape":"basic.rectangle","style":{"fontSize":"auto"}}"""))));
+
+    [Fact]
+    public void A_frame_is_not_rotated_and_has_no_parent()
+    {
+        Assert.Contains("a frame is not rotated", Problem(Doc(Box("f", "frame", "{}").Replace("\"rotation\":0", "\"rotation\":45"))));
+        Assert.Contains("a frame has no parent",
+            Problem(Doc(Box("f", "frame", "{}"), Box("f2", "frame", "{}", ""","parent":"f" """))));
+    }
+
+    [Theory]
+    [InlineData("""{"item":"zz"}""", "item zz is not on the board")]
+    [InlineData("""{"item":"c"}""", "cannot attach to itself")]
+    [InlineData("""{"item":"a","anchor":"middle"}""", "anchor must be")]
+    [InlineData("""{"x":1}""", "must name an item or have numbers x and y")]
+    public void A_connector_checks_its_ends(string from, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Sticky(), Connector("c", from, """{"x":0,"y":0}"""))));
+
+    [Fact]
+    public void A_connector_does_not_attach_to_a_connector() =>
+        Assert.Contains("connectors attach to other items", Problem(Doc(
+            Connector("c1", """{"x":0,"y":0}""", """{"x":1,"y":1}"""),
+            Connector("c2", """{"item":"c1"}""", """{"x":1,"y":1}"""))));
+
+    [Fact]
+    public void Waypoints_come_in_pairs() =>
+        Assert.Contains("data.waypoints", Problem(Doc(
+            Connector("c", """{"x":0,"y":0}""", """{"x":1,"y":1}""").Replace("}}}", "},\"waypoints\":[1,2,3]}}"))));
+
+    [Fact]
+    public void Parents_must_exist_hold_items_and_not_loop()
+    {
+        Assert.Contains("parent zz is not on the board", Problem(Doc(Sticky(extra: ""","parent":"zz" """))));
+        Assert.Contains("holds no items", Problem(Doc(Sticky("a"), Sticky("b", extra: ""","parent":"a" """))));
+        Assert.Contains("its parents form a cycle", Problem(Doc(
+            """{"id":"g1","type":"group","z":1,"parent":"g2","data":{}}""",
+            """{"id":"g2","type":"group","z":1,"parent":"g1","data":{}}""")));
+        Assert.Contains("a connector's parent can only be a group", Problem(Doc(
+            Box("f", "frame", "{}"), Connector("c", """{"x":0,"y":0}""", """{"x":1,"y":1}""", ""","parent":"f" """))));
+    }
+
+    [Fact]
+    public void A_group_needs_a_member() =>
+        Assert.Contains("a group needs at least one member", Problem(Doc("""{"id":"g","type":"group","z":1,"data":{}}""")));
+
+    [Fact]
+    public void Plain_text_round_trips_through_blocks() =>
+        Assert.Equal("one\n\ntwo", RichText.PlainText(RichText.FromPlain("one\r\n\ntwo")));
+}
