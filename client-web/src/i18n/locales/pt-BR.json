@@ -1708,6 +1708,7 @@
       "kind": "Tipo",
       "unit": "Unidade",
       "unitPlaceholder": "L, km, páginas",
+      "connector": "Conector",
       "shape": "Forma",
       "period": "Período",
       "ruleField": "Regra",

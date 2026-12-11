@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, DragOutlined, FileTextOutlined, FontSizeOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, DragOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import type { ToolName } from '../engine/host'
 import type { CatalogShape } from '../hooks/useShapeCatalog'
@@ -11,6 +11,7 @@ const TOOLS: { tool: ToolName; key: string; icon: React.ReactNode }[] = [
   { tool: 'select', key: 'V', icon: <DragOutlined /> },
   { tool: 'sticky', key: 'N', icon: <FileTextOutlined /> },
   { tool: 'text', key: 'T', icon: <FontSizeOutlined /> },
+  { tool: 'connector', key: 'C', icon: <NodeIndexOutlined /> },
 ]
 
 interface Props {

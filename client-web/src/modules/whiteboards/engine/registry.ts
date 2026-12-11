@@ -34,7 +34,25 @@ export interface ItemTypeDefinition {
   textBox(item: BoardItem): Rect | null
   /** Its height follows its text (free text): the engine sets it after edits and resizes. */
   autoHeight?: boolean
+  /**
+   * It has no box of its own (a connector): the document leaves out x, y, w, h and rotation, and the store asks
+   * `place` for them from the items it attaches to, every time one of those changes.
+   */
+  place?(item: BoardItem, find: (id: string) => BoardItem | undefined): BoardItem
+  /** The items it attaches to: it is placed again when they change, and goes when they go. */
+  attachedTo?(item: BoardItem): string[]
+  /** Its fields after a move by (dx, dy), when moving is more than changing x and y (a connector's free ends). */
+  translate?(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
+  /** Its line, in board units, for a type drawn as one (a connector): the selection follows it and its ends get handles. */
+  line?(item: BoardItem): Point[]
+  /** Where its text is kept, when not in `data.text` (a connector's `label`). */
+  textKey?: string
+  /** The item as its text is laid out and edited: `data.text` and the text's style (a connector's label, small). */
+  asText?(item: BoardItem): BoardItem
 }
+
+/** The item as its text is laid out: its type's view of it, or itself. */
+export const textItem = (item: BoardItem): BoardItem => itemType(item.type).asText?.(item) ?? item
 
 const itemTypes = new Map<string, ItemTypeDefinition>()
 let fallback: ItemTypeDefinition | null = null

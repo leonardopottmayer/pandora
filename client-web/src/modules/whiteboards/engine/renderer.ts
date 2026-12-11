@@ -23,6 +23,8 @@ export interface OverlayState {
   marquee: Rect | null
   /** The item being resized: its width and height show beside it. */
   sizing: BoardItem | null
+  /** A connector being drawn: from where it starts to the pointer, in board units. */
+  drawing: Point[] | null
 }
 
 /** Draws an item in its place: the context is moved and turned into the item's frame first. */
@@ -117,6 +119,12 @@ export class Renderer {
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
     for (const item of state.selected) if (item.locked) this.drawLock(ctx, view, item)
     if (state.sizing) this.drawSize(ctx, view, state.sizing)
+    if (state.drawing) {
+      ctx.lineWidth = 2
+      ctx.setLineDash([6, 4])
+      this.polyline(ctx, state.drawing.map((p) => view.toScreen(p)))
+      ctx.setLineDash([])
+    }
     if (state.marquee) {
       const r = view.rectToScreen(state.marquee)
       ctx.globalAlpha = 0.08
@@ -128,8 +136,10 @@ export class Renderer {
     }
   }
 
-  /** Where each handle of an item is on screen. */
-  handlePoints(view: Viewport, item: BoardItem): Record<Handle, Point> {
+  /** Where each handle of an item is on screen: a box's eight and the turn, or a line's two ends. */
+  handlePoints(view: Viewport, item: BoardItem): Partial<Record<Handle | 'from' | 'to', Point>> {
+    const line = itemType(item.type).line?.(item)
+    if (line) return line.length ? { from: view.toScreen(line[0]), to: view.toScreen(line[line.length - 1]) } : {}
     const pts = corners(item).map((p) => view.toScreen(p))
     const lerp = (a: Point, b: Point, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
     const spot = ([fx, fy]: [number, number]) => lerp(lerp(pts[0], pts[1], fx), lerp(pts[3], pts[2], fx), fy)
@@ -147,7 +157,7 @@ export class Renderer {
     ctx.lineWidth = 1.5
     for (const [name, p] of Object.entries(this.handlePoints(view, item))) {
       ctx.beginPath()
-      if (name === 'rotate') ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
+      if (name === 'rotate' || name === 'from' || name === 'to') ctx.arc(p.x, p.y, HANDLE_SIZE / 2 + 1, 0, Math.PI * 2)
       else ctx.rect(p.x - HANDLE_SIZE / 2, p.y - HANDLE_SIZE / 2, HANDLE_SIZE, HANDLE_SIZE)
       ctx.fill()
       ctx.stroke()
@@ -188,17 +198,21 @@ export class Renderer {
     ctx.restore()
   }
 
-  /** The item's box on screen. */
+  /** The item's box on screen, or its line. */
   private outline(ctx: CanvasRenderingContext2D, view: Viewport, item: BoardItem) {
-    const pts = corners(item).map((p) => view.toScreen(p))
+    const line = itemType(item.type).line?.(item)
+    if (line) return this.polyline(ctx, line.map((p) => view.toScreen(p)))
+    this.polyline(ctx, [...corners(item), corners(item)[0]].map((p) => view.toScreen(p)))
+  }
+
+  private polyline(ctx: CanvasRenderingContext2D, points: Point[]) {
     ctx.beginPath()
-    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
-    ctx.closePath()
+    points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
     ctx.stroke()
   }
 
   private drawItem(item: BoardItem, env: DrawEnv) {
-    drawItem(item.id === this.editing ? { ...item, data: { ...item.data, text: [] } } : item, env)
+    drawItem(item.id === this.editing ? { ...item, data: { ...item.data, [itemType(item.type).textKey ?? 'text']: [] } } : item, env)
   }
 
   /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */
