@@ -17,7 +17,7 @@ public sealed record UploadAttachmentInput(
     string? Note = null);
 
 /// <summary>
-/// Stores an image or PDF and attaches it to one of the user's transactions, pending transactions or card
+/// Stores an image, PDF or XLSX/OFX/CSV/TXT document and attaches it to one of the user's transactions, pending transactions or card
 /// statements (at most one of the ids) — or, with none, parks it in the queue to be filed later.
 /// </summary>
 [RequiresPermission(FinancesPermissions.Attachments.Create)]

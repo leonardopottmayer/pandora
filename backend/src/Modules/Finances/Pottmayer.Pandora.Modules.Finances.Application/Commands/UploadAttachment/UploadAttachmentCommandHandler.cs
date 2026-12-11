@@ -35,7 +35,12 @@ public sealed class UploadAttachmentCommandHandler(
             return Fail(AttachmentErrors.Empty);
         if (input.Content.Length > MaxFileSizeBytes)
             return Fail(AttachmentErrors.TooLarge);
-        if (!IsImageOrPdf(input.ContentType))
+        // Images and PDFs keep the type the client sent; documents are known by extension (browsers send
+        // .ofx and .xlsx under all sorts of types) and are stored under a fixed one, never e.g. text/html.
+        var contentType = input.ContentType;
+        if (DocumentTypes.TryGetValue(Path.GetExtension(input.FileName), out var documentType))
+            contentType = documentType;
+        else if (!IsImageOrPdf(contentType))
             return Fail(AttachmentErrors.UnsupportedType);
 
         if (owners == 1 && !await factory.ExecuteAsync(FinancesModule.DatabaseKey, (ctx, token) =>
@@ -45,13 +50,13 @@ public sealed class UploadAttachmentCommandHandler(
 
         // Store the bytes first (like object storage: the blob write and its metadata row commit
         // separately), then record the attachment that points at them.
-        var storageKey = await fileStorage.SaveAsync(input.FileName, input.ContentType, input.Content, ct);
+        var storageKey = await fileStorage.SaveAsync(input.FileName, contentType, input.Content, ct);
 
         var attachment = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
         {
             var entity = Attachment.Create(
                 input.UserId, input.TransactionId, input.PendingTransactionId, input.CardStatementId,
-                AttachmentKind.FromValue(input.Kind), input.FileName, input.ContentType, input.Content.Length,
+                AttachmentKind.FromValue(input.Kind), input.FileName, contentType, input.Content.Length,
                 fileStorage.Backend, storageKey, input.Note, timeProvider);
             await ctx.AcquireRepository<IAttachmentRepository>().AddAsync(entity, token);
             await AttachmentOwners.RecordAsync(ctx, entity, added: true, entity.CreatedAt, token);
@@ -60,6 +65,14 @@ public sealed class UploadAttachmentCommandHandler(
 
         return Ok(AttachmentDto.From(attachment));
     }
+
+    private static readonly Dictionary<string, string> DocumentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        [".ofx"] = "application/x-ofx",
+        [".csv"] = "text/csv",
+        [".txt"] = "text/plain",
+    };
 
     private static bool IsImageOrPdf(string contentType) =>
         contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)

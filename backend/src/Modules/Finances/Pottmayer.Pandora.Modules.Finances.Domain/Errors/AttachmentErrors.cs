@@ -14,7 +14,7 @@ public static class AttachmentErrors
         Error.Validation("Attachments.TooLarge", "The uploaded file exceeds the maximum allowed size.");
 
     public static Error UnsupportedType =>
-        Error.Validation("Attachments.UnsupportedType", "Only images and PDFs can be attached.");
+        Error.Validation("Attachments.UnsupportedType", "Only images, PDFs and XLSX, OFX, CSV or TXT files can be attached.");
 
     public static Error InvalidKind(string kind) =>
         Error.Validation("Attachments.InvalidKind", $"Attachment kind '{kind}' is not supported.");

@@ -113,6 +113,33 @@ public sealed class AttachmentsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Statement_documents_are_known_by_extension_and_served_under_a_fixed_type()
+    {
+        await AuthAsync("fin-attach-docs");
+        var account = await CreateAccountAsync();
+        var tx = await CreateTransactionAsync(account);
+        var ofx = "OFXHEADER:100"u8.ToArray();
+
+        // Browsers send .ofx as octet-stream (or anything): the extension decides, the stored type is fixed.
+        var (status, attachment) = await UploadAsync(ofx, "Nubank.OFX", "application/octet-stream", "invoice", transactionId: tx);
+        Assert.Equal(HttpStatusCode.OK, status);
+        var download = await _client.GetAsync(attachment!.Url);
+        Assert.Equal("application/x-ofx", download.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(ofx, await download.Content.ReadAsByteArrayAsync());
+
+        // A text file claiming to be HTML is still served as plain text.
+        (status, attachment) = await UploadAsync("hi"u8.ToArray(), "notes.txt", "text/html", "other", transactionId: tx);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("text/plain", (await _client.GetAsync(attachment!.Url)).Content.Headers.ContentType!.MediaType);
+
+        foreach (var name in new[] { "fatura.xlsx", "extrato.csv" })
+            Assert.Equal(HttpStatusCode.OK,
+                (await UploadAsync("x"u8.ToArray(), name, "application/octet-stream", "invoice", transactionId: tx)).status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await UploadAsync("x"u8.ToArray(), "page.html", "text/html", "other", transactionId: tx)).status);
+    }
+
+    [Fact]
     public async Task Another_users_attachment_is_not_found()
     {
         await AuthAsync("fin-attach4");

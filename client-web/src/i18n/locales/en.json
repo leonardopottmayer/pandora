@@ -3041,7 +3041,7 @@
       "title": "Attachments",
       "upload": "Attach files",
       "kind": "Attachment type",
-      "empty": "No attachments yet. Images and PDFs, up to 25 MB each.",
+      "empty": "No attachments yet. Images, PDFs and XLSX, OFX, CSV or TXT files, up to 25 MB each.",
       "button": "Attachments",
       "uploaded": "\"{{name}}\" attached.",
       "uploadError": "Could not attach the file.",
