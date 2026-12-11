@@ -27,6 +27,16 @@ de Investimentos, Renda de Vendas, Renda de Apoio, …), cada um com um conjunto
 fallback `is_other`. Códigos de sistema específicos referenciados pelo app incluem
 `credit-card-payment` (usado em pagamentos de fatura).
 
+Migrações posteriores acrescentam filhos mais específicos, cada um antes do fallback do grupo:
+Telecom (internet, celular, fixo), contabilidade, hospedagem e suplementos (2026-06); e, a partir da
+classificação de faturas reais de cartão, IOF internacional (`foreign-transaction-tax`) e
+refinanciamento de fatura em Despesas Financeiras, ferramentas de IA, domínios e segurança e
+privacidade (VPN, gerenciador de senhas, antivírus) em Assinaturas, padaria e bebidas em
+Alimentação, acessórios de eletrônicos, consertos e relojoaria e joalheria em Compras, streaming de
+música e festas e comemorações (formaturas, aniversários, casamentos) em Entretenimento, e descontos
+em Receitas Diversas (2026-12). O código `streaming` foi renomeado para "Video Streaming" no lugar,
+então os lançamentos nele continuam com o mesmo sentido.
+
 ### Categorias do usuário (`fin003_user_category`)
 
 - CRUD completo, escopado a `user_id`.
