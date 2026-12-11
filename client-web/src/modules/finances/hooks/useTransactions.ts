@@ -89,6 +89,15 @@ export function useVoidTransaction() {
   })
 }
 
+export function useMoveTransactionToStatement() {
+  const invalidate = useInvalidateTransactionEffects()
+  return useMutation({
+    mutationFn: ({ id, statementId }: { id: string; statementId: string }) =>
+      transactionsService.moveTransactionToStatement(id, statementId),
+    onSuccess: invalidate,
+  })
+}
+
 export function useUnvoidTransaction() {
   const invalidate = useInvalidateTransactionEffects()
   return useMutation({

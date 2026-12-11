@@ -15,7 +15,7 @@ to tell the difference between "documented because it exists" and "documented as
 | **Categories** | System categories (seeded, 2-level tree) + user categories CRUD (`fin002`, `fin003`). |
 | **Accounts** | CRUD, types, immutable currency, archive/unarchive, opening balance (`fin001`). |
 | **Ledger** | Transactions, 11 kinds incl. `statement-writeoff`, signs, status machine, derived balance, transfers (`fin008`). |
-| **Cards & statements** | Card CRUD, statement lifecycle, resolver, pay, **settle (write-off)**, close, **reopen**, available limit (`fin006`, `fin007`). |
+| **Cards & statements** | Card CRUD, statement lifecycle, resolver, pay, **settle (write-off)**, close, **reopen**, **move an entry to another statement**, available limit (`fin006`, `fin007`). |
 | **Installments** | Manual plans only, cent split, void single/plan (`fin009`). Import-inferred plans + projections are **not** implemented — see below. |
 | **Tags** | Tag CRUD + polymorphic links (`fin004`, `fin005`). |
 | **Attachments** | Images/PDFs on a transaction, a suggestion or a statement, typed (boleto, receipt, invoice, other); a suggestion's files move to its transaction on approval. Files shared with the Telegram assistant bot (captioned "comprovante", "boleto", "financeiro"…) wait in a queue on the inbox until filed (`fin017`, `fin018`). |
@@ -58,6 +58,8 @@ The implementation evolved past the first design proposal. Notable additions:
 - **`statement-writeoff`** kind + `SettleStatement` — cashless settlement of pre-Pandora statements
   at onboarding.
 - **`ReopenStatement`** — reopen a closed statement to new purchases.
+- **`MoveTransactionToStatement`** — move a card entry to another statement of the same card (a purchase
+  typed in late, an installment that landed by its purchase date).
 - **Import cutoff date** — skip rows before a date to avoid flooding the inbox at go-live.
 - **Import retry** + raw-byte storage for re-parsing.
 - **Layout auto-detection** (`ILayoutDetector`) for uploaded files.

@@ -396,6 +396,14 @@ public sealed class Transaction : AggregateRoot<Guid>, IAuditable
     /// </summary>
     public void SetCardNumber(Guid? cardNumberId) => CardNumberId = cardNumberId;
 
+    /// <summary>
+    /// Moves a card purchase/refund to another statement of the same card. The one change of
+    /// destination allowed in place: the card is the same, only the billing cycle was wrong, and a
+    /// void plus a new entry would lose the link to the inbox, import or installment plan. The caller
+    /// checks the statement belongs to <see cref="CardId"/> and adjusts both statement totals.
+    /// </summary>
+    public void MoveToStatement(Guid cardStatementId) => CardStatementId = cardStatementId;
+
     /// <summary>Edits the cosmetic fields. Value, destination and kind are intentionally absent.</summary>
     public void UpdateDetails(
         string description, string? payee, string? notes, Guid? systemCategoryId, Guid? userCategoryId)

@@ -78,6 +78,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | PUT | `/transactions/{id}` | Editar campos cosméticos |
 | POST | `/transactions/{id}/post` | Postar um lançamento agendado |
 | POST | `/transactions/{id}/void` · `/unvoid` · `/reverse` | Cancelar / desfazer / estornar |
+| POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
 
 ## Planos de parcelamento — `/installment-plans`

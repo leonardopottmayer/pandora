@@ -4,6 +4,7 @@ using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CloseStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransfer;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.MoveTransactionToStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.PostTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReverseTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RunImportParsing;
@@ -58,7 +59,7 @@ public sealed class TransactionTools(ISender sender, IUserContextAccessor<UserDa
         DateOnly occurredOn, string description,
         [Description("The account; null when cardId is set.")] Guid? accountId = null,
         [Description("The card, for a card purchase or refund.")] Guid? cardId = null,
-        [Description("A specific statement of the card; null picks it by date.")] Guid? cardStatementId = null,
+        [Description("A specific statement of the card, even a closed one; null picks it by date.")] Guid? cardStatementId = null,
         string? payee = null, string? notes = null,
         [Description("A built-in category id (finances_list_system_categories).")] Guid? systemCategoryId = null,
         [Description("One of the user's categories (finances_list_categories).")] Guid? userCategoryId = null,
@@ -103,6 +104,12 @@ public sealed class TransactionTools(ISender sender, IUserContextAccessor<UserDa
     [RequiresPermission(FinancesPermissions.Transactions.Void)]
     public async Task<TransactionDto> UnvoidAsync(Guid id, bool unvoidEntirePlan = false, CancellationToken ct = default) =>
         (await sender.Send(new UnvoidTransactionCommand(new UnvoidTransactionInput(UserId, id, unvoidEntirePlan)), ct)).Unwrap();
+
+    [McpServerTool(Name = "finances_move_transaction_to_statement", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Moves a card purchase or refund to another statement of the same card, even a closed one, keeping its amount, date and links. Both statements' totals follow.")]
+    [RequiresPermission(FinancesPermissions.Transactions.Update)]
+    public async Task<TransactionDto> MoveToStatementAsync(Guid id, Guid statementId, CancellationToken ct = default) =>
+        (await sender.Send(new MoveTransactionToStatementCommand(new MoveTransactionToStatementInput(UserId, id, statementId)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_reverse_transaction", OpenWorld = false, UseStructuredContent = true)]
     [Description("Records the opposite of a posted transaction (a reversal), keeping both in the ledger.")]

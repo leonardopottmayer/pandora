@@ -14,6 +14,7 @@ public static class TransactionEvents
     public const string Voided = "transaction.voided";
     public const string Restored = "transaction.restored";
     public const string Reversed = "transaction.reversed";
+    public const string MovedToStatement = "transaction.moved-to-statement";
     public const string AttachmentAdded = "transaction.attachment-added";
     public const string AttachmentRemoved = "transaction.attachment-removed";
 }

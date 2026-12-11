@@ -79,6 +79,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | PUT | `/transactions/{id}` | Edit cosmetic fields |
 | POST | `/transactions/{id}/post` | Post a scheduled entry |
 | POST | `/transactions/{id}/void` · `/unvoid` · `/reverse` | Cancel / restore / reverse |
+| POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card |
 | PUT | `/transactions/{id}/tags` | Replace tag set |
 
 ## Installment plans — `/installment-plans`

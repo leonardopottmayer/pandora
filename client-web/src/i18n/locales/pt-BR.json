@@ -2512,7 +2512,14 @@
       "cycleDates": "Fechamento em {{closing}} · Vencimento em {{due}}",
       "noTransactions": "Nenhum lançamento para mostrar. Ajuste os filtros se necessário.",
       "transactionCount_one": "{{count}} lançamento",
-      "transactionCount_other": "{{count}} lançamentos"
+      "transactionCount_other": "{{count}} lançamentos",
+      "move": "Mover para outra fatura",
+      "moveTitle": "Mover para outra fatura",
+      "moveTarget": "Fatura de destino",
+      "moveHint": "O lançamento mantém valor, data e vínculos; os totais das duas faturas são recalculados. Faturas fechadas também aceitam.",
+      "moved": "Lançamento movido.",
+      "moveError": "Não foi possível mover o lançamento.",
+      "moreActions": "Mais ações para {{name}}"
     },
     "installments": {
       "title": "Parcelamentos",

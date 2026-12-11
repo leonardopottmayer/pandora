@@ -169,8 +169,45 @@ describe('StatementDetailPage', () => {
     await waitFor(() => expect(settled).toBe(true))
   })
 
-  it('hides lifecycle actions on a paid statement with no remaining balance', async () => {
+  it('offers to reopen a statement that is paid only because it was empty', async () => {
     const response = detail('paid')
+    response.statement.totalAmount = 0
+    response.statement.remainingAmount = 0
+    server.use(http.get(`${FINANCES_BASE}/statements/s1`, () => HttpResponse.json({ success: true, data: response })), ...auxHandlers())
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'Reopen statement' })).toBeInTheDocument()
+  })
+
+  it('moves an entry to another statement of the card', async () => {
+    let body: unknown
+    server.use(
+      http.get(`${FINANCES_BASE}/statements/s1`, () => HttpResponse.json({ success: true, data: detail('closed') })),
+      http.get(`${FINANCES_BASE}/cards/c1/statements`, () => HttpResponse.json({ success: true, data: [
+        detail('closed').statement,
+        { ...detail('closed').statement, id: 's2', referenceMonth: '2026-12' },
+      ] })),
+      http.post(`${FINANCES_BASE}/transactions/x1/move-to-statement`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ success: true, data: { ...detail('closed').transactions[0], cardStatementId: 's2' } })
+      }),
+      ...auxHandlers(),
+    )
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'More actions for Compra A' }))
+    await user.click(await screen.findByText('Move to another statement'))
+    const dialog = within(await screen.findByRole('dialog'))
+    await user.click(dialog.getByRole('combobox', { name: 'Target statement' }))
+    // The current statement is not offered as a target.
+    expect(screen.queryByTitle(/Jun 2026/)).not.toBeInTheDocument()
+    await user.click(await screen.findByTitle(/Dec 2026/))
+    await user.click(dialog.getByRole('button', { name: 'Move to another statement' }))
+    await waitFor(() => expect(body).toEqual({ statementId: 's2' }))
+  })
+
+  it('hides lifecycle actions on a statement paid by payments', async () => {
+    const response = detail('paid')
+    response.statement.paidAmount = 1000
     response.statement.remainingAmount = 0
     server.use(http.get(`${FINANCES_BASE}/statements/s1`, () => HttpResponse.json({ success: true, data: response })), ...auxHandlers())
     renderPage()
@@ -239,6 +276,7 @@ describe('StatementDetailPage', () => {
     expect(screen.getByText('Shopping')).toBeInTheDocument()
     expect(screen.getByText('Posted')).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Date' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('columnheader')).toHaveLength(2)
+    // Description and amount, plus the narrow row-menu column.
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3)
   })
 })

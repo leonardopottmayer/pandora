@@ -60,7 +60,7 @@ public sealed class StatementTools(ISender sender, IUserContextAccessor<UserData
         (await sender.Send(new CloseStatementCommand(new CloseStatementInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_reopen_statement", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Reopens a closed statement.")]
+    [Description("Reopens a closed statement, unless payments cover it (void them first).")]
     [RequiresPermission(FinancesPermissions.Statements.Close)]
     public async Task<CardStatementDto> ReopenAsync(Guid id, CancellationToken ct = default) =>
         (await sender.Send(new ReopenStatementCommand(new ReopenStatementInput(UserId, id)), ct)).Unwrap();

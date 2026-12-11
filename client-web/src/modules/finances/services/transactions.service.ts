@@ -88,6 +88,11 @@ export async function voidTransaction(
   return data
 }
 
+export async function moveTransactionToStatement(id: string, statementId: string): Promise<TransactionDto> {
+  const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/move-to-statement`, { statementId })
+  return data
+}
+
 export async function unvoidTransaction(id: string): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/unvoid`, {})
   return data
