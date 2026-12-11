@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/leonardopottmayer/pandora/compare/v1.12.0...v1.13.0) (2026-12-11)
+
+### Features
+
+* **finances:** add more specific system categories ([#117](https://github.com/leonardopottmayer/pandora/issues/117)) ([a5eeaba](https://github.com/leonardopottmayer/pandora/commit/a5eeaba7c835ddef2ec1349de6a6a87fb134efad))
+
 ## [1.12.0](https://github.com/leonardopottmayer/pandora/compare/v1.11.0...v1.12.0) (2026-12-11)
 
 ### Features
