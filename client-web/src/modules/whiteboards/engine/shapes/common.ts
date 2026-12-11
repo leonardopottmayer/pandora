@@ -109,6 +109,13 @@ export function compartments(keys: string[], header = HEADER) {
   }
   return {
     textBox: (w: number, h: number): Rect => ({ x: 6, y: 0, w: Math.max(1, w - 12), h: Math.min(header, h / 2) }),
+    sections: keys.map((key, i) => ({
+      key,
+      box: (w: number, h: number, lines?: Record<string, number>): Rect => {
+        const at = edges(h, lines)
+        return { x: 8, y: at[i] + 3, w: Math.max(1, w - 16), h: Math.max(1, at[i + 1] - at[i] - 6) }
+      },
+    })),
     /** The lines between the compartments. */
     dividers(ctx: CanvasRenderingContext2D, w: number, h: number, lines?: Record<string, number>) {
       edges(h, lines).slice(0, -1).forEach((y) => line(ctx, [0, y], [w, y]))

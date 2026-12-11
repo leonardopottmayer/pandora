@@ -200,7 +200,15 @@ export interface ShapeDefinition {
   open?: boolean
   /** Its outline is dashed unless the item picks a dash (a BPMN group). */
   dashed?: boolean
-  /** Lines and marks inside it, after the outline, in the shape's stroke color; `family` is the board's font. */
+  /**
+   * Its compartments besides the main text (a UML class's attributes and methods), each with its own text in
+   * `data.sections[key]`.
+   */
+  sections?: ShapeSection[]
+  /**
+   * Lines and marks inside it, after the outline, in the shape's stroke color; `family` is the board's font, `lines`
+   * counts each section's lines (compartments share the height by them).
+   */
   decorate?(ctx: CanvasRenderingContext2D, w: number, h: number, family: string, lines?: Record<string, number>): void
   /** The shape a new child of it takes in a tree; its own when left out. */
   child?: string
@@ -210,6 +218,12 @@ const shapes = new Map<string, ShapeDefinition>()
 
 export function registerShape(definition: ShapeDefinition): void {
   shapes.set(definition.name, definition)
+}
+
+/** A shape's compartment: its key and its box for a size, given each section's line count. */
+export interface ShapeSection {
+  key: string
+  box(w: number, h: number, lines?: Record<string, number>): Rect
 }
 
 export const shapeOf = (name: unknown): ShapeDefinition | undefined => (typeof name === 'string' ? shapes.get(name) : undefined)

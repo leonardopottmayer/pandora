@@ -24,6 +24,7 @@ export const VSM_SHAPES: ShapeDefinition[] = [
     defaultSize: { w: 160, h: 130 },
     ...rectangle,
     textBox: box.textBox,
+    sections: box.sections,
     decorate: (ctx, w, h, _family, lines) => box.dividers(ctx, w, h, lines),
   },
   {

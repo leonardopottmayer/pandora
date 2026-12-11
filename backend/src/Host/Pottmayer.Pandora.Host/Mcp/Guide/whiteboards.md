@@ -34,7 +34,7 @@ same format:
 | type | box | data |
 |---|---|---|
 | `sticky` | yes, 200×200 usual | `text`; style `fill`, `fontSize` (s, m, l, xl, auto: shrinks to fit), `font` (sans, serif, mono, hand), `align` (left, center, right), `valign` (top, middle, bottom) |
-| `shape` | yes | `shape` (pack key and item, as `basic.rectangle`, `flowchart.decision`, `uml.class`), `text`; style `fill`, `fillOpacity` (0.1 to 1), `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `fontSize`, `font`, `align`, `valign` |
+| `shape` | yes | `shape` (pack key and item, as `basic.rectangle`, `flowchart.decision`, `uml.class`), `text`, `sections` (text by compartment, for shapes whose pack item lists `sections`: a UML class `{ "attributes": [...], "methods": [...] }`, an ER entity `attributes`, an org person `role`); style `fill`, `fillOpacity` (0.1 to 1), `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `fontSize`, `font`, `align`, `valign` |
 | `text` | yes | `text`; style `fill` (or none), `fontSize`, `font`, `align` |
 | `frame` | yes, never rotated, no parent | `title`, `order` (its place in a presentation); style `fill` (or none). Items join it with `parent`. |
 | `group` | no | empty; its members (`parent` set to the group) make it, so it needs at least one. |

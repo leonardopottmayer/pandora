@@ -212,4 +212,16 @@ public sealed class DocumentTests
     [Fact]
     public void Only_stickies_shapes_and_texts_are_nodes() =>
         Assert.Contains("only a shape, sticky or text can be in a tree", Problem(Doc(Box("f", "frame", "{}", ""","tree":{}"""))));
+
+    [Theory]
+    [InlineData("""{"shape":"uml.class","sections":{"attributes":[{"type":"paragraph","content":[{"text":"id: int"}]}],"methods":[]}}""", null)]
+    [InlineData("""{"shape":"uml.class","sections":[]}""", "data.sections must be an object")]
+    [InlineData("""{"shape":"uml.class","sections":{"Bad Key":[]}}""", "bad key")]
+    [InlineData("""{"shape":"uml.class","sections":{"methods":"x"}}""", "sections.methods")]
+    public void Shape_sections_hold_rich_text(string data, string? problem)
+    {
+        var found = Problem(Doc(Box("s", "shape", data)));
+        if (problem is null) Assert.Null(found);
+        else Assert.Contains(problem, found);
+    }
 }

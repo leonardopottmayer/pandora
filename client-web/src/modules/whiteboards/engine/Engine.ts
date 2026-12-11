@@ -595,7 +595,9 @@ export class Engine {
     return {
       initial: slot ? item.data.text : editedText(found),
       rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, grow, size,
-      valign: grow ? 'top' : valignOf(style), align: alignOf(style), family: familyOf(style, this.host.fontFamily),
+      // A shape's compartment starts at its top left; the main text, and a grid's cells, keep the item's alignment.
+      valign: grow || (slot && slot !== textKeyOf(found)) ? 'top' : valignOf(style),
+      align: slot && slot !== textKeyOf(found) && !grow ? 'left' : alignOf(style), family: familyOf(style, this.host.fontFamily),
     }
   }
 

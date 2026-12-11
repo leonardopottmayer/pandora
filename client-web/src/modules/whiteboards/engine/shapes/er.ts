@@ -12,6 +12,7 @@ export const ER_SHAPES: ShapeDefinition[] = [
     defaultSize: { w: 200, h: 140 },
     ...rectangle,
     textBox: entity.textBox,
+    sections: entity.sections,
     decorate: (ctx, w, h, _family, lines) => entity.dividers(ctx, w, h, lines),
   },
   {

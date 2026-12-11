@@ -9,6 +9,7 @@ function keyword(word: string, key: string) {
   return {
     ...rectangle,
     textBox: (w: number, h: number) => ({ ...parts.textBox(w, h), y: 14, h: Math.max(1, parts.textBox(w, h).h - 14) }),
+    sections: parts.sections,
     decorate(ctx: CanvasRenderingContext2D, w: number, h: number, family: string, lines?: Record<string, number>) {
       parts.dividers(ctx, w, h, lines)
       ctx.font = `italic 12px ${family}`
@@ -30,6 +31,7 @@ export const UML_SHAPES: ShapeDefinition[] = [
     defaultSize: { w: 200, h: 160 },
     ...rectangle,
     textBox: cls.textBox,
+    sections: cls.sections,
     decorate: (ctx, w, h, _family, lines) => cls.dividers(ctx, w, h, lines),
   },
   { name: `${lib}.interface`, library: lib, defaultSize: { w: 200, h: 130 }, ...keyword('«interface»', 'methods') },
