@@ -2512,7 +2512,14 @@
       "cycleDates": "Closes on {{closing}} · Due on {{due}}",
       "noTransactions": "No transactions to show. Adjust the filters if needed.",
       "transactionCount_one": "{{count}} transaction",
-      "transactionCount_other": "{{count}} transactions"
+      "transactionCount_other": "{{count}} transactions",
+      "move": "Move to another statement",
+      "moveTitle": "Move to another statement",
+      "moveTarget": "Target statement",
+      "moveHint": "The entry keeps its amount, date and links; both statements' totals are recalculated. Closed statements accept it too.",
+      "moved": "Entry moved.",
+      "moveError": "Could not move the entry.",
+      "moreActions": "More actions for {{name}}"
     },
     "installments": {
       "title": "Installment plans",

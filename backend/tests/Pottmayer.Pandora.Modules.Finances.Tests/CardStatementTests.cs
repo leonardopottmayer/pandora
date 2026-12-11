@@ -34,4 +34,54 @@ public sealed class CardStatementTests
 
         Assert.Equal("overdue", statement.Status.Value);
     }
+
+    [Fact]
+    public void Empty_statement_closes_without_becoming_paid_before_due_date()
+    {
+        var time = new FixedTimeProvider(Now);
+        var statement = CardStatement.Create(Guid.NewGuid(), Guid.NewGuid(), "2026-06", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 20), time);
+        statement.Close(time);
+
+        statement.SyncAmounts(0m, 0m, new DateOnly(2026, 6, 10), time);
+
+        Assert.Equal("closed", statement.Status.Value);
+        Assert.Null(statement.PaidAt);
+    }
+
+    [Fact]
+    public void Empty_statement_is_paid_once_past_due_date()
+    {
+        var time = new FixedTimeProvider(Now);
+        var statement = CardStatement.Create(Guid.NewGuid(), Guid.NewGuid(), "2026-06", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 20), time);
+        statement.Close(time);
+
+        statement.SyncAmounts(0m, 0m, new DateOnly(2026, 6, 21), time);
+
+        Assert.Equal("paid", statement.Status.Value);
+    }
+
+    [Fact]
+    public void Statement_paid_only_for_being_empty_can_reopen()
+    {
+        var time = new FixedTimeProvider(Now);
+        var statement = CardStatement.Create(Guid.NewGuid(), Guid.NewGuid(), "2026-06", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 20), time);
+        statement.Close(time);
+        statement.SyncAmounts(0m, 0m, new DateOnly(2026, 6, 21), time);
+
+        Assert.True(statement.Reopen(new DateOnly(2026, 6, 15), time));
+        Assert.Equal("open", statement.Status.Value);
+        Assert.Null(statement.ClosedAt);
+    }
+
+    [Fact]
+    public void Statement_paid_by_payments_cannot_reopen()
+    {
+        var time = new FixedTimeProvider(Now);
+        var statement = CardStatement.Create(Guid.NewGuid(), Guid.NewGuid(), "2026-06", new DateOnly(2026, 6, 10), new DateOnly(2026, 6, 20), time);
+        statement.Close(time);
+        statement.SyncAmounts(100m, 100m, new DateOnly(2026, 6, 12), time);
+
+        Assert.False(statement.Reopen(new DateOnly(2026, 6, 12), time));
+        Assert.Equal("paid", statement.Status.Value);
+    }
 }

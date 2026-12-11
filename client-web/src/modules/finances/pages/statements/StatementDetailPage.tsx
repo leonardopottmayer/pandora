@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { usePrivacyToggle } from '../../lib/privacy'
 import { Link, useParams } from 'react-router-dom'
 import {
-  Alert, App, Breadcrumb, Button, Drawer, Empty, Popconfirm, Skeleton, Space, Table, Typography, theme,
+  Alert, App, Breadcrumb, Button, Drawer, Dropdown, Empty, Popconfirm, Skeleton, Space, Table, Typography, theme,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { PaperClipOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, PaperClipOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { TransactionDto } from '../../models'
@@ -25,6 +25,7 @@ import { StatTile } from '../../components/StatTile'
 import { useCard } from '../../hooks/useCards'
 import { useCategoryNames } from '../../hooks/useCategories'
 import { useCloseStatement, useReopenStatement, useSettleStatement, useStatement } from '../../hooks/useStatements'
+import { MoveToStatementModal } from './MoveToStatementModal'
 import { PayStatementModal } from './PayStatementModal'
 import { StatementTransactionFilters, type StatementFilters } from './StatementTransactionFilters'
 
@@ -37,6 +38,7 @@ export function StatementDetailPage() {
   const [payOpen, setPayOpen] = useState(false)
   const [txFilters, setTxFilters] = useState<StatementFilters>({})
   const [attachmentsOpen, setAttachmentsOpen] = useState(false)
+  const [moving, setMoving] = useState<TransactionDto | null>(null)
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
 
   const { data, isLoading, isError, error } = useStatement(id)
@@ -203,10 +205,27 @@ export function StatementDetailPage() {
       ),
       sorter: { compare: (a, b) => a.amount - b.amount, multiple: 7 },
     },
+    {
+      key: 'actions',
+      width: 48,
+      render: (_, tx) => tx.status !== 'void' && (
+        <Dropdown
+          trigger={['click']}
+          placement="bottomRight"
+          menu={{ items: [
+            { key: 'move', label: t('finances.statements.move'), onClick: () => setMoving(tx) },
+          ] }}
+        >
+          <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={t('finances.statements.moreActions', { name: tx.description })} />
+        </Dropdown>
+      ),
+    },
   ]
 
   const canClose = statement?.status === 'open'
-  const canReopen = statement != null && statement.status !== 'open' && statement.status !== 'paid'
+  // A statement "paid" only because it had nothing to pay can still reopen; one cleared by payments cannot.
+  const canReopen = statement != null && statement.status !== 'open'
+    && !(statement.status === 'paid' && statement.paidAmount > 0)
   const canPay = statement != null && statement.status !== 'paid'
   const canSettle = statement != null && statement.remainingAmount > 0
 
@@ -256,5 +275,6 @@ export function StatementDetailPage() {
       {attachmentsOpen && <AttachmentsPanel owner={{ cardStatementId: id }} />}
     </Drawer>
     {payOpen && <PayStatementModal open statementId={id} remainingAmount={statement.remainingAmount} onClose={() => setPayOpen(false)} />}
+    {moving && <MoveToStatementModal transaction={moving} cardId={statement.cardId} onClose={() => setMoving(null)} />}
   </div>
 }

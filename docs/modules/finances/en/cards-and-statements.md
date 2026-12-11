@@ -88,11 +88,13 @@ A statement is its own aggregate (D8), one per `(card_id, reference_month)`. Its
 open ──(closing_date reached / job / manual close)──▶ closed
 closed ──partial payment──▶ partially-paid ──full settle──▶ paid (terminal via payment)
 closed | partially-paid ──(past due_date, balance remains)──▶ overdue ──payment──▶ paid
-closed | partially-paid | overdue ──reopen──▶ (status recomputed)
+closed | partially-paid | overdue | paid with nothing paid ──reopen──▶ (status recomputed)
 ```
 
 `SyncAmounts(total, paid, today)` derives status in this order:
-1. `remaining <= 0` → **paid** (sets `paid_at`).
+1. `remaining <= 0` → **paid** (sets `paid_at`), except an **empty** statement (total and paid both
+   zero) up to its due date: it stays closed/open, because purchases are often recorded after the
+   closing and a paid statement would no longer take them. Past the due date it becomes paid.
 2. past `due_date` **and** closed → **overdue** (sets `overdue_at`).
 3. closed **and** `paid > 0` → **partially-paid**.
 4. closed → **closed**.
@@ -103,13 +105,17 @@ closed | partially-paid | overdue ──reopen──▶ (status recomputed)
 ### Statement resolution (which statement a purchase lands on)
 
 `StatementResolver.Resolve(card, purchaseDate)`:
-- If `purchaseDate.Day <= closing_day` → reference month is the purchase month; else the **next**
-  month (purchase after closing rolls to the next statement).
+- If `purchaseDate.Day < closing_day` → reference month is the purchase month; else the **next**
+  month. The closing day itself belongs to the next cycle, as banks bill it (Itaú: a purchase on 11/11
+  is on the statement closing 11/12), and the job closes the statement as that day starts.
 - `closing_date` = `closing_day` of the reference month.
 - `due_date` = `due_day`; if `due_day <= closing_day`, the due date falls in the month **after** the
   reference month (otherwise the same month).
-- The target statement is created on demand if it doesn't exist yet; the user may force a different
-  statement.
+- The target statement is created on demand if it doesn't exist yet. When the date points to a
+  statement that is no longer open, the purchase rolls to the next one.
+- The user may force a statement (`cardStatementId` on create, `suggestedStatementId` on an inbox
+  entry). An explicit choice is honored **even if the statement is closed or paid**: it is how a
+  purchase typed in late (a bank statement entered after the closing) reaches its cycle.
 
 ### Closing & reopening
 
@@ -117,7 +123,8 @@ closed | partially-paid | overdue ──reopen──▶ (status recomputed)
   and marks `overdue` past the due date (see [Jobs & Integration](jobs-and-integration.md)).
 - **Manual close:** `POST /statements/{id}/close` — no-op unless currently open.
 - **Reopen:** `POST /statements/{id}/reopen` — reopens a closed/partially-paid/overdue statement to
-  new purchases, clears `closed_at`, and recomputes status. No-op if still open or already fully paid.
+  new purchases, clears `closed_at`, and recomputes status. Refused if still open or paid by payments
+  (void them first); a statement "paid" only because it had nothing to pay reopens.
 
 ## Paying a statement
 
@@ -156,8 +163,15 @@ fields left empty. The 640 px modal stacks on phones and has a scrolling body wh
 ## Purchases & refunds on a statement
 
 A card **purchase** is an `expense` (statement sign +1) on the resolved statement; a **refund/credit**
-is a `refund` (statement sign −1) that reduces the total. A `closed` statement rejects new purchases
-(they roll to the next). The statement's `total_amount` cache is recomputed transactionally on every
+is a `refund` (statement sign −1) that reduces the total. A purchase placed by date on a statement
+that is no longer open rolls to the next; one placed explicitly stays where it was put.
+
+**Moving to another statement:** `POST /transactions/{id}/move-to-statement` (`{ statementId }`, MCP
+`finances_move_transaction_to_statement`) moves a card purchase or refund to another statement of
+the same card, whatever its status, and adjusts both totals. It is the one change of destination
+allowed in place: the amount, date, installment plan and inbox/import links stay. Voided entries and
+statements of another card are refused. Audit: `transaction.moved-to-statement` with
+`{ fromStatementId, toStatementId }`. The statement screen offers it in each entry's row menu. The statement's `total_amount` cache is recomputed transactionally on every
 mutation through `StatementAmountSync` and always equals the sum of its transactions. See
 [Transactions](transactions.md) and [Installments](installments.md).
 
@@ -193,6 +207,7 @@ wrap on narrow screens; long filenames and notes truncate while retaining their 
 | POST | `/statements/{id}/settle` | Cashless write-off (onboarding) |
 | POST | `/statements/{id}/close` | Manual close |
 | POST | `/statements/{id}/reopen` | Reopen to new purchases |
+| POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card |
 | PUT | `/statements/{id}/tags` | Replace tag set |
 
 ## Audit events

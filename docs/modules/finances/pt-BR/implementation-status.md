@@ -15,7 +15,7 @@ Use para distinguir "documentado porque existe" de "documentado como plano".
 | **Categorias** | Categorias do sistema (seed, árvore de 2 níveis) + CRUD de categorias do usuário (`fin002`, `fin003`). |
 | **Contas** | CRUD, tipos, moeda imutável, arquivar/desarquivar, saldo inicial (`fin001`). |
 | **Ledger** | Lançamentos, 11 kinds incl. `statement-writeoff`, sinais, máquina de status, saldo derivado, transferências (`fin008`). |
-| **Cartões e faturas** | CRUD de cartão, ciclo da fatura, resolver, pagar, **quitar (write-off)**, fechar, **reabrir**, limite disponível (`fin006`, `fin007`). |
+| **Cartões e faturas** | CRUD de cartão, ciclo da fatura, resolver, pagar, **quitar (write-off)**, fechar, **reabrir**, **mover lançamento para outra fatura**, limite disponível (`fin006`, `fin007`). |
 | **Parcelamento** | Só planos manuais, divisão de centavos, cancelar parcela/plano (`fin009`). Planos inferidos de importação + projeções **não** estão implementados — ver abaixo. |
 | **Tags** | CRUD de tags + vínculos polimórficos (`fin004`, `fin005`). |
 | **Anexos** | Imagens/PDFs num lançamento, numa sugestão ou numa fatura, com tipo (boleto, comprovante, nota fiscal, outro); os arquivos da sugestão vão para o lançamento na aprovação. Arquivos mandados ao bot do assistente no Telegram (com legenda "comprovante", "boleto", "financeiro"…) esperam numa fila no inbox até serem atribuídos (`fin017`, `fin018`). |
@@ -58,6 +58,8 @@ A implementação evoluiu além da primeira proposta de design. Adições notáv
 - **Kind `statement-writeoff`** + `SettleStatement` — quitação sem caixa de faturas pré-Pandora no
   onboarding.
 - **`ReopenStatement`** — reabrir uma fatura fechada para novas compras.
+- **`MoveTransactionToStatement`** — mover um lançamento de cartão para outra fatura do mesmo cartão
+  (compra lançada atrasada, parcela que caiu pela data da compra).
 - **Data de corte de importação** — pular linhas antes de uma data para não inundar o inbox no go-live.
 - **Retry de importação** + armazenamento dos bytes brutos para reprocessar.
 - **Auto-detecção de layout** (`ILayoutDetector`) para arquivos enviados.

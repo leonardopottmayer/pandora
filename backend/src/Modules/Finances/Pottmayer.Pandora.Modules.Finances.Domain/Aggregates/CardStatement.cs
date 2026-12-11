@@ -30,6 +30,7 @@ public sealed class CardStatement : AggregateRoot<Guid>, IAuditable
 
     public decimal RemainingAmount => Math.Max(0m, TotalAmount - PaidAmount);
     public bool IsClosedToNewPurchases => Status != StatementStatus.Open;
+    public bool IsPaidByPayments => Status == StatementStatus.Paid && PaidAmount > 0m;
 
     private CardStatement() { }
 
@@ -66,11 +67,12 @@ public sealed class CardStatement : AggregateRoot<Guid>, IAuditable
 
     /// <summary>
     /// Reopens a closed statement to new purchases, recomputing its status from the current amounts
-    /// and date. No-op if the statement is still open or already fully paid.
+    /// and date. No-op if the statement is still open or paid by actual payments (void them first);
+    /// a statement that is "paid" only because it had nothing to pay can be reopened.
     /// </summary>
     public bool Reopen(DateOnly today, TimeProvider timeProvider)
     {
-        if (Status == StatementStatus.Open || Status == StatementStatus.Paid) return false;
+        if (Status == StatementStatus.Open || IsPaidByPayments) return false;
         ClosedAt = null;
         SyncAmounts(TotalAmount, PaidAmount, today, timeProvider);
         return true;
@@ -98,7 +100,10 @@ public sealed class CardStatement : AggregateRoot<Guid>, IAuditable
         TotalAmount = totalAmount;
         PaidAmount = paidAmount;
 
-        if (RemainingAmount <= 0m)
+        // An empty statement (nothing billed, nothing paid) is not "paid" before its due date: purchases
+        // are often recorded after the cycle closes, and a paid statement no longer accepts them.
+        var emptyBeforeDue = TotalAmount == 0m && PaidAmount == 0m && today <= DueDate;
+        if (RemainingAmount <= 0m && !emptyBeforeDue)
         {
             Status = StatementStatus.Paid;
             PaidAt ??= timeProvider.GetUtcNow();

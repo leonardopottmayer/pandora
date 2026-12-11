@@ -134,9 +134,10 @@ cannot be restored ([Investments](investments.md#movement-rules)).
 | POST | `/transactions/{id}/void` | Cancel |
 | POST | `/transactions/{id}/unvoid` | Undo a cancel |
 | POST | `/transactions/{id}/reverse` | Create a mirror reversal |
+| POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card ([Cards & Statements](cards-and-statements.md#purchases--refunds-on-a-statement)) |
 | PUT | `/transactions/{id}/tags` | Replace tag set |
 
 ## Audit events
 
 `transaction.created`, `transaction.posted`, `transaction.edited`, `transaction.voided`,
-`transaction.restored`, `transaction.reversed`. Transfers audit both legs with the same correlation.
+`transaction.restored`, `transaction.reversed`, `transaction.moved-to-statement`. Transfers audit both legs with the same correlation.
