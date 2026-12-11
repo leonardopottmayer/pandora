@@ -1,3 +1,9 @@
+## [1.15.0](https://github.com/leonardopottmayer/pandora/compare/v1.14.0...v1.15.0) (2026-12-11)
+
+### Features
+
+* **finances:** bulk edit inbox suggestions and link transactions to recurrences ([#122](https://github.com/leonardopottmayer/pandora/issues/122)) ([4037301](https://github.com/leonardopottmayer/pandora/commit/4037301e03a47e6e4e0faee799f91bf45f978c19))
+
 ## [1.14.0](https://github.com/leonardopottmayer/pandora/compare/v1.13.0...v1.14.0) (2026-12-11)
 
 ### Features
