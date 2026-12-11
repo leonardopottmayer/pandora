@@ -4770,6 +4770,23 @@
     }
   },
   "whiteboards": {
+    "chart": {
+      "title": "Chart",
+      "chart": "Chart",
+      "name": "Title",
+      "data": "Data",
+      "stacked": "Stacked",
+      "legend": "Legend",
+      "labels": "Values",
+      "firstSeries": "Pie and donut show the first series only.",
+      "addCategory": "Add category",
+      "addSeries": "Add series",
+      "series": "Series",
+      "category": "Category",
+      "color": "Color",
+      "remove": "Remove",
+      "paste": "Paste spreadsheet data here: the first row names the series, each row after it is a category."
+    },
     "seq": {
       "title": "Sequence diagram",
       "participants": "Participants",
@@ -5083,6 +5100,7 @@
       }
     },
     "tools": {
+      "chart": "Chart",
       "sequence": "Sequence diagram",
       "dbtable": "Database table",
       "grid": "Table",
@@ -5101,6 +5119,15 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "kind": "Chart type",
+      "chartKinds": {
+        "column": "Columns",
+        "bar": "Bars",
+        "line": "Line",
+        "area": "Area",
+        "pie": "Pie",
+        "donut": "Donut"
+      },
       "details": "Details",
       "addParticipant": "Add participant",
       "addMessage": "Add message",

@@ -43,12 +43,19 @@
 | `card` | sim | não | `text` (frente), `back`, `flipped`, `style` (`backFill`) |
 | `dbtable` | sim, nunca girada | não | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
 | `sequence` | sim, nunca girado | não | `participants` (`id`, `name`, `kind`: participant ou actor), `steps` (`id`, `kind`: sync, async, reply ou note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop ou par; `label`, `from`, `to`, `branches` com `step` e `label`), `style` |
+| `chart` | sim, nunca girado | não | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
 
 **Diagramas de sequência**: um item `sequence` guarda o diagrama inteiro. Os participantes se espalham pela largura
 e a altura acompanha os passos. Uma mensagem síncrona abre uma barra de ativação no destino e a próxima resposta dele
 a fecha; uma mensagem para si mesmo desenha um laço. O `to` de uma nota é opcional (ela vai de `from` a `to`). Um
 fragmento vai de um passo a outro, e cada ramo começa num passo dentro dele (o `else` de um `alt`). Nomes e textos se
 editam no quadro (Enter acrescenta a próxima mensagem); tipos, ordem e fragmentos no painel lateral.
+
+**Gráficos**: um item `chart` desenha os próprios números: um valor (ou `null`, um buraco) por categoria em cada
+série. Colunas e barras ficam agrupadas ou empilhadas (`stacked`), linhas se interrompem nos buracos, áreas preenchem
+até o zero; pizza e rosca desenham a primeira série, uma fatia por categoria. A barra de estilo troca o tipo sem perder
+os dados; o painel lateral edita os números numa grade e a preenche com linhas coladas de uma planilha. Séries sem
+`color` pegam a paleta em ordem.
 
 **Modelos de banco**: um conector entre duas `dbtable`s pode ter `reference`: `columns` (pares de uma coluna da filha
 e a coluna do pai a que ela se refere), `name`, `onDelete`, `onUpdate`. Uma coluna só é chave estrangeira por meio de

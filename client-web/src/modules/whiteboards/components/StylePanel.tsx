@@ -32,6 +32,7 @@ import {
   VerticalAlignBottomOutlined,
   VerticalAlignTopOutlined,
 } from '@ant-design/icons'
+import { CHART_KINDS } from '../engine/items/chart'
 import type { AlignWay, DistributeWay } from '../engine/arrange'
 import type { Rect } from '../engine/geometry'
 import { CODE_LANGUAGES } from '../engine/highlight'
@@ -268,6 +269,7 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
               />
             </Tooltip>
           )}
+          {has('kind') && choice('kind', t('whiteboards.style.kind'), CHART_KINDS, 'chartKinds', 'column')}
           {has('codeTheme') && choice('codeTheme', t('whiteboards.style.codeTheme'), ['auto', 'dark'], 'codeThemes', 'auto')}
           {has('flip') && (
             <Tooltip title={t('whiteboards.style.flip')}>

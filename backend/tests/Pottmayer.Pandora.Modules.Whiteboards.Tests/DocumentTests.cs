@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, code, connector, dbtable, frame, grid, group, icon, image, pen, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, chart, code, connector, dbtable, frame, grid, group, icon, image, pen, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -306,4 +306,26 @@ public sealed class DocumentTests
     [InlineData("""{"participants":[{"id":"a","name":"A"}],"lifelines":1}""", "data has no field lifelines")]
     public void A_bad_sequence_diagram_is_refused(string data, string problem) =>
         Assert.Contains(problem, Problem(Doc(Box("q", "sequence", data))));
+
+    private const string Quarters = """
+        "categories":["Q1","Q2"],"series":[{"id":"a","name":"2025","values":[12,null],"color":"blue"},{"id":"b","name":"2026","values":[-3,4.5]}]
+        """;
+
+    [Fact]
+    public void A_chart_with_two_series_is_valid() =>
+        Assert.Null(Problem(Doc(Box("c", "chart", $$$"""{"kind":"column","stacked":true,"title":"Revenue",{{{Quarters}}},"legend":true,"labels":false,"style":{"fontSize":"s"}}"""))));
+
+    [Theory]
+    [InlineData("""{"kind":"radar","categories":["a"],"series":[{"id":"a","name":"A","values":[1]}]}""", "data.kind must be")]
+    [InlineData("""{"categories":["a"],"series":[{"id":"a","name":"A","values":[1]}]}""", "data.kind must be")]
+    [InlineData("""{"kind":"pie","categories":[],"series":[{"id":"a","name":"A","values":[]}]}""", "data.categories must be a list of 1 to 50")]
+    [InlineData("""{"kind":"pie","categories":["a"],"series":[]}""", "data.series must be a list of 1 to 10")]
+    [InlineData("""{"kind":"pie","categories":["a","b"],"series":[{"id":"a","name":"A","values":[1]}]}""", "data.series[0].values must be a list of 2 values")]
+    [InlineData("""{"kind":"pie","categories":["a"],"series":[{"id":"a","name":"A","values":["1"]}]}""", "data.series[0].values[0] must be a number or null")]
+    [InlineData("""{"kind":"pie","categories":["a"],"series":[{"id":"a","name":"A","values":[1]},{"id":"a","name":"B","values":[2]}]}""", "data.series[1].id a is used twice")]
+    [InlineData("""{"kind":"pie","categories":["a"],"series":[{"id":"a","name":"A","values":[1],"color":"rainbow"}]}""", "data.series[0].color must be")]
+    [InlineData("""{"kind":"pie","stacked":"yes","categories":["a"],"series":[{"id":"a","name":"A","values":[1]}]}""", "data.stacked must be true or false")]
+    [InlineData("""{"kind":"pie","categories":["a"],"series":[{"id":"a","name":"A","values":[1]}],"axis":1}""", "data has no field axis")]
+    public void A_bad_chart_is_refused(string data, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Box("c", "chart", data))));
 }

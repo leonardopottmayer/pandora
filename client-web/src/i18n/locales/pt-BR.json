@@ -4770,6 +4770,23 @@
     }
   },
   "whiteboards": {
+    "chart": {
+      "title": "Gráfico",
+      "chart": "Gráfico",
+      "name": "Título",
+      "data": "Dados",
+      "stacked": "Empilhado",
+      "legend": "Legenda",
+      "labels": "Valores",
+      "firstSeries": "Pizza e rosca mostram só a primeira série.",
+      "addCategory": "Adicionar categoria",
+      "addSeries": "Adicionar série",
+      "series": "Série",
+      "category": "Categoria",
+      "color": "Cor",
+      "remove": "Remover",
+      "paste": "Cole aqui dados de uma planilha: a primeira linha com os nomes das séries, cada linha seguinte uma categoria."
+    },
     "seq": {
       "title": "Diagrama de sequência",
       "participants": "Participantes",
@@ -5083,6 +5100,7 @@
       }
     },
     "tools": {
+      "chart": "Gráfico",
       "sequence": "Diagrama de sequência",
       "dbtable": "Tabela de banco de dados",
       "grid": "Tabela",
@@ -5101,6 +5119,15 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "kind": "Tipo de gráfico",
+      "chartKinds": {
+        "column": "Colunas",
+        "bar": "Barras",
+        "line": "Linha",
+        "area": "Área",
+        "pie": "Pizza",
+        "donut": "Rosca"
+      },
       "details": "Detalhes",
       "addParticipant": "Adicionar participante",
       "addMessage": "Adicionar mensagem",

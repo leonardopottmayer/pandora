@@ -41,6 +41,8 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 - A `sequence`'s participant, step and fragment `id`s follow the same rule. It has 1–20 participants, up to 200
   steps and 50 fragments; a step's `from` and `to` are its participants, a fragment's `from`, `to` and branch steps are
   its steps, in order.
+- A `chart` has 1–50 categories and 1–10 series with unique `id`s; each series has exactly one value (a number or
+  `null`) per category.
 - A pack template's item `data` is a whole board document, checked like a saved one when a board is made from it.
 - Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, with
   sub-items in `children`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.

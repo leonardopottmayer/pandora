@@ -43,12 +43,18 @@
 | `card` | yes | no | `text` (front), `back`, `flipped`, `style` (`backFill`) |
 | `dbtable` | yes, never turned | no | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
 | `sequence` | yes, never turned | no | `participants` (`id`, `name`, `kind`: participant or actor), `steps` (`id`, `kind`: sync, async, reply or note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop or par; `label`, `from`, `to`, `branches` of `step` and `label`), `style` |
+| `chart` | yes, never turned | no | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
 
 **Sequence diagrams**: one `sequence` item holds the whole diagram. Participants spread evenly across its width and
 its height follows the steps. A sync message opens an activation bar on its target and the next reply from that
 participant closes it; a message to itself draws a loop. A note's `to` is optional (it spans `from` to `to`). A
 fragment runs from one step to another, and each branch starts at a step inside it (an `alt`'s `else`). Names and
 texts are edited on the board (Enter adds the next message); kinds, order and fragments in the side panel.
+
+**Charts**: a `chart` item draws its own numbers: one value (or `null`, a gap) per category in each series. Columns
+and bars are grouped or `stacked`, lines break at gaps, areas fill to zero; a pie or donut draws the first series, one
+slice per category. The style bar switches the kind without losing the data; the side panel edits the numbers as a
+grid and fills it from rows pasted from a spreadsheet. Series without a `color` take the palette in order.
 
 **Database models**: a connector between two `dbtable`s can carry `reference`: `columns` (pairs of a child column
 and the parent column it refers to), `name`, `onDelete`, `onUpdate`. A column is a foreign key only through a

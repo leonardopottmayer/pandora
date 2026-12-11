@@ -18,7 +18,8 @@ partes.
 | Web 9–12 | Caneta, ícones e imagens; blocos de código e cartões que viram; tabelas e raias; árvores e mapas mentais. |
 | Modelos de banco | [Tabelas de banco](../../../projects/2026-12-11-whiteboards-db-tables/README.pt-BR.md) (T1–T5): o item `dbtable`, referências desenhadas de coluna a coluna, o painel lateral, o banco do quadro, o template "Database model" do pacote `er`. |
 | Diagramas de sequência | [Diagramas de sequência](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.pt-BR.md): o item `sequence` com barras de ativação, fragmentos e notas, o painel lateral, o template "Sequence diagram" do pacote `uml`. |
-| Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 23 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
+| Gráficos | [Gráficos](../../../projects/2026-12-11-whiteboards-charts/README.pt-BR.md): o item `chart` (coluna, barra, linha, área, pizza, rosca), o painel de dados com colar de planilha, o template "Charts" do pacote `basic`. |
+| Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 24 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
 
 ## Falta
 

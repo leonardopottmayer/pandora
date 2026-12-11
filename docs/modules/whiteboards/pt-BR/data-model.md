@@ -42,6 +42,8 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 - Os `id`s de participantes, passos e fragmentos de um `sequence` seguem a mesma regra. Ele tem 1–20 participantes,
   até 200 passos e 50 fragmentos; o `from` e o `to` de um passo são participantes dele, e o `from`, o `to` e os passos
   dos ramos de um fragmento são passos dele, em ordem.
+- Um `chart` tem 1–50 categorias e 1–10 séries com `id`s únicos; cada série tem exatamente um valor (número ou
+  `null`) por categoria.
 - O `data` de um template de pacote é um documento de quadro inteiro, validado como um salvo quando um quadro é criado
   a partir dele.
 - Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, com

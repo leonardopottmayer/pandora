@@ -22,6 +22,7 @@ Oldest first.
 | 2026-12-11 | [Whiteboards: database tables](2026-12-11-whiteboards-db-tables/README.md) | done | Database modeling on a board: tables with typed columns and constraints, keys, checks, indexes, column-to-column relationships with crow's foot ends; a dialect per board. |
 | 2026-12-11 | [Whiteboards: system templates](2026-12-11-whiteboards-system-templates/README.md) | done | 22 ready boards in the system packs, one per diagram type the board can draw, in the new-board gallery. |
 | 2026-12-11 | [Whiteboards: sequence diagrams](2026-12-11-whiteboards-sequence-diagrams/README.md) | done | UML sequence diagrams as one laid-out item: participants, lifelines, messages, activations, fragments and notes. |
+| 2026-12-11 | [Whiteboards: charts](2026-12-11-whiteboards-charts/README.md) | done | Column, bar, line, area, pie and donut charts as one item drawn from typed or pasted numbers. |
 
 ## Conventions
 
