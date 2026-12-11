@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ApprovePendingTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ApprovePendingTransactionBatch;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.BulkUpdatePendingTransactions;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransferFromPending;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.LinkPendingTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RejectPendingTransaction;
@@ -65,6 +66,17 @@ public sealed class PendingTransactionsController(
             request.SuggestedStatementId));
 
         var result = await sender.Send(command, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>Applies the same fields to several suggestions at once; null fields are left as they are.</summary>
+    [HttpPost("bulk-update")]
+    [ProducesEnvelope<IReadOnlyList<PendingTransactionDto>>]
+    public async Task<IActionResult> BulkUpdateAsync(BulkUpdatePendingTransactionsRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new BulkUpdatePendingTransactionsCommand(new BulkUpdatePendingTransactionsInput(
+            UserId, request.Ids, request.Description, request.Payee, request.Notes,
+            request.SystemCategoryId, request.UserCategoryId)), ct);
         return result.ToActionResult(errorMapper);
     }
 

@@ -4,6 +4,9 @@ namespace Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 
 public static class TransactionErrors
 {
+    public static Error LinkedToAnotherRecurrence =>
+        Error.Conflict("Transactions.LinkedToAnotherRecurrence", "Transaction already belongs to another recurring transaction.");
+
     public static Error NotFound =>
         Error.NotFound("Transactions.NotFound", "Transaction not found.");
 

@@ -33,6 +33,7 @@ import { useAllTransactions, usePostTransaction, useUnvoidTransaction, useVoidTr
 import { TagPicker } from '../../components/TagPicker'
 import { TransactionFormModal } from './TransactionFormModal'
 import { TransferFormModal } from './TransferFormModal'
+import { LinkRecurrenceModal } from '../../components/LinkRecurrenceModal'
 import { TransactionsChartBand } from './TransactionsChartBand'
 
 /** The filters under "More filters"; the bar's own are separate state. */
@@ -93,6 +94,7 @@ export function TransactionsListPage() {
   useCreateFromLink(() => setFormOpen(true))
   const [transferOpen, setTransferOpen] = useState(false)
   const [detailId, setDetailId] = useState<string | null>(null)
+  const [linkingRecurrence, setLinkingRecurrence] = useState<TransactionDto | null>(null)
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
 
   const customRange = !!(more.from || more.to)
@@ -332,6 +334,9 @@ export function TransactionsListPage() {
                 { key: 'open', label: t('finances.transactions.open'), onClick: () => setDetailId(tx.id) },
                 ...(tx.status === 'pending'
                   ? [{ key: 'post', label: t('finances.transactions.post'), onClick: () => void handlePost(tx) }]
+                  : []),
+                ...(tx.status !== 'void' && !tx.recurringTransactionId && !tx.transferGroupId
+                  ? [{ key: 'recurrence', label: t('finances.recurring.link'), onClick: () => setLinkingRecurrence(tx) }]
                   : []),
                 { type: 'divider' as const },
                 tx.status === 'void'
@@ -573,6 +578,7 @@ export function TransactionsListPage() {
 
       <TransactionFormModal open={formOpen} onClose={() => setFormOpen(false)} />
       <TransferFormModal open={transferOpen} onClose={() => setTransferOpen(false)} />
+      {linkingRecurrence && <LinkRecurrenceModal transaction={linkingRecurrence} onClose={() => setLinkingRecurrence(null)} />}
       <TransactionDetailDrawer transactionId={detailId} onClose={() => setDetailId(null)} />
     </div>
   )

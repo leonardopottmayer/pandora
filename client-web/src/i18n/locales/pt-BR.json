@@ -2254,6 +2254,15 @@
       "amountTo": "até"
     },
     "recurring": {
+      "link": "Vincular à recorrência",
+      "linkTitle": "Vincular a uma recorrência",
+      "linkTarget": "Recorrência",
+      "linkNext": "próxima {{date}}",
+      "linkHint": "Este lançamento passa a ser a ocorrência da recorrência no período dele, e a recorrência não gera outro igual.",
+      "linked": "Vinculado à recorrência.",
+      "linkedResolved": "Vinculado. A sugestão correspondente saiu da caixa de entrada.",
+      "linkedSkipped": "Vinculado. A recorrência vai pular {{date}}.",
+      "linkError": "Não foi possível vincular à recorrência.",
       "new": "Nova recorrencia",
       "newTitle": "Nova recorrencia",
       "editTitle": "Editar recorrencia",
@@ -2345,6 +2354,14 @@
       "preview": "Próximas: {{dates}}"
     },
     "inbox": {
+      "editSelected": "Editar selecionadas ({{count}})",
+      "bulkEditTitle": "Editar {{count}} sugestões",
+      "bulkEditHint": "Preencha só o que deve mudar. Campos em branco ficam como estão em cada sugestão.",
+      "bulkEditEmpty": "Preencha pelo menos um campo.",
+      "bulkEdited": "{{count}} sugestões atualizadas.",
+      "bulkEditError": "Não foi possível atualizar as sugestões.",
+      "linkRecurrence": "Já lancei",
+      "linkRecurrenceTitle": "Vincular a um lançamento que já existe",
       "subtitle": "Sugestões de importações e recorrências esperando sua decisão.",
       "empty": "Nada para revisar.",
       "count_one": "{{count}} sugestão",

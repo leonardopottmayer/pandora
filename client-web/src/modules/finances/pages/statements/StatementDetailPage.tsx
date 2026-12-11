@@ -26,6 +26,7 @@ import { useCard } from '../../hooks/useCards'
 import { useCategoryNames } from '../../hooks/useCategories'
 import { useCloseStatement, useReopenStatement, useSettleStatement, useStatement } from '../../hooks/useStatements'
 import { MoveToStatementModal } from './MoveToStatementModal'
+import { LinkRecurrenceModal } from '../../components/LinkRecurrenceModal'
 import { PayStatementModal } from './PayStatementModal'
 import { StatementTransactionFilters, type StatementFilters } from './StatementTransactionFilters'
 
@@ -39,6 +40,7 @@ export function StatementDetailPage() {
   const [txFilters, setTxFilters] = useState<StatementFilters>({})
   const [attachmentsOpen, setAttachmentsOpen] = useState(false)
   const [moving, setMoving] = useState<TransactionDto | null>(null)
+  const [linkingRecurrence, setLinkingRecurrence] = useState<TransactionDto | null>(null)
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
 
   const { data, isLoading, isError, error } = useStatement(id)
@@ -214,6 +216,9 @@ export function StatementDetailPage() {
           placement="bottomRight"
           menu={{ items: [
             { key: 'move', label: t('finances.statements.move'), onClick: () => setMoving(tx) },
+            ...(tx.recurringTransactionId
+              ? []
+              : [{ key: 'recurrence', label: t('finances.recurring.link'), onClick: () => setLinkingRecurrence(tx) }]),
           ] }}
         >
           <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={t('finances.statements.moreActions', { name: tx.description })} />
@@ -275,6 +280,7 @@ export function StatementDetailPage() {
       {attachmentsOpen && <AttachmentsPanel owner={{ cardStatementId: id }} />}
     </Drawer>
     {payOpen && <PayStatementModal open statementId={id} remainingAmount={statement.remainingAmount} onClose={() => setPayOpen(false)} />}
+    {linkingRecurrence && <LinkRecurrenceModal transaction={linkingRecurrence} onClose={() => setLinkingRecurrence(null)} />}
     {moving && <MoveToStatementModal transaction={moving} cardId={statement.cardId} onClose={() => setMoving(null)} />}
   </div>
 }

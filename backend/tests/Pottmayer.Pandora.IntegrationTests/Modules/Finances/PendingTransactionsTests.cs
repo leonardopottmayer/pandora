@@ -210,7 +210,94 @@ public sealed class PendingTransactionsTests : IAsyncLifetime
         Assert.Empty(remaining);
     }
 
+    [Fact]
+    public async Task Bulk_update_applies_the_given_fields_to_every_selected_suggestion_and_keeps_the_rest()
+    {
+        await AuthAsync("pending-bulk");
+        var account = await CreateAccountAsync();
+        var userId = await UserIdAsync("pending-bulk@example.com");
+        await AddManualExpenseAsync(userId, account, 10m, "Padaria A");
+        await AddManualExpenseAsync(userId, account, 20m, "Padaria B");
+        var bakery = await SystemCategoryIdAsync("bakery");
+
+        var ids = (await ListPendingAsync()).Select(p => p.Id).ToList();
+        var response = await _client.PostAsJsonAsync($"{PendingTransactions}/bulk-update",
+            new { ids, payee = "Padaria do Zé", systemCategoryId = bakery });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var after = await ListPendingAsync();
+        Assert.All(after, p =>
+        {
+            Assert.Equal("Padaria do Zé", p.Payee);
+            Assert.Equal(bakery, p.SystemCategoryId);
+        });
+        // Fields not sent stay as they were.
+        Assert.Equal(["Padaria A", "Padaria B"], after.Select(p => p.Description).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task Bulk_update_changes_nothing_when_one_suggestion_is_already_decided()
+    {
+        await AuthAsync("pending-bulk-decided");
+        var account = await CreateAccountAsync();
+        var userId = await UserIdAsync("pending-bulk-decided@example.com");
+        await AddManualExpenseAsync(userId, account, 10m, "Open");
+        await AddManualExpenseAsync(userId, account, 20m, "Decided");
+        var pending = await ListPendingAsync();
+        var decided = pending.Single(p => p.Description == "Decided");
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync($"{PendingTransactions}/{decided.Id}/approve", new { })).StatusCode);
+
+        var response = await _client.PostAsJsonAsync($"{PendingTransactions}/bulk-update",
+            new { ids = pending.Select(p => p.Id), payee = "X" });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Null(Assert.Single(await ListPendingAsync()).Payee);
+
+        var empty = await _client.PostAsJsonAsync($"{PendingTransactions}/bulk-update", new { ids = pending.Select(p => p.Id) });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+    }
+
+    [Fact]
+    public async Task Linking_a_recurrence_suggestion_to_an_existing_transaction_ties_that_transaction_to_the_recurrence()
+    {
+        await AuthAsync("pending-link-recurrence");
+        var account = await CreateAccountAsync();
+        await SeedRecurringAndGenerateAsync(account, new DateOnly(2026, 6, 1));
+        var suggestion = Assert.Single(await ListPendingAsync());
+
+        var created = await _client.PostAsJsonAsync(Transactions, new
+        {
+            accountId = account, kind = "expense", amount = 1000m, occurredOn = new DateOnly(2026, 5, 30), description = "Aluguel"
+        });
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var txId = (await created.Content.ReadFromJsonAsync<SingleEnvelope<IdNode>>())!.Data.Id;
+
+        var link = await _client.PostAsJsonAsync($"{PendingTransactions}/{suggestion.Id}/link", new { transactionId = txId });
+        Assert.Equal(HttpStatusCode.OK, link.StatusCode);
+        Assert.Empty(await ListPendingAsync());
+
+        var tx = (await _client.GetFromJsonAsync<SingleEnvelope<RecurrenceTxNode>>($"{Transactions}/{txId}"))!.Data;
+        Assert.NotNull(tx.RecurringTransactionId);
+        Assert.Equal("manual", tx.Origin);
+    }
+
     // ── helpers ──
+
+    private async Task AddManualExpenseAsync(Guid userId, Guid account, decimal amount, string description)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var created = await scope.ServiceProvider.GetRequiredService<ISender>().Send(new CreatePendingExpenseCommand(
+            new CreatePendingExpenseInput(userId, account, null, amount, new DateOnly(2026, 6, 1), description)));
+        Assert.True(created.IsSuccess);
+    }
+
+    private async Task<Guid> SystemCategoryIdAsync(string code)
+    {
+        await using var conn = new NpgsqlConnection(_factory.ConnectionString);
+        await conn.OpenAsync();
+        await using var cmd = new NpgsqlCommand("SELECT id FROM finances.fin002_system_category WHERE code = $1", conn);
+        cmd.Parameters.AddWithValue(code);
+        return (Guid)(await cmd.ExecuteScalarAsync())!;
+    }
 
     private Task AuthAsync(string username) =>
         IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, $"{username}@example.com", username);
@@ -292,7 +379,9 @@ public sealed class PendingTransactionsTests : IAsyncLifetime
     private sealed record SingleEnvelope<T>(T Data);
     private sealed record ListEnvelope<T>(IReadOnlyList<T> Data);
     private sealed record IdNode(Guid Id);
-    private sealed record PendingNode(Guid Id, string Status, Guid? TransactionId, decimal? Amount, string Description);
+    private sealed record PendingNode(Guid Id, string Status, Guid? TransactionId, decimal? Amount, string Description,
+        string? Payee = null, Guid? SystemCategoryId = null);
+    private sealed record RecurrenceTxNode(Guid Id, string Origin, Guid? RecurringTransactionId);
     private sealed record TxNode(Guid Id, string Status, DateOnly OccurredOn);
     private sealed record OriginTxNode(Guid Id, string Origin);
 }

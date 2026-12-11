@@ -103,3 +103,13 @@ function camelize(value: string): string {
 
 /** Currencies suggested in selects (the backend accepts any 3–10 letter code). */
 export const COMMON_CURRENCIES = ['BRL', 'USD', 'EUR', 'GBP', 'BTC', 'ETH', 'USDT'] as const
+
+const INCOME_KINDS = new Set<TransactionKind>(['income', 'yield', 'investment-redemption', 'refund'])
+const EXPENSE_KINDS = new Set<TransactionKind>(['expense', 'investment-contribution'])
+
+/** The category nature that fits a transaction kind; undefined for kinds that take any. */
+export function natureForKind(kind: TransactionKind): 'income' | 'expense' | undefined {
+  if (INCOME_KINDS.has(kind)) return 'income'
+  if (EXPENSE_KINDS.has(kind)) return 'expense'
+  return undefined
+}

@@ -12,7 +12,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.LinkPendingTransaction;
 
 /// <summary>
-/// Manually reconciles an import suggestion against a transaction the user already has (e.g. a
+/// Manually reconciles an import or recurrence suggestion against a transaction the user already has (e.g. a
 /// recurring "YouTube Premium" entry the importer didn't recognise). The suggestion is resolved
 /// without creating a new transaction, and the originating import row is marked as matched so a
 /// future re-import of the same line auto-resolves to that transaction.
@@ -37,15 +37,25 @@ public sealed class LinkPendingTransactionCommandHandler(
             var pending = await pendingRepo.FindByIdForUserAsync(input.PendingId, input.UserId, token);
             if (pending is null) return Result<PendingTransaction>.Failure([PendingTransactionErrors.NotFound]);
             if (!pending.IsPending) return Result<PendingTransaction>.Failure([PendingTransactionErrors.AlreadyDecided]);
-            if (!pending.IsImportSource || pending.ImportRowId is null)
+            var fromImport = pending.IsImportSource && pending.ImportRowId is not null;
+            if (!fromImport && pending.RecurringTransactionId is null)
                 return Result<PendingTransaction>.Failure([PendingTransactionErrors.NotImportSource]);
 
             var tx = await txRepo.FindByIdForUserAsync(input.TransactionId, input.UserId, token);
             if (tx is null) return Result<PendingTransaction>.Failure([TransactionErrors.NotFound]);
 
+            // A recurrence suggestion resolved by a transaction the user already had makes that
+            // transaction the template's occurrence for the period.
+            if (pending.RecurringTransactionId is { } recurringId)
+            {
+                if (!tx.LinkToRecurrence(recurringId))
+                    return Result<PendingTransaction>.Failure([TransactionErrors.LinkedToAnotherRecurrence]);
+                await txRepo.UpdateAsync(tx, token);
+            }
+
             // Recording the match on the source row is what lets a future re-import of the same
             // statement line resolve straight to this transaction instead of raising a new suggestion.
-            var row = await rowRepo.GetByIdAsync(pending.ImportRowId.Value, token);
+            var row = fromImport ? await rowRepo.GetByIdAsync(pending.ImportRowId!.Value, token) : null;
             if (row is not null)
             {
                 row.MarkMatched(tx.Id);

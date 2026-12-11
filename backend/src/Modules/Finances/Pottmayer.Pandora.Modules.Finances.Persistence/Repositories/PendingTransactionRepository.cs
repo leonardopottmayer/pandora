@@ -43,6 +43,13 @@ public sealed class PendingTransactionRepository(IDataContextAccessor accessor)
             .Where(p => p.UserId == userId && p.Status == PendingTransactionStatus.Pending && ids.Contains(p.Id))
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<PendingTransaction>> GetOpenForRecurrenceAsync(
+        Guid recurringTransactionId, Guid userId, CancellationToken ct = default)
+        => await Queryable()
+            .Where(p => p.RecurringTransactionId == recurringTransactionId && p.UserId == userId
+                && p.Status == PendingTransactionStatus.Pending)
+            .ToListAsync(ct);
+
     public Task<bool> ExistsForRecurrenceOnDateAsync(
         Guid recurringTransactionId, DateOnly occurredOn, CancellationToken ct = default)
         => Queryable().AnyAsync(
