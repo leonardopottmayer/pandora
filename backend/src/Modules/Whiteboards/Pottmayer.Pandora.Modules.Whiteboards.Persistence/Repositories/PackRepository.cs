@@ -41,10 +41,10 @@ public sealed class PackRepository(IDataContextAccessor accessor) : StandardRepo
     public Task<PackItem?> FindItemAsync(Guid packId, PackItemKind kind, string key, CancellationToken ct = default) =>
         Items.AsNoTracking().FirstOrDefaultAsync(i => i.PackId == packId && i.Kind == kind && i.Key == key, ct);
 
-    public async Task<IReadOnlyList<PackItemSummary>> ListItemsAsync(Guid packId, PackItemKind kind, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<PackItemSummary>> ListItemsAsync(Guid packId, PackItemKind? kind = null, CancellationToken ct = default) =>
         await Items.AsNoTracking()
-            .Where(i => i.PackId == packId && i.Kind == kind)
+            .Where(i => i.PackId == packId && (kind == null || i.Kind == kind))
             .OrderBy(i => i.Position).ThenBy(i => i.Name)
-            .Select(i => new PackItemSummary(i.Kind, i.Key, i.Name, i.Tags, i.Position))
+            .Select(i => new PackItemSummary(i.Kind, i.Key, i.Name, i.Tags, i.Position, i.Data))
             .ToListAsync(ct);
 }

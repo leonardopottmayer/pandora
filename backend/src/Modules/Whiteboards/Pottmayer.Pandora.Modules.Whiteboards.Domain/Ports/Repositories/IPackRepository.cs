@@ -29,9 +29,9 @@ public interface IPackRepository : IStandardRepository<Pack, Guid>
 
     Task<PackItem?> FindItemAsync(Guid packId, PackItemKind kind, string key, CancellationToken ct = default);
 
-    /// <summary>A pack's items of one kind in their order, without the data.</summary>
-    Task<IReadOnlyList<PackItemSummary>> ListItemsAsync(Guid packId, PackItemKind kind, CancellationToken ct = default);
+    /// <summary>A pack's items in their order: of one kind, or of every kind when <paramref name="kind"/> is null.</summary>
+    Task<IReadOnlyList<PackItemSummary>> ListItemsAsync(Guid packId, PackItemKind? kind = null, CancellationToken ct = default);
 }
 
-/// <summary>A pack item without its data, as the panel lists it.</summary>
-public sealed record PackItemSummary(PackItemKind Kind, string Key, string Name, string[] Tags, int Position);
+/// <summary>A pack item as the panel lists it; <see cref="Data"/> is its small catalog JSON (a shape's size, a logo's color).</summary>
+public sealed record PackItemSummary(PackItemKind Kind, string Key, string Name, string[] Tags, int Position, string Data);

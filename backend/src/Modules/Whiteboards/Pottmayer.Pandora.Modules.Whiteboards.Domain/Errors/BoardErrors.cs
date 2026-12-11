@@ -33,6 +33,9 @@ public static class BoardErrors
     public static Error UnsupportedImage =>
         Error.Validation("Whiteboards.UnsupportedImage", "The file is not an image Pandora can read (PNG, JPEG, GIF or WebP).");
 
+    public static Error PackNotFound =>
+        Error.NotFound("Whiteboards.PackNotFound", "The pack was not found, or it is not available to this user.");
+
     public static Error ImageNotFound =>
         Error.NotFound("Whiteboards.ImageNotFound", "The image was not found.");
 

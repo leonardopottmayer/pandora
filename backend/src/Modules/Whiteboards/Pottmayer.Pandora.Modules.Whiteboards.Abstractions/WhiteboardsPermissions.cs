@@ -32,4 +32,12 @@ public static class WhiteboardsPermissions
         public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
+
+    /// <summary>The packs of icons, shapes and templates a user may add items from.</summary>
+    public static class Packs
+    {
+        public const string Resource = "packs";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+    }
 }

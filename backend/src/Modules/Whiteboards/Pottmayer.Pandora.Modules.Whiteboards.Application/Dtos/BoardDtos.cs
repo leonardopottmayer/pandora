@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Ports.Repositories;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 
@@ -75,3 +76,19 @@ public sealed record BoardImageDto(Guid Id, string Name, int Width, int Height)
 
 /// <summary>An image's bytes, to serve.</summary>
 public sealed record BoardImageContentDto(string FileName, string ContentType, byte[] Content);
+
+/// <summary>A pack the user may add items from; <see cref="IsOwn"/> marks one they made.</summary>
+public sealed record PackDto(Guid Id, string Key, string Name, string? Description, string Access, int Revision, bool IsOwn)
+{
+    public static PackDto From(Pack p) => new(p.Id, p.Key, p.Name, p.Description, p.Access.Value, p.Revision, !p.IsSystem);
+}
+
+/// <summary>A pack item; <see cref="Data"/> is its catalog JSON (a shape's size and sections, a logo's color).</summary>
+public sealed record PackItemDto(string Kind, string Key, string Name, string[] Tags, JsonElement Data)
+{
+    public static PackItemDto From(PackItemSummary i)
+    {
+        using var data = JsonDocument.Parse(i.Data);
+        return new(i.Kind.Value, i.Key, i.Name, i.Tags, data.RootElement.Clone());
+    }
+}

@@ -21,7 +21,8 @@ public static class ApplicationDI
             .CheckUsagesIn(typeof(ApplicationDI).Assembly)
             .Module(WhiteboardsPermissions.Module, feature: WhiteboardsFeatures.Whiteboards)
                 .Resource(WhiteboardsPermissions.Boards.Resource).Crud()
-                .Resource(WhiteboardsPermissions.Templates.Resource).Crud());
+                .Resource(WhiteboardsPermissions.Templates.Resource).Crud()
+                .Resource(WhiteboardsPermissions.Packs.Resource).Read());
 
         services.AddSingleton(new BoardItemTypes(BoardItemTypes.BuiltIn));
         services.AddScoped<SystemPackSync>();
