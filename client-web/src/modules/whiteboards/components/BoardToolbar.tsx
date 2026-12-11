@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Tooltip, theme } from 'antd'
-import { DragOutlined, FileTextOutlined, FontSizeOutlined } from '@ant-design/icons'
+import { Button, Popover, Tooltip, theme } from 'antd'
+import { AppstoreOutlined, DragOutlined, FileTextOutlined, FontSizeOutlined } from '@ant-design/icons'
+import { useState } from 'react'
 import type { ToolName } from '../engine/host'
+import type { CatalogShape } from '../hooks/useShapeCatalog'
+import { ShapeIcon } from './ShapeIcon'
+import { ShapesPanel } from './ShapesPanel'
 
 const TOOLS: { tool: ToolName; key: string; icon: React.ReactNode }[] = [
   { tool: 'select', key: 'V', icon: <DragOutlined /> },
@@ -9,10 +13,20 @@ const TOOLS: { tool: ToolName; key: string; icon: React.ReactNode }[] = [
   { tool: 'text', key: 'T', icon: <FontSizeOutlined /> },
 ]
 
-/** The tools on the left of the board. */
-export function BoardToolbar({ tool, onTool }: { tool: ToolName; onTool: (tool: ToolName) => void }) {
+interface Props {
+  tool: ToolName
+  /** The shape the shape tool places. */
+  shape: string
+  onTool: (tool: ToolName) => void
+  onShape: (shape: CatalogShape) => void
+}
+
+/** The tools on the left of the board: the last shape picked, and every pack's shapes in a panel. */
+export function BoardToolbar({ tool, shape, onTool, onShape }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const [panel, setPanel] = useState(false)
+  const shapeLabel = `${t('whiteboards.tools.shape')} (R)`
   return (
     <div
       className="absolute left-3 top-1/2 z-10 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl p-1"
@@ -26,6 +40,28 @@ export function BoardToolbar({ tool, onTool }: { tool: ToolName; onTool: (tool: 
           </Tooltip>
         )
       })}
+      <Tooltip title={shapeLabel} placement="right">
+        <Button type={tool === 'shape' ? 'primary' : 'text'} icon={<ShapeIcon shape={shape} />} aria-label={shapeLabel} aria-pressed={tool === 'shape'} onClick={() => onTool('shape')} />
+      </Tooltip>
+      <Popover
+        open={panel}
+        onOpenChange={setPanel}
+        trigger="click"
+        placement="rightTop"
+        destroyOnHidden
+        content={
+          <ShapesPanel
+            onShape={(s) => {
+              setPanel(false)
+              onShape(s)
+            }}
+          />
+        }
+      >
+        <Tooltip title={t('whiteboards.tools.moreShapes')} placement="right">
+          <Button type="text" icon={<AppstoreOutlined />} aria-label={t('whiteboards.tools.moreShapes')} />
+        </Tooltip>
+      </Popover>
     </div>
   )
 }

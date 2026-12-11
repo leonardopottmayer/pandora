@@ -1,11 +1,13 @@
 import type { Rect } from './geometry'
 import type { BoardDocument, BoardItem } from './model'
 
-export type ToolName = 'select' | 'sticky' | 'text'
+export type ToolName = 'select' | 'sticky' | 'text' | 'shape'
 
 /** What the page shows around the board: it changes when the engine says so, never by polling. */
 export interface EngineState {
   tool: ToolName
+  /** The shape the shape tool places. */
+  shape: string
   selection: string[]
   /** The selection's box on screen (CSS pixels, relative to the container). */
   selectionRect: Rect | null

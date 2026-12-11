@@ -179,8 +179,13 @@ function BoardEditor({ board }: { board: BoardDto }) {
         <div ref={container} className="absolute inset-0" aria-label={t('whiteboards.board.canvas')} role="application" />
         <BoardToolbar
           tool={state?.tool ?? 'select'}
+          shape={state?.shape ?? 'basic.rectangle'}
           onTool={(tool) => {
             e?.setTool(tool)
+            e?.focus()
+          }}
+          onShape={(shape) => {
+            e?.setTool('shape', { shape: shape.name, size: shape.size, style: shape.style })
             e?.focus()
           }}
         />

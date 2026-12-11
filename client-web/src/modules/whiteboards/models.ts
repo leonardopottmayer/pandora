@@ -33,3 +33,23 @@ export interface UserTemplateDto {
   updatedAt: string | null
   document: BoardDocument
 }
+
+/** A pack of shapes or icons the user can use: Pandora's own, or one of theirs. */
+export interface PackDto {
+  id: string
+  key: string
+  name: string
+  description: string | null
+  access: string
+  revision: number
+  isOwn: boolean
+}
+
+/** A pack's item with its catalog data; a shape's is its size and colors (`w`, `h`, `fill`, `stroke`). */
+export interface PackItemDto {
+  kind: 'shape' | 'icon' | string
+  key: string
+  name: string
+  tags: string[]
+  data: Record<string, unknown>
+}

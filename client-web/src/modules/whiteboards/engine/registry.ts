@@ -14,12 +14,19 @@ export interface DrawEnv {
   measure: Measure
 }
 
+/** What the tool placing an item was set to: the shape and its catalog size and colors. */
+export interface ToolOptions {
+  shape?: string
+  size?: { w: number; h: number }
+  style?: { fill?: string; stroke?: string }
+}
+
 /** One item type. The engine only goes through these; it never names a type. */
 export interface ItemTypeDefinition {
   type: string
   defaultSize: { w: number; h: number }
-  /** The type's own fields for a new item, its `data`. */
-  create(): ItemData
+  /** The type's own fields for a new item, its `data`; `options` are the tool's (the shape picked). */
+  create(options: ToolOptions): ItemData
   draw(item: BoardItem, env: DrawEnv): void
   /** Whether a point in the item's frame touches it. */
   hitTest(item: BoardItem, local: Point, tolerance: number): boolean
@@ -48,3 +55,37 @@ export function itemType(type: string): ItemTypeDefinition {
 }
 
 export const isKnownType = (type: string): boolean => itemTypes.has(type)
+
+/** A side of an item a connector attaches to. */
+export type Side = 'top' | 'right' | 'bottom' | 'left'
+
+/** One shape of a pack: its outline, its inside and where its text goes, for any size. The pack's catalog gives its name, size and colors. */
+export interface ShapeDefinition {
+  /** `pack.key`, as the document names it (`basic.rectangle`). */
+  name: string
+  library: string
+  outline(path: CanvasPath, w: number, h: number): void
+  contains(w: number, h: number, x: number, y: number): boolean
+  textBox(w: number, h: number): Rect
+  /** Where connectors attach on each side; the middle of each side of the box when left out. */
+  anchors?(w: number, h: number): Record<Side, Point>
+  /** Its size and colors when the pack's catalog is not loaded (the icons in the bar); kept equal to the catalog. */
+  defaultSize?: { w: number; h: number }
+  style?: { fill?: string; stroke?: string }
+  /** Its outline is only a line, never filled (an annotation's bracket, a stick figure). */
+  open?: boolean
+  /** Its outline is dashed unless the item picks a dash (a BPMN group). */
+  dashed?: boolean
+  /** Lines and marks inside it, after the outline, in the shape's stroke color; `family` is the board's font. */
+  decorate?(ctx: CanvasRenderingContext2D, w: number, h: number, family: string, lines?: Record<string, number>): void
+  /** The shape a new child of it takes in a tree; its own when left out. */
+  child?: string
+}
+
+const shapes = new Map<string, ShapeDefinition>()
+
+export function registerShape(definition: ShapeDefinition): void {
+  shapes.set(definition.name, definition)
+}
+
+export const shapeOf = (name: unknown): ShapeDefinition | undefined => (typeof name === 'string' ? shapes.get(name) : undefined)

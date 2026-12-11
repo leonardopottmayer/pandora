@@ -1,14 +1,36 @@
+import { registerShapeType } from './items/shape'
 import { registerSticky } from './items/sticky'
 import { registerText } from './items/text'
 import { registerUnknown } from './items/unknown'
+import { registerAiShapes } from './shapes/ai'
+import { registerBasicShapes } from './shapes/basic'
+import { registerBpmnShapes } from './shapes/bpmn'
+import { registerDfdShapes } from './shapes/dfd'
+import { registerErShapes } from './shapes/er'
+import { registerFlowchartShapes } from './shapes/flowchart'
+import { registerMindmapShapes } from './shapes/mindmap'
+import { registerOrgShapes } from './shapes/org'
+import { registerUmlShapes } from './shapes/uml'
+import { registerVsmShapes } from './shapes/vsm'
 
 let registered = false
 
-/** Registers the types that come with the engine, the same way a plugin would add its own. */
+/** Registers the types and the shapes' geometry that come with the engine, the same way a plugin would add its own. */
 export function registerBuiltins(): void {
   if (registered) return
   registered = true
   registerUnknown()
   registerSticky()
   registerText()
+  registerShapeType()
+  registerBasicShapes()
+  registerFlowchartShapes()
+  registerOrgShapes()
+  registerMindmapShapes()
+  registerBpmnShapes()
+  registerUmlShapes()
+  registerErShapes()
+  registerDfdShapes()
+  registerVsmShapes()
+  registerAiShapes()
 }

@@ -38,14 +38,15 @@ const firstLineY = (item: BoardItem, box: Rect, height: number, top: boolean): n
   return valign === 'top' ? box.y : valign === 'bottom' ? box.y + box.h - height : box.y + (box.h - height) / 2
 }
 
-/** Fills `rect` with `fill` at the item's fill opacity; text stays solid. */
-export function fillWith(item: BoardItem, env: DrawEnv, fill: string, rect: Rect): void {
+/** Fills the current path, or `rect`, with `fill` at the item's fill opacity; text and lines stay solid. */
+export function fillWith(item: BoardItem, env: DrawEnv, fill: string, rect?: Rect): void {
   const { ctx } = env
   const opacity = item.data.style?.fillOpacity
   const alpha = ctx.globalAlpha
   if (typeof opacity === 'number' && opacity < 1) ctx.globalAlpha = alpha * Math.max(0.1, opacity)
   ctx.fillStyle = env.host.color(fill)
-  ctx.fillRect(rect.x, rect.y, rect.w, rect.h)
+  if (rect) ctx.fillRect(rect.x, rect.y, rect.w, rect.h)
+  else ctx.fill()
   ctx.globalAlpha = alpha
 }
 

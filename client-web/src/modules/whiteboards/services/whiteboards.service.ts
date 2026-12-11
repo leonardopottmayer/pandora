@@ -3,10 +3,11 @@ import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
 import type { Rect } from '../engine/geometry'
 import type { BoardDocument } from '../engine/model'
-import type { BoardDto, BoardSummaryDto, UserTemplateDto } from '../models'
+import type { BoardDto, BoardSummaryDto, PackDto, PackItemDto, UserTemplateDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 const TEMPLATES = '/api/v1.0/whiteboards/templates'
+const PACKS = '/api/v1.0/whiteboards/packs'
 
 export async function listBoards(archived = false): Promise<BoardSummaryDto[]> {
   const { data } = await apiClient.get<BoardSummaryDto[]>(BASE, { params: { archived } })
@@ -81,4 +82,15 @@ export async function renameTemplate(id: string, name: string): Promise<void> {
 
 export async function deleteTemplate(id: string): Promise<void> {
   await apiClient.delete(`${TEMPLATES}/${id}`)
+}
+
+/** The packs the user can use, Pandora's first. */
+export async function listPacks(): Promise<PackDto[]> {
+  const { data } = await apiClient.get<PackDto[]>(PACKS)
+  return data
+}
+
+export async function listPackItems(id: string): Promise<PackItemDto[]> {
+  const { data } = await apiClient.get<PackItemDto[]>(`${PACKS}/${id}/items`)
+  return data
 }

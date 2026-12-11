@@ -6,7 +6,7 @@ import { textLayout } from './items/drawText'
 import { textHeight } from './items/text'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { itemType } from './registry'
+import { itemType, shapeOf, type ToolOptions } from './registry'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
 import type { RichText } from './text'
@@ -43,7 +43,9 @@ export interface EditorFrame {
 const DRAG_THRESHOLD = 3
 const NUDGE = 1
 const NUDGE_FAR = 10
-const TOOL_KEYS: Record<string, ToolName> = { v: 'select', n: 'sticky', t: 'text' }
+const TOOL_KEYS: Record<string, [ToolName, string?]> = {
+  v: ['select'], n: ['sticky'], t: ['text'], r: ['shape', 'basic.rectangle'], o: ['shape', 'basic.ellipse'], d: ['shape', 'basic.diamond'],
+}
 const CURSORS: Record<Handle, string> = {
   nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
   n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', rotate: 'grab',
@@ -65,6 +67,8 @@ export class Engine {
   private readonly kept: RawItem[]
   private selection = new Set<string>()
   private tool: ToolName = 'select'
+  /** What the tool places: the shape and its catalog size and colors. */
+  private options: ToolOptions = { shape: 'basic.rectangle' }
   private gesture: Gesture | null = null
   private downAt: Point | null = null
   private hover: BoardItem | null = null
@@ -126,8 +130,10 @@ export class Engine {
     return boardPicture(this.store, host)
   }
 
-  setTool(tool: ToolName): void {
+  /** Picks a tool; `options` say what the shape tool places (the shape, its size and colors from its pack). */
+  setTool(tool: ToolName, options?: ToolOptions): void {
     this.tool = tool
+    if (options) this.options = options
     this.updateCursor()
     this.emitState()
   }
@@ -401,7 +407,8 @@ export class Engine {
     } else if (!mod && key === '1') {
       this.fit()
     } else if (!mod && !e.altKey && TOOL_KEYS[key]) {
-      this.setTool(TOOL_KEYS[key])
+      const [tool, shape] = TOOL_KEYS[key]
+      this.setTool(tool, shape ? { shape } : undefined)
     } else {
       return
     }
@@ -423,10 +430,12 @@ export class Engine {
   private create(rect: Rect | null, at: Point) {
     const definition = itemType(this.tool)
     const size = rect && rect.w >= MIN_SIZE && rect.h >= MIN_SIZE ? rect : null
-    const w = size?.w ?? definition.defaultSize.w
-    const h = size?.h ?? definition.defaultSize.h
+    // A shape has its pack's size; one picked by key, the size its geometry was drawn for.
+    const base = (definition.type === 'shape' && (this.options.size ?? shapeOf(this.options.shape)?.defaultSize)) || definition.defaultSize
+    const w = size?.w ?? base.w
+    const h = size?.h ?? base.h
     const item = this.fitHeight({
-      id: newId(), type: this.tool, x: size?.x ?? at.x - w / 2, y: size?.y ?? at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, data: definition.create(),
+      id: newId(), type: this.tool, x: size?.x ?? at.x - w / 2, y: size?.y ?? at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, data: definition.create(this.options),
     })
     this.run(new AddItems([item]))
     this.tool = 'select'
@@ -563,6 +572,7 @@ export class Engine {
     const box = union(this.selected().map((item) => bounds(item)))
     const state: EngineState = {
       tool: this.tool,
+      shape: this.options.shape ?? 'basic.rectangle',
       selection: [...this.selection],
       selectionRect: box ? this.view.rectToScreen(box) : null,
       zoom: this.view.zoom,

@@ -4,4 +4,6 @@ export const whiteboardKeys = {
   boardList: (archived: boolean) => [...whiteboardKeys.boards(), 'list', archived] as const,
   board: (id: string) => [...whiteboardKeys.boards(), 'detail', id] as const,
   templates: () => [...whiteboardKeys.all, 'templates'] as const,
+  packs: () => [...whiteboardKeys.all, 'packs'] as const,
+  packItems: (id: string, revision: number) => [...whiteboardKeys.packs(), id, revision] as const,
 }
