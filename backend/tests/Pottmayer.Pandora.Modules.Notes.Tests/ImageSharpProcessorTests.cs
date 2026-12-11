@@ -42,6 +42,18 @@ public sealed class ImageSharpProcessorTests
     }
 
     [Fact]
+    public void Crops_a_rectangle_as_png_within_the_image()
+    {
+        using var image = new Image<Rgba32>(100, 50, new Rgba32(10, 20, 30));
+        using var output = new MemoryStream();
+        image.SaveAsPng(output);
+
+        var cut = _processor.Crop(output.ToArray(), 90, 10, 40, 20)!;
+
+        Assert.Equal(("image/png", 10, 20), (cut.ContentType, cut.Width, cut.Height));
+    }
+
+    [Fact]
     public void Answers_null_for_bytes_that_are_not_an_image()
     {
         var bytes = Encoding.UTF8.GetBytes("not an image");

@@ -26,6 +26,12 @@ public static class BoardErrors
     public static Error NoPicture =>
         Error.NotFound("Whiteboards.NoPicture", "The board has no picture yet: open it in the web app once, and it takes one.");
 
+    public static Error FrameNotFound =>
+        Error.NotFound("Whiteboards.FrameNotFound", "The board has no frame with this id.");
+
+    public static Error FrameNotInPicture =>
+        Error.Validation("Whiteboards.FrameNotInPicture", "The frame is outside the board's last picture: open the board in the web app, and it takes a new one.");
+
     public static Error InvalidPicture =>
         Error.Validation("Whiteboards.InvalidPicture", "The picture must be a PNG of at most 2048 pixels a side and 5 MB, covering an area with a positive width and height.");
 

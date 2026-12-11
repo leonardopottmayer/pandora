@@ -101,11 +101,12 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new RestoreBoardVersionCommand(new RestoreBoardVersionInput(UserId, boardId, number, null)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_get_board_picture", ReadOnly = true, OpenWorld = false)]
-    [Description("A picture of the board (PNG), to see how it looks. It is the last one the web app took: the text says which document version it shows and the area it covers; when the board changed since, it may be out of date. Fails when the board was never opened in the web app.")]
+    [Description("A picture of the board (PNG), to see how it looks; with frame, only the part that frame covers. It is the last one the web app took: the text says which document version it shows and the area it covers; when the board changed since, it may be out of date. Fails when the board was never opened in the web app.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Read)]
-    public async Task<IEnumerable<ContentBlock>> GetPictureAsync(Guid id, CancellationToken ct = default)
+    public async Task<IEnumerable<ContentBlock>> GetPictureAsync(
+        Guid id, [Description("A frame's item id: the picture is cut to it.")] string? frame = null, CancellationToken ct = default)
     {
-        var picture = (await sender.Send(new GetBoardPictureQuery(new GetBoardPictureInput(UserId, id)), ct)).Unwrap();
+        var picture = (await sender.Send(new GetBoardPictureQuery(new GetBoardPictureInput(UserId, id, frame)), ct)).Unwrap();
         var stale = picture.PictureVersion < picture.CurrentVersion
             ? $" The board is now at version {picture.CurrentVersion}: edits made since are not in it."
             : string.Empty;

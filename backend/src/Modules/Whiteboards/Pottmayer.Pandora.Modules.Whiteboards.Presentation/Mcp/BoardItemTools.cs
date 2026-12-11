@@ -22,7 +22,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "whiteboards_add_items", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Adds items to a whiteboard, on top of what is there, in the document's format (pandora_guide(\"whiteboards\")): { id?, type, x, y, w, h, rotation?, z?, parent?, locked?, data }. id is generated when left out; give your own to connect or nest items of the same call. A plain string is taken where rich text goes (data.text, data.label). Returns the ids in the order sent." + Undo)]
+    [Description("Adds items to a whiteboard, on top of what is there, in the document's format (pandora_guide(\"whiteboards\")): { id?, type, x, y, w, h, rotation?, z?, parent?, locked?, tree?, data }. id is generated when left out; give your own to connect or nest items of the same call. A plain string is taken where rich text goes (data.text, data.label). Returns the ids in the order sent." + Undo)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsEditedDto> AddAsync(
         Guid boardId, [Description("The items, as a JSON array.")] JsonElement items, CancellationToken ct = default) =>
@@ -36,7 +36,7 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
         (await sender.Send(new EditBoardItemsCommand(new EditBoardItemsInput(UserId, boardId, BoardItemsEdit.Update, changes.GetRawText())), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_delete_items", Destructive = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Removes items from a whiteboard by id, with what removed frames and groups hold, the connectors attached to anything removed and groups left empty; returns every id removed." + Undo)]
+    [Description("Removes items from a whiteboard by id, with what removed frames and groups hold, a removed tree node's branch, the connectors attached to anything removed and groups left empty; returns every id removed." + Undo)]
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsEditedDto> DeleteAsync(Guid boardId, string[] ids, CancellationToken ct = default) =>
         (await sender.Send(new EditBoardItemsCommand(new EditBoardItemsInput(UserId, boardId, BoardItemsEdit.Delete, JsonSerializer.Serialize(ids))), ct)).Unwrap();

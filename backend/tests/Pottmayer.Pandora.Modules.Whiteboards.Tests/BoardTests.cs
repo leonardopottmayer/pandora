@@ -96,4 +96,15 @@ public sealed class BoardTests
         jpeg[0] = 0xFF;
         Assert.False(BoardPicture.IsValidFile(jpeg));
     }
+
+    [Fact]
+    public void A_frame_is_cut_out_of_the_picture_by_its_board_area()
+    {
+        // The picture covers x -100..300, y 0..200 at 2 pixels a unit.
+        var picture = BoardPicture.Create(Guid.NewGuid(), "Database", "k", 1, -100, 0, 400, 200, Clock).Value!;
+
+        Assert.Equal((200, 20, 100, 60), picture.PixelsOf(0, 10, 50, 30, 800, 400));
+        Assert.Equal((0, 0, 20, 400), picture.PixelsOf(-200, -50, 110, 500, 800, 400));
+        Assert.Null(picture.PixelsOf(400, 0, 10, 10, 800, 400));
+    }
 }

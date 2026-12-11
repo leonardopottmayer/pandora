@@ -68,4 +68,5 @@ one's usual size in its data: use it for `w` and `h`.
 - Put a frame around a group of related items, with room (40 or more) inside its edges, and set each
   item's `parent` to it.
 - Draw flows left to right or top to bottom, and connect items with `anchor: "auto"` unless a side matters.
-- `whiteboards_get_board_picture` shows how the board looks, as the web app last drew it.
+- `whiteboards_get_board_picture` shows how the board looks, as the web app last drew it; pass `frame` (a frame's id)
+  to see only that frame.

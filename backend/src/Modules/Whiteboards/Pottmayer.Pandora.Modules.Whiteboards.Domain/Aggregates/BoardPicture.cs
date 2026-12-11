@@ -52,6 +52,19 @@ public sealed class BoardPicture : AggregateRoot<Guid>
         return width is > 0 and <= MaxSide && height is > 0 and <= MaxSide;
     }
 
+    /// <summary>
+    /// The pixels of a <paramref name="width"/> × <paramref name="height"/> picture that show a board area (board units),
+    /// cut to the picture's edges; <c>null</c> when the area is outside the picture.
+    /// </summary>
+    public (int X, int Y, int Width, int Height)? PixelsOf(double x, double y, double w, double h, int width, int height)
+    {
+        var left = Math.Clamp((int)Math.Floor((x - X) / W * width), 0, width);
+        var top = Math.Clamp((int)Math.Floor((y - Y) / H * height), 0, height);
+        var right = Math.Clamp((int)Math.Ceiling((x + w - X) / W * width), 0, width);
+        var bottom = Math.Clamp((int)Math.Ceiling((y + h - Y) / H * height), 0, height);
+        return right > left && bottom > top ? (left, top, right - left, bottom - top) : null;
+    }
+
     /// <summary>A newer picture takes this one's place; the caller deletes the old bytes.</summary>
     public Error? Replace(
         string storageBackend, string storageKey, int documentVersion,
