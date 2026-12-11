@@ -4797,6 +4797,8 @@
       "moreActions": "Mais ações para {{name}}"
     },
     "templates": {
+      "saveAs": "Salvar como modelo",
+      "saved": "Modelo salvo.",
       "title": "Modelos",
       "blank": "Quadro em branco",
       "create": "Criar",
@@ -4807,6 +4809,7 @@
       "deleteError": "Não foi possível excluir o modelo."
     },
     "board": {
+      "more": "Mais ações",
       "back": "Voltar aos quadros",
       "notFound": "Quadro não encontrado.",
       "canvas": "Tela do quadro",
@@ -4999,6 +5002,108 @@
       "text": "Texto",
       "shape": "Forma",
       "moreShapes": "Mais formas"
+    },
+    "style": {
+      "valignLabel": "Alinhamento vertical",
+      "fill": "Preenchimento",
+      "stroke": "Borda",
+      "front": "Trazer para frente",
+      "back": "Enviar para trás",
+      "forward": "Avançar um nível",
+      "backward": "Recuar um nível",
+      "group": "Agrupar (Ctrl+G)",
+      "ungroup": "Desagrupar (Ctrl+Shift+G)",
+      "arrange": "Alinhar",
+      "arrangeWays": {
+        "left": "Alinhar à esquerda",
+        "center": "Centralizar na horizontal",
+        "right": "Alinhar à direita",
+        "top": "Alinhar ao topo",
+        "middle": "Centralizar na vertical",
+        "bottom": "Alinhar à base",
+        "horizontal": "Distribuir na horizontal",
+        "vertical": "Distribuir na vertical"
+      },
+      "line": "Linha",
+      "width": "Espessura",
+      "dash": "Traço",
+      "dashes": {
+        "solid": "Contínuo",
+        "dashed": "Tracejado",
+        "dotted": "Pontilhado"
+      },
+      "routing": "Caminho",
+      "routings": {
+        "straight": "Reto",
+        "curved": "Curvo",
+        "elbow": "Cotovelo"
+      },
+      "startArrow": "Início",
+      "endArrow": "Fim",
+      "arrows": {
+        "none": "Nenhuma",
+        "arrow": "Seta",
+        "triangle": "Triângulo",
+        "triangle-open": "Triângulo vazado",
+        "circle": "Círculo",
+        "circle-open": "Círculo vazado",
+        "diamond": "Losango",
+        "diamond-open": "Losango vazado",
+        "er-one": "Um",
+        "er-zero-one": "Zero ou um",
+        "er-many": "Muitos",
+        "er-one-many": "Um ou muitos",
+        "er-zero-many": "Zero ou muitos"
+      },
+      "fillOpacity": "Opacidade do preenchimento",
+      "font": "Fonte",
+      "fonts": {
+        "sans": "Sem serifa",
+        "serif": "Serifada",
+        "mono": "Monoespaçada",
+        "hand": "Manuscrita"
+      },
+      "fontAuto": "Ajustar",
+      "valign": {
+        "top": "Topo",
+        "middle": "Meio",
+        "bottom": "Base"
+      },
+      "lock": "Travar (Ctrl+Shift+L)",
+      "unlock": "Destravar (Ctrl+Shift+L)",
+      "noFill": "Sem preenchimento",
+      "fontSize": "Tamanho do texto"
+    },
+    "history": {
+      "items_zero": "nenhum item",
+      "title": "Histórico",
+      "save": "Salvar versão",
+      "name": "Dar nome",
+      "rename": "Renomear",
+      "namePlaceholder": "Antes da reforma",
+      "restore": "Restaurar",
+      "back": "Voltar ao atual",
+      "actions": "Ações da versão",
+      "empty": "Ainda não há versões anteriores. O quadro guarda uma a cada 10 minutos de edição e antes de um agente mudá-lo.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "more": "+{{count}}",
+      "less": "Menos",
+      "sources": {
+        "edit": "Edições",
+        "agent": "Antes da mudança de um agente",
+        "restore": "Antes de restaurar a nº {{number}}",
+        "named": "Salva à mão"
+      },
+      "preview": "Versão de {{label}}",
+      "previewing": "Versão de {{label}}",
+      "unsaved": "Espere o quadro salvar antes de restaurar.",
+      "restoreTitle": "Restaurar a versão de {{label}}?",
+      "restoreHint": "O quadro passa a ser essa versão. O quadro como está agora fica guardado no histórico, e dá para voltar a ele.",
+      "restored": "Versão restaurada.",
+      "restoreError": "Não foi possível restaurar a versão.",
+      "loadError": "Não foi possível abrir a versão.",
+      "saveError": "Não foi possível salvar a versão."
     }
   }
 }

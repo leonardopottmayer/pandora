@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, EllipsisOutlined, HistoryOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { Engine, type EditorFrame } from '../engine/Engine'
@@ -13,15 +13,20 @@ import { itemType } from '../engine/registry'
 import type { RichText } from '../engine/text'
 import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
-import type { BoardDto } from '../models'
-import { uploadPicture } from '../services/whiteboards.service'
-import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
+import type { BoardDocument } from '../engine/model'
+import type { BoardDto, BoardHistoryEntryDto } from '../models'
+import { getVersion, restoreVersion, uploadPicture } from '../services/whiteboards.service'
+import { HistoryPanel } from '../components/HistoryPanel'
+import { VersionPreview } from '../components/VersionPreview'
+import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
+import { BoardNameModal } from '../components/BoardNameModal'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
 import { RichTextEditor } from '../components/text/RichTextEditor'
 import { FrameTitleInput } from '../components/FrameTitleInput'
 import type { Rect } from '../engine/geometry'
 import { frameTitle } from '../engine/items/frame'
+import { StylePanel, type PanelAction } from '../components/StylePanel'
 
 const PICTURE_EVERY = 60_000
 const PICTURE_MAX_BYTES = 5 * 1024 * 1024
@@ -29,18 +34,28 @@ const PICTURE_MAX_BYTES = 5 * 1024 * 1024
 export function BoardPage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
-  const { data, isLoading, error } = useBoard(id)
+  const { data, isLoading, error, refetch } = useBoard(id)
+  // Bumped by a restore: the editor opens again on the restored document, with a fresh undo stack.
+  const [generation, setGeneration] = useState(0)
   if (isLoading) return <Spin className="m-auto block" />
   if (error || !data) return <Result status="404" title={t('whiteboards.board.notFound')} extra={<Link to="/whiteboards">{t('whiteboards.board.back')}</Link>} />
-  return <BoardEditor key={data.id} board={data} />
+  const reload = async () => {
+    await refetch()
+    setGeneration((g) => g + 1)
+  }
+  return <BoardEditor key={`${data.id}:${generation}`} board={data} onReload={reload} />
 }
 
-function BoardEditor({ board }: { board: BoardDto }) {
-  const { t } = useTranslation()
-  const { message } = App.useApp()
+const noop = () => {}
+
+function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Promise<void> }) {
+  const { t, i18n } = useTranslation()
+  const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const { isDark } = usePreferences()
   const rename = useRenameBoard()
+  const saveTemplate = useSaveAsTemplate()
+  const [templating, setTemplating] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const engine = useRef<Engine | null>(null)
   const dark = useRef(isDark)
@@ -48,6 +63,8 @@ function BoardEditor({ board }: { board: BoardDto }) {
   const [editing, setEditing] = useState<{ item: BoardItem; frame: EditorFrame; align: Align } | null>(null)
   const [titling, setTitling] = useState<{ id: string; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [preview, setPreview] = useState<{ entry: BoardHistoryEntryDto; document: BoardDocument } | null>(null)
 
   // The picture the web keeps of the board (its thumbnail, what an agent sees): in the light theme, taken when idle
   // after a save, at most once a minute, and when leaving the board with one pending.
@@ -80,7 +97,7 @@ function BoardEditor({ board }: { board: BoardDto }) {
   useEffect(() => () => void (pictureDue.current && takePicture()), [takePicture])
 
   const read = useCallback(() => engine.current?.getDocument() ?? null, [])
-  const { status, changed } = useAutosave(board.id, board.version, read, true, onSaved)
+  const { status, changed, saveNow } = useAutosave(board.id, board.version, read, true, onSaved)
   const onChange = useRef(changed)
   useEffect(() => {
     onChange.current = changed
@@ -128,6 +145,64 @@ function BoardEditor({ board }: { board: BoardDto }) {
     }
   }
 
+  // The host of the engine an earlier version is shown in: it draws, and nothing it does reaches the page.
+  const readOnlyHost = useMemo<EngineHost>(
+    () => ({ color: (c) => boardColor(c, dark.current), fontFamily: token.fontFamily, onChange: noop, onStateChange: noop, onEditText: noop, onEditTitle: noop }),
+    [token.fontFamily],
+  )
+
+  /** Opening the history saves what is pending first, so the newest state is in it. */
+  function toggleHistory() {
+    if (!historyOpen) void saveNow()
+    else setPreview(null)
+    setHistoryOpen(!historyOpen)
+  }
+
+  const versionLabel = (entry: BoardHistoryEntryDto) => {
+    const when = new Date(entry.createdAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+    return entry.name ? `${when} · ${entry.name}` : when
+  }
+
+  async function showVersion(entry: BoardHistoryEntryDto) {
+    try {
+      const version = await getVersion(board.id, entry.number)
+      setPreview({ entry, document: version.document })
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.history.loadError')))
+    }
+  }
+
+  /** Makes a version the board: the board as last saved is kept first, so this can be taken back too. */
+  function restore(entry: BoardHistoryEntryDto) {
+    if (status !== 'saved') return void message.warning(t('whiteboards.history.unsaved'))
+    modal.confirm({
+      title: t('whiteboards.history.restoreTitle', { label: versionLabel(entry) }),
+      content: t('whiteboards.history.restoreHint'),
+      okText: t('whiteboards.history.restore'),
+      onOk: async () => {
+        try {
+          await restoreVersion(board.id, entry.number, savedVersion.current)
+          message.success(t('whiteboards.history.restored'))
+          await onReload()
+        } catch (err) {
+          message.error(toErrorMessage(err, t('whiteboards.history.restoreError')))
+        }
+      },
+    })
+  }
+
+  /** The template copies the board as last saved: what is pending is saved first. */
+  async function submitTemplate(templateName: string) {
+    try {
+      await saveNow()
+      await saveTemplate.mutateAsync({ id: board.id, name: templateName })
+      setTemplating(false)
+      message.success(t('whiteboards.templates.saved'))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('whiteboards.templates.saveError')))
+    }
+  }
+
   const resolve = useCallback((c: string) => boardColor(c, isDark), [isDark])
 
   const finishEdit = useCallback((text: RichText) => {
@@ -141,6 +216,21 @@ function BoardEditor({ board }: { board: BoardDto }) {
   }, [editing])
 
   const e = engine.current
+  const showPanel = !!state?.selectionRect && state.selection.length > 0 && !state.busy && !editing && !titling && !preview
+
+  function act(action: PanelAction) {
+    if (!e) return
+    if (action === 'front') e.bringToFront()
+    else if (action === 'back') e.sendToBack()
+    else if (action === 'forward') e.stepOrder(true)
+    else if (action === 'backward') e.stepOrder(false)
+    else if (action === 'group') e.group()
+    else if (action === 'ungroup') e.ungroup()
+    else if (action === 'lock') e.toggleLock()
+    else e.deleteSelection()
+    e.focus()
+  }
+
   return (
     <div className="-m-6 flex h-[calc(100dvh-64px)] flex-col">
       <div className="flex shrink-0 items-center gap-2 px-3 py-2" style={{ borderBottom: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
@@ -160,6 +250,9 @@ function BoardEditor({ board }: { board: BoardDto }) {
           <Tooltip title={t('whiteboards.board.redo')}>
             <Button type="text" icon={<RedoOutlined />} aria-label={t('whiteboards.board.redo')} disabled={!state?.canRedo} onClick={() => e?.redo()} />
           </Tooltip>
+          <Tooltip title={t('whiteboards.history.title')}>
+            <Button type={historyOpen ? 'primary' : 'text'} icon={<HistoryOutlined />} aria-label={t('whiteboards.history.title')} aria-pressed={historyOpen} onClick={toggleHistory} />
+          </Tooltip>
           <Dropdown
             trigger={['click']}
             placement="bottomRight"
@@ -173,6 +266,13 @@ function BoardEditor({ board }: { board: BoardDto }) {
             }}
           >
             <Button type="text" className="w-16">{Math.round((state?.zoom ?? 1) * 100)}%</Button>
+          </Dropdown>
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{ items: [{ key: 'template', label: t('whiteboards.templates.saveAs'), onClick: () => setTemplating(true) }] }}
+          >
+            <Button type="text" icon={<EllipsisOutlined />} aria-label={t('whiteboards.board.more')} />
           </Dropdown>
         </div>
       </div>
@@ -197,6 +297,54 @@ function BoardEditor({ board }: { board: BoardDto }) {
             e?.setTool('shape', { shape: shape.name, size: shape.size, style: shape.style })
             e?.focus()
           }}
+        />
+        {showPanel && (
+          <StylePanel
+            rect={state.selectionRect!}
+            keys={state.style.keys}
+            values={state.style.values}
+            isDark={isDark}
+            count={state.selection.length}
+            hasGroup={state.hasGroup}
+            locked={state.locked}
+            onStyle={(key, value) => e?.setSelectionStyle(key, value)}
+            onArrange={(way) => {
+              e?.arrange(way)
+              e?.focus()
+            }}
+            onAction={act}
+          />
+        )}
+        {preview && (
+          <VersionPreview
+            host={readOnlyHost}
+            document={preview.document}
+            label={versionLabel(preview.entry)}
+            canRestore={status === 'saved'}
+            onRestore={() => restore(preview.entry)}
+            onBack={() => {
+              setPreview(null)
+              e?.focus()
+            }}
+          />
+        )}
+        {historyOpen && (
+          <HistoryPanel
+            boardId={board.id}
+            previewing={preview?.entry.number ?? null}
+            saved={status === 'saved'}
+            onPreview={(entry) => void showVersion(entry)}
+            onRestore={restore}
+            onClose={toggleHistory}
+          />
+        )}
+        <BoardNameModal
+          open={templating}
+          title={t('whiteboards.templates.saveAs')}
+          initialName={name}
+          saving={saveTemplate.isPending}
+          onSubmit={(value) => void submitTemplate(value)}
+          onClose={() => setTemplating(false)}
         />
         {titling && (
           <FrameTitleInput

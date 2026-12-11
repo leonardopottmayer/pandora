@@ -283,6 +283,7 @@ const asText = (item: BoardItem): BoardItem => ({ ...item, data: { ...item.data,
 
 export const connectorType: ItemTypeDefinition = {
   type: 'connector',
+  styles: ['stroke', 'strokeWidth', 'dash', 'routing', 'startArrow', 'endArrow'],
   defaultSize: { w: 1, h: 1 },
   create: () => ({ routing: 'straight', style: { stroke: 'gray', strokeWidth: 'm', dash: 'solid', startArrow: 'none', endArrow: 'triangle' } }),
   draw,

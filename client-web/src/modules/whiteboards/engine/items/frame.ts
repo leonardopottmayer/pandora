@@ -21,6 +21,7 @@ export const frameTitle = (item: BoardItem): string => (typeof item.data.title =
  */
 export const frameType: ItemTypeDefinition = {
   type: 'frame',
+  styles: ['fill', 'noFill'],
   defaultSize: { w: 800, h: 600 },
   create: () => ({ title: '', style: { fill: 'white' } }),
   draw(item, env) {

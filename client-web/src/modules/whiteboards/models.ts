@@ -53,3 +53,20 @@ export interface PackItemDto {
   tags: string[]
   data: Record<string, unknown>
 }
+
+export type BoardHistorySource = 'edit' | 'agent' | 'restore' | 'named'
+
+/** An entry of a board's history, without its document. */
+export interface BoardHistoryEntryDto {
+  number: number
+  createdAt: string
+  source: BoardHistorySource
+  /** On the entry kept before a restore: the version that restore brought back. */
+  restoredFrom: number | null
+  name: string | null
+  itemCount: number
+}
+
+export interface BoardHistoryVersionDto extends BoardHistoryEntryDto {
+  document: BoardDocument
+}

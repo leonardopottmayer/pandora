@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Dropdown, Form, Input, Modal, Spin, Typography, theme } from 'antd'
 import { AppstoreOutlined, EllipsisOutlined, FileOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
+import { usePreferences } from '@/modules/identity/context/preferences-context'
+import { documentPicture } from '../engine/picture'
+import { boardColor } from '../lib/palette'
 import type { UserTemplateDto } from '../models'
 import { useDeleteTemplate, useRenameTemplate, useTemplates } from '../hooks/useWhiteboards'
 import { BoardNameModal } from './BoardNameModal'
@@ -62,9 +65,8 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
     })
   }
 
-  // ponytail: an icon stands in for a template's preview until the editor can draw its document.
   const picture = (icon: ReactNode) => (
-    <div className="flex h-20 items-center justify-center rounded text-2xl" style={{ background: token.colorFillTertiary, color: token.colorTextTertiary }}>
+    <div className="flex h-20 items-center justify-center overflow-hidden rounded text-2xl" style={{ background: token.colorFillTertiary, color: token.colorTextTertiary }}>
       {icon}
     </div>
   )
@@ -112,7 +114,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
             template.id,
             chosen?.id === template.id,
             () => choose(template),
-            <AppstoreOutlined />,
+            <TemplatePreview template={template} />,
             template.name,
             <span onClick={(e) => e.stopPropagation()}>
               <Dropdown
@@ -153,4 +155,22 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       />
     </Modal>
   )
+}
+
+/** A template's document drawn small; an icon when it is empty. */
+function TemplatePreview({ template }: { template: UserTemplateDto }) {
+  const { token } = theme.useToken()
+  const { isDark } = usePreferences()
+  const src = useMemo(() => {
+    const canvas = documentPicture(template.document, {
+      color: (c) => boardColor(c, isDark),
+      fontFamily: token.fontFamily,
+      onChange: () => {},
+      onStateChange: () => {},
+      onEditText: () => {},
+      onEditTitle: () => {},
+    })
+    return canvas?.toDataURL('image/png') ?? null
+  }, [template.document, isDark, token.fontFamily])
+  return src ? <img src={src} alt="" className="h-full w-full object-contain" /> : <AppstoreOutlined />
 }

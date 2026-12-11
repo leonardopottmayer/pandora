@@ -1,9 +1,11 @@
 import { union, type Rect } from './geometry'
 import type { EngineHost } from './host'
-import type { BoardItem } from './model'
+import { parseDocument, type BoardDocument, type BoardItem } from './model'
 import { canvasMeasure, drawItem } from './renderer'
 import { TextLayoutCache } from './textLayout'
-import type { ItemStore } from './store'
+import { ItemStore } from './store'
+import { registerBuiltins } from './builtins'
+import { itemType } from './registry'
 
 const MARGIN = 40
 const MAX_SIDE = 2048
@@ -28,4 +30,11 @@ export function boardPicture(store: ItemStore, host: EngineHost): { canvas: HTML
   const env = { ctx, host, zoom: scale, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure() }
   for (const item of items) drawItem(item, env)
   return { canvas, region }
+}
+
+/** A document drawn whole, outside any editor (a template's preview in the gallery). Null when it is empty. */
+export function documentPicture(document: BoardDocument, host: EngineHost): HTMLCanvasElement | null {
+  registerBuiltins()
+  const { items } = parseDocument(document, (type) => !!itemType(type).place)
+  return boardPicture(new ItemStore(items), host)?.canvas ?? null
 }

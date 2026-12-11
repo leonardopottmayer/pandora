@@ -3,7 +3,7 @@ import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
 import type { Rect } from '../engine/geometry'
 import type { BoardDocument } from '../engine/model'
-import type { BoardDto, BoardSummaryDto, PackDto, PackItemDto, UserTemplateDto } from '../models'
+import type { BoardDto, BoardHistoryEntryDto, BoardHistoryVersionDto, BoardSummaryDto, PackDto, PackItemDto, UserTemplateDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 const TEMPLATES = '/api/v1.0/whiteboards/templates'
@@ -71,9 +71,40 @@ export async function uploadPicture(id: string, png: Blob, version: number, area
 /** The board's last picture (PNG), what the list shows as its thumbnail. */
 export const pictureUrl = (id: string): string => `${BASE}/${id}/picture`
 
+/** The board's history, newest first. ponytail: the first 100 only; page with `before` when boards keep more. */
+export async function listVersions(id: string): Promise<BoardHistoryEntryDto[]> {
+  const { data } = await apiClient.get<BoardHistoryEntryDto[]>(`${BASE}/${id}/versions`)
+  return data
+}
+
+export async function getVersion(id: string, number: number): Promise<BoardHistoryVersionDto> {
+  const { data } = await apiClient.get<BoardHistoryVersionDto>(`${BASE}/${id}/versions/${number}`)
+  return data
+}
+
+/** "Save version": keeps the board as last saved, with a name. */
+export async function saveVersion(id: string, name: string): Promise<void> {
+  await apiClient.post(`${BASE}/${id}/versions`, { name })
+}
+
+/** Names a version; an empty name clears it. */
+export async function renameVersion(id: string, number: number, name: string): Promise<void> {
+  await apiClient.patch(`${BASE}/${id}/versions/${number}`, { name })
+}
+
+/** Makes a version the board's document if the board is still at `expectedVersion`; the board's state before is kept. */
+export async function restoreVersion(id: string, number: number, expectedVersion: number): Promise<void> {
+  await apiClient.post(`${BASE}/${id}/versions/${number}/restore`, { expectedVersion })
+}
+
 export async function listTemplates(): Promise<UserTemplateDto[]> {
   const { data } = await apiClient.get<UserTemplateDto[]>(TEMPLATES)
   return data
+}
+
+/** Copies the board, as last saved, into a new template of the user. */
+export async function saveAsTemplate(id: string, name: string): Promise<void> {
+  await apiClient.post(`${BASE}/${id}/save-as-template`, { name })
 }
 
 export async function renameTemplate(id: string, name: string): Promise<void> {

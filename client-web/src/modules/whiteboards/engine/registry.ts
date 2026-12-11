@@ -49,6 +49,12 @@ export interface ItemTypeDefinition {
   attachedTo?(item: BoardItem): string[]
   /** Its new fields when copied: ends attached to items left behind (`id` gives null) or given new ids. */
   relink?(item: BoardItem, id: (old: string) => string | null): Partial<BoardItem>
+  /**
+   * The style fields it takes, as the document validates them; the selection bar offers these. `routing` is the one
+   * kept in `data`, not in `data.style`. Two take no field but widen one: `noFill` (the fill may be `none`) and
+   * `fontAuto` (the font size may be `auto`).
+   */
+  styles?: string[]
   /** It holds items that name it as `parent`: a frame (an area, drawn under the rest) or a group (picked as one). */
   container?: 'frame' | 'group'
   /** It is never turned: no rotate handle. */

@@ -4797,6 +4797,8 @@
       "moreActions": "More actions for {{name}}"
     },
     "templates": {
+      "saveAs": "Save as template",
+      "saved": "Template saved.",
       "title": "Templates",
       "blank": "Blank board",
       "create": "Create",
@@ -4807,6 +4809,7 @@
       "deleteError": "Could not delete the template."
     },
     "board": {
+      "more": "More actions",
       "back": "Back to boards",
       "notFound": "Board not found.",
       "canvas": "Board canvas",
@@ -4999,6 +5002,108 @@
       "text": "Text",
       "shape": "Shape",
       "moreShapes": "More shapes"
+    },
+    "style": {
+      "valignLabel": "Vertical alignment",
+      "fill": "Fill",
+      "stroke": "Border",
+      "front": "Bring to front",
+      "back": "Send to back",
+      "forward": "Bring forward",
+      "backward": "Send backward",
+      "group": "Group (Ctrl+G)",
+      "ungroup": "Ungroup (Ctrl+Shift+G)",
+      "arrange": "Align",
+      "arrangeWays": {
+        "left": "Align left",
+        "center": "Align centers",
+        "right": "Align right",
+        "top": "Align top",
+        "middle": "Align middles",
+        "bottom": "Align bottom",
+        "horizontal": "Distribute horizontally",
+        "vertical": "Distribute vertically"
+      },
+      "line": "Line",
+      "width": "Thickness",
+      "dash": "Pattern",
+      "dashes": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted"
+      },
+      "routing": "Path",
+      "routings": {
+        "straight": "Straight",
+        "curved": "Curved",
+        "elbow": "Elbow"
+      },
+      "startArrow": "Start",
+      "endArrow": "End",
+      "arrows": {
+        "none": "None",
+        "arrow": "Arrow",
+        "triangle": "Triangle",
+        "triangle-open": "Open triangle",
+        "circle": "Circle",
+        "circle-open": "Open circle",
+        "diamond": "Diamond",
+        "diamond-open": "Open diamond",
+        "er-one": "One",
+        "er-zero-one": "Zero or one",
+        "er-many": "Many",
+        "er-one-many": "One or many",
+        "er-zero-many": "Zero or many"
+      },
+      "fillOpacity": "Fill opacity",
+      "font": "Font",
+      "fonts": {
+        "sans": "Sans",
+        "serif": "Serif",
+        "mono": "Monospace",
+        "hand": "Handwriting"
+      },
+      "fontAuto": "Fit",
+      "valign": {
+        "top": "Top",
+        "middle": "Middle",
+        "bottom": "Bottom"
+      },
+      "lock": "Lock (Ctrl+Shift+L)",
+      "unlock": "Unlock (Ctrl+Shift+L)",
+      "noFill": "No fill",
+      "fontSize": "Text size"
+    },
+    "history": {
+      "items_zero": "no items",
+      "title": "History",
+      "save": "Save version",
+      "name": "Name version",
+      "rename": "Rename",
+      "namePlaceholder": "Before the redesign",
+      "restore": "Restore",
+      "back": "Back to current",
+      "actions": "Version actions",
+      "empty": "No earlier versions yet. The board keeps one every 10 minutes of editing and before an agent changes it.",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "more": "+{{count}}",
+      "less": "Less",
+      "sources": {
+        "edit": "Edits",
+        "agent": "Before an agent's change",
+        "restore": "Before restoring #{{number}}",
+        "named": "Saved by hand"
+      },
+      "preview": "Version of {{label}}",
+      "previewing": "Version of {{label}}",
+      "unsaved": "Wait for the board to save before restoring.",
+      "restoreTitle": "Restore the version of {{label}}?",
+      "restoreHint": "The board becomes that version. The board as it is now is kept in the history, so you can restore it back.",
+      "restored": "Version restored.",
+      "restoreError": "The version could not be restored.",
+      "loadError": "The version could not be opened.",
+      "saveError": "The version could not be saved."
     }
   }
 }

@@ -8,6 +8,7 @@ const DASHES: Record<string, number[]> = { solid: [], dashed: [8, 6], dotted: [2
 /** A shape from a pack (`data.shape`, as `basic.rectangle`) with text inside; an unknown shape draws as a dashed box. */
 export const shapeType: ItemTypeDefinition = {
   type: 'shape',
+  styles: ['fill', 'fillOpacity', 'stroke', 'strokeWidth', 'dash', 'fontSize', 'font', 'align', 'valign'],
   defaultSize: { w: 160, h: 100 },
   create: ({ shape, style }) => {
     const name = shape ?? 'basic.rectangle'

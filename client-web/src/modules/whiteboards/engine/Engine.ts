@@ -1,4 +1,5 @@
 import { registerBuiltins } from './builtins'
+import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from './arrange'
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
@@ -92,7 +93,11 @@ export class Engine {
   private readonly container: HTMLElement
   private readonly host: EngineHost
 
-  constructor(container: HTMLElement, host: EngineHost, document: BoardDocument) {
+  /** Shows the board without changing it (an earlier version): dragging pans, and only the zoom keys work. */
+  private readonly readOnly: boolean
+
+  constructor(container: HTMLElement, host: EngineHost, document: BoardDocument, options: { readOnly?: boolean } = {}) {
+    this.readOnly = !!options.readOnly
     this.container = container
     this.host = host
     registerBuiltins()
@@ -199,6 +204,72 @@ export class Engine {
     const item = this.store.get(id)
     if (!item || isLocked(item) || item.data.style?.[key] === value) return
     this.run(new PatchItems([patchOf(item, { data: { ...item.data, style: { ...item.data.style, [key]: value } } })]))
+  }
+
+  /**
+   * What the selection bar styles: the selected items and what their groups hold (a frame's own items are left alone),
+   * unlocked, of types that take styles.
+   */
+  private styled(): BoardItem[] {
+    const picked = this.selected()
+    const inGroups = this.store.descendants(picked.filter((item) => itemType(item.type).container === 'group').map((item) => item.id))
+    return [...picked, ...inGroups].filter((item) => !isLocked(item) && itemType(item.type).styles?.length)
+  }
+
+  /** The style fields every styled item takes, and the first one's values (`routing` from its data). */
+  private selectionStyle(): { keys: string[]; values: Record<string, unknown> } {
+    const items = this.styled()
+    if (!items.length) return { keys: [], values: {} }
+    const keys = items.reduce((common, item) => common.filter((k) => itemType(item.type).styles!.includes(k)), itemType(items[0].type).styles!)
+    return { keys, values: { ...items[0].data.style, routing: items[0].data.routing } }
+  }
+
+  /** Sets one style field on every styled item that takes it; `routing` goes to `data` and drops the bends. */
+  setSelectionStyle(key: string, value: string | number): void {
+    const patches = this.styled()
+      .filter((item) => itemType(item.type).styles!.includes(key))
+      .map((item) => {
+        if (key !== 'routing') return patchOf(item, { data: { ...item.data, style: { ...item.data.style, [key]: value } } })
+        const data: ItemData = { ...item.data, routing: value }
+        delete data.waypoints
+        return patchOf(item, { data })
+      })
+    if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Locks the selection, or unlocks it when any of it is locked. */
+  toggleLock(): void {
+    const items = this.selected()
+    const lock = !items.some(isLocked)
+    if (items.length) this.run(new PatchItems(items.map((item) => patchOf(item, { locked: lock || undefined }))))
+  }
+
+  /** Lines up (align) or spaces out (distribute, three or more) the selected items, each moving with what it holds. */
+  arrange(way: AlignWay | DistributeWay): void {
+    const items = this.selected().filter((item) => !isLocked(item))
+    if (items.length < (way === 'horizontal' || way === 'vertical' ? 3 : 2)) return
+    const boxes = new Map(items.map((item) => [item.id, this.store.box(item.id)!]))
+    const shifts = way === 'horizontal' || way === 'vertical' ? distribute(boxes, way) : align(boxes, way)
+    const patches: ItemPatch[] = []
+    for (const [id, { dx, dy }] of shifts) {
+      if (!dx && !dy) continue
+      for (const item of [this.store.get(id)!, ...this.store.descendants([id])]) {
+        if (itemType(item.type).container === 'group' || isLocked(item)) continue
+        patches.push(patchOf(item, pick(moveBy(item, dx, dy), ['x', 'y', 'data'])))
+      }
+    }
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /** Moves the selection one step up (past the nearest item it overlaps) or down. */
+  stepOrder(up: boolean): void {
+    const block = this.block()
+    const ids = new Set(block.map((item) => item.id))
+    // Frames order among frames, the rest among the rest.
+    const layer = block.some((item) => itemType(item.type).container !== 'frame')
+    const all = [...this.store.all()].sort(byZ).filter((item) => (itemType(item.type).container !== 'frame') === layer)
+    const zs = stepOrder(all, ids, (id) => this.store.box(id)!, up)
+    if (zs.size) this.run(new PatchItems([...zs].map(([id, z]) => patchOf(this.store.get(id)!, { z }))))
   }
 
   /** A frame's title, from the input the host opened; nothing when unchanged. */
@@ -330,7 +401,7 @@ export class Engine {
     this.downAt = screen
     this.container.setPointerCapture(e.pointerId)
 
-    if (e.button === 1 || this.spaceDown) {
+    if (e.button === 1 || this.spaceDown || this.readOnly) {
       this.gesture = { kind: 'pan', last: screen }
       this.updateCursor()
       return
@@ -413,8 +484,10 @@ export class Engine {
         break
       case 'marquee': {
         g.rect = rectFrom(g.start, board)
-        const inside = this.store.inRect(g.rect).filter((item) => contains(g.rect, this.store.box(item.id)!))
-        this.selection = new Set([...g.before, ...inside.map((item) => item.id)])
+        // A group is taken whole, as a click takes it, once all of it is inside.
+        const inside = new Set(this.store.inRect(g.rect).map((item) => this.outermost(item)))
+        const taken = [...inside].filter((item) => contains(g.rect, this.store.box(item.id)!))
+        this.selection = new Set([...g.before, ...taken.map((item) => item.id)])
         this.emitState()
         break
       }
@@ -463,7 +536,7 @@ export class Engine {
   }
 
   private onDoubleClick(e: MouseEvent) {
-    if (this.tool !== 'select') return
+    if (this.tool !== 'select' || this.readOnly) return
     const hit = this.itemAt(this.view.toBoard(this.local(e)))
     if (!hit) return
     if (isLocked(hit)) return this.select([hit.id])
@@ -491,6 +564,7 @@ export class Engine {
   private onKeyDown(e: KeyboardEvent) {
     const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
+    if (this.readOnly && (mod || !['+', '=', '-', '0', '1'].includes(key))) return
     if (key === ' ') {
       this.spaceDown = true
       this.updateCursor()
@@ -502,6 +576,8 @@ export class Engine {
     } else if (mod && key === 'g') {
       if (e.shiftKey) this.ungroup()
       else this.group()
+    } else if (mod && e.shiftKey && key === 'l') {
+      this.toggleLock()
     } else if (mod && key === 'd') {
       this.duplicate()
     } else if (mod && key === ']') {
@@ -652,6 +728,13 @@ export class Engine {
     return picked
   }
 
+  /** The outermost group around an item, or the item. */
+  private outermost(item: BoardItem): BoardItem {
+    let found = item
+    for (let up = item.parent ? this.store.get(item.parent) : undefined; up && itemType(up.type).container === 'group'; up = up.parent ? this.store.get(up.parent) : undefined) found = up
+    return found
+  }
+
   /** Whether an item sits in another, at any depth. */
   private isInside(item: BoardItem, id: string): boolean {
     for (let up = item.parent; up; up = this.store.get(up)?.parent) if (up === id) return true
@@ -666,11 +749,11 @@ export class Engine {
     e.clipboardData.setData(CLIPBOARD_TYPE, serialize(items))
     e.clipboardData.setData('text/plain', textOf(items))
     e.preventDefault()
-    if (cut) this.deleteSelection()
+    if (cut && !this.readOnly) this.deleteSelection()
   }
 
   private onPaste(e: ClipboardEvent) {
-    if (!e.clipboardData) return
+    if (!e.clipboardData || this.readOnly) return
     e.preventDefault()
     const items = deserialize(e.clipboardData.getData(CLIPBOARD_TYPE))
     if (items?.length) return this.paste(items, true)
@@ -803,7 +886,7 @@ export class Engine {
   private updateCursor(screen?: Point) {
     let cursor = 'default'
     if (this.gesture?.kind === 'pan') cursor = 'grabbing'
-    else if (this.spaceDown) cursor = 'grab'
+    else if (this.spaceDown || this.readOnly) cursor = 'grab'
     else if (this.tool !== 'select') cursor = 'crosshair'
     else if (screen) {
       const [only, ...rest] = this.selected()
@@ -871,6 +954,9 @@ export class Engine {
       shape: this.options.shape ?? 'basic.rectangle',
       selection: [...this.selection],
       selectionRect: box ? this.view.rectToScreen(box) : null,
+      style: this.selectionStyle(),
+      locked: this.selected().some(isLocked),
+      hasGroup: this.selected().some((item) => itemType(item.type).container === 'group'),
       zoom: this.view.zoom,
       canUndo: this.history.canUndo,
       canRedo: this.history.canRedo,

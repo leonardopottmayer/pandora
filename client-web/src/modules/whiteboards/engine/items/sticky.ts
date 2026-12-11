@@ -5,6 +5,7 @@ const PADDING = 16
 
 export const stickyType: ItemTypeDefinition = {
   type: 'sticky',
+  styles: ['fill', 'fontSize', 'fontAuto', 'font', 'align', 'valign'],
   defaultSize: { w: 200, h: 200 },
   // The text shrinks to fit the note.
   create: () => ({ style: { fill: 'yellow', fontSize: 'auto' }, text: [] }),

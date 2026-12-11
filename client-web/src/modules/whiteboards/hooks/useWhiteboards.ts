@@ -34,6 +34,8 @@ export const useRenameBoard = () =>
 export const useSetBoardArchived = () =>
   useInvalidating(({ id, archived }: { id: string; archived: boolean }) => service.setBoardArchived(id, archived), whiteboardKeys.boards())
 export const useDeleteBoard = () => useInvalidating((id: string) => service.deleteBoard(id), whiteboardKeys.boards())
+export const useSaveAsTemplate = () =>
+  useInvalidating(({ id, name }: { id: string; name: string }) => service.saveAsTemplate(id, name), whiteboardKeys.templates())
 export const useRenameTemplate = () =>
   useInvalidating(({ id, name }: { id: string; name: string }) => service.renameTemplate(id, name), whiteboardKeys.templates())
 export const useDeleteTemplate = () => useInvalidating((id: string) => service.deleteTemplate(id), whiteboardKeys.templates())

@@ -11,6 +11,11 @@ export interface EngineState {
   selection: string[]
   /** The selection's box on screen (CSS pixels, relative to the container). */
   selectionRect: Rect | null
+  /** The style fields every selected item takes and the first one's values (the selection bar). */
+  style: { keys: string[]; values: Record<string, unknown> }
+  /** Some of the selection is locked; some of it is a group. */
+  locked: boolean
+  hasGroup: boolean
   zoom: number
   canUndo: boolean
   canRedo: boolean

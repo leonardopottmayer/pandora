@@ -11,6 +11,7 @@ const PADDING = 4
  */
 export const textType: ItemTypeDefinition = {
   type: 'text',
+  styles: ['fill', 'noFill', 'fontSize', 'font', 'align'],
   defaultSize: { w: 240, h: 18 * LINE_HEIGHT + PADDING * 2 },
   create: () => ({ style: { fill: 'none', fontSize: 'm', align: 'left' }, text: [] }),
   draw(item, env) {
