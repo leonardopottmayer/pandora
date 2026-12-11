@@ -1,5 +1,6 @@
 import { registerCard } from './items/card'
 import { registerCode } from './items/code'
+import { registerDbTable } from './items/dbtable'
 import { registerGrid } from './items/grid'
 import { registerSwimlane } from './items/swimlane'
 import { registerConnector } from './items/connector/connector'
@@ -43,6 +44,7 @@ export function registerBuiltins(): void {
   registerCard()
   registerGrid()
   registerSwimlane()
+  registerDbTable()
   registerBasicShapes()
   registerFlowchartShapes()
   registerOrgShapes()

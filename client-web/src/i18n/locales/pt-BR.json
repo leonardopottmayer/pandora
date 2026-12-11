@@ -4997,6 +4997,7 @@
       }
     },
     "tools": {
+      "dbtable": "Tabela de banco de dados",
       "grid": "Tabela",
       "swimlane": "Raias",
       "code": "Código",

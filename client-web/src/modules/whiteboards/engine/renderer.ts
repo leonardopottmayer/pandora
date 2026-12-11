@@ -7,6 +7,7 @@ import { TextLayoutCache, type Measure } from './textLayout'
 import { HANDLE_SPOTS, type Handle } from './transform'
 import type { Viewport } from './viewport'
 import { branchLine, foldSpot, layoutOf, rootOf } from './tree'
+import { foreignKeysOf } from './items/dbtable'
 
 /** Under this zoom, items draw cheap (level of detail). */
 export const LOD_ZOOM = 0.3
@@ -68,6 +69,8 @@ export class Renderer {
   editingSlot: string | null = null
   /** The board's decoded images, when the host loads them. */
   images: (ImageSource & { clear(): void }) | null = null
+  /** The tables' foreign key columns as of the last scene drawn; live (dragged) tables use them too. */
+  private foreignKeys = new Map<string, Set<string>>()
   private dpr = 1
   private sceneCtx: CanvasRenderingContext2D
   private overlayCtx: CanvasRenderingContext2D
@@ -100,6 +103,8 @@ export class Renderer {
     ctx.fillRect(0, 0, this.scene.width, this.scene.height)
     this.drawGrid(ctx, view)
     this.toBoard(ctx, view)
+    // ponytail: every reference is read on each scene draw; index them in the store if boards grow to thousands.
+    this.foreignKeys = foreignKeysOf(store.all())
     const env = this.env(ctx, view)
     for (const item of store.inRect(view.visible(this.width, this.height))) {
       if (hidden.has(item.id) || store.isFolded(item.id) || itemType(item.type).attachedTo?.(item).some((id) => store.isFolded(id))) continue
@@ -280,7 +285,7 @@ export class Renderer {
   }
 
   private env(ctx: CanvasRenderingContext2D, view: Viewport): DrawEnv {
-    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure, images: this.images ?? undefined }
+    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure, images: this.images ?? undefined, foreignKeys: this.foreignKeys }
   }
 }
 

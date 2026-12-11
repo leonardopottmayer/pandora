@@ -6,6 +6,7 @@ import { TextLayoutCache } from './textLayout'
 import { ItemStore } from './store'
 import { registerBuiltins } from './builtins'
 import { itemType, type ImageSource } from './registry'
+import { foreignKeysOf } from './items/dbtable'
 
 const MARGIN = 40
 const MAX_SIDE = 2048
@@ -27,7 +28,7 @@ export function boardPicture(store: ItemStore, host: EngineHost, images?: ImageS
   ctx.fillStyle = host.color('canvas')
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.setTransform(scale, 0, 0, scale, -region.x * scale, -region.y * scale)
-  const env = { ctx, host, zoom: scale, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(), images }
+  const env = { ctx, host, zoom: scale, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(), images, foreignKeys: foreignKeysOf(items) }
   for (const item of items) drawItem(item, env)
   return { canvas, region }
 }

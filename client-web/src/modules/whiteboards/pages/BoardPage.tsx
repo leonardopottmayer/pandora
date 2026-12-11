@@ -458,12 +458,17 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
         />
         {titling && (
           <FrameTitleInput
+            key={`${titling.id}:${titling.key}`}
             rect={titling.rect}
             initial={titling.title}
-            onDone={(title) => {
+            onDone={(title, way) => {
               setTitling(null)
               if (title !== null) e?.setTitle(titling.id, title, titling.key)
-              e?.focus()
+              // A database table goes on to its next cell (Enter on the last row adds a column).
+              const next = e && title !== null && way && titling.key !== null ? e.nextTitle(titling.id, titling.key, way) : null
+              const rect = next && e?.titleFrame(titling.id, next)
+              if (next && rect) setTitling({ id: titling.id, key: next, rect, title: e!.titleOf(titling.id, next) })
+              else e?.focus()
             }}
           />
         )}

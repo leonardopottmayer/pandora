@@ -1,7 +1,7 @@
 import type { Rect } from './geometry'
 import type { BoardDocument, BoardItem } from './model'
 
-export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'pen' | 'icon' | 'code' | 'card' | 'grid' | 'swimlane'
+export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'pen' | 'icon' | 'code' | 'card' | 'grid' | 'swimlane' | 'dbtable'
 
 /** What the page shows around the board: it changes when the engine says so, never by polling. */
 export interface EngineState {

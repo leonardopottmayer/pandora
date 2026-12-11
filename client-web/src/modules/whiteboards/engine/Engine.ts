@@ -20,7 +20,7 @@ import { textHeight } from './items/text'
 import type { ConnectorEnd } from './items/connector/routing'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type ItemData, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { editedText, itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, holdsArea, layerOf, type TextFit, type TextSlot, type ToolOptions } from './registry'
+import { editedText, itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, holdsArea, layerOf, type TextFit, type TextSlot, type TitleWay, type ToolOptions } from './registry'
 import { flipped, turning } from './items/card'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
@@ -509,7 +509,16 @@ export class Engine {
     const item = this.store.get(id)
     if (!item || isLocked(item) || this.titleOf(id, key) === title) return
     const data = key === null ? { ...item.data, title } : itemType(item.type).withTitle!(item, key, title)
-    this.run(new PatchItems([patchOf(item, { data })]))
+    this.run(new PatchItems(this.fitHeights([patchOf(item, { data })])))
+  }
+
+  /** The title Enter or Tab moves to after `key` (a database table's next cell, or a new column), or null. */
+  nextTitle(id: string, key: string, way: TitleWay): string | null {
+    const item = this.store.get(id)
+    const next = item && !isLocked(item) ? itemType(item.type).nextTitle?.(item, key, way) : null
+    if (!item || !next) return null
+    if (next.data) this.run(new PatchItems(this.fitHeights([patchOf(item, { data: next.data })])))
+    return next.key
   }
 
   /** An item's title: a frame's, or one of its type's titles by key. */

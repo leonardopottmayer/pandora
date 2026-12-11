@@ -21,6 +21,8 @@ export interface DrawEnv {
   measure: Measure
   /** The board's decoded images; absent where nothing loads them (an image draws as a grey box). */
   images?: ImageSource
+  /** Each database table's foreign key columns, by table id (from the connectors' references). */
+  foreignKeys?: Map<string, Set<string>>
 }
 
 /** Where an image item finds its bitmap: null while it loads, `broken` when it cannot. */
@@ -50,6 +52,8 @@ export interface TextSlot {
   key: string
   box: Rect
 }
+
+export type TitleWay = 'enter' | 'tab' | 'back'
 
 /** One item type. The engine only goes through these; it never names a type. */
 export interface ItemTypeDefinition {
@@ -108,6 +112,8 @@ export interface ItemTypeDefinition {
   titles?(item: BoardItem): TextSlot[]
   titleText?(item: BoardItem, key: string): string
   withTitle?(item: BoardItem, key: string, title: string): ItemData
+  /** The title Enter or Tab (`back`: Shift+Tab) moves to after one, with the data that makes it (a new column); null ends. */
+  nextTitle?(item: BoardItem, key: string, way: TitleWay): { key: string; data?: ItemData } | null
   /** Lines a drag moves (a grid's columns, a swimlane's lanes): the one near a point, its cursor, the data it moves to. */
   divider?: {
     at(item: BoardItem, local: Point, tolerance: number): number | null

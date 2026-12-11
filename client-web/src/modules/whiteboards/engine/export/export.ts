@@ -6,6 +6,7 @@ import { canvasMeasure, drawItem } from '../renderer'
 import { TextLayoutCache } from '../textLayout'
 import { writePdf, type PdfPage } from './pdf'
 import { SvgContext } from './svgContext'
+import { foreignKeysOf } from '../items/dbtable'
 
 /** Board units around what is exported. */
 export const EXPORT_MARGIN = 40
@@ -81,6 +82,7 @@ export async function renderPdf(sources: ExportSource[]): Promise<Blob> {
 
 const envFor = (ctx: CanvasRenderingContext2D, source: ExportSource): DrawEnv => ({
   ctx, host: source.host, zoom: 1, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(), images: source.images,
+  foreignKeys: foreignKeysOf(source.items),
 })
 
 const toBlob = (canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> =>

@@ -2,21 +2,23 @@ import { useTranslation } from 'react-i18next'
 import { Input } from 'antd'
 import { useRef } from 'react'
 import type { Rect } from '../engine/geometry'
+import type { TitleWay } from '../engine/registry'
 
 interface Props {
   rect: Rect
   initial: string
-  onDone: (title: string | null) => void
+  /** `way` when Enter or Tab ended it: the page may move to the next title. */
+  onDone: (title: string | null, way?: TitleWay) => void
 }
 
 /** The input over a frame's title band; Enter or a click away saves, Esc leaves it as it was. */
 export function FrameTitleInput({ rect, initial, onDone }: Props) {
   const { t } = useTranslation()
   const done = useRef(false)
-  const finish = (title: string | null) => {
+  const finish = (title: string | null, way?: TitleWay) => {
     if (done.current) return
     done.current = true
-    onDone(title)
+    onDone(title, way)
   }
   return (
     <Input
@@ -32,7 +34,11 @@ export function FrameTitleInput({ rect, initial, onDone }: Props) {
       onBlur={(e) => finish(e.target.value.trim())}
       onKeyDown={(e) => {
         e.stopPropagation()
-        if (e.key === 'Enter') finish(e.currentTarget.value.trim())
+        if (e.key === 'Enter') finish(e.currentTarget.value.trim(), 'enter')
+        else if (e.key === 'Tab') {
+          e.preventDefault()
+          finish(e.currentTarget.value.trim(), e.shiftKey ? 'back' : 'tab')
+        }
         else if (e.key === 'Escape') finish(null)
       }}
     />
