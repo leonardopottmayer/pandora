@@ -118,6 +118,136 @@ export const UML_SHAPES: ShapeDefinition[] = [
     textBox: (w) => ({ x: 0, y: -30, w, h: 26 }),
   },
   { name: `${lib}.object`, library: lib, defaultSize: { w: 160, h: 70 }, ...rectangle, textBox: (w, h) => pad(w, h, 0.06, 0.1) },
+  { name: `${lib}.action`, library: lib, defaultSize: { w: 160, h: 70 }, ...rounded(20), textBox: (w, h) => pad(w, h, 0.08, 0.1) },
+  {
+    name: `${lib}.flow-final`,
+    library: lib,
+    defaultSize: { w: 34, h: 34 },
+    style: { stroke: 'black' },
+    ...ellipse,
+    decorate(ctx, w, h) {
+      const k = Math.SQRT1_2 / 2
+      line(ctx, [w * (0.5 - k), h * (0.5 - k)], [w * (0.5 + k), h * (0.5 + k)])
+      line(ctx, [w * (0.5 + k), h * (0.5 - k)], [w * (0.5 - k), h * (0.5 + k)])
+    },
+    textBox: under,
+  },
+  {
+    name: `${lib}.send-signal`,
+    library: lib,
+    defaultSize: { w: 160, h: 70 },
+    ...polygon((w, h) => [[0, 0], [w - Math.min(30, w / 4), 0], [w, h / 2], [w - Math.min(30, w / 4), h], [0, h]]),
+    textBox: (w, h) => ({ x: 8, y: h * 0.1, w: Math.max(1, w - Math.min(30, w / 4) - 12), h: h * 0.8 }),
+  },
+  {
+    name: `${lib}.accept-event`,
+    library: lib,
+    defaultSize: { w: 160, h: 70 },
+    ...polygon((w, h) => [[0, 0], [w, 0], [w, h], [0, h], [Math.min(30, w / 4), h / 2]]),
+    textBox: (w, h) => ({ x: Math.min(30, w / 4) + 4, y: h * 0.1, w: Math.max(1, w - Math.min(30, w / 4) - 12), h: h * 0.8 }),
+  },
+  {
+    name: `${lib}.time-event`,
+    library: lib,
+    defaultSize: { w: 40, h: 50 },
+    ...polygon((w, h) => [[0, 0], [w, 0], [0, h], [w, h]]),
+    textBox: under,
+  },
+  {
+    name: `${lib}.node`,
+    library: lib,
+    defaultSize: { w: 200, h: 120 },
+    // A box seen in 3D: the front face plus the top and right sides.
+    ...polygon((w, h) => {
+      const d = Math.min(16, w / 6, h / 6)
+      return [[0, d], [d, 0], [w, 0], [w, h - d], [w - d, h], [0, h]]
+    }),
+    decorate(ctx, w, h) {
+      const d = Math.min(16, w / 6, h / 6)
+      line(ctx, [0, d], [w - d, d], [w - d, h])
+      line(ctx, [w - d, d], [w, 0])
+    },
+    textBox: (w, h) => {
+      const d = Math.min(16, w / 6, h / 6)
+      return { x: 8, y: d + 6, w: Math.max(1, w - d - 16), h: Math.max(1, h - d - 12) }
+    },
+  },
+  {
+    name: `${lib}.artifact`,
+    library: lib,
+    defaultSize: { w: 160, h: 80 },
+    ...rectangle,
+    // The document icon in the top right corner.
+    decorate(ctx, w) {
+      ctx.lineWidth = 1.5
+      line(ctx, [w - 26, 8], [w - 16, 8], [w - 10, 14], [w - 10, 26], [w - 26, 26], [w - 26, 8])
+      line(ctx, [w - 16, 8], [w - 16, 14], [w - 10, 14])
+    },
+    textBox: (w, h) => ({ x: 8, y: 8, w: Math.max(1, w - 44), h: Math.max(1, h - 16) }),
+  },
+  {
+    name: `${lib}.provided-interface`,
+    library: lib,
+    defaultSize: { w: 30, h: 30 },
+    ...ellipse,
+    textBox: under,
+  },
+  {
+    name: `${lib}.required-interface`,
+    library: lib,
+    defaultSize: { w: 30, h: 40 },
+    open: true,
+    outline: (p, w, h) => p.ellipse(w / 2, h / 2, w / 2, h / 2, 0, -Math.PI / 2, Math.PI / 2, true),
+    contains: inBox,
+    textBox: under,
+  },
+  {
+    name: `${lib}.frame`,
+    library: lib,
+    defaultSize: { w: 320, h: 220 },
+    open: true,
+    outline: (p, w, h) => p.rect(0, 0, w, h),
+    // Grabbed by its border and its name tab; inside, the board is as if it were not there.
+    contains: (w, h, x, y) => inBox(w, h, x, y) && (x < 10 || y < 26 || x > w - 10 || y > h - 10),
+    decorate(ctx, w) {
+      const tw = Math.min(140, w * 0.5)
+      line(ctx, [0, 24], [tw - 10, 24], [tw, 14], [tw, 0])
+    },
+    textBox: (w) => ({ x: 6, y: 2, w: Math.max(1, Math.min(140, w * 0.5) - 14), h: 20 }),
+  },
+  {
+    name: `${lib}.boundary`,
+    library: lib,
+    defaultSize: { w: 70, h: 50 },
+    outline(p, w, h) {
+      const r = Math.min(h / 2, w * 0.4)
+      p.moveTo(w - r * 2, h / 2)
+      p.arc(w - r, h / 2, r, Math.PI, Math.PI * 3)
+    },
+    contains: inBox,
+    decorate(ctx, w, h) {
+      const r = Math.min(h / 2, w * 0.4)
+      line(ctx, [0, h / 2 - r], [0, h / 2 + r])
+      line(ctx, [0, h / 2], [w - r * 2, h / 2])
+    },
+    textBox: under,
+  },
+  {
+    name: `${lib}.control`,
+    library: lib,
+    defaultSize: { w: 50, h: 50 },
+    ...ellipse,
+    decorate: (ctx, w) => line(ctx, [w * 0.6, -5], [w * 0.45, 0], [w * 0.6, 5]),
+    textBox: under,
+  },
+  {
+    name: `${lib}.entity`,
+    library: lib,
+    defaultSize: { w: 50, h: 50 },
+    ...ellipse,
+    decorate: (ctx, w, h) => line(ctx, [w * 0.1, h + 2], [w * 0.9, h + 2]),
+    textBox: (w, h) => ({ x: -50, y: h + 8, w: w + 100, h: 40 }),
+  },
 ]
 
 export function registerUmlShapes(): void {

@@ -57,8 +57,8 @@ export const renderPng = (source: ExportSource, scale: number, transparent: bool
 /** The source as an SVG document: each item's drawing written as SVG elements. */
 export function renderSvg(source: ExportSource): string {
   const { region } = source
-  // ponytail: no images on boards yet; the context's image hook is unused until they come.
-  const svg = new SvgContext(() => '')
+  // Pictures already in the page as `data:` URLs (the cloud icons) go in as they are; others are left out.
+  const svg = new SvgContext((image) => (image instanceof HTMLImageElement && image.src.startsWith('data:') ? image.src : ''))
   svg.fillStyle = source.host.color('canvas')
   svg.fillRect(0, 0, region.w, region.h)
   svg.setTransform(1, 0, 0, 1, -region.x, -region.y)

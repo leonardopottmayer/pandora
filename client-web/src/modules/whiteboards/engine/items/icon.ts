@@ -1,4 +1,4 @@
-import { brandColor, iconPath, readableOn } from '../icons'
+import { brandColor, iconImage, iconPath, isCloud, readableOn, setOf } from '../icons'
 import type { BoardItem } from '../model'
 import { registerItemType, type DrawEnv, type ItemTypeDefinition } from '../registry'
 import { under } from '../shapes/common'
@@ -15,6 +15,8 @@ const path2d = (d: string): Path2D => {
 }
 
 const isLogo = (item: BoardItem): boolean => String(item.data.icon).startsWith('simple-icons.')
+/** A cloud vendor's icon: a picture in its own colors, nothing to color. */
+const isCloudIcon = (item: BoardItem): boolean => isCloud(setOf(item.data.icon))
 
 /**
  * The color an icon is drawn in: a general icon's stroke, a logo's fill; a logo as dark or as light as the board
@@ -27,14 +29,18 @@ function colorOf(item: BoardItem, logo: boolean, env: DrawEnv): string {
   return readableOn(color, env.host.color('canvas'), env.host.color('black'))
 }
 
-/** An icon or a logo from a pack: its path scaled to its box, its label under it. */
+/** An icon, a logo or a cloud icon from a pack: scaled to its box, its label under it. */
 export const iconType: ItemTypeDefinition = {
   type: 'icon',
   defaultSize: { w: 64, h: 64 },
   create: ({ icon }) => {
     const name = icon ?? 'lucide.circle'
     // A logo keeps its brand color; its pack is loaded, the icons panel listed it.
-    const style = name.startsWith('simple-icons.') ? { fill: brandColor(name) ?? 'black', fontSize: 's' } : { stroke: 'black', fontSize: 's' }
+    const style = isCloud(setOf(name))
+      ? { fontSize: 's' }
+      : name.startsWith('simple-icons.')
+        ? { fill: brandColor(name) ?? 'black', fontSize: 's' }
+        : { stroke: 'black', fontSize: 's' }
     return { icon: name, style, text: [] }
   },
   draw(item, env) {
@@ -46,6 +52,10 @@ export const iconType: ItemTypeDefinition = {
       ctx.globalAlpha = 0.25
       ctx.fillRect(0, 0, item.w, item.h)
       ctx.globalAlpha = 1
+    } else if (found !== 'loading' && 'url' in found) {
+      // Drawn once decoded; the engine draws again when it is.
+      const image = iconImage(found.url)
+      if (image) ctx.drawImage(image, 0, 0, item.w, item.h)
     } else if (found !== 'loading') {
       ctx.save()
       ctx.scale(item.w / GRID, item.h / GRID)
@@ -74,7 +84,8 @@ export const iconType: ItemTypeDefinition = {
   hitTest: (item, p, tolerance) => p.x >= -tolerance && p.y >= -tolerance && p.x <= item.w + tolerance && p.y <= item.h + tolerance,
   textBox: (item) => under(item.w, item.h),
   styles: ['fill', 'stroke', 'fontSize', 'font', 'align'],
-  stylesFor: (item) => (isLogo(item) ? ['fill', 'fontSize', 'font', 'align'] : ['stroke', 'fontSize', 'font', 'align']),
+  stylesFor: (item) =>
+    isCloudIcon(item) ? ['fontSize', 'font', 'align'] : isLogo(item) ? ['fill', 'fontSize', 'font', 'align'] : ['stroke', 'fontSize', 'font', 'align'],
   keepRatio: true,
 }
 

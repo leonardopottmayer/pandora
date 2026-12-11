@@ -14,11 +14,12 @@
   em `data`; um campo que o backend não conhece é recusado, com um erro dizendo qual.
 - **Pacote** — um conjunto de formas, ícones e templates com uma chave (`basic`, `flowchart`, `lucide`…). Os quadros
   citam o conteúdo do pacote pela chave (`flowchart:decision`, `lucide:monitor`), então uma mudança no pacote aparece
-  em todos os quadros. Dezessete pacotes do sistema vêm no código e são sincronizados na inicialização.
-- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (84 vêm
+  em todos os quadros. Vinte e dois pacotes do sistema vêm no código e são sincronizados na inicialização, entre eles
+  ícones de nuvem (AWS, Azure, Google Cloud, Kubernetes) e controles de wireframe.
+- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (90 vêm
   nos pacotes do sistema: um por tipo de diagrama, como fluxograma, BPMN, mapa mental, organograma, UML e modelo de
   banco, mais quadros de oficina em cinco pacotes só de templates: reuniões e retrospectivas, ideação, pesquisa e design,
-  ágil, estratégia).
+  ágil, estratégia; e telas e arquiteturas de nuvem nos pacotes de wireframe e de nuvem).
 - **Histórico** — estados anteriores do documento, cada um com o motivo: `edit` (o web salvou depois de dez minutos
   sem versão guardada), `agent` (antes da alteração de um agente, no máximo uma por minuto), `restore` (antes de uma
   restauração) ou `named` (guardada à mão, com nome). As 100 versões sem nome mais novas ficam, as nomeadas sempre.

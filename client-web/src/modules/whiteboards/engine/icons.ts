@@ -1,33 +1,43 @@
 /**
- * The icon packs the web draws: Lucide's general icons (stroked) and a few hundred Simple Icons technology logos
- * (filled, with their brand color), each one JSON chunk loaded the first time an icon of it is drawn or the icons panel
- * opens. Names are the pack's key and the icon's, as the backend's packs list them: `lucide.cloud`,
- * `simple-icons.github`.
+ * The icon packs the web draws: Lucide's general icons (stroked), a few hundred Simple Icons technology logos (filled,
+ * with their brand color) and the cloud vendors' architecture icons (whole colored pictures), each one JSON chunk loaded
+ * the first time an icon of it is drawn or the icons panel needs it. Names are the pack's key and the icon's, as the
+ * backend's packs list them: `lucide.cloud`, `simple-icons.github`, `aws.amazon-s3`.
  */
-export type IconSet = 'lucide' | 'simple-icons'
+export type IconSet = 'lucide' | 'simple-icons' | CloudSet
+export type CloudSet = 'aws' | 'azure' | 'gcp' | 'kubernetes'
 
 type Lucide = Record<string, string>
 /** A logo: its path, its brand color without `#`, its title. */
 type Simple = Record<string, [string, string, string]>
+/** A cloud icon: its title and its SVG document. */
+type Cloud = Record<string, [string, string]>
 
 const importers: Record<IconSet, () => Promise<{ default: unknown }>> = {
   lucide: () => import('../icons/lucide.json'),
   'simple-icons': () => import('../icons/simple.json'),
+  aws: () => import('../icons/aws.json'),
+  azure: () => import('../icons/azure.json'),
+  gcp: () => import('../icons/gcp.json'),
+  kubernetes: () => import('../icons/kubernetes.json'),
 }
 
-const loaded: { lucide?: Lucide; 'simple-icons'?: Simple } = {}
+const loaded: { lucide?: Lucide; 'simple-icons'?: Simple } & Partial<Record<CloudSet, Cloud>> = {}
 const pending = new Map<IconSet, Promise<void>>()
 const failed = new Set<IconSet>()
 const listeners = new Set<() => void>()
 
 export const ICON_SETS: IconSet[] = ['lucide', 'simple-icons']
+export const CLOUD_SETS: CloudSet[] = ['aws', 'azure', 'gcp', 'kubernetes']
 
 /** The set an icon name belongs to; null when it names none. */
 export function setOf(icon: unknown): IconSet | null {
   if (typeof icon !== 'string') return null
-  const set = icon.slice(0, icon.indexOf('.'))
-  return set === 'lucide' || set === 'simple-icons' ? set : null
+  const set = icon.slice(0, icon.indexOf('.')) as IconSet
+  return set === 'lucide' || set === 'simple-icons' || isCloud(set) ? set : null
 }
+
+export const isCloud = (set: unknown): set is CloudSet => CLOUD_SETS.includes(set as CloudSet)
 
 const nameOf = (icon: string): string => icon.slice(icon.indexOf('.') + 1)
 
@@ -63,11 +73,31 @@ export interface IconPath {
   logo: boolean
 }
 
+/** A cloud icon: a whole colored picture, as an SVG document in a `data:` URL. */
+export interface IconPicture {
+  url: string
+}
+
+const urls = new Map<string, string>()
+const images = new Map<string, HTMLImageElement>()
+
+/** A cloud icon's picture decoded for drawing; null until it has (listeners hear when it does). */
+export function iconImage(url: string): HTMLImageElement | null {
+  let image = images.get(url)
+  if (!image) {
+    image = new Image()
+    image.onload = () => listeners.forEach((listener) => listener())
+    image.src = url
+    images.set(url, image)
+  }
+  return image.complete && image.naturalWidth > 0 ? image : null
+}
+
 /**
- * The icon's path; `loading` while its set is on the way (asking starts it), `missing` when the set failed or has no
- * such name (a set version that dropped it: the item draws a placeholder and is kept).
+ * The icon's path or picture; `loading` while its set is on the way (asking starts it), `missing` when the set failed
+ * or has no such name (a set version that dropped it: the item draws a placeholder and is kept).
  */
-export function iconPath(icon: unknown): IconPath | 'loading' | 'missing' {
+export function iconPath(icon: unknown): IconPath | IconPicture | 'loading' | 'missing' {
   const set = setOf(icon)
   if (!set) return 'missing'
   if (failed.has(set)) return 'missing'
@@ -78,6 +108,11 @@ export function iconPath(icon: unknown): IconPath | 'loading' | 'missing' {
   }
   const entry = data[nameOf(icon as string)]
   if (!entry) return 'missing'
+  if (isCloud(set)) {
+    let url = urls.get(icon as string)
+    if (!url) urls.set(icon as string, (url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent((entry as Cloud[string])[1])}`))
+    return { url }
+  }
   return set === 'simple-icons' ? { d: (entry as Simple[string])[0], logo: true } : { d: entry as string, logo: false }
 }
 
@@ -121,6 +156,8 @@ export interface IconCatalog {
   logos: Record<string, string[]>
   icons: Record<string, string[]>
   tags: Record<string, string[]>
+  /** The cloud icons by vendor and category (`AWS · Compute`), as full names. */
+  cloud: Record<string, string[]>
 }
 
 let catalog: IconCatalog | null = null
@@ -134,10 +171,16 @@ export async function loadIconCatalog(): Promise<IconCatalog> {
 
 const logoEntry = (slug: string): IconEntry => ({ icon: `simple-icons.${slug}`, title: loaded['simple-icons']?.[slug]?.[2] ?? slug })
 const iconEntry = (name: string): IconEntry => ({ icon: `lucide.${name}`, title: name.replace(/-/g, ' ') })
+const cloudEntry = (icon: string): IconEntry => ({ icon, title: (loaded[setOf(icon) as CloudSet]?.[nameOf(icon)]?.[0]) ?? nameOf(icon) })
 
-/** A group's logos or a category's icons, as the panel lists them. */
-export const groupIcons = (kind: 'logos' | 'icons', key: string): IconEntry[] =>
-  (catalog?.[kind][key] ?? []).map(kind === 'logos' ? logoEntry : iconEntry).sort((a, b) => a.title.localeCompare(b.title))
+/** A group's logos, a category's icons or a cloud group's icons, as the panel lists them. */
+export function groupIcons(kind: 'logos' | 'icons' | 'cloud', key: string): IconEntry[] {
+  if (kind === 'cloud') return (catalog?.cloud[key] ?? []).map(cloudEntry)
+  return (catalog?.[kind][key] ?? []).map(kind === 'logos' ? logoEntry : iconEntry).sort((a, b) => a.title.localeCompare(b.title))
+}
+
+/** Loads the cloud sets (the panel's cloud tab). */
+export const loadCloudSets = (): Promise<void[]> => Promise.all(CLOUD_SETS.map(loadIconSet))
 
 /** The loaded sets' icons whose name, title or search words have the term, logos first. */
 export function searchIcons(term: string, limit = 120): IconEntry[] {
@@ -151,11 +194,18 @@ export function searchIcons(term: string, limit = 120): IconEntry[] {
     if (out.length >= limit) break
     if (!t || name.includes(t) || catalog?.tags[name]?.some((tag) => tag.includes(t))) out.push(iconEntry(name))
   }
+  // The cloud sets once the cloud tab loaded them.
+  for (const set of CLOUD_SETS) {
+    for (const [slug, [title]] of Object.entries(loaded[set] ?? {})) {
+      if (out.length >= limit) return out
+      if (!t || slug.includes(t) || title.toLowerCase().includes(t)) out.push({ icon: `${set}.${slug}`, title })
+    }
+  }
   return out
 }
 
 /** For tests: puts a set in place without loading its chunk. */
-export function provideIconSet(set: IconSet, data: Lucide | Simple): void {
+export function provideIconSet(set: IconSet, data: Lucide | Simple | Cloud): void {
   ;(loaded as Record<IconSet, unknown>)[set] = data
   pending.set(set, Promise.resolve())
   failed.delete(set)

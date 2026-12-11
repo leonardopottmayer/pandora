@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Input, Segmented, Spin, Tooltip, Typography, theme } from 'antd'
 import { useEffect, useState } from 'react'
-import { brandColor, groupIcons, iconPath, loadIconCatalog, readableOn, searchIcons, type IconCatalog, type IconEntry } from '../engine/icons'
+import { brandColor, groupIcons, iconPath, loadCloudSets, loadIconCatalog, readableOn, searchIcons, type IconCatalog, type IconEntry } from '../engine/icons'
 
-/** An icon drawn as the board draws it: a general icon stroked, a logo filled in its brand color. */
+/** An icon drawn as the board draws it: a general icon stroked, a logo filled in its brand color, a cloud icon as it is. */
 export function IconGlyph({ icon, color, size = 22 }: { icon: string; color?: string; size?: number }) {
   const found = iconPath(icon)
   if (typeof found === 'string') return <span style={{ width: size, height: size, display: 'inline-block' }} />
+  if ('url' in found) return <img src={found.url} width={size} height={size} alt="" aria-hidden />
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       {found.logo ? (
@@ -18,10 +19,10 @@ export function IconGlyph({ icon, color, size = 22 }: { icon: string; color?: st
   )
 }
 
-type Kind = 'logos' | 'icons'
+type Kind = 'logos' | 'icons' | 'cloud'
 
 /** Where the panel was left, so it opens there again while the page lives. */
-const last: { kind: Kind; group: Record<Kind, string> } = { kind: 'logos', group: { logos: 'cloud', icons: 'arrows' } }
+const last: { kind: Kind; group: Record<Kind, string> } = { kind: 'logos', group: { logos: 'cloud', icons: 'arrows', cloud: 'AWS · Compute' } }
 
 /** The packs' logos and icons: a tab for each, their groups on the left; a search looks through all of them. */
 export function IconsPanel({ onIcon }: { onIcon: (icon: string) => void }) {
@@ -31,9 +32,14 @@ export function IconsPanel({ onIcon }: { onIcon: (icon: string) => void }) {
   const [catalog, setCatalog] = useState<IconCatalog | null>(null)
   const [kind, setKind] = useState<Kind>(last.kind)
   const [group, setGroup] = useState(last.group[last.kind])
+  // The cloud sets are large: loaded when their tab first opens.
+  const [cloudReady, setCloudReady] = useState(false)
   useEffect(() => {
     void loadIconCatalog().then(setCatalog)
   }, [])
+  useEffect(() => {
+    if (kind === 'cloud' && !cloudReady) void loadCloudSets().then(() => setCloudReady(true))
+  }, [kind, cloudReady])
 
   const pick = (k: Kind, g = last.group[k]) => {
     last.kind = k
@@ -41,9 +47,10 @@ export function IconsPanel({ onIcon }: { onIcon: (icon: string) => void }) {
     setKind(k)
     setGroup(g)
   }
-  const label = (k: Kind, g: string) => t(`whiteboards.icons.${k === 'logos' ? 'groups' : 'categories'}.${g}`)
+  // Cloud groups carry the vendor's own names (`AWS · Compute`).
+  const label = (k: Kind, g: string) => (k === 'cloud' ? g : t(`whiteboards.icons.${k === 'logos' ? 'groups' : 'categories'}.${g}`))
   const term = search.trim()
-  const shown: IconEntry[] = !catalog ? [] : term ? searchIcons(term) : groupIcons(kind, group)
+  const shown: IconEntry[] = !catalog || (kind === 'cloud' && !term && !cloudReady) ? [] : term ? searchIcons(term) : groupIcons(kind, group)
 
   return (
     <div className="flex w-[34rem] max-w-[90vw] flex-col gap-2">
@@ -57,10 +64,11 @@ export function IconsPanel({ onIcon }: { onIcon: (icon: string) => void }) {
           options={[
             { value: 'logos', label: t('whiteboards.icons.logos') },
             { value: 'icons', label: t('whiteboards.icons.icons') },
+            { value: 'cloud', label: t('whiteboards.icons.cloud') },
           ]}
         />
       )}
-      {!catalog && <Spin size="small" />}
+      {(!catalog || (kind === 'cloud' && !cloudReady && !term)) && <Spin size="small" />}
       {catalog && (
         <div className="flex h-80 gap-2">
           {!term && (

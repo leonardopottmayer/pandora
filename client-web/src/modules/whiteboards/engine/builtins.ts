@@ -25,6 +25,7 @@ import { registerMindmapShapes } from './shapes/mindmap'
 import { registerOrgShapes } from './shapes/org'
 import { registerUmlShapes } from './shapes/uml'
 import { registerVsmShapes } from './shapes/vsm'
+import { registerWireframeShapes } from './shapes/wireframe'
 
 let registered = false
 
@@ -59,4 +60,5 @@ export function registerBuiltins(): void {
   registerDfdShapes()
   registerVsmShapes()
   registerAiShapes()
+  registerWireframeShapes()
 }

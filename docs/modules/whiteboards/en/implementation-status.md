@@ -19,6 +19,7 @@ Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild`
 | Sequence diagrams | [Sequence diagrams](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.md): the `sequence` item with activation bars, fragments and notes, its side panel, the `uml` pack's "Sequence diagram" template. |
 | Charts | [Charts](../../../projects/2026-12-11-whiteboards-charts/README.md): the `chart` item (column, bar, line, area, pie, donut), its data panel with paste from a spreadsheet, the `basic` pack's "Charts" template. |
 | Canvas basics | [Canvas basics](../../../projects/2026-12-11-whiteboards-canvas-basics/README.md): quick add, snapping with guides, copy and paste style, line jumps, background and start view, links between items, pen modes (highlighter, eraser, lasso). |
+| Packs (W3) | [Packs](../../../projects/2026-12-11-whiteboards-packs/README.md): 47 shapes added to flowchart, BPMN and UML; a `wireframe` pack (25 controls, 2 screens); cloud icon packs `aws`, `azure`, `gcp`, `kubernetes` (1,487 icons, a Cloud tab in the icons panel, one architecture template each). |
 | Workshop templates | [Workshop templates](../../../projects/2026-12-11-whiteboards-workshop-templates/README.md): 60 templates in five new packs (meetings and retrospectives, ideation, research and design, agile, strategy); search and a pack filter in the new-board gallery. |
 | System templates | [System templates](../../../projects/2026-12-11-whiteboards-system-templates/README.md): 24 ready boards in the system packs, one per diagram type the board can draw. |
 

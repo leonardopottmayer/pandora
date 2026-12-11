@@ -25,6 +25,7 @@ Oldest first.
 | 2026-12-11 | [Whiteboards: charts](2026-12-11-whiteboards-charts/README.md) | done | Column, bar, line, area, pie and donut charts as one item drawn from typed or pasted numbers. |
 | 2026-12-11 | [Whiteboards: Miro parity](2026-12-11-whiteboards-miro-parity/README.md) | planned | Everything Miro has that the boards lack, sorted into six waves: canvas basics, templates, packs, records with views, new formats, imports. |
 | 2026-12-11 | [Whiteboards: canvas basics (W1)](2026-12-11-whiteboards-canvas-basics/README.md) | done | Quick add, snapping with guides, copy/paste style, line jumps, background and start view, links between items, pen modes. |
+| 2026-12-11 | [Whiteboards: packs (W3)](2026-12-11-whiteboards-packs/README.md) | done | Fuller flowchart, BPMN and UML; a wireframe pack; AWS, Azure, Google Cloud and Kubernetes icon packs with a Cloud tab and one architecture template each. |
 | 2026-12-11 | [Whiteboards: workshop templates (W2)](2026-12-11-whiteboards-workshop-templates/README.md) | done | 60 templates in five new packs (meetings and retrospectives, ideation, research, agile, strategy); gallery search and pack filter. |
 
 ## Conventions

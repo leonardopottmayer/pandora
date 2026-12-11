@@ -13,12 +13,13 @@
   with a box. `z` orders items; frames are drawn under swimlanes, and swimlanes under everything else. A type's own
   fields go in `data`; a field the backend does not know is refused, with an error that says which.
 - **Pack** — a set of shapes, icons and templates with a key (`basic`, `flowchart`, `lucide`…). Boards name pack
-  content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Seventeen system packs
-  ship in the code and are synced at startup.
-- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (84 ship
+  content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Twenty-two system packs
+  ship in the code and are synced at startup, among them cloud icons (AWS, Azure, Google Cloud, Kubernetes) and
+  wireframe controls.
+- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (90 ship
   with the system packs: one per diagram type, such as flowchart, BPMN, mind map, org chart, UML and database model,
   plus workshop boards in five template-only packs: meetings and retrospectives, ideation, research and design, agile,
-  strategy).
+  strategy; and screens and cloud architectures in the wireframe and cloud packs).
 - **History** — earlier states of the document, each with why it was kept: `edit` (the web saved after ten minutes
   without a kept version), `agent` (before an agent's change, at most one a minute), `restore` (before a restore) or
   `named` (kept by hand, with a name). The 100 newest unnamed versions are kept, named ones always. A preview opens a
