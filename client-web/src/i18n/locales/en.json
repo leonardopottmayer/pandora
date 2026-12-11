@@ -4807,7 +4807,30 @@
       "deleteError": "Could not delete the template."
     },
     "board": {
-      "editorSoon": "The editor comes in the next piece."
+      "back": "Back to boards",
+      "notFound": "Board not found.",
+      "canvas": "Board canvas",
+      "editText": "Item text",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoom100": "Zoom to 100%",
+      "zoomFit": "Fit to screen",
+      "conflict": "This board changed somewhere else, so your latest changes were not saved. Reload to see the current board.",
+      "reload": "Reload"
+    },
+    "save": {
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "error": "Could not save, retrying…",
+      "conflict": "Not saved"
+    },
+    "tools": {
+      "select": "Select",
+      "sticky": "Sticky note",
+      "text": "Text"
     }
   }
 }

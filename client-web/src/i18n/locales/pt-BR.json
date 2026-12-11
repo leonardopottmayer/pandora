@@ -4807,7 +4807,30 @@
       "deleteError": "Não foi possível excluir o modelo."
     },
     "board": {
-      "editorSoon": "O editor chega na próxima peça."
+      "back": "Voltar aos quadros",
+      "notFound": "Quadro não encontrado.",
+      "canvas": "Tela do quadro",
+      "editText": "Texto do item",
+      "undo": "Desfazer (Ctrl+Z)",
+      "redo": "Refazer (Ctrl+Shift+Z)",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "zoom100": "Zoom em 100%",
+      "zoomFit": "Ajustar à tela",
+      "conflict": "Este quadro mudou em outro lugar, então suas últimas alterações não foram salvas. Recarregue para ver o quadro atual.",
+      "reload": "Recarregar"
+    },
+    "save": {
+      "saved": "Salvo",
+      "unsaved": "Alterações não salvas",
+      "saving": "Salvando…",
+      "error": "Não foi possível salvar, tentando de novo…",
+      "conflict": "Não salvo"
+    },
+    "tools": {
+      "select": "Selecionar",
+      "sticky": "Nota adesiva",
+      "text": "Texto"
     }
   }
 }

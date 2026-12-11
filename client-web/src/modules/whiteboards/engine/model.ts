@@ -1,0 +1,79 @@
+import type { RichText } from './text'
+
+/**
+ * An item of the board (format version 1): the common fields on the item, its type's own in `data`. Items with no box
+ * of their own (a connector, a group) are kept aside by the engine until their types are drawn.
+ */
+export interface BoardItem {
+  id: string
+  type: string
+  x: number
+  y: number
+  w: number
+  h: number
+  rotation: number
+  z: number
+  parent?: string
+  locked?: boolean
+  data: ItemData
+}
+
+/** A type's own fields. Text items keep `text` and `style`; fields the engine does not know are saved untouched. */
+export interface ItemData {
+  text?: RichText
+  style?: ItemStyle
+  [field: string]: unknown
+}
+
+export interface ItemStyle {
+  fill?: string
+  fillOpacity?: number
+  fontSize?: string
+  font?: string
+  align?: string
+  valign?: string
+  [field: string]: unknown
+}
+
+/** An item as the API has it: anything, until {@link parseDocument} looked at it. */
+export type RawItem = Record<string, unknown>
+
+export interface BoardDocument {
+  version: 1
+  board?: Record<string, unknown>
+  items: RawItem[]
+}
+
+export const emptyDocument = (): BoardDocument => ({ version: 1, items: [] })
+
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+
+/**
+ * The items with a box, ready for the engine, and the rest (items without a box, or malformed) kept as they came, so a
+ * save never loses them.
+ */
+export function parseDocument(raw: unknown): { board?: Record<string, unknown>; items: BoardItem[]; kept: RawItem[] } {
+  const source = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const items: BoardItem[] = []
+  const kept: RawItem[] = []
+  const seen = new Set<string>()
+  for (const value of Array.isArray(source.items) ? source.items : []) {
+    if (!value || typeof value !== 'object') continue
+    const item = value as RawItem
+    if (typeof item.id !== 'string' || !item.id || seen.has(item.id)) continue
+    seen.add(item.id)
+    const boxed = [item.x, item.y, item.rotation, item.z].every(isNumber) && isNumber(item.w) && isNumber(item.h) && item.w > 0 && item.h > 0
+    if (typeof item.type === 'string' && boxed) items.push({ ...item, data: { ...(item.data as object) } } as BoardItem)
+    else kept.push(item)
+  }
+  const board = source.board && typeof source.board === 'object' ? (source.board as Record<string, unknown>) : undefined
+  return { board, items, kept }
+}
+
+/** Ids like the backend's: 12 letters and digits. */
+export function newId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(12))
+  return [...bytes].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('')
+}
+
+export const isLocked = (item: BoardItem): boolean => item.locked === true

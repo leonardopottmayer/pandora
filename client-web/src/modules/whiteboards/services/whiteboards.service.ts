@@ -1,4 +1,8 @@
 import { apiClient } from '@/lib/api/client'
+import { getAccessToken } from '@/lib/api/tokenStorage'
+import i18n from '@/i18n'
+import type { Rect } from '../engine/geometry'
+import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardSummaryDto, UserTemplateDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
@@ -30,6 +34,37 @@ export async function setBoardArchived(id: string, archived: boolean): Promise<v
 
 export async function deleteBoard(id: string): Promise<void> {
   await apiClient.delete(`${BASE}/${id}`)
+}
+
+/** Saves the whole document; refused with `Whiteboards.VersionConflict` when another save got there first. */
+export async function saveContent(id: string, document: BoardDocument, version: number): Promise<{ version: number }> {
+  const { data } = await apiClient.put<{ version: number }>(`${BASE}/${id}/content`, { document, version })
+  return data
+}
+
+/**
+ * The last save when the page is closing: a keepalive request outlives the page, axios' does not.
+ * ponytail: no token refresh here; an expired token loses this one save (the 1.5 s autosave ran before it).
+ */
+export function saveContentOnExit(id: string, document: BoardDocument, version: number): void {
+  const body = JSON.stringify({ document, version })
+  // Browsers cap keepalive bodies at 64 KB: bigger boards rely on the autosave that already ran.
+  if (body.length > 60_000) return
+  void fetch(`${apiClient.defaults.baseURL ?? ''}${BASE}/${id}/content`, {
+    method: 'PUT',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAccessToken()}`, 'Accept-Language': i18n.language },
+    body,
+  })
+}
+
+/** The picture the web keeps of the board: a PNG, the document version it shows and the board area it covers. */
+export async function uploadPicture(id: string, png: Blob, version: number, area: Rect): Promise<void> {
+  const form = new FormData()
+  form.append('file', png, 'picture.png')
+  form.append('version', String(version))
+  for (const key of ['x', 'y', 'w', 'h'] as const) form.append(key, String(area[key]))
+  await apiClient.put(pictureUrl(id), form, { headers: { 'Content-Type': 'multipart/form-data' } })
 }
 
 /** The board's last picture (PNG), what the list shows as its thumbnail. */

@@ -1,11 +1,6 @@
 // Mirrors of the Whiteboards API (backend/src/Modules/Whiteboards/.../Dtos/BoardDtos.cs).
 
-/** A board document; the engine reads and writes it (format version 1). */
-export interface BoardDocument {
-  version: 1
-  board?: Record<string, unknown>
-  items: Record<string, unknown>[]
-}
+import type { BoardDocument } from './engine/model'
 
 export interface BoardSummaryDto {
   id: string
