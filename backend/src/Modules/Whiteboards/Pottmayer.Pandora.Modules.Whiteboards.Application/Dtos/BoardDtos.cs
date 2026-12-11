@@ -92,3 +92,6 @@ public sealed record PackItemDto(string Kind, string Key, string Name, string[] 
         return new(i.Kind.Value, i.Key, i.Name, i.Tags, data.RootElement.Clone());
     }
 }
+
+/// <summary>The items an agent's edit added, changed or removed, and the board's new version.</summary>
+public sealed record BoardItemsEditedDto(string[] Ids, int Version);

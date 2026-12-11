@@ -1,0 +1,60 @@
+# Whiteboards
+
+## The document
+
+`whiteboards_get_board` returns the board's whole document; the item tools change it item by item in the
+same format:
+
+```json
+{ "version": 1,
+  "board": { "background": "white", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 }, "lineJumps": false },
+  "items": [
+    { "id": "a1", "type": "sticky", "x": 0, "y": 0, "w": 200, "h": 200, "rotation": 0, "z": 1,
+      "data": { "text": "Ideas", "style": { "fill": "yellow" } } } ] }
+```
+
+- **Coordinates** are board units (about pixels at 100% zoom), x to the right, y down. `rotation` in
+  degrees, 0 up to 360. `z` stacks items: higher is on top.
+- Every item has `id`, `type`, `z` and `data`; `parent` (the frame or group it sits in) and `locked`
+  (the user cannot move it by accident; agents are not blocked) are optional. Items with a box also
+  have `x`, `y`, `w`, `h`, `rotation`. A type's own fields go in `data`; anything else is refused, and
+  the error says what was wrong.
+- **Colors**: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or `#rrggbb`.
+- **Text** (`data.text`, a connector's `data.label`): a plain string (a paragraph per line), or blocks:
+  `[{ "type": "paragraph" | "bulleted" | "numbered", "content": [{ "text": "Hi", "marks": [{ "type": "bold" }] }], "children": [...] }]`.
+  Marks: bold, italic, underline, strike, code, link (`attrs.href`), color and highlight (`attrs.color`).
+  Only list items take `children`, three levels at most.
+
+## Item types
+
+| type | box | data |
+|---|---|---|
+| `sticky` | yes, 200×200 usual | `text`; style `fill`, `fontSize` (s, m, l, xl, auto: shrinks to fit), `font` (sans, serif, mono, hand), `align` (left, center, right), `valign` (top, middle, bottom) |
+| `shape` | yes | `shape` (pack key and item, as `basic.rectangle`, `flowchart.decision`, `uml.class`), `text`; style `fill`, `fillOpacity` (0.1 to 1), `stroke`, `strokeWidth` (s, m, l), `dash` (solid, dashed, dotted), `fontSize`, `font`, `align`, `valign` |
+| `text` | yes | `text`; style `fill` (or none), `fontSize`, `font`, `align` |
+| `frame` | yes, never rotated, no parent | `title`, `order` (its place in a presentation); style `fill` (or none). Items join it with `parent`. |
+| `group` | no | empty; its members (`parent` set to the group) make it, so it needs at least one. |
+| `connector` | no | `from` and `to`: `{ "item": "<id>", "anchor": "auto" \| "top" \| "right" \| "bottom" \| "left" }` or a free point `{ "x", "y" }`; `routing` (straight, curved, elbow); `label`; `waypoints` (`[x1, y1, x2, y2, ...]`, up to 50 points); style `stroke`, `strokeWidth`, `dash`, `startArrow` and `endArrow` (none, arrow, triangle, circle, diamond, triangle-open, diamond-open, circle-open, er-one, er-zero-one, er-many, er-one-many, er-zero-many). Its parent can only be a group. |
+
+`whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names, with each
+one's usual size in its data: use it for `w` and `h`.
+
+## Changing a board
+
+- `whiteboards_add_items`: an array of items. `id` is made when left out (give your own to connect
+  or nest items of the same call), `z` puts them on top, `rotation` is 0.
+- `whiteboards_update_items`: an array of `{ id, ...fields }`. Fields sent replace the item's; `null`
+  removes one (`"parent": null` takes it out of a frame). `data` and `data.style` merge key by key.
+- `whiteboards_delete_items`: ids. Frames and groups take what they hold; connectors attached to
+  anything removed go too, and so do groups left empty.
+- Before an agent's change the board's state is kept as a version with source `agent` (at most one a
+  minute): `whiteboards_restore_version` takes changes back. A save from the web made at the same time
+  wins; the tool retries once on the new state.
+
+## Laying items out neatly
+
+- Leave 40 to 80 units between items; line items up on the same x or y.
+- Put a frame around a group of related items, with room (40 or more) inside its edges, and set each
+  item's `parent` to it.
+- Draw flows left to right or top to bottom, and connect items with `anchor: "auto"` unless a side matters.
+- `whiteboards_get_board_picture` shows how the board looks, as the web app last drew it.

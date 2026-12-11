@@ -15,6 +15,11 @@ public static class BoardErrors
         Error.Validation("Whiteboards.InvalidDocument", $"The board document is invalid: {problem}.",
             new Dictionary<string, object?> { ["problem"] = problem });
 
+    /// <summary>An agent's item edit that cannot apply; <paramref name="problem"/> says why.</summary>
+    public static Error InvalidEdit(string problem) =>
+        Error.Validation("Whiteboards.InvalidEdit", $"The edit cannot apply: {problem}.",
+            new Dictionary<string, object?> { ["problem"] = problem });
+
     public static Error VersionConflict =>
         Error.Conflict("Whiteboards.VersionConflict", "The board changed somewhere else; reload it and try again.");
 
