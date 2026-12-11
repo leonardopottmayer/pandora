@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, code, connector, dbtable, frame, grid, group, icon, image, pen, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, code, connector, dbtable, frame, grid, group, icon, image, pen, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -280,4 +280,30 @@ public sealed class DocumentTests
         if (problem is null) Assert.Null(found);
         else Assert.Contains(problem, found);
     }
+
+    private const string People = """[{"id":"u","name":"User","kind":"actor"},{"id":"api","name":"API"}]""";
+
+    private static string Sequence(string steps, string fragments = "") =>
+        Box("q", "sequence", $$$"""{"participants":{{{People}}},"steps":{{{steps}}}{{{fragments}}},"style":{"fill":"blue"}}""");
+
+    [Fact]
+    public void A_sequence_diagram_with_messages_notes_and_fragments_is_valid() =>
+        Assert.Null(Problem(Doc(Sequence(
+            """[{"id":"s1","kind":"sync","from":"u","to":"api","text":"POST /signin"},{"id":"s2","kind":"sync","from":"api","to":"api","text":"check"},{"id":"s3","kind":"reply","from":"api","to":"u","text":"token"},{"id":"n","kind":"note","from":"u","to":"api","text":"15 min"}]""",
+            ""","fragments":[{"id":"f","kind":"alt","label":"valid","from":"s1","to":"s3","branches":[{"step":"s3","label":"else"}]}]"""))));
+
+    [Theory]
+    [InlineData("""{"participants":[]}""", "data.participants must be a list of 1 to 20")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"},{"id":"a","name":"B"}]}""", "data.participants[1].id a is used twice")]
+    [InlineData("""{"participants":[{"id":"a","name":"A","kind":"robot"}]}""", "data.participants[0].kind must be")]
+    [InlineData("""{"participants":[{"id":"a","name":""}]}""", "data.participants[0].name must be text of 1 to 100")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","kind":"sync","from":"a","to":"b"}]}""", "data.steps[0].to must name a participant")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","from":"a","to":"a"}]}""", "data.steps[0].kind must be")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","kind":"sync","from":"a"}]}""", "data.steps[0].to must name a participant")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","kind":"note","from":"a"}],"fragments":[{"id":"f","kind":"loop","from":"s","to":"x"}]}""", "data.fragments[0].to must name a step")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","kind":"note","from":"a"},{"id":"t","kind":"note","from":"a"}],"fragments":[{"id":"f","kind":"loop","from":"t","to":"s"}]}""", "data.fragments[0].to must not come before")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"steps":[{"id":"s","kind":"note","from":"a"},{"id":"t","kind":"note","from":"a"}],"fragments":[{"id":"f","kind":"alt","from":"s","to":"t","branches":[{"step":"s"}]}]}""", "data.fragments[0].branches[0].step must name a step after")]
+    [InlineData("""{"participants":[{"id":"a","name":"A"}],"lifelines":1}""", "data has no field lifelines")]
+    public void A_bad_sequence_diagram_is_refused(string data, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Box("q", "sequence", data))));
 }

@@ -16,7 +16,8 @@ Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild`
 | Web 6–8 | Frames, groups, layer order, clipboard; the style bar, history panel and template gallery; find, present mode, minimap, export (PNG, SVG, PDF) and shortcuts. |
 | Web 9–12 | Pen, icons and images; code blocks and flip cards; tables and swimlanes; trees and mind maps. |
 | Database models | [Database tables](../../../projects/2026-12-11-whiteboards-db-tables/README.md) (T1–T5): the `dbtable` item, references drawn column to column, the side panel, the dialect, the `er` pack's "Database model" template. |
-| System templates | [System templates](../../../projects/2026-12-11-whiteboards-system-templates/README.md): 22 ready boards in the system packs, one per diagram type the board can draw. |
+| Sequence diagrams | [Sequence diagrams](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.md): the `sequence` item with activation bars, fragments and notes, its side panel, the `uml` pack's "Sequence diagram" template. |
+| System templates | [System templates](../../../projects/2026-12-11-whiteboards-system-templates/README.md): 23 ready boards in the system packs, one per diagram type the board can draw. |
 
 ## Left
 

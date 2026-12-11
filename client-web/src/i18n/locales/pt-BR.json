@@ -4770,6 +4770,31 @@
     }
   },
   "whiteboards": {
+    "seq": {
+      "title": "Diagrama de sequência",
+      "participants": "Participantes",
+      "steps": "Passos",
+      "fragments": "Fragmentos",
+      "name": "Nome",
+      "kind": "Tipo",
+      "from": "De",
+      "to": "Para",
+      "text": "Texto",
+      "condition": "Condição",
+      "branch": "Ramo",
+      "addBranch": "Adicionar ramo",
+      "up": "Subir",
+      "down": "Descer",
+      "remove": "Remover",
+      "kinds": {
+        "participant": "Participante",
+        "actor": "Ator",
+        "sync": "Chamada",
+        "async": "Assíncrona",
+        "reply": "Resposta",
+        "note": "Nota"
+      }
+    },
     "db": {
       "title": "Tabela",
       "open": "Detalhes da tabela",
@@ -5058,6 +5083,7 @@
       }
     },
     "tools": {
+      "sequence": "Diagrama de sequência",
       "dbtable": "Tabela de banco de dados",
       "grid": "Tabela",
       "swimlane": "Raias",
@@ -5075,6 +5101,9 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "details": "Detalhes",
+      "addParticipant": "Adicionar participante",
+      "addMessage": "Adicionar mensagem",
       "collapse": "Recolher o galho",
       "expand": "Expandir o galho",
       "treeLayout": "Layout da árvore",

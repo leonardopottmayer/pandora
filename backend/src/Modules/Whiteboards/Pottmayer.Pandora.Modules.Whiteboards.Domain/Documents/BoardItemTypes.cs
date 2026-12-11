@@ -14,7 +14,7 @@ public sealed class BoardItemTypes
     public static IReadOnlyList<IBoardItemType> BuiltIn { get; } =
         [new StickyType(), new ShapeType(), new TextType(), new ConnectorType(), new FrameType(), new GroupType(),
          new IconType(), new ImageType(), new PenType(), new CodeType(), new CardType(), new GridType(), new SwimlaneType(),
-         new DbTableType()];
+         new DbTableType(), new SequenceType()];
 
     public IBoardItemType? Find(string? name) => name is null ? null : _byName.GetValueOrDefault(name);
 

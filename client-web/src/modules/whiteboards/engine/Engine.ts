@@ -129,6 +129,9 @@ export class Engine {
     new PatchItems(treeMoves(this.store)).apply(this.store)
     this.history = new History(this.store)
     this.renderer = new Renderer(container, host)
+    // Heights written elsewhere (a template, an agent) follow their content as they open; saved with the next change.
+    const refits = this.store.all().filter((item) => itemType(item.type).fitHeight).map((item) => [item, this.fitHeight(item).h] as const)
+    new PatchItems(refits.filter(([item, h]) => h !== item.h).map(([item, h]) => patchOf(item, { h }))).apply(this.store)
     if (host.loadImage) {
       const load = host.loadImage.bind(host)
       this.renderer.images = new ImageCache<ImageBitmap>((id, size) => load(id, size), () => this.requestRender(true))

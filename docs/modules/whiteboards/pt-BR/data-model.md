@@ -39,6 +39,9 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 - Os `id`s das colunas de uma `dbtable` são estáveis (1–40 letras, dígitos, `-`, `_`), para as referências
   sobreviverem a renomeações; os nomes das colunas são únicos na tabela, sem distinguir maiúsculas. `board.dialect` é
   `postgresql`, `mysql`, `sqlserver`, `oracle` ou `sqlite`.
+- Os `id`s de participantes, passos e fragmentos de um `sequence` seguem a mesma regra. Ele tem 1–20 participantes,
+  até 200 passos e 50 fragmentos; o `from` e o `to` de um passo são participantes dele, e o `from`, o `to` e os passos
+  dos ramos de um fragmento são passos dele, em ordem.
 - O `data` de um template de pacote é um documento de quadro inteiro, validado como um salvo quando um quadro é criado
   a partir dele.
 - Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, com

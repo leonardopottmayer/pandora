@@ -17,6 +17,8 @@ import {
   InsertRowAboveOutlined,
   InsertRowBelowOutlined,
   InsertRowRightOutlined,
+  UserAddOutlined,
+  ArrowRightOutlined,
   MinusOutlined,
   PlusOutlined,
   RotateRightOutlined,
@@ -273,8 +275,8 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
             </Tooltip>
           )}
           {has('details') && (
-            <Tooltip title={t('whiteboards.db.open')}>
-              <Button type="text" size="small" icon={<ProfileOutlined />} aria-label={t('whiteboards.db.open')} onClick={() => onStyle('details', true)} />
+            <Tooltip title={t('whiteboards.style.details')}>
+              <Button type="text" size="small" icon={<ProfileOutlined />} aria-label={t('whiteboards.style.details')} onClick={() => onStyle('details', true)} />
             </Tooltip>
           )}
           {has('header') && (
@@ -290,6 +292,8 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
               ['removeColumn', <DeleteColumnOutlined />],
               ['direction', <RotateRightOutlined />],
               ['addLane', <PlusOutlined />],
+              ['addParticipant', <UserAddOutlined />],
+              ['addMessage', <ArrowRightOutlined />],
               ['removeLane', <MinusOutlined />],
             ] as const
           ).map(

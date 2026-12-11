@@ -25,7 +25,7 @@ interface Named {
 const ACTIONS = ['no-action', 'restrict', 'cascade', 'set-null', 'set-default']
 
 /** A text input that commits when left or on Enter, so a word typed is one undo step, not one per key. */
-function Field({ value, placeholder, onCommit, mono }: { value?: string; placeholder?: string; onCommit: (value: string) => void; mono?: boolean }) {
+export function Field({ value, placeholder, onCommit, mono }: { value?: string; placeholder?: string; onCommit: (value: string) => void; mono?: boolean }) {
   const commit = (text: string) => text.trim() !== (value ?? '') && onCommit(text.trim())
   return (
     <Input
@@ -65,7 +65,7 @@ export function DbPanel({ engine, item, onClose }: Props) {
   )
 }
 
-function Section({ title, onAdd, children }: { title: string; onAdd?: () => void; children: React.ReactNode }) {
+export function Section({ title, onAdd, children }: { title: string; onAdd?: () => void; children: React.ReactNode }) {
   const { t } = useTranslation()
   return (
     <section className="mb-4 flex flex-col gap-2">

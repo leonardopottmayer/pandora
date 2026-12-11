@@ -21,6 +21,7 @@ Do mais antigo ao mais novo.
 | 2026-12-06 | [Módulo Projects](2026-12-06-projects-module/README.pt-BR.md) | concluído | Gerenciador de trabalho como o Azure Boards: projetos, tipos e workflows próprios, backlogs, sprints, boards com colunas aninhadas; J1–J6 e o Assistant da J7 construídos. |
 | 2026-12-11 | [Quadros: tabelas de banco](2026-12-11-whiteboards-db-tables/README.pt-BR.md) | concluído | Modelagem de banco num quadro: tabelas com colunas tipadas e restrições, chaves, checks, índices, relacionamentos coluna a coluna com pé de galinha; um dialeto por quadro. |
 | 2026-12-11 | [Quadros: templates do sistema](2026-12-11-whiteboards-system-templates/README.pt-BR.md) | concluído | 22 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha, na galeria de novo quadro. |
+| 2026-12-11 | [Quadros: diagramas de sequência](2026-12-11-whiteboards-sequence-diagrams/README.pt-BR.md) | concluído | Diagramas de sequência UML como um item montado pelo quadro: participantes, linhas de vida, mensagens, ativações, fragmentos e notas. |
 
 ## Convenções
 

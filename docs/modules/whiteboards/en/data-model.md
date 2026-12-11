@@ -38,6 +38,9 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
   [item types](overview.md#item-types)); unknown fields are refused.
 - A `dbtable`'s column `id`s are stable (1–40 letters, digits, `-`, `_`) so references survive renames; column names
   are unique in the table, case aside. `board.dialect` is `postgresql`, `mysql`, `sqlserver`, `oracle` or `sqlite`.
+- A `sequence`'s participant, step and fragment `id`s follow the same rule. It has 1–20 participants, up to 200
+  steps and 50 fragments; a step's `from` and `to` are its participants, a fragment's `from`, `to` and branch steps are
+  its steps, in order.
 - A pack template's item `data` is a whole board document, checked like a saved one when a board is made from it.
 - Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, with
   sub-items in `children`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.

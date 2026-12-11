@@ -21,6 +21,7 @@ Oldest first.
 | 2026-12-06 | [Projects module](2026-12-06-projects-module/README.md) | done | Work tracker like Azure Boards: projects, custom types and workflows, backlogs, sprints, boards with nested columns; J1–J6 and the J7 Assistant built. |
 | 2026-12-11 | [Whiteboards: database tables](2026-12-11-whiteboards-db-tables/README.md) | done | Database modeling on a board: tables with typed columns and constraints, keys, checks, indexes, column-to-column relationships with crow's foot ends; a dialect per board. |
 | 2026-12-11 | [Whiteboards: system templates](2026-12-11-whiteboards-system-templates/README.md) | done | 22 ready boards in the system packs, one per diagram type the board can draw, in the new-board gallery. |
+| 2026-12-11 | [Whiteboards: sequence diagrams](2026-12-11-whiteboards-sequence-diagrams/README.md) | done | UML sequence diagrams as one laid-out item: participants, lifelines, messages, activations, fragments and notes. |
 
 ## Conventions
 

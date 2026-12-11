@@ -4770,6 +4770,31 @@
     }
   },
   "whiteboards": {
+    "seq": {
+      "title": "Sequence diagram",
+      "participants": "Participants",
+      "steps": "Steps",
+      "fragments": "Fragments",
+      "name": "Name",
+      "kind": "Kind",
+      "from": "From",
+      "to": "To",
+      "text": "Text",
+      "condition": "Condition",
+      "branch": "Branch",
+      "addBranch": "Add branch",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "kinds": {
+        "participant": "Participant",
+        "actor": "Actor",
+        "sync": "Call",
+        "async": "Async",
+        "reply": "Reply",
+        "note": "Note"
+      }
+    },
     "db": {
       "title": "Table",
       "open": "Table details",
@@ -5058,6 +5083,7 @@
       }
     },
     "tools": {
+      "sequence": "Sequence diagram",
       "dbtable": "Database table",
       "grid": "Table",
       "swimlane": "Swimlanes",
@@ -5075,6 +5101,9 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "details": "Details",
+      "addParticipant": "Add participant",
+      "addMessage": "Add message",
       "collapse": "Collapse the branch",
       "expand": "Expand the branch",
       "treeLayout": "Tree layout",

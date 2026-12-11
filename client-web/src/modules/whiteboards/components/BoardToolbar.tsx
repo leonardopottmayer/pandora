@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, InteractionOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 import type { ToolName } from '../engine/host'
 import type { CatalogShape } from '../hooks/useShapeCatalog'
@@ -20,6 +20,7 @@ const TOOLS: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'grid', icon: <TableOutlined /> },
   { tool: 'swimlane', icon: <InsertRowBelowOutlined /> },
   { tool: 'dbtable', icon: <DatabaseOutlined /> },
+  { tool: 'sequence', icon: <InteractionOutlined /> },
 ]
 
 interface Props {
