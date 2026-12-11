@@ -7,7 +7,7 @@ import { penItem, simplified, smoothed } from './items/pen'
 import { Minimap } from './minimap'
 import { frameView, presentOrder } from './present'
 import { toolShortcut } from './shortcuts'
-import { plainText } from './text'
+import { plainText, richText } from './text'
 import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from './arrange'
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
@@ -19,11 +19,11 @@ import { textHeight } from './items/text'
 import type { ConnectorEnd } from './items/connector/routing'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type ItemData, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, type ToolOptions } from './registry'
+import { editedText, itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, holdsArea, layerOf, type TextFit, type TextSlot, type ToolOptions } from './registry'
 import { flipped, turning } from './items/card'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
-import { richText, type RichText } from './text'
+import type { RichText } from './text'
 import { alignOf, familyOf, valignOf, type Align, type VAlign } from './textLayout'
 import { MIN_SIZE, resize, rotation, type Handle } from './transform'
 import { Viewport } from './viewport'
@@ -34,6 +34,8 @@ type Gesture =
   | { kind: 'move'; start: Point; originals: BoardItem[]; hit: BoardItem }
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
+  /** Dragging a line inside an item (a grid's column, a swimlane's lane). */
+  | { kind: 'divide'; original: BoardItem; index: number }
   | { kind: 'marquee'; start: Point; rect: Rect; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
   /** Drawing a connector from `from` (an item or a point) to the pointer. */
@@ -60,6 +62,8 @@ export interface EditorFrame {
   family: string
   /** The box grows with the text (free text). */
   grow: boolean
+  /** The text the editor starts with. */
+  initial: RichText | undefined
 }
 
 const DRAG_THRESHOLD = 3
@@ -91,6 +95,8 @@ export class Engine {
   private gesture: Gesture | null = null
   private downAt: Point | null = null
   private hover: BoardItem | null = null
+  /** The text part being edited, when not the main text (a grid's cell). */
+  private slot: string | null = null
   /** The pointer on the board, while it is over it: where a paste lands. */
   private pointer: Point | null = null
   private spaceDown = false
@@ -219,6 +225,11 @@ export class Engine {
     const item = this.store.get(id)
     if (!item || isLocked(item)) return
     const type = itemType(item.type)
+    if (this.slot) {
+      const data = type.withSlotText!(item, this.slot, text)
+      if (JSON.stringify(data) !== JSON.stringify(item.data)) this.run(new PatchItems(this.fitHeights([patchOf(item, { data })])))
+      return
+    }
     if (type.autoHeight && !type.plainText && !text.length) return this.run(new RemoveItems([item]))
     const key = textKeyOf(item)
     const value = type.plainText ? plainText(text) : text
@@ -250,7 +261,7 @@ export class Engine {
     const items = this.styled()
     if (!items.length) return { keys: [], values: {} }
     const keys = items.reduce((common, item) => common.filter((k) => stylesOf(item).includes(k)), stylesOf(items[0]))
-    return { keys, values: { ...items[0].data.style, routing: items[0].data.routing, language: items[0].data.language } }
+    return { keys, values: { ...items[0].data, ...items[0].data.style } }
   }
 
   /**
@@ -259,6 +270,11 @@ export class Engine {
    */
   setSelectionStyle(key: string, value: string | number | boolean): void {
     if (key === 'flip') return this.flipSelection()
+    const commanded = this.styled().filter((item) => itemType(item.type).commands?.[key])
+    if (commanded.length) {
+      const patches = commanded.map((item) => patchOf(item, { data: itemType(item.type).commands![key](item, value) }))
+      return this.run(new PatchItems(this.fitHeights(patches)))
+    }
     const patches = this.styled()
       .filter((item) => stylesOf(item).includes(key))
       .map((item) => {
@@ -311,9 +327,9 @@ export class Engine {
   stepOrder(up: boolean): void {
     const block = this.block()
     const ids = new Set(block.map((item) => item.id))
-    // Frames order among frames, the rest among the rest.
-    const layer = block.some((item) => itemType(item.type).container !== 'frame')
-    const all = [...this.store.all()].sort(byZ).filter((item) => (itemType(item.type).container !== 'frame') === layer)
+    // Frames order among frames, pools among pools, the rest among the rest.
+    const layer = Math.max(...block.map(layerOf))
+    const all = [...this.store.all()].sort(byZ).filter((item) => layerOf(item) === layer)
     const zs = stepOrder(all, ids, (id) => this.store.box(id)!, up)
     if (zs.size) this.run(new PatchItems([...zs].map(([id, z]) => patchOf(this.store.get(id)!, { z }))))
   }
@@ -418,16 +434,28 @@ export class Engine {
   }
 
   /** A frame's title, from the input the host opened; nothing when unchanged. */
-  setTitle(id: string, title: string): void {
+  setTitle(id: string, title: string, key: string | null = null): void {
     const item = this.store.get(id)
-    if (!item || isLocked(item) || item.data.title === title) return
-    this.run(new PatchItems([patchOf(item, { data: { ...item.data, title } })]))
+    if (!item || isLocked(item) || this.titleOf(id, key) === title) return
+    const data = key === null ? { ...item.data, title } : itemType(item.type).withTitle!(item, key, title)
+    this.run(new PatchItems([patchOf(item, { data })]))
+  }
+
+  /** An item's title: a frame's, or one of its type's titles by key. */
+  titleOf(id: string, key: string | null = null): string {
+    const item = this.store.get(id)
+    if (!item) return ''
+    return key === null ? String(item.data.title ?? '') : (itemType(item.type).titleText?.(item, key) ?? '')
   }
 
   /** Where the title input goes on screen: the band above a frame. */
-  titleFrame(id: string): Rect | null {
+  titleFrame(id: string, key: string | null = null): Rect | null {
     const item = this.store.get(id)
-    return item ? this.view.rectToScreen(titleRect(item, this.view.zoom)) : null
+    if (!item) return null
+    if (key === null) return this.view.rectToScreen(titleRect(item, this.view.zoom))
+    // ponytail: the input is not turned with a rotated item; swimlanes never turn, grids seldom do.
+    const box = itemType(item.type).titles?.(item).find((t) => t.key === key)?.box
+    return box ? this.view.rectToScreen({ ...box, x: item.x + box.x, y: item.y + box.y }) : null
   }
 
   /** Puts the selection (two or more items, no frames) in a new group, selected. */
@@ -476,18 +504,25 @@ export class Engine {
   /** Hides an item's text on the canvas while the HTML editor shows it. */
   setEditing(id: string | null): void {
     this.renderer.editing = id
+    this.renderer.editingSlot = id ? this.slot : null
     this.requestRender(true)
   }
 
   /** Where the HTML text editor goes over an item, or null when it holds no text. */
   editorFrame(id: string): EditorFrame | null {
-    const item = this.store.get(id)
-    const text = item && itemType(item.type).textBox(item)
-    if (!item || !text) return null
-    const grow = !!itemType(item.type).autoHeight
+    const found = this.store.get(id)
+    if (!found) return null
+    const type = itemType(found.type)
+    const slot = this.slot
+    // A slot is edited as the item with the slot's text, in the slot's box.
+    const item = slot ? { ...found, data: { ...found.data, text: type.slotText?.(found, slot) } } : found
+    const text = slot ? type.slots?.(found, this.textFit()).find((s) => s.key === slot)?.box : type.textBox(found)
+    if (!text) return null
+    const grow = !!type.autoHeight
     const style = textItem(item).data.style
     const { size } = textLayout(textItem(item), text, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
     return {
+      initial: slot ? item.data.text : editedText(found),
       rect: this.view.rectToScreen(item), rotation: item.rotation, zoom: this.view.zoom, text, grow, size,
       valign: grow ? 'top' : valignOf(style), align: alignOf(style), family: familyOf(style, this.host.fontFamily),
     }
@@ -572,7 +607,10 @@ export class Engine {
     if (handle === 'from' || handle === 'to') this.gesture = { kind: 'end', key: handle, original: only }
     else if (handle === 'rotate') this.gesture = { kind: 'rotate', original: only }
     else if (handle) this.gesture = { kind: 'resize', handle, original: only }
-    else {
+    else if (this.dividerAt(board)) {
+      const { item, index } = this.dividerAt(board)!
+      this.gesture = { kind: 'divide', original: item, index }
+    } else {
       const hit = this.pick(this.itemAt(board))
       if (hit) {
         if (e.shiftKey) {
@@ -629,6 +667,9 @@ export class Engine {
         // Shift keeps the proportions.
         this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey || !!itemType(g.original.type).keepRatio) }))
         break
+      case 'divide':
+        this.store.set(this.fitHeight({ ...g.original, data: itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board)) }))
+        break
       case 'rotate':
         // Shift turns in steps of 15°.
         this.store.set({ ...g.original, rotation: rotation(g.original, board, e.shiftKey) })
@@ -661,9 +702,9 @@ export class Engine {
     const screen = this.local(e)
     const moved = !!this.downAt && Math.hypot(screen.x - this.downAt.x, screen.y - this.downAt.y) >= DRAG_THRESHOLD
 
-    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end') {
+    if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end' || g.kind === 'divide') {
       const originals = g.kind === 'move' ? g.originals : [g.original]
-      const fields = g.kind === 'move' ? ['x', 'y', 'data'] : g.kind === 'end' ? ['data'] : ['x', 'y', 'w', 'h', 'rotation']
+      const fields = g.kind === 'move' ? ['x', 'y', 'data'] : g.kind === 'end' ? ['data'] : g.kind === 'divide' ? ['data', 'h'] : ['x', 'y', 'w', 'h', 'rotation']
       const patches = originals.map((o) => ({ id: o.id, before: pick(o, fields), after: pick(this.store.get(o.id)!, fields) }))
       if (moved) {
         const commands: Command[] = [new PatchItems(patches)]
@@ -697,10 +738,17 @@ export class Engine {
     if (isLocked(hit)) return this.select([hit.id])
     if (itemType(hit.type).container === 'frame') {
       this.select([hit.id])
-      return this.host.onEditTitle(hit)
+      return this.host.onEditTitle(hit, null)
+    }
+    const board = this.view.toBoard(this.local(e))
+    const title = this.titleAt(hit, board)
+    if (title !== null) {
+      this.select([hit.id])
+      return this.host.onEditTitle(hit, title)
     }
     // A double click picks a group's member itself.
-    if (itemType(hit.type).textBox(hit)) this.editText(hit.id)
+    if (itemType(hit.type).slots) this.editText(hit.id, this.slotAt(hit, board))
+    else if (itemType(hit.type).textBox(hit)) this.editText(hit.id)
     else this.select([hit.id])
   }
 
@@ -843,7 +891,9 @@ export class Engine {
     const add = new AddItems([item])
     add.apply(this.store)
     // A new frame takes in the free items whose center is in it; a new item joins the frame it lands in.
-    const join = new PatchItems(itemType(item.type).container === 'frame' ? this.refill(item.id) : this.joins([item.id], new Set()))
+    // A swimlane also joins the frame it lands in.
+    const container = itemType(item.type).container
+    const join = new PatchItems([...(container !== 'frame' ? this.joins([item.id], new Set()) : []), ...(holdsArea(item) ? this.refill(item.id) : [])])
     join.apply(this.store)
     this.history.record(join.patches.length ? new Batch([add, join]) : add)
     this.changed()
@@ -895,30 +945,40 @@ export class Engine {
       if (!item || itemType(item.type).container === 'frame' || itemType(item.type).line) continue
       const parent = item.parent ? this.store.get(item.parent) : undefined
       if (parent && itemType(parent.type).container === 'group') continue
-      const frame = this.frameAt(center(this.store.box(id)!), skip)
+      // A swimlane lands only in a frame; the rest in the topmost frame or swimlane.
+      const frame = this.frameAt(center(this.store.box(id)!), skip, itemType(item.type).container === 'pool')
       if (frame?.id !== item.parent) patches.push(patchOf(item, { parent: frame?.id }))
     }
     return patches
   }
 
-  /** A frame's members after it changed size: free items whose center is in it join, members now outside leave. */
+  /**
+   * A frame's or swimlane's members after it changed size: items whose center is in it join (free ones; for a swimlane
+   * also those in a frame), members now outside leave (a swimlane's for the frame under them).
+   */
   private refill(id: string): ItemPatch[] {
     const frame = this.store.get(id)
     if (!frame) return []
-    const inside = (item: BoardItem) => contains(frame, { ...center(this.store.box(item.id)!), w: 0, h: 0 })
-    const leave = this.store.membersOf(id).filter((item) => !inside(item)).map((item) => patchOf(item, { parent: undefined }))
+    const pool = itemType(frame.type).container === 'pool'
+    const middle = (item: BoardItem) => center(this.store.box(item.id)!)
+    const inside = (item: BoardItem) => contains(frame, { ...middle(item), w: 0, h: 0 })
+    const free = (item: BoardItem) => !item.parent || (pool && itemType(this.store.get(item.parent)?.type ?? '').container === 'frame')
+    const leave = this.store
+      .membersOf(id)
+      .filter((item) => !inside(item))
+      .map((item) => patchOf(item, { parent: pool ? this.frameAt(middle(item), new Set([id]))?.id : undefined }))
     const join = this.store
       .inRect(frame)
-      .filter((item) => !item.parent && item.id !== id && itemType(item.type).container !== 'frame' && !itemType(item.type).line && inside(item))
+      .filter((item) => free(item) && item.id !== id && (pool ? !holdsArea(item) : itemType(item.type).container !== 'frame') && !itemType(item.type).line && inside(item))
       .map((item) => patchOf(item, { parent: id }))
     return [...leave, ...join]
   }
 
-  /** The topmost frame whose box holds a point. */
-  private frameAt(p: Point, skip: Set<string>): BoardItem | undefined {
+  /** The topmost frame or swimlane (only frames, when `framesOnly`) whose box holds a point. */
+  private frameAt(p: Point, skip: Set<string>, framesOnly = false): BoardItem | undefined {
     return this.store
       .inRect({ ...p, w: 0, h: 0 })
-      .filter((item) => itemType(item.type).container === 'frame' && !skip.has(item.id) && contains(item, { ...p, w: 0, h: 0 }))
+      .filter((item) => (framesOnly ? itemType(item.type).container === 'frame' : holdsArea(item)) && !skip.has(item.id) && contains(item, { ...p, w: 0, h: 0 }))
       .pop()
   }
 
@@ -1020,9 +1080,10 @@ export class Engine {
     return other && 'item' in other ? other.item : undefined
   }
 
-  private editText(id: string) {
+  private editText(id: string, slot: string | null = null) {
     const item = this.store.get(id)
     if (!item) return
+    this.slot = slot
     this.select([id])
     this.host.onEditText(item)
   }
@@ -1031,8 +1092,38 @@ export class Engine {
   private fitHeight(item: BoardItem): BoardItem {
     const type = itemType(item.type)
     if (!type.autoHeight) return item
-    const h = type.fitHeight ? type.fitHeight(item) : textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+    const h = type.fitHeight ? type.fitHeight(item, this.textFit()) : textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
     return h === item.h ? item : { ...item, h }
+  }
+
+  private textFit(): TextFit {
+    return { layout: this.renderer.layout, measure: this.renderer.measure, family: this.host.fontFamily }
+  }
+
+  /** The text part of an item under a board point: the slot it is in, or the nearest. */
+  private slotAt(item: BoardItem, p: Point): string | null {
+    const slots = itemType(item.type).slots?.(item, this.textFit()) ?? []
+    const local = toLocal(item, p)
+    const away = ({ box }: TextSlot) => Math.hypot(Math.max(box.x - local.x, 0, local.x - box.x - box.w), Math.max(box.y - local.y, 0, local.y - box.y - box.h))
+    return slots.length ? slots.reduce((a, b) => (away(b) < away(a) ? b : a)).key : null
+  }
+
+  /** The title of an item under a board point. */
+  private titleAt(item: BoardItem, p: Point): string | null {
+    const local = toLocal(item, p)
+    return itemType(item.type).titles?.(item).find(({ box }) => contains(box, { ...local, w: 0, h: 0 }))?.key ?? null
+  }
+
+  /** The line a drag moves under a board point, on the topmost item that has them. */
+  private dividerAt(p: Point): { item: BoardItem; index: number } | null {
+    const tolerance = 5 / this.view.zoom
+    const near = this.store.inRect({ x: p.x - tolerance, y: p.y - tolerance, w: tolerance * 2, h: tolerance * 2 })
+    for (let i = near.length - 1; i >= 0; i--) {
+      const divider = itemType(near[i].type).divider
+      const index = divider && !isLocked(near[i]) ? divider.at(near[i], toLocal(near[i], p), tolerance) : null
+      if (index !== null) return { item: near[i], index }
+    }
+    return null
   }
 
   /** The patches with the heights their text items now need. */
@@ -1104,7 +1195,9 @@ export class Engine {
     else if (screen) {
       const [only, ...rest] = this.selected()
       const handle = only && !rest.length && !isLocked(only) ? this.handleAt(only, screen) : null
+      const line = handle ? null : this.dividerAt(this.view.toBoard(screen))
       if (handle) cursor = CURSORS[handle]
+      else if (line) cursor = itemType(line.item.type).divider!.cursor(line.item)
       else if (this.hover) cursor = 'move'
     }
     this.container.style.cursor = cursor

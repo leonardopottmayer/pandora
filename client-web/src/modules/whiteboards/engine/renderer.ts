@@ -63,6 +63,8 @@ export class Renderer {
   height = 0
   /** The item the HTML editor shows meanwhile; drawn without its text. */
   editing: string | null = null
+  /** The text part being edited, when not the main text (a grid's cell). */
+  editingSlot: string | null = null
   /** The board's decoded images, when the host loads them. */
   images: (ImageSource & { clear(): void }) | null = null
   private dpr = 1
@@ -222,7 +224,7 @@ export class Renderer {
   }
 
   private drawItem(item: BoardItem, env: DrawEnv) {
-    drawItem(item.id === this.editing ? { ...item, data: { ...item.data, [textKeyOf(item)]: [] } } : item, env)
+    drawItem(item.id === this.editing ? { ...item, data: this.editingSlot ? itemType(item.type).withSlotText!(item, this.editingSlot, []) : { ...item.data, [textKeyOf(item)]: [] } } : item, env)
   }
 
   /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */

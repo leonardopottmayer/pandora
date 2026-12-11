@@ -4997,6 +4997,8 @@
       }
     },
     "tools": {
+      "grid": "Tabela",
+      "swimlane": "Raias",
       "code": "Código",
       "card": "Cartão de virar",
       "pen": "Caneta",
@@ -5011,6 +5013,14 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "header": "Primeira linha como cabeçalho",
+      "addRow": "Adicionar linha",
+      "removeRow": "Remover a última linha",
+      "addColumn": "Adicionar coluna",
+      "removeColumn": "Remover a última coluna",
+      "direction": "Girar as raias (linhas ↔ colunas)",
+      "addLane": "Adicionar raia",
+      "removeLane": "Remover a última raia",
       "backFill": "Verso",
       "language": "Linguagem",
       "plainText": "Texto simples",

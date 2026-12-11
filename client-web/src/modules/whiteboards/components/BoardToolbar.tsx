@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, InsertRowBelowOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 import type { ToolName } from '../engine/host'
 import type { CatalogShape } from '../hooks/useShapeCatalog'
@@ -17,6 +17,8 @@ const TOOLS: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'pen', key: 'P', icon: <EditOutlined /> },
   { tool: 'code', icon: <CodeOutlined /> },
   { tool: 'card', icon: <CreditCardOutlined /> },
+  { tool: 'grid', icon: <TableOutlined /> },
+  { tool: 'swimlane', icon: <InsertRowBelowOutlined /> },
 ]
 
 interface Props {

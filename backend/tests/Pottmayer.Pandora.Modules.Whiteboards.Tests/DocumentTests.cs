@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, code, connector, frame, group, icon, image, pen, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, code, connector, frame, grid, group, icon, image, pen, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -165,4 +165,30 @@ public sealed class DocumentTests
     [InlineData("card", """{"style":{"backFill":"plaid"}}""", "style.backFill must be a palette color")]
     public void Code_and_card_data_are_checked(string type, string data, string expected) =>
         Assert.Contains(expected, Problem(Doc(Box("a", type, data))));
+
+    [Fact]
+    public void Grids_and_swimlanes_are_valid() =>
+        Assert.Null(Problem(Doc(
+            Box("g", "grid", """{"title":"Plan","columns":[1,2],"header":true,"cells":[[{"text":[{"type":"paragraph","content":[{"text":"a"}]}]},{"fill":"yellow"}],[{},{}]],"style":{"fill":"white"}}"""),
+            Box("f", "frame", "{}"),
+            Box("s", "swimlane", """{"title":"Pool","direction":"vertical","lanes":[{"title":"A","size":1},{"title":"B","size":2}]}""", ",\"parent\":\"f\""),
+            Box("n", "sticky", "{}", ",\"parent\":\"s\""))));
+
+    [Theory]
+    [InlineData("grid", """{"columns":[1],"cells":[[{},{}]]}""", "data.cells[0] must be a row of 1 cells")]
+    [InlineData("grid", """{"columns":[0],"cells":[[{}]]}""", "data.columns must be 1 to 20 widths")]
+    [InlineData("grid", """{"columns":[1],"cells":[]}""", "data.cells must be 1 to 50 rows")]
+    [InlineData("grid", """{"columns":[1],"cells":[[{"color":"red"}]]}""", "data.cells[0][0]: a cell has no field color")]
+    [InlineData("grid", """{"columns":[1],"cells":[[{"fill":"plaid"}]]}""", "fill must be a palette color")]
+    [InlineData("swimlane", """{"lanes":[]}""", "data.lanes must be 1 to 20 lanes")]
+    [InlineData("swimlane", """{"lanes":[{"title":"A","size":0}]}""", "data.lanes[0] must be { title, size }")]
+    [InlineData("swimlane", """{"direction":"diagonal","lanes":[{"size":1}]}""", "data.direction must be horizontal or vertical")]
+    public void Grid_and_swimlane_data_are_checked(string type, string data, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("a", type, data))));
+
+    [Fact]
+    public void A_swimlane_sits_only_in_a_frame() =>
+        Assert.Contains("a swimlane can only sit in a frame", Problem(Doc(
+            Box("p", "swimlane", """{"lanes":[{"size":1}]}"""),
+            Box("q", "swimlane", """{"lanes":[{"size":1}]}""", ",\"parent\":\"p\""))));
 }

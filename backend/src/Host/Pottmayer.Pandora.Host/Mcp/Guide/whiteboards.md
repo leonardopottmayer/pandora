@@ -40,6 +40,8 @@ same format:
 | `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; style `stroke`, `strokeWidth` |
 | `code` | yes, its height follows its lines (30 + 20 per line + 12) | `code` (plain text, up to 20,000 characters), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml); style `lineNumbers` (true or false), `codeTheme` (auto: follows the board, dark) |
 | `card` | yes, 240×160 usual | a flip card: `text` (front), `back`, `flipped` (true shows the back); style `fill`, `backFill`, `fillOpacity`, `fontSize` (or auto), `font`, `align`, `valign` |
+| `grid` | yes; its height follows its rows (40 for the title + each row as tall as its tallest cell) | a table: `title` (optional), `columns` (1 to 20 widths, proportions), `cells` (1 to 50 rows, each with one cell per column; a cell is `{ text, fill }`, both optional), `header` (true tints the first row); style `fill`, `fillOpacity`, `fontSize`, `font`, `align` |
+| `swimlane` | yes, never rotated; 1200×600 usual | a pool: `title`, `direction` (horizontal: lanes are rows; vertical: columns), `lanes` (1 to 20 `{ title, size }`, sizes relative to each other); style `fill`, `fillOpacity`. Holds items like a frame (their `parent` is the swimlane); a swimlane itself can only sit in a frame |
 
 `whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.

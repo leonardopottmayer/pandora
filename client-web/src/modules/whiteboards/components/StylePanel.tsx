@@ -8,6 +8,14 @@ import {
   ArrowDownOutlined,
   ArrowUpOutlined,
   ColumnWidthOutlined,
+  DeleteColumnOutlined,
+  DeleteRowOutlined,
+  InsertRowAboveOutlined,
+  InsertRowBelowOutlined,
+  InsertRowRightOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  RotateRightOutlined,
   NumberOutlined,
   SwapOutlined,
   DeleteOutlined,
@@ -258,6 +266,29 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
             <Tooltip title={t('whiteboards.style.flip')}>
               <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.flip')} onClick={() => onStyle('flip', true)} />
             </Tooltip>
+          )}
+          {has('header') && (
+            <Tooltip title={t('whiteboards.style.header')}>
+              <Button type={values.header ? 'primary' : 'text'} size="small" icon={<InsertRowAboveOutlined />} aria-label={t('whiteboards.style.header')} aria-pressed={!!values.header} onClick={() => onStyle('header', !values.header)} />
+            </Tooltip>
+          )}
+          {(
+            [
+              ['addRow', <InsertRowBelowOutlined />],
+              ['removeRow', <DeleteRowOutlined />],
+              ['addColumn', <InsertRowRightOutlined />],
+              ['removeColumn', <DeleteColumnOutlined />],
+              ['direction', <RotateRightOutlined />],
+              ['addLane', <PlusOutlined />],
+              ['removeLane', <MinusOutlined />],
+            ] as const
+          ).map(
+            ([key, icon]) =>
+              has(key) && (
+                <Tooltip key={key} title={t(`whiteboards.style.${key}`)}>
+                  <Button type="text" size="small" icon={icon} aria-label={t(`whiteboards.style.${key}`)} onClick={() => onStyle(key, true)} />
+                </Tooltip>
+              ),
           )}
           {has('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
           {lockButton}

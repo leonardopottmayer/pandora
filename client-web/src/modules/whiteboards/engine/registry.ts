@@ -38,6 +38,19 @@ export interface ToolOptions {
   style?: { fill?: string; stroke?: string }
 }
 
+/** What laying text out needs. */
+export interface TextFit {
+  layout: TextLayoutCache
+  measure: Measure
+  family: string
+}
+
+/** A text part of an item: its key and its box in the item's frame. */
+export interface TextSlot {
+  key: string
+  box: Rect
+}
+
 /** One item type. The engine only goes through these; it never names a type. */
 export interface ItemTypeDefinition {
   type: string
@@ -70,8 +83,11 @@ export interface ItemTypeDefinition {
   stylesFor?(item: BoardItem): string[]
   /** Its sides keep their proportion when resized (an icon, an image). */
   keepRatio?: boolean
-  /** It holds items that name it as `parent`: a frame (an area, drawn under the rest) or a group (picked as one). */
-  container?: 'frame' | 'group'
+  /**
+   * It holds items that name it as `parent`: a frame (an area, drawn under the rest), a pool (a swimlane: drawn over
+   * frames, under the rest; it sits in a frame) or a group (picked as one).
+   */
+  container?: 'frame' | 'pool' | 'group'
   /** It is never turned: no rotate handle. */
   fixedRotation?: boolean
   /** Its fields after a move by (dx, dy), when moving is more than changing x and y (a connector's free ends). */
@@ -82,8 +98,24 @@ export interface ItemTypeDefinition {
   textKey?: string | ((item: BoardItem) => string)
   /** Its text is kept as a plain string (a code block's `code`), edited as rich text without marks. */
   plainText?: boolean
-  /** The height it needs, for an `autoHeight` type not laid out as text (a code block's lines). */
-  fitHeight?(item: BoardItem): number
+  /** The height it needs, for an `autoHeight` type not laid out as text (a code block's lines, a grid's rows). */
+  fitHeight?(item: BoardItem, fit: TextFit): number
+  /** Its text parts besides `data.text` (a grid's cells), in the item's frame; a double-click edits the one under it. */
+  slots?(item: BoardItem, fit: TextFit): TextSlot[]
+  slotText?(item: BoardItem, key: string): RichText | undefined
+  withSlotText?(item: BoardItem, key: string, text: RichText): ItemData
+  /** Its one-line titles (a swimlane's pool and lanes, a grid's title), in the item's frame, edited in a plain input. */
+  titles?(item: BoardItem): TextSlot[]
+  titleText?(item: BoardItem, key: string): string
+  withTitle?(item: BoardItem, key: string, title: string): ItemData
+  /** Lines a drag moves (a grid's columns, a swimlane's lanes): the one near a point, its cursor, the data it moves to. */
+  divider?: {
+    at(item: BoardItem, local: Point, tolerance: number): number | null
+    cursor(item: BoardItem): string
+    move(item: BoardItem, index: number, local: Point): ItemData
+  }
+  /** Changes the selection bar's buttons make, by key (a grid's rows, a swimlane's lanes); the key is in `styles`. */
+  commands?: Record<string, (item: BoardItem, value: unknown) => ItemData>
   /** The item as its text is laid out and edited: `data.text` and the text's style (a connector's label, small). */
   asText?(item: BoardItem): BoardItem
 }
@@ -102,7 +134,16 @@ export const stylesOf = (item: BoardItem): string[] => {
 }
 
 /** Frames are drawn, hit and ordered under everything else. */
-export const layerOf = (item: BoardItem): number => (itemType(item.type).container === 'frame' ? 0 : 1)
+export const layerOf = (item: BoardItem): number => {
+  const container = itemType(item.type).container
+  return container === 'frame' ? 0 : container === 'pool' ? 1 : 2
+}
+
+/** Frames and pools hold the items in their area. */
+export const holdsArea = (item: BoardItem): boolean => {
+  const container = itemType(item.type).container
+  return container === 'frame' || container === 'pool'
+}
 
 /** Where an item's text is kept. */
 export const textKeyOf = (item: BoardItem): string => {

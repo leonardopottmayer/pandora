@@ -4997,6 +4997,8 @@
       }
     },
     "tools": {
+      "grid": "Table",
+      "swimlane": "Swimlanes",
       "code": "Code",
       "card": "Flip card",
       "pen": "Pen",
@@ -5011,6 +5013,14 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "header": "First row as header",
+      "addRow": "Add row",
+      "removeRow": "Remove the last row",
+      "addColumn": "Add column",
+      "removeColumn": "Remove the last column",
+      "direction": "Turn the lanes (rows ↔ columns)",
+      "addLane": "Add lane",
+      "removeLane": "Remove the last lane",
       "backFill": "Back",
       "language": "Language",
       "plainText": "Plain text",

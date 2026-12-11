@@ -9,7 +9,7 @@ import { Engine, type EditorFrame } from '../engine/Engine'
 import type { EngineHost, EngineState } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardItem } from '../engine/model'
-import { editedText, itemType } from '../engine/registry'
+import { itemType } from '../engine/registry'
 import type { RichText } from '../engine/text'
 import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
@@ -29,7 +29,6 @@ import { BoardToolbar } from '../components/BoardToolbar'
 import { RichTextEditor } from '../components/text/RichTextEditor'
 import { FrameTitleInput } from '../components/FrameTitleInput'
 import type { Rect } from '../engine/geometry'
-import { frameTitle } from '../engine/items/frame'
 import { StylePanel, type PanelAction } from '../components/StylePanel'
 
 const PICTURE_EVERY = 60_000
@@ -66,7 +65,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const dark = useRef(isDark)
   const [state, setState] = useState<EngineState | null>(null)
   const [editing, setEditing] = useState<{ item: BoardItem; frame: EditorFrame; align: Align } | null>(null)
-  const [titling, setTitling] = useState<{ id: string; rect: Rect; title: string } | null>(null)
+  const [titling, setTitling] = useState<{ id: string; key: string | null; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [finding, setFinding] = useState(false)
@@ -133,9 +132,9 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
       loadImage,
       uploadImage: (file) => uploadImage(file, board.id),
       onImageError: (file) => message.error(t('whiteboards.images.uploadError', { name: file.name })),
-      onEditTitle: (item) => {
-        const rect = created.titleFrame(item.id)
-        if (rect) setTitling({ id: item.id, rect, title: frameTitle(item) })
+      onEditTitle: (item, key) => {
+        const rect = created.titleFrame(item.id, key)
+        if (rect) setTitling({ id: item.id, key, rect, title: created.titleOf(item.id, key) })
       },
     }
     const light: EngineHost = { ...host, color: (c) => boardColor(c, false) }
@@ -462,7 +461,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             initial={titling.title}
             onDone={(title) => {
               setTitling(null)
-              if (title !== null) e?.setTitle(titling.id, title)
+              if (title !== null) e?.setTitle(titling.id, title, titling.key)
               e?.focus()
             }}
           />
@@ -470,7 +469,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
         {editing && (
           <RichTextEditor
             frame={editing.frame}
-            initial={editedText(editing.item)}
+            initial={editing.frame.initial}
             plain={itemType(editing.item.type).plainText}
             align={editing.align}
             ink={inkOn(resolve, fillOf(editing.item))}
