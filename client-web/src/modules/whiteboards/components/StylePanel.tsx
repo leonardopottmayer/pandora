@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, Popover, Segmented, Select, Slider, Tooltip, theme } from 'antd'
 import {
+  ProfileOutlined,
   AlignCenterOutlined,
   AlignLeftOutlined,
   AlignRightOutlined,
@@ -269,6 +270,11 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
           {has('flip') && (
             <Tooltip title={t('whiteboards.style.flip')}>
               <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.flip')} onClick={() => onStyle('flip', true)} />
+            </Tooltip>
+          )}
+          {has('details') && (
+            <Tooltip title={t('whiteboards.db.open')}>
+              <Button type="text" size="small" icon={<ProfileOutlined />} aria-label={t('whiteboards.db.open')} onClick={() => onStyle('details', true)} />
             </Tooltip>
           )}
           {has('header') && (

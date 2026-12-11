@@ -1,5 +1,6 @@
 import type { BoardItem, ItemData } from '../model'
 import { newId } from '../model'
+import { patchOf, type ItemPatch } from '../commands'
 import { registerItemType, type ItemTypeDefinition, type TextSlot } from '../registry'
 import { familyOf, fontSizeOf } from '../textLayout'
 import { fillWith, inkOn } from './drawText'
@@ -222,7 +223,7 @@ export const dbTableType: ItemTypeDefinition = {
     const next = order[order.indexOf(key) + (way === 'back' ? -1 : 1)]
     return next ? { key: next } : null
   },
-  styles: ['fill', 'fontSize', 'font', 'addColumn', 'removeColumn'],
+  styles: ['fill', 'fontSize', 'font', 'addColumn', 'removeColumn', 'details'],
   autoHeight: true,
   fitHeight: (item) => HEADER + Math.max(1, columnsOf(item).length) * rowHeight(item),
   // ponytail: the bar removes the last column; the panel (T3) removes, moves and flags any column.
@@ -233,3 +234,51 @@ export const dbTableType: ItemTypeDefinition = {
 }
 
 export const registerDbTable = (): void => registerItemType(dbTableType)
+
+/** A connector's reference, when it has one. */
+export const referenceOf = (item: BoardItem): DbReference | null => {
+  const reference = item.data.reference as DbReference | undefined
+  return reference && Array.isArray(reference.columns) ? reference : null
+}
+
+/**
+ * What a reference's columns make of it: the parent end is "one" when every FK column is NOT NULL (else zero or one),
+ * the child end "one" when the FK columns are unique together (else many), and it is identifying when they are all
+ * in the child's primary key.
+ */
+export function referenceShape(reference: DbReference, child: BoardItem): { parentEnd: string; childEnd: string; identifying: boolean } {
+  const columns = columnsOf(child)
+  const fk = reference.columns.map((p) => columns.find((c) => c.id === p.from)).filter((c): c is DbColumn => !!c)
+  const ids = new Set(fk.map((c) => c.id))
+  const pk = columns.filter((c) => c.pk)
+  const uniques = (Array.isArray(child.data.uniques) ? child.data.uniques : []) as { columns?: string[] }[]
+  const sameSet = (list: string[]) => list.length === ids.size && list.every((id) => ids.has(id))
+  const unique =
+    (fk.length === 1 && !!fk[0].uk) || (pk.length > 0 && sameSet(pk.map((c) => c.id))) || uniques.some((u) => sameSet(u.columns ?? []))
+  return {
+    parentEnd: fk.length && fk.every((c) => c.nn || c.pk) ? 'er-one' : 'er-zero-one',
+    childEnd: unique ? 'er-zero-one' : 'er-zero-many',
+    identifying: fk.length > 0 && fk.every((c) => c.pk),
+  }
+}
+
+/**
+ * The references a change left naming columns that are gone: each loses those pairs, and one left with none is no
+ * longer a reference (its connector goes too), as the backend keeps them.
+ */
+export function brokenReferences(items: BoardItem[], find: (id: string) => BoardItem | undefined): { patches: ItemPatch[]; removed: BoardItem[] } {
+  const patches: ItemPatch[] = []
+  const removed: BoardItem[] = []
+  const ids = (id: unknown) => new Set(columnsOf(find(String(id)) ?? ({ data: {} } as BoardItem)).map((c) => c.id))
+  for (const item of items) {
+    const reference = referenceOf(item)
+    if (!reference) continue
+    const from = ids((item.data.from as { item?: string } | undefined)?.item)
+    const to = ids((item.data.to as { item?: string } | undefined)?.item)
+    const columns = reference.columns.filter((p) => from.has(p.from) && to.has(p.to))
+    if (columns.length === reference.columns.length) continue
+    if (!columns.length) removed.push(item)
+    else patches.push(patchOf(item, { data: { ...item.data, reference: { ...reference, columns } } }))
+  }
+  return { patches, removed }
+}

@@ -4770,6 +4770,65 @@
     }
   },
   "whiteboards": {
+    "db": {
+      "title": "Tabela",
+      "open": "Detalhes da tabela",
+      "reference": "Relacionamento",
+      "table": "Tabela",
+      "name": "Nome",
+      "schema": "Schema",
+      "comment": "Comentário",
+      "dialect": "Banco",
+      "columns": "Colunas",
+      "type": "Tipo",
+      "add": "Adicionar",
+      "remove": "Remover",
+      "up": "Subir",
+      "down": "Descer",
+      "more": "Default, check e comentário",
+      "default": "Default",
+      "check": "Check",
+      "uniques": "Chaves únicas",
+      "indexes": "Índices",
+      "checks": "Checks",
+      "constraintName": "Nome da constraint",
+      "expression": "Expressão",
+      "pairs": "Colunas (filha → pai)",
+      "childColumn": "Coluna da tabela filha",
+      "parentColumn": "Coluna da tabela pai",
+      "actions": "Ações",
+      "onDelete": "Ao excluir",
+      "onUpdate": "Ao atualizar",
+      "cardinality": "Cardinalidade",
+      "identifying": "identificador",
+      "nonIdentifying": "não identificador",
+      "flags": {
+        "pk": "PK",
+        "nn": "NN",
+        "uk": "UK",
+        "identity": "AI"
+      },
+      "dialects": {
+        "postgresql": "PostgreSQL",
+        "mysql": "MySQL",
+        "sqlserver": "SQL Server",
+        "oracle": "Oracle",
+        "sqlite": "SQLite"
+      },
+      "action": {
+        "no-action": "Nenhuma",
+        "restrict": "Restringir",
+        "cascade": "Cascata",
+        "set-null": "Definir nulo",
+        "set-default": "Definir default"
+      },
+      "ends": {
+        "er-one": "Exatamente um pai",
+        "er-zero-one": "Zero ou um pai",
+        "child-er-zero-one": "zero ou um filho",
+        "child-er-zero-many": "zero ou muitos filhos"
+      }
+    },
     "boards": {
       "subtitle": "Telas livres para ideias, fluxos e diagramas.",
       "new": "Novo quadro",

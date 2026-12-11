@@ -18,6 +18,7 @@ import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardHistoryEntryDto } from '../models'
 import { getVersion, loadImage, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { HistoryPanel } from '../components/HistoryPanel'
+import { DbPanel } from '../components/DbPanel'
 import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
@@ -69,6 +70,8 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [titling, setTitling] = useState<{ id: string; key: string | null; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
   const [historyOpen, setHistoryOpen] = useState(false)
+  // The database panel, open while one table or reference is selected.
+  const [details, setDetails] = useState(false)
   const [finding, setFinding] = useState(false)
   const [shortcuts, setShortcuts] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -281,6 +284,9 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   }, [editing])
 
   const e = engine.current
+  // The one table or reference the database panel shows; it closes when the selection is something else.
+  const picked = state?.selection.length === 1 ? live?.engine.item(state.selection[0]) : undefined
+  const detailed = picked && (picked.type === 'dbtable' || picked.data.reference) && !preview ? picked : undefined
   const showPanel = !!state?.selectionRect && state.selection.length > 0 && !state.busy && !editing && !titling && !preview
 
   function act(action: PanelAction) {
@@ -394,7 +400,11 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             count={state.selection.length}
             hasGroup={state.hasGroup}
             locked={state.locked}
-            onStyle={(key, value) => e?.setSelectionStyle(key, value)}
+            onStyle={(key, value) => {
+              if (key !== 'details') return e?.setSelectionStyle(key, value)
+              setHistoryOpen(false)
+              setDetails(true)
+            }}
             onArrange={(way) => {
               e?.arrange(way)
               e?.focus()
@@ -430,6 +440,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             }}
           />
         )}
+        {details && detailed && live && <DbPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} />}
         {historyOpen && (
           <HistoryPanel
             boardId={board.id}

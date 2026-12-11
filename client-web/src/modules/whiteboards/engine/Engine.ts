@@ -12,6 +12,7 @@ import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from 
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { balanceBoth, canBeNode, layoutOf, newNodePlace, rootOf, treeMoves, treeParentOf, TREE_LAYOUTS, type TreeLayout } from './tree'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
+import { brokenReferences } from './items/dbtable'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
 import { textLayout } from './items/drawText'
@@ -87,7 +88,7 @@ export class Engine {
   private readonly view = new Viewport()
   private readonly renderer: Renderer
   /** The board's settings and the items the engine cannot read (malformed), saved back as they came. */
-  private readonly board: Record<string, unknown> | undefined
+  private board: Record<string, unknown> | undefined
   private readonly kept: RawItem[]
   private selection = new Set<string>()
   private tool: ToolName = 'select'
@@ -612,6 +613,25 @@ export class Engine {
 
   item(id: string): BoardItem | undefined {
     return this.store.get(id)
+  }
+
+  /** Replaces an item's `data` (a side panel's edit), as one undo step. */
+  setData(id: string, data: ItemData): void {
+    const item = this.store.get(id)
+    if (!item || isLocked(item) || this.readOnly) return
+    this.run(new PatchItems(this.fitHeights([patchOf(item, { data })])))
+  }
+
+  /** One of the board's own settings (`board` in the document). */
+  setting(key: string): unknown {
+    return this.board?.[key]
+  }
+
+  /** Changes a board setting. ponytail: not an undo step; settings are few and set from a panel. */
+  setSetting(key: string, value: unknown): void {
+    if (this.readOnly) return
+    this.board = { ...this.board, [key]: value }
+    this.changed()
   }
 
   zoomTo(zoom: number): void {
@@ -1238,13 +1258,23 @@ export class Engine {
     this.changed()
   }
 
-  /** Records a command already applied, with the moves it made the trees take (one undo step). */
+  /**
+   * Records a command already applied, with what it made follow (one undo step): the moves the trees take, and the
+   * references that lost columns.
+   */
   private commit(command: Command): void {
+    const follow: Command[] = []
+    const { patches, removed } = brokenReferences(this.store.all(), (id) => this.store.get(id))
+    if (patches.length) follow.push(new PatchItems(patches))
+    if (removed.length) follow.push(new RemoveItems(removed))
+    follow.forEach((c) => c.apply(this.store))
     const moves = treeMoves(this.store)
-    if (!moves.length) return this.history.record(command)
-    const layout = new PatchItems(moves)
-    layout.apply(this.store)
-    this.history.record(new Batch([command, layout]))
+    if (moves.length) {
+      const layout = new PatchItems(moves)
+      layout.apply(this.store)
+      follow.push(layout)
+    }
+    this.history.record(follow.length ? new Batch([command, ...follow]) : command)
   }
 
   /** After a command, undo or redo: drop ids that left the board, redraw, tell the host. */

@@ -4770,6 +4770,65 @@
     }
   },
   "whiteboards": {
+    "db": {
+      "title": "Table",
+      "open": "Table details",
+      "reference": "Relationship",
+      "table": "Table",
+      "name": "Name",
+      "schema": "Schema",
+      "comment": "Comment",
+      "dialect": "Database",
+      "columns": "Columns",
+      "type": "Type",
+      "add": "Add",
+      "remove": "Remove",
+      "up": "Move up",
+      "down": "Move down",
+      "more": "Default, check and comment",
+      "default": "Default",
+      "check": "Check",
+      "uniques": "Unique keys",
+      "indexes": "Indexes",
+      "checks": "Checks",
+      "constraintName": "Constraint name",
+      "expression": "Expression",
+      "pairs": "Columns (child → parent)",
+      "childColumn": "Child table column",
+      "parentColumn": "Parent table column",
+      "actions": "Actions",
+      "onDelete": "On delete",
+      "onUpdate": "On update",
+      "cardinality": "Cardinality",
+      "identifying": "identifying",
+      "nonIdentifying": "non-identifying",
+      "flags": {
+        "pk": "PK",
+        "nn": "NN",
+        "uk": "UK",
+        "identity": "AI"
+      },
+      "dialects": {
+        "postgresql": "PostgreSQL",
+        "mysql": "MySQL",
+        "sqlserver": "SQL Server",
+        "oracle": "Oracle",
+        "sqlite": "SQLite"
+      },
+      "action": {
+        "no-action": "No action",
+        "restrict": "Restrict",
+        "cascade": "Cascade",
+        "set-null": "Set null",
+        "set-default": "Set default"
+      },
+      "ends": {
+        "er-one": "Exactly one parent",
+        "er-zero-one": "Zero or one parent",
+        "child-er-zero-one": "zero or one child",
+        "child-er-zero-many": "zero or many children"
+      }
+    },
     "boards": {
       "subtitle": "Free canvases for ideas, flows and diagrams.",
       "new": "New board",

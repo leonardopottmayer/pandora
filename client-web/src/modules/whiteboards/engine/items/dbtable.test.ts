@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BoardItem } from '../model'
-import { columnsOf, dbTableType, foreignKeysOf } from './dbtable'
+import { brokenReferences, columnsOf, dbTableType, foreignKeysOf, referenceShape } from './dbtable'
 
 const table = (columns: object[]): BoardItem =>
   ({ id: 't', type: 'dbtable', x: 0, y: 0, w: 280, h: 82, rotation: 0, z: 1, data: { name: 'order', columns } }) as BoardItem
@@ -28,5 +28,23 @@ describe('dbtable', () => {
   it('reads foreign keys from the references', () => {
     const link = { id: 'r', type: 'connector', z: 2, data: { from: { item: 't' }, to: { item: 'p' }, reference: { columns: [{ from: 'b', to: 'x' }] } } } as unknown as BoardItem
     expect([...foreignKeysOf([item, link]).get('t')!]).toEqual(['b'])
+  })
+
+  it('works out the ends from the FK columns', () => {
+    const ref = { columns: [{ from: 'b', to: 'x' }] }
+    expect(referenceShape(ref, item)).toEqual({ parentEnd: 'er-zero-one', childEnd: 'er-zero-many', identifying: false })
+    const strict = table([{ id: 'a', name: 'id', pk: true }, { id: 'b', name: 'customer_id', nn: true, uk: true }])
+    expect(referenceShape(ref, strict)).toEqual({ parentEnd: 'er-one', childEnd: 'er-zero-one', identifying: false })
+    const line = table([{ id: 'a', name: 'order_id', pk: true }, { id: 'b', name: 'product_id', pk: true }])
+    expect(referenceShape(ref, line)).toMatchObject({ parentEnd: 'er-one', childEnd: 'er-zero-many', identifying: true })
+  })
+
+  it('drops pairs of removed columns, and a reference left with none', () => {
+    const parent = { ...table([{ id: 'x', name: 'id' }]), id: 'p' }
+    const link = (pairs: object[]) => ({ id: 'r', type: 'connector', z: 2, data: { from: { item: 't' }, to: { item: 'p' }, reference: { columns: pairs } } }) as unknown as BoardItem
+    const find = (id: string) => ({ t: item, p: parent })[id]
+    expect(brokenReferences([link([{ from: 'b', to: 'x' }])], find)).toEqual({ patches: [], removed: [] })
+    expect(brokenReferences([link([{ from: 'b', to: 'x' }, { from: 'gone', to: 'x' }])], find).patches[0].after.data!.reference).toEqual({ columns: [{ from: 'b', to: 'x' }] })
+    expect(brokenReferences([link([{ from: 'gone', to: 'x' }])], find).removed).toHaveLength(1)
   })
 })
