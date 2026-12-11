@@ -1,0 +1,40 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/data-model.md)
+
+# Data model
+
+Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
+
+| Table | What |
+|---|---|
+| `wbd001_board` | A board: `user_id`, `name`, `item_count`, `archived_at`, `created_at`, `updated_at`. |
+| `wbd002_board_content` | Its document (`document` jsonb) and `version`, one row per board. |
+| `wbd003_board_picture` | The last picture: its file (`storage_backend`, `storage_key`), the `document_version` it shows and the board area it covers (`x`, `y`, `w`, `h`), `taken_at`. |
+| `wbd004_user_template` | A template the user saved: `name` and `document`. |
+| `wbd005_image` | An uploaded image: `name`, `content_type`, `size_bytes`, `width`, `height`, its file and its preview's file; `board_id` only records where it came from. |
+| `wbd006_file_blob` | The module's file storage: the bytes of images, previews and pictures. |
+| `wbd007_board_version` | An earlier state: `number`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from`, `name`, `item_count`, `document`. |
+| `wbd008_pack` | A pack: `key`, `owner_user_id` (null for a system pack), `name`, `description`, `access` (`free`, `granted`), `revision`, `status` (`active`, `retired`). |
+| `wbd009_pack_item` | A pack's item: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb). |
+| `wbd010_pack_grant` | Who may use a granted pack: `source` (`admin`, `purchase`), `granted_at`, `expires_at`. No pack is granted today. |
+
+## The document
+
+```json
+{
+  "version": 1,
+  "board": { "background": "none" },
+  "items": [
+    { "id": "a1b2c3d4e5f6", "type": "sticky", "z": 1, "x": 0, "y": 0, "w": 200, "h": 200, "rotation": 0,
+      "data": { "text": [{ "type": "paragraph", "content": [{ "text": "Ideas" }] }], "style": { "fill": "yellow" } } },
+    { "id": "f6e5d4c3b2a1", "type": "connector", "z": 2,
+      "data": { "from": { "item": "a1b2c3d4e5f6", "anchor": "auto" }, "to": { "x": 400, "y": 100 } } }
+  ]
+}
+```
+
+- Ids are 12 letters and digits. `z` is unique enough to order; frames and swimlanes draw under other items.
+- Common fields: `id`, `type`, `z`, `parent` (a frame, swimlane or group holding it), `locked`, `tree`; `x`, `y`,
+  `w`, `h`, `rotation` for the types with a box. Everything else goes in `data` (see the
+  [item types](overview.md#item-types)); unknown fields are refused.
+- Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, with
+  sub-items in `children`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.

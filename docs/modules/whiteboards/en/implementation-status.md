@@ -1,0 +1,28 @@
+[← Whiteboards](../README.md) · [Português](../pt-BR/implementation-status.md)
+
+# Implementation status
+
+The module was first built in [Whiteboards](../../../projects/2026-12-06-whiteboards/README.md) (Q1–Q7) and
+Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild` (2026-12-11) with a cleaner document
+(type fields in `data`), packs instead of hard-coded shape libraries, and the engine split into pieces.
+
+## Built
+
+| Piece | What |
+|---|---|
+| Backend | Database (`wbd001`–`wbd010`); domain and persistence; the document format (`IBoardItemType` per type); system packs synced at startup; board commands and endpoints; history and picture; templates and images; packs API; 21 MCP tools; the picture cut to a frame. |
+| Web 1–2 | Board list, new board, the minimal editor (canvas, select, move, resize, rotate, undo, autosave, picture). |
+| Web 3–5 | Rich text (TipTap), shapes from the packs, connectors. |
+| Web 6–8 | Frames, groups, layer order, clipboard; the style bar, history panel and template gallery; find, present mode, minimap, export (PNG, SVG, PDF) and shortcuts. |
+| Web 9–12 | Pen, icons and images; code blocks and flip cards; tables and swimlanes; trees and mind maps. |
+
+## Left
+
+- **Board settings in the web:** the document takes `board.background`, `view` and `lineJumps`, but the rebuilt web
+  draws none of them; an MCP tool to set them waits until it does.
+- **An align tool for agents:** agents align by setting `x`/`y` with `whiteboards_update_items`.
+- **Pack grants:** the tables are there; the admin screens wait for a pack that is not free. User packs have no upload
+  yet.
+- **Trees:** a branch line is drawn with its child node, so it is missing while only the parent is in view; there is
+  no toolbar tool for a mind map (Tab on a sticky, shape or text starts one).
+- **Diagrams from code** (Mermaid's syntax) stay postponed.

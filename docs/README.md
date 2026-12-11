@@ -33,6 +33,7 @@ organized by module plus a few cross-cutting concerns.
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
   | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
   | [Projects](modules/projects/README.md) | Built (items, workflows, boards, sprints, queries, reports and dashboards, Assistant, MCP) | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
+  | [Whiteboards](modules/whiteboards/README.md) | Built (rebuild: boards, 13 item types, packs, history, picture, MCP); board settings not drawn yet | Our own whiteboard: stickies, shapes, connectors, frames, code, tables, swimlanes, mind maps; edited in the browser and through MCP |
 
 - **A cross-cutting decision** that no single module owns:
   - [Messaging architecture](architecture/en/messaging.md) — the in-process outbox, why there is no broker, idempotency, what does *not* go through the bus.

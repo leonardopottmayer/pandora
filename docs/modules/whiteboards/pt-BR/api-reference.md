@@ -1,0 +1,46 @@
+[← Quadros](README.md) · [English](../en/api-reference.md)
+
+# Referência da API
+
+## REST
+
+Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
+
+| Método | Rota | O quê | Permissão |
+|---|---|---|---|
+| GET | `/boards` | Os quadros do usuário (`archived` para os arquivados). | `boards.read` |
+| POST | `/boards` | Cria um quadro, vazio ou de um template. | `boards.create` |
+| GET | `/boards/{id}` | Um quadro com o documento e a versão. | `boards.read` |
+| PUT | `/boards/{id}` | Renomeia. | `boards.update` |
+| POST | `/boards/{id}/archive`, `/unarchive` | Arquiva, desarquiva. | `boards.update` |
+| DELETE | `/boards/{id}` | Exclui o quadro, o histórico e a foto. | `boards.delete` |
+| PUT | `/boards/{id}/content` | Salva o documento com a versão lida; uma versão mais nova responde conflito. | `boards.update` |
+| GET | `/boards/{id}/versions` | O histórico, mais novo primeiro, de 100 em 100. | `boards.read` |
+| GET | `/boards/{id}/versions/{number}` | Uma versão com o documento. | `boards.read` |
+| POST | `/boards/{id}/versions` | Guarda o estado atual como versão nomeada. | `boards.update` |
+| PATCH | `/boards/{id}/versions/{number}` | Renomeia uma versão. | `boards.update` |
+| POST | `/boards/{id}/versions/{number}/restore` | Restaura uma versão (o estado atual é guardado antes). | `boards.update` |
+| PUT | `/boards/{id}/picture` | Envia a foto do quadro (PNG de até 2048 px por lado e 5 MB) e a área que cobre. | `boards.update` |
+| GET | `/boards/{id}/picture` | A última foto. | `boards.read` |
+| POST | `/boards/{id}/save-as-template` | Salva o quadro como template. | `templates.create` |
+| GET | `/templates` | Os templates do usuário. | `templates.read` |
+| PUT | `/templates/{id}` | Renomeia um template. | `templates.update` |
+| DELETE | `/templates/{id}` | Exclui um template. | `templates.delete` |
+| POST | `/images` | Envia uma imagem (até 20 MB). | `boards.update` |
+| GET | `/images/{id}`, `/images/{id}/preview` | Uma imagem, ou a prévia dela. | `boards.read` |
+| GET | `/packs` | Os pacotes que o usuário pode usar. | `packs.read` |
+| GET | `/packs/{id}/items` | As formas, ícones e templates de um pacote. | `packs.read` |
+
+## Tools MCP
+
+Agentes leem o tópico do guia `whiteboards` (`pandora_guide("whiteboards")`) antes de alterar um quadro.
+
+| Tool | O quê |
+|---|---|
+| `whiteboards_list_boards`, `_get_board` | Os quadros; um quadro com o documento inteiro. |
+| `whiteboards_create_board`, `_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | Ciclo de vida do quadro. |
+| `whiteboards_add_items`, `_update_items`, `_delete_items` | Edição de itens no formato do documento; o estado anterior vira uma versão `agent` (no máximo uma por minuto). |
+| `whiteboards_list_versions`, `_get_version`, `_save_version`, `_restore_version` | O histórico. |
+| `whiteboards_get_board_picture` | A última foto, como imagem; com `frame`, recortada naquela moldura. |
+| `whiteboards_list_templates`, `_save_as_template`, `_rename_template`, `_delete_template` | Templates. |
+| `whiteboards_list_packs`, `_list_pack_items` | Pacotes e suas formas e ícones, para citá-los pela chave. |

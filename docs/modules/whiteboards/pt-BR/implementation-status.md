@@ -1,0 +1,29 @@
+[← Quadros](README.md) · [English](../en/implementation-status.md)
+
+# Status da implementação
+
+O módulo foi construído primeiro em [Whiteboards](../../../projects/2026-12-06-whiteboards/README.md) (Q1–Q7) e no
+Quadros 2 (W1–W9), e depois reconstruído do zero na `feat/whiteboards-rebuild` (2026-12-11), com um documento mais
+limpo (campos do tipo em `data`), pacotes no lugar de bibliotecas de formas fixas no código e o motor dividido em
+partes.
+
+## Construído
+
+| Peça | O quê |
+|---|---|
+| Backend | Banco (`wbd001`–`wbd010`); domínio e persistência; o formato do documento (um `IBoardItemType` por tipo); pacotes do sistema sincronizados na inicialização; commands e endpoints de quadros; histórico e foto; templates e imagens; API dos pacotes; 21 tools MCP; a foto recortada numa moldura. |
+| Web 1–2 | Lista de quadros, novo quadro, o editor mínimo (canvas, selecionar, mover, redimensionar, girar, desfazer, salvamento automático, foto). |
+| Web 3–5 | Texto rico (TipTap), formas dos pacotes, conectores. |
+| Web 6–8 | Molduras, grupos, ordem das camadas, área de transferência; a barra de estilo, o painel de histórico e a galeria de templates; busca, modo apresentação, minimapa, exportação (PNG, SVG, PDF) e atalhos. |
+| Web 9–12 | Caneta, ícones e imagens; blocos de código e cartões que viram; tabelas e raias; árvores e mapas mentais. |
+
+## Falta
+
+- **Configurações do quadro no web:** o documento aceita `board.background`, `view` e `lineJumps`, mas o web
+  reconstruído não desenha nenhuma; a tool MCP para mudá-las espera até ele desenhar.
+- **Uma tool de alinhar para agentes:** os agentes alinham mudando `x`/`y` com `whiteboards_update_items`.
+- **Concessão de pacotes:** as tabelas existem; as telas do admin esperam um pacote que não seja gratuito. Pacotes do
+  usuário ainda não têm envio.
+- **Árvores:** a linha de um galho é desenhada junto com o nó filho, então some enquanto só o pai está à vista; não há
+  ferramenta de mapa mental na barra (Tab num post-it, forma ou texto começa um).
+- **Diagramas a partir de código** (sintaxe do Mermaid) seguem adiados.
