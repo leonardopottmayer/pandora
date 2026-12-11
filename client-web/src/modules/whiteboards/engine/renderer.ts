@@ -25,6 +25,8 @@ export interface OverlayState {
   sizing: BoardItem | null
   /** A connector being drawn: from where it starts to the pointer, in board units. */
   drawing: Point[] | null
+  /** The find match shown, outlined thicker. */
+  found: BoardItem | null
 }
 
 /** Draws an item in its place: the context is moved and turned into the item's frame first. */
@@ -113,6 +115,10 @@ export class Renderer {
     if (state.hover && !state.selected.some((s) => s.id === state.hover!.id)) {
       ctx.lineWidth = 1
       this.outline(ctx, view, state.hover)
+    }
+    if (state.found) {
+      ctx.lineWidth = 3
+      this.outline(ctx, view, state.found)
     }
     ctx.lineWidth = 1.5
     state.selected.forEach((item) => this.outline(ctx, view, item))

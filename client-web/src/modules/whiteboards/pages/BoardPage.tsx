@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, EllipsisOutlined, HistoryOutlined, RedoOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { Engine, type EditorFrame } from '../engine/Engine'
@@ -20,6 +20,10 @@ import { HistoryPanel } from '../components/HistoryPanel'
 import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
+import { ExportDialog } from '../components/ExportDialog'
+import { FindBar } from '../components/FindBar'
+import { PresentOverlay } from '../components/PresentOverlay'
+import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
 import { RichTextEditor } from '../components/text/RichTextEditor'
@@ -47,6 +51,7 @@ export function BoardPage() {
 }
 
 const noop = () => {}
+const MINIMAP_KEY = 'whiteboards.minimap'
 
 function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Promise<void> }) {
   const { t, i18n } = useTranslation()
@@ -64,6 +69,14 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [titling, setTitling] = useState<{ id: string; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [finding, setFinding] = useState(false)
+  const [shortcuts, setShortcuts] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [presenting, setPresenting] = useState<string[] | null>(null)
+  const [minimap, setMinimap] = useState(() => localStorage.getItem(MINIMAP_KEY) !== 'off')
+  const stage = useRef<HTMLDivElement>(null)
+  // The engine and its light-theme host once created, for what renders with them (find, present, export).
+  const [live, setLive] = useState<{ engine: Engine; light: EngineHost } | null>(null)
   const [preview, setPreview] = useState<{ entry: BoardHistoryEntryDto; document: BoardDocument } | null>(null)
 
   // The picture the web keeps of the board (its thumbnail, what an agent sees): in the light theme, taken when idle
@@ -115,19 +128,68 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
         created.setEditing(item.id)
         setEditing({ item, frame, align: frame.align })
       },
+      onFind: () => setFinding(true),
+      onShortcuts: () => setShortcuts(true),
       onEditTitle: (item) => {
         const rect = created.titleFrame(item.id)
         if (rect) setTitling({ id: item.id, rect, title: frameTitle(item) })
       },
     }
-    lightHost.current = { ...host, color: (c) => boardColor(c, false) }
+    const light: EngineHost = { ...host, color: (c) => boardColor(c, false) }
+    lightHost.current = light
     const created = new Engine(container.current!, host, board.document)
     engine.current = created
+    setLive({ engine: created, light })
     created.focus()
     return () => created.destroy()
     // The engine lives as long as the board is open; the board's key remounts this for another board.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    engine.current?.setMinimap(minimap && !presenting)
+    localStorage.setItem(MINIMAP_KEY, minimap ? 'on' : 'off')
+  }, [minimap, presenting])
+
+  // Present mode lives as long as full screen does: Esc or the browser's own exit end both.
+  useEffect(() => {
+    if (!presenting) return
+    const onFullscreen = () => !document.fullscreenElement && setPresenting(null)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => document.removeEventListener('fullscreenchange', onFullscreen)
+  }, [presenting])
+
+  function present() {
+    const ids = engine.current?.frames().map((f) => f.id) ?? []
+    if (!ids.length) return void message.info(t('whiteboards.present.noFrames'))
+    engine.current!.select([])
+    setPresenting(ids)
+    void stage.current?.requestFullscreen?.().catch(() => {})
+  }
+
+  function stopPresenting() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    setPresenting(null)
+    engine.current?.fit()
+    engine.current?.focus()
+  }
+
+  // Ctrl+Shift+E exports, Ctrl+Enter presents; not while typing in a field or the text editor.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName))
+      if (typing || presenting || !(e.ctrlKey || e.metaKey)) return
+      if (e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault()
+        setExporting(true)
+      } else if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault()
+        present()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   useEffect(() => {
     dark.current = isDark
@@ -250,6 +312,12 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           <Tooltip title={t('whiteboards.board.redo')}>
             <Button type="text" icon={<RedoOutlined />} aria-label={t('whiteboards.board.redo')} disabled={!state?.canRedo} onClick={() => e?.redo()} />
           </Tooltip>
+          <Tooltip title={t('whiteboards.present.start')}>
+            <Button type="text" icon={<PlayCircleOutlined />} aria-label={t('whiteboards.present.start')} onClick={present} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.find.title')}>
+            <Button type={finding ? 'primary' : 'text'} icon={<SearchOutlined />} aria-label={t('whiteboards.find.title')} aria-pressed={finding} onClick={() => setFinding((on) => !on)} />
+          </Tooltip>
           <Tooltip title={t('whiteboards.history.title')}>
             <Button type={historyOpen ? 'primary' : 'text'} icon={<HistoryOutlined />} aria-label={t('whiteboards.history.title')} aria-pressed={historyOpen} onClick={toggleHistory} />
           </Tooltip>
@@ -270,7 +338,13 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           <Dropdown
             trigger={['click']}
             placement="bottomRight"
-            menu={{ items: [{ key: 'template', label: t('whiteboards.templates.saveAs'), onClick: () => setTemplating(true) }] }}
+            menu={{
+              items: [
+                { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
+                { key: 'template', label: t('whiteboards.templates.saveAs'), onClick: () => setTemplating(true) },
+                { key: 'shortcuts', label: t('whiteboards.shortcuts.title'), extra: '?', onClick: () => setShortcuts(true) },
+              ],
+            }}
           >
             <Button type="text" icon={<EllipsisOutlined />} aria-label={t('whiteboards.board.more')} />
           </Dropdown>
@@ -284,20 +358,22 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           action={<Button size="small" onClick={() => window.location.reload()}>{t('whiteboards.board.reload')}</Button>}
         />
       )}
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
         <div ref={container} className="absolute inset-0" aria-label={t('whiteboards.board.canvas')} role="application" />
-        <BoardToolbar
-          tool={state?.tool ?? 'select'}
-          shape={state?.shape ?? 'basic.rectangle'}
-          onTool={(tool) => {
-            e?.setTool(tool)
-            e?.focus()
-          }}
-          onShape={(shape) => {
-            e?.setTool('shape', { shape: shape.name, size: shape.size, style: shape.style })
-            e?.focus()
-          }}
-        />
+        {!presenting && (
+          <BoardToolbar
+            tool={state?.tool ?? 'select'}
+            shape={state?.shape ?? 'basic.rectangle'}
+            onTool={(tool) => {
+              e?.setTool(tool)
+              e?.focus()
+            }}
+            onShape={(shape) => {
+              e?.setTool('shape', { shape: shape.name, size: shape.size, style: shape.style })
+              e?.focus()
+            }}
+          />
+        )}
         {showPanel && (
           <StylePanel
             rect={state.selectionRect!}
@@ -315,6 +391,21 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             onAction={act}
           />
         )}
+        {!presenting && (
+          <Tooltip title={t(minimap ? 'whiteboards.board.hideMinimap' : 'whiteboards.board.showMinimap')} placement="left">
+            <Button
+              // Left of the assistant's floating button, which sits in the corner.
+              className="!absolute bottom-4 right-[84px] z-10"
+              icon={<CompassOutlined />}
+              type={minimap ? 'primary' : 'default'}
+              aria-label={t(minimap ? 'whiteboards.board.hideMinimap' : 'whiteboards.board.showMinimap')}
+              aria-pressed={minimap}
+              onClick={() => setMinimap((on) => !on)}
+            />
+          </Tooltip>
+        )}
+        {finding && live && <FindBar engine={live.engine} right={historyOpen ? 352 : 16} onClose={() => setFinding(false)} />}
+        {presenting && live && <PresentOverlay engine={live.engine} frames={presenting} onExit={stopPresenting} />}
         {preview && (
           <VersionPreview
             host={readOnlyHost}
@@ -338,6 +429,14 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             onClose={toggleHistory}
           />
         )}
+        <ExportDialog open={exporting} engine={live?.engine ?? null} host={live?.light ?? null} boardName={name} onClose={() => {
+          setExporting(false)
+          e?.focus()
+        }} />
+        <ShortcutsDialog open={shortcuts} onClose={() => {
+          setShortcuts(false)
+          e?.focus()
+        }} />
         <BoardNameModal
           open={templating}
           title={t('whiteboards.templates.saveAs')}

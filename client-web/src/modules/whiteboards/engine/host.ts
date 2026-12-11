@@ -38,4 +38,7 @@ export interface EngineHost {
   onEditText(item: BoardItem): void
   /** The user asked to rename a frame: the host opens an input over {@link Engine.titleFrame}. */
   onEditTitle(item: BoardItem): void
+  /** Ctrl+F and ? on the board: the host opens its find bar or its shortcuts list (an editor's host only). */
+  onFind?(): void
+  onShortcuts?(): void
 }

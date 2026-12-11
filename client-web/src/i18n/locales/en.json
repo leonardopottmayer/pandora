@@ -4809,6 +4809,8 @@
       "deleteError": "Could not delete the template."
     },
     "board": {
+      "showMinimap": "Show the minimap",
+      "hideMinimap": "Hide the minimap",
       "more": "More actions",
       "back": "Back to boards",
       "notFound": "Board not found.",
@@ -5104,6 +5106,67 @@
       "restoreError": "The version could not be restored.",
       "loadError": "The version could not be opened.",
       "saveError": "The version could not be saved."
+    },
+    "find": {
+      "title": "Find (Ctrl+F)",
+      "placeholder": "Find on the board",
+      "count": "{{at}} of {{total}}",
+      "none": "No results",
+      "previous": "Previous (Shift+Enter)",
+      "next": "Next (Enter)"
+    },
+    "present": {
+      "title": "Presenting",
+      "start": "Present (Ctrl+Enter)",
+      "noFrames": "Add frames to present them, one per slide."
+    },
+    "export": {
+      "title": "Export",
+      "export": "Export",
+      "what": "What",
+      "board": "Whole board",
+      "frame": "Selected frame",
+      "selection": "Selection",
+      "format": "Format",
+      "pdfFrames": "One page per frame, in presenting order (the whole board when it has none).",
+      "scale": "Scale",
+      "transparent": "Transparent background",
+      "empty": "Nothing to export.",
+      "error": "Could not export the board."
+    },
+    "shortcuts": {
+      "select": "Select tool",
+      "sticky": "Sticky note",
+      "text": "Text",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond",
+      "connector": "Connector",
+      "frame": "Frame",
+      "copy": "Copy",
+      "cut": "Cut",
+      "paste": "Paste",
+      "duplicate": "Duplicate",
+      "group": "Group",
+      "ungroup": "Ungroup",
+      "lock": "Lock or unlock",
+      "forward": "Bring forward",
+      "backward": "Send backward",
+      "front": "Bring to front",
+      "back": "Send to back",
+      "undo": "Undo",
+      "redo": "Redo",
+      "selectAll": "Select all",
+      "delete": "Delete",
+      "edit": "Edit text",
+      "nudge": "Nudge (Shift: 10 units)",
+      "pan": "Hold and drag to pan",
+      "zoom": "Zoom in, out, 100%, fit",
+      "export": "Export",
+      "present": "Present the frames",
+      "help": "This list",
+      "title": "Keyboard shortcuts",
+      "find": "Find on the board"
     }
   }
 }

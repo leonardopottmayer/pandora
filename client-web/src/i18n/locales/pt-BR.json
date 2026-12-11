@@ -4809,6 +4809,8 @@
       "deleteError": "Não foi possível excluir o modelo."
     },
     "board": {
+      "showMinimap": "Mostrar o minimapa",
+      "hideMinimap": "Esconder o minimapa",
       "more": "Mais ações",
       "back": "Voltar aos quadros",
       "notFound": "Quadro não encontrado.",
@@ -5104,6 +5106,67 @@
       "restoreError": "Não foi possível restaurar a versão.",
       "loadError": "Não foi possível abrir a versão.",
       "saveError": "Não foi possível salvar a versão."
+    },
+    "find": {
+      "title": "Buscar (Ctrl+F)",
+      "placeholder": "Buscar no quadro",
+      "count": "{{at}} de {{total}}",
+      "none": "Nada encontrado",
+      "previous": "Anterior (Shift+Enter)",
+      "next": "Próximo (Enter)"
+    },
+    "present": {
+      "title": "Apresentando",
+      "start": "Apresentar (Ctrl+Enter)",
+      "noFrames": "Adicione molduras para apresentá-las, uma por slide."
+    },
+    "export": {
+      "title": "Exportar",
+      "export": "Exportar",
+      "what": "O quê",
+      "board": "Quadro inteiro",
+      "frame": "Moldura selecionada",
+      "selection": "Seleção",
+      "format": "Formato",
+      "pdfFrames": "Uma página por moldura, na ordem de apresentação (o quadro inteiro quando não há molduras).",
+      "scale": "Escala",
+      "transparent": "Fundo transparente",
+      "empty": "Nada para exportar.",
+      "error": "Não foi possível exportar o quadro."
+    },
+    "shortcuts": {
+      "select": "Ferramenta de seleção",
+      "sticky": "Nota adesiva",
+      "text": "Texto",
+      "rectangle": "Retângulo",
+      "ellipse": "Elipse",
+      "diamond": "Losango",
+      "connector": "Conector",
+      "frame": "Moldura",
+      "copy": "Copiar",
+      "cut": "Recortar",
+      "paste": "Colar",
+      "duplicate": "Duplicar",
+      "group": "Agrupar",
+      "ungroup": "Desagrupar",
+      "lock": "Travar ou destravar",
+      "forward": "Avançar um nível",
+      "backward": "Recuar um nível",
+      "front": "Trazer para frente",
+      "back": "Enviar para trás",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "selectAll": "Selecionar tudo",
+      "delete": "Excluir",
+      "edit": "Editar texto",
+      "nudge": "Mover um pouco (Shift: 10 unidades)",
+      "pan": "Segure e arraste para mover o quadro",
+      "zoom": "Aproximar, afastar, 100%, ajustar",
+      "export": "Exportar",
+      "present": "Apresentar as molduras",
+      "help": "Esta lista",
+      "title": "Atalhos de teclado",
+      "find": "Buscar no quadro"
     }
   }
 }

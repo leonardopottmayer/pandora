@@ -1,4 +1,9 @@
 import { registerBuiltins } from './builtins'
+import { exportRegion, type ExportSource } from './export/export'
+import { Minimap } from './minimap'
+import { frameView, presentOrder } from './present'
+import { toolShortcut } from './shortcuts'
+import { plainText } from './text'
 import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from './arrange'
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
@@ -55,9 +60,6 @@ const DRAG_THRESHOLD = 3
 const PASTE_OFFSET = 20
 const NUDGE = 1
 const NUDGE_FAR = 10
-const TOOL_KEYS: Record<string, [ToolName, string?]> = {
-  v: ['select'], n: ['sticky'], t: ['text'], c: ['connector'], f: ['frame'], r: ['shape', 'basic.rectangle'], o: ['shape', 'basic.ellipse'], d: ['shape', 'basic.diamond'],
-}
 const CURSORS: Record<HandleName, string> = {
   nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize',
   n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', rotate: 'grab', from: 'crosshair', to: 'crosshair',
@@ -93,6 +95,9 @@ export class Engine {
   private readonly container: HTMLElement
   private readonly host: EngineHost
 
+  private minimap: Minimap | null = null
+  /** The find match outlined on the board. */
+  private found: string | null = null
   /** Shows the board without changing it (an earlier version): dragging pans, and only the zoom keys work. */
   private readonly readOnly: boolean
 
@@ -272,6 +277,105 @@ export class Engine {
     if (zs.size) this.run(new PatchItems([...zs].map(([id, z]) => patchOf(this.store.get(id)!, { z }))))
   }
 
+  /** Shows or hides the minimap in the bottom-right corner. */
+  setMinimap(on: boolean): void {
+    if (on && !this.minimap) {
+      this.minimap = new Minimap(
+        this.container,
+        this.store,
+        this.host,
+        () => this.view.visible(this.renderer.width, this.renderer.height),
+        (p) => {
+          this.view.x = p.x - this.renderer.width / 2 / this.view.zoom
+          this.view.y = p.y - this.renderer.height / 2 / this.view.zoom
+          this.viewChanged()
+        },
+      )
+    } else if (!on && this.minimap) {
+      this.minimap.destroy()
+      this.minimap = null
+    }
+  }
+
+  /**
+   * The ids of the items whose text holds the query, case and accents left out, top to bottom and left to right.
+   * ponytail: position order, not a frame-aware reading order; enough until a list panel needs one.
+   */
+  find(query: string): string[] {
+    const q = folded(query.trim())
+    if (!q) return []
+    return this.store
+      .all()
+      .filter((item) => folded(plainText(item.data[itemType(item.type).textKey ?? 'text']) + '\n' + String(item.data.title ?? '')).includes(q))
+      .map((item) => ({ item, box: this.store.box(item.id)! }))
+      .sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
+      .map(({ item }) => item.id)
+  }
+
+  /** Outlines a find match and brings it into view; null clears it. */
+  showFound(id: string | null): void {
+    this.found = id
+    const box = id ? this.store.box(id) : undefined
+    if (box) {
+      const seen = this.view.visible(this.renderer.width, this.renderer.height)
+      if (!contains(seen, box)) {
+        this.view.x = box.x + box.w / 2 - this.renderer.width / 2 / this.view.zoom
+        this.view.y = box.y + box.h / 2 - this.renderer.height / 2 / this.view.zoom
+      }
+      this.viewChanged()
+    } else this.requestRender(false)
+  }
+
+  /** The board's frames in presenting order. */
+  frames(): BoardItem[] {
+    return presentOrder(this.store.all().filter((item) => itemType(item.type).container === 'frame'))
+  }
+
+  /** Shows a frame whole and as big as it fits (present mode). */
+  showFrame(id: string): void {
+    const frame = this.store.get(id)
+    if (!frame) return
+    Object.assign(this.view, frameView(frame, this.renderer.width, this.renderer.height))
+    this.viewChanged()
+  }
+
+  /** The one frame selected (or the frame of the one item selected), if any. */
+  selectedFrame(): BoardItem | null {
+    const [only, ...rest] = this.selected()
+    if (!only || rest.length) return null
+    for (let at: BoardItem | undefined = only; at; at = at.parent ? this.store.get(at.parent) : undefined) if (itemType(at.type).container === 'frame') return at
+    return null
+  }
+
+  /**
+   * What to export: the whole board, the selected frame (with what overlaps it), or the selection with what its frames
+   * and groups hold; drawn with `host` (the light theme). Null when there is nothing.
+   */
+  exportSource(what: 'board' | 'frame' | 'selection', host: EngineHost): ExportSource | null {
+    let region: Rect | null
+    let keep: Set<string> | null = null
+    if (what === 'board') region = exportRegion(this.store.all().map((item) => this.store.box(item.id)!))
+    else if (what === 'frame') {
+      const frame = this.selectedFrame()
+      region = frame && exportRegion([frame])
+    } else {
+      const ids = [...this.selection]
+      keep = new Set([...ids, ...this.store.descendants(ids).map((item) => item.id)])
+      region = exportRegion([...keep].map((id) => this.store.box(id)).filter((box): box is Rect => !!box))
+    }
+    if (!region) return null
+    const items = this.store.inRect(region).filter((item) => !keep || keep.has(item.id))
+    return { items, region, host }
+  }
+
+  /** One source per frame, in presenting order, for a PDF of the board. */
+  frameSources(host: EngineHost): ExportSource[] {
+    return this.frames().map((frame) => {
+      const region = exportRegion([frame])!
+      return { items: this.store.inRect(region), region, host }
+    })
+  }
+
   /** A frame's title, from the input the host opened; nothing when unchanged. */
   setTitle(id: string, title: string): void {
     const item = this.store.get(id)
@@ -387,6 +491,7 @@ export class Engine {
     cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
     this.cleanup.forEach((fn) => fn())
+    this.minimap?.destroy()
     this.renderer.scene.remove()
     this.renderer.overlay.remove()
   }
@@ -576,14 +681,21 @@ export class Engine {
     } else if (mod && key === 'g') {
       if (e.shiftKey) this.ungroup()
       else this.group()
+    } else if (mod && key === 'f' && this.host.onFind) {
+      this.host.onFind()
+    } else if (!mod && e.key === '?' && this.host.onShortcuts) {
+      this.host.onShortcuts()
     } else if (mod && e.shiftKey && key === 'l') {
       this.toggleLock()
     } else if (mod && key === 'd') {
       this.duplicate()
-    } else if (mod && key === ']') {
-      this.bringToFront()
-    } else if (mod && key === '[') {
-      this.sendToBack()
+    } else if (mod && (key === ']' || key === '}')) {
+      // Shift turns "a step" into "all the way"; the braces are what Shift gives on some layouts.
+      if (e.shiftKey) this.bringToFront()
+      else this.stepOrder(true)
+    } else if (mod && (key === '[' || key === '{')) {
+      if (e.shiftKey) this.sendToBack()
+      else this.stepOrder(false)
     } else if (mod && key === 'a') {
       this.select(this.store.all().map((item) => item.id))
     } else if (key === 'delete' || key === 'backspace') {
@@ -604,9 +716,9 @@ export class Engine {
       this.zoomTo(1)
     } else if (!mod && key === '1') {
       this.fit()
-    } else if (!mod && !e.altKey && TOOL_KEYS[key]) {
-      const [tool, shape] = TOOL_KEYS[key]
-      this.setTool(tool, shape ? { shape } : undefined)
+    } else if (!mod && !e.altKey && toolShortcut(key)) {
+      const { tool, shape } = toolShortcut(key)!
+      this.setTool(tool!, shape ? { shape } : undefined)
     } else {
       return
     }
@@ -843,13 +955,16 @@ export class Engine {
   /** After a command, undo or redo: drop ids that left the board, redraw, tell the host. */
   private changed() {
     for (const id of this.selection) if (!this.store.has(id)) this.selection.delete(id)
+    if (this.found && !this.store.has(this.found)) this.found = null
     this.requestRender(true)
+    this.minimap?.invalidate()
     this.emitState()
     this.host.onChange(this.getDocument())
   }
 
   private viewChanged() {
     this.requestRender(true)
+    this.minimap?.invalidate()
     this.emitState()
   }
 
@@ -938,6 +1053,7 @@ export class Engine {
       marquee: g?.kind === 'marquee' || g?.kind === 'create' ? g.rect : null,
       sizing: g?.kind === 'resize' ? (this.store.get(g.original.id) ?? null) : null,
       drawing: g?.kind === 'connect' ? [this.connectStart(g.from, g.start), g.end] : null,
+      found: this.found ? (this.store.get(this.found) ?? null) : null,
     })
   }
 
@@ -976,3 +1092,6 @@ function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
   const source = item as unknown as Record<string, unknown>
   return Object.fromEntries(fields.map((key) => [key, source[key]])) as Partial<BoardItem>
 }
+
+/** Case and accents left out, for find. */
+const folded = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
