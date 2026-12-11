@@ -4,12 +4,14 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
 /// The board's own settings, the document's optional top-level <c>board</c> object: <c>background</c> (a color or
-/// <c>none</c>), <c>view</c> (the board rectangle the web fits on opening) and <c>lineJumps</c> (connectors hop over
-/// each other where they cross).
+/// <c>none</c>), <c>view</c> (the board rectangle the web fits on opening), <c>lineJumps</c> (connectors hop over
+/// each other where they cross) and <c>dialect</c> (the database whose column types the web suggests).
 /// </summary>
 public static class BoardSettings
 {
-    private static readonly string[] Keys = ["background", "view", "lineJumps"];
+    private static readonly string[] Keys = ["background", "view", "lineJumps", "dialect"];
+
+    public static readonly IReadOnlyList<string> Dialects = ["postgresql", "mysql", "sqlserver", "oracle", "sqlite"];
 
     public static string? Check(JsonNode? board)
     {
@@ -20,6 +22,7 @@ public static class BoardSettings
             && color != BoardColors.None && !BoardColors.IsColor(color))
             return "board.background must be a palette color, #rrggbb or none";
         if (settings["lineJumps"] is { } jumps && !Json.IsBool(jumps)) return "board.lineJumps must be true or false";
+        if (!Json.AbsentOrOneOf(settings["dialect"], Dialects)) return $"board.dialect must be {Json.List(Dialects)}";
         if (settings["view"] is not { } view) return null;
         if (view is not JsonObject box || Json.UnknownKey(box, ["x", "y", "w", "h"]) is not null)
             return "board.view must be { x, y, w, h }";

@@ -78,4 +78,21 @@ public sealed class BoardEditsTests
         Assert.Equal(["k", "kk"], BoardEdits.Delete(board, ["k"]).Value!.Order());
         Assert.Null(BoardDocument.Check(board, Types));
     }
+
+    [Fact]
+    public void Removing_a_column_drops_its_reference_pairs()
+    {
+        var board = Board();
+        BoardEdits.Add(board, Array("""
+            [{"id":"t1","type":"dbtable","x":0,"y":0,"w":240,"h":100,"data":{"name":"customer","columns":[{"id":"p","name":"id","type":"bigint","pk":true}]}},
+             {"id":"t2","type":"dbtable","x":400,"y":0,"w":240,"h":100,"data":{"name":"order","columns":[{"id":"k","name":"id","type":"bigint","pk":true},{"id":"f","name":"customer_id","type":"bigint"}]}},
+             {"id":"r","type":"connector","data":{"from":{"item":"t2"},"to":{"item":"t1"},"reference":{"columns":[{"from":"f","to":"p"}]}}}]
+            """));
+        Assert.Null(BoardDocument.Check(board, Types));
+
+        BoardEdits.Update(board, Array("""[{"id":"t2","data":{"columns":[{"id":"k","name":"id","type":"bigint","pk":true}]}}]"""));
+
+        Assert.DoesNotContain(board["items"]!.AsArray(), i => i!["id"]!.GetValue<string>() == "r");
+        Assert.Null(BoardDocument.Check(board, Types));
+    }
 }

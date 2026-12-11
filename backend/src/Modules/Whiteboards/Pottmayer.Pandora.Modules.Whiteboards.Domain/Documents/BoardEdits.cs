@@ -51,6 +51,8 @@ public static class BoardEdits
     {
         var byId = ById(document);
         var changed = new List<string>();
+        // The columns each changed database table had, to see which an update removed.
+        var columnsBefore = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var node in changes)
         {
             if (node is not JsonObject change) return Fail($"changes[{changed.Count}] must be an object");
@@ -58,6 +60,9 @@ public static class BoardEdits
             if (id is null || !byId.TryGetValue(id, out var item)) return Fail($"changes[{changed.Count}]: no item {id} on the board");
             if (change["type"] is { } type && Json.AsString(type) != Json.AsString(item["type"]))
                 return Fail($"item {id}: type cannot change; delete it and add another");
+
+            if (item["data"] is JsonObject before && Json.AsString(item["type"]) == "dbtable")
+                columnsBefore.TryAdd(id, Types.DbTableType.ColumnIds(before));
 
             foreach (var (key, value) in change)
             {
@@ -73,7 +78,29 @@ public static class BoardEdits
             changed.Add(id);
         }
 
+        var removedColumns = columnsBefore.ToDictionary(
+            t => t.Key, t => t.Value.Except(Types.DbTableType.ColumnIds((JsonObject)byId[t.Key]["data"]!)).ToHashSet(), StringComparer.Ordinal);
+        DropReferencesTo(document, removedColumns);
         return Result<string[]>.Success([.. changed]);
+    }
+
+    /// <summary>
+    /// Columns an update removed from database tables: the references lose the pairs that named them, and a reference
+    /// left with none goes away with its connector.
+    /// </summary>
+    private static void DropReferencesTo(JsonObject document, Dictionary<string, HashSet<string>> removed)
+    {
+        if (removed.Values.All(r => r.Count == 0)) return;
+        bool Gone(JsonNode? end, JsonNode? column) =>
+            removed.TryGetValue(Json.AsString(end?["item"]) ?? string.Empty, out var columns) && columns.Contains(Json.AsString(column) ?? string.Empty);
+        var list = Items(document);
+        for (var i = list.Count - 1; i >= 0; i--)
+        {
+            if (list[i]?["data"] is not JsonObject data || data["reference"]?["columns"] is not JsonArray pairs) continue;
+            for (var p = pairs.Count - 1; p >= 0; p--)
+                if (Gone(data["from"], pairs[p]?["from"]) || Gone(data["to"], pairs[p]?["to"])) pairs.RemoveAt(p);
+            if (pairs.Count == 0) list.RemoveAt(i);
+        }
     }
 
     /// <summary>

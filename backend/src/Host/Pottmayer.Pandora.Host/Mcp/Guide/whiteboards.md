@@ -7,7 +7,7 @@ same format:
 
 ```json
 { "version": 1,
-  "board": { "background": "white", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 }, "lineJumps": false },
+  "board": { "background": "white", "view": { "x": 0, "y": 0, "w": 1600, "h": 900 }, "lineJumps": false, "dialect": "postgresql" },
   "items": [
     { "id": "a1", "type": "sticky", "x": 0, "y": 0, "w": 200, "h": 200, "rotation": 0, "z": 1,
       "data": { "text": "Ideas", "style": { "fill": "yellow" } } } ] }
@@ -46,6 +46,29 @@ same format:
 | `card` | yes, 240×160 usual | a flip card: `text` (front), `back`, `flipped` (true shows the back); style `fill`, `backFill`, `fillOpacity`, `fontSize` (or auto), `font`, `align`, `valign` |
 | `grid` | yes; its height follows its rows (40 for the title + each row as tall as its tallest cell) | a table: `title` (optional), `columns` (1 to 20 widths, proportions), `cells` (1 to 50 rows, each with one cell per column; a cell is `{ text, fill }`, both optional), `header` (true tints the first row); style `fill`, `fillOpacity`, `fontSize`, `font`, `align` |
 | `swimlane` | yes, never rotated; 1200×600 usual | a pool: `title`, `direction` (horizontal: lanes are rows; vertical: columns), `lanes` (1 to 20 `{ title, size }`, sizes relative to each other); style `fill`, `fillOpacity`. Holds items like a frame (their `parent` is the swimlane); a swimlane itself can only sit in a frame |
+| `dbtable` | yes; its height follows its columns (34 for the header + 24 per column at fontSize m) | a database table: `name`, `schema`, `comment`, `columns` (each `{ "id", "name", "type", "pk", "nn", "uk", "identity", "default", "check", "comment" }`: `id` stable, short and unique in the table; `nn` is NOT NULL, a `pk` column always is; `type` free text as `varchar(120)`), `uniques` and `indexes` (`{ "id", "name"?, "columns": [column ids], "unique"? }`), `checks` (`{ "id", "name"?, "expression" }`); style `fill` (the header), `fontSize`, `font`. A column is a foreign key only through a reference (below). |
+
+**Database models.** A relationship is a connector from the child table to the parent table with `reference`:
+`{ "columns": [{ "from": "<child column id>", "to": "<parent column id>" }], "name"?, "onDelete"?, "onUpdate"? }`
+(several pairs for a composite key; actions `no-action`, `restrict`, `cascade`, `set-null`, `set-default`). Do not set
+its arrows or dash: the board works out the crow's feet (parent end one when the FK columns are NOT NULL, else zero or
+one; child end one when they are unique, else many) and draws it solid when the FK columns are part of the child's PK,
+dashed otherwise. Add the FK column to the child yourself, with the parent key's type. `board.dialect` (`postgresql`,
+`mysql`, `sqlserver`, `oracle`, `sqlite`) picks the types the web suggests. Example:
+
+```json
+[{ "id": "cu", "type": "dbtable", "x": 0, "y": 0, "w": 260, "h": 82,
+   "data": { "name": "customer", "columns": [{ "id": "id", "name": "id", "type": "bigint", "pk": true, "identity": true },
+                                            { "id": "nm", "name": "name", "type": "varchar(120)", "nn": true }] } },
+ { "id": "or", "type": "dbtable", "x": 400, "y": 0, "w": 260, "h": 82,
+   "data": { "name": "order", "columns": [{ "id": "id", "name": "id", "type": "bigint", "pk": true, "identity": true },
+                                         { "id": "cu", "name": "customer_id", "type": "bigint", "nn": true }] } },
+ { "type": "connector", "data": { "from": { "item": "or" }, "to": { "item": "cu" }, "routing": "elbow",
+   "reference": { "columns": [{ "from": "cu", "to": "id" }], "onDelete": "restrict" } } }]
+```
+
+Removing a column with `whiteboards_update_items` drops the reference pairs that named it, and a reference left with
+none.
 
 `whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.

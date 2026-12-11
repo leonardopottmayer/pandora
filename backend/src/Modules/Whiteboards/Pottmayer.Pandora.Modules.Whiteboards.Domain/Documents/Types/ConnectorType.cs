@@ -4,7 +4,9 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents.Types;
 
 /// <summary>
 /// A line between two ends, each attached to an item (<c>{ item, anchor }</c>) or at a free point (<c>{ x, y }</c>).
-/// It has no box of its own; <c>waypoints</c> are the bends it passes through (<c>[x1, y1, x2, y2, …]</c>).
+/// It has no box of its own; <c>waypoints</c> are the bends it passes through (<c>[x1, y1, x2, y2, …]</c>). Between two
+/// database tables, <c>reference</c> makes it a foreign key: <c>{ columns: [{ from, to }], name?, onDelete?, onUpdate? }</c>,
+/// child (<c>from</c>) columns referring to parent (<c>to</c>) columns.
 /// </summary>
 public sealed class ConnectorType : IBoardItemType
 {
@@ -20,7 +22,9 @@ public sealed class ConnectorType : IBoardItemType
         "er-one", "er-zero-one", "er-many", "er-one-many", "er-zero-many",
     ];
 
-    private static readonly string[] Keys = ["from", "to", "routing", "label", "waypoints", "style"];
+    public static readonly IReadOnlyList<string> Actions = ["no-action", "restrict", "cascade", "set-null", "set-default"];
+
+    private static readonly string[] Keys = ["from", "to", "routing", "label", "waypoints", "reference", "style"];
     private static readonly StyleField[] Style =
     [
         ItemStyle.Stroke, ItemStyle.StrokeWidth, ItemStyle.Dash,
@@ -40,6 +44,8 @@ public sealed class ConnectorType : IBoardItemType
         if (!Json.AbsentOrOneOf(data["routing"], Routings)) return $"data.routing must be {Json.List(Routings)}";
         if (data["label"] is { } label && RichText.Check(label) is { } labelProblem) return $"data.label: {labelProblem}";
         if (data["waypoints"] is { } waypoints && CheckWaypoints(waypoints) is { } bendProblem) return bendProblem;
+        if (data["reference"] is { } reference && CheckReference(reference, data, board) is { } referenceProblem)
+            return $"data.reference: {referenceProblem}";
         return ItemStyle.Check(data["style"], Style);
     }
 
@@ -61,6 +67,29 @@ public sealed class ConnectorType : IBoardItemType
         if (board.Find(id) is not { } target) return $"item {id} is not on the board";
         if (target.Type is ConnectorType) return $"item {id} is a connector; connectors attach to other items";
         return Json.AbsentOrOneOf(end["anchor"], Anchors) ? null : $"anchor must be {Json.List(Anchors)}";
+    }
+
+    private static string? CheckReference(JsonNode node, JsonObject data, BoardCheck board)
+    {
+        if (node is not JsonObject reference) return "must be { columns, name?, onDelete?, onUpdate? }";
+        if (Json.UnknownKey(reference, ["columns", "name", "onDelete", "onUpdate"]) is { } extra) return $"has no field {extra}";
+        var child = board.Find(Json.AsString(data["from"]?["item"]) ?? string.Empty);
+        var parent = board.Find(Json.AsString(data["to"]?["item"]) ?? string.Empty);
+        if (child?.Type is not DbTableType || parent?.Type is not DbTableType) return "both ends must be attached to database tables";
+        if (reference["columns"] is not JsonArray pairs || pairs.Count is 0 or > DbTableType.MaxColumns)
+            return "columns must pair at least one child column with a parent column";
+        var (childColumns, parentColumns) = (DbTableType.ColumnIds(child.Data), DbTableType.ColumnIds(parent.Data));
+        foreach (var pair in pairs)
+        {
+            if (pair is not JsonObject p || Json.UnknownKey(p, ["from", "to"]) is not null) return "each column pair must be { from, to }";
+            if (!childColumns.Contains(Json.AsString(p["from"]) ?? string.Empty)) return $"{p["from"]} is not a column of the child table";
+            if (!parentColumns.Contains(Json.AsString(p["to"]) ?? string.Empty)) return $"{p["to"]} is not a column of the parent table";
+        }
+        if (reference["name"] is { } name && Json.AsString(name) is not { Length: > 0 and <= DbTableType.MaxNameLength })
+            return $"name must be text of 1 to {DbTableType.MaxNameLength} characters";
+        foreach (var action in new[] { "onDelete", "onUpdate" })
+            if (!Json.AbsentOrOneOf(reference[action], Actions)) return $"{action} must be {Json.List(Actions)}";
+        return null;
     }
 
     private static string? CheckWaypoints(JsonNode node)

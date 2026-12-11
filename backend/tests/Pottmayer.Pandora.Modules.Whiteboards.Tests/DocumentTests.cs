@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, code, connector, frame, grid, group, icon, image, pen, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, code, connector, dbtable, frame, grid, group, icon, image, pen, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -221,6 +221,62 @@ public sealed class DocumentTests
     public void Shape_sections_hold_rich_text(string data, string? problem)
     {
         var found = Problem(Doc(Box("s", "shape", data)));
+        if (problem is null) Assert.Null(found);
+        else Assert.Contains(problem, found);
+    }
+
+    private const string Customer = """{"id":"t1","type":"dbtable","x":0,"y":0,"w":240,"h":100,"rotation":0,"z":1,"data":{"name":"customer","columns":[{"id":"p","name":"id","type":"bigint","pk":true,"identity":true}]}}""";
+
+    private static string Order(string extra = "") =>
+        $$$"""{"id":"t2","type":"dbtable","x":400,"y":0,"w":240,"h":100,"rotation":0,"z":2,"data":{"name":"order","schema":"sales","columns":[{"id":"k","name":"id","type":"bigint","pk":true},{"id":"f","name":"customer_id","type":"bigint","nn":true,"default":"0","check":"customer_id > 0","comment":"who"}]{{{extra}}}}}""";
+
+    private static string Reference(string reference) =>
+        $$$"""{"id":"r","type":"connector","z":3,"data":{"from":{"item":"t2"},"to":{"item":"t1"},"reference":{{{reference}}}}}""";
+
+    [Fact]
+    public void Database_tables_and_references_are_valid()
+    {
+        Assert.Null(Problem(Doc(Customer,
+            Order(""","uniques":[{"id":"u","name":"uq","columns":["k","f"]}],"checks":[{"id":"c","expression":"id > 0"}],"indexes":[{"id":"i","columns":["f"],"unique":false}]"""),
+            Reference("""{"columns":[{"from":"f","to":"p"}],"name":"fk_order_customer","onDelete":"cascade"}"""))));
+    }
+
+    [Theory]
+    [InlineData(""","uniques":[{"id":"u","columns":["zz"]}]""", "is not a column of this table")]
+    [InlineData(""","checks":[{"id":"c"}]""", "expression must be text")]
+    [InlineData(""","indexes":[{"id":"i","columns":[]}]""", "must name at least one column")]
+    [InlineData(""","comment":5""", "data.comment must be text")]
+    public void Table_constraints_are_checked(string extra, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Customer, Order(extra))));
+
+    [Theory]
+    [InlineData("""{"name":"t","columns":[{"id":"a","name":"x"},{"id":"a","name":"y"}]}""", "used twice")]
+    [InlineData("""{"name":"t","columns":[{"id":"a","name":"x"},{"id":"b","name":"X"}]}""", "used twice")]
+    [InlineData("""{"name":"t","columns":[{"id":"a","name":"x","pk":"yes"}]}""", "pk must be true or false")]
+    [InlineData("""{"columns":[]}""", "data.name is required")]
+    [InlineData("""{"name":"t","columns":[{"id":"a b","name":"x"}]}""", "id must be")]
+    public void Columns_are_checked(string data, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Box("t", "dbtable", data))));
+
+    [Theory]
+    [InlineData("""{"columns":[{"from":"k","to":"zz"}]}""", "not a column of the parent table")]
+    [InlineData("""{"columns":[{"from":"zz","to":"p"}]}""", "not a column of the child table")]
+    [InlineData("""{"columns":[]}""", "at least one child column")]
+    [InlineData("""{"columns":[{"from":"f","to":"p"}],"onDelete":"explode"}""", "onDelete must be")]
+    public void References_are_checked(string reference, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Customer, Order(), Reference(reference))));
+
+    [Fact]
+    public void A_reference_needs_tables_at_both_ends() =>
+        Assert.Contains("both ends must be attached to database tables",
+            Problem(Doc(Customer, Sticky("s"), """{"id":"r","type":"connector","z":3,"data":{"from":{"item":"s"},"to":{"item":"t1"},"reference":{"columns":[{"from":"x","to":"p"}]}}}""")));
+
+    [Theory]
+    [InlineData("mysql", null)]
+    [InlineData("cobol", "board.dialect must be")]
+    public void The_board_dialect_is_one_of_five(string dialect, string? problem)
+    {
+        var found = Problem($$"""{"version":1,"board":{"dialect":"{{dialect}}"},"items":[]}""");
         if (problem is null) Assert.Null(found);
         else Assert.Contains(problem, found);
     }
