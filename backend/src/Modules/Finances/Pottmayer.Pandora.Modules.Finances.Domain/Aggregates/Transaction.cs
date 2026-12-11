@@ -361,6 +361,19 @@ public sealed class Transaction : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
+    /// Records that an already-existing transaction is this period's occurrence of a recurring
+    /// template (e.g. a card subscription entered by hand or imported). Unlike
+    /// <see cref="MarkAsRecurrence"/> it keeps <see cref="Origin"/>, since the entry did not come from
+    /// the template. Returns <c>false</c> when it already belongs to a different template.
+    /// </summary>
+    public bool LinkToRecurrence(Guid recurringTransactionId)
+    {
+        if (RecurringTransactionId is { } current && current != recurringTransactionId) return false;
+        RecurringTransactionId = recurringTransactionId;
+        return true;
+    }
+
+    /// <summary>
     /// Marks a freshly-created transaction as the reversal of <paramref name="reversedTransactionId"/>:
     /// sets <see cref="Origin"/> to <see cref="EntryOrigin.Reversal"/> and links back to the original.
     /// </summary>

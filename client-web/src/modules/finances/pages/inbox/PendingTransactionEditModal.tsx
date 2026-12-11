@@ -4,7 +4,7 @@ import { App, DatePicker, Form, Input, InputNumber, Modal, Select } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { type PendingTransactionDto, type TransactionKind } from '../../models'
-import { transactionKindLabelKey } from '../../lib/enums'
+import { natureForKind, transactionKindLabelKey } from '../../lib/enums'
 import { CategorySelect, type CategorySelection } from '../../components/CategorySelect'
 import { useUpdatePendingTransaction } from '../../hooks/usePendingTransactions'
 
@@ -18,14 +18,6 @@ const ACCOUNT_KINDS: TransactionKind[] = [
 ]
 const CARD_KINDS: TransactionKind[] = ['expense', 'refund']
 
-const INCOME_KINDS = new Set<TransactionKind>(['income', 'yield', 'investment-redemption', 'refund'])
-const EXPENSE_KINDS = new Set<TransactionKind>(['expense', 'investment-contribution'])
-
-function natureForKind(kind: TransactionKind): 'income' | 'expense' | undefined {
-  if (INCOME_KINDS.has(kind)) return 'income'
-  if (EXPENSE_KINDS.has(kind)) return 'expense'
-  return undefined
-}
 
 interface PendingFormValues {
   kind: TransactionKind

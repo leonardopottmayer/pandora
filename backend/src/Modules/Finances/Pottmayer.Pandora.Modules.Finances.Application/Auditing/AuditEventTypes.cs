@@ -15,6 +15,7 @@ public static class TransactionEvents
     public const string Restored = "transaction.restored";
     public const string Reversed = "transaction.reversed";
     public const string MovedToStatement = "transaction.moved-to-statement";
+    public const string LinkedToRecurrence = "transaction.linked-to-recurrence";
     public const string AttachmentAdded = "transaction.attachment-added";
     public const string AttachmentRemoved = "transaction.attachment-removed";
 }
@@ -41,6 +42,7 @@ public static class RecurringTransactionEvents
     public const string Resumed = "recurring.resumed";
     public const string Finished = "recurring.finished";
     public const string OccurrenceGenerated = "recurring.occurrence-generated";
+    public const string OccurrenceLinked = "recurring.occurrence-linked";
 }
 
 public static class InstallmentPlanEvents

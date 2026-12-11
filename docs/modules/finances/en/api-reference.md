@@ -80,6 +80,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | POST | `/transactions/{id}/post` | Post a scheduled entry |
 | POST | `/transactions/{id}/void` · `/unvoid` · `/reverse` | Cancel / restore / reverse |
 | POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card |
+| POST | `/transactions/{id}/link-recurrence` | Make an existing transaction a recurrence's occurrence for its period |
 | PUT | `/transactions/{id}/tags` | Replace tag set |
 
 ## Installment plans — `/installment-plans`
@@ -124,6 +125,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | PUT | `/pending-transactions/{id}` | Edit proposal |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decide |
 | POST | `/pending-transactions/approve-batch` | Batch approve |
+| POST | `/pending-transactions/bulk-update` | Same fields on several suggestions (all or nothing) |
 | POST | `/pending-transactions/transfer` | Build a transfer from two suggestions |
 
 ## Attachments — `/attachments`

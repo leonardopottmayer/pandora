@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
+  BulkUpdatePendingTransactionsRequest,
   CreateTransferFromPendingRequest,
   PendingTransactionDto,
   PendingTransactionFilters,
@@ -49,6 +50,13 @@ export async function rejectPendingTransaction(
 
 export async function approvePendingTransactionBatch(ids: string[]): Promise<number> {
   const { data } = await apiClient.post<number>(`${BASE}/approve-batch`, { ids })
+  return data
+}
+
+export async function bulkUpdatePendingTransactions(
+  body: BulkUpdatePendingTransactionsRequest,
+): Promise<PendingTransactionDto[]> {
+  const { data } = await apiClient.post<PendingTransactionDto[]>(`${BASE}/bulk-update`, body)
   return data
 }
 

@@ -69,8 +69,17 @@ desfecho é terminal.
 | **Editar** (`PUT {id}`) | Substitui o payload editável (`UpdatePayload`); `original_payload` intacto. Cada edição audita um diff. |
 | **Aprovar** (`POST {id}/approve`) | Cria a `Transaction` real a partir do payload atual e a liga de volta (`transaction_id`). Terminal. |
 | **Rejeitar** (`POST {id}/reject`) | Encerra a sugestão com motivo opcional. Terminal. |
-| **Vincular a existente** (`POST {id}/link`) | Resolve a sugestão apontando-a para uma transação existente que o usuário identificou como o mesmo movimento — sem criar transação nova. Marcada `rejected` + `dedup_status = matched`, motivo `linked-to-existing-transaction`, registra a transação casada para a relação ser auditável. |
+| **Vincular a existente** (`POST {id}/link`) | Só sugestões de importação ou de recorrência. Numa de recorrência, a transação também fica ligada à recorrência. Resolve a sugestão apontando-a para uma transação existente que o usuário identificou como o mesmo movimento — sem criar transação nova. Marcada `rejected` + `dedup_status = matched`, motivo `linked-to-existing-transaction`, registra a transação casada para a relação ser auditável. |
 | **Aprovar em lote** (`POST /approve-batch`) | Aprova várias de uma vez. |
+| **Editar em massa** (`POST /bulk-update`) | Aplica a mesma descrição, favorecido, notas e/ou categoria a várias sugestões; campos não enviados ficam como estão. Tudo ou nada: se algum id sumiu ou já foi decidido, nada muda (409). MCP `finances_bulk_update_pending_transactions`. |
+
+**Vincular um lançamento existente a uma recorrência** (`POST /transactions/{id}/link-recurrence`, `{ recurringTransactionId }`,
+MCP `finances_link_transaction_to_recurrence`): para uma conta lançada à mão ou importada em vez de gerada.
+O `recurring_transaction_id` da transação é preenchido (a origem dela não muda). Depois a ocorrência da
+recorrência no mesmo período, ou seja, a menos de meio intervalo da data da transação, é resolvida para não
+contar duas vezes: uma sugestão aberta desse período é resolvida como esta transação; sem nenhuma, a próxima
+data agendada é pulada (o cursor avança). Uma transação pertence a uma recorrência só (409).
+Auditoria: `transaction.linked-to-recurrence`, `recurring.occurrence-linked`.
 | **Transferir do pendente** (`POST /transfer`) | Transforma um par de sugestões do inbox em um par de transferência (ex.: um `transfer-out` visto na importação de uma conta e o `transfer-in` em outra). |
 
 ### Detalhes da aprovação
@@ -103,6 +112,7 @@ O modal de 640 px tem rolagem interna em telas estreitas ou baixas.
 | PUT | `/pending-transactions/{id}` | Editar proposta |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decidir |
 | POST | `/pending-transactions/approve-batch` | Aprovar em lote |
+| POST | `/pending-transactions/bulk-update` | Mesmos campos em várias sugestões (tudo ou nada) |
 | POST | `/pending-transactions/transfer` | Montar uma transferência a partir de duas sugestões |
 
 ## Eventos de auditoria
