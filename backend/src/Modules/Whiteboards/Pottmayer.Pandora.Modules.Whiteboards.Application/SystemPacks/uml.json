@@ -1,0 +1,23 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000013",
+  "key": "uml",
+  "name": "UML",
+  "description": "UML shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"class","name":"Class","data":{"w":200,"h":160,"sections":["attributes","methods"]}},
+    {"kind":"shape","key":"interface","name":"Interface","data":{"w":200,"h":130,"sections":["methods"]}},
+    {"kind":"shape","key":"enum","name":"Enum","data":{"w":180,"h":130,"sections":["values"]}},
+    {"kind":"shape","key":"note","name":"Note","data":{"w":160,"h":100,"fill":"yellow"}},
+    {"kind":"shape","key":"package","name":"Package","data":{"w":200,"h":140}},
+    {"kind":"shape","key":"component","name":"Component","data":{"w":180,"h":90}},
+    {"kind":"shape","key":"actor","name":"Actor","data":{"w":60,"h":110}},
+    {"kind":"shape","key":"use-case","name":"Use case","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"state","name":"State","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"initial","name":"Initial","data":{"w":30,"h":30,"fill":"black","stroke":"black"}},
+    {"kind":"shape","key":"final","name":"Final","data":{"w":34,"h":34,"stroke":"black"}},
+    {"kind":"shape","key":"bar","name":"Bar","data":{"w":120,"h":10,"fill":"black","stroke":"black"}},
+    {"kind":"shape","key":"object","name":"Object","data":{"w":160,"h":70}}
+  ]
+}

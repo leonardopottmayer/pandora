@@ -1,0 +1,18 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000016",
+  "key": "vsm",
+  "name": "Value stream",
+  "description": "Value stream shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"process","name":"Process","data":{"w":160,"h":130,"sections":["data"]}},
+    {"kind":"shape","key":"inventory","name":"Inventory","data":{"w":70,"h":60,"fill":"yellow"}},
+    {"kind":"shape","key":"factory","name":"Factory","data":{"w":140,"h":100}},
+    {"kind":"shape","key":"truck","name":"Truck","data":{"w":140,"h":80}},
+    {"kind":"shape","key":"supermarket","name":"Supermarket","data":{"w":80,"h":90}},
+    {"kind":"shape","key":"kaizen","name":"Kaizen","data":{"w":140,"h":100,"fill":"yellow","stroke":"red"}},
+    {"kind":"shape","key":"operator","name":"Operator","data":{"w":60,"h":70}},
+    {"kind":"shape","key":"timeline","name":"Timeline","data":{"w":320,"h":60}}
+  ]
+}

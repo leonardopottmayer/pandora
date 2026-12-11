@@ -1,0 +1,31 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000010",
+  "key": "basic",
+  "name": "Basic",
+  "description": "Basic shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"rectangle","name":"Rectangle","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"rounded","name":"Rounded","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"ellipse","name":"Ellipse","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"diamond","name":"Diamond","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"triangle","name":"Triangle","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"star","name":"Star","data":{"w":120,"h":120}},
+    {"kind":"shape","key":"arrow-right","name":"Arrow right","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"arrow-left","name":"Arrow left","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"arrow-both","name":"Arrow both","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"pentagon","name":"Pentagon","data":{"w":140,"h":130}},
+    {"kind":"shape","key":"hexagon","name":"Hexagon","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"octagon","name":"Octagon","data":{"w":120,"h":120}},
+    {"kind":"shape","key":"parallelogram","name":"Parallelogram","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"trapezoid","name":"Trapezoid","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"cylinder","name":"Cylinder","data":{"w":120,"h":100}},
+    {"kind":"shape","key":"cloud","name":"Cloud","data":{"w":180,"h":120}},
+    {"kind":"shape","key":"cross","name":"Cross","data":{"w":100,"h":100}},
+    {"kind":"shape","key":"speech-bubble","name":"Speech bubble","data":{"w":180,"h":120}},
+    {"kind":"shape","key":"brace-left","name":"Brace left","data":{"w":40,"h":160}},
+    {"kind":"shape","key":"brace-right","name":"Brace right","data":{"w":40,"h":160}},
+    {"kind":"shape","key":"chevron","name":"Chevron","data":{"w":160,"h":100}}
+  ]
+}

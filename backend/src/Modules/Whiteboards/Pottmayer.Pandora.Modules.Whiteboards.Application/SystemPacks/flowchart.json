@@ -1,0 +1,27 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000011",
+  "key": "flowchart",
+  "name": "Flowchart",
+  "description": "Flowchart shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"process","name":"Process","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"decision","name":"Decision","data":{"w":160,"h":110}},
+    {"kind":"shape","key":"terminator","name":"Terminator","data":{"w":160,"h":60}},
+    {"kind":"shape","key":"data","name":"Data","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"document","name":"Document","data":{"w":160,"h":90}},
+    {"kind":"shape","key":"multi-document","name":"Multi document","data":{"w":160,"h":100}},
+    {"kind":"shape","key":"predefined","name":"Predefined","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"manual-input","name":"Manual input","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"manual-operation","name":"Manual operation","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"preparation","name":"Preparation","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"database","name":"Database","data":{"w":120,"h":100}},
+    {"kind":"shape","key":"delay","name":"Delay","data":{"w":140,"h":80}},
+    {"kind":"shape","key":"display","name":"Display","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"merge","name":"Merge","data":{"w":100,"h":80}},
+    {"kind":"shape","key":"connector","name":"Connector","data":{"w":50,"h":50}},
+    {"kind":"shape","key":"off-page","name":"Off page","data":{"w":80,"h":80}},
+    {"kind":"shape","key":"annotation","name":"Annotation","data":{"w":140,"h":80}}
+  ]
+}

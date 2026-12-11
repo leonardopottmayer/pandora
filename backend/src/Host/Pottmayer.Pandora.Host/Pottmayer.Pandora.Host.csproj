@@ -66,6 +66,7 @@
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Presentation/Pottmayer.Pandora.Modules.Projects.Presentation.csproj" />
     <!-- Whiteboards module -->
     <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Application/Pottmayer.Pandora.Modules.Whiteboards.Application.csproj" />
+    <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Persistence/Pottmayer.Pandora.Modules.Whiteboards.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Presentation/Pottmayer.Pandora.Modules.Whiteboards.Presentation.csproj" />
     <!-- Admin module -->

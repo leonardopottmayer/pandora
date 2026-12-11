@@ -1,0 +1,13 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000018",
+  "key": "mindmap",
+  "name": "Mind map",
+  "description": "Mind map shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"root","name":"Root","data":{"w":200,"h":90,"fill":"blue","child":"mindmap.topic"}},
+    {"kind":"shape","key":"topic","name":"Topic","data":{"w":160,"h":60,"child":"mindmap.subtopic"}},
+    {"kind":"shape","key":"subtopic","name":"Subtopic","data":{"w":140,"h":40}}
+  ]
+}

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.SystemPacks;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
@@ -18,6 +19,8 @@ public static class ApplicationDI
         services.AddTarsPermissionDefinitions(p => p
             .CheckUsagesIn(typeof(ApplicationDI).Assembly)
             .Module(WhiteboardsPermissions.Module, feature: WhiteboardsFeatures.Whiteboards));
+
+        services.AddScoped<SystemPackSync>();
 
         return services;
     }

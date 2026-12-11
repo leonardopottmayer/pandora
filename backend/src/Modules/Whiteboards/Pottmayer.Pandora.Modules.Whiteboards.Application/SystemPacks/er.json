@@ -1,0 +1,15 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000014",
+  "key": "er",
+  "name": "Entity relationship",
+  "description": "Entity relationship shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"entity","name":"Entity","data":{"w":200,"h":140,"sections":["attributes"]}},
+    {"kind":"shape","key":"weak-entity","name":"Weak entity","data":{"w":160,"h":80}},
+    {"kind":"shape","key":"relationship","name":"Relationship","data":{"w":140,"h":90}},
+    {"kind":"shape","key":"attribute","name":"Attribute","data":{"w":140,"h":60}},
+    {"kind":"shape","key":"key-attribute","name":"Key attribute","data":{"w":140,"h":60}}
+  ]
+}

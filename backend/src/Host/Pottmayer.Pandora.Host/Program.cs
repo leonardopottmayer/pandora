@@ -33,6 +33,7 @@ using Pottmayer.Pandora.Modules.Projects.Application.DI;
 using Pottmayer.Pandora.Modules.Projects.Persistence.DI;
 using Pottmayer.Pandora.Modules.Projects.Presentation.DI;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Whiteboards.Persistence.DI;
 using Pottmayer.Pandora.Modules.Whiteboards.Presentation.DI;
 using Pottmayer.Pandora.Modules.Integrations.Application.DI;
@@ -117,6 +118,7 @@ builder.Services.AddProjectsPersistence();
 builder.Services.AddProjectsApplication();
 
 builder.Services.AddWhiteboardsPersistence();
+builder.Services.AddWhiteboardsInfrastructure();
 builder.Services.AddWhiteboardsApplication();
 
 // The monolith's messaging transport — the in-process transactional outbox, wired in one place.

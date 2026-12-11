@@ -1,0 +1,13 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000019",
+  "key": "org",
+  "name": "Org chart",
+  "description": "Org chart shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"person","name":"Person","data":{"w":220,"h":90,"sections":["role"]}},
+    {"kind":"shape","key":"team","name":"Team","data":{"w":200,"h":80}},
+    {"kind":"shape","key":"vacancy","name":"Vacancy","data":{"w":220,"h":90,"sections":["role"]}}
+  ]
+}

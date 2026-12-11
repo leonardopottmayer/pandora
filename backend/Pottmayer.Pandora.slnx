@@ -114,6 +114,7 @@
     <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Abstractions/Pottmayer.Pandora.Modules.Whiteboards.Abstractions.csproj" />
     <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Domain/Pottmayer.Pandora.Modules.Whiteboards.Domain.csproj" />
     <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Application/Pottmayer.Pandora.Modules.Whiteboards.Application.csproj" />
+    <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure.csproj" />
     <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Persistence/Pottmayer.Pandora.Modules.Whiteboards.Persistence.csproj" />
     <Project Path="src/Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Presentation/Pottmayer.Pandora.Modules.Whiteboards.Presentation.csproj" />
   </Folder>

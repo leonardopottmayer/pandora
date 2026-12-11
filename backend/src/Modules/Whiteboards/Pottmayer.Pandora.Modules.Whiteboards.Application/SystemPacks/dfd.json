@@ -1,0 +1,16 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000015",
+  "key": "dfd",
+  "name": "Data flow",
+  "description": "Data flow shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"process","name":"Process","data":{"w":120,"h":120}},
+    {"kind":"shape","key":"entity","name":"Entity","data":{"w":140,"h":80}},
+    {"kind":"shape","key":"store","name":"Store","data":{"w":160,"h":60}},
+    {"kind":"shape","key":"gs-process","name":"Gs process","data":{"w":140,"h":110}},
+    {"kind":"shape","key":"gs-entity","name":"Gs entity","data":{"w":110,"h":90}},
+    {"kind":"shape","key":"gs-store","name":"Gs store","data":{"w":170,"h":50}}
+  ]
+}
