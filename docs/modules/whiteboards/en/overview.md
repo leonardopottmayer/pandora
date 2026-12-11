@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `sticky` | yes | no | `text` (rich text), `style` |
 | `text` | yes | no | `text`, `style`; a free text left empty goes away |
-| `shape` | yes | no | `shape` (pack key), `text`, `style` |
+| `shape` | yes | no | `shape` (pack key), `text`, `sections` (text per compartment, as a UML class's `attributes` and `methods`), `style` |
 | `connector` | no (placed from its ends) | no | `from`, `to` (an item and an anchor, or a point), `routing` (straight, elbow, curved), `label`, `waypoints`, `style` |
 | `frame` | yes | yes | `title`, `order` (slide order), `style` |
 | `group` | no (its members' box) | yes | — |

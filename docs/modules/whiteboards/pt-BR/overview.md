@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `sticky` | sim | não | `text` (texto rico), `style` |
 | `text` | sim | não | `text`, `style`; um texto solto deixado vazio some |
-| `shape` | sim | não | `shape` (chave do pacote), `text`, `style` |
+| `shape` | sim | não | `shape` (chave do pacote), `text`, `sections` (texto por divisão, como `attributes` e `methods` de uma classe UML), `style` |
 | `connector` | não (posicionado pelas pontas) | não | `from`, `to` (um item e uma âncora, ou um ponto), `routing` (reto, cotovelo, curvo), `label`, `waypoints`, `style` |
 | `frame` | sim | sim | `title`, `order` (ordem dos slides), `style` |
 | `group` | não (a caixa dos membros) | sim | — |
