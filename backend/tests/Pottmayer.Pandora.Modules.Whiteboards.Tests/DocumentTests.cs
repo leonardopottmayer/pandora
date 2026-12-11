@@ -191,4 +191,25 @@ public sealed class DocumentTests
         Assert.Contains("a swimlane can only sit in a frame", Problem(Doc(
             Box("p", "swimlane", """{"lanes":[{"size":1}]}"""),
             Box("q", "swimlane", """{"lanes":[{"size":1}]}""", ",\"parent\":\"p\""))));
+
+    [Fact]
+    public void Trees_are_valid() =>
+        Assert.Null(Problem(Doc(
+            Sticky("r", extra: ""","tree":{"layout":"both","collapsed":true}"""),
+            Sticky("a", extra: ""","tree":{"parent":"r"}"""),
+            Box("b", "text", "{}", ""","tree":{"parent":"a"}"""))));
+
+    [Theory]
+    [InlineData(""","tree":{"parent":"zz"}""", "tree.parent zz is not on the board")]
+    [InlineData(""","tree":{"parent":"a"}""", "its tree parents form a cycle")]
+    [InlineData(""","tree":{"parent":"r","layout":"down"}""", "only a tree's root has a layout")]
+    [InlineData(""","tree":{"layout":"left"}""", "tree.layout must be")]
+    [InlineData(""","tree":{"collapsed":1}""", "tree.collapsed must be true or false")]
+    [InlineData(""","tree":{"color":"red"}""", "tree has no field color")]
+    public void Tree_fields_are_checked(string tree, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Sticky("r"), Sticky("a", extra: tree))));
+
+    [Fact]
+    public void Only_stickies_shapes_and_texts_are_nodes() =>
+        Assert.Contains("only a shape, sticky or text can be in a tree", Problem(Doc(Box("f", "frame", "{}", ""","tree":{}"""))));
 }

@@ -10,6 +10,7 @@ import { toolShortcut } from './shortcuts'
 import { plainText, richText } from './text'
 import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from './arrange'
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
+import { balanceBoth, canBeNode, layoutOf, newNodePlace, rootOf, treeMoves, treeParentOf, TREE_LAYOUTS, type TreeLayout } from './tree'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
@@ -123,6 +124,8 @@ export class Engine {
     this.board = board
     this.kept = kept
     this.store = new ItemStore(items)
+    // Trees written elsewhere (an agent) are laid out as they open; saved with the next change.
+    new PatchItems(treeMoves(this.store)).apply(this.store)
     this.history = new History(this.store)
     this.renderer = new Renderer(container, host)
     if (host.loadImage) {
@@ -213,6 +216,8 @@ export class Engine {
     if (!items.length) return
     // What frames and groups hold goes with them, and so do the connectors attached (as in the API)…
     const ids = new Set([...items, ...this.store.descendants(items.map((item) => item.id))].map((item) => item.id))
+    // A tree node takes its branch.
+    for (const id of [...ids]) for (const node of this.store.branch(id)) ids.add(node.id)
     for (const item of this.store.attachedTo(ids)) ids.add(item.id)
     // …and the groups left empty.
     const gone = [...[...ids].map((id) => this.store.get(id)!), ...this.leftEmpty(ids)]
@@ -261,7 +266,10 @@ export class Engine {
     const items = this.styled()
     if (!items.length) return { keys: [], values: {} }
     const keys = items.reduce((common, item) => common.filter((k) => stylesOf(item).includes(k)), stylesOf(items[0]))
-    return { keys, values: { ...items[0].data, ...items[0].data.style } }
+    const [only] = items
+    // One tree node: fold its branch; on a root, pick the layout.
+    if (items.length === 1 && this.store.childrenOf(only.id).length) keys.push('collapse', ...(treeParentOf(only) ? [] : ['treeLayout']))
+    return { keys, values: { ...only.data, ...only.data.style, collapsed: only.tree?.collapsed === true, treeLayout: layoutOf(only) } }
   }
 
   /**
@@ -270,6 +278,7 @@ export class Engine {
    */
   setSelectionStyle(key: string, value: string | number | boolean): void {
     if (key === 'flip') return this.flipSelection()
+    if (key === 'collapse' || key === 'treeLayout') return this.setTree(key, value)
     const commanded = this.styled().filter((item) => itemType(item.type).commands?.[key])
     if (commanded.length) {
       const patches = commanded.map((item) => patchOf(item, { data: itemType(item.type).commands![key](item, value) }))
@@ -285,6 +294,68 @@ export class Engine {
         return patchOf(item, { data })
       })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Folds or opens the selected node's branch, or sets its tree's layout (`both` splits the children to the sides). */
+  private setTree(key: 'collapse' | 'treeLayout', value: unknown): void {
+    const [node] = this.selected()
+    if (!node || isLocked(node)) return
+    if (key === 'collapse') return this.run(new PatchItems([patchOf(node, { tree: { ...node.tree, collapsed: node.tree?.collapsed ? undefined : true } })]))
+    const layout = value as TreeLayout
+    if (!TREE_LAYOUTS.includes(layout) || layoutOf(node) === layout) return
+    const sides = layout === 'both' ? balanceBoth(node, this.store.childrenOf(node.id)) : []
+    this.run(new PatchItems([patchOf(node, { tree: { ...node.tree, layout } }), ...sides]))
+  }
+
+  /**
+   * Adds a node to a tree: a child of the item (it becomes a root when in no tree) or a sibling after it, like it
+   * without its text; then edits it. The root takes a layout the first time: down for org shapes, right otherwise.
+   */
+  addNode(id: string, how: 'child' | 'sibling'): void {
+    const node = this.store.get(id)
+    if (this.readOnly || !node || isLocked(node) || !canBeNode(node)) return
+    const parent = how === 'child' ? node : this.store.get(treeParentOf(node) ?? '')
+    if (!parent) return
+    const get = (key: string) => this.store.get(key)
+    const commands: Command[] = []
+    let root = rootOf(parent, get)
+    const setup: ItemPatch[] = []
+    if (!root.tree?.layout) {
+      const layout = typeof root.data.shape === 'string' && root.data.shape.startsWith('org.') ? 'down' : 'right'
+      root = { ...root, tree: { ...root.tree, layout } }
+      setup.push(patchOf(this.store.get(root.id)!, { tree: root.tree }))
+    }
+    if (parent.tree?.collapsed) setup.push(patchOf(parent, { tree: { ...(parent.id === root.id ? root.tree : parent.tree), collapsed: undefined } }))
+    if (setup.length) commands.push(new PatchItems(setup))
+    const data = { ...node.data }
+    delete data.text
+    const at = newNodePlace(parent, how === 'sibling' ? node : null, this.store.childrenOf(parent.id), root, node)
+    const item: BoardItem = { id: newId(), type: node.type, ...at, w: node.w, h: node.h, rotation: 0, z: this.store.topZ() + 1, parent: node.parent, tree: { parent: parent.id }, data }
+    commands.push(new AddItems([item]))
+    this.run(commands.length > 1 ? new Batch(commands) : commands[0])
+    this.editText(item.id)
+  }
+
+  /**
+   * A tree node dropped alone: on another node (not in its own branch) it moves there as that node's child; far from
+   * its tree it leaves it and roots its branch.
+   */
+  private treeDrop(hit: BoardItem): ItemPatch[] {
+    const node = this.store.get(hit.id)
+    if (this.selection.size !== 1 || !node || !canBeNode(node)) return []
+    const branch = new Set([node.id, ...this.store.branch(node.id).map((item) => item.id)])
+    const middle = { ...center(this.store.box(node.id)!), w: 0, h: 0 }
+    const target = this.store.inRect(middle).filter((item) => canBeNode(item) && !branch.has(item.id) && !this.store.isFolded(item.id) && contains(item, middle)).pop()
+    const parent = treeParentOf(node)
+    if (target) return target.id === parent ? [] : [patchOf(node, { tree: { ...node.tree, parent: target.id, layout: undefined } })]
+    if (!parent) return []
+    const root = rootOf(node, (key) => this.store.get(key))
+    const tree = [root, ...this.store.branch(root.id)].filter((item) => !branch.has(item.id))
+    const near = union(tree.map((item) => this.store.box(item.id)!))
+    if (!near) return []
+    const away = 120
+    const outside = !contains({ x: near.x - away, y: near.y - away, w: near.w + away * 2, h: near.h + away * 2 }, middle)
+    return outside ? [patchOf(node, { tree: { ...node.tree, parent: undefined, layout: layoutOf(root) } })] : []
   }
 
   /** Turns the selected cards, drawing the turn until it ends. */
@@ -709,14 +780,15 @@ export class Engine {
       if (moved) {
         const commands: Command[] = [new PatchItems(patches)]
         // A moved item joins the frame its center lands in, or leaves its own; a resized frame takes in and lets go.
-        const join = new PatchItems(
-          g.kind === 'move' ? this.joins([...this.selection], new Set(originals.map((o) => o.id))) : g.kind === 'resize' ? this.refill(g.original.id) : [],
-        )
+        const join = new PatchItems([
+          ...(g.kind === 'move' ? this.joins([...this.selection], new Set(originals.map((o) => o.id))) : g.kind === 'resize' ? this.refill(g.original.id) : []),
+          ...(g.kind === 'move' ? this.treeDrop(g.hit) : []),
+        ])
         if (join.patches.length) {
           join.apply(this.store)
           commands.push(join)
         }
-        this.history.record(commands.length > 1 ? new Batch(commands) : commands[0])
+        this.commit(commands.length > 1 ? new Batch(commands) : commands[0])
         this.changed()
       } else if (g.kind === 'move' && !e.shiftKey) {
         // A click on one item of a selection selects just that one.
@@ -801,6 +873,12 @@ export class Engine {
     } else if (key === 'escape') {
       if (this.tool !== 'select') this.setTool('select')
       else this.select([])
+    } else if (key === 'tab' && !mod) {
+      // Tab moves the focus on, unless one tree node (or an item that can start a tree) is selected.
+      const [only, ...rest] = this.selected()
+      if (!only || rest.length || !canBeNode(only)) return
+      e.preventDefault()
+      this.addNode(only.id, e.shiftKey ? 'sibling' : 'child')
     } else if (key === 'enter') {
       const [only, ...rest] = this.selected()
       if (only && !rest.length && !isLocked(only) && itemType(only.type).textBox(only)) this.editText(only.id)
@@ -844,7 +922,7 @@ export class Engine {
     add.apply(this.store)
     const join = new PatchItems(this.joins([item.id], new Set()))
     join.apply(this.store)
-    this.history.record(join.patches.length ? new Batch([add, join]) : add)
+    this.commit(join.patches.length ? new Batch([add, join]) : add)
     this.changed()
   }
 
@@ -868,7 +946,7 @@ export class Engine {
           add.apply(this.store)
           const join = new PatchItems(this.joins([item.id], new Set()))
           join.apply(this.store)
-          this.history.record(join.patches.length ? new Batch([add, join]) : add)
+          this.commit(join.patches.length ? new Batch([add, join]) : add)
           this.changed()
           this.select([item.id])
         },
@@ -895,7 +973,7 @@ export class Engine {
     const container = itemType(item.type).container
     const join = new PatchItems([...(container !== 'frame' ? this.joins([item.id], new Set()) : []), ...(holdsArea(item) ? this.refill(item.id) : [])])
     join.apply(this.store)
-    this.history.record(join.patches.length ? new Batch([add, join]) : add)
+    this.commit(join.patches.length ? new Batch([add, join]) : add)
     this.changed()
     this.tool = 'select'
     if (definition.textBox(item)) this.editText(item.id)
@@ -923,9 +1001,16 @@ export class Engine {
   /** The selection and what it holds, unlocked, without groups (their box follows their members): what a move moves. */
   private moving(): BoardItem[] {
     const ids = this.selected().filter((item) => !isLocked(item)).map((item) => item.id)
-    return [...ids.map((id) => this.store.get(id)!), ...this.store.descendants(ids)].filter(
-      (item) => !isLocked(item) && itemType(item.type).container !== 'group',
-    )
+    const all = [...ids.map((id) => this.store.get(id)!), ...this.store.descendants(ids)]
+    // A tree node's branch goes with it.
+    const seen = new Set(all.map((item) => item.id))
+    for (const item of [...all])
+      for (const node of this.store.branch(item.id))
+        if (!seen.has(node.id)) {
+          seen.add(node.id)
+          all.push(node)
+        }
+    return all.filter((item) => !isLocked(item) && itemType(item.type).container !== 'group')
   }
 
   /** The selection and everything it holds, groups included: what orders as one block. */
@@ -1052,7 +1137,7 @@ export class Engine {
     add.apply(this.store)
     const join = new PatchItems(this.joins(roots, new Set()))
     join.apply(this.store)
-    this.history.record(join.patches.length ? new Batch([add, join]) : add)
+    this.commit(join.patches.length ? new Batch([add, join]) : add)
     this.changed()
     this.select(roots.filter((id) => !itemType(this.store.get(id)!.type).line || roots.length === 1))
   }
@@ -1137,8 +1222,18 @@ export class Engine {
   }
 
   private run(command: Command) {
-    this.history.run(command)
+    command.apply(this.store)
+    this.commit(command)
     this.changed()
+  }
+
+  /** Records a command already applied, with the moves it made the trees take (one undo step). */
+  private commit(command: Command): void {
+    const moves = treeMoves(this.store)
+    if (!moves.length) return this.history.record(command)
+    const layout = new PatchItems(moves)
+    layout.apply(this.store)
+    this.history.record(new Batch([command, layout]))
   }
 
   /** After a command, undo or redo: drop ids that left the board, redraw, tell the host. */
@@ -1169,7 +1264,7 @@ export class Engine {
     if (titled.length) return titled[titled.length - 1]
     const near = this.store.inRect({ x: p.x - tolerance, y: p.y - tolerance, w: tolerance * 2, h: tolerance * 2 })
     for (let i = near.length - 1; i >= 0; i--) {
-      if (which(near[i]) && itemType(near[i].type).hitTest(near[i], toLocal(near[i], p), tolerance)) return near[i]
+      if (which(near[i]) && !this.store.isFolded(near[i].id) && itemType(near[i].type).hitTest(near[i], toLocal(near[i], p), tolerance)) return near[i]
     }
     return null
   }

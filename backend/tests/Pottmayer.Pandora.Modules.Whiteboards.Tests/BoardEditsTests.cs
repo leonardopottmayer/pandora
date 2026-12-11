@@ -64,4 +64,18 @@ public sealed class BoardEditsTests
         Assert.Equal(["b"], board["items"]!.AsArray().Select(i => i!["id"]!.GetValue<string>()));
         Assert.True(BoardEdits.Delete(board, ["zz"]).IsFailure);
     }
+
+    [Fact]
+    public void Deleting_a_tree_node_takes_its_branch()
+    {
+        var board = Board();
+        BoardEdits.Add(board, Array("""
+            [{"id":"r","type":"sticky","x":0,"y":0,"w":200,"h":200,"tree":{"layout":"right"},"data":{}},
+             {"id":"k","type":"sticky","x":0,"y":0,"w":200,"h":200,"tree":{"parent":"r"},"data":{}},
+             {"id":"kk","type":"text","x":0,"y":0,"w":200,"h":40,"tree":{"parent":"k"},"data":{}}]
+            """));
+
+        Assert.Equal(["k", "kk"], BoardEdits.Delete(board, ["k"]).Value!.Order());
+        Assert.Null(BoardDocument.Check(board, Types));
+    }
 }

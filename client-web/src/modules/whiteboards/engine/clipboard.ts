@@ -1,4 +1,5 @@
 import type { Rect } from './geometry'
+import { layoutOf, rootOf } from './tree'
 import { newId, type BoardItem, type RawItem } from './model'
 import { itemType, savedItem, textItem } from './registry'
 import type { ItemStore } from './store'
@@ -13,12 +14,14 @@ interface Copied {
 }
 
 /**
- * What copying these items takes: them, what frames and groups among them hold, and the connectors attached to them; a
+ * What copying these items takes: them, what frames and groups among them hold, tree nodes' branches (a node whose
+ * parent stays behind roots its copy, in its tree's layout), and the connectors attached to them; a
  * connector with an end on an item left behind keeps that end as a free point where it was. Items come as saved, with
  * links to items left behind dropped.
  */
 export function copyOf(ids: string[], store: ItemStore): RawItem[] {
-  const held = [...ids, ...store.descendants(ids).map((item) => item.id)]
+  const framed = [...ids, ...store.descendants(ids).map((item) => item.id)]
+  const held = [...new Set([...framed, ...framed.flatMap((id) => store.branch(id).map((item) => item.id))])]
   const taken = new Set([...held, ...store.attachedTo(new Set(held)).map((item) => item.id)])
   return [...taken]
     .map((id) => store.get(id)!)
@@ -27,6 +30,8 @@ export function copyOf(ids: string[], store: ItemStore): RawItem[] {
     .map((item) => {
       const copy: BoardItem = { ...item, ...itemType(item.type).relink?.(item, (old) => (taken.has(old) ? old : null)) }
       if (copy.parent && !taken.has(copy.parent)) delete copy.parent
+      if (copy.tree?.parent && !taken.has(copy.tree.parent))
+        copy.tree = { ...copy.tree, parent: undefined, layout: layoutOf(rootOf(item, (key) => store.get(key))) }
       return savedItem(copy)
     })
 }
@@ -41,6 +46,7 @@ export function pasted(items: RawItem[], dx: number, dy: number, z: number): Boa
     const copy: BoardItem = { ...item, id: ids.get(item.id)!, z: z + i + 1, ...definition.relink?.(item, id) }
     if (item.parent && ids.has(item.parent)) copy.parent = ids.get(item.parent)
     else delete copy.parent
+    if (item.tree?.parent) copy.tree = { ...item.tree, parent: ids.get(item.tree.parent) }
     return { ...copy, ...(definition.translate ? definition.translate(copy, dx, dy) : { x: copy.x + dx, y: copy.y + dy }) }
   })
 }

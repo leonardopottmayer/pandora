@@ -5013,6 +5013,10 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "collapse": "Recolher o galho",
+      "expand": "Expandir o galho",
+      "treeLayout": "Layout da árvore",
+      "treeLayouts": {"right": "Para a direita", "both": "Para os dois lados", "down": "Para baixo (organograma)"},
       "header": "Primeira linha como cabeçalho",
       "addRow": "Adicionar linha",
       "removeRow": "Remover a última linha",
@@ -5157,6 +5161,8 @@
       "error": "Não foi possível exportar o quadro."
     },
     "shortcuts": {
+      "treeChild": "Adicionar um nó filho (mapa mental)",
+      "treeSibling": "Adicionar um nó irmão",
       "pen": "Caneta",
       "select": "Ferramenta de seleção",
       "sticky": "Nota adesiva",

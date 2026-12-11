@@ -17,6 +17,8 @@ interface Props {
   resolve: (color: string) => string
   /** Plain text (code): no formatting bar. */
   plain?: boolean
+  /** Tab outside a list ends the edit and calls this (a tree node: add a child, or a sibling with Shift). */
+  onTab?: (shift: boolean) => void
   onAlign: (align: Align) => void
   onDone: (text: RichText) => void
 }
@@ -29,9 +31,13 @@ const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-cente
  */
 // ponytail: plain text still takes the editor's typing shortcuts ("- " starts a list, saved back as "- "); a plain
 // textarea if code blocks need them off.
-export function RichTextEditor({ frame, initial, align, ink, link, resolve, plain, onAlign, onDone }: Props) {
+export function RichTextEditor({ frame, initial, align, ink, link, resolve, plain, onTab, onAlign, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(false)
+  const tab = useRef(onTab)
+  useEffect(() => {
+    tab.current = onTab
+  }, [onTab])
   const [linkOpen, setLinkOpen] = useState(false)
   const finish = useRef<() => void>(() => {})
 
@@ -41,7 +47,15 @@ export function RichTextEditor({ frame, initial, align, ink, link, resolve, plai
     autofocus: 'end',
     shouldRerenderOnTransaction: true,
     editorProps: {
-      handleKeyDown: (_view, event) => {
+      handleKeyDown: (view, event) => {
+        const { $from } = view.state.selection
+        const inList = Array.from({ length: $from.depth + 1 }, (_, d) => $from.node(d).type.name).includes('listItem')
+        if (event.key === 'Tab' && tab.current && !inList) {
+          event.preventDefault()
+          finish.current()
+          tab.current(event.shiftKey)
+          return true
+        }
         if (event.key !== 'Escape') return false
         finish.current()
         return true

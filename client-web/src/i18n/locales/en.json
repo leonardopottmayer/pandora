@@ -5013,6 +5013,10 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "collapse": "Collapse the branch",
+      "expand": "Expand the branch",
+      "treeLayout": "Tree layout",
+      "treeLayouts": {"right": "To the right", "both": "To both sides", "down": "Down (org chart)"},
       "header": "First row as header",
       "addRow": "Add row",
       "removeRow": "Remove the last row",
@@ -5157,6 +5161,8 @@
       "error": "Could not export the board."
     },
     "shortcuts": {
+      "treeChild": "Add a child node (mind map)",
+      "treeSibling": "Add a sibling node",
       "pen": "Pen",
       "select": "Select tool",
       "sticky": "Sticky note",

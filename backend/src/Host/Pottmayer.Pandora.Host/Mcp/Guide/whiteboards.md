@@ -19,6 +19,10 @@ same format:
   (the user cannot move it by accident; agents are not blocked) are optional. Items with a box also
   have `x`, `y`, `w`, `h`, `rotation`. A type's own fields go in `data`; anything else is refused, and
   the error says what was wrong.
+- **Trees** (mind maps, org charts): a sticky, shape or text can take `tree`: `{ "parent": "<node id>" }`
+  on a node, `{ "layout": "right" | "both" | "down", "collapsed": true }` on the root (`collapsed` works
+  on any node and hides its descendants). The board places every node from the root's position and
+  draws the branch lines, so give only the root a place; no connectors are needed.
 - **Colors**: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or `#rrggbb`.
 - **Text** (`data.text`, a connector's `data.label`): a plain string (a paragraph per line), or blocks:
   `[{ "type": "paragraph" | "bulleted" | "numbered", "content": [{ "text": "Hi", "marks": [{ "type": "bold" }] }], "children": [...] }]`.
@@ -52,7 +56,7 @@ one's usual size in its data: use it for `w` and `h`.
   or nest items of the same call), `z` puts them on top, `rotation` is 0.
 - `whiteboards_update_items`: an array of `{ id, ...fields }`. Fields sent replace the item's; `null`
   removes one (`"parent": null` takes it out of a frame). `data` and `data.style` merge key by key.
-- `whiteboards_delete_items`: ids. Frames and groups take what they hold; connectors attached to
+- `whiteboards_delete_items`: ids. Frames and groups take what they hold, a tree node its branch; connectors attached to
   anything removed go too, and so do groups left empty.
 - Before an agent's change the board's state is kept as a version with source `agent` (at most one a
   minute): `whiteboards_restore_version` takes changes back. A save from the web made at the same time

@@ -10,6 +10,7 @@ import type { EngineHost, EngineState } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardItem } from '../engine/model'
 import { itemType } from '../engine/registry'
+import { canBeNode } from '../engine/tree'
 import type { RichText } from '../engine/text'
 import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
@@ -470,7 +471,9 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           <RichTextEditor
             frame={editing.frame}
             initial={editing.frame.initial}
+            key={editing.item.id}
             plain={itemType(editing.item.type).plainText}
+            onTab={canBeNode(editing.item) ? (shift) => e?.addNode(editing.item.id, shift ? 'sibling' : 'child') : undefined}
             align={editing.align}
             ink={inkOn(resolve, fillOf(editing.item))}
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}

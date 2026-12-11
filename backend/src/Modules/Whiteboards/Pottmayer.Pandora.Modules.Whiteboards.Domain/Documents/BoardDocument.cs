@@ -28,7 +28,7 @@ public static class BoardDocument
     public const string Empty = """{"version":1,"items":[]}""";
 
     private static readonly string[] DocumentKeys = ["version", "board", "items"];
-    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "data"];
+    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "tree", "data"];
     private static readonly string[] BoxKeys = ["x", "y", "w", "h", "rotation"];
 
     /// <summary>Parses and checks a document sent whole (the web's save).</summary>
@@ -69,6 +69,7 @@ public static class BoardDocument
             if (CheckParent(item, board) is { } parentProblem) return Invalid($"{Name(item)}: {parentProblem}");
             if (item.Type.Check(item, board) is { } problem) return Invalid($"{Name(item)}: {problem}");
         }
+        if (BoardTrees.Check(byId.Values, board) is { } treeProblem) return Invalid(treeProblem);
 
         return null;
     }

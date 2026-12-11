@@ -17,6 +17,9 @@ export class ItemStore {
   private ordered: BoardItem[] | null = null
   /** The items placed from others. */
   private placed = new Set<string>()
+  /** Tree children by parent node, and the nodes under a collapsed one; built when asked, dropped on any change. */
+  private kids: Map<string, BoardItem[]> | null = null
+  private folded: Set<string> | null = null
 
   constructor(items: BoardItem[] = []) {
     items.forEach((item) => this.set(item))
@@ -39,6 +42,8 @@ export class ItemStore {
   }
 
   set(item: BoardItem): void {
+    this.kids = null
+    this.folded = null
     const before = this.items.get(item.id)?.parent
     const type = itemType(item.type)
     if (type.place) this.placed.add(item.id)
@@ -49,6 +54,8 @@ export class ItemStore {
   }
 
   remove(id: string): void {
+    this.kids = null
+    this.folded = null
     const parent = this.items.get(id)?.parent
     this.items.delete(id)
     this.boxes.delete(id)
@@ -57,6 +64,40 @@ export class ItemStore {
     this.ordered = null
     this.replaceAttached(id)
     this.replaceUp(parent)
+  }
+
+  /** A node's children in its tree. */
+  childrenOf(id: string): BoardItem[] {
+    if (!this.kids) {
+      this.kids = new Map()
+      for (const item of this.items.values()) {
+        const parent = item.tree?.parent
+        if (parent && this.items.has(parent)) this.kids.set(parent, [...(this.kids.get(parent) ?? []), item])
+      }
+    }
+    return this.kids.get(id) ?? []
+  }
+
+  /** The roots of the trees on the board: nodes with children and no parent node. */
+  treeRoots(): BoardItem[] {
+    this.childrenOf('')
+    return [...this.kids!.keys()].map((id) => this.items.get(id)!).filter((item) => !item.tree?.parent || !this.items.has(item.tree.parent))
+  }
+
+  /** A node's whole branch (not itself). */
+  branch(id: string): BoardItem[] {
+    const found: BoardItem[] = []
+    for (let next = this.childrenOf(id); next.length; next = next.flatMap((kid) => this.childrenOf(kid.id))) found.push(...next)
+    return found
+  }
+
+  /** Whether an item is hidden under a collapsed node. */
+  isFolded(id: string): boolean {
+    if (!this.folded) {
+      this.folded = new Set()
+      for (const item of this.items.values()) if (item.tree?.collapsed) for (const hidden of this.branch(item.id)) this.folded.add(hidden.id)
+    }
+    return this.folded.has(id)
   }
 
   // ponytail: membersOf and descendants scan every item; keep a parent → members index if big boards get slow.

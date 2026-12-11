@@ -15,6 +15,8 @@ export interface BoardItem {
   z: number
   parent?: string
   locked?: boolean
+  /** Its place in a tree (a mind map): the parent node, and on the root the layout; `collapsed` hides its branch. */
+  tree?: { parent?: string; layout?: string; collapsed?: boolean }
   data: ItemData
 }
 

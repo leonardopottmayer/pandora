@@ -7,7 +7,10 @@ import {
   AlignRightOutlined,
   ArrowDownOutlined,
   ArrowUpOutlined,
+  ApartmentOutlined,
   ColumnWidthOutlined,
+  MinusSquareOutlined,
+  PlusSquareOutlined,
   DeleteColumnOutlined,
   DeleteRowOutlined,
   InsertRowAboveOutlined,
@@ -29,6 +32,7 @@ import {
 import type { AlignWay, DistributeWay } from '../engine/arrange'
 import type { Rect } from '../engine/geometry'
 import { CODE_LANGUAGES } from '../engine/highlight'
+import { TREE_LAYOUTS } from '../engine/tree'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
 
 export type ArrangeWay = AlignWay | DistributeWay
@@ -289,6 +293,31 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
                   <Button type="text" size="small" icon={icon} aria-label={t(`whiteboards.style.${key}`)} onClick={() => onStyle(key, true)} />
                 </Tooltip>
               ),
+          )}
+          {has('collapse') && (
+            <Tooltip title={t(values.collapsed ? 'whiteboards.style.expand' : 'whiteboards.style.collapse')}>
+              <Button
+                type="text"
+                size="small"
+                icon={values.collapsed ? <PlusSquareOutlined /> : <MinusSquareOutlined />}
+                aria-label={t(values.collapsed ? 'whiteboards.style.expand' : 'whiteboards.style.collapse')}
+                onClick={() => onStyle('collapse', true)}
+              />
+            </Tooltip>
+          )}
+          {has('treeLayout') && (
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                selectable: true,
+                selectedKeys: [String(values.treeLayout ?? 'right')],
+                items: TREE_LAYOUTS.map((layout) => ({ key: layout, label: t(`whiteboards.style.treeLayouts.${layout}`), onClick: () => onStyle('treeLayout', layout) })),
+              }}
+            >
+              <Tooltip title={t('whiteboards.style.treeLayout')}>
+                <Button type="text" size="small" icon={<ApartmentOutlined />} aria-label={t('whiteboards.style.treeLayout')} />
+              </Tooltip>
+            </Dropdown>
           )}
           {has('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
           {lockButton}

@@ -6,6 +6,7 @@ import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import { HANDLE_SPOTS, type Handle } from './transform'
 import type { Viewport } from './viewport'
+import { branchLine, foldSpot, layoutOf, rootOf } from './tree'
 
 /** Under this zoom, items draw cheap (level of detail). */
 export const LOD_ZOOM = 0.3
@@ -100,7 +101,37 @@ export class Renderer {
     this.drawGrid(ctx, view)
     this.toBoard(ctx, view)
     const env = this.env(ctx, view)
-    for (const item of store.inRect(view.visible(this.width, this.height))) if (!hidden.has(item.id)) this.drawItem(item, env)
+    for (const item of store.inRect(view.visible(this.width, this.height))) {
+      if (hidden.has(item.id) || store.isFolded(item.id) || itemType(item.type).attachedTo?.(item).some((id) => store.isFolded(id))) continue
+      // ponytail: a branch line is drawn with its child, so it is missing while only the parent is in view.
+      const parent = item.tree?.parent ? store.get(item.tree.parent) : undefined
+      if (parent) drawItem(branchLine(parent, item, layoutOf(rootOf(parent, (id) => store.get(id)))), env)
+      this.drawItem(item, env)
+      if (item.tree?.collapsed) this.drawFold(item, store, env)
+    }
+  }
+
+  /** A collapsed node's badge: how many nodes it hides, on its side away from the root. */
+  private drawFold(item: BoardItem, store: ItemStore, env: DrawEnv) {
+    const hidden = store.branch(item.id).length
+    if (!hidden) return
+    const { ctx, zoom } = env
+    const spot = foldSpot(item, rootOf(item, (id) => store.get(id)))
+    const r = 10 / zoom
+    const x = spot.point.x + (spot.dir?.x ?? 0) * r * 1.4
+    const y = spot.point.y + (spot.dir?.y ?? 0) * r * 1.4
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fillStyle = this.host.color('canvas')
+    ctx.fill()
+    ctx.strokeStyle = this.host.color('gray')
+    ctx.lineWidth = 1.5 / zoom
+    ctx.stroke()
+    ctx.fillStyle = this.host.color('black')
+    ctx.font = `600 ${10 / zoom}px ${this.host.fontFamily}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(String(hidden), x, y)
   }
 
   drawOverlay(view: Viewport, state: OverlayState): void {

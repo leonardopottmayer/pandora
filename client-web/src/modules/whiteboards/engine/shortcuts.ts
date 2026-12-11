@@ -36,6 +36,8 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'selectAll', keys: 'Ctrl+A' },
   { action: 'delete', keys: 'Delete' },
   { action: 'edit', keys: 'Enter' },
+  { action: 'treeChild', keys: 'Tab' },
+  { action: 'treeSibling', keys: 'Shift+Tab' },
   { action: 'nudge', keys: '← ↑ → ↓' },
   { action: 'pan', keys: 'Space' },
   { action: 'zoom', keys: '+ − 0 1' },

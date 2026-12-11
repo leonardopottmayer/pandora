@@ -77,8 +77,8 @@ public static class BoardEdits
     }
 
     /// <summary>
-    /// Removes items by id, with what the removed frames and groups hold, the connectors attached to anything removed,
-    /// and groups left with no member. Returns every id removed.
+    /// Removes items by id, with what the removed frames and groups hold, a removed tree node's branch, the connectors
+    /// attached to anything removed, and groups left with no member. Returns every id removed.
     /// </summary>
     public static Result<string[]> Delete(JsonObject document, IReadOnlyList<string> ids)
     {
@@ -96,6 +96,7 @@ public static class BoardEdits
                 if (removed.Contains(id)) continue;
                 var gone =
                     (Json.AsString(item["parent"]) is { } parent && removed.Contains(parent))
+                    || (Json.AsString(item["tree"]?["parent"]) is { } treeParent && removed.Contains(treeParent))
                     || EndsAt(item, "from", removed) || EndsAt(item, "to", removed)
                     || (Json.AsString(item["type"]) == "group"
                         && !byId.Values.Any(m => Json.AsString(m["parent"]) == id && !removed.Contains(Json.AsString(m["id"])!)));
