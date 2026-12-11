@@ -83,6 +83,18 @@ public sealed record PackDto(Guid Id, string Key, string Name, string? Descripti
     public static PackDto From(Pack p) => new(p.Id, p.Key, p.Name, p.Description, p.Access.Value, p.Revision, !p.IsSystem);
 }
 
+/// <summary>A template from a pack: <see cref="Template"/> (<c>pack.key</c>) creates a board from it.</summary>
+public sealed record PackTemplateDto(string Template, string PackName, string Name, int ItemCount, JsonElement Document)
+{
+    public static PackTemplateDto From(Pack pack, PackItemSummary item)
+    {
+        using var document = JsonDocument.Parse(item.Data);
+        var root = document.RootElement.Clone();
+        var count = root.TryGetProperty("items", out var items) ? items.GetArrayLength() : 0;
+        return new($"{pack.Key}.{item.Key}", pack.Name, item.Name, count, root);
+    }
+}
+
 /// <summary>A pack item; <see cref="Data"/> is its catalog JSON (a shape's size and sections, a logo's color).</summary>
 public sealed record PackItemDto(string Kind, string Key, string Name, string[] Tags, JsonElement Data)
 {

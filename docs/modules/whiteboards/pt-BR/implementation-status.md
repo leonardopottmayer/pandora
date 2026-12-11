@@ -11,16 +11,17 @@ partes.
 
 | Peça | O quê |
 |---|---|
-| Backend | Banco (`wbd001`–`wbd010`); domínio e persistência; o formato do documento (um `IBoardItemType` por tipo); pacotes do sistema sincronizados na inicialização; commands e endpoints de quadros; histórico e foto; templates e imagens; API dos pacotes; 21 tools MCP; a foto recortada numa moldura. |
+| Backend | Banco (`wbd001`–`wbd010`); domínio e persistência; o formato do documento (um `IBoardItemType` por tipo); pacotes do sistema sincronizados na inicialização; commands e endpoints de quadros; histórico e foto; templates e imagens; API dos pacotes; 22 tools MCP; a foto recortada numa moldura; tabelas de banco e referências; templates de pacote. |
 | Web 1–2 | Lista de quadros, novo quadro, o editor mínimo (canvas, selecionar, mover, redimensionar, girar, desfazer, salvamento automático, foto). |
 | Web 3–5 | Texto rico (TipTap), formas dos pacotes, conectores. |
 | Web 6–8 | Molduras, grupos, ordem das camadas, área de transferência; a barra de estilo, o painel de histórico e a galeria de templates; busca, modo apresentação, minimapa, exportação (PNG, SVG, PDF) e atalhos. |
 | Web 9–12 | Caneta, ícones e imagens; blocos de código e cartões que viram; tabelas e raias; árvores e mapas mentais. |
+| Modelos de banco | [Tabelas de banco](../../../projects/2026-12-11-whiteboards-db-tables/README.pt-BR.md) (T1–T5): o item `dbtable`, referências desenhadas de coluna a coluna, o painel lateral, o banco do quadro, o template "Database model" do pacote `er`. |
 
 ## Falta
 
 - **Configurações do quadro no web:** o documento aceita `board.background`, `view` e `lineJumps`, mas o web
-  reconstruído não desenha nenhuma; a tool MCP para mudá-las espera até ele desenhar.
+  reconstruído não desenha nenhuma (só usa `dialect`); a tool MCP para mudá-las espera até ele desenhar.
 - **Uma tool de alinhar para agentes:** os agentes alinham mudando `x`/`y` com `whiteboards_update_items`.
 - **Concessão de pacotes:** as tabelas existem; as telas do admin esperam um pacote que não seja gratuito. Pacotes do
   usuário ainda não têm envio.

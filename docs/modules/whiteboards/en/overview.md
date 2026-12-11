@@ -7,14 +7,16 @@
 - **Board** — a name and one document. The list shows the user's boards, the last edited first, with a thumbnail
   (the last picture); archived boards are kept apart.
 - **Document** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` holds the board's own settings
-  (`background`, `view`, `lineJumps`); the document accepts them, but the rebuilt web does not draw them yet.
+  (`background`, `view`, `lineJumps`, `dialect`). The rebuilt web uses `dialect` (the database a model's column types
+  are suggested for) and does not draw the others yet.
 - **Item** — `{ id, type, z, parent?, locked?, tree?, data }`, plus `x`, `y`, `w`, `h`, `rotation` for the types
   with a box. `z` orders items; frames are drawn under swimlanes, and swimlanes under everything else. A type's own
   fields go in `data`; a field the backend does not know is refused, with an error that says which.
 - **Pack** — a set of shapes, icons and templates with a key (`basic`, `flowchart`, `lucide`…). Boards name pack
   content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Twelve system packs
   ship in the code and are synced at startup.
-- **Template** — a board document saved by the user to start new boards from.
+- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (the `er`
+  pack's `database-model`).
 - **History** — earlier states of the document, each with why it was kept: `edit` (the web saved after ten minutes
   without a kept version), `agent` (before an agent's change, at most one a minute), `restore` (before a restore) or
   `named` (kept by hand, with a name). The 100 newest unnamed versions are kept, named ones always. A preview opens a
@@ -39,6 +41,15 @@
 | `code` | yes | no | `code`, `language`, `style` (`lineNumbers`, `codeTheme`) |
 | `grid` | yes | no | `title`, `cells` (`text`, `fill`), `columns`, `header`, `style` |
 | `card` | yes | no | `text` (front), `back`, `flipped`, `style` (`backFill`) |
+| `dbtable` | yes, never turned | no | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
+
+**Database models**: a connector between two `dbtable`s can carry `reference`: `columns` (pairs of a child column
+and the parent column it refers to), `name`, `onDelete`, `onUpdate`. A column is a foreign key only through a
+reference. The web draws the line from the FK column's row to the referenced column's row, with crow's feet and a
+dash worked out from the columns (one or zero-one parent by NOT NULL, zero-one or many children by uniqueness, solid
+when identifying). Drawing a connector from a table to another makes the reference, adding the FK columns to the
+child when the drag did not start on one. Removing a column drops the pairs that named it, and a reference left with
+none.
 
 **Trees** (mind maps, org charts): a sticky, shape or text can take `tree`: `parent` names its parent node, the root
 keeps `layout` (`right`, `both` or `down`) and `collapsed` hides a node's branch. The web places every node from the
@@ -48,14 +59,16 @@ root's position and draws the branch lines; deleting a node takes its branch, in
 
 - A save carries the version it read; a save over a newer version is refused, and the page offers a reload.
 - Locked items do not move, resize or change, and are not deleted with others.
-- Deleting a frame, swimlane or group takes what it holds; deleting an item takes the connectors attached to it.
+- Deleting a frame, swimlane or group takes what it holds; deleting an item takes the connectors attached to it;
+  removing a table's column drops the reference pairs that named it.
 - Images belong to the user: any of their boards can show one. Up to 20 MB; a WebP preview is made over 1024 px.
 
 ## Screens
 
-- **Boards** (`/whiteboards`): the list with thumbnails, new board (empty or from a template), rename, archive,
-  delete.
+- **Boards** (`/whiteboards`): the list with thumbnails, new board (empty, from a pack's template or from one of the
+  user's), rename, archive, delete.
 - **Board** (`/whiteboards/:id`): the canvas with the toolbar on the left (select, sticky, text, shapes, connector,
-  frame, pen, code, card, grid, swimlane, icons, image), the style bar over the selection, and the top bar (undo,
-  redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview.
+  frame, pen, code, card, grid, swimlane, database table, icons, image), the style bar over the selection, and the top bar (undo,
+  redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview, and a
+  database table's or reference's details (columns, keys, checks, indexes, the board's dialect; pairs and actions).
   Present mode walks the frames in order; export saves PNG, SVG or PDF. `?` lists the shortcuts.

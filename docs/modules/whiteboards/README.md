@@ -28,4 +28,4 @@ from the code at startup. The board keeps earlier states of itself (the history)
   it through `EngineHost`.
 - **Permissions:** `whiteboards.boards.*`, `whiteboards.templates.*` and `whiteboards.packs.read`, under the
   `whiteboards` feature flag.
-- **MCP:** 21 tools (`whiteboards_*`) and the guide topic `whiteboards`.
+- **MCP:** 22 tools (`whiteboards_*`) and the guide topic `whiteboards`.

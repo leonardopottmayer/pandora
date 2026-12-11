@@ -19,6 +19,7 @@ using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardVersion;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardVersions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetPackItems;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetPacks;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetPackTemplates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetTemplates;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
@@ -47,10 +48,10 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_create_board", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates a whiteboard, empty or as a copy of one of the user's templates (templateId from whiteboards_list_templates).")]
+    [Description("Creates a whiteboard, empty or as a copy of a template: one of the user's (templateId from whiteboards_list_templates) or one from a pack (packTemplate, as er.database-model, from whiteboards_list_pack_templates).")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Create)]
-    public async Task<BoardDto> CreateAsync(string name, Guid? templateId = null, CancellationToken ct = default) =>
-        (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId)), ct)).Unwrap();
+    public async Task<BoardDto> CreateAsync(string name, Guid? templateId = null, string? packTemplate = null, CancellationToken ct = default) =>
+        (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId, packTemplate)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_rename_board", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a whiteboard.")]
@@ -125,6 +126,12 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
     [RequiresPermission(WhiteboardsPermissions.Templates.Read)]
     public async Task<IReadOnlyList<UserTemplateDto>> ListTemplatesAsync(CancellationToken ct = default) =>
         (await sender.Send(new GetTemplatesQuery(new GetTemplatesInput(UserId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_list_pack_templates", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists the templates that come in the packs the user may use (as a database model), with their documents; whiteboards_create_board starts a board from one by its template name.")]
+    [RequiresPermission(WhiteboardsPermissions.Templates.Read)]
+    public async Task<IReadOnlyList<PackTemplateDto>> ListPackTemplatesAsync(CancellationToken ct = default) =>
+        (await sender.Send(new GetPackTemplatesQuery(new GetPackTemplatesInput(UserId)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_save_as_template", OpenWorld = false, UseStructuredContent = true)]
     [Description("Copies a board into a new template of the user, named name (the board's when left out).")]

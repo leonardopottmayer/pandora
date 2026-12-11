@@ -25,6 +25,15 @@ export interface BoardDto {
 }
 
 /** A template the user saved from a board, with its document (the gallery draws its preview from it). */
+/** A template that comes in a pack; `template` (`pack.key`) creates a board from it. */
+export interface PackTemplateDto {
+  template: string
+  packName: string
+  name: string
+  itemCount: number
+  document: BoardDocument
+}
+
 export interface UserTemplateDto {
   id: string
   name: string

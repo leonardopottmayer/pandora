@@ -9,7 +9,7 @@ Under `/api/v1.0/whiteboards`, behind the `whiteboards` feature flag.
 | Method | Route | What | Permission |
 |---|---|---|---|
 | GET | `/boards` | The user's boards (`archived` for the archived ones). | `boards.read` |
-| POST | `/boards` | Create a board, empty or from a template. | `boards.create` |
+| POST | `/boards` | Create a board, empty or from a template (`templateId` for the user's, `packTemplate` for a pack's). | `boards.create` |
 | GET | `/boards/{id}` | A board with its document and version. | `boards.read` |
 | PUT | `/boards/{id}` | Rename. | `boards.update` |
 | POST | `/boards/{id}/archive`, `/unarchive` | Archive, bring back. | `boards.update` |
@@ -24,6 +24,7 @@ Under `/api/v1.0/whiteboards`, behind the `whiteboards` feature flag.
 | GET | `/boards/{id}/picture` | The last picture. | `boards.read` |
 | POST | `/boards/{id}/save-as-template` | Save the board as a template. | `templates.create` |
 | GET | `/templates` | The user's templates. | `templates.read` |
+| GET | `/templates/packs` | The templates in the packs the user may use (`template` is `pack.key`). | `templates.read` |
 | PUT | `/templates/{id}` | Rename a template. | `templates.update` |
 | DELETE | `/templates/{id}` | Delete a template. | `templates.delete` |
 | POST | `/images` | Upload an image (up to 20 MB). | `boards.update` |
@@ -43,4 +44,5 @@ Agents read the guide topic `whiteboards` (`pandora_guide("whiteboards")`) befor
 | `whiteboards_list_versions`, `_get_version`, `_save_version`, `_restore_version` | The history. |
 | `whiteboards_get_board_picture` | The last picture, as an image; with `frame`, cut to that frame. |
 | `whiteboards_list_templates`, `_save_as_template`, `_rename_template`, `_delete_template` | Templates. |
+| `whiteboards_list_pack_templates` | Pack templates; `whiteboards_create_board` takes one as `packTemplate`. |
 | `whiteboards_list_packs`, `_list_pack_items` | Packs and their shapes and icons, to name them by key. |

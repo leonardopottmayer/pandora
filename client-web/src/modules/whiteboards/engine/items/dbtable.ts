@@ -167,12 +167,13 @@ export const dbTableType: ItemTypeDefinition = {
 
       // The flags at the right edge, the type before them.
       ctx.textAlign = 'right'
-      ctx.font = `600 ${Math.round(size * 0.72)}px ${family}`
+      const flagFont = `600 ${Math.round(size * 0.72)}px ${family}`
+      ctx.font = flagFont
       ctx.fillStyle = muted
       let right = item.w - PAD
       for (const flag of flagsOf(column).reverse()) {
         ctx.fillText(flag, right, mid)
-        right -= ctx.measureText(flag).width + 5
+        right -= env.measure(flag, flagFont) + 5
       }
       ctx.font = `400 ${size}px ${family}`
       ctx.fillText(column.type ?? '', right, mid)

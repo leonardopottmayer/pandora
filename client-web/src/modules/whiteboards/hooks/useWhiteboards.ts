@@ -22,13 +22,20 @@ export function useTemplates(enabled = true) {
   return useQuery({ queryKey: whiteboardKeys.templates(), queryFn: service.listTemplates, enabled })
 }
 
+export function usePackTemplates(enabled = true) {
+  return useQuery({ queryKey: whiteboardKeys.packTemplates(), queryFn: service.listPackTemplates, enabled, staleTime: 5 * 60_000 })
+}
+
 function useInvalidating<V, R>(fn: (vars: V) => Promise<R>, key: QueryKey) {
   const queryClient = useQueryClient()
   return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: key }) })
 }
 
 export const useCreateBoard = () =>
-  useInvalidating(({ name, templateId }: { name: string; templateId?: string }) => service.createBoard(name, templateId), whiteboardKeys.boards())
+  useInvalidating(
+    ({ name, templateId, packTemplate }: { name: string; templateId?: string; packTemplate?: string }) => service.createBoard(name, templateId, packTemplate),
+    whiteboardKeys.boards(),
+  )
 export const useRenameBoard = () =>
   useInvalidating(({ id, name }: { id: string; name: string }) => service.renameBoard(id, name), whiteboardKeys.boards())
 export const useSetBoardArchived = () =>

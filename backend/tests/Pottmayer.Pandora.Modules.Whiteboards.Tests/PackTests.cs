@@ -1,3 +1,5 @@
+using Pottmayer.Pandora.Modules.Whiteboards.Application.SystemPacks;
+using Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Errors;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.ValueObjects;
@@ -135,5 +137,14 @@ public sealed class PackTests
 
         Assert.Null(grant.Renew(PackGrantSource.Admin, null, Clock));
         Assert.True(grant.IsActive(now.AddYears(10)));
+    }
+
+    [Fact]
+    public void Every_template_in_a_system_pack_is_a_valid_board()
+    {
+        var types = new BoardItemTypes(BoardItemTypes.BuiltIn);
+        var templates = SystemPackFiles.Load().SelectMany(f => f.Specs()).Where(s => s.Kind == PackItemKind.Template).ToList();
+        Assert.NotEmpty(templates);
+        Assert.All(templates, t => Assert.True(BoardDocument.Parse(t.Data, types).IsSuccess, t.Key));
     }
 }

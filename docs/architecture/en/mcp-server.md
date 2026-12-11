@@ -3,7 +3,7 @@
 # MCP server
 
 > **Status:** built (2026-12-06): 335 tools in Agenda, Finances, Notes, Goals, Projects, Communications,
-> Channels and Integrations (read only); Projects joined with its J1 and grew with J2 to J6 (94 tools, [its API](../../modules/projects/en/api-reference.md#mcp-tools)); Whiteboards joined in its rebuild (2026-12-11, 21 tools: boards, history, picture, templates, packs, and item edits in the document's format); Files postponed (§8). Not yet checked in staging. Project P4 of the MCP track: after
+> Channels and Integrations (read only); Projects joined with its J1 and grew with J2 to J6 (94 tools, [its API](../../modules/projects/en/api-reference.md#mcp-tools)); Whiteboards joined in its rebuild (2026-12-11, 22 tools: boards, history, picture, templates, packs, and item edits in the document's format); Files postponed (§8). Not yet checked in staging. Project P4 of the MCP track: after
 > [API keys](../../modules/identity/en/api-keys.md) (P1) and the [API documentation](api-docs.md) (P2),
 > before the skills, plugin and "Connect agent" screen (P5) and OAuth (P6).
 

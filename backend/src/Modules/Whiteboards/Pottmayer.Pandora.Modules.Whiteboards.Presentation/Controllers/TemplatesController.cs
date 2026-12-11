@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteTemplate;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameTemplate;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetPackTemplates;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetTemplates;
 using Pottmayer.Pandora.Modules.Whiteboards.Presentation.Requests;
 using Pottmayer.Pandora.Shared.Domain;
@@ -15,7 +16,10 @@ using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Presentation.Controllers;
 
-/// <summary>The templates the user saved from their boards (POST boards/{id}/save-as-template makes one).</summary>
+/// <summary>
+/// The templates the user saved from their boards (POST boards/{id}/save-as-template makes one), and those that come
+/// in packs.
+/// </summary>
 [ApiController]
 [Authorize]
 [ApiVersion("1.0")]
@@ -31,6 +35,11 @@ public sealed class TemplatesController(
     [ProducesEnvelope<IReadOnlyList<UserTemplateDto>>]
     public async Task<IActionResult> GetAsync(CancellationToken ct)
         => (await sender.Send(new GetTemplatesQuery(new GetTemplatesInput(UserId)), ct)).ToActionResult(errorMapper);
+
+    [HttpGet("packs")]
+    [ProducesEnvelope<IReadOnlyList<PackTemplateDto>>]
+    public async Task<IActionResult> GetFromPacksAsync(CancellationToken ct)
+        => (await sender.Send(new GetPackTemplatesQuery(new GetPackTemplatesInput(UserId)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("{id:guid}")]
     [ProducesEnvelope<UserTemplateDto>]

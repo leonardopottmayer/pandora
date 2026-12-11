@@ -7,14 +7,16 @@
 - **Quadro** — um nome e um documento. A lista mostra os quadros do usuário, o último editado primeiro, com miniatura
   (a última foto); os arquivados ficam à parte.
 - **Documento** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` guarda as configurações do próprio quadro
-  (`background`, `view`, `lineJumps`); o documento as aceita, mas o web reconstruído ainda não as desenha.
+  (`background`, `view`, `lineJumps`, `dialect`). O web reconstruído usa `dialect` (o banco para o qual sugere os tipos
+  das colunas de um modelo) e ainda não desenha as outras.
 - **Item** — `{ id, type, z, parent?, locked?, tree?, data }`, mais `x`, `y`, `w`, `h`, `rotation` nos tipos com
   caixa. `z` ordena os itens; molduras ficam embaixo das raias, e raias embaixo de todo o resto. Os campos do tipo vão
   em `data`; um campo que o backend não conhece é recusado, com um erro dizendo qual.
 - **Pacote** — um conjunto de formas, ícones e templates com uma chave (`basic`, `flowchart`, `lucide`…). Os quadros
   citam o conteúdo do pacote pela chave (`flowchart:decision`, `lucide:monitor`), então uma mudança no pacote aparece
   em todos os quadros. Doze pacotes do sistema vêm no código e são sincronizados na inicialização.
-- **Template** — um documento de quadro salvo pelo usuário para começar quadros novos.
+- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (o
+  `database-model` do pacote `er`).
 - **Histórico** — estados anteriores do documento, cada um com o motivo: `edit` (o web salvou depois de dez minutos
   sem versão guardada), `agent` (antes da alteração de um agente, no máximo uma por minuto), `restore` (antes de uma
   restauração) ou `named` (guardada à mão, com nome). As 100 versões sem nome mais novas ficam, as nomeadas sempre.
@@ -39,6 +41,15 @@
 | `code` | sim | não | `code`, `language`, `style` (`lineNumbers`, `codeTheme`) |
 | `grid` | sim | não | `title`, `cells` (`text`, `fill`), `columns`, `header`, `style` |
 | `card` | sim | não | `text` (frente), `back`, `flipped`, `style` (`backFill`) |
+| `dbtable` | sim, nunca girada | não | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
+
+**Modelos de banco**: um conector entre duas `dbtable`s pode ter `reference`: `columns` (pares de uma coluna da filha
+e a coluna do pai a que ela se refere), `name`, `onDelete`, `onUpdate`. Uma coluna só é chave estrangeira por meio de
+uma referência. O web desenha a linha da linha da coluna FK até a linha da coluna referenciada, com pés de galinha e
+traço calculados pelas colunas (pai um ou zero-um pelo NOT NULL, filhos zero-um ou muitos pela unicidade, contínua
+quando identificadora). Desenhar um conector de uma tabela a outra cria a referência, acrescentando as colunas FK à
+filha quando o arrasto não começou numa delas. Remover uma coluna tira os pares que a usavam, e uma referência que
+fica sem nenhum.
 
 **Árvores** (mapas mentais, organogramas): um post-it, forma ou texto pode ter `tree`: `parent` diz o nó pai, a raiz
 guarda `layout` (`right`, `both` ou `down`) e `collapsed` esconde o galho de um nó. O web posiciona todos os nós a
@@ -49,15 +60,17 @@ partir da raiz e desenha as linhas dos galhos; excluir um nó leva o galho, no w
 - Um salvamento leva a versão que leu; salvar por cima de uma versão mais nova é recusado, e a página oferece
   recarregar.
 - Itens travados não se movem, não mudam de tamanho nem de conteúdo, e não são excluídos junto com outros.
-- Excluir uma moldura, raia ou grupo leva o que ela contém; excluir um item leva os conectores presos a ele.
+- Excluir uma moldura, raia ou grupo leva o que ela contém; excluir um item leva os conectores presos a ele; remover
+  uma coluna de tabela tira os pares de referência que a usavam.
 - Imagens são do usuário: qualquer quadro dele pode mostrá-las. Até 20 MB; acima de 1024 px é gerada uma prévia WebP.
 
 ## Telas
 
-- **Quadros** (`/whiteboards`): a lista com miniaturas, novo quadro (vazio ou de um template), renomear, arquivar,
-  excluir.
+- **Quadros** (`/whiteboards`): a lista com miniaturas, novo quadro (vazio, de um template de pacote ou de um do
+  usuário), renomear, arquivar, excluir.
 - **Quadro** (`/whiteboards/:id`): o canvas com a barra de ferramentas à esquerda (seleção, post-it, texto, formas,
-  conector, moldura, caneta, código, cartão, tabela, raias, ícones, imagem), a barra de estilo sobre a seleção e a
+  conector, moldura, caneta, código, cartão, tabela, raias, tabela de banco, ícones, imagem), a barra de estilo sobre a seleção e a
   barra de cima (desfazer, refazer, apresentar, buscar, histórico, zoom, exportar). Painéis: formas por pacote, ícones
-  e logos, histórico com prévia. O modo apresentação percorre as molduras em ordem; exportar salva PNG, SVG ou PDF.
+  e logos, histórico com prévia, e os detalhes de uma tabela de banco ou referência (colunas, chaves, checks, índices,
+  o banco do quadro; pares e ações). O modo apresentação percorre as molduras em ordem; exportar salva PNG, SVG ou PDF.
   `?` lista os atalhos.

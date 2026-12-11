@@ -7,30 +7,32 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { documentPicture } from '../engine/picture'
 import { boardColor } from '../lib/palette'
-import type { UserTemplateDto } from '../models'
-import { useDeleteTemplate, useRenameTemplate, useTemplates } from '../hooks/useWhiteboards'
+import type { PackTemplateDto, UserTemplateDto } from '../models'
+import { useDeleteTemplate, usePackTemplates, useRenameTemplate, useTemplates } from '../hooks/useWhiteboards'
 import { BoardNameModal } from './BoardNameModal'
 
 interface Props {
   open: boolean
   saving: boolean
-  onSubmit: (name: string, templateId?: string) => void
+  /** `templateId` for one of the user's templates, `packTemplate` for a pack's. */
+  onSubmit: (name: string, templateId?: string, packTemplate?: string) => void
   onClose: () => void
 }
 
-/** "New board": a blank board or one of the user's templates, and a name. Templates are renamed and deleted here too. */
+/** "New board": a blank board, one of the user's templates or a pack's, and a name. Templates are renamed and deleted here too. */
 export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
   const { token } = theme.useToken()
   const [form] = Form.useForm<{ name: string }>()
-  const [chosen, setChosen] = useState<UserTemplateDto | null>(null)
+  const [chosen, setChosen] = useState<UserTemplateDto | PackTemplateDto | null>(null)
   const [renaming, setRenaming] = useState<UserTemplateDto | null>(null)
   const { data: templates, isLoading } = useTemplates(open)
+  const { data: packTemplates } = usePackTemplates(open)
   const rename = useRenameTemplate()
   const remove = useDeleteTemplate()
 
-  function choose(template: UserTemplateDto | null) {
+  function choose(template: UserTemplateDto | PackTemplateDto | null) {
     // The name follows the template until the user types one.
     const name = form.getFieldValue('name') as string | undefined
     if (!name || name === chosen?.name) form.setFieldsValue({ name: template?.name ?? '' })
@@ -57,7 +59,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       onOk: async () => {
         try {
           await remove.mutateAsync(template.id)
-          if (chosen?.id === template.id) choose(null)
+          if (chosen && 'id' in chosen && chosen.id === template.id) choose(null)
         } catch (err) {
           message.error(toErrorMessage(err, t('whiteboards.templates.deleteError')))
         }
@@ -108,11 +110,16 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
     >
       <div role="radiogroup" aria-label={t('whiteboards.templates.title')} className="mb-4 grid max-h-[50vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
         {card('blank', chosen === null, () => choose(null), <FileOutlined />, t('whiteboards.templates.blank'))}
+        {packTemplates?.map((template) =>
+          card(template.template, chosen === template, () => choose(template), <TemplatePreview template={template} />, template.name, (
+            <Typography.Text type="secondary" className="max-w-[40%] truncate text-xs" title={template.packName}>{template.packName}</Typography.Text>
+          )),
+        )}
         {isLoading && <Spin className="self-center" />}
         {templates?.map((template) =>
           card(
             template.id,
-            chosen?.id === template.id,
+            chosen === template,
             () => choose(template),
             <TemplatePreview template={template} />,
             template.name,
@@ -136,7 +143,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       {templates?.length === 0 && (
         <Typography.Paragraph type="secondary" className="text-xs">{t('whiteboards.templates.ownHint')}</Typography.Paragraph>
       )}
-      <Form form={form} layout="vertical" onFinish={({ name }) => onSubmit(name.trim(), chosen?.id)}>
+      <Form form={form} layout="vertical" onFinish={({ name }) => onSubmit(name.trim(), chosen && 'id' in chosen ? chosen.id : undefined, chosen && 'template' in chosen ? chosen.template : undefined)}>
         <Form.Item
           name="name"
           label={t('whiteboards.boards.name')}
@@ -158,7 +165,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
 }
 
 /** A template's document drawn small; an icon when it is empty. */
-function TemplatePreview({ template }: { template: UserTemplateDto }) {
+function TemplatePreview({ template }: { template: { document: UserTemplateDto['document'] } }) {
   const { token } = theme.useToken()
   const { isDark } = usePreferences()
   const src = useMemo(() => {

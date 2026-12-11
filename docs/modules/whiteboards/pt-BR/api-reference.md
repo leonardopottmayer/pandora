@@ -9,7 +9,7 @@ Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
 | Método | Rota | O quê | Permissão |
 |---|---|---|---|
 | GET | `/boards` | Os quadros do usuário (`archived` para os arquivados). | `boards.read` |
-| POST | `/boards` | Cria um quadro, vazio ou de um template. | `boards.create` |
+| POST | `/boards` | Cria um quadro, vazio ou de um template (`templateId` para um do usuário, `packTemplate` para um de pacote). | `boards.create` |
 | GET | `/boards/{id}` | Um quadro com o documento e a versão. | `boards.read` |
 | PUT | `/boards/{id}` | Renomeia. | `boards.update` |
 | POST | `/boards/{id}/archive`, `/unarchive` | Arquiva, desarquiva. | `boards.update` |
@@ -24,6 +24,7 @@ Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
 | GET | `/boards/{id}/picture` | A última foto. | `boards.read` |
 | POST | `/boards/{id}/save-as-template` | Salva o quadro como template. | `templates.create` |
 | GET | `/templates` | Os templates do usuário. | `templates.read` |
+| GET | `/templates/packs` | Os templates dos pacotes que o usuário pode usar (`template` é `pacote.chave`). | `templates.read` |
 | PUT | `/templates/{id}` | Renomeia um template. | `templates.update` |
 | DELETE | `/templates/{id}` | Exclui um template. | `templates.delete` |
 | POST | `/images` | Envia uma imagem (até 20 MB). | `boards.update` |
@@ -43,4 +44,5 @@ Agentes leem o tópico do guia `whiteboards` (`pandora_guide("whiteboards")`) an
 | `whiteboards_list_versions`, `_get_version`, `_save_version`, `_restore_version` | O histórico. |
 | `whiteboards_get_board_picture` | A última foto, como imagem; com `frame`, recortada naquela moldura. |
 | `whiteboards_list_templates`, `_save_as_template`, `_rename_template`, `_delete_template` | Templates. |
+| `whiteboards_list_pack_templates` | Templates de pacote; `whiteboards_create_board` aceita um como `packTemplate`. |
 | `whiteboards_list_packs`, `_list_pack_items` | Pacotes e suas formas e ícones, para citá-los pela chave. |

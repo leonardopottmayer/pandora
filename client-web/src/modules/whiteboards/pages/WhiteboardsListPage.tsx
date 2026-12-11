@@ -29,10 +29,10 @@ export function WhiteboardsListPage() {
 
   const boards = (data ?? []).filter((b) => b.name.toLowerCase().includes(search.trim().toLowerCase()))
 
-  async function submitName(name: string, templateId?: string) {
+  async function submitName(name: string, templateId?: string, packTemplate?: string) {
     try {
       if (naming === 'new') {
-        const board = await create.mutateAsync({ name, templateId })
+        const board = await create.mutateAsync({ name, templateId, packTemplate })
         navigate(`/whiteboards/${board.id}`)
       } else if (naming) {
         await rename.mutateAsync({ id: naming.id, name })
@@ -164,7 +164,7 @@ export function WhiteboardsListPage() {
         />
       </SettingsSection>
 
-      <NewBoardModal open={naming === 'new'} saving={create.isPending} onSubmit={(name, templateId) => void submitName(name, templateId)} onClose={() => setNaming(null)} />
+      <NewBoardModal open={naming === 'new'} saving={create.isPending} onSubmit={(name, templateId, packTemplate) => void submitName(name, templateId, packTemplate)} onClose={() => setNaming(null)} />
       <BoardNameModal
         open={naming !== null && naming !== 'new'}
         title={t('whiteboards.boards.rename')}

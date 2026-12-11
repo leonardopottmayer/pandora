@@ -28,4 +28,4 @@ partir do código na inicialização. O quadro guarda estados anteriores (o hist
   `EngineHost`.
 - **Permissões:** `whiteboards.boards.*`, `whiteboards.templates.*` e `whiteboards.packs.read`, sob a feature flag
   `whiteboards`.
-- **MCP:** 21 tools (`whiteboards_*`) e o tópico do guia `whiteboards`.
+- **MCP:** 22 tools (`whiteboards_*`) e o tópico do guia `whiteboards`.

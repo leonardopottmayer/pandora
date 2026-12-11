@@ -36,6 +36,11 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 - Campos comuns: `id`, `type`, `z`, `parent` (a moldura, raia ou grupo que o contém), `locked`, `tree`; `x`, `y`, `w`,
   `h`, `rotation` nos tipos com caixa. O resto vai em `data` (veja os [tipos de item](overview.md#tipos-de-item));
   campos desconhecidos são recusados.
+- Os `id`s das colunas de uma `dbtable` são estáveis (1–40 letras, dígitos, `-`, `_`), para as referências
+  sobreviverem a renomeações; os nomes das colunas são únicos na tabela, sem distinguir maiúsculas. `board.dialect` é
+  `postgresql`, `mysql`, `sqlserver`, `oracle` ou `sqlite`.
+- O `data` de um template de pacote é um documento de quadro inteiro, validado como um salvo quando um quadro é criado
+  a partir dele.
 - Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, com
   subitens em `children`) com trechos `{ text, marks? }`, um subconjunto do formato de blocos do Notes validado por
   `RichText`.

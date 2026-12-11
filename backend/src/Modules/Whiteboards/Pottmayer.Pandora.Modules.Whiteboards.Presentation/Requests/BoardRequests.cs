@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Presentation.Requests;
 
 /// <param name="TemplateId">One of the user's templates to copy; an empty board when left out.</param>
-public sealed record CreateBoardRequest(string Name, Guid? TemplateId = null);
+/// <param name="PackTemplate">Instead, a pack's template, as <c>er.database-model</c> (GET templates/packs lists them).</param>
+public sealed record CreateBoardRequest(string Name, Guid? TemplateId = null, string? PackTemplate = null);
 
 public sealed record RenameBoardRequest(string Name);
 

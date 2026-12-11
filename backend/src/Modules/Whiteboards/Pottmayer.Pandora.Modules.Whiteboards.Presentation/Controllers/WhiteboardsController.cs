@@ -49,7 +49,7 @@ public sealed class WhiteboardsController(
     [HttpPost]
     [ProducesEnvelope<BoardDto>]
     public async Task<IActionResult> CreateAsync(CreateBoardRequest r, CancellationToken ct)
-        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId)), ct)).ToActionResult(errorMapper);
+        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId, r.PackTemplate)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("{id:guid}")]
     [ProducesEnvelope<BoardDto>]

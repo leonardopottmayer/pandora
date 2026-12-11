@@ -3,7 +3,7 @@ import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
 import type { Rect } from '../engine/geometry'
 import type { BoardDocument } from '../engine/model'
-import type { BoardDto, BoardHistoryEntryDto, BoardHistoryVersionDto, BoardSummaryDto, PackDto, PackItemDto, UserTemplateDto } from '../models'
+import type { BoardDto, BoardHistoryEntryDto, BoardHistoryVersionDto, BoardSummaryDto, PackDto, PackItemDto, PackTemplateDto, UserTemplateDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 const TEMPLATES = '/api/v1.0/whiteboards/templates'
@@ -20,8 +20,8 @@ export async function getBoard(id: string): Promise<BoardDto> {
 }
 
 /** A new board, empty or a copy of one of the user's templates. */
-export async function createBoard(name: string, templateId?: string): Promise<BoardDto> {
-  const { data } = await apiClient.post<BoardDto>(BASE, { name, templateId })
+export async function createBoard(name: string, templateId?: string, packTemplate?: string): Promise<BoardDto> {
+  const { data } = await apiClient.post<BoardDto>(BASE, { name, templateId, packTemplate })
   return data
 }
 
@@ -99,6 +99,11 @@ export async function restoreVersion(id: string, number: number, expectedVersion
 
 export async function listTemplates(): Promise<UserTemplateDto[]> {
   const { data } = await apiClient.get<UserTemplateDto[]>(TEMPLATES)
+  return data
+}
+
+export async function listPackTemplates(): Promise<PackTemplateDto[]> {
+  const { data } = await apiClient.get<PackTemplateDto[]>(`${TEMPLATES}/packs`)
   return data
 }
 

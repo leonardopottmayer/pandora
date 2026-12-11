@@ -36,5 +36,8 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 - Common fields: `id`, `type`, `z`, `parent` (a frame, swimlane or group holding it), `locked`, `tree`; `x`, `y`,
   `w`, `h`, `rotation` for the types with a box. Everything else goes in `data` (see the
   [item types](overview.md#item-types)); unknown fields are refused.
+- A `dbtable`'s column `id`s are stable (1–40 letters, digits, `-`, `_`) so references survive renames; column names
+  are unique in the table, case aside. `board.dialect` is `postgresql`, `mysql`, `sqlserver`, `oracle` or `sqlite`.
+- A pack template's item `data` is a whole board document, checked like a saved one when a board is made from it.
 - Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, with
   sub-items in `children`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.
