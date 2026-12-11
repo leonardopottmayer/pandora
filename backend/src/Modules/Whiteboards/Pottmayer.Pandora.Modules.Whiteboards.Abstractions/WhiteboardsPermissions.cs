@@ -21,4 +21,15 @@ public static class WhiteboardsPermissions
         public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
+
+    /// <summary>The templates a user saved from their boards.</summary>
+    public static class Templates
+    {
+        public const string Resource = "templates";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
 }

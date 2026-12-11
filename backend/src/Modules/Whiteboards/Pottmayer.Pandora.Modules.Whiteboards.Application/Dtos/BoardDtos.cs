@@ -52,3 +52,26 @@ public sealed record BoardHistoryVersionDto(
 /// </summary>
 public sealed record BoardPictureDto(
     byte[] Content, int PictureVersion, int CurrentVersion, DateTimeOffset TakenAt, double X, double Y, double W, double H);
+
+/// <summary>
+/// A template the user saved, with its document: the new-board gallery draws its preview from it.
+/// </summary>
+public sealed record UserTemplateDto(Guid Id, string Name, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, JsonElement Document)
+{
+    public static UserTemplateDto From(UserTemplate t)
+    {
+        using var document = JsonDocument.Parse(t.Document);
+        var root = document.RootElement.Clone();
+        var count = root.TryGetProperty("items", out var items) ? items.GetArrayLength() : 0;
+        return new(t.Id, t.Name, count, t.CreatedAt, t.UpdatedAt, root);
+    }
+}
+
+/// <summary>An uploaded image: its id goes in an image item's data.</summary>
+public sealed record BoardImageDto(Guid Id, string Name, int Width, int Height)
+{
+    public static BoardImageDto From(BoardImage i) => new(i.Id, i.Name, i.Width, i.Height);
+}
+
+/// <summary>An image's bytes, to serve.</summary>
+public sealed record BoardImageContentDto(string FileName, string ContentType, byte[] Content);

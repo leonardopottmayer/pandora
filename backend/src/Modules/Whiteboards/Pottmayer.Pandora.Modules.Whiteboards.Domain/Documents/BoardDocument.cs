@@ -75,6 +75,9 @@ public static class BoardDocument
 
     public static int ItemCount(JsonObject document) => document["items"] is JsonArray items ? items.Count : 0;
 
+    /// <summary>The item count of a document already stored, so already checked.</summary>
+    public static int ItemCount(string document) => JsonNode.Parse(document) is JsonObject parsed ? ItemCount(parsed) : 0;
+
     public static string Serialize(JsonObject document) => document.ToJsonString();
 
     private static (BoardItem? Item, string? Problem) Read(JsonNode? node, int index, BoardItemTypes types)

@@ -1,4 +1,4 @@
-using Pottmayer.Pandora.Modules.Notes.Domain.Ports;
+using Pottmayer.Pandora.Shared.Domain.Images;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Gif;
@@ -7,7 +7,7 @@ using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 
-namespace Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
+namespace Pottmayer.Pandora.Shared.Infrastructure.Images;
 
 /// <summary>
 /// <see cref="IImageProcessor"/> over ImageSharp 3.1 — pure managed code, so the Docker image needs no
@@ -21,7 +21,7 @@ namespace Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
 /// Phone photos often keep their rotation in EXIF instead of in the pixels; both calls apply it, so a
 /// portrait photo reports and thumbnails as portrait.
 /// </summary>
-internal sealed class ImageSharpProcessor : IImageProcessor
+public sealed class ImageSharpProcessor : IImageProcessor
 {
     // WebP keeps transparency and is a fraction of a PNG or JPEG of the same thumbnail.
     private static readonly WebpEncoder ThumbnailEncoder = new() { Quality = 80 };

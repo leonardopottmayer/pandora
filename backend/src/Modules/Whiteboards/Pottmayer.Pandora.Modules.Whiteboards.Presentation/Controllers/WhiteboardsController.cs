@@ -8,6 +8,7 @@ using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoardVersion;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RestoreBoardVersion;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SaveAsTemplate;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SaveBoardContent;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SaveBoardVersion;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.SetBoardPicture;
@@ -48,7 +49,7 @@ public sealed class WhiteboardsController(
     [HttpPost]
     [ProducesEnvelope<BoardDto>]
     public async Task<IActionResult> CreateAsync(CreateBoardRequest r, CancellationToken ct)
-        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name)), ct)).ToActionResult(errorMapper);
+        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("{id:guid}")]
     [ProducesEnvelope<BoardDto>]
@@ -144,4 +145,10 @@ public sealed class WhiteboardsController(
         Response.Headers.ContentDisposition = new ContentDisposition { Inline = true, FileName = "picture.png" }.ToString();
         return File(result.Value!.Content, "image/png");
     }
+
+    /// <summary>Copies the board into a new template of the user.</summary>
+    [HttpPost("{id:guid}/save-as-template")]
+    [ProducesEnvelope<UserTemplateDto>]
+    public async Task<IActionResult> SaveAsTemplateAsync(Guid id, SaveAsTemplateRequest r, CancellationToken ct)
+        => (await sender.Send(new SaveAsTemplateCommand(new SaveAsTemplateInput(UserId, id, r.Name)), ct)).ToActionResult(errorMapper);
 }

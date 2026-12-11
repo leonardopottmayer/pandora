@@ -47,8 +47,8 @@ No upload, uma imagem com o lado maior acima de **400 px** ganha uma miniatura W
 Uma imagem menor que isso não ganha: ela mesma já serve de miniatura, e a tela usa o original quando
 `thumbnailUrl` vem nulo.
 
-A geração mora atrás do port `IImageProcessor`, implementado com **ImageSharp 3.1**
-(`Infrastructure/Images/ImageSharpProcessor.cs`):
+A geração mora atrás do port compartilhado `IImageProcessor` (`Shared.Domain/Images`), implementado com **ImageSharp 3.1**
+(`Shared.Infrastructure/Images/ImageSharpProcessor.cs`, usado também pelo Whiteboards):
 
 - **Rotação EXIF.** Foto de celular costuma guardar o "gire 90°" nos metadados, não nos pixels. As
   dimensões e a miniatura já saem de pé.

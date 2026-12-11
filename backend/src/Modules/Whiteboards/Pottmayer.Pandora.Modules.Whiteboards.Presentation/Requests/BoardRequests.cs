@@ -2,7 +2,8 @@ using System.Text.Json;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Presentation.Requests;
 
-public sealed record CreateBoardRequest(string Name);
+/// <param name="TemplateId">One of the user's templates to copy; an empty board when left out.</param>
+public sealed record CreateBoardRequest(string Name, Guid? TemplateId = null);
 
 public sealed record RenameBoardRequest(string Name);
 
@@ -13,3 +14,8 @@ public sealed record BoardVersionNameRequest(string? Name);
 
 /// <param name="ExpectedVersion">The board version the caller last saw.</param>
 public sealed record RestoreBoardVersionRequest(int ExpectedVersion);
+
+/// <param name="Name">The template's name; the board's when left out.</param>
+public sealed record SaveAsTemplateRequest(string? Name = null);
+
+public sealed record RenameTemplateRequest(string Name);

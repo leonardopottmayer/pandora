@@ -1,4 +1,4 @@
-namespace Pottmayer.Pandora.Modules.Notes.Domain.Ports;
+namespace Pottmayer.Pandora.Shared.Domain.Images;
 
 /// <summary>The size of an image, as the image itself says it, once its orientation is applied.</summary>
 public sealed record ImageSize(int Width, int Height);

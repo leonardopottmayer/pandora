@@ -24,6 +24,15 @@ public static class BoardErrors
     public static Error InvalidPicture =>
         Error.Validation("Whiteboards.InvalidPicture", "The picture must be a PNG of at most 2048 pixels a side and 5 MB, covering an area with a positive width and height.");
 
+    public static Error EmptyImage =>
+        Error.Validation("Whiteboards.EmptyImage", "The image file is empty.");
+
+    public static Error ImageTooLarge =>
+        Error.Validation("Whiteboards.ImageTooLarge", "The image must be at most 20 MB.");
+
+    public static Error UnsupportedImage =>
+        Error.Validation("Whiteboards.UnsupportedImage", "The file is not an image Pandora can read (PNG, JPEG, GIF or WebP).");
+
     public static Error ImageNotFound =>
         Error.NotFound("Whiteboards.ImageNotFound", "The image was not found.");
 
