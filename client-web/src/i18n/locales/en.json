@@ -4856,6 +4856,8 @@
       "moreActions": "More actions for {{name}}"
     },
     "templates": {
+      "system": "From the system",
+      "own": "Your templates",
       "saveAs": "Save as template",
       "saved": "Template saved.",
       "title": "Templates",

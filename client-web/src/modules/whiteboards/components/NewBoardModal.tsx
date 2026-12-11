@@ -73,7 +73,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
     </div>
   )
 
-  const card = (key: string, selected: boolean, onClick: () => void, icon: ReactNode, label: string, extra?: ReactNode) => (
+  const card = (key: string, selected: boolean, onClick: () => void, icon: ReactNode, label: string, extra?: ReactNode, note?: string) => (
     <div
       key={key}
       role="radio"
@@ -85,11 +85,16 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       style={{ border: `1px solid ${selected ? token.colorPrimary : token.colorBorderSecondary}`, background: selected ? token.colorPrimaryBg : undefined }}
     >
       {picture(icon)}
-      <div className="flex items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
+      <div className="flex items-start gap-1">
+        <span className="line-clamp-2 min-w-0 flex-1 text-sm" title={label}>{label}</span>
         {extra}
       </div>
+      {note && <Typography.Text type="secondary" className="truncate text-xs" title={note}>{note}</Typography.Text>}
     </div>
+  )
+
+  const heading = (text: string) => (
+    <Typography.Text type="secondary" className="col-span-full text-xs uppercase tracking-wide">{text}</Typography.Text>
   )
 
   return (
@@ -109,12 +114,12 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       destroyOnHidden
     >
       <div role="radiogroup" aria-label={t('whiteboards.templates.title')} className="mb-4 grid max-h-[50vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
+        {heading(t('whiteboards.templates.system'))}
         {card('blank', chosen === null, () => choose(null), <FileOutlined />, t('whiteboards.templates.blank'))}
         {packTemplates?.map((template) =>
-          card(template.template, chosen === template, () => choose(template), <TemplatePreview template={template} />, template.name, (
-            <Typography.Text type="secondary" className="max-w-[40%] truncate text-xs" title={template.packName}>{template.packName}</Typography.Text>
-          )),
+          card(template.template, chosen === template, () => choose(template), <TemplatePreview template={template} />, template.name, undefined, template.packName),
         )}
+        {heading(t('whiteboards.templates.own'))}
         {isLoading && <Spin className="self-center" />}
         {templates?.map((template) =>
           card(
@@ -139,10 +144,10 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
             </span>,
           ),
         )}
+        {templates?.length === 0 && (
+          <Typography.Text type="secondary" className="col-span-full text-xs">{t('whiteboards.templates.ownHint')}</Typography.Text>
+        )}
       </div>
-      {templates?.length === 0 && (
-        <Typography.Paragraph type="secondary" className="text-xs">{t('whiteboards.templates.ownHint')}</Typography.Paragraph>
-      )}
       <Form form={form} layout="vertical" onFinish={({ name }) => onSubmit(name.trim(), chosen && 'id' in chosen ? chosen.id : undefined, chosen && 'template' in chosen ? chosen.template : undefined)}>
         <Form.Item
           name="name"

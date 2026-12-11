@@ -4856,6 +4856,8 @@
       "moreActions": "Mais ações para {{name}}"
     },
     "templates": {
+      "system": "Do sistema",
+      "own": "Seus modelos",
       "saveAs": "Salvar como modelo",
       "saved": "Modelo salvo.",
       "title": "Modelos",
