@@ -131,7 +131,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/attachments?transactionId=` · `?pendingTransactionId=` · `?cardStatementId=` · `?queued=true` | One owner's attachments, or the queue, oldest first |
-| POST | `/attachments` | `multipart/form-data`: `file` (image or PDF, ≤ 25 MB), `kind`, and at most one of `transactionId` · `pendingTransactionId` · `cardStatementId` (none queues it) |
+| POST | `/attachments` | `multipart/form-data`: `file` (image, PDF or an `.xlsx`/`.ofx`/`.csv`/`.txt` document, ≤ 25 MB), `kind`, and at most one of `transactionId` · `pendingTransactionId` · `cardStatementId` (none queues it) |
 | POST | `/attachments/{id}/assign` | Files a queued attachment: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 if it already has an owner |
 | GET | `/attachments/{id}` | The bytes, inline, with the stored content type and file name |
 | DELETE | `/attachments/{id}` | Remove the attachment and its bytes |

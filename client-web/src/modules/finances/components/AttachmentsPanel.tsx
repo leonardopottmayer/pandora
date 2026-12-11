@@ -5,6 +5,7 @@ import {
   DeleteOutlined,
   FileImageOutlined,
   FilePdfOutlined,
+  FileTextOutlined,
   InboxOutlined,
   LinkOutlined,
   UploadOutlined,
@@ -36,7 +37,7 @@ interface AttachmentsPanelProps {
 }
 
 /**
- * The files attached to a transaction, a suggestion or a statement: open, remove, add images and PDFs, or
+ * The files attached to a transaction, a suggestion or a statement: open, remove, add images, PDFs and XLSX/OFX/CSV/TXT documents, or
  * take one from the queue of files shared with the bot. On the queue itself, a file is filed under a
  * transaction from here (a suggestion or a statement takes it from its own panel).
  */
@@ -124,7 +125,7 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
           />
           <Upload
             multiple
-            accept="image/*,application/pdf"
+            accept="image/*,application/pdf,.xlsx,.ofx,.csv,.txt"
             showUploadList={false}
             beforeUpload={(file) => {
               void handleUpload(file)
@@ -153,7 +154,8 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
           {data.map((a) => (
             <Flex key={a.id} align="center" justify="space-between" gap="small">
               <Flex align="center" gap="small" style={{ minWidth: 0, flex: 1 }}>
-                {a.contentType === 'application/pdf' ? <FilePdfOutlined /> : <FileImageOutlined />}
+                {a.contentType === 'application/pdf' ? <FilePdfOutlined />
+                  : a.contentType.startsWith('image/') ? <FileImageOutlined /> : <FileTextOutlined />}
                 <EnumTag meta={ATTACHMENT_KIND_META[a.kind]} />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <Typography.Link onClick={() => handleOpen(a)} ellipsis title={a.fileName} style={{ maxWidth: 260 }}>

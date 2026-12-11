@@ -304,7 +304,7 @@ FKs para fin011/fin008 são **lógicas** (sem FK física) para evitar acoplament
 
 ## fin017_attachment / fin018_file_blob — anexos
 
-Um arquivo (imagem ou PDF, até 25 MB) em **no máximo um** de `transaction_id` (fin008),
+Um arquivo (imagem, PDF ou documento XLSX/OFX/CSV/TXT, até 25 MB) em **no máximo um** de `transaction_id` (fin008),
 `pending_transaction_id` (fin011) ou `card_statement_id` (fin007) — `ck_fin017_one_owner`. Sem nenhum ele
 está **na fila**: um arquivo mandado ao bot do assistente (`FinancesFileQueue`), esperando o usuário
 atribuí-lo (`POST /attachments/{id}/assign`, uma vez só); `note` guarda a legenda com que chegou, e o

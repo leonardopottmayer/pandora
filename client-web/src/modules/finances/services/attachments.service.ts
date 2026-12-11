@@ -38,9 +38,21 @@ export async function deleteAttachment(id: string): Promise<void> {
 /**
  * Opens an attachment in a new tab. The download route needs the Bearer token, so the browser cannot
  * follow `url` by itself: the bytes are fetched here and shown from an object URL instead. The tab is
- * opened before the fetch so the popup blocker still sees it as the user's click.
+ * opened before the fetch so the popup blocker still sees it as the user's click. Files a browser
+ * cannot show (spreadsheets, OFX, CSV) are downloaded under their own name instead.
  */
 export async function openAttachment(attachment: AttachmentDto): Promise<void> {
+  const { contentType } = attachment
+  if (!(contentType.startsWith('image/') || contentType === 'application/pdf' || contentType === 'text/plain')) {
+    const { data } = await apiClient.get<Blob>(attachment.url, { responseType: 'blob' })
+    const objectUrl = URL.createObjectURL(data)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = attachment.fileName
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+    return
+  }
   const tab = window.open('', '_blank')
   try {
     const { data } = await apiClient.get<Blob>(attachment.url, { responseType: 'blob' })
