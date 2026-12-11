@@ -35,8 +35,11 @@ same format:
 | `frame` | yes, never rotated, no parent | `title`, `order` (its place in a presentation); style `fill` (or none). Items join it with `parent`. |
 | `group` | no | empty; its members (`parent` set to the group) make it, so it needs at least one. |
 | `connector` | no | `from` and `to`: `{ "item": "<id>", "anchor": "auto" \| "top" \| "right" \| "bottom" \| "left" }` or a free point `{ "x", "y" }`; `routing` (straight, curved, elbow); `label`; `waypoints` (`[x1, y1, x2, y2, ...]`, up to 50 points); style `stroke`, `strokeWidth`, `dash`, `startArrow` and `endArrow` (none, arrow, triangle, circle, diamond, triangle-open, diamond-open, circle-open, er-one, er-zero-one, er-many, er-one-many, er-zero-many). Its parent can only be a group. |
+| `icon` | yes, 64×64 usual | `icon` (pack key and item, as `lucide.cloud` or `simple-icons.github`), `text` (a label under it); style `stroke` (a general icon's color), `fill` (a logo's color), `fontSize`, `font`, `align` |
+| `image` | yes | `image` (the id of an image uploaded in the web app), `name` |
+| `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; style `stroke`, `strokeWidth` |
 
-`whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names, with each
+`whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.
 
 ## Changing a board

@@ -1,7 +1,7 @@
 import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import type { BoardItem } from './model'
-import { itemType, type DrawEnv } from './registry'
+import { itemType, type DrawEnv, type ImageSource } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import { HANDLE_SPOTS, type Handle } from './transform'
@@ -63,6 +63,8 @@ export class Renderer {
   height = 0
   /** The item the HTML editor shows meanwhile; drawn without its text. */
   editing: string | null = null
+  /** The board's decoded images, when the host loads them. */
+  images: (ImageSource & { clear(): void }) | null = null
   private dpr = 1
   private sceneCtx: CanvasRenderingContext2D
   private overlayCtx: CanvasRenderingContext2D
@@ -245,7 +247,7 @@ export class Renderer {
   }
 
   private env(ctx: CanvasRenderingContext2D, view: Viewport): DrawEnv {
-    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure }
+    return { ctx, host: this.host, zoom: view.zoom, lod: view.zoom < LOD_ZOOM, layout: this.layout, measure: this.measure, images: this.images ?? undefined }
   }
 }
 

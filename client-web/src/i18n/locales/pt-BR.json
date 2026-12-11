@@ -4997,6 +4997,9 @@
       }
     },
     "tools": {
+      "pen": "Caneta",
+      "icon": "Ícones e logos",
+      "image": "Imagem",
       "connector": "Conector",
       "frame": "Moldura",
       "select": "Selecionar",
@@ -5135,6 +5138,7 @@
       "error": "Não foi possível exportar o quadro."
     },
     "shortcuts": {
+      "pen": "Caneta",
       "select": "Ferramenta de seleção",
       "sticky": "Nota adesiva",
       "text": "Texto",
@@ -5167,6 +5171,18 @@
       "help": "Esta lista",
       "title": "Atalhos de teclado",
       "find": "Buscar no quadro"
+    },
+    "icons": {
+      "logos": "Logos",
+      "icons": "Ícones",
+      "groupsLabel": "Grupos",
+      "groups": {"cloud": "Nuvem e hospedagem", "languages": "Linguagens e formatos", "frameworks": "Frameworks e bibliotecas", "databases": "Bancos de dados e busca", "messaging": "Mensageria e streaming", "data": "Dados e analytics", "ai": "IA", "devops": "DevOps e infraestrutura", "observability": "Observabilidade", "security": "Segurança e identidade", "tools": "Ferramentas de desenvolvimento", "os": "Sistemas e navegadores", "payments": "Pagamentos", "apps": "Apps e empresas"},
+      "categories": {"accessibility": "Acessibilidade", "account": "Contas e acesso", "ai": "IA", "animals": "Animais", "arrows": "Setas", "buildings": "Construções", "charts": "Gráficos", "communication": "Comunicação", "connectivity": "Conectividade", "cursors": "Cursores", "design": "Design", "development": "Código e desenvolvimento", "devices": "Dispositivos", "education": "Educação", "emoji": "Emoji", "files": "Arquivos", "finance": "Finanças", "food-beverage": "Comida e bebida", "gaming": "Jogos", "home": "Casa", "layout": "Layout", "letters-digits": "Letras e números", "logistics": "Logística", "mail": "E-mail", "math": "Matemática", "medical": "Saúde", "multimedia": "Multimídia", "nature": "Natureza", "navigation": "Navegação e lugares", "notifications": "Notificações", "people": "Pessoas", "photography": "Fotografia", "science": "Ciência", "security": "Segurança", "shapes": "Formas", "shopping": "Compras", "social": "Social", "sports": "Esportes", "sustainability": "Sustentabilidade", "text": "Formatação de texto", "time": "Tempo e calendário", "tools": "Ferramentas", "transportation": "Transporte", "travel": "Viagem", "weather": "Clima"},
+      "search": "Buscar ícones e logos (em inglês: cloud, github…)",
+      "none": "Nenhum ícone encontrado."
+    },
+    "images": {
+      "uploadError": "Não foi possível enviar {{name}}."
     }
   }
 }

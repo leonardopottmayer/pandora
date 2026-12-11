@@ -15,7 +15,7 @@ import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
 import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardHistoryEntryDto } from '../models'
-import { getVersion, restoreVersion, uploadPicture } from '../services/whiteboards.service'
+import { getVersion, loadImage, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { HistoryPanel } from '../components/HistoryPanel'
 import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
@@ -130,6 +130,9 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
       },
       onFind: () => setFinding(true),
       onShortcuts: () => setShortcuts(true),
+      loadImage,
+      uploadImage: (file) => uploadImage(file, board.id),
+      onImageError: (file) => message.error(t('whiteboards.images.uploadError', { name: file.name })),
       onEditTitle: (item) => {
         const rect = created.titleFrame(item.id)
         if (rect) setTitling({ id: item.id, rect, title: frameTitle(item) })
@@ -209,7 +212,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
 
   // The host of the engine an earlier version is shown in: it draws, and nothing it does reaches the page.
   const readOnlyHost = useMemo<EngineHost>(
-    () => ({ color: (c) => boardColor(c, dark.current), fontFamily: token.fontFamily, onChange: noop, onStateChange: noop, onEditText: noop, onEditTitle: noop }),
+    () => ({ color: (c) => boardColor(c, dark.current), fontFamily: token.fontFamily, onChange: noop, onStateChange: noop, onEditText: noop, onEditTitle: noop, loadImage }),
     [token.fontFamily],
   )
 
@@ -370,6 +373,14 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             }}
             onShape={(shape) => {
               e?.setTool('shape', { shape: shape.name, size: shape.size, style: shape.style })
+              e?.focus()
+            }}
+            onIcon={(icon) => {
+              e?.setTool('icon', { icon })
+              e?.focus()
+            }}
+            onImages={(files) => {
+              e?.uploadImages(files)
               e?.focus()
             }}
           />

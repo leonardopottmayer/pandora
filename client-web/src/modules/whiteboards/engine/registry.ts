@@ -18,11 +18,21 @@ export interface DrawEnv {
   lod: boolean
   layout: TextLayoutCache
   measure: Measure
+  /** The board's decoded images; absent where nothing loads them (an image draws as a grey box). */
+  images?: ImageSource
+}
+
+/** Where an image item finds its bitmap: null while it loads, `broken` when it cannot. */
+export interface ImageSource {
+  /** `onScreen` is how many device pixels its longer side takes. */
+  get(id: string, onScreen: number): CanvasImageSource | null | 'broken'
 }
 
 /** What the tool placing an item was set to: the shape and its catalog size and colors. */
 export interface ToolOptions {
   shape?: string
+  /** The icon the icon tool places (`lucide.cloud`). */
+  icon?: string
   size?: { w: number; h: number }
   style?: { fill?: string; stroke?: string }
 }
@@ -55,6 +65,10 @@ export interface ItemTypeDefinition {
    * `fontAuto` (the font size may be `auto`).
    */
   styles?: string[]
+  /** The style fields this item takes, when they depend on it (a logo has a fill, a general icon a stroke). */
+  stylesFor?(item: BoardItem): string[]
+  /** Its sides keep their proportion when resized (an icon, an image). */
+  keepRatio?: boolean
   /** It holds items that name it as `parent`: a frame (an area, drawn under the rest) or a group (picked as one). */
   container?: 'frame' | 'group'
   /** It is never turned: no rotate handle. */
@@ -74,6 +88,12 @@ export function savedItem(item: BoardItem): RawItem {
   const raw: RawItem = { ...item }
   if (itemType(item.type).place) for (const key of ['x', 'y', 'w', 'h', 'rotation']) delete raw[key]
   return raw
+}
+
+/** The style fields an item takes. */
+export const stylesOf = (item: BoardItem): string[] => {
+  const definition = itemType(item.type)
+  return definition.stylesFor?.(item) ?? definition.styles ?? []
 }
 
 /** Frames are drawn, hit and ordered under everything else. */

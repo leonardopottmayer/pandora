@@ -1,6 +1,9 @@
 import { registerConnector } from './items/connector/connector'
 import { registerFrame } from './items/frame'
 import { registerGroup } from './items/group'
+import { registerIcon } from './items/icon'
+import { registerImage } from './items/image'
+import { registerPen } from './items/pen'
 import { registerShapeType } from './items/shape'
 import { registerSticky } from './items/sticky'
 import { registerText } from './items/text'
@@ -29,6 +32,9 @@ export function registerBuiltins(): void {
   registerConnector()
   registerFrame()
   registerGroup()
+  registerIcon()
+  registerImage()
+  registerPen()
   registerBasicShapes()
   registerFlowchartShapes()
   registerOrgShapes()

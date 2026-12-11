@@ -1,7 +1,7 @@
 import { union, type Rect } from '../geometry'
 import type { EngineHost } from '../host'
 import type { BoardItem } from '../model'
-import type { DrawEnv } from '../registry'
+import type { DrawEnv, ImageSource } from '../registry'
 import { canvasMeasure, drawItem } from '../renderer'
 import { TextLayoutCache } from '../textLayout'
 import { writePdf, type PdfPage } from './pdf'
@@ -19,6 +19,8 @@ export interface ExportSource {
   items: BoardItem[]
   region: Rect
   host: EngineHost
+  /** The images already decoded on the board; one not loaded yet draws as a grey box. */
+  images?: ImageSource
 }
 
 /** The area around some boxes, with the margin; null when there are none. */
@@ -78,7 +80,7 @@ export async function renderPdf(sources: ExportSource[]): Promise<Blob> {
 }
 
 const envFor = (ctx: CanvasRenderingContext2D, source: ExportSource): DrawEnv => ({
-  ctx, host: source.host, zoom: 1, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(),
+  ctx, host: source.host, zoom: 1, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(), images: source.images,
 })
 
 const toBlob = (canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> =>

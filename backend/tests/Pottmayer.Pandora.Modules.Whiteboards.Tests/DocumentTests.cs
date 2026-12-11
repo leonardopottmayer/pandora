@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be connector, frame, group, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be connector, frame, group, icon, image, pen, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -130,4 +130,22 @@ public sealed class DocumentTests
     [Fact]
     public void Plain_text_round_trips_through_blocks() =>
         Assert.Equal("one\n\ntwo", RichText.PlainText(RichText.FromPlain("one\r\n\ntwo")));
+
+    [Fact]
+    public void Icons_images_and_pen_strokes_are_valid() =>
+        Assert.Null(Problem(Doc(
+            Box("i", "icon", """{"icon":"simple-icons.github","text":[],"style":{"fill":"#181717","fontSize":"s"}}"""),
+            Box("m", "image", """{"image":"019b1f00-0000-7000-8000-000000000001","name":"diagram.png"}"""),
+            Box("p", "pen", """{"points":[0,0,0.5,1,1,0.25],"style":{"stroke":"blue","strokeWidth":"l"}}"""))));
+
+    [Theory]
+    [InlineData("icon", """{"icon":"cloud"}""", "data.icon must name an icon")]
+    [InlineData("icon", """{"icon":"lucide.cloud","style":{"dash":"dotted"}}""", "style has no field dash")]
+    [InlineData("image", """{"image":"x"}""", "data.image must be an image id")]
+    [InlineData("image", """{"image":"019b1f00-0000-7000-8000-000000000001","style":{}}""", "data has no field style")]
+    [InlineData("pen", """{"points":[0,0,1]}""", "data.points must be 2 to")]
+    [InlineData("pen", """{"points":[0,0,1,2]}""", "numbers from 0 to 1")]
+    [InlineData("pen", """{"points":[0,0,1,1],"style":{"fill":"red"}}""", "style has no field fill")]
+    public void Icon_image_and_pen_data_are_checked(string type, string data, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("a", type, data))));
 }

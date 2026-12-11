@@ -1,5 +1,8 @@
 import { registerBuiltins } from './builtins'
 import { exportRegion, type ExportSource } from './export/export'
+import { onIconSet } from './icons'
+import { ImageCache } from './images'
+import { penItem, simplified, smoothed } from './items/pen'
 import { Minimap } from './minimap'
 import { frameView, presentOrder } from './present'
 import { toolShortcut } from './shortcuts'
@@ -15,7 +18,7 @@ import { textHeight } from './items/text'
 import type { ConnectorEnd } from './items/connector/routing'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type ItemData, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { itemType, savedItem, shapeOf, textItem, type ToolOptions } from './registry'
+import { itemType, savedItem, shapeOf, stylesOf, textItem, type ToolOptions } from './registry'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
 import { richText, type RichText } from './text'
@@ -35,6 +38,8 @@ type Gesture =
   | { kind: 'connect'; from: ConnectorEnd; start: Point; end: Point }
   /** Dragging one end of a connector onto an item or a free spot. */
   | { kind: 'end'; key: 'from' | 'to'; original: BoardItem }
+  /** Drawing a stroke with the pen: its points so far, in board units. */
+  | { kind: 'draw'; points: Point[] }
 
 type HandleName = Handle | 'from' | 'to'
 
@@ -112,6 +117,12 @@ export class Engine {
     this.store = new ItemStore(items)
     this.history = new History(this.store)
     this.renderer = new Renderer(container, host)
+    if (host.loadImage) {
+      const load = host.loadImage.bind(host)
+      this.renderer.images = new ImageCache<ImageBitmap>((id, size) => load(id, size), () => this.requestRender(true))
+    }
+    // An icon pack arriving draws the icons that waited for it.
+    this.cleanup.push(onIconSet(() => this.requestRender(true)))
 
     container.tabIndex = 0
     container.style.outline = 'none'
@@ -131,6 +142,15 @@ export class Engine {
     on('copy', (e) => this.onCopy(e, false))
     on('cut', (e) => this.onCopy(e, true))
     on('paste', (e) => this.onPaste(e))
+    on('dragover', (e) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+    })
+    on('drop', (e) => {
+      const files = imageFiles(e.dataTransfer?.files)
+      if (!files.length || this.readOnly) return
+      e.preventDefault()
+      this.uploadImages(files, this.view.toBoard(this.local(e)))
+    })
     on('dblclick', (e) => this.onDoubleClick(e))
     on('wheel', (e) => this.onWheel(e), { passive: false })
     on('keydown', (e) => this.onKeyDown(e))
@@ -154,7 +174,7 @@ export class Engine {
 
   /** The board drawn whole (its picture), with the host given (the light theme, whoever takes it). */
   picture(host: EngineHost) {
-    return boardPicture(this.store, host)
+    return boardPicture(this.store, host, this.renderer.images ?? undefined)
   }
 
   /** Picks a tool; `options` say what the shape tool places (the shape, its size and colors from its pack). */
@@ -218,21 +238,21 @@ export class Engine {
   private styled(): BoardItem[] {
     const picked = this.selected()
     const inGroups = this.store.descendants(picked.filter((item) => itemType(item.type).container === 'group').map((item) => item.id))
-    return [...picked, ...inGroups].filter((item) => !isLocked(item) && itemType(item.type).styles?.length)
+    return [...picked, ...inGroups].filter((item) => !isLocked(item) && stylesOf(item).length)
   }
 
   /** The style fields every styled item takes, and the first one's values (`routing` from its data). */
   private selectionStyle(): { keys: string[]; values: Record<string, unknown> } {
     const items = this.styled()
     if (!items.length) return { keys: [], values: {} }
-    const keys = items.reduce((common, item) => common.filter((k) => itemType(item.type).styles!.includes(k)), itemType(items[0].type).styles!)
+    const keys = items.reduce((common, item) => common.filter((k) => stylesOf(item).includes(k)), stylesOf(items[0]))
     return { keys, values: { ...items[0].data.style, routing: items[0].data.routing } }
   }
 
   /** Sets one style field on every styled item that takes it; `routing` goes to `data` and drops the bends. */
   setSelectionStyle(key: string, value: string | number): void {
     const patches = this.styled()
-      .filter((item) => itemType(item.type).styles!.includes(key))
+      .filter((item) => stylesOf(item).includes(key))
       .map((item) => {
         if (key !== 'routing') return patchOf(item, { data: { ...item.data, style: { ...item.data.style, [key]: value } } })
         const data: ItemData = { ...item.data, routing: value }
@@ -365,14 +385,14 @@ export class Engine {
     }
     if (!region) return null
     const items = this.store.inRect(region).filter((item) => !keep || keep.has(item.id))
-    return { items, region, host }
+    return { items, region, host, images: this.renderer.images ?? undefined }
   }
 
   /** One source per frame, in presenting order, for a PDF of the board. */
   frameSources(host: EngineHost): ExportSource[] {
     return this.frames().map((frame) => {
       const region = exportRegion([frame])!
-      return { items: this.store.inRect(region), region, host }
+      return { items: this.store.inRect(region), region, host, images: this.renderer.images ?? undefined }
     })
   }
 
@@ -492,6 +512,7 @@ export class Engine {
     this.resizeObserver.disconnect()
     this.cleanup.forEach((fn) => fn())
     this.minimap?.destroy()
+    this.renderer.images?.clear()
     this.renderer.scene.remove()
     this.renderer.overlay.remove()
   }
@@ -514,6 +535,10 @@ export class Engine {
     if (this.tool === 'connector') {
       const target = this.targetAt(board)
       this.gesture = { kind: 'connect', from: target ? { item: target.id, anchor: 'auto' } : board, start: board, end: board }
+      return
+    }
+    if (this.tool === 'pen') {
+      this.gesture = { kind: 'draw', points: [board] }
       return
     }
     if (this.tool !== 'select') {
@@ -581,7 +606,7 @@ export class Engine {
       }
       case 'resize':
         // Shift keeps the proportions.
-        this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey) }))
+        this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey || !!itemType(g.original.type).keepRatio) }))
         break
       case 'rotate':
         // Shift turns in steps of 15°.
@@ -598,6 +623,9 @@ export class Engine {
       }
       case 'create':
         g.rect = rectFrom(g.start, board)
+        break
+      case 'draw':
+        g.points.push(smoothed(g.points[g.points.length - 1], board))
         break
     }
     this.requestRender(false)
@@ -634,6 +662,7 @@ export class Engine {
       }
     } else if (g.kind === 'create') this.create(moved ? g.rect : null, g.start)
     else if (g.kind === 'connect' && moved) this.connect(g.from, this.view.toBoard(screen))
+    else if (g.kind === 'draw') this.addStroke(g.points)
 
     this.updateCursor(screen)
     this.requestRender(true)
@@ -733,6 +762,51 @@ export class Engine {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  /** What the pen draws with; the style bar changes a stroke afterwards. ponytail: no pen color picker yet. */
+  private penStyle() {
+    return { stroke: 'black', strokeWidth: 'm' }
+  }
+
+  /** The stroke the pen drew, simplified, as one item; the pen stays picked. */
+  private addStroke(points: Point[]) {
+    const item = penItem({ id: newId(), z: this.store.topZ() + 1 }, this.penStyle(), simplified(points, 0.75 / this.view.zoom))
+    const add = new AddItems([item])
+    add.apply(this.store)
+    const join = new PatchItems(this.joins([item.id], new Set()))
+    join.apply(this.store)
+    this.history.record(join.patches.length ? new Batch([add, join]) : add)
+    this.changed()
+  }
+
+  /**
+   * Uploads image files through the host and puts each on the board as it arrives: at `at` (board units), else the
+   * pointer or the view's center, at most 400 units on its longer side. ponytail: no progress shown meanwhile.
+   */
+  uploadImages(files: File[], at?: Point): void {
+    if (!this.host.uploadImage || this.readOnly) return
+    const where = at ?? this.pointer ?? this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 })
+    files.forEach((file, i) => {
+      void this.host.uploadImage!(file).then(
+        (image) => {
+          const scale = Math.min(1, IMAGE_SIDE / Math.max(image.width, image.height, 1))
+          const w = Math.max(MIN_SIZE, image.width * scale)
+          const h = Math.max(MIN_SIZE, image.height * scale)
+          const x = where.x - w / 2 + i * PASTE_OFFSET
+          const y = where.y - h / 2 + i * PASTE_OFFSET
+          const item: BoardItem = { id: newId(), type: 'image', x, y, w, h, rotation: 0, z: this.store.topZ() + 1, data: { image: image.id, name: image.name } }
+          const add = new AddItems([item])
+          add.apply(this.store)
+          const join = new PatchItems(this.joins([item.id], new Set()))
+          join.apply(this.store)
+          this.history.record(join.patches.length ? new Batch([add, join]) : add)
+          this.changed()
+          this.select([item.id])
+        },
+        () => this.host.onImageError?.(file),
+      )
+    })
+  }
 
   /** A new item of the current tool: in the rectangle drawn, or at its own size centered on the click; then typing. */
   private create(rect: Rect | null, at: Point) {
@@ -867,6 +941,8 @@ export class Engine {
   private onPaste(e: ClipboardEvent) {
     if (!e.clipboardData || this.readOnly) return
     e.preventDefault()
+    const files = imageFiles(e.clipboardData.files)
+    if (files.length) return this.uploadImages(files)
     const items = deserialize(e.clipboardData.getData(CLIPBOARD_TYPE))
     if (items?.length) return this.paste(items, true)
     // Text from elsewhere becomes a sticky note.
@@ -1046,7 +1122,7 @@ export class Engine {
     }
     const selected = this.selected()
     this.renderer.drawOverlay(this.view, {
-      live,
+      live: g?.kind === 'draw' ? [penItem({ id: '', z: 0 }, this.penStyle(), g.points)] : live,
       selected,
       handles: !g && selected.length === 1 && !isLocked(selected[0]),
       hover: g ? null : this.hover,
@@ -1095,3 +1171,9 @@ function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
 
 /** Case and accents left out, for find. */
 const folded = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** The longest side a new image takes on the board, in board units. */
+const IMAGE_SIDE = 400
+
+/** The image files among dropped or pasted ones. */
+const imageFiles = (files: FileList | undefined): File[] => [...(files ?? [])].filter((file) => file.type.startsWith('image/'))

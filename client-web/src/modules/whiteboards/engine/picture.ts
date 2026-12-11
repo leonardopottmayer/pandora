@@ -5,7 +5,7 @@ import { canvasMeasure, drawItem } from './renderer'
 import { TextLayoutCache } from './textLayout'
 import { ItemStore } from './store'
 import { registerBuiltins } from './builtins'
-import { itemType } from './registry'
+import { itemType, type ImageSource } from './registry'
 
 const MARGIN = 40
 const MAX_SIDE = 2048
@@ -14,7 +14,7 @@ const MAX_SIDE = 2048
  * The board drawn whole on a canvas, the picture the web keeps of it (its thumbnail, what an agent sees): at most
  * 2048 px a side and never above 100%, on the host's canvas color. Null when the board is empty.
  */
-export function boardPicture(store: ItemStore, host: EngineHost): { canvas: HTMLCanvasElement; region: Rect } | null {
+export function boardPicture(store: ItemStore, host: EngineHost, images?: ImageSource): { canvas: HTMLCanvasElement; region: Rect } | null {
   const items: BoardItem[] = store.all()
   const box = union(items.map((item) => store.box(item.id)!))
   if (!box) return null
@@ -27,7 +27,7 @@ export function boardPicture(store: ItemStore, host: EngineHost): { canvas: HTML
   ctx.fillStyle = host.color('canvas')
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.setTransform(scale, 0, 0, scale, -region.x * scale, -region.y * scale)
-  const env = { ctx, host, zoom: scale, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure() }
+  const env = { ctx, host, zoom: scale, lod: false, layout: new TextLayoutCache(), measure: canvasMeasure(), images }
   for (const item of items) drawItem(item, env)
   return { canvas, region }
 }

@@ -1,7 +1,7 @@
 import type { Rect } from './geometry'
 import type { BoardDocument, BoardItem } from './model'
 
-export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame'
+export type ToolName = 'select' | 'sticky' | 'text' | 'shape' | 'connector' | 'frame' | 'pen' | 'icon'
 
 /** What the page shows around the board: it changes when the engine says so, never by polling. */
 export interface EngineState {
@@ -41,4 +41,10 @@ export interface EngineHost {
   /** Ctrl+F and ? on the board: the host opens its find bar or its shortcuts list (an editor's host only). */
   onFind?(): void
   onShortcuts?(): void
+  /** An image's bitmap, the preview (at most 1024 px a side) or the original; without it images draw as grey boxes. */
+  loadImage?(id: string, size: 'preview' | 'original'): Promise<ImageBitmap>
+  /** Uploads an image file; without it images cannot be added. */
+  uploadImage?(file: File): Promise<{ id: string; name: string; width: number; height: number }>
+  /** An image file could not be uploaded. */
+  onImageError?(file: File): void
 }

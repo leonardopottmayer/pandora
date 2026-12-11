@@ -19,6 +19,7 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'diamond', keys: 'D', tool: 'shape', shape: 'basic.diamond' },
   { action: 'connector', keys: 'C', tool: 'connector' },
   { action: 'frame', keys: 'F', tool: 'frame' },
+  { action: 'pen', keys: 'P', tool: 'pen' },
   { action: 'copy', keys: 'Ctrl+C' },
   { action: 'cut', keys: 'Ctrl+X' },
   { action: 'paste', keys: 'Ctrl+V' },

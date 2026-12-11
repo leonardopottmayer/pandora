@@ -125,3 +125,22 @@ export async function listPackItems(id: string): Promise<PackItemDto[]> {
   const { data } = await apiClient.get<PackItemDto[]>(`${PACKS}/${id}/items`)
   return data
 }
+
+const IMAGES = '/api/v1.0/whiteboards/images'
+
+/** Uploads an image for a board; the answer has its id and its size in pixels. */
+export async function uploadImage(file: File, boardId: string): Promise<{ id: string; name: string; width: number; height: number }> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('boardId', boardId)
+  const { data } = await apiClient.post<{ id: string; name: string; width: number; height: number }>(IMAGES, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return data
+}
+
+/** An image's bitmap: its preview (at most 1024 px a side) or the original. */
+export async function loadImage(id: string, size: 'preview' | 'original'): Promise<ImageBitmap> {
+  const { data } = await apiClient.get<Blob>(`${IMAGES}/${id}${size === 'preview' ? '/preview' : ''}`, { responseType: 'blob' })
+  return createImageBitmap(data)
+}
