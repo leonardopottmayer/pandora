@@ -16,7 +16,8 @@ same format:
 - **Coordinates** are board units (about pixels at 100% zoom), x to the right, y down. `rotation` in
   degrees, 0 up to 360. `z` stacks items: higher is on top.
 - Every item has `id`, `type`, `z` and `data`; `parent` (the frame or group it sits in) and `locked`
-  (the user cannot move it by accident; agents are not blocked) are optional. Items with a box also
+  (the user cannot move it by accident; agents are not blocked) are optional, and so is `link`: an
+  `http`, `https` or `mailto` address, or `item:<id>` for another item (a mark on the item opens it). Items with a box also
   have `x`, `y`, `w`, `h`, `rotation`. A type's own fields go in `data`; anything else is refused, and
   the error says what was wrong.
 - **Trees** (mind maps, org charts): a sticky, shape or text can take `tree`: `{ "parent": "<node id>" }`
@@ -41,7 +42,7 @@ same format:
 | `connector` | no | `from` and `to`: `{ "item": "<id>", "anchor": "auto" \| "top" \| "right" \| "bottom" \| "left" }` or a free point `{ "x", "y" }`; `routing` (straight, curved, elbow); `label`; `waypoints` (`[x1, y1, x2, y2, ...]`, up to 50 points); style `stroke`, `strokeWidth`, `dash`, `startArrow` and `endArrow` (none, arrow, triangle, circle, diamond, triangle-open, diamond-open, circle-open, er-one, er-zero-one, er-many, er-one-many, er-zero-many). Its parent can only be a group. |
 | `icon` | yes, 64×64 usual | `icon` (pack key and item, as `lucide.cloud` or `simple-icons.github`), `text` (a label under it); style `stroke` (a general icon's color), `fill` (a logo's color), `fontSize`, `font`, `align` |
 | `image` | yes | `image` (the id of an image uploaded in the web app), `name` |
-| `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; style `stroke`, `strokeWidth` |
+| `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; `highlight` (true draws it as a highlighter: wide, see-through); style `stroke`, `strokeWidth` |
 | `code` | yes, its height follows its lines (30 + 20 per line + 12) | `code` (plain text, up to 20,000 characters), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml); style `lineNumbers` (true or false), `codeTheme` (auto: follows the board, dark) |
 | `card` | yes, 240×160 usual | a flip card: `text` (front), `back`, `flipped` (true shows the back); style `fill`, `backFill`, `fillOpacity`, `fontSize` (or auto), `font`, `align`, `valign` |
 | `grid` | yes; its height follows its rows (40 for the title + each row as tall as its tallest cell) | a table: `title` (optional), `columns` (1 to 20 widths, proportions), `cells` (1 to 50 rows, each with one cell per column; a cell is `{ text, fill }`, both optional), `header` (true tints the first row); style `fill`, `fillOpacity`, `fontSize`, `font`, `align` |

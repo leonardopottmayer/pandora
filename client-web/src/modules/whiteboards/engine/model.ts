@@ -17,6 +17,8 @@ export interface BoardItem {
   locked?: boolean
   /** Its place in a tree (a mind map): the parent node, and on the root the layout; `collapsed` hides its branch. */
   tree?: { parent?: string; layout?: string; collapsed?: boolean }
+  /** A web or mail address, or `item:<id>` for another item of the board: a mark at its corner opens it. */
+  link?: string
   data: ItemData
 }
 

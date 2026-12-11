@@ -29,6 +29,7 @@ import {
   LockOutlined,
   UngroupOutlined,
   UnlockOutlined,
+  FormatPainterOutlined,
   VerticalAlignBottomOutlined,
   VerticalAlignTopOutlined,
 } from '@ant-design/icons'
@@ -38,9 +39,10 @@ import type { Rect } from '../engine/geometry'
 import { CODE_LANGUAGES } from '../engine/highlight'
 import { TREE_LAYOUTS } from '../engine/tree'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
+import { LinkButton, type LinkTarget } from './LinkButton'
 
 export type ArrangeWay = AlignWay | DistributeWay
-export type PanelAction = 'front' | 'back' | 'forward' | 'backward' | 'group' | 'ungroup' | 'lock' | 'delete'
+export type PanelAction = 'front' | 'back' | 'forward' | 'backward' | 'group' | 'ungroup' | 'lock' | 'delete' | 'copyStyle' | 'pasteStyle'
 
 interface Props {
   rect: Rect
@@ -53,6 +55,10 @@ interface Props {
   hasGroup: boolean
   /** A locked selection shows only the unlock button. */
   locked: boolean
+  /** A style was copied and can be pasted on the selection. */
+  canPasteStyle: boolean
+  /** The link of the one item selected, when it can take one. */
+  link: LinkTarget | null
   onStyle: (key: string, value: string | number | boolean) => void
   onArrange: (way: ArrangeWay) => void
   onAction: (action: PanelAction) => void
@@ -70,7 +76,7 @@ const PANEL_GAP = 52
 const TOOLBAR_ROOM = 64
 
 /** Floats above the selection with what its items take: colors, line, text, layout, order, lock, delete. */
-export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked, onStyle, onArrange, onAction }: Props) {
+export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked, canPasteStyle, link, onStyle, onArrange, onAction }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const panel = useRef<HTMLDivElement>(null)
@@ -332,6 +338,22 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
             </Dropdown>
           )}
           {has('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
+          {link && <LinkButton {...link} />}
+          {keys.length > 0 && (
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  { key: 'copy', label: t('whiteboards.style.copyStyle'), extra: 'Ctrl+Alt+C', onClick: () => onAction('copyStyle') },
+                  { key: 'paste', label: t('whiteboards.style.pasteStyle'), extra: 'Ctrl+Alt+V', disabled: !canPasteStyle, onClick: () => onAction('pasteStyle') },
+                ],
+              }}
+            >
+              <Tooltip title={t('whiteboards.style.copyPasteStyle')}>
+                <Button type="text" size="small" icon={<FormatPainterOutlined />} aria-label={t('whiteboards.style.copyPasteStyle')} />
+              </Tooltip>
+            </Dropdown>
+          )}
           {lockButton}
           {count >= 2 && (
             <Dropdown

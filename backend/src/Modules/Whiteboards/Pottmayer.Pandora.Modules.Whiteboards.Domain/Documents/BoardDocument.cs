@@ -28,7 +28,7 @@ public static class BoardDocument
     public const string Empty = """{"version":1,"items":[]}""";
 
     private static readonly string[] DocumentKeys = ["version", "board", "items"];
-    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "tree", "data"];
+    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "tree", "link", "data"];
     private static readonly string[] BoxKeys = ["x", "y", "w", "h", "rotation"];
 
     /// <summary>Parses and checks a document sent whole (the web's save).</summary>
@@ -98,6 +98,8 @@ public static class BoardDocument
         if (!Json.IsNumber(item["z"], out var z)) return (null, "z must be a number");
         if (item["data"] is not JsonObject data) return (null, "data must be an object");
         if (item["locked"] is { } locked && !Json.IsBool(locked)) return (null, "locked must be true or false");
+        if (item["link"] is { } link && !IsItemLink(Json.AsString(link)))
+            return (null, $"link must be an http, https or mailto address or item:<id>, up to {MaxLink} characters");
         var parent = item["parent"] is { } p ? Json.AsString(p) : null;
         if (item["parent"] is not null && string.IsNullOrEmpty(parent)) return (null, "parent must be an item id");
 
@@ -114,6 +116,13 @@ public static class BoardDocument
 
         return (new BoardItem(index, id, type, z, box, parent, item["locked"]?.GetValue<bool>() == true, data, item), null);
     }
+
+    /// <summary>The longest <c>link</c> an item carries.</summary>
+    public const int MaxLink = 2000;
+
+    /// <summary>An item's link: a web or mail address, or <c>item:&lt;id&gt;</c> for another item of the board.</summary>
+    private static bool IsItemLink(string? link) =>
+        link is { Length: > 0 and <= MaxLink } && (link.StartsWith("item:", StringComparison.Ordinal) ? link.Length > 5 : RichText.IsLink(link));
 
     private static string? CheckParent(BoardItem item, BoardCheck board)
     {

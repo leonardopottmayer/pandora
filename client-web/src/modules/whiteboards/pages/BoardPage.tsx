@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CheckOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
-import { Engine, type EditorFrame } from '../engine/Engine'
+import { Engine, type EditorFrame, type PenMode } from '../engine/Engine'
 import type { EngineHost, EngineState } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardItem } from '../engine/model'
@@ -55,6 +55,8 @@ export function BoardPage() {
 
 const noop = () => {}
 const MINIMAP_KEY = 'whiteboards.minimap'
+/** The board backgrounds offered: the light palette colors, under which the board's own text stays readable. */
+const BACKGROUNDS = ['white', 'yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'cyan', 'green', 'lime']
 
 function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Promise<void> }) {
   const { t, i18n } = useTranslation()
@@ -78,6 +80,8 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [shortcuts, setShortcuts] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [presenting, setPresenting] = useState<string[] | null>(null)
+  const [, refreshSettings] = useState(0)
+  const [pen, setPen] = useState<{ mode: PenMode; color: string }>({ mode: 'pen', color: 'black' })
   const [minimap, setMinimap] = useState(() => localStorage.getItem(MINIMAP_KEY) !== 'off')
   const stage = useRef<HTMLDivElement>(null)
   // The engine and its light-theme host once created, for what renders with them (find, present, export).
@@ -285,7 +289,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
     e.focus()
   }, [editing])
 
-  const e = engine.current
+  const e = live?.engine
   // The one table or reference the database panel shows; it closes when the selection is something else.
   const picked = state?.selection.length === 1 ? live?.engine.item(state.selection[0]) : undefined
   const detailed = picked && (picked.type === 'dbtable' || picked.type === 'sequence' || picked.type === 'chart' || picked.data.reference) && !preview ? picked : undefined
@@ -300,6 +304,8 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
     else if (action === 'group') e.group()
     else if (action === 'ungroup') e.ungroup()
     else if (action === 'lock') e.toggleLock()
+    else if (action === 'copyStyle') e.copyStyle()
+    else if (action === 'pasteStyle') e.pasteStyle()
     else e.deleteSelection()
     e.focus()
   }
@@ -349,8 +355,30 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           <Dropdown
             trigger={['click']}
             placement="bottomRight"
+            // The board's settings live in the engine: read them again each time the menu opens.
+            onOpenChange={(open) => open && refreshSettings((n) => n + 1)}
             menu={{
               items: [
+                {
+                  key: 'background',
+                  label: t('whiteboards.board.background'),
+                  children: [undefined, 'none', ...BACKGROUNDS].map((color) => ({
+                    key: `background-${color ?? 'default'}`,
+                    label: color === undefined ? t('whiteboards.board.backgroundDefault') : color === 'none' ? t('whiteboards.board.backgroundPlain') : t(`whiteboards.colors.${color}`),
+                    icon: <span className="inline-block h-3 w-3 rounded-sm border" style={{ background: boardColor(color && color !== 'none' ? color : 'canvas', isDark) }} />,
+                    extra: e?.setting('background') === color ? <CheckOutlined /> : undefined,
+                    onClick: () => e?.setSetting('background', color),
+                  })),
+                },
+                {
+                  key: 'lineJumps',
+                  label: t('whiteboards.board.lineJumps'),
+                  extra: e?.setting('lineJumps') === true ? <CheckOutlined /> : undefined,
+                  onClick: () => e?.setSetting('lineJumps', e.setting('lineJumps') === true ? undefined : true),
+                },
+                { key: 'startView', label: t('whiteboards.board.startView'), onClick: () => e?.saveStartView() },
+                ...(e?.setting('view') ? [{ key: 'clearStartView', label: t('whiteboards.board.clearStartView'), onClick: () => e?.setSetting('view', undefined) }] : []),
+                { type: 'divider' as const },
                 { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
                 { key: 'template', label: t('whiteboards.templates.saveAs'), onClick: () => setTemplating(true) },
                 { key: 'shortcuts', label: t('whiteboards.shortcuts.title'), extra: '?', onClick: () => setShortcuts(true) },
@@ -373,6 +401,13 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
         <div ref={container} className="absolute inset-0" aria-label={t('whiteboards.board.canvas')} role="application" />
         {!presenting && (
           <BoardToolbar
+            pen={pen}
+            onPen={(mode, color) => {
+              setPen({ mode, color })
+              e?.setPen(mode, color)
+              e?.focus()
+            }}
+            isDark={isDark}
             tool={state?.tool ?? 'select'}
             shape={state?.shape ?? 'basic.rectangle'}
             onTool={(tool) => {
@@ -402,6 +437,19 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             count={state.selection.length}
             hasGroup={state.hasGroup}
             locked={state.locked}
+            canPasteStyle={state.canPasteStyle}
+            link={
+              state.selection.length === 1 && e?.item(state.selection[0]) && !itemType(e.item(state.selection[0])!.type).line
+                ? {
+                    value: e.item(state.selection[0])!.link,
+                    frames: e.frames().filter((f) => f.id !== state.selection[0]).map((f) => ({ id: f.id, title: e.titleOf(f.id) })),
+                    onChange: (link) => {
+                      e.setLink(link)
+                      e.focus()
+                    },
+                  }
+                : null
+            }
             onStyle={(key, value) => {
               if (key !== 'details') return e?.setSelectionStyle(key, value)
               setHistoryOpen(false)

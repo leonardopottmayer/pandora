@@ -33,7 +33,8 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 ```
 
 - Ids têm 12 letras e dígitos. `z` ordena; molduras e raias ficam embaixo dos outros itens.
-- Campos comuns: `id`, `type`, `z`, `parent` (a moldura, raia ou grupo que o contém), `locked`, `tree`; `x`, `y`, `w`,
+- Campos comuns: `id`, `type`, `z`, `parent` (a moldura, raia ou grupo que o contém), `locked`, `tree`, `link` (um
+  endereço `http`, `https` ou `mailto`, ou `item:<id>`, até 2.000 caracteres); `x`, `y`, `w`,
   `h`, `rotation` nos tipos com caixa. O resto vai em `data` (veja os [tipos de item](overview.md#tipos-de-item));
   campos desconhecidos são recusados.
 - Os `id`s das colunas de uma `dbtable` são estáveis (1–40 letras, dígitos, `-`, `_`), para as referências

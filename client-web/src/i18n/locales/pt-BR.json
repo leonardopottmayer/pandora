@@ -4770,6 +4770,19 @@
     }
   },
   "whiteboards": {
+    "pen": {
+      "pen": "Caneta",
+      "highlighter": "Marca-texto",
+      "eraser": "Borracha",
+      "lasso": "Laço"
+    },
+    "link": {
+      "title": "Link",
+      "address": "Endereço da web",
+      "frame": "Ou uma moldura deste quadro",
+      "untitled": "Moldura sem nome",
+      "remove": "Tirar o link"
+    },
     "chart": {
       "title": "Gráfico",
       "chart": "Gráfico",
@@ -4912,6 +4925,12 @@
       "deleteError": "Não foi possível excluir o modelo."
     },
     "board": {
+      "background": "Fundo",
+      "backgroundDefault": "Padrão",
+      "backgroundPlain": "Liso, sem pontos",
+      "lineJumps": "Saltos de linha nos cruzamentos",
+      "startView": "Abrir o quadro nesta vista",
+      "clearStartView": "Abrir o quadro mostrando tudo",
       "showMinimap": "Mostrar o minimapa",
       "hideMinimap": "Esconder o minimapa",
       "more": "Mais ações",
@@ -5119,6 +5138,9 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "copyStyle": "Copiar estilo",
+      "pasteStyle": "Colar estilo",
+      "copyPasteStyle": "Copiar ou colar estilo",
       "kind": "Tipo de gráfico",
       "chartKinds": {
         "column": "Colunas",
@@ -5279,6 +5301,9 @@
       "error": "Não foi possível exportar o quadro."
     },
     "shortcuts": {
+      "copyStyle": "Copiar o estilo",
+      "pasteStyle": "Colar o estilo",
+      "freeMove": "Segure ao mover para não encaixar",
       "treeChild": "Adicionar um nó filho (mapa mental)",
       "treeSibling": "Adicionar um nó irmão",
       "pen": "Caneta",

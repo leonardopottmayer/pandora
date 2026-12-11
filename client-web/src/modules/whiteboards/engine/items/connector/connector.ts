@@ -4,7 +4,7 @@ import { registerItemType, type DrawEnv, type ItemTypeDefinition, type PlaceCont
 import { LINE_HEIGHT, fontSizeOf } from '../../textLayout'
 import { drawText, textLayout } from '../drawText'
 import { columnPort, referenceOf, referenceShape } from '../dbtable'
-import { distanceTo, endBoxes, flatWaypoints, isAttached, midpoint, port, reference, route, waypointsOf, type ConnectorEnd, type Route, type Routing } from './routing'
+import { crossings, distanceTo, endBoxes, flatWaypoints, isAttached, midpoint, port, reference, route, waypointsOf, type ConnectorEnd, type Route, type Routing } from './routing'
 
 /** Line widths by size, in board units. */
 export const WIDTHS: Record<string, number> = { s: 1.5, m: 2.5, l: 4 }
@@ -255,8 +255,14 @@ function draw(item: BoardItem, env: DrawEnv) {
     ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, e.x, e.y)
   } else {
     const line = pull(pull(path.line, path.startDir, startCut).reverse(), path.endDir, endCut).reverse()
-    // ponytail: no line jumps where connectors cross; port jumpsOver/crossings from feat/whiteboards-2 if missed.
-    line.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
+    // Line jumps: a small arc over each connector below that this one crosses; curves cross without one.
+    const jumps = env.under && !env.lod ? jumpsOver(item, env.under(item)) : []
+    const radius = JUMP_RADIUS + width
+    line.forEach((p, i) => {
+      if (!i) return ctx.moveTo(p.x, p.y)
+      if (jumps.length) jumpAlong(ctx, line[i - 1], p, jumps, radius)
+      ctx.lineTo(p.x, p.y)
+    })
   }
   ctx.stroke()
   ctx.setLineDash([])
@@ -269,6 +275,40 @@ function draw(item: BoardItem, env: DrawEnv) {
   ctx.restore()
 
   if (hasLabel(item)) drawLabel(item, env)
+}
+
+/** How big a line jump is, past the line's width, in board units. */
+const JUMP_RADIUS = 4
+
+/** Where a connector crosses the straight and elbow connectors given. */
+function jumpsOver(item: BoardItem, below: BoardItem[]): Point[] {
+  const line = placementOf(item)?.route.line
+  if (!line) return []
+  const others = below
+    .filter((other) => other.id !== item.id && !placementOf(other)?.route.curve)
+    .map((other) => placementOf(other)?.route.line)
+    .filter((other): other is Point[] => !!other)
+  return others.length ? crossings(line, others) : []
+}
+
+/** Draws the arcs of the jumps lying on the segment from `a` to `b`, in order, leaving the line at the last one. */
+function jumpAlong(ctx: CanvasRenderingContext2D, a: Point, b: Point, jumps: Point[], radius: number) {
+  const length = Math.hypot(b.x - a.x, b.y - a.y)
+  if (length < radius * 4) return
+  const ux = (b.x - a.x) / length
+  const uy = (b.y - a.y) / length
+  const angle = Math.atan2(uy, ux)
+  const on = jumps
+    .map((c) => ({ c, t: (c.x - a.x) * ux + (c.y - a.y) * uy, off: Math.abs((c.x - a.x) * uy - (c.y - a.y) * ux) }))
+    .filter((j) => j.off < 0.5 && j.t > radius * 2 && j.t < length - radius * 2)
+    .sort((j, k) => j.t - k.t)
+  let last = -Infinity
+  for (const { c, t } of on) {
+    if (t - last < radius * 2) continue
+    last = t
+    ctx.lineTo(c.x - ux * radius, c.y - uy * radius)
+    ctx.arc(c.x, c.y, radius, angle + Math.PI, angle)
+  }
 }
 
 /** The label on a patch of the board's background, so the line does not run through it. */

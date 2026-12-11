@@ -7,9 +7,9 @@
 - **Board** — a name and one document. The list shows the user's boards, the last edited first, with a thumbnail
   (the last picture); archived boards are kept apart.
 - **Document** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` holds the board's own settings
-  (`background`, `view`, `lineJumps`, `dialect`). The rebuilt web uses `dialect` (the database a model's column types
-  are suggested for) and does not draw the others yet.
-- **Item** — `{ id, type, z, parent?, locked?, tree?, data }`, plus `x`, `y`, `w`, `h`, `rotation` for the types
+  (`background`, `view`, `lineJumps`, `dialect`): the background color (`none` is plain, without dots), the view the
+  board opens at, line jumps where connectors cross, and the database a model's column types are suggested for.
+- **Item** — `{ id, type, z, parent?, locked?, tree?, link?, data }`, plus `x`, `y`, `w`, `h`, `rotation` for the types
   with a box. `z` orders items; frames are drawn under swimlanes, and swimlanes under everything else. A type's own
   fields go in `data`; a field the backend does not know is refused, with an error that says which.
 - **Pack** — a set of shapes, icons and templates with a key (`basic`, `flowchart`, `lucide`…). Boards name pack
@@ -36,7 +36,7 @@
 | `group` | no (its members' box) | yes | — |
 | `swimlane` | yes | yes | `title`, `direction` (rows or columns), `lanes` (`title`, `size`), `style` |
 | `image` | yes | no | `image` (an uploaded image id), `name` |
-| `pen` | yes | no | `points`, `style` |
+| `pen` | yes | no | `points`, `highlight`, `style` |
 | `icon` | yes | no | `icon` (pack key), `text`, `style` |
 | `code` | yes | no | `code`, `language`, `style` (`lineNumbers`, `codeTheme`) |
 | `grid` | yes | no | `title`, `cells` (`text`, `fill`), `columns`, `header`, `style` |
@@ -84,4 +84,10 @@ root's position and draws the branch lines; deleting a node takes its branch, in
   frame, pen, code, card, grid, swimlane, database table, icons, image), the style bar over the selection, and the top bar (undo,
   redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview, and a
   database table's or reference's details (columns, keys, checks, indexes, the board's dialect; pairs and actions).
-  Present mode walks the frames in order; export saves PNG, SVG or PDF. `?` lists the shortcuts.
+  Present mode walks the frames in order; export saves PNG, SVG or PDF. `?` lists the shortcuts. The more menu holds
+  the board settings (background, line jumps, the view it opens at).
+- **Drawing aids:** one selected sticky, shape or text shows a dot outside each side; a click adds a connected copy
+  there (quick add), a drag draws a connector. Moving snaps to the edges and centers of the items in view, with red
+  guides (Alt moves freely). Ctrl+Alt+C and Ctrl+Alt+V copy and paste a style. An item's link (an address, or a frame
+  of the board) shows as a mark at its corner that opens it. The pen has four modes: pen, highlighter, eraser (whole
+  strokes) and lasso (selects what it circles whole).

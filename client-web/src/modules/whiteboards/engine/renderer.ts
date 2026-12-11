@@ -13,6 +13,8 @@ import { foreignKeysOf } from './items/dbtable'
 export const LOD_ZOOM = 0.3
 export const HANDLE_SIZE = 8
 export const ROTATE_OFFSET = 24
+/** Snapping guides: one strong red, readable on both themes and any background. */
+const GUIDE_COLOR = '#f5222d'
 
 export interface OverlayState {
   /** Items drawn on the top layer (being dragged), left out of the scene meanwhile. */
@@ -29,6 +31,12 @@ export interface OverlayState {
   drawing: Point[] | null
   /** The find match shown, outlined thicker. */
   found: BoardItem | null
+  /** Snapping guides, in board units. */
+  guides: { x1: number; y1: number; x2: number; y2: number }[]
+  /** The quick-add dots of the selected item, on screen. */
+  dots: Point[]
+  /** The centers of the link marks of the linked items in view, on screen. */
+  links: Point[]
 }
 
 /** Draws an item in its place: the context is moved and turned into the item's frame first. */
@@ -96,17 +104,24 @@ export class Renderer {
     }
   }
 
-  drawScene(store: ItemStore, view: Viewport, hidden: Set<string>): void {
+  /** The board: its background (`board.background`, `none` for no dots) and items; `board.lineJumps` hops lines. */
+  drawScene(store: ItemStore, view: Viewport, hidden: Set<string>, board?: Record<string, unknown>): void {
     const ctx = this.sceneCtx
+    const background = typeof board?.background === 'string' ? board.background : null
     ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.fillStyle = this.host.color('canvas')
+    ctx.fillStyle = this.host.color(background && background !== 'none' ? background : 'canvas')
     ctx.fillRect(0, 0, this.scene.width, this.scene.height)
-    this.drawGrid(ctx, view)
+    if (background !== 'none') this.drawGrid(ctx, view)
     this.toBoard(ctx, view)
     // ponytail: every reference is read on each scene draw; index them in the store if boards grow to thousands.
     this.foreignKeys = foreignKeysOf(store.all())
     const env = this.env(ctx, view)
-    for (const item of store.inRect(view.visible(this.width, this.height))) {
+    const visible = store.inRect(view.visible(this.width, this.height))
+    if (board?.lineJumps === true) {
+      const lines = visible.filter((item) => item.type === 'connector')
+      env.under = (item) => lines.filter((other) => other.z < item.z)
+    }
+    for (const item of visible) {
       if (hidden.has(item.id) || store.isFolded(item.id) || itemType(item.type).attachedTo?.(item).some((id) => store.isFolded(id))) continue
       // ponytail: a branch line is drawn with its child, so it is missing while only the parent is in view.
       const parent = item.tree?.parent ? store.get(item.tree.parent) : undefined
@@ -165,6 +180,25 @@ export class Renderer {
     if (state.handles && state.selected.length === 1) this.drawHandles(ctx, view, state.selected[0])
     for (const item of state.selected) if (item.locked) this.drawLock(ctx, view, item)
     if (state.sizing) this.drawSize(ctx, view, state.sizing)
+    for (const p of state.links) this.drawLinkMark(ctx, p)
+    if (state.dots.length) {
+      ctx.save()
+      ctx.fillStyle = accent
+      ctx.globalAlpha = 0.85
+      for (const p of state.dots) {
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, 5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.restore()
+    }
+    if (state.guides.length) {
+      ctx.save()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = GUIDE_COLOR
+      for (const g of state.guides) this.polyline(ctx, [view.toScreen({ x: g.x1, y: g.y1 }), view.toScreen({ x: g.x2, y: g.y2 })])
+      ctx.restore()
+    }
     if (state.drawing) {
       ctx.lineWidth = 2
       ctx.setLineDash([6, 4])
@@ -210,6 +244,26 @@ export class Renderer {
       ctx.fill()
       ctx.stroke()
     }
+  }
+
+  /** A link mark: an arrow pointing out, on the selection color, 16 px square. */
+  private drawLinkMark(ctx: CanvasRenderingContext2D, p: Point) {
+    ctx.save()
+    ctx.fillStyle = this.host.color('selection')
+    ctx.beginPath()
+    ctx.roundRect(p.x - 8, p.y - 8, 16, 16, 4)
+    ctx.fill()
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 1.5
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(p.x - 3.5, p.y + 3.5)
+    ctx.lineTo(p.x + 3.5, p.y - 3.5)
+    ctx.moveTo(p.x - 1, p.y - 3.5)
+    ctx.lineTo(p.x + 3.5, p.y - 3.5)
+    ctx.lineTo(p.x + 3.5, p.y + 1)
+    ctx.stroke()
+    ctx.restore()
   }
 
   /** A small padlock at a locked item's top-right corner. */

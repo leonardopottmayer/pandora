@@ -21,6 +21,8 @@ export interface EngineState {
   canRedo: boolean
   /** True while dragging, resizing or rotating. */
   busy: boolean
+  /** A style was copied (Ctrl+Alt+C) and can be pasted. */
+  canPasteStyle: boolean
 }
 
 /** Everything the engine needs from outside. The engine imports nothing else from the app. */

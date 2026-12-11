@@ -102,7 +102,7 @@ public static class RichText
         return null;
     }
 
-    private static bool IsLink(string? href) =>
+    internal static bool IsLink(string? href) =>
         Uri.TryCreate(href, UriKind.Absolute, out var uri) && LinkSchemes.Contains(uri.Scheme);
 
     private static void AppendPlain(JsonArray blocks, int depth, List<string> lines)

@@ -23,6 +23,8 @@ export interface DrawEnv {
   images?: ImageSource
   /** Each database table's foreign key columns, by table id (from the connectors' references). */
   foreignKeys?: Map<string, Set<string>>
+  /** With line jumps on: the connectors drawn before this one, which it hops over where it crosses them. */
+  under?: (item: BoardItem) => BoardItem[]
 }
 
 /** Where an image item finds its bitmap: null while it loads, `broken` when it cannot. */

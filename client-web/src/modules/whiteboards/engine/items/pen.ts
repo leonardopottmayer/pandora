@@ -9,7 +9,12 @@ export const PEN_WIDTHS: Record<string, number> = { s: 2, m: 4, l: 8 }
 /** The most points a stroke keeps, as the backend checks. */
 const MAX_POINTS = 5000
 
-const widthOf = (data: ItemData): number => PEN_WIDTHS[String(data.style?.strokeWidth ?? 'm')] ?? PEN_WIDTHS.m
+/** A highlighter's line is this many times as wide as a pen's of the same size, and see-through. */
+const HIGHLIGHT_WIDTH = 3
+const HIGHLIGHT_ALPHA = 0.4
+
+const widthOf = (data: ItemData): number =>
+  (PEN_WIDTHS[String(data.style?.strokeWidth ?? 'm')] ?? PEN_WIDTHS.m) * (data.highlight === true ? HIGHLIGHT_WIDTH : 1)
 
 /** A stroke's points in its own frame (board units, (0, 0) the box's top-left corner). */
 export function localPoints(item: BoardItem): Point[] {
@@ -67,10 +72,11 @@ export function simplified(points: Point[], epsilon: number): Point[] {
   return out
 }
 
-/** A pen item for these board points, as the store keeps it; `style` is the stroke's. */
-export function penItem(base: Pick<BoardItem, 'id' | 'z'>, style: ItemData['style'], points: Point[]): BoardItem {
-  const { points: normalized, ...box } = strokeBox(points.length > 1 ? points : [points[0], { x: points[0].x + 0.01, y: points[0].y }], widthOf({ style }))
-  return { ...base, type: 'pen', rotation: 0, ...box, data: { points: normalized, style } }
+/** A pen item for these board points, as the store keeps it; `style` is the stroke's, `highlight` a highlighter's. */
+export function penItem(base: Pick<BoardItem, 'id' | 'z'>, style: ItemData['style'], points: Point[], highlight = false): BoardItem {
+  const extra = highlight ? { highlight: true } : {}
+  const { points: normalized, ...box } = strokeBox(points.length > 1 ? points : [points[0], { x: points[0].x + 0.01, y: points[0].y }], widthOf({ style, ...extra }))
+  return { ...base, type: 'pen', rotation: 0, ...box, data: { points: normalized, ...extra, style } }
 }
 
 export const penType: ItemTypeDefinition = {
@@ -99,6 +105,7 @@ export const penType: ItemTypeDefinition = {
     ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y)
     ctx.strokeStyle = color
     ctx.lineWidth = width
+    if (item.data.highlight === true) ctx.globalAlpha *= HIGHLIGHT_ALPHA
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.stroke()

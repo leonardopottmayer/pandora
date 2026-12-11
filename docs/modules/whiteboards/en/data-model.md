@@ -33,7 +33,8 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 ```
 
 - Ids are 12 letters and digits. `z` is unique enough to order; frames and swimlanes draw under other items.
-- Common fields: `id`, `type`, `z`, `parent` (a frame, swimlane or group holding it), `locked`, `tree`; `x`, `y`,
+- Common fields: `id`, `type`, `z`, `parent` (a frame, swimlane or group holding it), `locked`, `tree`, `link` (an
+  `http`, `https` or `mailto` address, or `item:<id>`, up to 2,000 characters); `x`, `y`,
   `w`, `h`, `rotation` for the types with a box. Everything else goes in `data` (see the
   [item types](overview.md#item-types)); unknown fields are refused.
 - A `dbtable`'s column `id`s are stable (1–40 letters, digits, `-`, `_`) so references survive renames; column names

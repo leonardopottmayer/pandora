@@ -19,12 +19,12 @@ partes.
 | Modelos de banco | [Tabelas de banco](../../../projects/2026-12-11-whiteboards-db-tables/README.pt-BR.md) (T1–T5): o item `dbtable`, referências desenhadas de coluna a coluna, o painel lateral, o banco do quadro, o template "Database model" do pacote `er`. |
 | Diagramas de sequência | [Diagramas de sequência](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.pt-BR.md): o item `sequence` com barras de ativação, fragmentos e notas, o painel lateral, o template "Sequence diagram" do pacote `uml`. |
 | Gráficos | [Gráficos](../../../projects/2026-12-11-whiteboards-charts/README.pt-BR.md): o item `chart` (coluna, barra, linha, área, pizza, rosca), o painel de dados com colar de planilha, o template "Charts" do pacote `basic`. |
+| Básico do quadro | [Básico do quadro](../../../projects/2026-12-11-whiteboards-canvas-basics/README.pt-BR.md): adição rápida, encaixe com guias, copiar e colar estilo, saltos de linha, fundo e vista inicial, links entre itens, modos da caneta (marca-texto, borracha, laço). |
 | Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 24 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
 
 ## Falta
 
-- **Configurações do quadro no web:** o documento aceita `board.background`, `view` e `lineJumps`, mas o web
-  reconstruído não desenha nenhuma (só usa `dialect`); a tool MCP para mudá-las espera até ele desenhar.
+- **Configurações do quadro para agentes:** nenhuma tool MCP muda `board.background`, `view` ou `lineJumps` ainda.
 - **Uma tool de alinhar para agentes:** os agentes alinham mudando `x`/`y` com `whiteboards_update_items`.
 - **Concessão de pacotes:** as tabelas existem; as telas do admin esperam um pacote que não seja gratuito. Pacotes do
   usuário ainda não têm envio.

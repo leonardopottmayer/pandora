@@ -58,3 +58,44 @@ export function stepOrder(all: BoardItem[], block: Set<string>, boxOf: (id: stri
   const step = room / (n + 1)
   return new Map(mine.map((item, i) => [item.id, up ? passed.z + (i + 1) * step : passed.z - (n - i) * step]))
 }
+
+/** A guide line to draw while snapping, in board units. */
+export interface Guide {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+const lines = (r: Rect, across: boolean): number[] => (across ? [r.x, r.x + r.w / 2, r.x + r.w] : [r.y, r.y + r.h / 2, r.y + r.h])
+
+/**
+ * The shift that brings a moving box's edges or center onto the nearest edge or center of another box, per axis,
+ * within `tolerance`, and the guides that show it.
+ */
+export function snap(moving: Rect, others: Rect[], tolerance: number): Shift & { guides: Guide[] } {
+  const best = (across: boolean) => {
+    let found: { delta: number; at: number } | null = null
+    for (const other of others)
+      for (const target of lines(other, across))
+        for (const own of lines(moving, across)) {
+          const delta = target - own
+          if (Math.abs(delta) <= tolerance && (!found || Math.abs(delta) < Math.abs(found.delta))) found = { delta, at: target }
+        }
+    return found
+  }
+  const x = best(true)
+  const y = best(false)
+  const moved = { ...moving, x: moving.x + (x?.delta ?? 0), y: moving.y + (y?.delta ?? 0) }
+  const guides: Guide[] = []
+  const on = (at: number, across: boolean) => others.filter((o) => lines(o, across).some((l) => Math.abs(l - at) < 1e-6))
+  if (x) {
+    const span = union([moved, ...on(x.at, true)])!
+    guides.push({ x1: x.at, y1: span.y, x2: x.at, y2: span.y + span.h })
+  }
+  if (y) {
+    const span = union([moved, ...on(y.at, false)])!
+    guides.push({ x1: span.x, y1: y.at, x2: span.x + span.w, y2: y.at })
+  }
+  return { dx: x?.delta ?? 0, dy: y?.delta ?? 0, guides }
+}

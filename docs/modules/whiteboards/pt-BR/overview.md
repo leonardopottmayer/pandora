@@ -7,9 +7,9 @@
 - **Quadro** — um nome e um documento. A lista mostra os quadros do usuário, o último editado primeiro, com miniatura
   (a última foto); os arquivados ficam à parte.
 - **Documento** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` guarda as configurações do próprio quadro
-  (`background`, `view`, `lineJumps`, `dialect`). O web reconstruído usa `dialect` (o banco para o qual sugere os tipos
-  das colunas de um modelo) e ainda não desenha as outras.
-- **Item** — `{ id, type, z, parent?, locked?, tree?, data }`, mais `x`, `y`, `w`, `h`, `rotation` nos tipos com
+  (`background`, `view`, `lineJumps`, `dialect`): a cor de fundo (`none` é liso, sem pontos), a vista em que o quadro
+  abre, os saltos de linha onde conectores se cruzam e o banco para o qual sugere os tipos das colunas de um modelo.
+- **Item** — `{ id, type, z, parent?, locked?, tree?, link?, data }`, mais `x`, `y`, `w`, `h`, `rotation` nos tipos com
   caixa. `z` ordena os itens; molduras ficam embaixo das raias, e raias embaixo de todo o resto. Os campos do tipo vão
   em `data`; um campo que o backend não conhece é recusado, com um erro dizendo qual.
 - **Pacote** — um conjunto de formas, ícones e templates com uma chave (`basic`, `flowchart`, `lucide`…). Os quadros
@@ -36,7 +36,7 @@
 | `group` | não (a caixa dos membros) | sim | — |
 | `swimlane` | sim | sim | `title`, `direction` (linhas ou colunas), `lanes` (`title`, `size`), `style` |
 | `image` | sim | não | `image` (id de uma imagem enviada), `name` |
-| `pen` | sim | não | `points`, `style` |
+| `pen` | sim | não | `points`, `highlight`, `style` |
 | `icon` | sim | não | `icon` (chave do pacote), `text`, `style` |
 | `code` | sim | não | `code`, `language`, `style` (`lineNumbers`, `codeTheme`) |
 | `grid` | sim | não | `title`, `cells` (`text`, `fill`), `columns`, `header`, `style` |
@@ -87,4 +87,10 @@ partir da raiz e desenha as linhas dos galhos; excluir um nó leva o galho, no w
   barra de cima (desfazer, refazer, apresentar, buscar, histórico, zoom, exportar). Painéis: formas por pacote, ícones
   e logos, histórico com prévia, e os detalhes de uma tabela de banco ou referência (colunas, chaves, checks, índices,
   o banco do quadro; pares e ações). O modo apresentação percorre as molduras em ordem; exportar salva PNG, SVG ou PDF.
-  `?` lista os atalhos.
+  `?` lista os atalhos. O menu de mais ações guarda as configurações do quadro (fundo, saltos de linha, a vista em que
+  abre).
+- **Ajudas de desenho:** um post-it, forma ou texto selecionado mostra um ponto fora de cada lado; um clique põe ali
+  uma cópia conectada (adição rápida), arrastar desenha um conector. Mover encaixa nas bordas e centros dos itens à
+  vista, com guias vermelhas (Alt move livre). Ctrl+Alt+C e Ctrl+Alt+V copiam e colam um estilo. O link de um item (um
+  endereço, ou uma moldura do quadro) aparece como uma marca no canto que o abre. A caneta tem quatro modos: caneta,
+  marca-texto, borracha (traços inteiros) e laço (seleciona o que circula por inteiro).

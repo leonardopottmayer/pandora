@@ -18,12 +18,12 @@ Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild`
 | Database models | [Database tables](../../../projects/2026-12-11-whiteboards-db-tables/README.md) (T1–T5): the `dbtable` item, references drawn column to column, the side panel, the dialect, the `er` pack's "Database model" template. |
 | Sequence diagrams | [Sequence diagrams](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.md): the `sequence` item with activation bars, fragments and notes, its side panel, the `uml` pack's "Sequence diagram" template. |
 | Charts | [Charts](../../../projects/2026-12-11-whiteboards-charts/README.md): the `chart` item (column, bar, line, area, pie, donut), its data panel with paste from a spreadsheet, the `basic` pack's "Charts" template. |
+| Canvas basics | [Canvas basics](../../../projects/2026-12-11-whiteboards-canvas-basics/README.md): quick add, snapping with guides, copy and paste style, line jumps, background and start view, links between items, pen modes (highlighter, eraser, lasso). |
 | System templates | [System templates](../../../projects/2026-12-11-whiteboards-system-templates/README.md): 24 ready boards in the system packs, one per diagram type the board can draw. |
 
 ## Left
 
-- **Board settings in the web:** the document takes `board.background`, `view` and `lineJumps`, but the rebuilt web
-  draws none of them (only `dialect` is used); an MCP tool to set them waits until it does.
+- **Board settings for agents:** no MCP tool sets `board.background`, `view` or `lineJumps` yet.
 - **An align tool for agents:** agents align by setting `x`/`y` with `whiteboards_update_items`.
 - **Pack grants:** the tables are there; the admin screens wait for a pack that is not free. User packs have no upload
   yet.

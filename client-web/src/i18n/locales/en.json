@@ -4770,6 +4770,19 @@
     }
   },
   "whiteboards": {
+    "pen": {
+      "pen": "Pen",
+      "highlighter": "Highlighter",
+      "eraser": "Eraser",
+      "lasso": "Lasso"
+    },
+    "link": {
+      "title": "Link",
+      "address": "Web address",
+      "frame": "Or a frame of this board",
+      "untitled": "Untitled frame",
+      "remove": "Remove the link"
+    },
     "chart": {
       "title": "Chart",
       "chart": "Chart",
@@ -4912,6 +4925,12 @@
       "deleteError": "Could not delete the template."
     },
     "board": {
+      "background": "Background",
+      "backgroundDefault": "Default",
+      "backgroundPlain": "Plain, no dots",
+      "lineJumps": "Line jumps where connectors cross",
+      "startView": "Open the board at this view",
+      "clearStartView": "Open the board showing everything",
       "showMinimap": "Show the minimap",
       "hideMinimap": "Hide the minimap",
       "more": "More actions",
@@ -5119,6 +5138,9 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "copyStyle": "Copy style",
+      "pasteStyle": "Paste style",
+      "copyPasteStyle": "Copy or paste style",
       "kind": "Chart type",
       "chartKinds": {
         "column": "Columns",
@@ -5279,6 +5301,9 @@
       "error": "Could not export the board."
     },
     "shortcuts": {
+      "copyStyle": "Copy the style",
+      "pasteStyle": "Paste the style",
+      "freeMove": "Hold while moving to skip snapping",
       "treeChild": "Add a child node (mind map)",
       "treeSibling": "Add a sibling node",
       "pen": "Pen",

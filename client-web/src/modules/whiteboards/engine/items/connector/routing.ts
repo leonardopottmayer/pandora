@@ -273,6 +273,28 @@ export function length(points: Point[]): number {
 /** The point halfway along a line, by length. */
 export const midpoint = (points: Point[]): Point => onLine(points, length(points) / 2)
 
+/** Where a line crosses other lines, away from their ends (line jumps). */
+export function crossings(line: Point[], others: Point[][]): Point[] {
+  const found: Point[] = []
+  for (let i = 1; i < line.length; i++) {
+    const p = line[i - 1]
+    const r = sub(line[i], p)
+    for (const other of others) {
+      for (let j = 1; j < other.length; j++) {
+        const q = other[j - 1]
+        const s = sub(other[j], q)
+        const denominator = r.x * s.y - r.y * s.x
+        if (Math.abs(denominator) < 1e-9) continue
+        const qp = sub(q, p)
+        const t = (qp.x * s.y - qp.y * s.x) / denominator
+        const u = (qp.x * r.y - qp.y * r.x) / denominator
+        if (t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6) found.push(add(p, mul(r, t)))
+      }
+    }
+  }
+  return found
+}
+
 /** The distance from a point to a line of segments. */
 export function distanceTo(p: Point, points: Point[]): number {
   let best = Infinity

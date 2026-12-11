@@ -54,6 +54,30 @@ public sealed class DocumentTests
         Assert.Contains("a group has no x", Problem(Doc(Sticky(extra: ""","parent":"g" """), """{"id":"g","type":"group","x":0,"z":1,"data":{}}""")));
 
     [Theory]
+    [InlineData("https://example.com/a", null)]
+    [InlineData("mailto:me@example.com", null)]
+    [InlineData("item:b", null)]
+    [InlineData("item:", "link must be")]
+    [InlineData("javascript:alert(1)", "link must be")]
+    [InlineData("example.com", "link must be")]
+    public void An_item_link_is_an_address_or_another_item(string link, string? expected)
+    {
+        var problem = Problem(Doc(Sticky(extra: $$""","link":"{{link}}" """)));
+        if (expected is null) Assert.Null(problem);
+        else Assert.Contains(expected, problem);
+    }
+
+    [Theory]
+    [InlineData("true", null)]
+    [InlineData("\"yes\"", "data.highlight must be true or false")]
+    public void A_pen_stroke_can_be_a_highlighter(string highlight, string? expected)
+    {
+        var problem = Problem(Doc(Box("p", "pen", $$"""{"points":[0,0,1,1],"highlight":{{highlight}}}""")));
+        if (expected is null) Assert.Null(problem);
+        else Assert.Contains(expected, problem);
+    }
+
+    [Theory]
     [InlineData("\"rotation\":360", "rotation must be a number from 0 up to 360")]
     [InlineData("\"w\":0", "w and h must be positive")]
     public void The_box_is_checked(string field, string expected) =>

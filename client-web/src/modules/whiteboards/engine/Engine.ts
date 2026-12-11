@@ -8,20 +8,20 @@ import { Minimap } from './minimap'
 import { frameView, presentOrder } from './present'
 import { toolShortcut } from './shortcuts'
 import { plainText, richText } from './text'
-import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from './arrange'
+import { align, distribute, snap, stepOrder, type AlignWay, type DistributeWay, type Guide } from './arrange'
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { balanceBoth, canBeNode, layoutOf, newNodePlace, rootOf, treeMoves, treeParentOf, TREE_LAYOUTS, type TreeLayout } from './tree'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
 import { brokenReferences, newReference } from './items/dbtable'
-import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
+import { bounds, center, contains, corners, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
 import { textLayout } from './items/drawText'
 import { titleRect } from './items/frame'
 import { textHeight } from './items/text'
-import type { ConnectorEnd } from './items/connector/routing'
+import { sidePort, type ConnectorEnd } from './items/connector/routing'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type ItemData, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { editedText, itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, holdsArea, layerOf, type TextFit, type TextSlot, type TitleWay, type ToolOptions } from './registry'
+import { editedText, itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, holdsArea, layerOf, type Side, type TextFit, type TextSlot, type TitleWay, type ToolOptions } from './registry'
 import { flipped, turning } from './items/card'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
@@ -33,21 +33,28 @@ import { Viewport } from './viewport'
 type Gesture =
   | { kind: 'pan'; last: Point }
   /** Moving the selection: what moves, as it was when the drag started. */
-  | { kind: 'move'; start: Point; originals: BoardItem[]; hit: BoardItem }
+  | { kind: 'move'; start: Point; originals: BoardItem[]; hit: BoardItem; box: Rect; others: Rect[] }
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
   /** Dragging a line inside an item (a grid's column, a swimlane's lane). */
   | { kind: 'divide'; original: BoardItem; index: number }
   | { kind: 'marquee'; start: Point; rect: Rect; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
-  /** Drawing a connector from `from` (an item or a point) to the pointer. */
-  | { kind: 'connect'; from: ConnectorEnd; start: Point; end: Point }
+  /** Drawing a connector from `from` (an item or a point) to the pointer; from a quick-add dot, a click adds there. */
+  | { kind: 'connect'; from: ConnectorEnd; start: Point; end: Point; quick?: { item: string; side: Side } }
   /** Dragging one end of a connector onto an item or a free spot. */
   | { kind: 'end'; key: 'from' | 'to'; original: BoardItem }
   /** Drawing a stroke with the pen: its points so far, in board units. */
   | { kind: 'draw'; points: Point[] }
+  /** Erasing: the strokes touched so far (hidden meanwhile) and where the pointer was. */
+  | { kind: 'erase'; ids: Set<string>; last: Point }
+  /** Circling items with the lasso: the line so far, in board units. */
+  | { kind: 'lasso'; points: Point[] }
 
 type HandleName = Handle | 'from' | 'to'
+
+/** What the pen tool does: draw, highlight, erase strokes or select what it circles. */
+export type PenMode = 'pen' | 'highlighter' | 'eraser' | 'lasso'
 
 /** Where the HTML text editor goes over an item (see {@link Engine.editorFrame}). */
 export interface EditorFrame {
@@ -69,6 +76,19 @@ export interface EditorFrame {
 }
 
 const DRAG_THRESHOLD = 3
+/** The quick-add dots: how far outside a side they sit and how near the pointer catches one, in screen pixels. */
+const DOT_OFFSET = 20
+const DOT_HIT = 8
+/** How far a quick-add copy lands from its item, in board units, and how many places past others it tries. */
+const QUICK_GAP = 80
+const QUICK_TRIES = 10
+const QUICK_TYPES = new Set(['sticky', 'shape', 'text'])
+const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
+/** The link mark's size on screen, in pixels. */
+const LINK_MARK = 16
+const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+/** How near another item's edge or center a move snaps, in screen pixels. */
+const SNAP = 6
 /** How far a duplicate or a paste with the pointer off the board lands from the original. */
 const PASTE_OFFSET = 20
 const NUDGE = 1
@@ -113,6 +133,12 @@ export class Engine {
   private minimap: Minimap | null = null
   /** The find match outlined on the board. */
   private found: string | null = null
+  /** The snapping guides of the move in progress, in board units. */
+  private guides: Guide[] = []
+  /** The pen tool's mode and the color it draws with. */
+  private pen: { mode: PenMode; color: string } = { mode: 'pen', color: 'black' }
+  /** The style Ctrl+Alt+C kept: the first styled item's style fields, and a connector's routing. */
+  private copiedStyle: Record<string, unknown> | null = null
   /** Shows the board without changing it (an earlier version): dragging pans, and only the zoom keys work. */
   private readonly readOnly: boolean
 
@@ -178,7 +204,7 @@ export class Engine {
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
-    this.fit()
+    this.showStart()
   }
 
   // ── Public API ────────────────────────────────────────────────────────────
@@ -297,6 +323,33 @@ export class Engine {
         delete data.waypoints
         return patchOf(item, { data })
       })
+    if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Keeps the first selected item's style, to paste on others. */
+  copyStyle(): void {
+    const [first] = this.styled()
+    if (!first) return
+    this.copiedStyle = { ...first.data.style, ...(typeof first.data.routing === 'string' ? { routing: first.data.routing } : {}) }
+    this.emitState()
+  }
+
+  /** Gives the selected items the copied style, each only the fields its type takes; one undo step. */
+  pasteStyle(): void {
+    const copied = this.copiedStyle
+    if (!copied) return
+    const patches = this.styled().flatMap((item) => {
+      const keys = stylesOf(item).filter((key) => key in copied)
+      if (!keys.length) return []
+      const data: ItemData = { ...item.data, style: { ...item.data.style } }
+      for (const key of keys) {
+        if (key === 'routing') {
+          data.routing = copied.routing
+          delete data.waypoints
+        } else data.style![key] = copied[key]
+      }
+      return [patchOf(item, { data })]
+    })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
   }
 
@@ -456,6 +509,43 @@ export class Engine {
       }
       this.viewChanged()
     } else this.requestRender(false)
+  }
+
+  /** Sets or (undefined) takes out the link of the selected unlocked items; one undo step. */
+  setLink(link: string | undefined): void {
+    const patches = this.selected().filter((item) => !isLocked(item) && item.link !== link).map((item) => patchOf(item, { link }))
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /** Follows an item's link: a web or mail address opens in a new tab, `item:<id>` shows that item (a frame whole). */
+  private followLink(link: string) {
+    if (!link.startsWith('item:')) return void window.open(link, '_blank', 'noopener,noreferrer')
+    const target = this.store.get(link.slice(5))
+    if (!target) return
+    if (itemType(target.type).container === 'frame') this.showFrame(target.id)
+    else {
+      const box = this.store.box(target.id)!
+      this.view.x = box.x + box.w / 2 - this.renderer.width / 2 / this.view.zoom
+      this.view.y = box.y + box.h / 2 - this.renderer.height / 2 / this.view.zoom
+      this.viewChanged()
+    }
+    this.select([target.id])
+  }
+
+  /** Where the link marks of the linked items in view are on screen: above the top-right corner. */
+  private linkMarks(): { item: BoardItem; at: Point }[] {
+    return this.store
+      .inRect(this.view.visible(this.renderer.width, this.renderer.height))
+      .filter((item) => item.link && !itemType(item.type).line && !this.store.isFolded(item.id))
+      .map((item) => {
+        const corner = this.view.toScreen(corners(item)[1])
+        return { item, at: { x: corner.x - LINK_MARK / 2, y: corner.y - LINK_MARK / 2 - 4 } }
+      })
+  }
+
+  private linkAt(screen: Point): BoardItem | null {
+    const mark = this.linkMarks().find(({ at }) => Math.abs(at.x - screen.x) <= LINK_MARK / 2 && Math.abs(at.y - screen.y) <= LINK_MARK / 2)
+    return mark?.item ?? null
   }
 
   /** The board's frames in presenting order. */
@@ -633,8 +723,27 @@ export class Engine {
   /** Changes a board setting. ponytail: not an undo step; settings are few and set from a panel. */
   setSetting(key: string, value: unknown): void {
     if (this.readOnly) return
-    this.board = { ...this.board, [key]: value }
+    // Undefined takes the setting out.
+    const board = { ...this.board, [key]: value }
+    if (value === undefined) delete board[key]
+    this.board = board
     this.changed()
+  }
+
+  /** Keeps what is on screen now as the view the board opens at. */
+  saveStartView(): void {
+    const { x, y, w, h } = this.view.visible(this.renderer.width, this.renderer.height)
+    const round = (n: number) => Math.round(n)
+    this.setSetting('view', { x: round(x), y: round(y), w: Math.max(1, round(w)), h: Math.max(1, round(h)) })
+  }
+
+  /** The view the board opens at (`board.view`), or every item. */
+  showStart(): void {
+    const view = this.board?.view as Rect | undefined
+    if (view && [view.x, view.y, view.w, view.h].every((n) => typeof n === 'number') && view.w > 0 && view.h > 0) {
+      this.view.fit(view, this.renderer.width, this.renderer.height)
+      this.viewChanged()
+    } else this.fit()
   }
 
   zoomTo(zoom: number): void {
@@ -688,6 +797,11 @@ export class Engine {
     this.downAt = screen
     this.container.setPointerCapture(e.pointerId)
 
+    const linked = e.button === 0 && !this.spaceDown && this.tool === 'select' ? this.linkAt(screen) : null
+    if (linked) {
+      this.downAt = null
+      return this.followLink(linked.link!)
+    }
     if (e.button === 1 || this.spaceDown || this.readOnly) {
       this.gesture = { kind: 'pan', last: screen }
       this.updateCursor()
@@ -699,7 +813,11 @@ export class Engine {
       return
     }
     if (this.tool === 'pen') {
-      this.gesture = { kind: 'draw', points: [board] }
+      if (this.pen.mode === 'eraser') {
+        this.gesture = { kind: 'erase', ids: new Set(), last: board }
+        this.erase(this.gesture, board)
+      } else if (this.pen.mode === 'lasso') this.gesture = { kind: 'lasso', points: [board] }
+      else this.gesture = { kind: 'draw', points: [board] }
       return
     }
     if (this.tool !== 'select') {
@@ -709,7 +827,9 @@ export class Engine {
 
     const [only, ...rest] = this.selected()
     const handle = only && !rest.length && !isLocked(only) ? this.handleAt(only, screen) : null
-    if (handle === 'from' || handle === 'to') this.gesture = { kind: 'end', key: handle, original: only }
+    const dot = handle ? null : this.dotAt(screen)
+    if (dot) this.gesture = { kind: 'connect', from: { item: dot.item, anchor: dot.side }, start: board, end: board, quick: dot }
+    else if (handle === 'from' || handle === 'to') this.gesture = { kind: 'end', key: handle, original: only }
     else if (handle === 'rotate') this.gesture = { kind: 'rotate', original: only }
     else if (handle) this.gesture = { kind: 'resize', handle, original: only }
     else if (this.dividerAt(board)) {
@@ -723,7 +843,7 @@ export class Engine {
           else this.selection.add(hit.id)
         } else if (!this.selection.has(hit.id)) this.selection = new Set([hit.id])
         const originals = this.moving()
-        if (originals.length) this.gesture = { kind: 'move', start: board, originals, hit }
+        if (originals.length) this.gesture = { kind: 'move', start: board, originals, hit, ...this.snapTargets(originals) }
       } else {
         const before = e.shiftKey ? [...this.selection] : []
         if (!e.shiftKey) this.selection.clear()
@@ -750,12 +870,18 @@ export class Engine {
       this.viewChanged()
       return
     }
+    if (g.kind === 'erase') return this.erase(g, board)
     if (!this.downAt || Math.hypot(screen.x - this.downAt.x, screen.y - this.downAt.y) < DRAG_THRESHOLD) return
 
     switch (g.kind) {
       case 'move': {
-        const dx = board.x - g.start.x
-        const dy = board.y - g.start.y
+        let dx = board.x - g.start.x
+        let dy = board.y - g.start.y
+        // Alt moves freely.
+        const snapped = e.altKey ? null : snap({ ...g.box, x: g.box.x + dx, y: g.box.y + dy }, g.others, SNAP / this.view.zoom)
+        this.guides = snapped?.guides ?? []
+        dx += snapped?.dx ?? 0
+        dy += snapped?.dy ?? 0
         g.originals.forEach((o) => this.store.set(moveBy(o, dx, dy)))
         break
       }
@@ -794,6 +920,9 @@ export class Engine {
       case 'draw':
         g.points.push(smoothed(g.points[g.points.length - 1], board))
         break
+      case 'lasso':
+        g.points.push(board)
+        break
     }
     this.requestRender(false)
     if (g.kind === 'move' || g.kind === 'resize' || g.kind === 'rotate' || g.kind === 'end') this.emitState()
@@ -802,6 +931,7 @@ export class Engine {
   private onPointerUp(e: PointerEvent) {
     const g = this.gesture
     this.gesture = null
+    this.guides = []
     if (this.container.hasPointerCapture(e.pointerId)) this.container.releasePointerCapture(e.pointerId)
     if (!g) return
     const screen = this.local(e)
@@ -830,7 +960,10 @@ export class Engine {
       }
     } else if (g.kind === 'create') this.create(moved ? g.rect : null, g.start)
     else if (g.kind === 'connect' && moved) this.connect(g.from, this.view.toBoard(screen), g.start)
+    else if (g.kind === 'connect' && g.quick) this.quickAdd(g.quick.item, g.quick.side)
     else if (g.kind === 'draw') this.addStroke(g.points)
+    else if (g.kind === 'erase') this.removeStrokes(g.ids)
+    else if (g.kind === 'lasso') this.lassoSelect(g.points)
 
     this.updateCursor(screen)
     this.requestRender(true)
@@ -889,6 +1022,9 @@ export class Engine {
       this.host.onFind()
     } else if (!mod && e.key === '?' && this.host.onShortcuts) {
       this.host.onShortcuts()
+    } else if (mod && e.altKey && (e.code === 'KeyC' || e.code === 'KeyV')) {
+      if (e.code === 'KeyC') this.copyStyle()
+      else this.pasteStyle()
     } else if (mod && e.shiftKey && key === 'l') {
       this.toggleLock()
     } else if (mod && key === 'd') {
@@ -944,20 +1080,55 @@ export class Engine {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  /** What the pen draws with; the style bar changes a stroke afterwards. ponytail: no pen color picker yet. */
+  /** Sets the pen tool's mode and color (the toolbar's pen menu). */
+  setPen(mode: PenMode, color: string): void {
+    this.pen = { mode, color }
+  }
+
+  /** What the pen draws with; the style bar changes a stroke afterwards. */
   private penStyle() {
-    return { stroke: 'black', strokeWidth: 'm' }
+    return { stroke: this.pen.color, strokeWidth: 'm' }
   }
 
   /** The stroke the pen drew, simplified, as one item; the pen stays picked. */
   private addStroke(points: Point[]) {
-    const item = penItem({ id: newId(), z: this.store.topZ() + 1 }, this.penStyle(), simplified(points, 0.75 / this.view.zoom))
+    const item = penItem({ id: newId(), z: this.store.topZ() + 1 }, this.penStyle(), simplified(points, 0.75 / this.view.zoom), this.pen.mode === 'highlighter')
     const add = new AddItems([item])
     add.apply(this.store)
     const join = new PatchItems(this.joins([item.id], new Set()))
     join.apply(this.store)
     this.commit(join.patches.length ? new Batch([add, join]) : add)
     this.changed()
+  }
+
+  /** Takes in the unlocked strokes the eraser passes over between its last point and `to` (every few pixels). */
+  private erase(g: { ids: Set<string>; last: Point }, to: Point) {
+    const step = 4 / this.view.zoom
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - g.last.x, to.y - g.last.y) / step))
+    for (let i = 0; i <= steps; i++) {
+      const p = { x: g.last.x + ((to.x - g.last.x) * i) / steps, y: g.last.y + ((to.y - g.last.y) * i) / steps }
+      const hit = this.itemAt(p, (item) => item.type === 'pen' && !isLocked(item) && !g.ids.has(item.id))
+      if (hit) g.ids.add(hit.id)
+    }
+    g.last = to
+    this.requestRender(true)
+  }
+
+  /** Removes the strokes erased, and the groups they leave empty; one undo step. */
+  private removeStrokes(ids: Set<string>) {
+    if (!ids.size) return
+    const gone = [...[...ids].map((id) => this.store.get(id)!), ...this.leftEmpty(ids)]
+    this.run(new RemoveItems(gone))
+  }
+
+  /** Selects the items the lasso circled whole (a group as one), and goes back to the select tool. */
+  private lassoSelect(points: Point[]) {
+    if (points.length < 3) return
+    const area = union(points.map((p) => ({ ...p, w: 0, h: 0 })))!
+    const inside = new Set(this.store.inRect(area).map((item) => this.outermost(item)))
+    const taken = [...inside].filter((item) => !this.store.isFolded(item.id) && corners(item).every((p) => inPolygon(p, points)))
+    this.setTool('select')
+    this.select(taken.map((item) => item.id))
   }
 
   /**
@@ -1012,6 +1183,20 @@ export class Engine {
     this.tool = 'select'
     if (definition.textBox(item)) this.editText(item.id)
     else this.select([item.id])
+  }
+
+  /**
+   * What a move snaps: the box around the items moving, and the boxes of the other items in view (not lines or
+   * groups).
+   */
+  private snapTargets(originals: BoardItem[]): { box: Rect; others: Rect[] } {
+    const moving = new Set(originals.map((item) => item.id))
+    const box = union(originals.filter((item) => !itemType(item.type).line).map((item) => this.store.box(item.id)!)) ?? { x: 0, y: 0, w: 0, h: 0 }
+    const others = this.store
+      .inRect(this.view.visible(this.renderer.width, this.renderer.height))
+      .filter((item) => !moving.has(item.id) && !itemType(item.type).line && itemType(item.type).container !== 'group')
+      .map((item) => this.store.box(item.id)!)
+    return { box, others }
   }
 
   /** The groups that would have no member left once these items leave them (a group needs one), up the chain. */
@@ -1193,6 +1378,62 @@ export class Engine {
     this.select([item.id])
   }
 
+  /** The item showing quick-add dots: one selected sticky note, shape or text, not locked. */
+  private dotted(): BoardItem | null {
+    const [only, ...rest] = this.selected()
+    if (!only || rest.length || this.tool !== 'select' || this.readOnly || isLocked(only) || !QUICK_TYPES.has(only.type)) return null
+    return only
+  }
+
+  /** Where an item's quick-add dot on one side is on screen: just outside the side's middle. */
+  private dot(item: BoardItem, side: Side): Point {
+    const { point, dir } = sidePort(item, side)
+    const away = DOT_OFFSET / this.view.zoom
+    return this.view.toScreen({ x: point.x + dir!.x * away, y: point.y + dir!.y * away })
+  }
+
+  private dotAt(screen: Point): { item: string; side: Side } | null {
+    const item = this.dotted()
+    const side = item && SIDES.find((s) => {
+      const at = this.dot(item, s)
+      return Math.hypot(at.x - screen.x, at.y - screen.y) <= DOT_HIT
+    })
+    return item && side ? { item: item.id, side } : null
+  }
+
+  /**
+   * Quick add: a copy of the item (its type, size and style, no text) on one side, past the items in the way, joined
+   * to it by a connector; then its text is edited. One undo step.
+   */
+  private quickAdd(id: string, side: Side) {
+    const source = this.store.get(id)
+    if (!source) return
+    const dir = { top: { x: 0, y: -1 }, right: { x: 1, y: 0 }, bottom: { x: 0, y: 1 }, left: { x: -1, y: 0 } }[side]
+    const step = (side === 'left' || side === 'right' ? source.w : source.h) + QUICK_GAP
+    let at = { x: source.x, y: source.y }
+    for (let i = 1; i <= QUICK_TRIES; i++) {
+      at = { x: source.x + dir.x * step * i, y: source.y + dir.y * step * i }
+      const inside = { x: at.x + 1, y: at.y + 1, w: source.w - 2, h: source.h - 2 }
+      const blocked = this.store.inRect(inside).some((other) => !itemType(other.type).line && !itemType(other.type).container)
+      if (!blocked) break
+    }
+    const z = this.store.topZ()
+    const copy: BoardItem = { ...source, id: newId(), ...at, z: z + 1, data: { ...source.data, [textKeyOf(source)]: [] } }
+    // The copy joins a frame by where it lands, and starts no tree, link or lock of its own.
+    for (const key of ['parent', 'tree', 'link', 'locked'] as const) delete copy[key]
+    const connector: BoardItem = {
+      id: newId(), type: 'connector', x: 0, y: 0, w: 0, h: 0, rotation: 0, z: z + 2,
+      data: { ...itemType('connector').create({}), from: { item: source.id, anchor: side }, to: { item: copy.id, anchor: OPPOSITE[side] } },
+    }
+    const add = new AddItems([copy, connector])
+    add.apply(this.store)
+    const join = new PatchItems(this.joins([copy.id], new Set()))
+    join.apply(this.store)
+    this.commit(join.patches.length ? new Batch([add, join]) : add)
+    this.changed()
+    this.editText(copy.id)
+  }
+
   /** The item a connector end can attach to under a board point: any but a connector. */
   private targetAt(p: Point): BoardItem | null {
     const hit = this.itemAt(p, (item) => !itemType(item.type).place)
@@ -1342,6 +1583,7 @@ export class Engine {
       const handle = only && !rest.length && !isLocked(only) ? this.handleAt(only, screen) : null
       const line = handle ? null : this.dividerAt(this.view.toBoard(screen))
       if (handle) cursor = CURSORS[handle]
+      else if (this.dotAt(screen) || this.linkAt(screen)) cursor = 'pointer'
       else if (line) cursor = itemType(line.item.type).divider!.cursor(line.item)
       else if (this.hover) cursor = 'move'
     }
@@ -1373,24 +1615,33 @@ export class Engine {
     const dragging = g?.kind === 'move' || g?.kind === 'resize' || g?.kind === 'rotate' || g?.kind === 'end'
     const live = !dragging ? [] : (g.kind === 'move' ? g.originals : [g.original]).map((o) => this.store.get(o.id)!).sort(byZ)
     // While dragging, the scene leaves the dragged items out once and the top layer draws them every frame.
-    const hidden = new Set(live.map((item) => item.id))
+    // The strokes being erased are left out until the eraser lets go.
+    const hidden = new Set(g?.kind === 'erase' ? g.ids : live.map((item) => item.id))
     const key = [...hidden].join()
     if (this.sceneDirty || this.hiddenKey !== key) {
-      this.renderer.drawScene(this.store, this.view, hidden)
+      this.renderer.drawScene(this.store, this.view, hidden, this.board)
       this.hiddenKey = key
       this.sceneDirty = false
     }
     const selected = this.selected()
     this.renderer.drawOverlay(this.view, {
-      live: g?.kind === 'draw' ? [penItem({ id: '', z: 0 }, this.penStyle(), g.points)] : live,
+      live: g?.kind === 'draw' ? [penItem({ id: '', z: 0 }, this.penStyle(), g.points, this.pen.mode === 'highlighter')] : live,
       selected,
       handles: !g && selected.length === 1 && !isLocked(selected[0]),
       hover: g ? null : this.hover,
       marquee: g?.kind === 'marquee' || g?.kind === 'create' ? g.rect : null,
       sizing: g?.kind === 'resize' ? (this.store.get(g.original.id) ?? null) : null,
-      drawing: g?.kind === 'connect' ? [this.connectStart(g.from, g.start), g.end] : null,
+      drawing: g?.kind === 'connect' ? [this.connectStart(g.from, g.start), g.end] : g?.kind === 'lasso' ? [...g.points, g.points[0]] : null,
       found: this.found ? (this.store.get(this.found) ?? null) : null,
+      guides: this.guides,
+      dots: !g && !this.renderer.editing ? this.dotPoints() : [],
+      links: g?.kind === 'move' ? [] : this.linkMarks().map(({ at }) => at),
     })
+  }
+
+  private dotPoints(): Point[] {
+    const item = this.dotted()
+    return item ? SIDES.map((side) => this.dot(item, side)) : []
   }
 
   /** Where a connector being drawn starts on screen: the middle of its item, or the spot. */
@@ -1413,6 +1664,7 @@ export class Engine {
       canUndo: this.history.canUndo,
       canRedo: this.history.canRedo,
       busy: !!this.gesture && this.gesture.kind !== 'pan',
+      canPasteStyle: !!this.copiedStyle,
     }
     this.host.onStateChange(state)
   }
@@ -1427,6 +1679,17 @@ function moveBy(item: BoardItem, dx: number, dy: number): Partial<BoardItem> & B
 function pick(item: BoardItem, fields: string[]): Partial<BoardItem> {
   const source = item as unknown as Record<string, unknown>
   return Object.fromEntries(fields.map((key) => [key, source[key]])) as Partial<BoardItem>
+}
+
+/** Whether a point is inside a closed polygon (even-odd rule). */
+function inPolygon(p: Point, polygon: Point[]): boolean {
+  let inside = false
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i]
+    const b = polygon[j]
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+  }
+  return inside
 }
 
 /** Case and accents left out, for find. */
