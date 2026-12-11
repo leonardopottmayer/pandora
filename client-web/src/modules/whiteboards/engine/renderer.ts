@@ -140,6 +140,8 @@ export class Renderer {
   handlePoints(view: Viewport, item: BoardItem): Partial<Record<Handle | 'from' | 'to', Point>> {
     const line = itemType(item.type).line?.(item)
     if (line) return line.length ? { from: view.toScreen(line[0]), to: view.toScreen(line[line.length - 1]) } : {}
+    const type = itemType(item.type)
+    if (type.container === 'group') return {}
     const pts = corners(item).map((p) => view.toScreen(p))
     const lerp = (a: Point, b: Point, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
     const spot = ([fx, fy]: [number, number]) => lerp(lerp(pts[0], pts[1], fx), lerp(pts[3], pts[2], fx), fy)
@@ -148,7 +150,7 @@ export class Renderer {
     const len = Math.hypot(top.x - bottom.x, top.y - bottom.y) || 1
     const result = {} as Record<Handle, Point>
     for (const [name, at] of Object.entries(HANDLE_SPOTS)) result[name as Handle] = spot(at)
-    result.rotate = { x: top.x + ((top.x - bottom.x) / len) * ROTATE_OFFSET, y: top.y + ((top.y - bottom.y) / len) * ROTATE_OFFSET }
+    if (!type.fixedRotation) result.rotate = { x: top.x + ((top.x - bottom.x) / len) * ROTATE_OFFSET, y: top.y + ((top.y - bottom.y) / len) * ROTATE_OFFSET }
     return result
   }
 

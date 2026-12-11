@@ -1708,7 +1708,6 @@
       "kind": "Tipo",
       "unit": "Unidade",
       "unitPlaceholder": "L, km, páginas",
-      "connector": "Conector",
       "shape": "Forma",
       "period": "Período",
       "ruleField": "Regra",
@@ -4819,6 +4818,7 @@
       "zoom100": "Zoom em 100%",
       "zoomFit": "Ajustar à tela",
       "conflict": "Este quadro mudou em outro lugar, então suas últimas alterações não foram salvas. Recarregue para ver o quadro atual.",
+      "frameTitle": "Nome da moldura",
       "reload": "Recarregar"
     },
     "save": {
@@ -4992,6 +4992,8 @@
       }
     },
     "tools": {
+      "connector": "Conector",
+      "frame": "Moldura",
       "select": "Selecionar",
       "sticky": "Nota adesiva",
       "text": "Texto",

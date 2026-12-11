@@ -19,6 +19,9 @@ import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
 import { RichTextEditor } from '../components/text/RichTextEditor'
+import { FrameTitleInput } from '../components/FrameTitleInput'
+import type { Rect } from '../engine/geometry'
+import { frameTitle } from '../engine/items/frame'
 
 const PICTURE_EVERY = 60_000
 const PICTURE_MAX_BYTES = 5 * 1024 * 1024
@@ -43,6 +46,7 @@ function BoardEditor({ board }: { board: BoardDto }) {
   const dark = useRef(isDark)
   const [state, setState] = useState<EngineState | null>(null)
   const [editing, setEditing] = useState<{ item: BoardItem; frame: EditorFrame; align: Align } | null>(null)
+  const [titling, setTitling] = useState<{ id: string; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
 
   // The picture the web keeps of the board (its thumbnail, what an agent sees): in the light theme, taken when idle
@@ -93,6 +97,10 @@ function BoardEditor({ board }: { board: BoardDto }) {
         if (!frame) return
         created.setEditing(item.id)
         setEditing({ item, frame, align: frame.align })
+      },
+      onEditTitle: (item) => {
+        const rect = created.titleFrame(item.id)
+        if (rect) setTitling({ id: item.id, rect, title: frameTitle(item) })
       },
     }
     lightHost.current = { ...host, color: (c) => boardColor(c, false) }
@@ -190,6 +198,17 @@ function BoardEditor({ board }: { board: BoardDto }) {
             e?.focus()
           }}
         />
+        {titling && (
+          <FrameTitleInput
+            rect={titling.rect}
+            initial={titling.title}
+            onDone={(title) => {
+              setTitling(null)
+              if (title !== null) e?.setTitle(titling.id, title)
+              e?.focus()
+            }}
+          />
+        )}
         {editing && (
           <RichTextEditor
             frame={editing.frame}

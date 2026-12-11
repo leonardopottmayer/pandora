@@ -1708,7 +1708,6 @@
       "kind": "Kind",
       "unit": "Unit",
       "unitPlaceholder": "L, km, pages",
-      "connector": "Connector",
       "shape": "Shape",
       "period": "Period",
       "ruleField": "Rule",
@@ -4819,6 +4818,7 @@
       "zoom100": "Zoom to 100%",
       "zoomFit": "Fit to screen",
       "conflict": "This board changed somewhere else, so your latest changes were not saved. Reload to see the current board.",
+      "frameTitle": "Frame name",
       "reload": "Reload"
     },
     "save": {
@@ -4992,6 +4992,8 @@
       }
     },
     "tools": {
+      "connector": "Connector",
+      "frame": "Frame",
       "select": "Select",
       "sticky": "Sticky note",
       "text": "Text",

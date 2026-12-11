@@ -1,6 +1,6 @@
 import type { Point, Rect } from '../../geometry'
 import type { BoardItem } from '../../model'
-import { registerItemType, type DrawEnv, type ItemTypeDefinition } from '../../registry'
+import { registerItemType, type DrawEnv, type ItemTypeDefinition, type PlaceContext } from '../../registry'
 import { LINE_HEIGHT, fontSizeOf } from '../../textLayout'
 import { drawText, textLayout } from '../drawText'
 import { distanceTo, endBoxes, flatWaypoints, isAttached, midpoint, port, reference, route, waypointsOf, type ConnectorEnd, type Route, type Routing } from './routing'
@@ -42,7 +42,8 @@ export function inset(kind: string | undefined, size: number): number {
   return 0
 }
 
-function place(item: BoardItem, find: (id: string) => BoardItem | undefined): BoardItem {
+function place(item: BoardItem, board: PlaceContext): BoardItem {
+  const find = (id: string) => board.get(id)
   const from = item.data.from as ConnectorEnd
   const to = item.data.to as ConnectorEnd
   const routing = (item.data.routing as Routing | undefined) ?? 'straight'
@@ -304,6 +305,18 @@ export const connectorType: ItemTypeDefinition = {
   place,
   attachedTo: (item) =>
     [item.data.from, item.data.to].filter((end): end is { item: string } => !!end && isAttached(end as ConnectorEnd)).map((end) => end.item),
+  relink(item, id) {
+    const line = placementOf(item)?.route.line ?? []
+    const moved: Record<string, unknown> = {}
+    for (const [key, at] of [['from', line[0]], ['to', line[line.length - 1]]] as const) {
+      const old = item.data[key] as ConnectorEnd
+      if (!old || !isAttached(old)) continue
+      const now = id(old.item)
+      // An end on an item left behind stays where it was, free.
+      moved[key] = now ? { ...old, item: now } : { x: at?.x ?? 0, y: at?.y ?? 0 }
+    }
+    return { data: { ...item.data, ...moved } }
+  },
   translate(item, dx, dy) {
     const moved: Record<string, unknown> = {}
     for (const key of ['from', 'to'] as const) {

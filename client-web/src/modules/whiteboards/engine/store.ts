@@ -1,9 +1,10 @@
 import { bounds, intersects, type Rect } from './geometry'
 import type { BoardItem } from './model'
-import { itemType } from './registry'
+import { itemType, layerOf } from './registry'
 import { GridIndex } from './spatial'
 
-export const byZ = (a: BoardItem, b: BoardItem): number => a.z - b.z
+/** Drawing order: frames under the rest, then by z. */
+export const byZ = (a: BoardItem, b: BoardItem): number => layerOf(a) - layerOf(b) || a.z - b.z
 
 /**
  * The items of the open board, their boxes in the spatial index, and their drawing order. Items without a box of their
@@ -16,7 +17,6 @@ export class ItemStore {
   private ordered: BoardItem[] | null = null
   /** The items placed from others. */
   private placed = new Set<string>()
-  private readonly find = (id: string) => this.items.get(id)
 
   constructor(items: BoardItem[] = []) {
     items.forEach((item) => this.set(item))
@@ -39,25 +39,56 @@ export class ItemStore {
   }
 
   set(item: BoardItem): void {
+    const before = this.items.get(item.id)?.parent
     const type = itemType(item.type)
     if (type.place) this.placed.add(item.id)
-    this.put(type.place ? type.place(item, this.find) : item)
+    this.put(type.place ? type.place(item, this) : item)
     if (!type.place) this.replaceAttached(item.id)
+    this.replaceUp(item.parent)
+    if (before !== item.parent) this.replaceUp(before)
   }
 
   remove(id: string): void {
+    const parent = this.items.get(id)?.parent
     this.items.delete(id)
     this.boxes.delete(id)
     this.index.remove(id)
     this.placed.delete(id)
     this.ordered = null
     this.replaceAttached(id)
+    this.replaceUp(parent)
+  }
+
+  // ponytail: membersOf and descendants scan every item; keep a parent → members index if big boards get slow.
+  /** The items that name this one as their parent. */
+  membersOf(id: string): BoardItem[] {
+    return this.all().filter((item) => item.parent === id)
+  }
+
+  /** What these items hold, at any depth (not themselves). */
+  descendants(ids: string[]): BoardItem[] {
+    const found: BoardItem[] = []
+    const seen = new Set(ids)
+    for (let i = 0, queue = [...ids]; i < queue.length; i++) {
+      for (const member of this.membersOf(queue[i])) {
+        if (seen.has(member.id)) continue
+        seen.add(member.id)
+        found.push(member)
+        queue.push(member.id)
+      }
+    }
+    return found
+  }
+
+  bottomZ(): number {
+    const all = this.all()
+    return all.length ? Math.min(...all.map((item) => item.z)) : 0
   }
 
   /** The items attached to any of these (the connectors that go with them). */
   attachedTo(ids: Set<string>): BoardItem[] {
     return [...this.placed]
-      .map(this.find)
+      .map((id) => this.items.get(id))
       .filter((item): item is BoardItem => !!item && !!itemType(item.type).attachedTo?.(item).some((id) => ids.has(id)))
   }
 
@@ -71,7 +102,16 @@ export class ItemStore {
 
   // ponytail: scans every connector on each change; keep an id → connectors index if big boards get slow.
   private replaceAttached(id: string) {
-    for (const item of this.attachedTo(new Set([id]))) this.put(itemType(item.type).place!(item, this.find))
+    for (const item of this.attachedTo(new Set([id]))) this.put(itemType(item.type).place!(item, this))
+  }
+
+  /** Places again the placed parents up from `id` (a group's box is its members'). */
+  private replaceUp(id: string | undefined) {
+    for (let parent = id ? this.items.get(id) : undefined; parent; parent = parent.parent ? this.items.get(parent.parent) : undefined) {
+      const place = itemType(parent.type).place
+      if (!place) return
+      this.put((parent = place(parent, this)))
+    }
   }
 
   /** Every item, bottom to top. */

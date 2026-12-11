@@ -1,7 +1,13 @@
 import type { Point, Rect } from './geometry'
 import type { EngineHost } from './host'
-import type { BoardItem, ItemData } from './model'
+import type { BoardItem, ItemData, RawItem } from './model'
 import type { Measure, TextLayoutCache } from './textLayout'
+
+/** What placing an item can read of the board. */
+export interface PlaceContext {
+  get(id: string): BoardItem | undefined
+  membersOf(id: string): BoardItem[]
+}
 
 /** What a type's drawing gets: the context is already in the item's frame ((0, 0) its top-left corner). */
 export interface DrawEnv {
@@ -38,9 +44,15 @@ export interface ItemTypeDefinition {
    * It has no box of its own (a connector): the document leaves out x, y, w, h and rotation, and the store asks
    * `place` for them from the items it attaches to, every time one of those changes.
    */
-  place?(item: BoardItem, find: (id: string) => BoardItem | undefined): BoardItem
+  place?(item: BoardItem, board: PlaceContext): BoardItem
   /** The items it attaches to: it is placed again when they change, and goes when they go. */
   attachedTo?(item: BoardItem): string[]
+  /** Its new fields when copied: ends attached to items left behind (`id` gives null) or given new ids. */
+  relink?(item: BoardItem, id: (old: string) => string | null): Partial<BoardItem>
+  /** It holds items that name it as `parent`: a frame (an area, drawn under the rest) or a group (picked as one). */
+  container?: 'frame' | 'group'
+  /** It is never turned: no rotate handle. */
+  fixedRotation?: boolean
   /** Its fields after a move by (dx, dy), when moving is more than changing x and y (a connector's free ends). */
   translate?(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
   /** Its line, in board units, for a type drawn as one (a connector): the selection follows it and its ends get handles. */
@@ -50,6 +62,16 @@ export interface ItemTypeDefinition {
   /** The item as its text is laid out and edited: `data.text` and the text's style (a connector's label, small). */
   asText?(item: BoardItem): BoardItem
 }
+
+/** An item as the document keeps it: a placed item's box is the engine's, never saved. */
+export function savedItem(item: BoardItem): RawItem {
+  const raw: RawItem = { ...item }
+  if (itemType(item.type).place) for (const key of ['x', 'y', 'w', 'h', 'rotation']) delete raw[key]
+  return raw
+}
+
+/** Frames are drawn, hit and ordered under everything else. */
+export const layerOf = (item: BoardItem): number => (itemType(item.type).container === 'frame' ? 0 : 1)
 
 /** The item as its text is laid out: its type's view of it, or itself. */
 export const textItem = (item: BoardItem): BoardItem => itemType(item.type).asText?.(item) ?? item
