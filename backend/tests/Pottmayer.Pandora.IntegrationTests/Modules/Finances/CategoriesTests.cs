@@ -73,6 +73,37 @@ public sealed class CategoriesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task System_tree_includes_the_more_specific_categories_before_each_catch_all()
+    {
+        await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, "sysmore@example.com", "sysmore");
+
+        var tree = await GetSystemAsync();
+
+        var expected = new Dictionary<string, string[]>
+        {
+            ["financial-expenses"] = ["foreign-transaction-tax", "statement-refinancing"],
+            ["subscriptions"] = ["ai-tools", "domains", "security-privacy"],
+            ["food"] = ["bakery", "beverages"],
+            ["shopping"] = ["electronics-accessories", "repairs", "watches-jewelry"],
+            ["entertainment"] = ["streaming", "music-streaming", "celebrations"],
+            ["misc-income"] = ["discounts"],
+        };
+        foreach (var (parentCode, codes) in expected)
+        {
+            var parent = Assert.Single(tree, c => c.Code == parentCode);
+            foreach (var code in codes)
+                Assert.Contains(parent.Children, c => c.Code == code);
+            // The catch-all stays last and no two children share a slot.
+            var ordered = parent.Children.OrderBy(c => c.DisplayOrder).ToList();
+            Assert.True(ordered[^1].IsOther, $"{parentCode}: the catch-all must stay last");
+            Assert.Equal(ordered.Count, ordered.Select(c => c.DisplayOrder).Distinct().Count());
+        }
+
+        var entertainment = Assert.Single(tree, c => c.Code == "entertainment");
+        Assert.Equal("Video Streaming", Assert.Single(entertainment.Children, c => c.Code == "streaming").Name);
+    }
+
+    [Fact]
     public async Task System_tree_filters_by_nature()
     {
         await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, "sysnat@example.com", "sysnat");
