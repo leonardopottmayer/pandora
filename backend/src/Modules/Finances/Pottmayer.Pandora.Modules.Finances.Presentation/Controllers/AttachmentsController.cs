@@ -49,7 +49,7 @@ public sealed class AttachmentsController(
     }
 
     /// <summary>
-    /// Attaches an image or PDF to a transaction, a pending transaction or a card statement (at most one; none
+    /// Attaches an image, PDF or XLSX/OFX/CSV/TXT document to a transaction, a pending transaction or a card statement (at most one; none
     /// queues it).
     /// </summary>
     [HttpPost]

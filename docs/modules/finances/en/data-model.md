@@ -304,7 +304,7 @@ FKs to fin011/fin008 are **logical only** (no physical FK) to avoid cross-import
 
 ## fin017_attachment / fin018_file_blob — attachments
 
-A file (image or PDF, up to 25 MB) on **at most one** of `transaction_id` (fin008),
+A file (image, PDF or an XLSX/OFX/CSV/TXT document, up to 25 MB) on **at most one** of `transaction_id` (fin008),
 `pending_transaction_id` (fin011) or `card_statement_id` (fin007) — `ck_fin017_one_owner`. With none it is
 **queued**: a file shared with the assistant bot (`FinancesFileQueue`), waiting for the user to file it
 (`POST /attachments/{id}/assign`, once); `note` keeps the caption it came with, and the partial index

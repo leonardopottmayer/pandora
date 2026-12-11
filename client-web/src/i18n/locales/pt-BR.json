@@ -3041,7 +3041,7 @@
       "title": "Anexos",
       "upload": "Anexar arquivos",
       "kind": "Tipo do anexo",
-      "empty": "Nenhum anexo ainda. Imagens e PDFs, até 25 MB cada.",
+      "empty": "Nenhum anexo ainda. Imagens, PDFs e arquivos XLSX, OFX, CSV ou TXT, até 25 MB cada.",
       "button": "Anexos",
       "uploaded": "\"{{name}}\" anexado.",
       "uploadError": "Não foi possível anexar o arquivo.",
