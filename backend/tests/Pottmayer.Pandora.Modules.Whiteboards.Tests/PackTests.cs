@@ -145,6 +145,10 @@ public sealed class PackTests
         var types = new BoardItemTypes(BoardItemTypes.BuiltIn);
         var templates = SystemPackFiles.Load().SelectMany(f => f.Specs()).Where(s => s.Kind == PackItemKind.Template).ToList();
         Assert.NotEmpty(templates);
-        Assert.All(templates, t => Assert.True(BoardDocument.Parse(t.Data, types).IsSuccess, t.Key));
+        Assert.All(templates, t =>
+        {
+            var parsed = BoardDocument.Parse(t.Data, types);
+            Assert.True(parsed.IsSuccess, $"{t.Key}: {(parsed.IsSuccess ? "" : parsed.Errors[0].Message)}");
+        });
     }
 }

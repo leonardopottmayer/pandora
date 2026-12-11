@@ -7,6 +7,8 @@ import { ItemStore } from './store'
 import { registerBuiltins } from './builtins'
 import { itemType, type ImageSource } from './registry'
 import { foreignKeysOf } from './items/dbtable'
+import { PatchItems } from './commands'
+import { treeMoves } from './tree'
 
 const MARGIN = 40
 const MAX_SIDE = 2048
@@ -37,5 +39,8 @@ export function boardPicture(store: ItemStore, host: EngineHost, images?: ImageS
 export function documentPicture(document: BoardDocument, host: EngineHost): HTMLCanvasElement | null {
   registerBuiltins()
   const { items } = parseDocument(document, (type) => !!itemType(type).place)
-  return boardPicture(new ItemStore(items), host)?.canvas ?? null
+  const store = new ItemStore(items)
+  // Trees written elsewhere (a pack template, an agent) are laid out as the board would open them.
+  new PatchItems(treeMoves(store)).apply(store)
+  return boardPicture(store, host)?.canvas ?? null
 }

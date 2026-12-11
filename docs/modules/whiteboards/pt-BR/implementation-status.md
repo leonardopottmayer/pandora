@@ -17,6 +17,7 @@ partes.
 | Web 6–8 | Molduras, grupos, ordem das camadas, área de transferência; a barra de estilo, o painel de histórico e a galeria de templates; busca, modo apresentação, minimapa, exportação (PNG, SVG, PDF) e atalhos. |
 | Web 9–12 | Caneta, ícones e imagens; blocos de código e cartões que viram; tabelas e raias; árvores e mapas mentais. |
 | Modelos de banco | [Tabelas de banco](../../../projects/2026-12-11-whiteboards-db-tables/README.pt-BR.md) (T1–T5): o item `dbtable`, referências desenhadas de coluna a coluna, o painel lateral, o banco do quadro, o template "Database model" do pacote `er`. |
+| Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 22 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
 
 ## Falta
 

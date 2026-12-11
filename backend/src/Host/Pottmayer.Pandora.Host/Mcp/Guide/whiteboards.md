@@ -70,7 +70,8 @@ dashed otherwise. Add the FK column to the child yourself, with the parent key's
 Removing a column with `whiteboards_update_items` drops the reference pairs that named it, and a reference left with
 none.
 A board can also start from the `er` pack's ready model: `whiteboards_create_board` with
-`packTemplate: "er.database-model"` (`whiteboards_list_pack_templates` lists every pack template).
+`packTemplate: "er.database-model"`. Every diagram type has one (`flowchart.flowchart`, `bpmn.order-process`,
+`mindmap.mind-map`, `org.org-chart`, `uml.class-diagram`…): `whiteboards_list_pack_templates` lists them all.
 
 `whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.

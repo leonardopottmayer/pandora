@@ -15,8 +15,8 @@
 - **Pacote** — um conjunto de formas, ícones e templates com uma chave (`basic`, `flowchart`, `lucide`…). Os quadros
   citam o conteúdo do pacote pela chave (`flowchart:decision`, `lucide:monitor`), então uma mudança no pacote aparece
   em todos os quadros. Doze pacotes do sistema vêm no código e são sincronizados na inicialização.
-- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (o
-  `database-model` do pacote `er`).
+- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (22 vêm
+  nos pacotes do sistema, um por tipo de diagrama: fluxograma, BPMN, mapa mental, organograma, UML, modelo de banco…).
 - **Histórico** — estados anteriores do documento, cada um com o motivo: `edit` (o web salvou depois de dez minutos
   sem versão guardada), `agent` (antes da alteração de um agente, no máximo uma por minuto), `restore` (antes de uma
   restauração) ou `named` (guardada à mão, com nome). As 100 versões sem nome mais novas ficam, as nomeadas sempre.

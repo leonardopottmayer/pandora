@@ -15,8 +15,8 @@
 - **Pack** — a set of shapes, icons and templates with a key (`basic`, `flowchart`, `lucide`…). Boards name pack
   content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Twelve system packs
   ship in the code and are synced at startup.
-- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (the `er`
-  pack's `database-model`).
+- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (22 ship
+  with the system packs, one per diagram type: flowchart, BPMN, mind map, org chart, UML, database model…).
 - **History** — earlier states of the document, each with why it was kept: `edit` (the web saved after ten minutes
   without a kept version), `agent` (before an agent's change, at most one a minute), `restore` (before a restore) or
   `named` (kept by hand, with a name). The 100 newest unnamed versions are kept, named ones always. A preview opens a

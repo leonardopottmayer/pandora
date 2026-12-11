@@ -4,13 +4,14 @@
   "name": "Data flow",
   "description": "Data flow shapes.",
   "access": "free",
-  "revision": 1,
+  "revision": 4,
   "items": [
     {"kind":"shape","key":"process","name":"Process","data":{"w":120,"h":120}},
     {"kind":"shape","key":"entity","name":"Entity","data":{"w":140,"h":80}},
     {"kind":"shape","key":"store","name":"Store","data":{"w":160,"h":60}},
     {"kind":"shape","key":"gs-process","name":"Gs process","data":{"w":140,"h":110}},
     {"kind":"shape","key":"gs-entity","name":"Gs entity","data":{"w":110,"h":90}},
-    {"kind":"shape","key":"gs-store","name":"Gs store","data":{"w":170,"h":50}}
+    {"kind":"shape","key":"gs-store","name":"Gs store","data":{"w":170,"h":50}},
+    {"kind":"template","key":"data-flow","name":"Data flow diagram","tags":["dfd","data"],"data":{"version":1,"board":{},"items":[{"id":"customer","type":"shape","x":0,"y":140,"w":140,"h":80,"rotation":0,"z":1,"data":{"shape":"dfd.entity","text":[{"type":"paragraph","content":[{"text":"Customer"}]}]}},{"id":"take","type":"shape","x":280,"y":120,"w":120,"h":120,"rotation":0,"z":2,"data":{"shape":"dfd.process","text":[{"type":"paragraph","content":[{"text":"1"}]},{"type":"paragraph","content":[{"text":"Take order"}]}]}},{"id":"bill","type":"shape","x":560,"y":120,"w":120,"h":120,"rotation":0,"z":3,"data":{"shape":"dfd.process","text":[{"type":"paragraph","content":[{"text":"2"}]},{"type":"paragraph","content":[{"text":"Bill customer"}]}]}},{"id":"orders","type":"shape","x":260,"y":360,"w":160,"h":60,"rotation":0,"z":4,"data":{"shape":"dfd.store","text":[{"type":"paragraph","content":[{"text":"D1 Orders"}]}]}},{"id":"bank","type":"shape","x":840,"y":140,"w":140,"h":80,"rotation":0,"z":5,"data":{"shape":"dfd.entity","text":[{"type":"paragraph","content":[{"text":"Bank"}]}]}},{"id":"c1","type":"connector","z":6,"data":{"from":{"item":"customer","anchor":"auto"},"to":{"item":"take","anchor":"auto"},"routing":"straight","style":{"stroke":"gray","strokeWidth":"m","dash":"solid","startArrow":"none","endArrow":"triangle"},"label":[{"type":"paragraph","content":[{"text":"order details"}]}]}},{"id":"c2","type":"connector","z":7,"data":{"from":{"item":"take","anchor":"auto"},"to":{"item":"orders","anchor":"auto"},"routing":"straight","style":{"stroke":"gray","strokeWidth":"m","dash":"solid","startArrow":"none","endArrow":"triangle"},"label":[{"type":"paragraph","content":[{"text":"new order"}]}]}},{"id":"c3","type":"connector","z":8,"data":{"from":{"item":"take","anchor":"auto"},"to":{"item":"bill","anchor":"auto"},"routing":"straight","style":{"stroke":"gray","strokeWidth":"m","dash":"solid","startArrow":"none","endArrow":"triangle"},"label":[{"type":"paragraph","content":[{"text":"order total"}]}]}},{"id":"c4","type":"connector","z":9,"data":{"from":{"item":"bill","anchor":"auto"},"to":{"item":"bank","anchor":"auto"},"routing":"straight","style":{"stroke":"gray","strokeWidth":"m","dash":"solid","startArrow":"none","endArrow":"triangle"},"label":[{"type":"paragraph","content":[{"text":"payment"}]}]}},{"id":"c5","type":"connector","z":10,"data":{"from":{"item":"bill","anchor":"top"},"to":{"item":"customer","anchor":"top"},"routing":"elbow","style":{"stroke":"gray","strokeWidth":"m","dash":"solid","startArrow":"none","endArrow":"triangle"},"label":[{"type":"paragraph","content":[{"text":"invoice"}]}]}}]}}
   ]
 }
