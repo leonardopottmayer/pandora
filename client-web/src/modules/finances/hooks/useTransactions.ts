@@ -98,6 +98,20 @@ export function useMoveTransactionToStatement() {
   })
 }
 
+export function useLinkTransactionToRecurrence() {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateTransactionEffects()
+  return useMutation({
+    mutationFn: ({ id, recurringTransactionId }: { id: string; recurringTransactionId: string }) =>
+      transactionsService.linkTransactionToRecurrence(id, recurringTransactionId),
+    onSuccess: () => {
+      invalidate()
+      queryClient.invalidateQueries({ queryKey: financeKeys.pending() })
+      queryClient.invalidateQueries({ queryKey: financeKeys.recurring() })
+    },
+  })
+}
+
 export function useUnvoidTransaction() {
   const invalidate = useInvalidateTransactionEffects()
   return useMutation({

@@ -162,6 +162,8 @@ export interface TransactionDto {
   voidReason: string | null
   statementReferenceMonth: string | null
   statementDueDate: string | null
+  /** The recurring transaction this entry is the occurrence of, when it is one. */
+  recurringTransactionId?: string | null
   attachmentCount: number
 }
 
@@ -993,4 +995,23 @@ export interface BudgetsDto {
   spent: number
   expected: number
   items: BudgetStatusDto[]
+}
+
+/** Fields applied to every selected inbox suggestion; omitted ones are left as they are. */
+export interface BulkUpdatePendingTransactionsRequest {
+  ids: string[]
+  description?: string | null
+  payee?: string | null
+  notes?: string | null
+  systemCategoryId?: string | null
+  userCategoryId?: string | null
+}
+
+/** What linking a transaction to a recurrence settled besides marking it. */
+export interface LinkTransactionToRecurrenceResult {
+  transaction: TransactionDto
+  /** The open suggestion of that period it resolved. */
+  resolvedPendingId: string | null
+  /** The scheduled date it took the place of. */
+  skippedOccurrenceOn: string | null
 }

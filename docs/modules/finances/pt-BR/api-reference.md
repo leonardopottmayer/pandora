@@ -79,6 +79,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | POST | `/transactions/{id}/post` | Postar um lançamento agendado |
 | POST | `/transactions/{id}/void` · `/unvoid` · `/reverse` | Cancelar / desfazer / estornar |
 | POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão |
+| POST | `/transactions/{id}/link-recurrence` | Tornar um lançamento existente a ocorrência de uma recorrência no período dele |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
 
 ## Planos de parcelamento — `/installment-plans`
@@ -123,6 +124,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | PUT | `/pending-transactions/{id}` | Editar proposta |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decidir |
 | POST | `/pending-transactions/approve-batch` | Aprovar em lote |
+| POST | `/pending-transactions/bulk-update` | Mesmos campos em várias sugestões (tudo ou nada) |
 | POST | `/pending-transactions/transfer` | Montar transferência de duas sugestões |
 
 ## Anexos — `/attachments`

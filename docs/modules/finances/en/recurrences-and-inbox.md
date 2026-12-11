@@ -70,8 +70,17 @@ outcome is terminal.
 | **Edit** (`PUT {id}`) | Replaces the editable payload (`UpdatePayload`); `original_payload` untouched. Each edit audits a diff. |
 | **Approve** (`POST {id}/approve`) | Creates the real `Transaction` from the current payload and links it back (`transaction_id`). Terminal. |
 | **Reject** (`POST {id}/reject`) | Ends the suggestion with an optional reason. Terminal. |
-| **Link to existing** (`POST {id}/link`) | Resolves the suggestion by pointing it at an existing transaction the user identified as the same movement — no new transaction created. Marked `rejected` + `dedup_status = matched`, reason `linked-to-existing-transaction`, records the matched transaction so the relationship is auditable. |
+| **Link to existing** (`POST {id}/link`) | Import or recurrence suggestions only. For a recurrence suggestion the transaction is also linked to that recurrence. Resolves the suggestion by pointing it at an existing transaction the user identified as the same movement — no new transaction created. Marked `rejected` + `dedup_status = matched`, reason `linked-to-existing-transaction`, records the matched transaction so the relationship is auditable. |
 | **Approve batch** (`POST /approve-batch`) | Approves several at once. |
+| **Bulk edit** (`POST /bulk-update`) | Applies the same description, payee, notes and/or category to several suggestions; fields not sent are kept. All or nothing: if any id is gone or already decided, nothing changes (409). MCP `finances_bulk_update_pending_transactions`. |
+
+**Linking an existing transaction to a recurrence** (`POST /transactions/{id}/link-recurrence`, `{ recurringTransactionId }`,
+MCP `finances_link_transaction_to_recurrence`): for a bill entered by hand or imported instead of generated.
+The transaction's `recurring_transaction_id` is set (its origin is kept). Then the recurrence's occurrence for
+the same period, meaning within half the recurrence's interval of the transaction's date, is settled so it is
+not counted twice: an open suggestion of that period is resolved as this transaction; with none, the upcoming
+scheduled date is skipped (the cursor advances). A transaction can belong to only one recurrence (409).
+Audit: `transaction.linked-to-recurrence`, `recurring.occurrence-linked`.
 | **Transfer from pending** (`POST /transfer`) | Turns a pair of inbox suggestions into a transfer pair (e.g. a `transfer-out` seen on one account's import and the `transfer-in` on another). |
 
 ### Approval details
@@ -105,6 +114,7 @@ disabled. The 640 px modal has a scrolling body for narrow or short screens.
 | PUT | `/pending-transactions/{id}` | Edit proposal |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decide |
 | POST | `/pending-transactions/approve-batch` | Batch approve |
+| POST | `/pending-transactions/bulk-update` | Same fields on several suggestions (all or nothing) |
 | POST | `/pending-transactions/transfer` | Build a transfer from two suggestions |
 
 ## Audit events

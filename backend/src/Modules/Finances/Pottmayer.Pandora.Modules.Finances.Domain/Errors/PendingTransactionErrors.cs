@@ -7,6 +7,9 @@ public static class PendingTransactionErrors
     public static Error NotFound =>
         Error.NotFound("PendingTransactions.NotFound", "Pending transaction not found.");
 
+    public static Error EmptyBulkEdit =>
+        Error.Validation("PendingTransactions.EmptyBulkEdit", "Pick at least one suggestion and one field to change.");
+
     public static Error AlreadyDecided =>
         Error.Conflict("PendingTransactions.AlreadyDecided", "Pending transaction has already been approved or rejected.");
 
@@ -14,7 +17,7 @@ public static class PendingTransactionErrors
         Error.Validation("PendingTransactions.MissingAmount", "Amount is required to approve this pending transaction.");
 
     public static Error NotImportSource =>
-        Error.Validation("PendingTransactions.NotImportSource", "Only import suggestions can be linked to an existing transaction.");
+        Error.Validation("PendingTransactions.NotImportSource", "Only import or recurrence suggestions can be linked to an existing transaction.");
 
     public static Error NotAccountTarget =>
         Error.Validation("PendingTransactions.NotAccountTarget", "Only account suggestions can be turned into a transfer.");

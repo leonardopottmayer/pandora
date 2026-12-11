@@ -514,6 +514,94 @@ public sealed class RecurringTransactionsTests : IAsyncLifetime
     private Task AuthAsync(string username) =>
         IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, $"{username}@example.com", username);
 
+    [Fact]
+    public async Task Linking_a_transaction_resolves_the_open_suggestion_of_its_period()
+    {
+        await AuthAsync("rec-link-pending");
+        var account = await CreateAccountAsync();
+        var r = await CreateMonthlyBillAsync(account, new DateOnly(2026, 6, 10));
+        await RunGenerationAsync(new DateOnly(2026, 6, 10), horizonDays: 0);
+        var suggestion = Assert.Single(await ListPendingAsync());
+
+        var txId = await CreateExpenseAsync(account, new DateOnly(2026, 6, 8));
+        var link = await LinkAsync(txId, r.Id);
+
+        Assert.Equal(suggestion.Id, link.ResolvedPendingId);
+        Assert.Null(link.SkippedOccurrenceOn);
+        Assert.Equal(r.Id, link.Transaction.RecurringTransactionId);
+        Assert.Equal("manual", link.Transaction.Origin);
+        Assert.Empty(await ListPendingAsync());
+    }
+
+    [Fact]
+    public async Task Linking_a_transaction_skips_the_upcoming_date_once()
+    {
+        await AuthAsync("rec-link-skip");
+        var account = await CreateAccountAsync();
+        var r = await CreateMonthlyBillAsync(account, new DateOnly(2026, 6, 10));
+
+        var txId = await CreateExpenseAsync(account, new DateOnly(2026, 6, 8));
+        var link = await LinkAsync(txId, r.Id);
+        Assert.Null(link.ResolvedPendingId);
+        Assert.Equal(new DateOnly(2026, 6, 10), link.SkippedOccurrenceOn);
+        Assert.Equal(new DateOnly(2026, 7, 10), (await GetRecurringAsync(r.Id)).NextOccurrenceOn);
+
+        // Linking again is harmless: July is a different period, so nothing more is skipped.
+        var again = await LinkAsync(txId, r.Id);
+        Assert.Null(again.SkippedOccurrenceOn);
+        Assert.Equal(new DateOnly(2026, 7, 10), (await GetRecurringAsync(r.Id)).NextOccurrenceOn);
+
+        // The job no longer produces June's suggestion.
+        await RunGenerationAsync(new DateOnly(2026, 6, 10), horizonDays: 0);
+        Assert.Empty(await ListPendingAsync());
+    }
+
+    [Fact]
+    public async Task A_transaction_cannot_belong_to_two_recurrences()
+    {
+        await AuthAsync("rec-link-conflict");
+        var account = await CreateAccountAsync();
+        var first = await CreateMonthlyBillAsync(account, new DateOnly(2026, 6, 10));
+        var second = await CreateMonthlyBillAsync(account, new DateOnly(2026, 6, 10));
+        var txId = await CreateExpenseAsync(account, new DateOnly(2026, 6, 8));
+        await LinkAsync(txId, first.Id);
+
+        var response = await _client.PostAsJsonAsync($"{Transactions}/{txId}/link-recurrence", new { recurringTransactionId = second.Id });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new DateOnly(2026, 6, 10), (await GetRecurringAsync(second.Id)).NextOccurrenceOn);
+    }
+
+    private Task<RecurringTxNode> CreateMonthlyBillAsync(Guid account, DateOnly startDate) => CreateRecurringAsync(new
+    {
+        name = "Netflix",
+        accountId = account,
+        kind = "expense",
+        amount = 55m,
+        amountIsEstimate = false,
+        description = "Netflix",
+        frequency = "monthly",
+        interval = 1,
+        startDate,
+        autoPost = false
+    });
+
+    private async Task<Guid> CreateExpenseAsync(Guid account, DateOnly occurredOn)
+    {
+        var response = await _client.PostAsJsonAsync(Transactions, new
+        {
+            accountId = account, kind = "expense", amount = 55m, occurredOn, description = "Netflix"
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<SingleEnvelope<IdNode>>())!.Data.Id;
+    }
+
+    private async Task<LinkNode> LinkAsync(Guid transactionId, Guid recurringId)
+    {
+        var response = await _client.PostAsJsonAsync($"{Transactions}/{transactionId}/link-recurrence", new { recurringTransactionId = recurringId });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<SingleEnvelope<LinkNode>>())!.Data;
+    }
+
     private async Task<Guid> CreateAccountAsync()
     {
         var response = await _client.PostAsJsonAsync(Accounts, new
@@ -581,7 +669,10 @@ public sealed class RecurringTransactionsTests : IAsyncLifetime
     private sealed record SingleEnvelope<T>(T Data);
     private sealed record ListEnvelope<T>(IReadOnlyList<T> Data);
     private sealed record IdNode(Guid Id);
-    private sealed record RecurringTxNode(Guid Id, string Name, string Status, string Frequency, decimal? Amount, int OccurrencesCount);
+    private sealed record RecurringTxNode(Guid Id, string Name, string Status, string Frequency, decimal? Amount, int OccurrencesCount,
+        DateOnly NextOccurrenceOn = default);
+    private sealed record LinkedTxNode(Guid Id, string Origin, Guid? RecurringTransactionId);
+    private sealed record LinkNode(LinkedTxNode Transaction, Guid? ResolvedPendingId, DateOnly? SkippedOccurrenceOn);
     private sealed record PendingTxNode(Guid Id, string Description, DateOnly OccurredOn, string Status);
     private sealed record TxNode(Guid Id, string Description, DateOnly OccurredOn);
     private sealed record GeneratedNode(string Destination, PendingTxNode? Pending, TxNode? Transaction);

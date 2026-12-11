@@ -3,6 +3,7 @@ using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ApprovePendingTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ApprovePendingTransactionBatch;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.BulkUpdatePendingTransactions;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CloseStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreatePendingExpense;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransferFromPending;
@@ -56,6 +57,16 @@ public sealed class PendingTransactionTools(ISender sender, IUserContextAccessor
         (await sender.Send(new UpdatePendingTransactionCommand(new UpdatePendingTransactionInput(
             UserId, id, kind, amount, occurredOn, description, payee, notes, systemCategoryId, userCategoryId, suggestedStatementId)), ct)).Unwrap();
 
+    [McpServerTool(Name = "finances_bulk_update_pending_transactions", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Applies the same fields to several pending transactions at once (e.g. one category for all); fields left null are kept. All or nothing.")]
+    [RequiresPermission(FinancesPermissions.Pending.Update)]
+    public async Task<IReadOnlyList<PendingTransactionDto>> BulkUpdateAsync(
+        IReadOnlyList<Guid> ids, string? description = null, string? payee = null, string? notes = null,
+        [Description("Replaces the category; give this or userCategoryId.")] Guid? systemCategoryId = null,
+        Guid? userCategoryId = null, CancellationToken ct = default) =>
+        (await sender.Send(new BulkUpdatePendingTransactionsCommand(new BulkUpdatePendingTransactionsInput(
+            UserId, ids, description, payee, notes, systemCategoryId, userCategoryId)), ct)).Unwrap();
+
     [McpServerTool(Name = "finances_approve_pending_transaction", OpenWorld = false, UseStructuredContent = true)]
     [Description("Approves a pending transaction, recording it in the ledger.")]
     [RequiresPermission(FinancesPermissions.Pending.Approve)]
@@ -75,7 +86,7 @@ public sealed class PendingTransactionTools(ISender sender, IUserContextAccessor
         (await sender.Send(new RejectPendingTransactionCommand(new RejectPendingTransactionInput(UserId, id, reason)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_link_pending_transaction", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Resolves a pending transaction as a duplicate of a transaction already in the ledger.")]
+    [Description("Resolves an imported or recurring pending transaction as a transaction already in the ledger; a recurring one also links that transaction to its recurrence.")]
     [RequiresPermission(FinancesPermissions.Pending.Approve)]
     public async Task<PendingTransactionDto> LinkAsync(Guid id, Guid transactionId, CancellationToken ct = default) =>
         (await sender.Send(new LinkPendingTransactionCommand(new LinkPendingTransactionInput(UserId, id, transactionId)), ct)).Unwrap();
