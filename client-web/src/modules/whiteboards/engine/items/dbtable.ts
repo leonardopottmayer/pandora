@@ -1,3 +1,4 @@
+import type { Point } from '../geometry'
 import type { BoardItem, ItemData } from '../model'
 import { newId } from '../model'
 import { patchOf, type ItemPatch } from '../commands'
@@ -224,6 +225,7 @@ export const dbTableType: ItemTypeDefinition = {
     return next ? { key: next } : null
   },
   styles: ['fill', 'fontSize', 'font', 'addColumn', 'removeColumn', 'details'],
+  fixedRotation: true,
   autoHeight: true,
   fitHeight: (item) => HEADER + Math.max(1, columnsOf(item).length) * rowHeight(item),
   // ponytail: the bar removes the last column; the panel (T3) removes, moves and flags any column.
@@ -281,4 +283,47 @@ export function brokenReferences(items: BoardItem[], find: (id: string) => Board
     else patches.push(patchOf(item, { data: { ...item.data, reference: { ...reference, columns } } }))
   }
   return { patches, removed }
+}
+
+/** The column whose row is under a board point, or null (the header, or outside the rows). */
+export function columnAt(table: BoardItem, p: Point): DbColumn | null {
+  const index = Math.floor((p.y - table.y - HEADER) / rowHeight(table))
+  return p.y >= table.y + HEADER && index >= 0 ? (columnsOf(table)[index] ?? null) : null
+}
+
+/** Where a reference meets a table: the column's row, on the side facing `toward` (tables never turn). */
+export function columnPort(table: BoardItem, columnId: string, toward: Point): { point: Point; dir: Point } {
+  const index = Math.max(0, columnsOf(table).findIndex((c) => c.id === columnId))
+  const y = table.y + HEADER + (index + 0.5) * rowHeight(table)
+  const right = toward.x >= table.x + table.w / 2
+  return { point: { x: right ? table.x + table.w : table.x, y }, dir: { x: right ? 1 : -1, y: 0 } }
+}
+
+/** A serial column's plain integer type, for the column that refers to it. */
+const plainType = (type: string | undefined): string | undefined =>
+  type && ({ serial: 'integer', bigserial: 'bigint', smallserial: 'smallint' } as Record<string, string>)[type.toLowerCase()] || type
+
+/**
+ * The reference a drag from `child` (starting at `start`) to `parent` (dropped at `drop`) makes. Dropped on a parent
+ * column, it refers to that column, else to the parent's primary key; started on a child column with one target, that
+ * column is the foreign key, else new NOT NULL columns named `<parent>_<column>` are added to the child (returned as
+ * `childData`). Null when the parent has nothing to refer to.
+ */
+export function newReference(child: BoardItem, parent: BoardItem, start: Point, drop: Point): { reference: DbReference; childData?: ItemData } | null {
+  const dropped = columnAt(parent, drop)
+  const targets = dropped ? [dropped] : columnsOf(parent).filter((c) => c.pk)
+  if (!targets.length) return null
+  const started = columnAt(child, start)
+  if (started && targets.length === 1) return { reference: { columns: [{ from: started.id, to: targets[0].id }] } }
+
+  const columns = [...columnsOf(child)]
+  const pairs = targets.map((target) => {
+    const base = `${String(parent.data.name ?? 'parent')}_${target.name}`.slice(0, 95)
+    let name = base
+    for (let n = 2; columns.some((c) => c.name.toLowerCase() === name.toLowerCase()); n++) name = `${base}_${n}`
+    const column: DbColumn = { id: newId(), name, ...(plainType(target.type) ? { type: plainType(target.type) } : {}), nn: true }
+    columns.push(column)
+    return { from: column.id, to: target.id }
+  })
+  return { reference: { columns: pairs }, childData: withColumns(child, columns) }
 }

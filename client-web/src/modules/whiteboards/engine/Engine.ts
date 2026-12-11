@@ -12,7 +12,7 @@ import { align, distribute, stepOrder, type AlignWay, type DistributeWay } from 
 import { boxOf, CLIPBOARD_TYPE, copyOf, deserialize, pasted, serialize, textOf } from './clipboard'
 import { balanceBoth, canBeNode, layoutOf, newNodePlace, rootOf, treeMoves, treeParentOf, TREE_LAYOUTS, type TreeLayout } from './tree'
 import { AddItems, Batch, History, PatchItems, RemoveItems, patchOf, type Command, type ItemPatch } from './commands'
-import { brokenReferences } from './items/dbtable'
+import { brokenReferences, newReference } from './items/dbtable'
 import { bounds, center, contains, rectFrom, toLocal, union, type Point, type Rect } from './geometry'
 import type { EngineHost, EngineState, ToolName } from './host'
 import { textLayout } from './items/drawText'
@@ -826,7 +826,7 @@ export class Engine {
         if (this.selection.size > 1) this.select([g.hit.id])
       }
     } else if (g.kind === 'create') this.create(moved ? g.rect : null, g.start)
-    else if (g.kind === 'connect' && moved) this.connect(g.from, this.view.toBoard(screen))
+    else if (g.kind === 'connect' && moved) this.connect(g.from, this.view.toBoard(screen), g.start)
     else if (g.kind === 'draw') this.addStroke(g.points)
 
     this.updateCursor(screen)
@@ -1174,12 +1174,18 @@ export class Engine {
   }
 
   /** A new connector from `from` to the item under `at`, or to the spot itself; then selected. */
-  private connect(from: ConnectorEnd, at: Point) {
+  private connect(from: ConnectorEnd, at: Point, start: Point) {
     const target = this.targetAt(at)
     const to: ConnectorEnd = target && !('item' in from && from.item === target.id) ? { item: target.id, anchor: 'auto' } : at
-    const data = { ...itemType('connector').create(this.options), from, to }
+    let data: ItemData = { ...itemType('connector').create(this.options), from, to }
+    // Between two database tables it is a reference: the child's FK columns (added when needed) to the parent's.
+    const child = 'item' in from ? this.store.get(from.item) : undefined
+    const made = child?.type === 'dbtable' && target?.type === 'dbtable' && !isLocked(child) ? newReference(child, target, start, at) : null
+    if (made) data = { ...data, routing: 'elbow', reference: made.reference, style: { stroke: 'gray', strokeWidth: 's' } }
     const item: BoardItem = { id: newId(), type: 'connector', x: 0, y: 0, w: 0, h: 0, rotation: 0, z: this.store.topZ() + 1, data }
-    this.run(new AddItems([item]))
+    const add = new AddItems([item])
+    if (made?.childData) this.run(new Batch([new PatchItems(this.fitHeights([patchOf(child!, { data: made.childData })])), add]))
+    else this.run(add)
     this.tool = 'select'
     this.select([item.id])
   }

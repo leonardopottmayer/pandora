@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BoardItem } from '../model'
-import { brokenReferences, columnsOf, dbTableType, foreignKeysOf, referenceShape } from './dbtable'
+import { brokenReferences, columnsOf, dbTableType, foreignKeysOf, newReference, referenceShape } from './dbtable'
 
 const table = (columns: object[]): BoardItem =>
   ({ id: 't', type: 'dbtable', x: 0, y: 0, w: 280, h: 82, rotation: 0, z: 1, data: { name: 'order', columns } }) as BoardItem
@@ -46,5 +46,16 @@ describe('dbtable', () => {
     expect(brokenReferences([link([{ from: 'b', to: 'x' }])], find)).toEqual({ patches: [], removed: [] })
     expect(brokenReferences([link([{ from: 'b', to: 'x' }, { from: 'gone', to: 'x' }])], find).patches[0].after.data!.reference).toEqual({ columns: [{ from: 'b', to: 'x' }] })
     expect(brokenReferences([link([{ from: 'gone', to: 'x' }])], find).removed).toHaveLength(1)
+  })
+
+  it('makes the FK a drag asks for', () => {
+    const parent = { ...table([{ id: 'x', name: 'id', type: 'bigserial', pk: true }, { id: 'y', name: 'code', type: 'text' }]), id: 'p', x: 500, data: { name: 'customer', columns: [{ id: 'x', name: 'id', type: 'bigserial', pk: true }, { id: 'y', name: 'code', type: 'text' }] } }
+    // From the child's header to the parent's header: a new NOT NULL column to the parent's PK, its type unserialized.
+    const made = newReference(item, parent, { x: 10, y: 5 }, { x: 510, y: 5 })!
+    const added = columnsOf({ ...item, data: made.childData! }).at(-1)!
+    expect(added).toMatchObject({ name: 'customer_id_2', type: 'bigint', nn: true }) // customer_id is taken
+    expect(made.reference.columns).toEqual([{ from: added.id, to: 'x' }])
+    // From a child column to a parent column: that pair, nothing added.
+    expect(newReference(item, parent, { x: 10, y: 34 + 24 + 5 }, { x: 510, y: 34 + 24 + 5 })).toEqual({ reference: { columns: [{ from: 'b', to: 'y' }] } })
   })
 })

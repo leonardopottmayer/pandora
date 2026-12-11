@@ -3,6 +3,7 @@ import type { BoardItem } from '../../model'
 import { registerItemType, type DrawEnv, type ItemTypeDefinition, type PlaceContext } from '../../registry'
 import { LINE_HEIGHT, fontSizeOf } from '../../textLayout'
 import { drawText, textLayout } from '../drawText'
+import { columnPort, referenceOf, referenceShape } from '../dbtable'
 import { distanceTo, endBoxes, flatWaypoints, isAttached, midpoint, port, reference, route, waypointsOf, type ConnectorEnd, type Route, type Routing } from './routing'
 
 /** Line widths by size, in board units. */
@@ -16,6 +17,8 @@ interface Placement {
   route: Route
   /** The label's box, centered on the line's middle, in board units. */
   label: Rect
+  /** A reference's heads and line, worked out from its columns: they take the place of the style's. */
+  derived?: { startArrow: string; endArrow: string; dash: string }
 }
 
 const PLACEMENT = Symbol('placement')
@@ -55,8 +58,19 @@ function place(item: BoardItem, board: PlaceContext): BoardItem {
   const first = via[0]
   const last = via[via.length - 1]
   const guess = port(from, first ?? refTo, routing, find) ?? { point: refFrom, dir: null }
-  const b = port(to, last ?? guess.point, routing, find) ?? { point: refTo, dir: null }
-  const a = port(from, first ?? b.point, routing, find) ?? guess
+  let b = port(to, last ?? guess.point, routing, find) ?? { point: refTo, dir: null }
+  let a = port(from, first ?? b.point, routing, find) ?? guess
+  // A reference between tables leaves the first FK column's row and arrives at the column it refers to.
+  const pair = referenceOf(item)?.columns[0]
+  const child = isAttached(from) ? find(from.item) : undefined
+  const parent = isAttached(to) ? find(to.item) : undefined
+  let derived: Placement['derived']
+  if (pair && child?.type === 'dbtable' && parent?.type === 'dbtable') {
+    a = columnPort(child, pair.from, first ?? { x: parent.x + parent.w / 2, y: 0 })
+    b = columnPort(parent, pair.to, last ?? { x: child.x + child.w / 2, y: 0 })
+    const shape = referenceShape(referenceOf(item)!, child)
+    derived = { startArrow: shape.childEnd, endArrow: shape.parentEnd, dash: shape.identifying ? 'solid' : 'dashed' }
+  }
   const attached = [from, to].map((end) => (isAttached(end) ? find(end.item) : undefined))
   const path = route(a, b, routing, endBoxes(attached), via)
 
@@ -79,7 +93,7 @@ function place(item: BoardItem, board: PlaceContext): BoardItem {
     h: Math.max(...ys) + pad - y,
     rotation: 0,
   }
-  placed[PLACEMENT] = { route: path, label }
+  placed[PLACEMENT] = { route: path, label, derived }
   return placed
 }
 
@@ -214,7 +228,7 @@ function draw(item: BoardItem, env: DrawEnv) {
   if (!placement) return
   const { ctx, host } = env
   const { route: path } = placement
-  const style = styleOf(item)
+  const style = { ...styleOf(item), ...placement.derived }
   const width = widthOf(item)
   const size = arrowSize(width)
   const color = host.color(style.stroke ?? 'gray')
@@ -285,7 +299,8 @@ export const connectorType: ItemTypeDefinition = {
   type: 'connector',
   styles: ['stroke', 'strokeWidth', 'dash', 'routing', 'startArrow', 'endArrow'],
   // A reference between database tables also opens the table panel.
-  stylesFor: (item) => ['stroke', 'strokeWidth', 'dash', 'routing', 'startArrow', 'endArrow', ...(item.data.reference ? ['details'] : [])],
+  // A reference's heads and dash come from its columns; the table panel shows them instead.
+  stylesFor: (item) => (item.data.reference ? ['stroke', 'strokeWidth', 'routing', 'details'] : ['stroke', 'strokeWidth', 'dash', 'routing', 'startArrow', 'endArrow']),
   defaultSize: { w: 1, h: 1 },
   create: () => ({ routing: 'straight', style: { stroke: 'gray', strokeWidth: 'm', dash: 'solid', startArrow: 'none', endArrow: 'triangle' } }),
   draw,
