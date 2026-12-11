@@ -4827,6 +4827,38 @@
       "error": "Could not save, retrying…",
       "conflict": "Not saved"
     },
+    "text": {
+      "bold": "Bold (Ctrl+B)",
+      "italic": "Italic (Ctrl+I)",
+      "underline": "Underline (Ctrl+U)",
+      "strike": "Strikethrough (Ctrl+Shift+S)",
+      "code": "Code (Ctrl+E)",
+      "link": "Link (Ctrl+K)",
+      "linkPlaceholder": "https://…",
+      "removeLink": "Remove",
+      "color": "Text color",
+      "highlight": "Highlight",
+      "noColor": "No color",
+      "bulleted": "Bulleted list (Ctrl+Shift+8)",
+      "numbered": "Numbered list (Ctrl+Shift+7)",
+      "alignLeft": "Align left",
+      "alignCenter": "Center",
+      "alignRight": "Align right"
+    },
+    "colors": {
+      "white": "White",
+      "gray": "Gray",
+      "black": "Black",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink",
+      "purple": "Purple",
+      "blue": "Blue",
+      "cyan": "Cyan",
+      "green": "Green",
+      "lime": "Lime"
+    },
     "tools": {
       "select": "Select",
       "sticky": "Sticky note",

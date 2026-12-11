@@ -162,6 +162,13 @@ export class Engine {
     this.run(new PatchItems(this.fitHeights([patchOf(item, { data: { ...item.data, text } })])))
   }
 
+  /** Sets one style field of an item (the text editor's alignment buttons). */
+  setStyle(id: string, key: string, value: string): void {
+    const item = this.store.get(id)
+    if (!item || isLocked(item) || item.data.style?.[key] === value) return
+    this.run(new PatchItems([patchOf(item, { data: { ...item.data, style: { ...item.data.style, [key]: value } } })]))
+  }
+
   /** Hides an item's text on the canvas while the HTML editor shows it. */
   setEditing(id: string | null): void {
     this.renderer.editing = id

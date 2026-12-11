@@ -7,16 +7,17 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { Engine, type EditorFrame } from '../engine/Engine'
 import type { EngineHost, EngineState } from '../engine/host'
-import { inkOn } from '../engine/items/drawText'
+import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardItem } from '../engine/model'
-import { plainText, richText } from '../engine/text'
+import type { RichText } from '../engine/text'
+import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
 import type { BoardDto } from '../models'
 import { uploadPicture } from '../services/whiteboards.service'
 import { useBoard, useRenameBoard } from '../hooks/useWhiteboards'
 import { useAutosave, type SaveStatus } from '../hooks/useAutosave'
 import { BoardToolbar } from '../components/BoardToolbar'
-import { TextEditor } from '../components/TextEditor'
+import { RichTextEditor } from '../components/text/RichTextEditor'
 
 const PICTURE_EVERY = 60_000
 const PICTURE_MAX_BYTES = 5 * 1024 * 1024
@@ -40,7 +41,7 @@ function BoardEditor({ board }: { board: BoardDto }) {
   const engine = useRef<Engine | null>(null)
   const dark = useRef(isDark)
   const [state, setState] = useState<EngineState | null>(null)
-  const [editing, setEditing] = useState<{ item: BoardItem; frame: EditorFrame } | null>(null)
+  const [editing, setEditing] = useState<{ item: BoardItem; frame: EditorFrame; align: Align } | null>(null)
   const [name, setName] = useState(board.name)
 
   // The picture the web keeps of the board (its thumbnail, what an agent sees): in the light theme, taken when idle
@@ -90,7 +91,7 @@ function BoardEditor({ board }: { board: BoardDto }) {
         const frame = created.editorFrame(item.id)
         if (!frame) return
         created.setEditing(item.id)
-        setEditing({ item, frame })
+        setEditing({ item, frame, align: frame.align })
       },
     }
     lightHost.current = { ...host, color: (c) => boardColor(c, false) }
@@ -118,14 +119,17 @@ function BoardEditor({ board }: { board: BoardDto }) {
     }
   }
 
-  function finishEdit(text: string) {
+  const resolve = useCallback((c: string) => boardColor(c, isDark), [isDark])
+
+  const finishEdit = useCallback((text: RichText) => {
     const e = engine.current
     if (!e || !editing) return
     setEditing(null)
     e.setEditing(null)
-    e.setText(editing.item.id, richText(text))
+    e.setText(editing.item.id, text)
+    e.select([editing.item.id])
     e.focus()
-  }
+  }, [editing])
 
   const e = engine.current
   return (
@@ -181,10 +185,17 @@ function BoardEditor({ board }: { board: BoardDto }) {
           }}
         />
         {editing && (
-          <TextEditor
+          <RichTextEditor
             frame={editing.frame}
-            initial={plainText(editing.item.data.text)}
-            ink={inkOn((c) => boardColor(c, isDark), fillOf(editing.item))}
+            initial={editing.item.data.text}
+            align={editing.align}
+            ink={inkOn(resolve, fillOf(editing.item))}
+            link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}
+            resolve={resolve}
+            onAlign={(align) => {
+              e?.setStyle(editing.item.id, 'align', align)
+              setEditing({ ...editing, align })
+            }}
             onDone={finishEdit}
           />
         )}

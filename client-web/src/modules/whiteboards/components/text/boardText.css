@@ -1,0 +1,36 @@
+/* The editor over an item: the same metrics the canvas draws with (engine/textLayout.ts). */
+.wb-text .ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wb-text p {
+  margin: 0;
+}
+.wb-text ul,
+.wb-text ol {
+  margin: 0;
+  padding-left: 1.5em;
+  text-align: left;
+}
+.wb-text ul { list-style: disc; }
+.wb-text li ul { list-style: circle; }
+.wb-text li li ul { list-style: square; }
+.wb-text ol { list-style: decimal; }
+.wb-text li ol { list-style: lower-alpha; }
+.wb-text li li ol { list-style: lower-roman; }
+.wb-text li::marker {
+  font-weight: normal;
+  font-style: normal;
+}
+.wb-text code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: rgba(127, 127, 127, 0.22);
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+.wb-text a {
+  color: var(--wb-link);
+  text-decoration: underline;
+}
