@@ -74,4 +74,26 @@ public sealed class BoardTests
         Assert.True(BoardVersionSource.Restore.ShouldKeep(now, now));
         Assert.True(BoardVersionSource.Named.ShouldKeep(now, now));
     }
+
+    /// <summary>A PNG's first 24 bytes: the signature, then the IHDR chunk with its width and height.</summary>
+    internal static byte[] Png(int width, int height, int extra = 0)
+    {
+        var bytes = new byte[24 + extra];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52 }.CopyTo(bytes, 0);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(16), width);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(20), height);
+        return bytes;
+    }
+
+    [Fact]
+    public void A_picture_file_is_a_png_of_at_most_2048_px_and_5_mb()
+    {
+        Assert.True(BoardPicture.IsValidFile(Png(2048, 1000)));
+        Assert.False(BoardPicture.IsValidFile(Png(2049, 1000)));
+        Assert.False(BoardPicture.IsValidFile(Png(100, 0)));
+        Assert.False(BoardPicture.IsValidFile(Png(100, 100, extra: (int)BoardPicture.MaxBytes)));
+        var jpeg = Png(100, 100);
+        jpeg[0] = 0xFF;
+        Assert.False(BoardPicture.IsValidFile(jpeg));
+    }
 }

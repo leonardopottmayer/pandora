@@ -27,6 +27,9 @@ public sealed class BoardVersion : AggregateRoot<Guid>
     public DateTimeOffset CreatedAt { get; private set; }
 
     private BoardVersion() { }
+
+    /// <summary>A version's name trimmed, or null when it is empty or longer than <see cref="NameMaxLength"/>.</summary>
+    public static string? CleanName(string? name) => Names.Clean(name, NameMaxLength);
 }
 
 /// <summary>A version without its document, as the history lists it.</summary>

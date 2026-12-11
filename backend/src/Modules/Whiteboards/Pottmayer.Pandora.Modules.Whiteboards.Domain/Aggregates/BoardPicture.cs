@@ -38,6 +38,20 @@ public sealed class BoardPicture : AggregateRoot<Guid>
         return Result<BoardPicture>.Success(picture);
     }
 
+    /// <summary>
+    /// Whether <paramref name="content"/> is a PNG the board takes: at most <see cref="MaxBytes"/>, and at most
+    /// <see cref="MaxSide"/> pixels a side, read from its header (the 8-byte signature, then the IHDR chunk's width and
+    /// height as big-endian integers).
+    /// </summary>
+    public static bool IsValidFile(byte[] content)
+    {
+        if (content.Length is < 24 || content.Length > MaxBytes) return false;
+        if (!content.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })) return false;
+        var width = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(content.AsSpan(16, 4));
+        var height = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(content.AsSpan(20, 4));
+        return width is > 0 and <= MaxSide && height is > 0 and <= MaxSide;
+    }
+
     /// <summary>A newer picture takes this one's place; the caller deletes the old bytes.</summary>
     public Error? Replace(
         string storageBackend, string storageKey, int documentVersion,

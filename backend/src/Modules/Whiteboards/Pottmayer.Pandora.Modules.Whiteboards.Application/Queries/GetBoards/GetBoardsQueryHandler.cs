@@ -11,9 +11,12 @@ public sealed class GetBoardsQueryHandler(IUnitOfWorkFactory factory) : QueryHan
 {
     protected override async Task<Result<IReadOnlyList<BoardSummaryDto>>> HandleAsync(GetBoardsQuery request, CancellationToken ct)
     {
-        var boards = await factory.ExecuteAsync(WhiteboardsModule.DatabaseKey,
-            (ctx, token) => ctx.AcquireRepository<IBoardRepository>().ListForUserAsync(request.Input.UserId, request.Input.Archived, token),
-            cancellationToken: ct);
-        return Ok([.. boards.Select(BoardSummaryDto.From)]);
+        var (boards, pictured) = await factory.ExecuteAsync(WhiteboardsModule.DatabaseKey, async (ctx, token) =>
+        {
+            var boards = await ctx.AcquireRepository<IBoardRepository>().ListForUserAsync(request.Input.UserId, request.Input.Archived, token);
+            var pictured = await ctx.AcquireRepository<IBoardPictureRepository>().WithPictureAsync([.. boards.Select(b => b.Id)], token);
+            return (boards, pictured);
+        }, cancellationToken: ct);
+        return Ok([.. boards.Select(b => BoardSummaryDto.From(b, pictured.Contains(b.Id)))]);
     }
 }
