@@ -1,16 +1,28 @@
 # Projects Module
 
-> Work tracking: projects, custom item types and workflows, backlogs, sprints and boards with nested columns.
+> Work tracking in the spirit of Azure Boards and Jira inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
+>
+> **Status: built** — J1–J6, the J7 Assistant tools and the screens redesign; what may come later is under
+> [Future ideas](en/implementation-status.md#future-ideas). See the
+> [project](../../projects/2026-12-06-projects-module/README.md) and its [spec](../../projects/2026-12-06-projects-module/spec.md).
 
-The **Projects** module is a work tracker in the spirit of Azure Boards and Jira. Each project has its own
-process (item types, custom fields, workflows with state categories, backlog levels), copied from a
-template and editable; epics, features, stories, tasks, bugs and custom types; backlogs ordered by rank;
-sprints with capacity; and kanban and sprint boards whose columns form a tree of groups and sub-columns
-mapped to states. One user for now, with the membership model in place from day one.
+A project has a key (`PAN`) and a process copied from a template: backlog levels, item types with their
+allowed parents, and each type's workflow states. Items are numbered per project (`PAN-12`), hang under
+a parent of an allowed type (epic › feature › story › task) and carry a discussion, files and the
+history of every change.
 
-**Status:** design recorded (2026-11-07); nothing built yet. Delivery runs in steps P1–P7.
+## Documentation
 
-| # | Document | What it covers |
-|---|---|---|
-| 1 | [Product Plan](en/product-plan.md) | Concepts, process and templates, fields, planning, the board engine, access and members, data model, queries, flags and permissions, API, screens, later features, decisions and delivery steps |
+- [Overview](en/overview.md) — concepts, rules and the screens.
+- [Data model](en/data-model.md) — schema `projects`, tables `prj001`–`prj024`.
+- [API reference](en/api-reference.md) — REST endpoints and MCP tools.
+- [Implementation status](en/implementation-status.md) — what J1 built and what is left.
+
+## Quick facts
+
+- **Backend:** `Pottmayer.Pandora.Modules.Projects.*`, schema `projects`.
+- **Frontend:** `client-web/src/modules/projects` — the project list, the item tree and the item drawer.
+- **Permissions:** `projects.projects.*` and `projects.items.*` (comments and attachments ride on
+  `projects.items.update`), under the `projects` feature flag; the member role gets `projects.*`.
+- **Inside a project**, the project role decides: admin, member or reader (§ [Overview](en/overview.md#roles)).

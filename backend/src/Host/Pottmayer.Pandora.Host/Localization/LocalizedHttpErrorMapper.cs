@@ -24,7 +24,8 @@ public sealed class LocalizedHttpErrorMapper(IMessageProvider messages) : IHttpE
     {
         Success      = false,
         ErrorCode    = error.Code,
-        ErrorMessage = messages.Get(error.Code, fallback: error.Message),
+        // Metadata values fill the localized message's {0}, {1} (a query error names its condition or position).
+        ErrorMessage = messages.Get(error.Code, fallback: error.Message, [.. (error.Metadata?.Values ?? []).Select(v => v ?? string.Empty)]),
         FieldErrors  = BuildFieldErrors(error)
     };
 

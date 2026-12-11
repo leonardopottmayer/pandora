@@ -7,7 +7,7 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.ReopenStatemen
 
 public sealed record ReopenStatementInput(Guid UserId, Guid StatementId);
 
-/// <summary>Reopens a closed statement to new purchases. Fails if it's still open or already fully paid.</summary>
+/// <summary>Reopens a closed statement to new purchases. Fails if it's still open or fully paid by payments.</summary>
 [RequiresPermission(FinancesPermissions.Statements.Close)]
 public sealed class ReopenStatementCommand(ReopenStatementInput input)
     : CommandBase<ReopenStatementInput, CardStatementDto>(input);

@@ -76,7 +76,9 @@ O `InterpretCommandHandler` é o núcleo; os endpoints web e o subscriber do Tel
    (`[tool: …]`), a chamada é refeita uma vez sem o histórico.
 9. **O laço.** O modelo é chamado, as tool calls rodam, cada resultado volta para ele como mensagem de
    tool (§5) e ele é chamado de novo, até responder em prosa. Uma lista mostrada numa rodada é o que um
-   `ref` aponta na seguinte. Uma chamada retida para confirmação encerra o turno depois da sua rodada.
+   `ref` aponta na seguinte. Uma chamada retida para confirmação encerra o turno depois da sua rodada;
+   o mesmo vale para uma rodada em que tudo o que rodou foi escrita ou leitura de uma área que nunca é compartilhada
+   (Metas, Projetos), com as mensagens das próprias tools e sem prosa.
    Tetos por mensagem: 8 rodadas, 30 s, 80 mil tokens de prompt; um teto encerra o turno com o que foi
    feito e avisa. Nenhuma tool call → `clarification` com a prosa do modelo (ou "Não entendi"). Cada
    chamada, em ordem, passa por `RunAsync`:

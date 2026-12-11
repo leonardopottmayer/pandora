@@ -152,4 +152,346 @@
   <data name="Goals.AlreadyChecked" xml:space="preserve">
     <value>This day is already marked.</value>
   </data>
+  <data name="Projects.NotFound" xml:space="preserve">
+    <value>The project was not found.</value>
+  </data>
+  <data name="Projects.Forbidden" xml:space="preserve">
+    <value>Your role in this project does not allow this.</value>
+  </data>
+  <data name="Projects.InvalidKey" xml:space="preserve">
+    <value>The key must have 2 to 10 letters or digits and start with a letter.</value>
+  </data>
+  <data name="Projects.KeyTaken" xml:space="preserve">
+    <value>Another project already uses this key.</value>
+  </data>
+  <data name="Projects.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 120 characters.</value>
+  </data>
+  <data name="Projects.InvalidTemplate" xml:space="preserve">
+    <value>The template must be basic, agile or scrum.</value>
+  </data>
+  <data name="Items.NotFound" xml:space="preserve">
+    <value>The work item was not found.</value>
+  </data>
+  <data name="Items.InvalidTitle" xml:space="preserve">
+    <value>The title must have 1 to 255 characters.</value>
+  </data>
+  <data name="Items.InvalidType" xml:space="preserve">
+    <value>The item type does not exist in this project or is disabled.</value>
+  </data>
+  <data name="Items.InvalidState" xml:space="preserve">
+    <value>The state does not belong to the item's type.</value>
+  </data>
+  <data name="Items.InvalidParent" xml:space="preserve">
+    <value>The parent must be an item of the same project whose type may hold this one, and not one of its own children.</value>
+  </data>
+  <data name="Items.InvalidValue" xml:space="preserve">
+    <value>A priority goes from 1 to 4, estimates are zero or more, and a tag has at most 40 characters.</value>
+  </data>
+  <data name="Items.InvalidRichText" xml:space="preserve">
+    <value>The text is not a valid block document.</value>
+  </data>
+  <data name="Items.Stale" xml:space="preserve">
+    <value>The item changed since it was loaded. Reload it and try again.</value>
+  </data>
+  <data name="Items.HasChildren" xml:space="preserve">
+    <value>The item has children. Move or delete them first.</value>
+  </data>
+  <data name="Items.CommentNotFound" xml:space="preserve">
+    <value>The comment was not found.</value>
+  </data>
+  <data name="Items.InvalidComment" xml:space="preserve">
+    <value>A comment cannot be empty.</value>
+  </data>
+  <data name="Items.NotCommentAuthor" xml:space="preserve">
+    <value>Only the author can change a comment.</value>
+  </data>
+  <data name="Items.AttachmentNotFound" xml:space="preserve">
+    <value>The attachment was not found.</value>
+  </data>
+  <data name="Items.EmptyFile" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="Items.FileTooLarge" xml:space="preserve">
+    <value>The file is larger than 25 MB.</value>
+  </data>
+  <data name="Process.LevelNotFound" xml:space="preserve">
+    <value>The backlog level was not found.</value>
+  </data>
+  <data name="Process.TypeNotFound" xml:space="preserve">
+    <value>The item type was not found.</value>
+  </data>
+  <data name="Process.StateNotFound" xml:space="preserve">
+    <value>The workflow state was not found.</value>
+  </data>
+  <data name="Process.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Process.InvalidColor" xml:space="preserve">
+    <value>The color must be a hex color such as #3366FF.</value>
+  </data>
+  <data name="Process.InvalidLevel" xml:space="preserve">
+    <value>Only portfolio levels can be added or removed; a project keeps one requirement and one task level.</value>
+  </data>
+  <data name="Process.LevelInUse" xml:space="preserve">
+    <value>Item types still belong to this level. Move or delete them first.</value>
+  </data>
+  <data name="Process.TypeInUse" xml:space="preserve">
+    <value>Items of this type exist. Disable the type instead, or move its items to another type.</value>
+  </data>
+  <data name="Process.InvalidParents" xml:space="preserve">
+    <value>Allowed parents must be other types of the same project.</value>
+  </data>
+  <data name="Process.InvalidHiddenField" xml:space="preserve">
+    <value>Only optional system fields can be hidden; title, state and parent are always shown.</value>
+  </data>
+  <data name="Process.CategoryRequired" xml:space="preserve">
+    <value>A workflow needs at least one state in each category from proposed to completed.</value>
+  </data>
+  <data name="Process.InvalidTargetState" xml:space="preserve">
+    <value>The items must move to another state of the same type.</value>
+  </data>
+  <data name="Process.InvalidTransition" xml:space="preserve">
+    <value>A transition joins two different states of the type, once, and each reason has 1 to 60 characters.</value>
+  </data>
+  <data name="Fields.NotFound" xml:space="preserve">
+    <value>The custom field was not found.</value>
+  </data>
+  <data name="Fields.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Fields.NameTaken" xml:space="preserve">
+    <value>Another field of this project already uses this name.</value>
+  </data>
+  <data name="Fields.InvalidType" xml:space="preserve">
+    <value>The field type is not supported.</value>
+  </data>
+  <data name="Fields.InvalidConfig" xml:space="preserve">
+    <value>The field settings do not fit its type.</value>
+  </data>
+  <data name="Fields.InvalidDefault" xml:space="preserve">
+    <value>The default value does not fit the field.</value>
+  </data>
+  <data name="Items.TransitionNotAllowed" xml:space="preserve">
+    <value>The workflow does not allow moving the item from its state to that one.</value>
+  </data>
+  <data name="Items.InvalidReason" xml:space="preserve">
+    <value>The reason is not one of the reasons of this transition.</value>
+  </data>
+  <data name="Items.UnknownField" xml:space="preserve">
+    <value>A custom field is not on the item's type.</value>
+  </data>
+  <data name="Items.FieldRequired" xml:space="preserve">
+    <value>A required custom field has no value.</value>
+  </data>
+  <data name="Items.InvalidFieldValue" xml:space="preserve">
+    <value>A custom field value does not fit its field.</value>
+  </data>
+  <data name="Process.InvalidCategory" xml:space="preserve">
+    <value>The category must be proposed, in-progress, resolved, completed or removed.</value>
+  </data>
+  <data name="Boards.NotFound" xml:space="preserve">
+    <value>The board was not found.</value>
+  </data>
+  <data name="Boards.ColumnNotFound" xml:space="preserve">
+    <value>The column was not found on this board.</value>
+  </data>
+  <data name="Boards.LaneNotFound" xml:space="preserve">
+    <value>The lane was not found on this board.</value>
+  </data>
+  <data name="Boards.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Boards.InvalidColor" xml:space="preserve">
+    <value>The color must be a hex color such as #3366FF.</value>
+  </data>
+  <data name="Boards.InvalidWipLimit" xml:space="preserve">
+    <value>A WIP limit is a whole number greater than zero.</value>
+  </data>
+  <data name="Boards.InvalidDefinitionOfDone" xml:space="preserve">
+    <value>The definition of done has at most 1000 characters.</value>
+  </data>
+  <data name="Boards.InvalidColumnParent" xml:space="preserve">
+    <value>A column cannot go under itself or one of its own columns.</value>
+  </data>
+  <data name="Boards.LastColumn" xml:space="preserve">
+    <value>A board keeps at least one column.</value>
+  </data>
+  <data name="Boards.NotALeaf" xml:space="preserve">
+    <value>Only a column without sub-columns maps states.</value>
+  </data>
+  <data name="Boards.InvalidMapping" xml:space="preserve">
+    <value>Each mapping takes a state of an item type of the board's level, one per type.</value>
+  </data>
+  <data name="Boards.ColumnNotMapped" xml:space="preserve">
+    <value>The column has no state for this item's type.</value>
+  </data>
+  <data name="Boards.DefaultBoard" xml:space="preserve">
+    <value>The default board of a level cannot be deleted.</value>
+  </data>
+  <data name="Boards.DefaultLane" xml:space="preserve">
+    <value>The default lane cannot be deleted.</value>
+  </data>
+  <data name="Boards.InvalidCardField" xml:space="preserve">
+    <value>A card field is id, assignee, tags, storyPoints, remainingWork, childrenProgress, dueDate or a custom field of the project.</value>
+  </data>
+  <data name="Boards.ItemNotOnBoard" xml:space="preserve">
+    <value>The item is not on this board: its type belongs to another level, or it was removed.</value>
+  </data>
+  <data name="Items.InvalidRankNeighbour" xml:space="preserve">
+    <value>Give the item to go after, the item to go before, or both: other items of the same project, in that order.</value>
+  </data>
+  <data name="Boards.SprintBoard" xml:space="preserve">
+    <value>The sprint board of a project cannot be deleted.</value>
+  </data>
+  <data name="Iterations.NotFound" xml:space="preserve">
+    <value>The iteration was not found.</value>
+  </data>
+  <data name="Iterations.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Iterations.NameTaken" xml:space="preserve">
+    <value>Another iteration at the same place already has this name.</value>
+  </data>
+  <data name="Iterations.InvalidDates" xml:space="preserve">
+    <value>Give both dates or none, with the end on or after the start; a started sprint keeps its dates.</value>
+  </data>
+  <data name="Iterations.InvalidGoal" xml:space="preserve">
+    <value>The goal has at most 500 characters.</value>
+  </data>
+  <data name="Iterations.InvalidParent" xml:space="preserve">
+    <value>The parent must be an iteration of the project, and not the iteration itself or one below it.</value>
+  </data>
+  <data name="Iterations.NotASprint" xml:space="preserve">
+    <value>Only an iteration with a start and an end date is a sprint.</value>
+  </data>
+  <data name="Iterations.InvalidState" xml:space="preserve">
+    <value>Only a planned sprint starts, and a closed sprint cannot change state.</value>
+  </data>
+  <data name="Iterations.Closed" xml:space="preserve">
+    <value>The iteration is closed: items cannot go into it.</value>
+  </data>
+  <data name="Iterations.InvalidMoveTarget" xml:space="preserve">
+    <value>Unfinished items go to another iteration of the project that is not closed, or to the backlog.</value>
+  </data>
+  <data name="Iterations.InvalidCapacity" xml:space="preserve">
+    <value>Hours per day go from 0 to 24, one row per member.</value>
+  </data>
+  <data name="Iterations.NotAMember" xml:space="preserve">
+    <value>Capacity is set only for members of the project.</value>
+  </data>
+  <data name="Queries.Invalid" xml:space="preserve">
+    <value>The condition {0} is invalid: {1}.</value>
+  </data>
+  <data name="Queries.Syntax" xml:space="preserve">
+    <value>Syntax error at position {0}: {1}.</value>
+  </data>
+  <data name="Queries.TooComplex" xml:space="preserve">
+    <value>A query has at most 100 conditions, nested at most 10 levels, and its text at most 4000 characters.</value>
+  </data>
+  <data name="Queries.QueryOrText" xml:space="preserve">
+    <value>Give either a query or its text, not both.</value>
+  </data>
+  <data name="Queries.NotFound" xml:space="preserve">
+    <value>The saved query was not found.</value>
+  </data>
+  <data name="Queries.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="Queries.NameTaken" xml:space="preserve">
+    <value>You already have a query with this name in this project.</value>
+  </data>
+  <data name="Boards.InvalidStyleRule" xml:space="preserve">
+    <value>A board has at most 20 style rules, each with a condition and a hex color such as #3366FF.</value>
+  </data>
+  <data name="Areas.NotFound" xml:space="preserve">
+    <value>The area was not found.</value>
+  </data>
+  <data name="Areas.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Areas.NameTaken" xml:space="preserve">
+    <value>Another area at the same place already has this name.</value>
+  </data>
+  <data name="Areas.InvalidParent" xml:space="preserve">
+    <value>The parent must be an area of the project, and not the area itself or one below it.</value>
+  </data>
+  <data name="Releases.NotFound" xml:space="preserve">
+    <value>The release was not found.</value>
+  </data>
+  <data name="Releases.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 60 characters.</value>
+  </data>
+  <data name="Releases.NameTaken" xml:space="preserve">
+    <value>Another release of the project already has this name.</value>
+  </data>
+  <data name="Releases.InvalidState" xml:space="preserve">
+    <value>The state is planned, released or archived.</value>
+  </data>
+  <data name="Releases.InvalidDescription" xml:space="preserve">
+    <value>The description has at most 2000 characters.</value>
+  </data>
+  <data name="Links.InvalidKind" xml:space="preserve">
+    <value>The kind is related, blocks, duplicates or predecessor (or blocked-by, duplicated-by, successor).</value>
+  </data>
+  <data name="Links.Self" xml:space="preserve">
+    <value>An item cannot be linked to itself.</value>
+  </data>
+  <data name="Links.InvalidTarget" xml:space="preserve">
+    <value>The linked item must be another item of the same project.</value>
+  </data>
+  <data name="Links.Exists" xml:space="preserve">
+    <value>The items are already linked this way.</value>
+  </data>
+  <data name="Links.NotFound" xml:space="preserve">
+    <value>The link was not found.</value>
+  </data>
+  <data name="Items.InvalidBulk" xml:space="preserve">
+    <value>A bulk edit takes 1 to 500 item keys and only the fields it can clear.</value>
+  </data>
+  <data name="Reports.InvalidRange" xml:space="preserve">
+    <value>The start of the range must not be after its end.</value>
+  </data>
+  <data name="Reports.RangeTooLong" xml:space="preserve">
+    <value>A report covers at most 366 days.</value>
+  </data>
+  <data name="Reports.InvalidMetric" xml:space="preserve">
+    <value>The metric must be points, hours or count.</value>
+  </data>
+  <data name="Reports.NotASprint" xml:space="preserve">
+    <value>The iteration has no start and end dates.</value>
+  </data>
+  <data name="Reports.SprintOrRelease" xml:space="preserve">
+    <value>Give either a sprint or a release, not both.</value>
+  </data>
+  <data name="Reports.InvalidCount" xml:space="preserve">
+    <value>The number of sprints must be between 1 and 20.</value>
+  </data>
+  <data name="Reports.InvalidChart" xml:space="preserve">
+    <value>The chart must be pie, bar, stacked-bar, pivot or trend.</value>
+  </data>
+  <data name="Reports.InvalidGroupBy" xml:space="preserve">
+    <value>This field cannot group a chart, or a split was given to a chart that takes none.</value>
+  </data>
+  <data name="Reports.InvalidAggregate" xml:space="preserve">
+    <value>The aggregate must be count or sum: followed by a number field.</value>
+  </data>
+  <data name="Reports.NoCurrentSprint" xml:space="preserve">
+    <value>The project has no active sprint.</value>
+  </data>
+  <data name="Dashboards.NotFound" xml:space="preserve">
+    <value>The dashboard was not found.</value>
+  </data>
+  <data name="Dashboards.InvalidName" xml:space="preserve">
+    <value>The name must have 1 to 100 characters.</value>
+  </data>
+  <data name="Dashboards.NameTaken" xml:space="preserve">
+    <value>You already have a dashboard with this name in this project.</value>
+  </data>
+  <data name="Dashboards.TooManyWidgets" xml:space="preserve">
+    <value>A dashboard has at most 30 widgets.</value>
+  </data>
+  <data name="Dashboards.InvalidWidget" xml:space="preserve">
+    <value>The widget {0} is invalid: {1}.</value>
+  </data>
 </root>

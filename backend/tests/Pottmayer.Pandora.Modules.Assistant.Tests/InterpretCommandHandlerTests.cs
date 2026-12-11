@@ -714,6 +714,23 @@ public sealed class InterpretCommandHandlerTests
     }
 
     [Fact]
+    public async Task A_read_from_an_area_that_cannot_be_shared_ends_the_turn_without_the_models_words()
+    {
+        var client = FakeAiChatCompletionClient.Script(
+            new ChatMessage(ChatRole.Assistant, null, [Call("list_work_items")]),
+            new ChatMessage(ChatRole.Assistant, "Não consigo ver Projetos, mas a lista está na sua tela."));
+        var list = FakeAssistantTool.Lists("list_work_items", "1. PAN-7 Login", "[list_work_items: 1 item(s)]",
+            new ListedItem("work-item", Guid.NewGuid(), "PAN-7 Login"));
+        list.Domain = AssistantDomain.Projects;
+        var (handler, _) = Build(client, FakeExternalCredentialProvider.WithKey("k"), Sharing(agenda: true), list);
+
+        var result = await handler.Handle(Sentence("o que tem aberto no PAN?"), CancellationToken.None);
+
+        Assert.Equal(1, client.Calls);
+        Assert.Equal("1. PAN-7 Login", result.Value!.Message);
+    }
+
+    [Fact]
     public async Task A_list_shown_in_one_round_is_what_a_number_points_at_in_the_next()
     {
         var taskId = Guid.NewGuid();

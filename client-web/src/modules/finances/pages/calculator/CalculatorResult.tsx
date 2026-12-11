@@ -7,7 +7,7 @@ import { formatMoney, formatMoneyCompact } from '../../lib/format'
 import { StatTile } from '../../components/StatTile'
 import { usePeriodLabels, yearly } from './labels'
 
-const Plot = lazy(() => import('../../components/charts/Plot'))
+const Plot = lazy(() => import('@/components/charts/Plot'))
 
 const brl = (v: number) => formatMoney(v, 'BRL')
 

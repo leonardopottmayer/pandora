@@ -20,7 +20,7 @@ import { CalculatorResult } from './CalculatorResult'
 import { usePeriodLabels, yearly } from './labels'
 import { ScenarioForm } from './ScenarioForm'
 
-const Plot = lazy(() => import('../../components/charts/Plot'))
+const Plot = lazy(() => import('@/components/charts/Plot'))
 const NAMES = ['A', 'B', 'C']
 const brl = (v: number) => formatMoney(v, 'BRL')
 

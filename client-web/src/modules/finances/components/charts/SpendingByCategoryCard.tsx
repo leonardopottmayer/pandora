@@ -11,7 +11,7 @@ import { useCategoryColors, useCategoryNames } from '../../hooks/useCategories'
 import { formatMoney, formatMoneyCompact } from '../../lib/format'
 import type { AnalyticsFilter } from '../../models'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor } from './palette'
+import { colorsFor } from '@/components/charts/palette'
 
 interface Slice {
   id: string | null

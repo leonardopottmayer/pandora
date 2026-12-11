@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { usePositions } from '../../hooks/useInvestments'
 import { formatDate, formatMoney, formatMoneyCompact, formatMonthShort } from '../../lib/format'
 import { ChartCard, type ChartSpec } from './ChartCard'
-import { colorsFor, shortLegend } from './palette'
+import { colorsFor, shortLegend } from '@/components/charts/palette'
 
 /** Card 14: the open positions in a currency maturing in the 12 months starting in `today`'s month. Clicking one hands its id to the screen. */
 export function MaturitiesCard({ currency, today, onSelect }: { currency: string; today: string; onSelect?: (positionId: string) => void }) {

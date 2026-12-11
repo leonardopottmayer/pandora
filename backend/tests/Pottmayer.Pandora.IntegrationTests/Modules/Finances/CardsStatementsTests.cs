@@ -43,8 +43,9 @@ public sealed class CardsStatementsTests : IAsyncLifetime
             creditLimit = 1000m
         });
 
-        var a = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 100m, occurredOn = new DateOnly(2026, 12, 28), description = "A" });
-        var b = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 50m, occurredOn = new DateOnly(2026, 12, 29), description = "B" });
+        // The closing day itself already belongs to the next cycle.
+        var a = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 100m, occurredOn = new DateOnly(2026, 12, 27), description = "A" });
+        var b = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 50m, occurredOn = new DateOnly(2026, 12, 28), description = "B" });
 
         Assert.NotEqual(a.CardStatementId, b.CardStatementId);
 
@@ -240,6 +241,76 @@ public sealed class CardsStatementsTests : IAsyncLifetime
         // Second settle has nothing left to clear.
         var again = await _client.PostAsJsonAsync($"{Statements}/{tx.CardStatementId}/settle", new { });
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Empty_statement_closed_by_the_job_is_not_paid_and_can_reopen()
+    {
+        await AuthAsync("card-empty-close");
+        var card = await CreateCardAsync(new { name = "Card", closingDay = 11, dueDay = 18, currency = "BRL" });
+
+        // The job opens the cycle, then closes it as its closing day starts, with nothing billed yet.
+        await RunLifecycleAsync(new DateOnly(2026, 12, 1));
+        await RunLifecycleAsync(new DateOnly(2026, 12, 11));
+
+        var statements = (await _client.GetFromJsonAsync<ListEnvelope<CardStatementNode>>($"{Cards}/{card}/statements"))!.Data;
+        var december = Assert.Single(statements, s => s.ReferenceMonth == "2026-12");
+        Assert.Equal("closed", december.Status);
+
+        var reopen = await _client.PostAsync($"{Statements}/{december.Id}/reopen", null);
+        Assert.Equal(HttpStatusCode.OK, reopen.StatusCode);
+    }
+
+    [Fact]
+    public async Task Purchase_forced_onto_a_closed_statement_stays_there()
+    {
+        await AuthAsync("card-forced-closed");
+        var card = await CreateCardAsync(new { name = "Card", closingDay = 11, dueDay = 18, currency = "BRL" });
+        var first = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 10m, occurredOn = new DateOnly(2026, 12, 1), description = "First" });
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsync($"{Statements}/{first.CardStatementId}/close", null)).StatusCode);
+
+        // A purchase typed in after the closing, pointed at its statement explicitly.
+        var late = await CreateCardTxAsync(new
+        {
+            cardId = card, cardStatementId = first.CardStatementId, kind = "expense", amount = 30m,
+            occurredOn = new DateOnly(2026, 12, 5), description = "Late"
+        });
+
+        Assert.Equal(first.CardStatementId, late.CardStatementId);
+        var detail = await _client.GetFromJsonAsync<SingleEnvelope<StatementDetailNode>>($"{Statements}/{first.CardStatementId}");
+        Assert.Equal(40m, detail!.Data.Statement.TotalAmount);
+    }
+
+    [Fact]
+    public async Task Moving_a_purchase_updates_both_statement_totals()
+    {
+        await AuthAsync("card-move");
+        var card = await CreateCardAsync(new { name = "Card", closingDay = 11, dueDay = 18, currency = "BRL" });
+        var december = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 10m, occurredOn = new DateOnly(2026, 12, 1), description = "December" });
+        var wrong = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 25m, occurredOn = new DateOnly(2026, 6, 1), description = "Installment 7 of 12" });
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsync($"{Statements}/{december.CardStatementId}/close", null)).StatusCode);
+
+        var move = await _client.PostAsJsonAsync($"{Transactions}/{wrong.Id}/move-to-statement", new { statementId = december.CardStatementId });
+        Assert.Equal(HttpStatusCode.OK, move.StatusCode);
+        Assert.Equal(december.CardStatementId, (await move.Content.ReadFromJsonAsync<SingleEnvelope<TransactionNode>>())!.Data.CardStatementId);
+
+        var target = await _client.GetFromJsonAsync<SingleEnvelope<StatementDetailNode>>($"{Statements}/{december.CardStatementId}");
+        Assert.Equal(35m, target!.Data.Statement.TotalAmount);
+        var source = await _client.GetFromJsonAsync<SingleEnvelope<StatementDetailNode>>($"{Statements}/{wrong.CardStatementId}");
+        Assert.Equal(0m, source!.Data.Statement.TotalAmount);
+    }
+
+    [Fact]
+    public async Task Moving_a_purchase_to_another_cards_statement_is_rejected()
+    {
+        await AuthAsync("card-move-other");
+        var card = await CreateCardAsync(new { name = "Card", closingDay = 11, dueDay = 18, currency = "BRL" });
+        var other = await CreateCardAsync(new { name = "Other", closingDay = 11, dueDay = 18, currency = "BRL" });
+        var tx = await CreateCardTxAsync(new { cardId = card, kind = "expense", amount = 10m, occurredOn = new DateOnly(2026, 12, 1), description = "Mine" });
+        var foreign = await CreateCardTxAsync(new { cardId = other, kind = "expense", amount = 10m, occurredOn = new DateOnly(2026, 12, 1), description = "Other" });
+
+        var move = await _client.PostAsJsonAsync($"{Transactions}/{tx.Id}/move-to-statement", new { statementId = foreign.CardStatementId });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, move.StatusCode);
     }
 
     private Task AuthAsync(string username) =>

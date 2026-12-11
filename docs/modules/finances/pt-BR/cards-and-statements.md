@@ -89,11 +89,13 @@ A fatura é aggregate próprio (D8), uma por `(card_id, reference_month)`. Seu s
 open ──(closing_date atingida / job / fechamento manual)──▶ closed
 closed ──pagamento parcial──▶ partially-paid ──quitação total──▶ paid (terminal via pagamento)
 closed | partially-paid ──(vencida, resta saldo)──▶ overdue ──pagamento──▶ paid
-closed | partially-paid | overdue ──reopen──▶ (status recomputado)
+closed | partially-paid | overdue | paid sem nada pago ──reopen──▶ (status recomputado)
 ```
 
 `SyncAmounts(total, paid, today)` deriva o status nesta ordem:
-1. `remaining <= 0` → **paid** (seta `paid_at`).
+1. `remaining <= 0` → **paid** (seta `paid_at`), exceto uma fatura **vazia** (total e pago zerados)
+   até o vencimento: ela fica fechada/aberta, porque compras costumam ser lançadas depois do
+   fechamento e uma fatura paga não as aceitaria mais. Depois do vencimento ela vira paga.
 2. passou do `due_date` **e** fechada → **overdue** (seta `overdue_at`).
 3. fechada **e** `paid > 0` → **partially-paid**.
 4. fechada → **closed**.
@@ -104,12 +106,17 @@ closed | partially-paid | overdue ──reopen──▶ (status recomputado)
 ### Resolução de fatura (em qual fatura uma compra cai)
 
 `StatementResolver.Resolve(card, purchaseDate)`:
-- Se `purchaseDate.Day <= closing_day` → mês de referência é o mês da compra; senão o mês **seguinte**
-  (compra após o fechamento rola para a próxima fatura).
+- Se `purchaseDate.Day < closing_day` → mês de referência é o mês da compra; senão o mês **seguinte**.
+  O próprio dia de fechamento já é do ciclo seguinte, como os bancos cobram (Itaú: compra em 11/11
+  está na fatura que fecha em 11/12), e o job fecha a fatura no início desse dia.
 - `closing_date` = `closing_day` do mês de referência.
 - `due_date` = `due_day`; se `due_day <= closing_day`, o vencimento cai no mês **seguinte** ao de
   referência (senão no mesmo mês).
-- A fatura-alvo é criada sob demanda se ainda não existe; o usuário pode forçar outra fatura.
+- A fatura-alvo é criada sob demanda se ainda não existe. Quando a data aponta para uma fatura que
+  já não está aberta, a compra rola para a próxima.
+- O usuário pode forçar uma fatura (`cardStatementId` na criação, `suggestedStatementId` num item da
+  caixa de entrada). A escolha explícita é respeitada **mesmo com a fatura fechada ou paga**: é assim
+  que uma compra lançada atrasada (a fatura do banco digitada depois do fechamento) chega ao ciclo dela.
 
 ### Fechamento e reabertura
 
@@ -117,8 +124,8 @@ closed | partially-paid | overdue ──reopen──▶ (status recomputado)
   `overdue` após o vencimento (ver [Jobs e integração](jobs-and-integration.md)).
 - **Fechamento manual:** `POST /statements/{id}/close` — no-op se não estiver aberta.
 - **Reabertura:** `POST /statements/{id}/reopen` — reabre fatura fechada/parcialmente-paga/vencida
-  para novas compras, limpa `closed_at` e recomputa o status. No-op se ainda aberta ou já totalmente
-  paga.
+  para novas compras, limpa `closed_at` e recomputa o status. Recusada se ainda aberta ou paga por
+  pagamentos (anule-os antes); uma fatura "paga" só por não ter nada a pagar reabre.
 
 ## Pagar uma fatura
 
@@ -156,8 +163,16 @@ nomeada. Preserva o saldo restante preenchido e envia null nos opcionais vazios.
 ## Compras e estornos na fatura
 
 Uma **compra** de cartão é um `expense` (sinal de fatura +1) na fatura resolvida; um
-**estorno/crédito** é um `refund` (sinal de fatura −1) que reduz o total. Uma fatura `closed` rejeita
-novas compras (rolam para a próxima). O cache `total_amount` da fatura é recomputado
+**estorno/crédito** é um `refund` (sinal de fatura −1) que reduz o total. Uma compra posta pela data
+numa fatura que já não está aberta rola para a próxima; uma posta explicitamente fica onde foi posta.
+
+**Mover para outra fatura:** `POST /transactions/{id}/move-to-statement` (`{ statementId }`, MCP
+`finances_move_transaction_to_statement`) move uma compra ou estorno de cartão para outra fatura do
+mesmo cartão, qualquer que seja o status dela, e ajusta os dois totais. É a única troca de destino
+permitida no lugar: valor, data, parcelamento e vínculos com caixa de entrada/importação ficam.
+Lançamentos anulados e faturas de outro cartão são recusados. Auditoria:
+`transaction.moved-to-statement` com `{ fromStatementId, toStatementId }`. A tela da fatura oferece a
+ação no menu de cada lançamento. O cache `total_amount` da fatura é recomputado
 transacionalmente a cada mutação via `StatementAmountSync` e sempre é igual à soma das transações.
 Ver [Lançamentos](transactions.md) e [Parcelamento](installments.md).
 
@@ -194,6 +209,7 @@ texto completo preservado no atributo title.
 | POST | `/statements/{id}/settle` | Write-off sem caixa (onboarding) |
 | POST | `/statements/{id}/close` | Fechamento manual |
 | POST | `/statements/{id}/reopen` | Reabrir para novas compras |
+| POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão |
 | PUT | `/statements/{id}/tags` | Substituir conjunto de tags |
 
 ## Eventos de auditoria

@@ -13,4 +13,7 @@ public enum AssistantDomain
 
     /// <summary>Goals (G3). Not shared with the model yet: its results go only to the user.</summary>
     Goals,
+
+    /// <summary>Projects work items (J7). Not shared with the model: its results go only to the user.</summary>
+    Projects,
 }

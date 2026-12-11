@@ -1,0 +1,91 @@
+# Projetos
+
+[Índice da documentação](../README.md) · [English](README.md)
+
+Uma pasta para cada trabalho que planejamos e construímos: a spec, as decisões e qualquer material
+extra. A pasta de um projeto é o **registro do que foi decidido e feito naquele momento**, não a
+descrição de como o Pandora funciona hoje. Esse é o papel das docs estáveis ([módulos](../modules),
+[arquitetura](../architecture/pt-BR)), que todo projeto atualiza ao terminar. Um projeto de um ano atrás
+pode não bater mais com o código; as docs estáveis precisam bater.
+
+## Projetos
+
+Do mais antigo ao mais novo.
+
+| Início | Projeto | Status | Resumo |
+|---|---|---|---|
+| 2026-12-06 | [Onboarding de agentes no MCP: a tool de guia](2026-12-06-mcp-agent-onboarding/README.pt-BR.md) | concluído | Tool MCP `pandora_guide` com tópicos, e instruções do servidor apontando para ela. |
+| 2026-12-06 | [Exposição à internet](2026-12-06-internet-exposure/README.pt-BR.md) | pausado | Pandora acessível por HTTPS via Cloudflare Tunnel (fase 2 do homelab); necessário para o OAuth de agentes (P6). |
+| 2026-12-06 | [OData (P3)](2026-12-06-odata/README.pt-BR.md) | planejado | Todos os dados do usuário só leitura por OData em `/api/odata`, para Excel/Power BI e consultas livres; permissões de leitura existentes mais `identity.odata.read`. |
+| 2026-12-06 | [Quadros (Whiteboards)](2026-12-06-whiteboards/README.pt-BR.md) | planejado | Quadro branco nosso, do zero em Canvas 2D: formas, post-its, rich text, conectores, exportação; código → quadro na sintaxe de fluxograma do Mermaid; tools MCP. |
+| 2026-12-06 | [Módulo Projects](2026-12-06-projects-module/README.pt-BR.md) | concluído | Gerenciador de trabalho como o Azure Boards: projetos, tipos e workflows próprios, backlogs, sprints, boards com colunas aninhadas; J1–J6 e o Assistant da J7 construídos. |
+
+## Convenções
+
+### Nome da pasta
+
+`AAAA-MM-DD-<slug>`: o dia em que o projeto começou (quando a spec foi aberta) e um nome curto em
+kebab-case, por exemplo `2026-12-06-mcp-agent-onboarding`. A data mantém as pastas em ordem; dois
+projetos do mesmo dia se ordenam pelo slug.
+
+### Conteúdo
+
+```
+AAAA-MM-DD-<slug>/
+  README.md          resumo: leia primeiro
+  README.pt-BR.md    a tradução
+  spec.md            a spec completa: detalhes, etapas, aceite
+  spec.pt-BR.md      a tradução
+  adr/               só quando uma decisão merece registro próprio (só em inglês)
+    0001-<slug>.md
+  assets/            protótipos, prints, arquivos de exemplo
+```
+
+Só o `README.md` e a tradução são obrigatórios. Um projeto pequeno pode deixar tudo no README e
+dispensar o `spec.md`.
+
+### README.md: o resumo
+
+Curto o bastante para ler em um minuto. Ele condensa tudo o que o projeto fez, para ninguém precisar ler
+a spec para saber o que aconteceu:
+
+```markdown
+# <Título>
+
+[Projetos](../README.pt-BR.md) · [English](README.md)
+
+> **Status:** planejado | em andamento | pausado | concluído | abandonado, com datas (início, fim).
+
+## Objetivo
+Uma ou duas frases: o que o usuário ganha.
+
+## Decisões
+As poucas decisões que deram forma ao projeto, uma linha cada (com link para o ADR, se houver).
+
+## Etapas
+As etapas e o estado de cada uma (construída no commit/PR …, pulada, adiada).
+
+## Resultado
+Preenchido ao terminar: o que foi construído, o que ficou de fora e os links para as docs estáveis
+atualizadas.
+```
+
+### spec.md: os detalhes
+
+Tudo o que é preciso para construir: escopo e fora do escopo, comportamento, regras, dados, API, etapas
+com o que "pronto" significa em cada uma, e como é testado. É escrita antes do trabalho começar e fica
+como foi decidida; quando o plano muda durante o trabalho, a mudança vai para as decisões do README.
+
+### adr/: registros de decisão
+
+Só para uma decisão com alternativas reais sobre a qual alguém vai perguntar depois. Um arquivo cada,
+numerado dentro do projeto: contexto, as opções, a decisão e as consequências.
+
+### Quando um projeto termina
+
+1. As docs estáveis descrevem o novo comportamento: os arquivos de tópico do módulo (ou o plano de
+   produto), as docs de arquitetura, [o índice da documentação](../README.md) e o status do módulo.
+2. O README do projeto ganha o **Resultado**, o status e o link de cada doc estável alterada.
+3. A tabela de índice acima ganha o status e o resumo.
+
+Depois disso a pasta do projeto não é mais atualizada.
