@@ -1,3 +1,9 @@
+## [1.14.0](https://github.com/leonardopottmayer/pandora/compare/v1.13.0...v1.14.0) (2026-12-11)
+
+### Features
+
+* **finances:** accept XLSX, OFX, CSV and TXT attachments ([#120](https://github.com/leonardopottmayer/pandora/issues/120)) ([d019f63](https://github.com/leonardopottmayer/pandora/commit/d019f637897695914dc2c8a39f68f32fc9537f00))
+
 ## [1.13.0](https://github.com/leonardopottmayer/pandora/compare/v1.12.0...v1.13.0) (2026-12-11)
 
 ### Features
