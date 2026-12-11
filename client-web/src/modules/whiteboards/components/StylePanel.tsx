@@ -8,6 +8,8 @@ import {
   ArrowDownOutlined,
   ArrowUpOutlined,
   ColumnWidthOutlined,
+  NumberOutlined,
+  SwapOutlined,
   DeleteOutlined,
   GroupOutlined,
   LockOutlined,
@@ -18,6 +20,7 @@ import {
 } from '@ant-design/icons'
 import type { AlignWay, DistributeWay } from '../engine/arrange'
 import type { Rect } from '../engine/geometry'
+import { CODE_LANGUAGES } from '../engine/highlight'
 import { PALETTE_NAMES, boardColor } from '../lib/palette'
 
 export type ArrangeWay = AlignWay | DistributeWay
@@ -34,7 +37,7 @@ interface Props {
   hasGroup: boolean
   /** A locked selection shows only the unlock button. */
   locked: boolean
-  onStyle: (key: string, value: string | number) => void
+  onStyle: (key: string, value: string | number | boolean) => void
   onArrange: (way: ArrangeWay) => void
   onAction: (action: PanelAction) => void
 }
@@ -106,7 +109,7 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
     </div>
   )
 
-  const swatch = (key: 'fill' | 'stroke', label: string) => {
+  const swatch = (key: 'fill' | 'backFill' | 'stroke', label: string) => {
     const color = value(key, key === 'stroke' ? 'gray' : 'white')
     return (
       <Popover key={key} content={palette(key)} trigger="click" placement="bottom">
@@ -180,6 +183,7 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
       {locked ? lockButton : (
         <>
           {has('fill') && swatch('fill', t('whiteboards.style.fill'))}
+          {has('backFill') && swatch('backFill', t('whiteboards.style.backFill'))}
           {has('stroke') && swatch('stroke', t(has('routing') ? 'whiteboards.style.line' : 'whiteboards.style.stroke'))}
           {has('strokeWidth') && (
             <Tooltip title={t('whiteboards.style.width')}>
@@ -220,6 +224,40 @@ export function StylePanel({ rect, keys, values, isDark, count, hasGroup, locked
                 { value: 'right', icon: <AlignRightOutlined />, title: t('whiteboards.text.alignRight') },
               ]}
             />
+          )}
+          {has('language') && (
+            <Tooltip title={t('whiteboards.style.language')}>
+              <span>
+                <Select
+                  size="small"
+                  variant="borderless"
+                  showSearch={{ optionFilterProp: 'label' }}
+                  popupMatchSelectWidth={false}
+                  aria-label={t('whiteboards.style.language')}
+                  value={value('language', 'plaintext')}
+                  onChange={(v) => onStyle('language', v)}
+                  options={Object.entries(CODE_LANGUAGES).map(([v, label]) => ({ value: v, label: v === 'plaintext' ? t('whiteboards.style.plainText') : label }))}
+                />
+              </span>
+            </Tooltip>
+          )}
+          {has('lineNumbers') && (
+            <Tooltip title={t('whiteboards.style.lineNumbers')}>
+              <Button
+                type={values.lineNumbers ? 'primary' : 'text'}
+                size="small"
+                icon={<NumberOutlined />}
+                aria-label={t('whiteboards.style.lineNumbers')}
+                aria-pressed={!!values.lineNumbers}
+                onClick={() => onStyle('lineNumbers', !values.lineNumbers)}
+              />
+            </Tooltip>
+          )}
+          {has('codeTheme') && choice('codeTheme', t('whiteboards.style.codeTheme'), ['auto', 'dark'], 'codeThemes', 'auto')}
+          {has('flip') && (
+            <Tooltip title={t('whiteboards.style.flip')}>
+              <Button type="text" size="small" icon={<SwapOutlined />} aria-label={t('whiteboards.style.flip')} onClick={() => onStyle('flip', true)} />
+            </Tooltip>
           )}
           {has('valign') && choice('valign', t('whiteboards.style.valignLabel'), ['top', 'middle', 'bottom'], 'valign', 'middle')}
           {lockButton}

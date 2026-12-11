@@ -4997,6 +4997,8 @@
       }
     },
     "tools": {
+      "code": "Code",
+      "card": "Flip card",
       "pen": "Pen",
       "icon": "Icons and logos",
       "image": "Image",
@@ -5009,6 +5011,13 @@
       "moreShapes": "More shapes"
     },
     "style": {
+      "backFill": "Back",
+      "language": "Language",
+      "plainText": "Plain text",
+      "lineNumbers": "Line numbers",
+      "codeTheme": "Code colors",
+      "codeThemes": {"auto": "Follow the board", "dark": "Always dark"},
+      "flip": "Flip",
       "valignLabel": "Vertical alignment",
       "fill": "Fill",
       "stroke": "Border",

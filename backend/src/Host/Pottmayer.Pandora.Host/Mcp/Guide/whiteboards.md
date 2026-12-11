@@ -38,6 +38,8 @@ same format:
 | `icon` | yes, 64×64 usual | `icon` (pack key and item, as `lucide.cloud` or `simple-icons.github`), `text` (a label under it); style `stroke` (a general icon's color), `fill` (a logo's color), `fontSize`, `font`, `align` |
 | `image` | yes | `image` (the id of an image uploaded in the web app), `name` |
 | `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; style `stroke`, `strokeWidth` |
+| `code` | yes, its height follows its lines (30 + 20 per line + 12) | `code` (plain text, up to 20,000 characters), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml); style `lineNumbers` (true or false), `codeTheme` (auto: follows the board, dark) |
+| `card` | yes, 240×160 usual | a flip card: `text` (front), `back`, `flipped` (true shows the back); style `fill`, `backFill`, `fillOpacity`, `fontSize` (or auto), `font`, `align`, `valign` |
 
 `whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.

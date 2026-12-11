@@ -4997,6 +4997,8 @@
       }
     },
     "tools": {
+      "code": "Código",
+      "card": "Cartão de virar",
       "pen": "Caneta",
       "icon": "Ícones e logos",
       "image": "Imagem",
@@ -5009,6 +5011,13 @@
       "moreShapes": "Mais formas"
     },
     "style": {
+      "backFill": "Verso",
+      "language": "Linguagem",
+      "plainText": "Texto simples",
+      "lineNumbers": "Números de linha",
+      "codeTheme": "Cores do código",
+      "codeThemes": {"auto": "Como o quadro", "dark": "Sempre escuro"},
+      "flip": "Virar",
       "valignLabel": "Alinhamento vertical",
       "fill": "Preenchimento",
       "stroke": "Borda",

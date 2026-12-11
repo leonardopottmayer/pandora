@@ -1,6 +1,7 @@
 import type { Point, Rect } from './geometry'
 import type { EngineHost } from './host'
 import type { BoardItem, ItemData, RawItem } from './model'
+import { richText, type RichText } from './text'
 import type { Measure, TextLayoutCache } from './textLayout'
 
 /** What placing an item can read of the board. */
@@ -77,8 +78,12 @@ export interface ItemTypeDefinition {
   translate?(item: BoardItem, dx: number, dy: number): Partial<BoardItem>
   /** Its line, in board units, for a type drawn as one (a connector): the selection follows it and its ends get handles. */
   line?(item: BoardItem): Point[]
-  /** Where its text is kept, when not in `data.text` (a connector's `label`). */
-  textKey?: string
+  /** Where its text is kept, when not in `data.text`: a connector's `label`, a flipped card's `back`. */
+  textKey?: string | ((item: BoardItem) => string)
+  /** Its text is kept as a plain string (a code block's `code`), edited as rich text without marks. */
+  plainText?: boolean
+  /** The height it needs, for an `autoHeight` type not laid out as text (a code block's lines). */
+  fitHeight?(item: BoardItem): number
   /** The item as its text is laid out and edited: `data.text` and the text's style (a connector's label, small). */
   asText?(item: BoardItem): BoardItem
 }
@@ -98,6 +103,18 @@ export const stylesOf = (item: BoardItem): string[] => {
 
 /** Frames are drawn, hit and ordered under everything else. */
 export const layerOf = (item: BoardItem): number => (itemType(item.type).container === 'frame' ? 0 : 1)
+
+/** Where an item's text is kept. */
+export const textKeyOf = (item: BoardItem): string => {
+  const key = itemType(item.type).textKey
+  return typeof key === 'function' ? key(item) : (key ?? 'text')
+}
+
+/** An item's text as the editor takes it. */
+export const editedText = (item: BoardItem): RichText | undefined => {
+  const value = item.data[textKeyOf(item)]
+  return itemType(item.type).plainText ? richText(typeof value === 'string' ? value : '') : (value as RichText | undefined)
+}
 
 /** The item as its text is laid out: its type's view of it, or itself. */
 export const textItem = (item: BoardItem): BoardItem => itemType(item.type).asText?.(item) ?? item

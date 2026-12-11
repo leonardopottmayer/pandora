@@ -1,7 +1,7 @@
 import { corners, type Point, type Rect } from './geometry'
 import type { EngineHost } from './host'
 import type { BoardItem } from './model'
-import { itemType, type DrawEnv, type ImageSource } from './registry'
+import { itemType, textKeyOf, type DrawEnv, type ImageSource } from './registry'
 import type { ItemStore } from './store'
 import { TextLayoutCache, type Measure } from './textLayout'
 import { HANDLE_SPOTS, type Handle } from './transform'
@@ -222,7 +222,7 @@ export class Renderer {
   }
 
   private drawItem(item: BoardItem, env: DrawEnv) {
-    drawItem(item.id === this.editing ? { ...item, data: { ...item.data, [itemType(item.type).textKey ?? 'text']: [] } } : item, env)
+    drawItem(item.id === this.editing ? { ...item, data: { ...item.data, [textKeyOf(item)]: [] } } : item, env)
   }
 
   /** Dots every few board units, spaced so they stay at least 20 px apart, fading as they get dense. */

@@ -1,6 +1,7 @@
 import { registerBuiltins } from './builtins'
 import { exportRegion, type ExportSource } from './export/export'
 import { onIconSet } from './icons'
+import { onHighlighter } from './highlight'
 import { ImageCache } from './images'
 import { penItem, simplified, smoothed } from './items/pen'
 import { Minimap } from './minimap'
@@ -18,7 +19,8 @@ import { textHeight } from './items/text'
 import type { ConnectorEnd } from './items/connector/routing'
 import { isLocked, newId, parseDocument, type BoardDocument, type BoardItem, type ItemData, type RawItem } from './model'
 import { boardPicture } from './picture'
-import { itemType, savedItem, shapeOf, stylesOf, textItem, type ToolOptions } from './registry'
+import { itemType, savedItem, shapeOf, stylesOf, textItem, textKeyOf, type ToolOptions } from './registry'
+import { flipped, turning } from './items/card'
 import { HANDLE_SIZE, Renderer } from './renderer'
 import { ItemStore, byZ } from './store'
 import { richText, type RichText } from './text'
@@ -123,6 +125,7 @@ export class Engine {
     }
     // An icon pack arriving draws the icons that waited for it.
     this.cleanup.push(onIconSet(() => this.requestRender(true)))
+    this.cleanup.push(onHighlighter(() => this.requestRender(true)))
 
     container.tabIndex = 0
     container.style.outline = 'none'
@@ -216,10 +219,11 @@ export class Engine {
     const item = this.store.get(id)
     if (!item || isLocked(item)) return
     const type = itemType(item.type)
-    if (type.autoHeight && !text.length) return this.run(new RemoveItems([item]))
-    const key = type.textKey ?? 'text'
-    if (JSON.stringify(item.data[key] ?? []) === JSON.stringify(text)) return
-    const data: ItemData = { ...item.data, [key]: text.length || key === 'text' ? text : undefined }
+    if (type.autoHeight && !type.plainText && !text.length) return this.run(new RemoveItems([item]))
+    const key = textKeyOf(item)
+    const value = type.plainText ? plainText(text) : text
+    if (JSON.stringify(item.data[key] ?? []) === JSON.stringify(value)) return
+    const data: ItemData = { ...item.data, [key]: type.plainText || text.length || key === 'text' ? value : undefined }
     if (data[key] === undefined) delete data[key]
     this.run(new PatchItems(this.fitHeights([patchOf(item, { data })])))
   }
@@ -246,20 +250,37 @@ export class Engine {
     const items = this.styled()
     if (!items.length) return { keys: [], values: {} }
     const keys = items.reduce((common, item) => common.filter((k) => stylesOf(item).includes(k)), stylesOf(items[0]))
-    return { keys, values: { ...items[0].data.style, routing: items[0].data.routing } }
+    return { keys, values: { ...items[0].data.style, routing: items[0].data.routing, language: items[0].data.language } }
   }
 
-  /** Sets one style field on every styled item that takes it; `routing` goes to `data` and drops the bends. */
-  setSelectionStyle(key: string, value: string | number): void {
+  /**
+   * Sets one style field on every styled item that takes it; `routing` goes to `data` and drops the bends, `language`
+   * goes to `data`, and `flip` turns cards.
+   */
+  setSelectionStyle(key: string, value: string | number | boolean): void {
+    if (key === 'flip') return this.flipSelection()
     const patches = this.styled()
       .filter((item) => stylesOf(item).includes(key))
       .map((item) => {
+        if (key === 'language') return patchOf(item, { data: { ...item.data, language: value } })
         if (key !== 'routing') return patchOf(item, { data: { ...item.data, style: { ...item.data.style, [key]: value } } })
         const data: ItemData = { ...item.data, routing: value }
         delete data.waypoints
         return patchOf(item, { data })
       })
     if (patches.length) this.run(new PatchItems(this.fitHeights(patches)))
+  }
+
+  /** Turns the selected cards, drawing the turn until it ends. */
+  private flipSelection(): void {
+    const cards = this.styled().filter((item) => stylesOf(item).includes('flip'))
+    if (!cards.length) return
+    this.run(new PatchItems(cards.map((item) => patchOf(item, { data: flipped(item) }))))
+    const tick = () => {
+      this.requestRender(true)
+      if (turning()) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
   }
 
   /** Locks the selection, or unlocks it when any of it is locked. */
@@ -326,7 +347,7 @@ export class Engine {
     if (!q) return []
     return this.store
       .all()
-      .filter((item) => folded(plainText(item.data[itemType(item.type).textKey ?? 'text']) + '\n' + String(item.data.title ?? '')).includes(q))
+      .filter((item) => folded(plainText(item.data.code ?? item.data[textKeyOf(item)]) + '\n' + plainText(item.data.back) + '\n' + String(item.data.title ?? '')).includes(q))
       .map((item) => ({ item, box: this.store.box(item.id)! }))
       .sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
       .map(({ item }) => item.id)
@@ -1008,8 +1029,9 @@ export class Engine {
 
   /** The item with its height following its text, when its type wants that. */
   private fitHeight(item: BoardItem): BoardItem {
-    if (!itemType(item.type).autoHeight) return item
-    const h = textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
+    const type = itemType(item.type)
+    if (!type.autoHeight) return item
+    const h = type.fitHeight ? type.fitHeight(item) : textHeight(item, this.renderer.layout, this.renderer.measure, this.host.fontFamily)
     return h === item.h ? item : { ...item, h }
   }
 

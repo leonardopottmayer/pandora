@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be connector, frame, group, icon, image, pen, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, code, connector, frame, group, icon, image, pen, shape, sticky or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -147,5 +147,22 @@ public sealed class DocumentTests
     [InlineData("pen", """{"points":[0,0,1,2]}""", "numbers from 0 to 1")]
     [InlineData("pen", """{"points":[0,0,1,1],"style":{"fill":"red"}}""", "style has no field fill")]
     public void Icon_image_and_pen_data_are_checked(string type, string data, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("a", type, data))));
+
+    [Fact]
+    public void Code_blocks_and_cards_are_valid() =>
+        Assert.Null(Problem(Doc(
+            Box("c", "code", """{"code":"let x = 1\n","language":"typescript","style":{"lineNumbers":true,"codeTheme":"dark"}}"""),
+            Box("k", "card", """{"text":[],"back":[{"type":"paragraph","content":[{"text":"answer"}]}],"flipped":true,"style":{"fill":"white","backFill":"yellow","fontSize":"auto"}}"""))));
+
+    [Theory]
+    [InlineData("code", """{"language":"cobol"}""", "data.language must be")]
+    [InlineData("code", """{"code":1}""", "data.code must be a string")]
+    [InlineData("code", """{"style":{"lineNumbers":"yes"}}""", "style.lineNumbers must be true or false")]
+    [InlineData("code", """{"style":{"fill":"red"}}""", "style has no field fill")]
+    [InlineData("card", """{"flipped":"yes"}""", "data.flipped must be true or false")]
+    [InlineData("card", """{"back":[{"type":"heading","content":[]}]}""", "back: a block's type must be")]
+    [InlineData("card", """{"style":{"backFill":"plaid"}}""", "style.backFill must be a palette color")]
+    public void Code_and_card_data_are_checked(string type, string data, string expected) =>
         Assert.Contains(expected, Problem(Doc(Box("a", type, data))));
 }

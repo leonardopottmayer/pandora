@@ -13,7 +13,7 @@ public sealed class BoardItemTypes
     /// <summary>The types that ship with the module.</summary>
     public static IReadOnlyList<IBoardItemType> BuiltIn { get; } =
         [new StickyType(), new ShapeType(), new TextType(), new ConnectorType(), new FrameType(), new GroupType(),
-         new IconType(), new ImageType(), new PenType()];
+         new IconType(), new ImageType(), new PenType(), new CodeType(), new CardType()];
 
     public IBoardItemType? Find(string? name) => name is null ? null : _byName.GetValueOrDefault(name);
 

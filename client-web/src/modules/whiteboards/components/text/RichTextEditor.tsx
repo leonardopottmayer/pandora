@@ -15,6 +15,8 @@ interface Props {
   ink: string
   link: string
   resolve: (color: string) => string
+  /** Plain text (code): no formatting bar. */
+  plain?: boolean
   onAlign: (align: Align) => void
   onDone: (text: RichText) => void
 }
@@ -25,7 +27,9 @@ const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-cente
  * TipTap laid exactly over the item's text box (same font, line height, list indent and alignment as the canvas),
  * rotated with the item, with a formatting bar above it. Esc or a click outside ends the edit.
  */
-export function RichTextEditor({ frame, initial, align, ink, link, resolve, onAlign, onDone }: Props) {
+// ponytail: plain text still takes the editor's typing shortcuts ("- " starts a list, saved back as "- "); a plain
+// textarea if code blocks need them off.
+export function RichTextEditor({ frame, initial, align, ink, link, resolve, plain, onAlign, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(false)
   const [linkOpen, setLinkOpen] = useState(false)
@@ -67,7 +71,7 @@ export function RichTextEditor({ frame, initial, align, ink, link, resolve, onAl
   const { rect, rotation, zoom, text } = frame
   return (
     <>
-      {editor && <TextToolbar editor={editor} anchor={rect} align={align} linkOpen={linkOpen} onLinkOpen={setLinkOpen} resolve={resolve} onAlign={onAlign} />}
+      {editor && !plain && <TextToolbar editor={editor} anchor={rect} align={align} linkOpen={linkOpen} onLinkOpen={setLinkOpen} resolve={resolve} onAlign={onAlign} />}
       <div
         className="pointer-events-none absolute z-20"
         style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, transform: rotation ? `rotate(${rotation}deg)` : undefined }}

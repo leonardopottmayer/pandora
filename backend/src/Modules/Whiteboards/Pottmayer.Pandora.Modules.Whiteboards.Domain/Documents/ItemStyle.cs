@@ -28,6 +28,15 @@ public static class ItemStyle
     public static StyleField FillOpacity { get; } = new("fillOpacity",
         n => Json.IsNumber(n, out var v) && v >= MinFillOpacity && v <= 1, $"a number from {MinFillOpacity} to 1");
 
+    /// <summary>A flip card's back.</summary>
+    public static StyleField BackFill { get; } = new("backFill", n => BoardColors.IsColor(Json.AsString(n)), "a palette color or #rrggbb");
+
+    /// <summary>A code block's line numbers.</summary>
+    public static StyleField LineNumbers { get; } = new("lineNumbers", Json.IsBool, "true or false");
+
+    /// <summary>A code block's colors: <c>auto</c> follows the board's theme, <c>dark</c> is always dark.</summary>
+    public static StyleField CodeTheme { get; } = OneOf("codeTheme", ["auto", "dark"]);
+
     public static StyleField Stroke { get; } = new("stroke", n => BoardColors.IsColor(Json.AsString(n)), "a palette color or #rrggbb");
     public static StyleField StrokeWidth { get; } = OneOf("strokeWidth", Widths);
     public static StyleField Dash { get; } = OneOf("dash", Dashes);

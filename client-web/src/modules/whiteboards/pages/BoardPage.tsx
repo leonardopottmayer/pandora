@@ -9,7 +9,7 @@ import { Engine, type EditorFrame } from '../engine/Engine'
 import type { EngineHost, EngineState } from '../engine/host'
 import { inkOn, linkOn } from '../engine/items/drawText'
 import type { BoardItem } from '../engine/model'
-import { itemType } from '../engine/registry'
+import { editedText, itemType } from '../engine/registry'
 import type { RichText } from '../engine/text'
 import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
@@ -470,7 +470,8 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
         {editing && (
           <RichTextEditor
             frame={editing.frame}
-            initial={editing.item.data[itemType(editing.item.type).textKey ?? 'text'] as RichText | undefined}
+            initial={editedText(editing.item)}
+            plain={itemType(editing.item.type).plainText}
             align={editing.align}
             ink={inkOn(resolve, fillOf(editing.item))}
             link={linkOn(resolve, inkOn(resolve, fillOf(editing.item)))}

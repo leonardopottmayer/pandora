@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, BorderOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 import type { ToolName } from '../engine/host'
 import type { CatalogShape } from '../hooks/useShapeCatalog'
@@ -8,13 +8,15 @@ import { IconsPanel } from './IconsPanel'
 import { ShapeIcon } from './ShapeIcon'
 import { ShapesPanel } from './ShapesPanel'
 
-const TOOLS: { tool: ToolName; key: string; icon: React.ReactNode }[] = [
+const TOOLS: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'select', key: 'V', icon: <DragOutlined /> },
   { tool: 'sticky', key: 'N', icon: <FileTextOutlined /> },
   { tool: 'text', key: 'T', icon: <FontSizeOutlined /> },
   { tool: 'connector', key: 'C', icon: <NodeIndexOutlined /> },
   { tool: 'frame', key: 'F', icon: <BorderOutlined /> },
   { tool: 'pen', key: 'P', icon: <EditOutlined /> },
+  { tool: 'code', icon: <CodeOutlined /> },
+  { tool: 'card', icon: <CreditCardOutlined /> },
 ]
 
 interface Props {
@@ -43,7 +45,7 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages }:
       style={{ background: token.colorBgElevated, boxShadow: token.boxShadowSecondary }}
     >
       {TOOLS.map(({ tool: name, key, icon }) => {
-        const label = `${t(`whiteboards.tools.${name}`)} (${key})`
+        const label = key ? `${t(`whiteboards.tools.${name}`)} (${key})` : t(`whiteboards.tools.${name}`)
         return (
           <Tooltip key={name} title={label} placement="right">
             <Button type={tool === name ? 'primary' : 'text'} icon={icon} aria-label={label} aria-pressed={tool === name} onClick={() => onTool(name)} />
