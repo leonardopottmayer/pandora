@@ -4921,6 +4921,9 @@
       "rename": "Renomear modelo",
       "deleteConfirm": "Excluir este modelo? Os quadros feitos com ele continuam.",
       "ownHint": "Seus próprios modelos aparecem aqui: abra um quadro e salve-o como modelo.",
+      "search": "Buscar modelos",
+      "allPacks": "Todos os pacotes",
+      "noMatch": "Nenhum modelo encontrado.",
       "saveError": "Não foi possível salvar o modelo.",
       "deleteError": "Não foi possível excluir o modelo."
     },

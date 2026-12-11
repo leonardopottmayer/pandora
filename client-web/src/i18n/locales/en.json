@@ -4921,6 +4921,9 @@
       "rename": "Rename template",
       "deleteConfirm": "Delete this template? Boards made from it stay.",
       "ownHint": "Your own templates show here: open a board and save it as a template.",
+      "search": "Search templates",
+      "allPacks": "All packs",
+      "noMatch": "No template matches.",
       "saveError": "Could not save the template.",
       "deleteError": "Could not delete the template."
     },

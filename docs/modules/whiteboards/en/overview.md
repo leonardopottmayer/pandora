@@ -13,10 +13,12 @@
   with a box. `z` orders items; frames are drawn under swimlanes, and swimlanes under everything else. A type's own
   fields go in `data`; a field the backend does not know is refused, with an error that says which.
 - **Pack** — a set of shapes, icons and templates with a key (`basic`, `flowchart`, `lucide`…). Boards name pack
-  content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Twelve system packs
+  content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Seventeen system packs
   ship in the code and are synced at startup.
-- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (22 ship
-  with the system packs, one per diagram type: flowchart, BPMN, mind map, org chart, UML, database model…).
+- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (84 ship
+  with the system packs: one per diagram type, such as flowchart, BPMN, mind map, org chart, UML and database model,
+  plus workshop boards in five template-only packs: meetings and retrospectives, ideation, research and design, agile,
+  strategy).
 - **History** — earlier states of the document, each with why it was kept: `edit` (the web saved after ten minutes
   without a kept version), `agent` (before an agent's change, at most one a minute), `restore` (before a restore) or
   `named` (kept by hand, with a name). The 100 newest unnamed versions are kept, named ones always. A preview opens a
@@ -79,7 +81,7 @@ root's position and draws the branch lines; deleting a node takes its branch, in
 ## Screens
 
 - **Boards** (`/whiteboards`): the list with thumbnails, new board (empty, from a pack's template or from one of the
-  user's), rename, archive, delete.
+  user's; the gallery has a search and a pack filter), rename, archive, delete.
 - **Board** (`/whiteboards/:id`): the canvas with the toolbar on the left (select, sticky, text, shapes, connector,
   frame, pen, code, card, grid, swimlane, database table, icons, image), the style bar over the selection, and the top bar (undo,
   redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview, and a

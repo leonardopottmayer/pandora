@@ -25,6 +25,7 @@ Do mais antigo ao mais novo.
 | 2026-12-11 | [Quadros: gráficos](2026-12-11-whiteboards-charts/README.pt-BR.md) | concluído | Gráficos de coluna, barra, linha, área, pizza e rosca como um item desenhado a partir de números digitados ou colados. |
 | 2026-12-11 | [Quadros: paridade com o Miro](2026-12-11-whiteboards-miro-parity/README.pt-BR.md) | planejado | Tudo o que o Miro tem e os quadros não, em seis ondas: básico do quadro, templates, pacotes, registros com visões, formatos novos, importação. |
 | 2026-12-11 | [Quadros: básico do quadro (W1)](2026-12-11-whiteboards-canvas-basics/README.pt-BR.md) | concluído | Adição rápida, encaixe com guias, copiar/colar estilo, saltos de linha, fundo e vista inicial, links entre itens, modos da caneta. |
+| 2026-12-11 | [Quadros: templates de oficina (W2)](2026-12-11-whiteboards-workshop-templates/README.pt-BR.md) | concluído | 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa, ágil, estratégia); busca e filtro por pacote na galeria. |
 
 ## Convenções
 

@@ -14,9 +14,11 @@
   em `data`; um campo que o backend não conhece é recusado, com um erro dizendo qual.
 - **Pacote** — um conjunto de formas, ícones e templates com uma chave (`basic`, `flowchart`, `lucide`…). Os quadros
   citam o conteúdo do pacote pela chave (`flowchart:decision`, `lucide:monitor`), então uma mudança no pacote aparece
-  em todos os quadros. Doze pacotes do sistema vêm no código e são sincronizados na inicialização.
-- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (22 vêm
-  nos pacotes do sistema, um por tipo de diagrama: fluxograma, BPMN, mapa mental, organograma, UML, modelo de banco…).
+  em todos os quadros. Dezessete pacotes do sistema vêm no código e são sincronizados na inicialização.
+- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (84 vêm
+  nos pacotes do sistema: um por tipo de diagrama, como fluxograma, BPMN, mapa mental, organograma, UML e modelo de
+  banco, mais quadros de oficina em cinco pacotes só de templates: reuniões e retrospectivas, ideação, pesquisa e design,
+  ágil, estratégia).
 - **Histórico** — estados anteriores do documento, cada um com o motivo: `edit` (o web salvou depois de dez minutos
   sem versão guardada), `agent` (antes da alteração de um agente, no máximo uma por minuto), `restore` (antes de uma
   restauração) ou `named` (guardada à mão, com nome). As 100 versões sem nome mais novas ficam, as nomeadas sempre.
@@ -81,7 +83,7 @@ partir da raiz e desenha as linhas dos galhos; excluir um nó leva o galho, no w
 ## Telas
 
 - **Quadros** (`/whiteboards`): a lista com miniaturas, novo quadro (vazio, de um template de pacote ou de um do
-  usuário), renomear, arquivar, excluir.
+  usuário; a galeria tem busca e filtro por pacote), renomear, arquivar, excluir.
 - **Quadro** (`/whiteboards/:id`): o canvas com a barra de ferramentas à esquerda (seleção, post-it, texto, formas,
   conector, moldura, caneta, código, cartão, tabela, raias, tabela de banco, ícones, imagem), a barra de estilo sobre a seleção e a
   barra de cima (desfazer, refazer, apresentar, buscar, histórico, zoom, exportar). Painéis: formas por pacote, ícones

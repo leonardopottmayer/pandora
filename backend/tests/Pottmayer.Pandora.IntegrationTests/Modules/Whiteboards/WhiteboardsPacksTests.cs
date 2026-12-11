@@ -38,7 +38,7 @@ public sealed class WhiteboardsPacksTests : IAsyncLifetime
         await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, "wb-packs@example.com", "wb-packs");
 
         var packs = (await _client.GetFromJsonAsync<Envelope<List<PackNode>>>(Url))!.Data;
-        Assert.Equal(12, packs.Count);
+        Assert.Equal(17, packs.Count);
         Assert.All(packs, p => Assert.False(p.IsOwn));
 
         var uml = packs.Single(p => p.Key == "uml");

@@ -114,7 +114,7 @@ Os fluxos de IA, as imagens por IA e a prototipagem paga do Miro também ficam d
 | Onda | O quê | Por que antes |
 |---|---|---|
 | W1 ([feito](../2026-12-11-whiteboards-canvas-basics/README.pt-BR.md)) | Básico do quadro: adição rápida, encaixe e guias, tamanhos ao redimensionar, copiar/colar estilo, saltos de linha, fundo e visão inicial, links entre itens, borracha/laço da caneta | Todo diagrama fica mais rápido de desenhar; tudo P ou M |
-| W2 | Templates: os ~60 acima que não pedem item novo | O maior salto visível com menos código |
+| W2 ([feito](../2026-12-11-whiteboards-workshop-templates/README.pt-BR.md)) | Templates: os ~60 acima que não pedem item novo | O maior salto visível com menos código |
 | W3 | Pacotes: fluxograma/BPMN/UML completos, nuvem (AWS, Azure, GCP, Kubernetes), componentes de wireframe | Diagramas de arquitetura e de interface |
 | W4 | Registros com visões (tabela, kanban, timeline/Gantt, matriz) | O maior pedaço sozinho; transforma quadros em ferramenta de planejamento |
 | W5 | Slides, documento, mapa de jornada, mapa de histórias, adesivos, camadas | Formatos que se apoiam em W1–W4 |

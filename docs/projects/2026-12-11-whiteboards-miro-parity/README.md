@@ -113,7 +113,7 @@ AI images and paid prototyping are also out.
 | Wave | What | Why first |
 |---|---|---|
 | W1 ([done](../2026-12-11-whiteboards-canvas-basics/README.md)) | Canvas basics: quick add, snapping and guides, sizes while resizing, copy/paste style, line jumps, background and initial view, links between items, pen eraser/lasso | Every diagram gets faster to draw; all S or M |
-| W2 | Templates: the ~60 above that need no new item | Biggest visible jump for the least code |
+| W2 ([done](../2026-12-11-whiteboards-workshop-templates/README.md)) | Templates: the ~60 above that need no new item | Biggest visible jump for the least code |
 | W3 | Packs: full flowchart/BPMN/UML, cloud (AWS, Azure, GCP, Kubernetes), wireframe components | Architecture and UI diagrams |
 | W4 | Records with views (table, kanban, timeline/Gantt, matrix) | Largest single piece; turns boards into planning tools |
 | W5 | Slides, document, journey map, user story map, stickers, layers | Formats that build on W1–W4 |

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Button, Dropdown, Form, Input, Modal, Spin, Typography, theme } from 'antd'
+import { App, Button, Dropdown, Form, Input, Modal, Select, Spin, Typography, theme } from 'antd'
 import { AppstoreOutlined, EllipsisOutlined, FileOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
@@ -27,9 +27,21 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
   const [form] = Form.useForm<{ name: string }>()
   const [chosen, setChosen] = useState<UserTemplateDto | PackTemplateDto | null>(null)
   const [renaming, setRenaming] = useState<UserTemplateDto | null>(null)
+  const [search, setSearch] = useState('')
+  const [pack, setPack] = useState<string | null>(null)
   const { data: templates, isLoading } = useTemplates(open)
   const { data: packTemplates } = usePackTemplates(open)
   const rename = useRenameTemplate()
+  const term = search.trim().toLowerCase()
+  const matches = (name: string, packName = '') => !term || `${name} ${packName}`.toLowerCase().includes(term)
+  // A pack template's key is `pack.template`; the filter lists the packs that have one.
+  const packOf = (template: PackTemplateDto) => template.template.split('.')[0]
+  const packs = useMemo(
+    () => [...new Map((packTemplates ?? []).map((p) => [packOf(p), p.packName])).entries()].map(([value, label]) => ({ value, label })),
+    [packTemplates],
+  )
+  const shownPack = packTemplates?.filter((p) => (!pack || packOf(p) === pack) && matches(p.name, p.packName))
+  const shownOwn = pack ? [] : templates?.filter((p) => matches(p.name))
   const remove = useDeleteTemplate()
 
   function choose(template: UserTemplateDto | PackTemplateDto | null) {
@@ -109,19 +121,35 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
       onCancel={onClose}
       afterClose={() => {
         setChosen(null)
+        setSearch('')
+        setPack(null)
         form.resetFields()
       }}
       destroyOnHidden
     >
+      <div className="mb-3 flex gap-2">
+        <Input.Search allowClear placeholder={t('whiteboards.templates.search')} onChange={(e) => setSearch(e.target.value)} />
+        <Select
+          allowClear
+          className="w-56 shrink-0"
+          placeholder={t('whiteboards.templates.allPacks')}
+          options={packs}
+          value={pack}
+          onChange={(value) => setPack(value ?? null)}
+        />
+      </div>
       <div role="radiogroup" aria-label={t('whiteboards.templates.title')} className="mb-4 grid max-h-[50vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
         {heading(t('whiteboards.templates.system'))}
         {card('blank', chosen === null, () => choose(null), <FileOutlined />, t('whiteboards.templates.blank'))}
-        {packTemplates?.map((template) =>
+        {shownPack?.map((template) =>
           card(template.template, chosen === template, () => choose(template), <TemplatePreview template={template} />, template.name, undefined, template.packName),
         )}
-        {heading(t('whiteboards.templates.own'))}
+        {shownPack?.length === 0 && (
+          <Typography.Text type="secondary" className="col-span-full text-xs">{t('whiteboards.templates.noMatch')}</Typography.Text>
+        )}
+        {!pack && heading(t('whiteboards.templates.own'))}
         {isLoading && <Spin className="self-center" />}
-        {templates?.map((template) =>
+        {shownOwn?.map((template) =>
           card(
             template.id,
             chosen === template,
@@ -144,7 +172,7 @@ export function NewBoardModal({ open, saving, onSubmit, onClose }: Props) {
             </span>,
           ),
         )}
-        {templates?.length === 0 && (
+        {!pack && !term && templates?.length === 0 && (
           <Typography.Text type="secondary" className="col-span-full text-xs">{t('whiteboards.templates.ownHint')}</Typography.Text>
         )}
       </div>

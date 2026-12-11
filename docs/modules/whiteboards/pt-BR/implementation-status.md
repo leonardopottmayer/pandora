@@ -20,6 +20,7 @@ partes.
 | Diagramas de sequência | [Diagramas de sequência](../../../projects/2026-12-11-whiteboards-sequence-diagrams/README.pt-BR.md): o item `sequence` com barras de ativação, fragmentos e notas, o painel lateral, o template "Sequence diagram" do pacote `uml`. |
 | Gráficos | [Gráficos](../../../projects/2026-12-11-whiteboards-charts/README.pt-BR.md): o item `chart` (coluna, barra, linha, área, pizza, rosca), o painel de dados com colar de planilha, o template "Charts" do pacote `basic`. |
 | Básico do quadro | [Básico do quadro](../../../projects/2026-12-11-whiteboards-canvas-basics/README.pt-BR.md): adição rápida, encaixe com guias, copiar e colar estilo, saltos de linha, fundo e vista inicial, links entre itens, modos da caneta (marca-texto, borracha, laço). |
+| Templates de oficina | [Templates de oficina](../../../projects/2026-12-11-whiteboards-workshop-templates/README.pt-BR.md): 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa e design, ágil, estratégia); busca e filtro por pacote na galeria de novo quadro. |
 | Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 24 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
 
 ## Falta
