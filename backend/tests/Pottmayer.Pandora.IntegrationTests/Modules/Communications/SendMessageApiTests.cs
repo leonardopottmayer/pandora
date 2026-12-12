@@ -106,7 +106,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
         var uncertain = await SendAsync(client, mailbox, key);
         _provider.FailWith = null;
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, uncertain.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, uncertain.StatusCode);
         Assert.Contains(MailErrors.SendUncertain.Code, await uncertain.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.Conflict, (await SendAsync(client, mailbox, key)).StatusCode);
@@ -120,7 +120,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
         var key = Guid.NewGuid();
 
         _provider.FailWith = MailErrors.ProviderFailed("Recipient refused");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, key)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, key)).StatusCode);
         _provider.FailWith = null;
 
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, mailbox, key)).StatusCode);
@@ -170,7 +170,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
         var (client, mailbox) = await SignInAsync("bad");
 
         async Task Refused(params string[] to) =>
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, Guid.NewGuid(), to: to)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, Guid.NewGuid(), to: to)).StatusCode);
 
         await Refused();
         await Refused("not an address");
@@ -178,7 +178,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
         await Refused("ana@mail.test\r\nBcc: evil@mail.test");
         await Refused(Enumerable.Range(0, 101).Select(i => $"u{i}@mail.test").ToArray());
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, Guid.Empty)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, Guid.Empty)).StatusCode);
         Assert.Empty(_provider.Sent);
     }
 
@@ -189,7 +189,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
 
         var response = await SendAsync(client, mailbox, Guid.NewGuid(), file: ("big.bin", "application/octet-stream", new byte[(25 * 1024 * 1024) + 1]));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains(MailErrors.MessageTooLarge.Code, await response.Content.ReadAsStringAsync());
         Assert.Empty(_provider.Sent);
     }
@@ -269,7 +269,7 @@ public sealed class SendMessageApiTests : IAsyncLifetime
         Assert.Contains("Text of Question", draft.OriginalText);
         Assert.Empty(draft.Attachments);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.GetAsync($"{Base}/messages/{original.Id}/compose?mode=nonsense")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Base}/messages/{original.Id}/compose?mode=nonsense")).StatusCode);
     }
 
     private async Task<(HttpClient Client, Guid MailboxId)> SignInAsync(string name, string address = "me@titan.test")

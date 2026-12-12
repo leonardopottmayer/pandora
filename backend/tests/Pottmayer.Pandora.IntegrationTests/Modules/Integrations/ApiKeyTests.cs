@@ -83,7 +83,7 @@ public sealed class ApiKeyTests : IAsyncLifetime
         var response = await _client.PutAsJsonAsync(
             "/api/v1/integrations/no-such-provider/api-key", new { apiKey = "sk-secret-ABCD" });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class ApiKeyTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync("/api/v1/integrations/titan/api-key", new { apiKey = "sk-secret-ABCD" });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -103,6 +103,6 @@ public sealed class ApiKeyTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync(GeminiApiKeyUrl, new { apiKey = "   " });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

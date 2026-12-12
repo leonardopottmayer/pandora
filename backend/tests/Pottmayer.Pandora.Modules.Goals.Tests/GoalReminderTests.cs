@@ -61,6 +61,7 @@ public sealed class GoalReminderTests
         Assert.Equal(At(14), slot);
 
         goal.MarkReminded(slot!.Value);
+        Assert.Equal(TimeSpan.Zero, goal.LastRemindedAt!.Value.Offset); // stored as UTC for timestamptz
         Assert.Null(GoalProgress.DueReminder(goal, At(14, 11), SaoPaulo));
         Assert.Null(GoalProgress.DueReminder(Water(), At(14, 31), SaoPaulo));
     }

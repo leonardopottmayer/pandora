@@ -128,7 +128,7 @@ public sealed partial class Goal : AggregateRoot<Guid>
     }
 
     /// <summary>GO-17: records the slot a reminder went out for.</summary>
-    public void MarkReminded(DateTimeOffset slot) => LastRemindedAt = slot;
+    public void MarkReminded(DateTimeOffset slot) => LastRemindedAt = slot.ToUniversalTime();
 
     public void SetArchived(bool archived, TimeProvider timeProvider)
     {

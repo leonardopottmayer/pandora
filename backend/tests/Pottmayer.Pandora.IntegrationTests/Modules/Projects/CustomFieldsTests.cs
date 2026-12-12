@@ -47,7 +47,7 @@ public sealed class CustomFieldsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, set.StatusCode);
 
         // The required field must come with the item; the other starts from its default.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostItemAsync(taskType, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostItemAsync(taskType, null)).StatusCode);
         var created = await PostItemAsync(taskType, new Dictionary<Guid, object?> { [hours.Id] = 8 });
         Assert.True(created.IsSuccessStatusCode, await created.Content.ReadAsStringAsync());
         var item = (await created.Content.ReadFromJsonAsync<Envelope<ItemNode>>())!.Data;
@@ -55,7 +55,7 @@ public sealed class CustomFieldsTests : IAsyncLifetime
         Assert.Equal(8, item.Custom.GetProperty(hours.Id.ToString()).GetInt32());
 
         // Only the keys given change; null clears; out of range is refused.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await PutItemAsync(item, new Dictionary<Guid, object?> { [hours.Id] = 99 })).StatusCode);
         var updated = await PutItemAsync(item, new Dictionary<Guid, object?> { [outcome.Id] = null });
         Assert.True(updated.IsSuccessStatusCode, await updated.Content.ReadAsStringAsync());
@@ -85,11 +85,11 @@ public sealed class CustomFieldsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Conflict,
             (await _client.PostAsJsonAsync($"{Process}/fields", new { name = "outcome", type = "text", config = new { } })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Process}/fields", new { name = "Choice", type = "single-select", config = new { } })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Process}/fields", new { name = "Odd", type = "color", config = new { } })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Process}/types/{taskType}/fields",
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Process}/types/{taskType}/fields",
             new object[] { new { fieldId = outcome.Id, isRequired = false, defaultValue = "maybe" } })).StatusCode);
 
         var renamed = await _client.PutAsJsonAsync($"{Process}/fields/{outcome.Id}",

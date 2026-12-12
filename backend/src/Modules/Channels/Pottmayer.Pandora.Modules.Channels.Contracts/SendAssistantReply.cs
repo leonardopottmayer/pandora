@@ -9,6 +9,7 @@ namespace Pottmayer.Pandora.Modules.Channels.Contracts;
 /// caller names the user and the bot, never an address. <see cref="Buttons"/> (e.g. Confirm / Cancel)
 /// come back as <see cref="InboundInteractionReceived"/>, exactly like a notification's. Broker-ready POCO.
 /// </summary>
+[IntegrationEventName("channels.send-assistant-reply")]
 public sealed record SendAssistantReply(
     Guid EventId,
     DateTimeOffset OccurredAt,

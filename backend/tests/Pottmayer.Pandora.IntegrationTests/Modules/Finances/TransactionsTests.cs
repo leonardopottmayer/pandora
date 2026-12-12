@@ -55,7 +55,7 @@ public sealed class TransactionsTests : IAsyncLifetime
         var fund = await CreateAccountAsync(new { name = "Fund", type = "investment", currency = "BRL", displayOrder = 1 });
 
         var rejected = await PostTxAsync(new { accountId = checking, kind = "yield", amount = 5m, occurredOn = Today, description = "Yield" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, rejected);
+        Assert.Equal(HttpStatusCode.BadRequest, rejected);
 
         var ok = await PostTxAsync(new { accountId = fund, kind = "yield", amount = 5m, occurredOn = Today, description = "Yield" });
         Assert.Equal(HttpStatusCode.OK, ok);
@@ -131,7 +131,7 @@ public sealed class TransactionsTests : IAsyncLifetime
             occurredOn = Today,
             description = "Buy USD"
         });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

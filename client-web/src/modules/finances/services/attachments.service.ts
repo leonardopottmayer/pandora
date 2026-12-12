@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type { AttachmentDto, AttachmentKind, AttachmentOwner } from '../models'
 
@@ -5,7 +7,7 @@ const BASE = '/api/v1.0/finances/attachments'
 
 export async function listAttachments(owner: AttachmentOwner): Promise<AttachmentDto[]> {
   const { data } = await apiClient.get<AttachmentDto[]>(BASE, { params: owner })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function uploadAttachment(
@@ -22,13 +24,13 @@ export async function uploadAttachment(
   const { data } = await apiClient.post<AttachmentDto>(BASE, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Files a queued attachment under one transaction, suggestion or statement. */
 export async function assignAttachment(id: string, owner: AttachmentOwner): Promise<AttachmentDto> {
   const { data } = await apiClient.post<AttachmentDto>(`${BASE}/${id}/assign`, owner)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function deleteAttachment(id: string): Promise<void> {

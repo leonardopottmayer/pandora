@@ -8,7 +8,7 @@ namespace Pottmayer.Pandora.Host.OpenApi;
 
 /// <summary>
 /// Per operation: the module as tag, a stable operationId, the schemes that reach it and the rate
-/// limiter's 429. The <c>HttpErrorResponse</c> schema is registered by Tars' <c>AddTarsEnvelopeErrors()</c>.
+/// limiter's 429. The <c>HttpProblem</c> schema is registered by Tars' <c>AddTarsEnvelopeErrors()</c>.
 /// </summary>
 internal sealed class PandoraOperationTransformer : IOpenApiOperationTransformer
 {
@@ -52,7 +52,7 @@ internal sealed class PandoraOperationTransformer : IOpenApiOperationTransformer
             Description = "Too Many Requests",
             Content = new Dictionary<string, OpenApiMediaType>
             {
-                ["application/json"] = new() { Schema = new OpenApiSchemaReference("HttpErrorResponse", document) },
+                ["application/problem+json"] = new() { Schema = new OpenApiSchemaReference("HttpProblem", document) },
             },
         });
 

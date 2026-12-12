@@ -39,7 +39,7 @@ Itens criados:
 3. `Dockerfile` do client-web (build Vite -> nginx servindo estático + proxy `/api`).
 4. `docker-compose.yml`: backend + frontend (+ mailhog no staging), conectando no Postgres compartilhado do tier pela rede externa; variáveis lidas de um `.env`.
 5. `ForwardedHeaders` + `HttpsRedirection` condicional no `Program.cs` (necessário para rodar atrás de proxy — já prepara para a fase 2).
-6. `.env.<ambiente>` (não commitado) com os secrets: senha do Postgres, `Jwt:SigningKey`, `Mfa:EncryptionKey`. Cópia guardada no Bitwarden.
+6. `.env.<ambiente>` (não commitado) com os secrets: senha do Postgres, a chave ES256 do JWT (`JWT_KEY_ID` + `JWT_PRIVATE_KEY`), `Mfa:EncryptionKey`. Cópia guardada no Bitwarden.
 
 Nesta fase, `Cors:AllowedOrigins`, `ActivationUrlTemplate` e `PasswordResetUrlTemplate` podem usar o IP local ou ficar sem configuração de URL pública ainda. E-mail pode continuar apontando para Mailhog (captura local) enquanto não há URL definitiva.
 

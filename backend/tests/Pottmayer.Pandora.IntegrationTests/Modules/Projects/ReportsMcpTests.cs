@@ -49,10 +49,10 @@ public sealed class ReportsMcpTests(PandoraWebApplicationFactory factory) : IAsy
         // Burndown: both items are in the sprint today, the closed one is completed.
         var rest = await DataAsync($"{Url}/RPT/reports/burndown?iterationId={sprintId}");
         var mcp = await CallAsync(client, "projects_get_burndown", new() { ["key"] = "RPT", ["iterationId"] = sprintId });
-        Assert.Equal(rest.ToString(), mcp.ToString());
+        Assert.Equal(JsonNumbers.Normalized(rest), JsonNumbers.Normalized(mcp));
         // Today in the caller's zone is the last day with numbers.
         var day = rest.GetProperty("days").EnumerateArray().Last(d => d.GetProperty("scope").ValueKind != JsonValueKind.Null);
-        Assert.Equal((8m, 3m, 5m), (day.GetProperty("scope").GetDecimal(), day.GetProperty("completed").GetDecimal(), day.GetProperty("remaining").GetDecimal()));
+        Assert.Equal((8m, 3m, 5m), (day.GetProperty("scope").Dec(), day.GetProperty("completed").Dec(), day.GetProperty("remaining").Dec()));
         Assert.Equal(JsonValueKind.Null, rest.GetProperty("days").EnumerateArray().Last().GetProperty("scope").ValueKind);
 
         // A query chart over the sprint's items, by state.
@@ -62,14 +62,14 @@ public sealed class ReportsMcpTests(PandoraWebApplicationFactory factory) : IAsy
         });
         var restChart = await PostAsync($"{Url}/RPT/reports/query-chart",
             new { chart = "bar", text = "iteration = @current-sprint", groupBy = "state", aggregate = "sum:storyPoints" });
-        Assert.Equal(restChart.ToString(), chart.ToString());
+        Assert.Equal(JsonNumbers.Normalized(restChart), JsonNumbers.Normalized(chart));
         Assert.Equal(8m, chart.GetProperty("total").GetDecimal());
         Assert.Equal(2, chart.GetProperty("series").GetArrayLength());
 
         // Closing the sprint moves the open item out; velocity counts what was completed.
         await CallAsync(client, "projects_close_sprint", new() { ["key"] = "RPT", ["iterationId"] = sprintId });
         var velocity = await CallAsync(client, "projects_get_velocity", new() { ["key"] = "RPT" });
-        Assert.Equal((await DataAsync($"{Url}/RPT/reports/velocity")).ToString(), velocity.ToString());
+        Assert.Equal(JsonNumbers.Normalized(await DataAsync($"{Url}/RPT/reports/velocity")), JsonNumbers.Normalized(velocity));
         Assert.Equal(3m, Assert.Single(velocity.GetProperty("sprints").EnumerateArray()).GetProperty("completed").GetDecimal());
 
         var flow = await CallAsync(client, "projects_get_cumulative_flow", new() { ["key"] = "RPT" });
@@ -83,8 +83,8 @@ public sealed class ReportsMcpTests(PandoraWebApplicationFactory factory) : IAsy
         Assert.Equal(2, trend.GetProperty("weeks").EnumerateArray().Sum(w => w.GetProperty("opened").GetInt32()));
 
         // Errors are 422 over REST and tool errors through MCP.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _user.GetAsync($"{Url}/RPT/reports/velocity?metric=weight")).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _user.GetAsync($"{Url}/RPT/reports/burndown")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _user.GetAsync($"{Url}/RPT/reports/velocity?metric=weight")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _user.GetAsync($"{Url}/RPT/reports/burndown")).StatusCode);
         Assert.True((await client.CallToolAsync("projects_run_query_chart", new Dictionary<string, object?>
         {
             ["key"] = "RPT", ["chart"] = "radar", ["text"] = "type = Bug",

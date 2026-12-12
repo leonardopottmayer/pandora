@@ -68,7 +68,7 @@ public sealed class ApiKeysTests : IAsyncLifetime
 
         var response = await _user.PostAsJsonAsync(KeysUrl, NewKey(permissions: ["goals.goals.read"]));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Identity.ApiKeyPermissionNotHeld", await response.Content.ReadAsStringAsync());
     }
 

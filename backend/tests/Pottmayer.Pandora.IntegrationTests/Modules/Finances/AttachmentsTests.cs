@@ -102,11 +102,11 @@ public sealed class AttachmentsTests : IAsyncLifetime
         var account = await CreateAccountAsync();
         var tx = await CreateTransactionAsync(account);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await UploadAsync("PK"u8.ToArray(), "x.zip", "application/zip", "receipt", transactionId: tx)).status);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await UploadAsync(Png, "x.png", "image/png", "selfie", transactionId: tx)).status);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await UploadAsync(Png, "x.png", "image/png", "receipt", transactionId: tx, pendingTransactionId: Guid.NewGuid())).status);
         Assert.Equal(HttpStatusCode.NotFound,
             (await UploadAsync(Png, "x.png", "image/png", "receipt", transactionId: Guid.NewGuid())).status);
@@ -135,7 +135,7 @@ public sealed class AttachmentsTests : IAsyncLifetime
         foreach (var name in new[] { "fatura.xlsx", "extrato.csv" })
             Assert.Equal(HttpStatusCode.OK,
                 (await UploadAsync("x"u8.ToArray(), name, "application/octet-stream", "invoice", transactionId: tx)).status);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await UploadAsync("x"u8.ToArray(), "page.html", "text/html", "other", transactionId: tx)).status);
     }
 

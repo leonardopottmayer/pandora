@@ -13,6 +13,7 @@ namespace Pottmayer.Pandora.Modules.Channels.Contracts;
 /// </param>
 /// <param name="MediaFileName">The file's name when the sender's app gave one (documents do; photos do not).</param>
 /// <param name="MediaSizeBytes">The media's size when known, so a subscriber can refuse it before downloading.</param>
+[IntegrationEventName("channels.inbound-message-received")]
 public sealed record InboundMessageReceived(
     Guid EventId,
     DateTimeOffset OccurredAt,

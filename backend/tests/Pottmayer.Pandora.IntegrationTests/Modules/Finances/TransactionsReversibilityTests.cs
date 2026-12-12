@@ -291,7 +291,7 @@ public sealed class TransactionsReversibilityTests : IAsyncLifetime
         var first = await CreatePurchaseAsync(card, amount: 300m, installments: 3, description: "Sofa");
 
         var reverse = await _client.PostAsync($"{Transactions}/{first.Id}/reverse", null);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, reverse.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, reverse.StatusCode);
     }
 
     [Fact]

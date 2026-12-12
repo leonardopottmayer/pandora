@@ -13,6 +13,7 @@ namespace Pottmayer.Pandora.Modules.Channels.Contracts;
 /// Security notifications (identity.*) do not use it: they are mandatory and keep the fact->template
 /// subscriber path.
 /// </remarks>
+[IntegrationEventName("channels.notify-user-requested")]
 public sealed record NotifyUserRequested(
     Guid EventId,
     DateTimeOffset OccurredAt,

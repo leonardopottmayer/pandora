@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type {
   CardStatementDetailDto,
@@ -10,7 +12,7 @@ const BASE = '/api/v1.0/finances/statements'
 
 export async function getStatement(id: string): Promise<CardStatementDetailDto> {
   const { data } = await apiClient.get<CardStatementDetailDto>(`${BASE}/${id}`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function payStatement(
@@ -18,22 +20,22 @@ export async function payStatement(
   body: PayStatementRequest,
 ): Promise<CardStatementDto> {
   const { data } = await apiClient.post<CardStatementDto>(`${BASE}/${id}/pay`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function settleStatement(id: string): Promise<CardStatementDto> {
   const { data } = await apiClient.post<CardStatementDto>(`${BASE}/${id}/settle`, {})
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function closeStatement(id: string): Promise<CardStatementDto> {
   const { data } = await apiClient.post<CardStatementDto>(`${BASE}/${id}/close`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function reopenStatement(id: string): Promise<CardStatementDto> {
   const { data } = await apiClient.post<CardStatementDto>(`${BASE}/${id}/reopen`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function setStatementTags(id: string, body: SetEntityTagsRequest): Promise<void> {

@@ -89,7 +89,7 @@ public sealed class DevicesTests : IAsyncLifetime
 
         var badPlatform = await _user.PostAsJsonAsync(DevicesUrl, new { name = "PC", platform = "amiga", form = "desktop" });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, badPlatform.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, badPlatform.StatusCode);
     }
 
     [Fact]

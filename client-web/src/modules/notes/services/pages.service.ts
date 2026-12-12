@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type {
   BacklinkDto,
@@ -29,12 +31,12 @@ export async function createPageFromTemplate(body: { templateId: string; title: 
 
 export async function listPageVersions(id: string, before?: number): Promise<PageVersionSummaryDto[]> {
   const { data } = await apiClient.get<PageVersionSummaryDto[]>(`${BASE}/${id}/versions`, { params: { before } })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function getPageVersion(id: string, number: number): Promise<PageVersionDto> {
   const { data } = await apiClient.get<PageVersionDto>(`${BASE}/${id}/versions/${number}`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function restorePageVersion(id: string, number: number, expectedVersion: number): Promise<PageDto> {

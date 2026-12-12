@@ -115,3 +115,8 @@ export interface AddEntryRequest {
   value: number | null
   note: string | null
 }
+
+/** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
+  'amount', 'quickValues', 'target', 'targetMax', 'value',
+])

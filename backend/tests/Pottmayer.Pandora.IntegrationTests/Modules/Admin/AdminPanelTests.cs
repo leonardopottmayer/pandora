@@ -84,7 +84,7 @@ public sealed class AdminPanelTests : IAsyncLifetime
         var memberId = await AuthenticateMemberWithMfaAsync();
 
         var invalid = await _boss.PostAsJsonAsync($"{Admin}/roles", new { name = "Auditor", patterns = new[] { "admin.nothing.*" } });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
 
         var created = await _boss.PostAsJsonAsync($"{Admin}/roles", new { name = "Auditor", patterns = new[] { "admin.audit.read" } });
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);

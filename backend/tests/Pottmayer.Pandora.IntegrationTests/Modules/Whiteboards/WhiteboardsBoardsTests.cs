@@ -60,10 +60,10 @@ public sealed class WhiteboardsBoardsTests : IAsyncLifetime
         var board = await CreateAsync("Plan");
 
         var bad = await SaveAsync(board.Id, """{"version":1,"items":[{"id":"a","type":"kanban","z":1,"data":{}}]}""", board.Version);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
         Assert.Contains("type must be", await bad.Content.ReadAsStringAsync());
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Url, new { name = " " })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Url, new { name = " " })).StatusCode);
     }
 
     [Fact]

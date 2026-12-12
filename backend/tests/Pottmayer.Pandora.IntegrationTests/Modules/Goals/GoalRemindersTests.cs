@@ -65,6 +65,23 @@ public sealed class GoalRemindersTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_reminder_for_a_user_behind_utc_is_stored_as_utc()
+    {
+        // Npgsql only writes UTC instants to timestamptz: the slot, built in the user's zone, must be saved as UTC.
+        await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, "goal-saopaulo@example.com", "goal-saopaulo");
+        var preferences = await _client.PutAsJsonAsync("/api/v1/identity/preferences", new
+        {
+            theme = "dark", language = "pt-BR", timeZone = "America/Sao_Paulo", weekStartsOn = "monday", palette = "default",
+        });
+        Assert.Equal(HttpStatusCode.OK, preferences.StatusCode);
+        var (_, _, time) = await DueTimeAsync(TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo"));
+        await PostAsync(Goals, Water(time));
+
+        Assert.Equal(1, await SweepAsync());
+        Assert.Equal(0, await SweepAsync());
+    }
+
+    [Fact]
     public async Task A_reminder_button_logs_its_value_on_today()
     {
         await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, "goal-tap@example.com", "goal-tap");
@@ -78,7 +95,7 @@ public sealed class GoalRemindersTests : IAsyncLifetime
                 CancellationToken.None);
 
         var entries = await GetArrayAsync($"{Goals}/entries?from={today}&to={today}&goalId={Id(water)}");
-        Assert.Equal(250m, Assert.Single(entries)!["value"]!.GetValue<decimal>());
+        Assert.Equal(250m, Assert.Single(entries)!["value"]!.Dec());
     }
 
     [Fact]
@@ -109,10 +126,10 @@ public sealed class GoalRemindersTests : IAsyncLifetime
     };
 
     /// <summary>The user's zone, today and a time two minutes ago there ("00:00" right after midnight).</summary>
-    private async Task<(TimeZoneInfo Zone, string Today, string Time)> DueTimeAsync()
+    private async Task<(TimeZoneInfo Zone, string Today, string Time)> DueTimeAsync(TimeZoneInfo? userZone = null)
     {
         using var scope = _factory.Services.CreateScope();
-        var zone = scope.ServiceProvider.GetRequiredService<IEffectiveTimeZoneResolver>().ResolveDefault();
+        var zone = userZone ?? scope.ServiceProvider.GetRequiredService<IEffectiveTimeZoneResolver>().ResolveDefault();
         var local = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, zone).DateTime;
         var due = local.TimeOfDay < TimeSpan.FromMinutes(2) ? local.Date : local.AddMinutes(-2);
         return (zone, local.ToString("yyyy-MM-dd"), due.ToString("HH:mm"));

@@ -17,7 +17,8 @@ Tars already abstracts the transport. `IIntegrationEventBus` is implemented by
 `OutboxIntegrationEventBus` (`Pottmayer.Tars.Messaging.EntityFrameworkCore`): publishing writes a row
 in the producer's own transaction, and a relay per producing database drains it to the in-process
 handlers in a fresh DI scope. Routing happens by the logical `IntegrationEventName`, not by the .NET
-type. See [tars/docs/messaging](../../../../tars/docs/messaging/overview.md) for the mechanism itself
+type. Every event declares it explicitly, `area.event-name` (`identity.mfa-enabled`); Tars refuses to
+start otherwise. See [tars/docs/messaging](../../../../tars/docs/messaging/overview.md) for the mechanism itself
 and [tars/docs/messaging/outbox.md](../../../../tars/docs/messaging/outbox.md) for the outbox; the
 wiring for Pandora specifically is in
 [`OutboxRegistration.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/OutboxRegistration.cs).

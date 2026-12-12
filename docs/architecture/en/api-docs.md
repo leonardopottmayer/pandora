@@ -71,15 +71,19 @@ does not promise a key works there.
 
 ### 5.3 Responses
 
-Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `traceId`); errors use
-`HttpErrorResponse` (`success`, `errorCode`, `errorMessage`, `fieldErrors`, `traceId`).
+Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `traceId`), turned on with
+`Tars:Web:Http:UseEnvelope`; errors are RFC 9457 Problem Details, `HttpProblem` (`type`, `title`,
+`status`, `detail`, `code`, `errors` with a JSON Pointer per field, `traceId`), as
+`application/problem+json`. Validation answers 400 and a business rule 422. Bodies follow the Tars JSON
+conventions (`AddTarsJsonConventions`): a `decimal` or a `long` is a string (`"149.90"`), so no digit is
+lost. The MCP tools keep writing them as JSON numbers, which is what an agent reads best.
 
 - **Success**, per action: `[ProducesEnvelope<TDto>]`, where `TDto` is the result type of the command
   or query the action sends. It is a `ProducesResponseTypeAttribute` for `HttpResponse<TDto>` with
   status 200, so ApiExplorer (and any generator) sees it with no extra wiring.
 - **Errors**, by an operation transformer, not per action: every status code the registered
   `IHttpErrorMapper` produces (`400`, `401`, `403`, `404`, `409`, `422`, `500` with the default mapper)
-  on every operation, all with `HttpErrorResponse`. A custom mapper changes the list by itself. Pandora
+  on every operation, all with `HttpProblem`. A custom mapper changes the list by itself. Pandora
   adds `429` (its rate limiter, not Tars) with its own small transformer. Listing an error an action
   never returns is harmless; missing one is what the reference must avoid.
 
@@ -88,7 +92,7 @@ Success bodies use the Tars envelope `HttpResponse<T>` (`success`, `data`, `trac
 | Piece | Package | Why there |
 |---|---|---|
 | `ProducesEnvelopeAttribute<T>` | `Pottmayer.Tars.Web.Http.AspNetCore` (next to `ToActionResult`) | Only needs MVC; any Tars app that returns the envelope uses it |
-| `AddTarsEnvelopeErrors()` on `OpenApiOptions` (the error transformer and the `HttpErrorResponse` schema) | new `Pottmayer.Tars.Web.Http.OpenApi` | Depends on `Microsoft.AspNetCore.OpenApi`, which apps without OpenAPI should not pull |
+| `AddTarsEnvelopeErrors()` on `OpenApiOptions` (the error transformer and the `HttpProblem` schema) | new `Pottmayer.Tars.Web.Http.OpenApi` | Depends on `Microsoft.AspNetCore.OpenApi`, which apps without OpenAPI should not pull |
 - Actions that do not return the envelope declare their real response by hand; the script lists them
   instead of guessing. File downloads (attachments, media, thumbnails) declare
   `[ProducesResponseType<Stream>(200, "application/octet-stream")]`, the Assistant's event streams

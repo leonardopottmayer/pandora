@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import { fetchAllPages } from './transactions.service'
 import type { AuditEventDto } from '../models'
@@ -24,7 +26,7 @@ export async function listAuditTimeline(
       take: params.take,
     },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Every event matching an entity or correlation, across all API pages. */

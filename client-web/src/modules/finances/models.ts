@@ -1015,3 +1015,13 @@ export interface LinkTransactionToRecurrenceResult {
   /** The scheduled date it took the place of. */
   skippedOccurrenceOn: string | null
 }
+
+/** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
+  'accounts', 'amount', 'availableLimit', 'average', 'averageCost', 'balances', 'committed', 'contributed',
+  'cost', 'costBasis', 'costs', 'creditLimit', 'current', 'currentValue', 'earned', 'end',
+  'expected', 'expense', 'fxRate', 'grossAmount', 'income', 'indexPercent', 'investedAmount', 'investments',
+  'netAmount', 'netWorth', 'paidAmount', 'positionsValue', 'posted', 'previous', 'projected', 'quantity',
+  'realized', 'realizedResult', 'redeemed', 'remainingAmount', 'sizeBytes', 'spent', 'spentPrevious', 'splitFactor',
+  'spreadRate', 'taxWithheld', 'today', 'total', 'totalAmount', 'unitPrice', 'value',
+])

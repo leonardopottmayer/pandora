@@ -46,7 +46,7 @@ public sealed class WhiteboardsHistoryTests : IAsyncLifetime
 
         var named = await ReadAsync<Entry>(await _client.PostAsJsonAsync($"{Url}/{board.Id}/versions", new { name = "  Two stickies " }));
         Assert.Equal(("named", "Two stickies", 2), (named.Source, named.Name, named.ItemCount));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/{board.Id}/versions", new { name = " " })).StatusCode);
 
         (await _client.PatchAsJsonAsync($"{Url}/{board.Id}/versions/{first.Number}", new { name = "Empty" })).EnsureSuccessStatusCode();
@@ -73,7 +73,7 @@ public sealed class WhiteboardsHistoryTests : IAsyncLifetime
         var board = await CreateAsync();
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/{board.Id}/picture")).StatusCode);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutPictureAsync(board.Id, Png(3000, 100))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutPictureAsync(board.Id, Png(3000, 100))).StatusCode);
         (await PutPictureAsync(board.Id, Png(400, 300, 1))).EnsureSuccessStatusCode();
         (await PutPictureAsync(board.Id, Png(400, 300, 2))).EnsureSuccessStatusCode();
 

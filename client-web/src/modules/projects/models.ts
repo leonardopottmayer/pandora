@@ -795,3 +795,10 @@ export interface RoadmapDto {
   dependencies: { fromItemId: string; toItemId: string }[]
   releases: { id: string; name: string; targetDate: string | null; state: ReleaseState }[]
 }
+
+/** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). `value` is left out: a query group's value is text. Query charts add it (reports.service). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
+  'average', 'capacityHours', 'committed', 'completed', 'completedWork', 'hoursPerDay', 'ideal', 'originalWork',
+  'p50', 'p85', 'p95', 'remaining', 'remainingWork', 'scope', 'sizeBytes', 'storyPoints',
+  'sums', 'total', 'totalCapacityHours', 'totalRemainingWork', 'totalStoryPoints',
+])

@@ -31,7 +31,7 @@ public sealed class WhiteboardsFoldersTests(PandoraWebApplicationFactory factory
 
         // Not into itself or below itself.
         var cycle = await _client.PutAsJsonAsync($"{Url}/folders/{work.Id}/parent", new { parentId = client.Id });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, cycle.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, cycle.StatusCode);
 
         var other = await PostAsync<Board>($"{Url}/boards", new { name = "Loose" });
         Assert.Null(other.FolderId);

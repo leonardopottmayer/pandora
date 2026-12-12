@@ -118,7 +118,7 @@ public static class QueryRunner
             [.. compiled.Columns.Select(c => new QueryColumnDto(c.Id, c.Label))],
             [.. ordered.Take(MaxRows).Select(r => new QueryRowDto(
                 r.Item.Id, r.Key, r.Item.ParentId, matched.Contains(r),
-                compiled.Columns.ToDictionary(c => c.Id, c => Display(c, r))))],
+                compiled.Columns.ToDictionary(c => c.Id, c => WireValue(Display(c, r)))))],
             groups, ordered.Count, ordered.Count > MaxRows);
     }
 
@@ -133,6 +133,12 @@ public static class QueryRunner
         decimal d => d.ToString("0.############", CultureInfo.InvariantCulture),
         _ => Convert.ToString(display, CultureInfo.InvariantCulture),
     };
+
+    /// <summary>
+    /// A row cell as the client reads it. The cells hold numbers and text side by side, so a number stays a JSON
+    /// number instead of the decimal string the JSON conventions write, which the client could not tell from text.
+    /// </summary>
+    private static object? WireValue(object? display) => display is decimal d ? (double)d : display;
 
     /// <summary>What a field sorts by: the shown value (a select's labels), else the stored one.</summary>
     private static object? Sortable(QueryField field, QueryRow row) => field.Display is { } display ? display(row) : field.Value(row);

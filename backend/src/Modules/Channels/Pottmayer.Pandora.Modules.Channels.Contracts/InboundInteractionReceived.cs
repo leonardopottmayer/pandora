@@ -7,6 +7,7 @@ namespace Pottmayer.Pandora.Modules.Channels.Contracts;
 /// checked the owner, validity and single use, and hands the tap back to the module that declared the
 /// button — routed by <c>inbound.interaction.{ownerModule}.{action}</c>, so only that module wakes.
 /// </summary>
+[IntegrationEventName("channels.inbound-interaction-received")]
 public sealed record InboundInteractionReceived(
     Guid EventId,
     DateTimeOffset OccurredAt,

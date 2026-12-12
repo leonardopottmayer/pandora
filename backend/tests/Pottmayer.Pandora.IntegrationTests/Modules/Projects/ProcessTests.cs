@@ -73,9 +73,9 @@ public sealed class ProcessTests : IAsyncLifetime
         Assert.Equal(8, item.Custom.GetProperty(timebox.Id.ToString()).GetInt32());
 
         // New → Closed is not a transition; Research → Closed is, with one of its reasons.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutItemAsync(item, Id("Closed"), null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutItemAsync(item, Id("Closed"), null)).StatusCode);
         item = await ReadAsync<ItemNode>(await PutItemAsync(item, Id("Research"), null));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PutItemAsync(item, Id("Closed"), "Bored")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PutItemAsync(item, Id("Closed"), "Bored")).StatusCode);
         var closing = await _client.PutAsJsonAsync($"{Url}/items/{item.Key}", new
         {
             version = item.Version, itemTypeId = item.ItemTypeId, parentId = item.ParentId, stateId = Id("Closed"), title = item.Title,
@@ -105,7 +105,7 @@ public sealed class ProcessTests : IAsyncLifetime
         // Resolved is the only state of its category, and it has an item.
         Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync($"{typeUrl}/states/{Id("Resolved")}?moveTo={Id("Active")}")).StatusCode);
         var withFixed = await SendAsync<TypeNode>(HttpMethod.Post, $"{typeUrl}/states", new { name = "Fixed", color = "#13C2C2", category = "resolved" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.DeleteAsync($"{typeUrl}/states/{Id("Resolved")}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.DeleteAsync($"{typeUrl}/states/{Id("Resolved")}")).StatusCode);
 
         var after = await ReadAsync<TypeNode>(await _client.DeleteAsync($"{typeUrl}/states/{Id("Resolved")}?moveTo={withFixed.States.Single(s => s.Name == "Fixed").Id}"));
 
@@ -128,7 +128,7 @@ public sealed class ProcessTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync($"{Url}/PAN/process/types/{epic.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync($"{Url}/PAN/process/levels/{epic.BacklogLevelId}")).StatusCode);
         var task = detail.Levels.Single(l => l.Kind == "task");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.DeleteAsync($"{Url}/PAN/process/levels/{task.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.DeleteAsync($"{Url}/PAN/process/levels/{task.Id}")).StatusCode);
 
         // A new portfolio level lands right above the requirement level, and goes away while unused.
         var initiatives = await SendAsync<LevelNode>(HttpMethod.Post, $"{Url}/PAN/process/levels", new { name = "Initiatives" });

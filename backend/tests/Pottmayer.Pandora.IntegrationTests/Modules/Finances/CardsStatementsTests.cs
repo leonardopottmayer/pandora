@@ -310,7 +310,7 @@ public sealed class CardsStatementsTests : IAsyncLifetime
         var foreign = await CreateCardTxAsync(new { cardId = other, kind = "expense", amount = 10m, occurredOn = new DateOnly(2026, 12, 1), description = "Other" });
 
         var move = await _client.PostAsJsonAsync($"{Transactions}/{tx.Id}/move-to-statement", new { statementId = foreign.CardStatementId });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, move.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, move.StatusCode);
     }
 
     private Task AuthAsync(string username) =>

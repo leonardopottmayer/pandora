@@ -16,7 +16,8 @@
 O Tars já abstrai o transporte. `IIntegrationEventBus` é implementado por `OutboxIntegrationEventBus`
 (`Pottmayer.Tars.Messaging.EntityFrameworkCore`): publicar grava uma linha na própria transação do
 produtor, e um relay por banco produtor drena para os handlers in-process num escopo de DI novo. O
-roteamento é feito pelo `IntegrationEventName` lógico, não pelo tipo .NET. Ver
+roteamento é feito pelo `IntegrationEventName` lógico, não pelo tipo .NET. Todo evento o declara
+explicitamente, `area.nome-do-evento` (`identity.mfa-enabled`); sem isso o Tars não sobe. Ver
 [tars/docs/messaging](../../../../tars/docs/messaging/overview.md) para o mecanismo em si e
 [tars/docs/messaging/outbox.md](../../../../tars/docs/messaging/outbox.md) para o outbox; a fiação
 específica do Pandora está em

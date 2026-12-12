@@ -14,7 +14,7 @@ namespace Pottmayer.Pandora.IntegrationTests.Modules.Outbox;
 public sealed class OutboxTransactionalDeliveryTests : IAsyncLifetime
 {
     private const string SignUpUrl = "/api/v1/identity/auth/signup";
-    private const string ActivationEventType = "account-activation-requested";
+    private const string ActivationEventType = "identity.account-activation-requested";
 
     private readonly PandoraWebApplicationFactory _factory;
     private readonly HttpClient _client;

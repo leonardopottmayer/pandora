@@ -62,6 +62,7 @@ using Pottmayer.Tars.Core.Localization.DI;
 using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
+using Pottmayer.Tars.Web.Http.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -130,6 +131,14 @@ builder.Services.AddTarsLocalization();
 builder.Services.AddPandoraLocalization();
 builder.Services.AddFinancesLocalization();
 builder.Services.AddTarsProblemDetails();
+// Successes keep the { success, data } envelope the clients read; errors are Problem Details (RFC 9457).
+builder.AddTarsWebHttpOptions();
+builder.AddTarsWebHttpAspNetCoreOptions();
+builder.Services.AddTarsDefaultWrapDecisionService();
+builder.Services.AddTarsResponseWrapperResultFilter();
+builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
+// Decimals and longs as strings, enums in kebab-case (Tars spec/json.md).
+builder.Services.AddTarsJsonConventions();
 
 // Rate limiting: every /api request, the auth endpoints and the Assistant (see RateLimitingRegistration).
 builder.Services.AddPandoraRateLimiting();
