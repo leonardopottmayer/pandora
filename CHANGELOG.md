@@ -1,3 +1,9 @@
+## [1.16.0](https://github.com/leonardopottmayer/pandora/compare/v1.15.0...v1.16.0) (2026-12-12)
+
+### Features
+
+* **whiteboards:** rebuild the whiteboards module ([#124](https://github.com/leonardopottmayer/pandora/issues/124)) ([6e453f6](https://github.com/leonardopottmayer/pandora/commit/6e453f633d1f5a713e31b8a61d3e1df76ebe735f))
+
 ## [1.15.0](https://github.com/leonardopottmayer/pandora/compare/v1.14.0...v1.15.0) (2026-12-11)
 
 ### Features
