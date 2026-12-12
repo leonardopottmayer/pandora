@@ -3,6 +3,8 @@ using System.Text.Json;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.EditBoardItems;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.ImportDiagramToBoard;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Importing;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
@@ -40,4 +42,12 @@ public sealed class BoardItemTools(ISender sender, IUserContextAccessor<UserData
     [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
     public async Task<BoardItemsEditedDto> DeleteAsync(Guid boardId, string[] ids, CancellationToken ct = default) =>
         (await sender.Send(new EditBoardItemsCommand(new EditBoardItemsInput(UserId, boardId, BoardItemsEdit.Delete, JsonSerializer.Serialize(ids))), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_import_diagram", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Draws a diagram on a whiteboard from Mermaid code (flowchart/graph, sequenceDiagram, classDiagram, erDiagram) or a draw.io file's XML, laid out automatically. The items land with their top-left at x, y, or right of what the board holds when left out. Returns the new ids and warnings for what was left out." + Undo)]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
+    public async Task<DiagramAddedDto> ImportAsync(
+        Guid boardId, [Description("mermaid or drawio.")] DiagramFormat format, [Description("The Mermaid code or draw.io XML, up to 500 KB.")] string source,
+        double? x = null, double? y = null, CancellationToken ct = default) =>
+        (await sender.Send(new ImportDiagramToBoardCommand(new ImportDiagramToBoardInput(UserId, boardId, format, source, x, y)), ct)).Unwrap();
 }

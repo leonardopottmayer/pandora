@@ -118,4 +118,4 @@ Os fluxos de IA, as imagens por IA e a prototipagem paga do Miro também ficam d
 | W3 ([feito](../2026-12-11-whiteboards-packs/README.pt-BR.md)) | Pacotes: fluxograma/BPMN/UML completos, nuvem (AWS, Azure, GCP, Kubernetes), componentes de wireframe | Diagramas de arquitetura e de interface |
 | W4 ([feito](../2026-12-11-whiteboards-records/README.pt-BR.md)) | Registros com visões (tabela, kanban, timeline/Gantt, matriz) | O maior pedaço sozinho; transforma quadros em ferramenta de planejamento |
 | W5 ([feito](../2026-12-11-whiteboards-formats/README.pt-BR.md)) | Slides, documento, mapa de jornada, mapa de histórias, adesivos, camadas | Formatos que se apoiam em W1–W4 |
-| W6 | Importar Mermaid e draw.io, diagrama a partir de texto | Código e arquivos entrando |
+| W6 ([feito](../2026-12-11-whiteboards-import/README.pt-BR.md)) | Importar Mermaid e draw.io (diagrama a partir de texto livre ficou de fora) | Código e arquivos entrando |

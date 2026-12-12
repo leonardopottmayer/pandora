@@ -73,6 +73,41 @@ public sealed class WhiteboardsMcpTests(PandoraWebApplicationFactory factory) : 
         Assert.Contains("## Item types", ((TextContentBlock)guide.Content[0]).Text);
     }
 
+    [Fact]
+    public async Task An_agent_imports_a_diagram_right_of_what_the_board_holds_and_the_web_gets_items_to_place()
+    {
+        var client = await ConnectAsync();
+        var boardId = (await CallAsync(client, "whiteboards_create_board", new() { ["name"] = "Import" })).GetProperty("id").GetGuid();
+        await CallAsync(client, "whiteboards_add_items", new()
+        {
+            ["boardId"] = boardId, ["items"] = Json("""[{"type":"sticky","x":0,"y":0,"w":200,"h":200,"data":{"text":"Here"}}]"""),
+        });
+
+        var added = await CallAsync(client, "whiteboards_import_diagram", new()
+        {
+            ["boardId"] = boardId, ["format"] = "mermaid", ["source"] = "flowchart LR\n  A[Order] --> B{Paid?}\n  click A href",
+        });
+        Assert.Equal(3, added.GetProperty("ids").GetArrayLength());
+        Assert.Contains("click", added.GetProperty("warnings")[0].GetString());
+        var items = (await CallAsync(client, "whiteboards_get_board", new() { ["id"] = boardId })).GetProperty("document").GetProperty("items");
+        Assert.All(items.EnumerateArray().Where(i => i.GetProperty("type").GetString() == "shape"), i => Assert.True(i.GetProperty("x").GetDouble() >= 400));
+
+        var bad = await client.CallToolAsync("whiteboards_import_diagram", new Dictionary<string, object?>
+        {
+            ["boardId"] = boardId, ["format"] = "mermaid", ["source"] = "gantt\n title x",
+        });
+        Assert.True(bad.IsError);
+        Assert.Contains("gantt diagrams are not imported", ((TextContentBlock)bad.Content[0]).Text);
+
+        // The web's import changes no board: it gets the items to place itself.
+        var web = await _user.PostAsJsonAsync("/api/v1.0/whiteboards/import", new { format = "mermaid", source = "erDiagram\n  A ||--o{ B : has" });
+        web.EnsureSuccessStatusCode();
+        var data = (await web.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data");
+        Assert.Equal(3, data.GetProperty("items").GetArrayLength());
+        var refused = await _user.PostAsJsonAsync("/api/v1.0/whiteboards/import", new { format = "drawio", source = "<html/>" });
+        Assert.Equal(System.Net.HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+    }
+
     private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
     private static async Task<JsonElement> CallAsync(McpClient client, string tool, Dictionary<string, object?> args)

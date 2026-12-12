@@ -20,6 +20,11 @@ public static class BoardErrors
         Error.Validation("Whiteboards.InvalidEdit", $"The edit cannot apply: {problem}.",
             new Dictionary<string, object?> { ["problem"] = problem });
 
+    /// <summary>Mermaid code or a draw.io file that cannot become items; <paramref name="problem"/> says why.</summary>
+    public static Error ImportFailed(string problem) =>
+        Error.Validation("Whiteboards.ImportFailed", $"The diagram cannot be imported: {problem}.",
+            new Dictionary<string, object?> { ["problem"] = problem });
+
     public static Error VersionConflict =>
         Error.Conflict("Whiteboards.VersionConflict", "The board changed somewhere else; reload it and try again.");
 

@@ -95,6 +95,9 @@ one's usual size in its data: use it for `w` and `h`.
   removes one (`"parent": null` takes it out of a frame). `data` and `data.style` merge key by key.
 - `whiteboards_delete_items`: ids. Frames and groups take what they hold, a tree node its branch; connectors attached to
   anything removed go too, and so do groups left empty.
+- `whiteboards_import_diagram`: Mermaid (`flowchart`/`graph`, `sequenceDiagram`, `classDiagram`, `erDiagram`) or a
+  draw.io file's XML, laid out for you and added at `x`, `y` (default: right of what the board holds). Prefer it to
+  placing many items by hand for flowcharts, sequence, class and ER diagrams; `warnings` lists what was left out.
 - Before an agent's change the board's state is kept as a version with source `agent` (at most one a
   minute): `whiteboards_restore_version` takes changes back. A save from the web made at the same time
   wins; the tool retries once on the new state.

@@ -5472,6 +5472,17 @@
       "start": "Apresentar (Ctrl+Enter)",
       "noFrames": "Adicione molduras para apresentá-las, uma por slide."
     },
+    "import": {
+      "title": "Importar diagrama",
+      "import": "Importar",
+      "pickFile": "Escolher arquivo .drawio",
+      "mermaidHint": "Fluxograma (flowchart/graph), sequenceDiagram, classDiagram e erDiagram. Organizado automaticamente; até 500 KB.",
+      "drawioHint": "Cada página vira uma moldura, lado a lado. Imagens e formas sem equivalente ficam de fora.",
+      "warnings_one": "Importado; {{count}} item ficou de fora:",
+      "warnings_other": "Importado; {{count}} itens ficaram de fora:",
+      "tooBig": "O arquivo passa de 500 KB.",
+      "error": "Não foi possível importar o diagrama."
+    },
     "export": {
       "title": "Exportar",
       "export": "Exportar",

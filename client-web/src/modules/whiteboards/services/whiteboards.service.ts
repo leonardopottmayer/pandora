@@ -149,3 +149,11 @@ export async function loadImage(id: string, size: 'preview' | 'original'): Promi
   const { data } = await apiClient.get<Blob>(`${IMAGES}/${id}${size === 'preview' ? '/preview' : ''}`, { responseType: 'blob' })
   return createImageBitmap(data)
 }
+
+export type DiagramFormat = 'mermaid' | 'drawio'
+
+/** Mermaid code or a draw.io file as board items placed from (0, 0), with what was left out; no board changes. */
+export async function importDiagram(format: DiagramFormat, source: string): Promise<{ items: Record<string, unknown>[]; warnings: string[] }> {
+  const { data } = await apiClient.post<{ items: Record<string, unknown>[]; warnings: string[] }>('/api/v1.0/whiteboards/import', { format, source })
+  return data
+}

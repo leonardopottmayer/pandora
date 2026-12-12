@@ -112,7 +112,8 @@ root's position and draws the branch lines; deleting a node takes its branch, in
   redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview, and a
   database table's or reference's details (columns, keys, checks, indexes, the board's dialect; pairs and actions).
   Present mode walks the frames in order; export saves PNG, SVG or PDF. `?` lists the shortcuts. The more menu holds
-  the board settings (background, line jumps, the view it opens at).
+  the board settings (background, line jumps, the view it opens at) and **Import diagram**: Mermaid code (flowchart,
+  sequence, class, ER) or a .drawio file, laid out and dropped in the middle of the view as one undo step.
 - **Drawing aids:** one selected sticky, shape or text shows a dot outside each side; a click adds a connected copy
   there (quick add), a drag draws a connector. Moving snaps to the edges and centers of the items in view, with red
   guides (Alt moves freely). Ctrl+Alt+C and Ctrl+Alt+V copy and paste a style. An item's link (an address, or a frame

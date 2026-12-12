@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Importing;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Services;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.SystemPacks;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
@@ -28,6 +29,7 @@ public static class ApplicationDI
         services.AddSingleton(new BoardItemTypes(BoardItemTypes.BuiltIn));
         services.AddScoped<SystemPackSync>();
         services.AddScoped<BoardDocumentEditor>();
+        services.AddSingleton<DiagramImport>();
 
         return services;
     }

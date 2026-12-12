@@ -117,7 +117,7 @@ AI images and paid prototyping are also out.
 | W3 ([done](../2026-12-11-whiteboards-packs/README.md)) | Packs: full flowchart/BPMN/UML, cloud (AWS, Azure, GCP, Kubernetes), wireframe components | Architecture and UI diagrams |
 | W4 ([done](../2026-12-11-whiteboards-records/README.md)) | Records with views (table, kanban, timeline/Gantt, matrix) | Largest single piece; turns boards into planning tools |
 | W5 ([done](../2026-12-11-whiteboards-formats/README.md)) | Slides, document, journey map, user story map, stickers, layers | Formats that build on W1–W4 |
-| W6 | Mermaid and draw.io import, diagram from text | Code and files in |
+| W6 ([done](../2026-12-11-whiteboards-import/README.md)) | Mermaid and draw.io import (diagram from free text left out) | Code and files in |
 
 ## Appendix: collected on 2026-12-11
 

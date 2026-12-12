@@ -13,10 +13,10 @@ de nenhum outro módulo, e o motor do web não importa nada do app.
 |---|---|
 | Abstractions | Nome do módulo, schema, feature flag e permissões. |
 | Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardVersion`, `BoardPicture`, `BoardImage`, `UserTemplate`, `Pack`, `PackItem`, `PackGrant`); `Documents/`, funções estáticas sobre o documento como `JsonObject`: `BoardDocument` lê e valida, `BoardEdits` adiciona, altera e exclui itens, `BoardSettings`, `BoardTrees`, `RichText`, `ItemStyle`, `BoardColors`, e `Types/` com um `IBoardItemType` por tipo de item, listados em `BoardItemTypes.BuiltIn`. |
-| Application | Commands e queries; `Services/BoardDocumentEditor` (o ciclo ler, alterar, validar e salvar das tools de itens do MCP); `SystemPacks/` (os doze arquivos de pacote embutidos e o `SystemPackSync`). |
+| Application | Commands e queries; `Services/BoardDocumentEditor` (o ciclo ler, alterar, validar e salvar das tools de itens do MCP); `SystemPacks/` (os arquivos de pacote embutidos e o `SystemPackSync`); `Importing/` (`DiagramImport`: um importador por tipo de diagrama Mermaid e um para o draw.io, `GraphLayout` sobre o layout em camadas do MSAGL, saída validada com `BoardDocument.Parse`). |
 | Infrastructure | `SystemPackSyncService`, o job de inicialização que sincroniza os pacotes do sistema. |
 | Persistence | Mapeamentos EF Core e repositórios; arquivos (imagens, fotos) pelo `IFileStorage` do próprio módulo, em `wbd006_file_blob`. |
-| Presentation | `WhiteboardsController`, `BoardImagesController`, `TemplatesController`, `PacksController`; tools MCP em `Mcp/` (`BoardTools`, `BoardItemTools`). O tópico do guia fica no Host (`Mcp/Guide/whiteboards.md`). |
+| Presentation | `WhiteboardsController`, `BoardImagesController`, `TemplatesController`, `PacksController`, `ImportController`; tools MCP em `Mcp/` (`BoardTools`, `BoardItemTools`). O tópico do guia fica no Host (`Mcp/Guide/whiteboards.md`). |
 
 - **O documento é JSON de ponta a ponta.** O backend nunca mapeia itens para classes: percorre uma árvore `JsonNode`,
   e cada tipo de item valida o próprio `data` (`Check`) e o que pode contê-lo (`CheckParent`).

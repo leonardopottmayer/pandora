@@ -22,6 +22,7 @@ Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild`
 | Packs (W3) | [Packs](../../../projects/2026-12-11-whiteboards-packs/README.md): 47 shapes added to flowchart, BPMN and UML; a `wireframe` pack (25 controls, 2 screens); cloud icon packs `aws`, `azure`, `gcp`, `kubernetes` (1,487 icons, a Cloud tab in the icons panel, one architecture template each). |
 | Records (W4) | [Records](../../../projects/2026-12-11-whiteboards-records/README.md): the `records` item with table, kanban, timeline and 2×2 matrix views, drags on the board, a side panel with paste from a spreadsheet; task tracker and roadmap templates in `agile`, a priority matrix in `strategy`. |
 | Formats (W5) | [Formats](../../../projects/2026-12-11-whiteboards-formats/README.md): layers, Twemoji stickers, the `doc`, `slide`, `journey` and `storymap` items with their side panels and drags; speaker notes in present mode; a `presentations` pack (5 decks); the journey and story map templates moved to the new items. |
+| Import (W6) | [Import](../../../projects/2026-12-11-whiteboards-import/README.md): Mermaid flowchart, sequence, class and ER diagrams and draw.io files become board items, laid out with MSAGL; a dialog in the board menu, an endpoint and the `whiteboards_import_diagram` MCP tool. |
 | Workshop templates | [Workshop templates](../../../projects/2026-12-11-whiteboards-workshop-templates/README.md): 60 templates in five new packs (meetings and retrospectives, ideation, research and design, agile, strategy); search and a pack filter in the new-board gallery. |
 | System templates | [System templates](../../../projects/2026-12-11-whiteboards-system-templates/README.md): 24 ready boards in the system packs, one per diagram type the board can draw. |
 
@@ -33,4 +34,4 @@ Whiteboards 2 (W1–W9), then rebuilt from scratch on `feat/whiteboards-rebuild`
   yet.
 - **Trees:** a branch line is drawn with its child node, so it is missing while only the parent is in view; there is
   no toolbar tool for a mind map (Tab on a sticky, shape or text starts one).
-- **Diagrams from code** (Mermaid's syntax) stay postponed.
+- **Import:** a one-time copy (no live link back to the code); Mermaid's other diagram types (state, gantt, mindmap…), draw.io images and custom stencils are not imported; import warnings are in English.

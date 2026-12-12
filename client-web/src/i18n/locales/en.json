@@ -5472,6 +5472,17 @@
       "start": "Present (Ctrl+Enter)",
       "noFrames": "Add frames to present them, one per slide."
     },
+    "import": {
+      "title": "Import diagram",
+      "import": "Import",
+      "pickFile": "Choose a .drawio file",
+      "mermaidHint": "Flowchart (flowchart/graph), sequenceDiagram, classDiagram and erDiagram. Laid out automatically; up to 500 KB.",
+      "drawioHint": "Each page comes in as a frame, side by side. Images and shapes without a match are left out.",
+      "warnings_one": "Imported; {{count}} thing left out:",
+      "warnings_other": "Imported; {{count}} things left out:",
+      "tooBig": "The file is over 500 KB.",
+      "error": "Could not import the diagram."
+    },
     "export": {
       "title": "Export",
       "export": "Export",

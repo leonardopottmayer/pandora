@@ -116,7 +116,8 @@ partir da raiz e desenha as linhas dos galhos; excluir um nó leva o galho, no w
   e logos, histórico com prévia, e os detalhes de uma tabela de banco ou referência (colunas, chaves, checks, índices,
   o banco do quadro; pares e ações). O modo apresentação percorre as molduras em ordem; exportar salva PNG, SVG ou PDF.
   `?` lista os atalhos. O menu de mais ações guarda as configurações do quadro (fundo, saltos de linha, a vista em que
-  abre).
+  abre) e **Importar diagrama**: código Mermaid (fluxograma, sequência, classe, ER) ou arquivo .drawio, organizado e
+  colocado no meio da vista, desfeito de uma vez.
 - **Ajudas de desenho:** um post-it, forma ou texto selecionado mostra um ponto fora de cada lado; um clique põe ali
   uma cópia conectada (adição rápida), arrastar desenha um conector. Mover encaixa nas bordas e centros dos itens à
   vista, com guias vermelhas (Alt move livre). Ctrl+Alt+C e Ctrl+Alt+V copiam e colam um estilo. O link de um item (um

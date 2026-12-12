@@ -31,6 +31,7 @@ Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
 | GET | `/images/{id}`, `/images/{id}/preview` | Uma imagem, ou a prévia dela. | `boards.read` |
 | GET | `/packs` | Os pacotes que o usuário pode usar. | `packs.read` |
 | GET | `/packs/{id}/items` | As formas, ícones e templates de um pacote. | `packs.read` |
+| POST | `/import` | Código Mermaid ou arquivo draw.io (`format`: `mermaid` ou `drawio`, `source` até 500 KB) como itens de quadro posicionados a partir de (0, 0), com `warnings` do que ficou de fora; não altera quadro nenhum. | `boards.update` |
 
 ## Tools MCP
 
@@ -46,3 +47,4 @@ Agentes leem o tópico do guia `whiteboards` (`pandora_guide("whiteboards")`) an
 | `whiteboards_list_templates`, `_save_as_template`, `_rename_template`, `_delete_template` | Templates. |
 | `whiteboards_list_pack_templates` | Templates de pacote; `whiteboards_create_board` aceita um como `packTemplate`. |
 | `whiteboards_list_packs`, `_list_pack_items` | Pacotes e suas formas e ícones, para citá-los pela chave. |
+| `whiteboards_import_diagram` | Mermaid (fluxograma, sequência, classe, ER) ou draw.io desenhado num quadro em `x`, `y` (padrão: à direita do que já existe), organizado automaticamente; guarda uma versão `agent` como as tools de itens. |

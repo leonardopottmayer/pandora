@@ -22,6 +22,7 @@ partes.
 | Básico do quadro | [Básico do quadro](../../../projects/2026-12-11-whiteboards-canvas-basics/README.pt-BR.md): adição rápida, encaixe com guias, copiar e colar estilo, saltos de linha, fundo e vista inicial, links entre itens, modos da caneta (marca-texto, borracha, laço). |
 | Pacotes (W3) | [Pacotes](../../../projects/2026-12-11-whiteboards-packs/README.pt-BR.md): 47 formas a mais em fluxograma, BPMN e UML; pacote `wireframe` (25 controles, 2 telas); pacotes de ícones de nuvem `aws`, `azure`, `gcp`, `kubernetes` (1.487 ícones, aba Nuvem no painel de ícones, um template de arquitetura cada). |
 | Registros (W4) | [Registros](../../../projects/2026-12-11-whiteboards-records/README.pt-BR.md): o item `records` com visões de tabela, kanban, linha do tempo e matriz 2×2, arrastes no quadro, painel lateral com colar de planilha; templates de quadro de tarefas e roadmap no `agile`, matriz de prioridades no `strategy`. |
+| Importação (W6) | [Importação](../../../projects/2026-12-11-whiteboards-import/README.pt-BR.md): fluxograma, sequência, classe e ER do Mermaid e arquivos draw.io viram itens do quadro, organizados com o MSAGL; um diálogo no menu do quadro, um endpoint e a tool MCP `whiteboards_import_diagram`. |
 | Formatos (W5) | [Formatos](../../../projects/2026-12-11-whiteboards-formats/README.pt-BR.md): camadas, adesivos Twemoji, os itens `doc`, `slide`, `journey` e `storymap` com painéis laterais e arrastes; notas do apresentador na apresentação; um pacote `presentations` (5 apresentações); os templates de mapa de jornada e de histórias passaram para os itens novos. |
 | Templates de oficina | [Templates de oficina](../../../projects/2026-12-11-whiteboards-workshop-templates/README.pt-BR.md): 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa e design, ágil, estratégia); busca e filtro por pacote na galeria de novo quadro. |
 | Templates do sistema | [Templates do sistema](../../../projects/2026-12-11-whiteboards-system-templates/README.pt-BR.md): 24 quadros prontos nos pacotes do sistema, um por tipo de diagrama que o quadro desenha. |
@@ -34,4 +35,4 @@ partes.
   usuário ainda não têm envio.
 - **Árvores:** a linha de um galho é desenhada junto com o nó filho, então some enquanto só o pai está à vista; não há
   ferramenta de mapa mental na barra (Tab num post-it, forma ou texto começa um).
-- **Diagramas a partir de código** (sintaxe do Mermaid) seguem adiados.
+- **Importação:** cópia única (sem vínculo com o código); os outros tipos do Mermaid (estado, gantt, mindmap…), imagens e stencils próprios do draw.io não entram; os avisos da importação saem em inglês.

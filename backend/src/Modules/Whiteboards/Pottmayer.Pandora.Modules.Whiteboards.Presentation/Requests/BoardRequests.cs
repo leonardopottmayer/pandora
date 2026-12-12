@@ -20,3 +20,7 @@ public sealed record RestoreBoardVersionRequest(int ExpectedVersion);
 public sealed record SaveAsTemplateRequest(string? Name = null);
 
 public sealed record RenameTemplateRequest(string Name);
+
+/// <param name="Format">mermaid or drawio.</param>
+/// <param name="Source">The Mermaid code or the .drawio file's text, up to 500 KB.</param>
+public sealed record ImportDiagramRequest(string Format, string Source);

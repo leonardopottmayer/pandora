@@ -686,7 +686,7 @@ export class Engine {
 
   /** A copy of the selection a little right and down, selected. */
   duplicate(): void {
-    if (this.selection.size) this.paste(copyOf([...this.selection], this.store), false)
+    if (this.selection.size) this.paste(copyOf([...this.selection], this.store), null)
   }
 
   /** Hides an item's text on the canvas while the HTML editor shows it. */
@@ -1373,7 +1373,7 @@ export class Engine {
     const files = imageFiles(e.clipboardData.files)
     if (files.length) return this.uploadImages(files)
     const items = deserialize(e.clipboardData.getData(CLIPBOARD_TYPE))
-    if (items?.length) return this.paste(items, true)
+    if (items?.length) return this.paste(items, this.pointer)
     // Text from elsewhere becomes a sticky note.
     const text = e.clipboardData.getData('text/plain')
     if (!text.trim()) return
@@ -1381,17 +1381,23 @@ export class Engine {
     const { w, h } = definition.defaultSize
     const at = this.pointer ?? this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 })
     const item: BoardItem = { id: newId(), type: 'sticky', x: at.x - w / 2, y: at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, data: { ...definition.create({}), text: richText(text) } }
-    this.paste([savedItem(item)], false, 0)
+    this.paste([savedItem(item)], null, 0)
   }
 
-  /** Pastes copied items: at the pointer when asked and it is over the board, else a little right and down; selected. */
-  private paste(items: RawItem[], atPointer: boolean, offset = PASTE_OFFSET) {
+  /** Items from elsewhere (an imported diagram) centered on the view, selected, as one undo step. */
+  insert(items: RawItem[]): void {
+    if (this.readOnly || !items.length) return
+    this.paste(items, this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 }), 0)
+  }
+
+  /** Pastes copied items centered on `at` when given, else a little right and down of where they were; selected. */
+  private paste(items: RawItem[], at: Point | null, offset = PASTE_OFFSET) {
     const box = boxOf(items)
     let dx = offset
     let dy = offset
-    if (atPointer && this.pointer && box) {
-      dx = this.pointer.x - (box.x + box.w / 2)
-      dy = this.pointer.y - (box.y + box.h / 2)
+    if (at && box) {
+      dx = at.x - (box.x + box.w / 2)
+      dy = at.y - (box.y + box.h / 2)
     }
     const added = pasted(items, dx, dy, this.store.topZ())
     const ids = new Set(added.map((item) => item.id))

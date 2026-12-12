@@ -30,6 +30,7 @@ import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
 import { ExportDialog } from '../components/ExportDialog'
+import { ImportDialog } from '../components/ImportDialog'
 import { FindBar } from '../components/FindBar'
 import { PresentOverlay } from '../components/PresentOverlay'
 import { ShortcutsDialog } from '../components/ShortcutsDialog'
@@ -85,6 +86,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [finding, setFinding] = useState(false)
   const [shortcuts, setShortcuts] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [presenting, setPresenting] = useState<string[] | null>(null)
   const [, refreshSettings] = useState(0)
   const [pen, setPen] = useState<{ mode: PenMode; color: string }>({ mode: 'pen', color: 'black' })
@@ -388,6 +390,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
                 { key: 'startView', label: t('whiteboards.board.startView'), onClick: () => e?.saveStartView() },
                 ...(e?.setting('view') ? [{ key: 'clearStartView', label: t('whiteboards.board.clearStartView'), onClick: () => e?.setSetting('view', undefined) }] : []),
                 { type: 'divider' as const },
+                { key: 'import', label: t('whiteboards.import.title'), onClick: () => setImporting(true) },
                 { key: 'export', label: t('whiteboards.export.title'), extra: 'Ctrl+Shift+E', onClick: () => setExporting(true) },
                 { key: 'template', label: t('whiteboards.templates.saveAs'), onClick: () => setTemplating(true) },
                 { key: 'shortcuts', label: t('whiteboards.shortcuts.title'), extra: '?', onClick: () => setShortcuts(true) },
@@ -511,6 +514,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             onClose={toggleHistory}
           />
         )}
+        <ImportDialog open={importing} engine={live?.engine ?? null} onClose={() => setImporting(false)} />
         <ExportDialog open={exporting} engine={live?.engine ?? null} host={live?.light ?? null} boardName={name} onClose={() => {
           setExporting(false)
           e?.focus()
