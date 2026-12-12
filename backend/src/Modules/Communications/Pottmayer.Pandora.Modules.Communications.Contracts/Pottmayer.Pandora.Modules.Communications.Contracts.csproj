@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <!-- Tars: Messaging -->
-    <PackageReference Include="Pottmayer.Tars.Messaging.Abstractions" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.Abstractions" Version="0.11.0" />
   </ItemGroup>
 
 </Project>

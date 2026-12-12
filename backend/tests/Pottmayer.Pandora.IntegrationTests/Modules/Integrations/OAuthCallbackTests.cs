@@ -130,7 +130,7 @@ public sealed class OAuthCallbackTests : IAsyncLifetime
 
         var response = await _client.PostAsJsonAsync(ConnectUrl, new { redirectAfter });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     /// <summary>Starts a connection, completes the callback with <paramref name="code"/>, and returns where the browser lands.</summary>

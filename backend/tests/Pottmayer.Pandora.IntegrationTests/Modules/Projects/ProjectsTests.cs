@@ -48,10 +48,10 @@ public sealed class ProjectsTests : IAsyncLifetime
         Assert.Equal("Form", Assert.Single(children).Title);
 
         // A story under an epic skips a level; an item cannot become its own grandchild; a parent with children stays.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await PostItemAsync("PAN", Type(detail, "User Story"), "Bad", epic.Id)).StatusCode);
         var epicNow = await GetItemAsync(epic.Key);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await PutItemAsync(epicNow, epicNow.StateId, "Platform", parentId: task.Id)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync($"{Url}/items/{story.Key}")).StatusCode);
         Assert.True((await _client.DeleteAsync($"{Url}/items/{task.Key}")).IsSuccessStatusCode);
@@ -70,7 +70,7 @@ public sealed class ProjectsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Conflict,
             (await _client.PostAsJsonAsync(Url, new { key = "PAN", name = "Again", template = "basic" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync(Url, new { key = "p", name = "Bad", template = "basic" })).StatusCode);
     }
 
@@ -84,7 +84,7 @@ public sealed class ProjectsTests : IAsyncLifetime
 
         // Another project's key is taken; a bad one is refused; neither changes the name.
         Assert.Equal(HttpStatusCode.Conflict, (await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Renamed", key = "QQQ" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Renamed", key = "1" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Renamed", key = "1" })).StatusCode);
 
         var renamed = await _client.PutAsJsonAsync($"{Url}/PAN", new { name = "Pandora", key = "pdr" });
         Assert.True(renamed.IsSuccessStatusCode);

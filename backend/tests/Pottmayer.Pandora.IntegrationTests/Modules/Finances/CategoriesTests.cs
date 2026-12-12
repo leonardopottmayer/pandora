@@ -141,7 +141,7 @@ public sealed class CategoriesTests : IAsyncLifetime
 
         var grandchild = await CreateAsync(new { name = "Grandchild", nature = "expense", parentCategoryId = child.dto!.Id, displayOrder = 1 });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, grandchild.status);
+        Assert.Equal(HttpStatusCode.BadRequest, grandchild.status);
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class CategoriesTests : IAsyncLifetime
         var root = await CreateAsync(new { name = "Expenses", nature = "expense", displayOrder = 1 });
         var child = await CreateAsync(new { name = "Mismatch", nature = "income", parentCategoryId = root.dto!.Id, displayOrder = 1 });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, child.status);
+        Assert.Equal(HttpStatusCode.BadRequest, child.status);
     }
 
     [Fact]

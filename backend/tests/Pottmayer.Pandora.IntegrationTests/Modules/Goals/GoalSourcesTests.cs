@@ -54,11 +54,11 @@ public sealed class GoalSourcesTests : IAsyncLifetime
         Assert.All(entries, e => Assert.True(e["computed"]!.GetValue<bool>()));
 
         var log = await _client.PostAsJsonAsync($"{Goals}/{Id(goal)}/entries", new { occurredOn = "2026-03-03", value = 1 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, log.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, log.StatusCode);
 
         // A category without a budget, or a budget goal that is not a monthly at-most sum, is refused.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Goals, Budget(other))).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Goals, new
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Goals, Budget(other))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Goals, new
         {
             name = "Comida", kind = "quantity", shape = "recurring", rule = "at-least", period = "month", weekdays = 127, pace = true,
             display = "bar", target = 1, source = "budget", sourceRef = food, currency = "BRL",
@@ -97,7 +97,7 @@ public sealed class GoalSourcesTests : IAsyncLifetime
         // Today: 8 995 posted + 1 005 in the open position (INV-7).
         Assert.Equal((today.ToString("yyyy-MM-dd"), 10000m), (Str(balances[^1], "occurredOn"), Dec(balances[^1], "value")));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Goals, new
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Goals, new
         {
             name = "Reserva", kind = "value", shape = "deadline", rule = "reach", weekdays = 127, pace = false, display = "bar",
             deadline = "2099-01-01", target = 20000, source = "balance", sourceRef = Guid.NewGuid(), currency = "BRL",
@@ -127,5 +127,5 @@ public sealed class GoalSourcesTests : IAsyncLifetime
 
     private static Guid Id(JsonNode node) => node["id"]!.GetValue<Guid>();
     private static string Str(JsonNode node, string field) => node[field]!.GetValue<string>();
-    private static decimal Dec(JsonNode node, string field) => node[field]!.GetValue<decimal>();
+    private static decimal Dec(JsonNode node, string field) => node[field]!.Dec();
 }

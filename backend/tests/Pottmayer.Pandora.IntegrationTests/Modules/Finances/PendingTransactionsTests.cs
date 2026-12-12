@@ -253,7 +253,7 @@ public sealed class PendingTransactionsTests : IAsyncLifetime
         Assert.Null(Assert.Single(await ListPendingAsync()).Payee);
 
         var empty = await _client.PostAsJsonAsync($"{PendingTransactions}/bulk-update", new { ids = pending.Select(p => p.Id) });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
     }
 
     [Fact]

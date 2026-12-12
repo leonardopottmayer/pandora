@@ -105,7 +105,7 @@ public sealed class WhiteboardsMcpTests(PandoraWebApplicationFactory factory) : 
         var data = (await web.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data");
         Assert.Equal(3, data.GetProperty("items").GetArrayLength());
         var refused = await _user.PostAsJsonAsync("/api/v1.0/whiteboards/import", new { format = "drawio", source = "<html/>" });
-        Assert.Equal(System.Net.HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, refused.StatusCode);
     }
 
     private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();

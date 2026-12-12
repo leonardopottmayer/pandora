@@ -46,7 +46,7 @@ public sealed class AuditTrailTests : IAsyncLifetime
 
         var response = await _client.GetAsync(AuditUrl);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

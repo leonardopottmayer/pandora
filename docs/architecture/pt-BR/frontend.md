@@ -40,7 +40,10 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
 - **`apiClient`** (`lib/api/client.ts`) é a única instância do axios. Ele põe o token bearer e o
   `Accept-Language` (para os erros do backend virem na língua do usuário), desembrulha o envelope de
   sucesso do Tars para `data` ser o payload, renova o token uma vez num 401 para todas as requisições
-  que esperam por ele, e transforma um envelope de erro num `ApiResponseError`.
+  que esperam por ele, e transforma um erro (Problem Details, ou o envelope de erro do Tars) num `ApiResponseError`.
+- **Números.** O backend escreve decimais e longs como strings. Cada módulo lista seus campos numéricos
+  em `NUMBER_FIELDS` (`models.ts`), e seus services devolvem `withNumbers(data, NUMBER_FIELDS)`
+  (`lib/api/numbers.ts`), então as telas recebem números. Um campo decimal ou long novo entra nessa lista.
 - **Services** recebem e devolvem os tipos do `models.ts` e conhecem a rota; mais ninguém conhece.
   ```ts
   const BASE = '/api/v1.0/finances/accounts'

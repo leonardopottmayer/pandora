@@ -47,7 +47,7 @@ public sealed class CommunicationsApiTests : IAsyncLifetime
 
         var response = await client.PostAsJsonAsync($"{Base}/mailboxes", new { provider = "titan", externalAccountId = accountId });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Invalid credentials", await response.Content.ReadAsStringAsync());
         Assert.Empty(await AccountsApi.ReadDataAsync<List<MailboxItem>>(await client.GetAsync($"{Base}/mailboxes")));
     }
@@ -58,7 +58,7 @@ public sealed class CommunicationsApiTests : IAsyncLifetime
         var (client, accountId) = await SignInWithTitanAsync("kinds");
 
         var asGmail = await client.PostAsJsonAsync($"{Base}/mailboxes", new { provider = "gmail", externalAccountId = accountId });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, asGmail.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, asGmail.StatusCode);
 
         await ConnectAsync(client, accountId);
         var again = await client.PostAsJsonAsync($"{Base}/mailboxes", new { provider = "titan", externalAccountId = accountId });
@@ -91,7 +91,7 @@ public sealed class CommunicationsApiTests : IAsyncLifetime
         var inbox = Assert.Single(await AccountsApi.ReadDataAsync<List<LabelItem>>(await client.GetAsync($"{Base}/mailboxes/{mailbox.Id}/labels")));
         Assert.Equal(("INBOX", 3, 3), (inbox.Name, inbox.Total, inbox.Unread));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.GetAsync($"{Base}/messages?before=garbage")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"{Base}/messages?before=garbage")).StatusCode);
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class CommunicationsApiTests : IAsyncLifetime
         _provider.FailWith = MailErrors.MailboxAuthFailed("Invalid credentials");
         var stopped = await AccountsApi.ReadDataAsync<MailboxItem>(await client.PostAsync($"{Base}/mailboxes/{mailbox.Id}/sync", null));
         Assert.Equal("needs-reconnect", stopped.Status);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PostAsync($"{Base}/mailboxes/{mailbox.Id}/sync", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"{Base}/mailboxes/{mailbox.Id}/sync", null)).StatusCode);
 
         _provider.FailWith = null;
         var back = await AccountsApi.ReadDataAsync<MailboxItem>(await client.PostAsync($"{Base}/mailboxes/{mailbox.Id}/sync", null));

@@ -5,6 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Pottmayer.Tars.Security.Authorization.Abstractions" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization.Abstractions" Version="0.11.0" />
   </ItemGroup>
 </Project>

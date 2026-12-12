@@ -56,10 +56,10 @@ public sealed class AccountsTests : IAsyncLifetime
         await AuthAsync("acc2");
 
         var badType = await CreateAsync(new { name = "A", type = "debit", currency = "BRL", displayOrder = 0 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, badType.status);
+        Assert.Equal(HttpStatusCode.BadRequest, badType.status);
 
         var badCurrency = await CreateAsync(new { name = "B", type = "cash", currency = "R$", displayOrder = 0 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, badCurrency.status);
+        Assert.Equal(HttpStatusCode.BadRequest, badCurrency.status);
     }
 
     [Fact]

@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type { BulkEditRequest, QueryDto, QueryResultDto, SavedQueryDto, SavedQueryRequest } from '../models'
 
@@ -7,7 +9,7 @@ const queries = (key: string) => `${BASE}/${key}/queries`
 /** Runs a query tree or its text (exactly one). */
 export async function runQuery(key: string, body: { query: QueryDto } | { text: string }): Promise<QueryResultDto> {
   const { data } = await apiClient.post<QueryResultDto>(`${BASE}/${key}/query`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** The text as a query (filter and sort); a syntax error answers `Queries.Syntax` with its position. */
@@ -24,17 +26,17 @@ export async function formatQuery(key: string, query: QueryDto): Promise<string>
 /** Mine and the ones others shared. */
 export async function listSavedQueries(key: string): Promise<SavedQueryDto[]> {
   const { data } = await apiClient.get<SavedQueryDto[]>(queries(key))
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function createSavedQuery(key: string, body: SavedQueryRequest): Promise<SavedQueryDto> {
   const { data } = await apiClient.post<SavedQueryDto>(queries(key), body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function updateSavedQuery(key: string, id: string, body: SavedQueryRequest): Promise<SavedQueryDto> {
   const { data } = await apiClient.put<SavedQueryDto>(`${queries(key)}/${id}`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function deleteSavedQuery(key: string, id: string): Promise<void> {
@@ -44,5 +46,5 @@ export async function deleteSavedQuery(key: string, id: string): Promise<void> {
 /** All or nothing: the first refused item fails the whole call with its key in the message. */
 export async function bulkEdit(key: string, body: BulkEditRequest): Promise<{ updated: number }> {
   const { data } = await apiClient.post<{ updated: number }>(`${BASE}/${key}/items/bulk`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }

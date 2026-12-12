@@ -7,6 +7,7 @@ namespace Pottmayer.Pandora.Modules.Channels.Contracts;
 /// that carried its text. <see cref="Audio"/> is an OGG/Opus file (a tenth of a WAV, so it rides the outbox);
 /// <see cref="Duration"/> shows before it is downloaded. Best-effort like the text. Broker-ready POCO.
 /// </summary>
+[IntegrationEventName("channels.send-assistant-voice")]
 public sealed record SendAssistantVoice(
     Guid EventId,
     DateTimeOffset OccurredAt,

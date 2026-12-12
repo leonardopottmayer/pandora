@@ -109,7 +109,7 @@ public sealed class PreferencesTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync(PreferencesUrl, Body(theme: "dark", language: "en", palette: palette, accentColor: accentColor));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public sealed class PreferencesTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync(PreferencesUrl, Body(theme: "neon", language: "en"));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class PreferencesTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync(PreferencesUrl, Body(theme: "dark", language: "fr"));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class PreferencesTests : IAsyncLifetime
         var response = await _client.PutAsJsonAsync(PreferencesUrl, Body(
             theme: "dark", language: "en", timeZone: "Mars/Olympus_Mons"));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class PreferencesTests : IAsyncLifetime
         var response = await _client.PutAsJsonAsync(PreferencesUrl, Body(
             theme: "dark", language: "en", weekStartsOn: "someday"));
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static object Body(

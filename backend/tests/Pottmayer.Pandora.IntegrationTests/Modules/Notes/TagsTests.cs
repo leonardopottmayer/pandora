@@ -245,7 +245,7 @@ public sealed class TagsTests : IAsyncLifetime
         var response = await _client.PutAsJsonAsync($"{TagsUrl}/{tag.Id}/color",
             new { color = "javascript:alert(1)" });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

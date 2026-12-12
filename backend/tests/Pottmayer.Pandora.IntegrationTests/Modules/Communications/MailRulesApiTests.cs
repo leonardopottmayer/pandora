@@ -86,7 +86,7 @@ public sealed class MailRulesApiTests : IAsyncLifetime
     {
         var (client, mailbox) = await MailboxAsync("refused");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await CreateAsync(client, mailbox, "Empty", [], Star)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await CreateAsync(client, mailbox, "Empty", [], Star)).StatusCode);
 
         Assert.Empty(_provider.Writes);
         Assert.Empty(await ListAsync(client, mailbox));
@@ -143,7 +143,7 @@ public sealed class MailRulesApiTests : IAsyncLifetime
 
         foreach (var response in new[] { created, edited, disabled, deleted })
         {
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Contains("Too many filters", await response.Content.ReadAsStringAsync());
         }
 

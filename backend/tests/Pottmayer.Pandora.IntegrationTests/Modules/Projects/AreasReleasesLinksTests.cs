@@ -39,7 +39,7 @@ public sealed class AreasReleasesLinksTests : IAsyncLifetime
         // Sibling names are unique ignoring case; nothing moves under itself; an unknown area is refused on items.
         Assert.Equal(HttpStatusCode.Conflict,
             (await _client.PostAsJsonAsync($"{Url}/PAN/areas", new { parentId = backend.Id, name = "identity" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/areas/{backend.Id}/move", new { parentId = identity.Id, position = 0 })).StatusCode);
         var refused = await _client.PostAsJsonAsync($"{Url}/PAN/items", new { itemTypeId = story.Id, title = "X", areaId = Guid.NewGuid() });
         Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
@@ -78,9 +78,9 @@ public sealed class AreasReleasesLinksTests : IAsyncLifetime
         Assert.Equal("planned", release.State);
 
         Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsJsonAsync($"{Url}/PAN/releases", new { name = " 1.0 " })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/releases", new { name = "2.0", state = "shipped" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/releases", new { name = "2.0", description = new string('x', 2001) })).StatusCode);
 
         var updated = await SendAsync<ReleaseNode>(HttpMethod.Put, $"{Url}/PAN/releases/{release.Id}",
@@ -131,12 +131,12 @@ public sealed class AreasReleasesLinksTests : IAsyncLifetime
         await SendAsync<IReadOnlyList<LinkNode>>(HttpMethod.Post, $"{Url}/items/{b.Key}/links", new { kind = "related", targetKey = a.Key });
         Assert.Equal(HttpStatusCode.Conflict, (await PostLinkAsync(a.Key, "related", b.Key)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await PostLinkAsync(a.Key, "blocks", b.Key)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostLinkAsync(a.Key, "related", a.Key)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostLinkAsync(a.Key, "parent", b.Key)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostLinkAsync(a.Key, "related", a.Key)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostLinkAsync(a.Key, "parent", b.Key)).StatusCode);
         var other = await CreateProjectAsync("OTH");
         var foreign = await SendAsync<ItemNode>(HttpMethod.Post, $"{Url}/OTH/items",
             new { itemTypeId = other.Types.Single(t => t.Name == "User Story").Id, title = "Elsewhere" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostLinkAsync(a.Key, "related", foreign.Key)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostLinkAsync(a.Key, "related", foreign.Key)).StatusCode);
 
         // Adding writes history on the item it was added from, no new version.
         var history = await GetAsync<IReadOnlyList<RevisionNode>>($"{Url}/items/{a.Key}/history");
@@ -195,7 +195,7 @@ public sealed class AreasReleasesLinksTests : IAsyncLifetime
 
         // All or nothing: B3 is New, which may not go straight to Resolved, so B2 stays Active too.
         var failed = await PostBulkAsync([b2.Key, b3.Key], new { stateId = State("Resolved") });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, failed.StatusCode);
         var body = await failed.Content.ReadAsStringAsync();
         Assert.Contains("Items.BulkFailed", body);
         Assert.Contains(b3.Key, body);
@@ -203,8 +203,8 @@ public sealed class AreasReleasesLinksTests : IAsyncLifetime
 
         // A Bug state does not fit the story; an unknown key and a field that cannot be cleared are refused.
         Assert.Contains(s1.Key, await (await PostBulkAsync([b1.Key, s1.Key], new { stateId = State("Active") })).Content.ReadAsStringAsync());
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostBulkAsync(["PAN-999"], new { priority = 2 })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostBulkAsync(["PAN-999"], new { priority = 2 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/items/bulk", new { itemKeys = new[] { b1.Key }, changes = new { }, clear = new[] { "title" } })).StatusCode);
 
         // Clearing: the story and B3 go back to the backlog, with priority 2 set on the way.

@@ -53,7 +53,7 @@ public sealed class AiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await TransformAsync()).StatusCode);
         await AuthAsync("ai_disabled", enabled: false);
         var response = await TransformAsync();
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Assistant.NotEnabled", await response.Content.ReadAsStringAsync());
         Assert.Equal(0, _chat.Calls);
     }
@@ -84,7 +84,7 @@ public sealed class AiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.DoesNotContain("assistant", await _client.GetStringAsync($"{Pages}/{pageId}/block-stamps"));
         var invalid = await _client.PutAsJsonAsync($"{Pages}/{pageId}", new { title = "Note", content = Doc("Bad source"), source = "restore" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class AiTests : IAsyncLifetime
             new { action = "translate", text = "Text", language = "" },
             new { action = "summarize", text = new string('x', 8001), language = "" } })
         {
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Url, input)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Url, input)).StatusCode);
         }
         Assert.Equal(0, _chat.Calls);
     }
@@ -108,7 +108,7 @@ public sealed class AiTests : IAsyncLifetime
         _chat.Fail = true;
         _client.DefaultRequestHeaders.Add("Accept-Language", "pt-BR");
         var response = await TransformAsync();
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("Assistant.TextCompletionFailed", body);
         Assert.Contains("Tente novamente", body);
@@ -182,7 +182,7 @@ public sealed class AiTests : IAsyncLifetime
         var created = await _client.PostAsJsonAsync(Pages, new { title = "Note", content = Doc(new string('x', length)) });
         var id = (await created.Content.ReadFromJsonAsync<Envelope<JsonElement>>())!.Data.GetProperty("id").GetGuid();
         var response = await _client.PostAsync($"{Pages}/{id}/ai/summary", null);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Notes.InvalidPageSummary", await response.Content.ReadAsStringAsync());
         Assert.Equal(0, _chat.Calls);
     }
@@ -229,7 +229,7 @@ public sealed class AiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, (await _client.PostAsJsonAsync("/api/v1/notes/ai/generate", new { prompt = "Prompt" })).StatusCode);
         await AuthAsync("ai_block_invalid");
         foreach (var prompt in new[] { "", " ", new string('x', 8001) })
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync("/api/v1/notes/ai/generate", new { prompt })).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/v1/notes/ai/generate", new { prompt })).StatusCode);
         Assert.Equal(0, _chat.Calls);
     }
 
@@ -285,7 +285,7 @@ public sealed class AiTests : IAsyncLifetime
         await _client.PostAsJsonAsync(Pages, new { title = "Apollo", content = Doc("Apollo deadline in March") });
         _chat.Reply = JsonSerializer.Serialize(new { answer = "Invented", pageIds = new[] { Guid.NewGuid() } });
         var response = await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question = "Apollo deadline" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Notes.InvalidAnswer", await response.Content.ReadAsStringAsync());
         _chat.Reply = "{\"answer\":null,\"pageIds\":[]}";
         response = await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question = "Apollo budget" });
@@ -299,8 +299,8 @@ public sealed class AiTests : IAsyncLifetime
     public async Task Ask_rejects_empty_questions(string question)
     {
         await AuthAsync("ask_invalid");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question = new string('x', 1001) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question = new string('x', 1001) })).StatusCode);
         Assert.Equal(0, _chat.Calls);
     }
 

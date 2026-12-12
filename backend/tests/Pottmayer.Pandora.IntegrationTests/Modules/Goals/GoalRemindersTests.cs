@@ -78,7 +78,7 @@ public sealed class GoalRemindersTests : IAsyncLifetime
                 CancellationToken.None);
 
         var entries = await GetArrayAsync($"{Goals}/entries?from={today}&to={today}&goalId={Id(water)}");
-        Assert.Equal(250m, Assert.Single(entries)!["value"]!.GetValue<decimal>());
+        Assert.Equal(250m, Assert.Single(entries)!["value"]!.Dec());
     }
 
     [Fact]

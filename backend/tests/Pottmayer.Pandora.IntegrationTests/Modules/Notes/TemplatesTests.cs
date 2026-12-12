@@ -79,7 +79,7 @@ public sealed class TemplatesTests(PandoraWebApplicationFactory factory) : IAsyn
         var id = page.GetProperty("id").GetGuid();
         Assert.Equal(HttpStatusCode.NotFound, (await CopyAsync(id)).StatusCode);
         await ReadAsync(await _client.PutAsJsonAsync($"{Url}/{id}/template", new { isTemplate = true }));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{Url}/from-template", new { templateId = id, title = " " })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{Url}/from-template", new { templateId = id, title = " " })).StatusCode);
         await _client.PostAsync($"{Url}/{id}/archive", null);
         Assert.Equal(HttpStatusCode.NotFound, (await CopyAsync(id)).StatusCode);
         await _client.PostAsync($"{Url}/{id}/unarchive", null);

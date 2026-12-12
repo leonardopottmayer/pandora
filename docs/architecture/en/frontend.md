@@ -40,7 +40,10 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
 - **`apiClient`** (`lib/api/client.ts`) is the one axios instance. It adds the bearer token and
   `Accept-Language` (so backend errors come back in the user's language), unwraps the Tars success
   envelope so `data` is the payload, refreshes the token once on a 401 for all requests waiting on it,
-  and turns an error envelope into an `ApiResponseError`.
+  and turns an error (Problem Details, or the Tars error envelope) into an `ApiResponseError`.
+- **Numbers.** The backend writes decimals and longs as strings. Each module lists its numeric fields in
+  `NUMBER_FIELDS` (`models.ts`), and its services return `withNumbers(data, NUMBER_FIELDS)`
+  (`lib/api/numbers.ts`), so the screens get numbers. A new decimal or long field goes in that list.
 - **Services** take and return the `models.ts` types and know the route; nothing else does.
   ```ts
   const BASE = '/api/v1.0/finances/accounts'

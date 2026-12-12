@@ -48,7 +48,7 @@ public sealed class WhiteboardsImagesTests : IAsyncLifetime
             .Content.ReadFromJsonAsync<Envelope<ImageNode>>())!.Data;
         Assert.Equal("image/png", (await _client.GetAsync($"{Url}/{small.Id}/preview")).Content.Headers.ContentType!.MediaType);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await UploadAsync(_client, "not an image"u8.ToArray(), "notes.txt", "text/plain")).StatusCode);
 
         var other = _factory.CreateClient();

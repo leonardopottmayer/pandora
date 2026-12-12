@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type {
   LinkTransactionToRecurrenceResult,
@@ -14,7 +16,7 @@ const BASE = '/api/v1.0/finances/transactions'
 
 export async function getTransaction(id: string): Promise<TransactionDto> {
   const { data } = await apiClient.get<TransactionDto>(`${BASE}/${id}`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function listTransactions(filters: TransactionFilters = {}): Promise<TransactionDto[]> {
@@ -34,7 +36,7 @@ export async function listTransactions(filters: TransactionFilters = {}): Promis
       take: filters.take,
     },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** The most the API returns per request; asking for more gets its default of 50. */
@@ -60,12 +62,12 @@ export async function createTransaction(
   body: CreateTransactionRequest,
 ): Promise<TransactionDto | TransactionDto[]> {
   const { data } = await apiClient.post<TransactionDto | TransactionDto[]>(BASE, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function createTransfer(body: CreateTransferRequest): Promise<TransactionDto[]> {
   const { data } = await apiClient.post<TransactionDto[]>(`${BASE}/transfer`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function updateTransaction(
@@ -73,12 +75,12 @@ export async function updateTransaction(
   body: UpdateTransactionRequest,
 ): Promise<TransactionDto> {
   const { data } = await apiClient.put<TransactionDto>(`${BASE}/${id}`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function postTransaction(id: string): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/post`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function voidTransaction(
@@ -86,12 +88,12 @@ export async function voidTransaction(
   body?: VoidTransactionRequest,
 ): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/void`, body ?? {})
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function moveTransactionToStatement(id: string, statementId: string): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/move-to-statement`, { statementId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function linkTransactionToRecurrence(
@@ -99,12 +101,12 @@ export async function linkTransactionToRecurrence(
   recurringTransactionId: string,
 ): Promise<LinkTransactionToRecurrenceResult> {
   const { data } = await apiClient.post<LinkTransactionToRecurrenceResult>(`${BASE}/${id}/link-recurrence`, { recurringTransactionId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function unvoidTransaction(id: string): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/unvoid`, {})
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function setTransactionTags(id: string, body: SetEntityTagsRequest): Promise<void> {

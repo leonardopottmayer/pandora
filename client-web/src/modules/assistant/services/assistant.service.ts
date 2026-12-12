@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type {
   AssistantProfile,
@@ -15,7 +17,7 @@ const BASE = '/api/v1.0/assistant'
 
 export async function getProfile(): Promise<AssistantProfile> {
   const { data } = await apiClient.get<AssistantProfile>(`${BASE}/profile`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function saveProfile(profile: AssistantProfile): Promise<void> {
@@ -24,18 +26,18 @@ export async function saveProfile(profile: AssistantProfile): Promise<void> {
 
 export async function getUsage(): Promise<AssistantUsage> {
   const { data } = await apiClient.get<AssistantUsage>(`${BASE}/usage`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function listVoices(): Promise<AssistantVoice[]> {
   const { data } = await apiClient.get<AssistantVoice[]>(`${BASE}/voices`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Speaks a text in the assistant's voice and persona (or in `voice`, to try one). Returns the audio. */
 export async function speak(text: string, voice?: string | null): Promise<Blob> {
   const { data } = await apiClient.post<Blob>(`${BASE}/speech`, { text, voice: voice ?? null }, { responseType: 'blob' })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Plays audio once and frees it when done. Browsers may refuse to play without a recent user gesture. */
@@ -82,7 +84,7 @@ export function play(audio: Blob, onLevel?: (level: number) => void, signal?: Ab
 
 export async function listProviders(): Promise<AssistantProvider[]> {
   const { data } = await apiClient.get<AssistantProvider[]>(`${BASE}/providers`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Runs a reachability probe against a provider using the key of the picked account. Always resolves;
@@ -96,7 +98,7 @@ export async function testProvider(
     accountId,
     model: model ?? null,
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 interface SseEvent {
@@ -200,23 +202,23 @@ export async function interpretAudio(audio: Blob, conversationId?: string): Prom
   const { data } = await apiClient.post<InterpretResult>(`${BASE}/interpret/audio`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Runs a tool call that was held for confirmation. */
 export async function confirmInvocation(id: string): Promise<InvocationResult> {
   const { data } = await apiClient.post<InvocationResult>(`${BASE}/invocations/${id}/confirm`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Declines a tool call that was held for confirmation. */
 export async function cancelInvocation(id: string): Promise<InvocationResult> {
   const { data } = await apiClient.post<InvocationResult>(`${BASE}/invocations/${id}/cancel`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** The user's recent interpretations — the audit trail. */
 export async function listInvocations(limit = 50): Promise<Invocation[]> {
   const { data } = await apiClient.get<Invocation[]>(`${BASE}/invocations`, { params: { limit } })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }

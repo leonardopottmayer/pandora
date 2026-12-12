@@ -144,7 +144,7 @@ public sealed class InvestmentsTests : IAsyncLifetime
         {
             accountId = Id(usd), assetId = Id(asset), kind = "opening", occurredOn = "2026-11-01", quantity = 1, averageCost = 1
         });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, mismatch.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, mismatch.StatusCode);
 
         // A rent income lands in the cash, net of tax.
         await PostAsync($"/positions/{Id(opened)}/movements", new { kind = "income", occurredOn = "2026-11-15", grossAmount = 11, incomeKind = "rent" });
@@ -153,7 +153,7 @@ public sealed class InvestmentsTests : IAsyncLifetime
         // Selling more than held is refused.
         var oversell = await _client.PostAsJsonAsync($"{Base}/positions/{Id(opened)}/movements",
             new { kind = "sell", occurredOn = "2026-11-16", quantity = 11, unitPrice = 170 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, oversell.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, oversell.StatusCode);
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public sealed class InvestmentsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, inUse.StatusCode);
 
         var toUnit = await _client.PutAsJsonAsync($"{Base}/assets/{Id(asset)}", new { name = "Capital Viacredi", assetClassId = ClassId("stock") });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, toUnit.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, toUnit.StatusCode);
 
         var moved = await _client.PutAsJsonAsync($"{Base}/assets/{Id(asset)}", new { name = "Capital Viacredi", assetClassId = ClassId("capital-quotas") });
         Assert.Equal(HttpStatusCode.OK, moved.StatusCode);
@@ -276,5 +276,5 @@ public sealed class InvestmentsTests : IAsyncLifetime
 
     private static Guid Id(JsonNode node) => node["id"]!.GetValue<Guid>();
 
-    private static decimal Dec(JsonNode node, string field) => node[field]!.GetValue<decimal>();
+    private static decimal Dec(JsonNode node, string field) => node[field]!.Dec();
 }

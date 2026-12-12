@@ -6,6 +6,7 @@ namespace Pottmayer.Pandora.Modules.Identity.Contracts.IntegrationEvents;
 /// Published by Identity when an account is activated while approval is required, so Channels can
 /// tell the approvers. Broker-ready POCO.
 /// </summary>
+[IntegrationEventName("identity.account-approval-requested")]
 public sealed record AccountApprovalRequested(
     Guid EventId,
     DateTimeOffset OccurredAt,
