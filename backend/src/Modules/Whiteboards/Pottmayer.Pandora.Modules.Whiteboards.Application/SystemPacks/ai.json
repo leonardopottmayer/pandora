@@ -1,0 +1,16 @@
+{
+  "id": "019b1f00-0000-7000-8000-000000000017",
+  "key": "ai",
+  "name": "AI",
+  "description": "AI shapes.",
+  "access": "free",
+  "revision": 1,
+  "items": [
+    {"kind":"shape","key":"agent","name":"Agent","data":{"w":170,"h":80,"fill":"purple"}},
+    {"kind":"shape","key":"model","name":"Model","data":{"w":170,"h":80,"fill":"blue"}},
+    {"kind":"shape","key":"memory","name":"Memory","data":{"w":170,"h":80,"fill":"green"}},
+    {"kind":"shape","key":"prompt","name":"Prompt","data":{"w":170,"h":90,"fill":"yellow"}},
+    {"kind":"shape","key":"tool","name":"Tool","data":{"w":170,"h":80,"fill":"orange"}},
+    {"kind":"shape","key":"vector-store","name":"Vector store","data":{"w":130,"h":110,"fill":"cyan"}}
+  ]
+}

@@ -45,8 +45,8 @@ On upload, an image whose longer side is above **400 px** gets a WebP thumbnail 
 smaller image gets none: it is its own thumbnail, and the screen uses the original when `thumbnailUrl`
 is null.
 
-The work sits behind the `IImageProcessor` port, implemented with **ImageSharp 3.1**
-(`Infrastructure/Images/ImageSharpProcessor.cs`):
+The work sits behind the shared `IImageProcessor` port (`Shared.Domain/Images`), implemented with **ImageSharp 3.1**
+(`Shared.Infrastructure/Images/ImageSharpProcessor.cs`, also used by Whiteboards):
 
 - **EXIF rotation.** Phone photos often keep "turn 90°" in their metadata instead of in the pixels.
   Dimensions and thumbnail come out upright.

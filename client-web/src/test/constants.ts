@@ -12,3 +12,6 @@ export const AGENDA_BASE = `${TEST_API_BASE}/api/v1.0/agenda`
 
 /** Convenience prefix for files endpoints. */
 export const FILES_BASE = `${TEST_API_BASE}/api/v1/files`
+
+/** Convenience prefix for whiteboards endpoints. */
+export const WHITEBOARDS_BASE = `${TEST_API_BASE}/api/v1.0/whiteboards`

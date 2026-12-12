@@ -32,6 +32,10 @@ using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Projects.Application.DI;
 using Pottmayer.Pandora.Modules.Projects.Persistence.DI;
 using Pottmayer.Pandora.Modules.Projects.Presentation.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Infrastructure.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Persistence.DI;
+using Pottmayer.Pandora.Modules.Whiteboards.Presentation.DI;
 using Pottmayer.Pandora.Modules.Integrations.Application.DI;
 using Pottmayer.Pandora.Modules.Integrations.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Integrations.Persistence.DI;
@@ -113,6 +117,10 @@ builder.Services.AddGoalsApplication();
 builder.Services.AddProjectsPersistence();
 builder.Services.AddProjectsApplication();
 
+builder.Services.AddWhiteboardsPersistence();
+builder.Services.AddWhiteboardsInfrastructure();
+builder.Services.AddWhiteboardsApplication();
+
 // The monolith's messaging transport — the in-process transactional outbox, wired in one place.
 // Registered after the modules so every contract assembly and database key is known.
 builder.AddPandoraOutbox();
@@ -139,7 +147,8 @@ builder.Services.AddControllers()
                 .AddFilesPresentationPart()
                 .AddAdminPresentationPart()
                 .AddGoalsPresentationPart()
-                .AddProjectsPresentationPart();
+                .AddProjectsPresentationPart()
+                .AddWhiteboardsPresentationPart();
 
 // API Versioning
 builder.Services.AddApiVersioning(options =>

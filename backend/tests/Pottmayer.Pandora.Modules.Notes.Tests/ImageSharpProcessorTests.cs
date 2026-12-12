@@ -1,6 +1,6 @@
 using System.Text;
 using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
-using Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
+using Pottmayer.Pandora.Shared.Infrastructure.Images;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;
@@ -39,6 +39,18 @@ public sealed class ImageSharpProcessorTests
         Assert.Equal((150, 400), (thumbnail.Width, thumbnail.Height));
         using var decoded = Image.Load(thumbnail.Content);
         Assert.Equal((150, 400), (decoded.Width, decoded.Height));
+    }
+
+    [Fact]
+    public void Crops_a_rectangle_as_png_within_the_image()
+    {
+        using var image = new Image<Rgba32>(100, 50, new Rgba32(10, 20, 30));
+        using var output = new MemoryStream();
+        image.SaveAsPng(output);
+
+        var cut = _processor.Crop(output.ToArray(), 90, 10, 40, 20)!;
+
+        Assert.Equal(("image/png", 10, 20), (cut.ContentType, cut.Width, cut.Height));
     }
 
     [Fact]

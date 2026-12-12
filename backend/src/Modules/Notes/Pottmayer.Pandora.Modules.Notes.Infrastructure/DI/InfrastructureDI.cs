@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports;
-using Pottmayer.Pandora.Modules.Notes.Infrastructure.Images;
 using Pottmayer.Pandora.Modules.Notes.Infrastructure.Links;
 
 namespace Pottmayer.Pandora.Modules.Notes.Infrastructure.DI;
@@ -14,7 +13,6 @@ public static class InfrastructureDI
     /// </summary>
     public static IHostApplicationBuilder AddNotesInfrastructure(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
         builder.Services
             .AddHttpClient<ILinkPreviewer, HttpLinkPreviewer>(client =>
             {
