@@ -4783,6 +4783,52 @@
       "untitled": "Untitled frame",
       "remove": "Remove the link"
     },
+    "records": {
+      "title": "Records",
+      "view": "View",
+      "name": "Title",
+      "groupBy": "Group by",
+      "start": "Start",
+      "end": "End",
+      "scale": "Scale",
+      "scales": {
+        "day": "Days",
+        "week": "Weeks",
+        "month": "Months"
+      },
+      "xAxis": "Horizontal axis",
+      "yAxis": "Vertical axis",
+      "max": "Axis maximum",
+      "quadrants": {
+        "0": "Top left",
+        "1": "Top right",
+        "2": "Bottom left",
+        "3": "Bottom right"
+      },
+      "drag": {
+        "kanban": "With the item selected, drag a card to another column.",
+        "timeline": "With the item selected, drag a bar to move it, or its right end to stretch it.",
+        "matrix": "With the item selected, drag a point to place it."
+      },
+      "fields": "Fields",
+      "records": "Items ({{count}})",
+      "paste": "Paste rows from a spreadsheet here (first row: field names); they replace the items",
+      "fieldName": "Field name",
+      "fieldType": "Field type",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "select": "Select",
+        "tags": "Tags",
+        "date": "Date",
+        "checkbox": "Checkbox"
+      },
+      "remove": "Remove",
+      "color": "Color",
+      "option": "Option",
+      "addOption": "Add option",
+      "details": "Show fields"
+    },
     "chart": {
       "title": "Chart",
       "chart": "Chart",
@@ -5197,6 +5243,7 @@
       }
     },
     "tools": {
+      "records": "Records",
       "chart": "Chart",
       "sequence": "Sequence diagram",
       "dbtable": "Database table",
@@ -5220,6 +5267,13 @@
       "pasteStyle": "Paste style",
       "copyPasteStyle": "Copy or paste style",
       "kind": "Chart type",
+      "view": "View",
+      "recordsViews": {
+        "table": "Table",
+        "kanban": "Kanban",
+        "timeline": "Timeline",
+        "matrix": "2×2 matrix"
+      },
       "chartKinds": {
         "column": "Columns",
         "bar": "Bars",

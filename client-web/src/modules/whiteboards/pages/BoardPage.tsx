@@ -21,6 +21,7 @@ import { HistoryPanel } from '../components/HistoryPanel'
 import { DbPanel } from '../components/DbPanel'
 import { SequencePanel } from '../components/SequencePanel'
 import { ChartPanel } from '../components/ChartPanel'
+import { RecordsPanel } from '../components/RecordsPanel'
 import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
@@ -292,7 +293,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const e = live?.engine
   // The one table or reference the database panel shows; it closes when the selection is something else.
   const picked = state?.selection.length === 1 ? live?.engine.item(state.selection[0]) : undefined
-  const detailed = picked && (picked.type === 'dbtable' || picked.type === 'sequence' || picked.type === 'chart' || picked.data.reference) && !preview ? picked : undefined
+  const detailed = picked && (picked.type === 'dbtable' || picked.type === 'sequence' || picked.type === 'chart' || picked.type === 'records' || picked.data.reference) && !preview ? picked : undefined
   const showPanel = !!state?.selectionRect && state.selection.length > 0 && !state.busy && !editing && !titling && !preview
 
   function act(action: PanelAction) {
@@ -490,7 +491,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             }}
           />
         )}
-        {details && detailed && live && (detailed.type === 'sequence' ? <SequencePanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} /> : detailed.type === 'chart' ? <ChartPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : <DbPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} />)}
+        {details && detailed && live && (detailed.type === 'sequence' ? <SequencePanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} /> : detailed.type === 'chart' ? <ChartPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : detailed.type === 'records' ? <RecordsPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : <DbPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} />)}
         {historyOpen && (
           <HistoryPanel
             boardId={board.id}

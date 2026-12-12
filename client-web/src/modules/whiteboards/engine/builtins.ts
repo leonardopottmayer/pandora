@@ -10,6 +10,7 @@ import { registerFrame } from './items/frame'
 import { registerGroup } from './items/group'
 import { registerIcon } from './items/icon'
 import { registerImage } from './items/image'
+import { registerRecords } from './items/records'
 import { registerPen } from './items/pen'
 import { registerShapeType } from './items/shape'
 import { registerSticky } from './items/sticky'
@@ -50,6 +51,7 @@ export function registerBuiltins(): void {
   registerDbTable()
   registerSequence()
   registerChart()
+  registerRecords()
   registerBasicShapes()
   registerFlowchartShapes()
   registerOrgShapes()

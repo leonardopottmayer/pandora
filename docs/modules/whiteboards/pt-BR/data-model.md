@@ -45,6 +45,10 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
   dos ramos de um fragmento são passos dele, em ordem.
 - Um `chart` tem 1–50 categorias e 1–10 séries com `id`s únicos; cada série tem exatamente um valor (número ou
   `null`) por categoria.
+- Um item `records` tem 1–20 campos com `id`s únicos, o primeiro de texto; campos de seleção e etiquetas têm 1–30
+  opções (os outros nenhuma); até 500 registros, cada valor do tipo do campo (data como `yyyy-MM-dd`, seleção um id
+  de opção, etiquetas ids de opção únicos, texto até 1.000 caracteres). Os ajustes das visões citam campos do tipo
+  certo; o `max` da matriz é maior que 0 e `labels` tem quatro itens.
 - O `data` de um template de pacote é um documento de quadro inteiro, validado como um salvo quando um quadro é criado
   a partir dele.
 - Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, com

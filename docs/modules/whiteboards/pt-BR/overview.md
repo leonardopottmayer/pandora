@@ -16,7 +16,7 @@
   citam o conteúdo do pacote pela chave (`flowchart:decision`, `lucide:monitor`), então uma mudança no pacote aparece
   em todos os quadros. Vinte e dois pacotes do sistema vêm no código e são sincronizados na inicialização, entre eles
   ícones de nuvem (AWS, Azure, Google Cloud, Kubernetes) e controles de wireframe.
-- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (90 vêm
+- **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (93 vêm
   nos pacotes do sistema: um por tipo de diagrama, como fluxograma, BPMN, mapa mental, organograma, UML e modelo de
   banco, mais quadros de oficina em cinco pacotes só de templates: reuniões e retrospectivas, ideação, pesquisa e design,
   ágil, estratégia; e telas e arquiteturas de nuvem nos pacotes de wireframe e de nuvem).
@@ -47,6 +47,7 @@
 | `dbtable` | sim, nunca girada | não | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
 | `sequence` | sim, nunca girado | não | `participants` (`id`, `name`, `kind`: participant ou actor), `steps` (`id`, `kind`: sync, async, reply ou note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop ou par; `label`, `from`, `to`, `branches` com `step` e `label`), `style` |
 | `chart` | sim, nunca girado | não | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
+| `records` | sim, nunca girado | não | `title`, `view` (`table`, `kanban`, `timeline`, `matrix`), `fields` (`id`, `name`, `type`: `text`, `number`, `select`, `tags`, `date`, `checkbox`; `options` em select e tags), `records` (`id`, `values` por id de campo), `kanban` (`group`), `timeline` (`start`, `end`, `group`, `scale`), `matrix` (`x`, `y`, `max`, `labels`), `style` |
 
 **Diagramas de sequência**: um item `sequence` guarda o diagrama inteiro. Os participantes se espalham pela largura
 e a altura acompanha os passos. Uma mensagem síncrona abre uma barra de ativação no destino e a próxima resposta dele
@@ -59,6 +60,15 @@ série. Colunas e barras ficam agrupadas ou empilhadas (`stacked`), linhas se in
 até o zero; pizza e rosca desenham a primeira série, uma fatia por categoria. A barra de estilo troca o tipo sem perder
 os dados; o painel lateral edita os números numa grade e a preenche com linhas coladas de uma planilha. Séries sem
 `color` pegam a paleta em ordem.
+
+**Registros**: um item `records` é uma tabelinha de campos tipados mostrada de quatro jeitos, trocados na barra de
+estilo sem perder nada. A tabela lista todos os registros; o kanban põe um cartão por registro na coluna da sua opção
+de seleção (mais uma para sem valor); a linha do tempo desenha uma barra da data de início à de fim, um losango quando
+não há fim, agrupada por uma seleção, em escala de dias, semanas ou meses com uma linha no dia de hoje; a matriz 2×2
+põe cada registro por dois campos numéricos em eixos de 0 a `max`, com um rótulo por quadrante. Com o item
+selecionado, arrastar no quadro move um cartão para outra coluna, move uma barra ou estica o fim em dias inteiros, ou
+posiciona um ponto. O painel lateral edita os ajustes da visão, campos, opções e registros, e troca os registros por
+linhas coladas de uma planilha (a primeira linha nomeia os campos; colunas novas viram campos de tipo adivinhado).
 
 **Modelos de banco**: um conector entre duas `dbtable`s pode ter `reference`: `columns` (pares de uma coluna da filha
 e a coluna do pai a que ela se refere), `name`, `onDelete`, `onUpdate`. Uma coluna só é chave estrangeira por meio de

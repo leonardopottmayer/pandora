@@ -43,7 +43,7 @@ public sealed class DocumentTests
 
     [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, chart, code, connector, dbtable, frame, grid, group, icon, image, pen, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, chart, code, connector, dbtable, frame, grid, group, icon, image, pen, records, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -352,4 +352,32 @@ public sealed class DocumentTests
     [InlineData("""{"kind":"pie","categories":["a"],"series":[{"id":"a","name":"A","values":[1]}],"axis":1}""", "data has no field axis")]
     public void A_bad_chart_is_refused(string data, string problem) =>
         Assert.Contains(problem, Problem(Doc(Box("c", "chart", data))));
+
+    private const string Plan = """
+        "fields":[{"id":"name","name":"Task","type":"text"},{"id":"status","name":"Status","type":"select","options":[{"id":"todo","name":"To do","color":"gray"},{"id":"done","name":"Done"}]},{"id":"start","name":"Start","type":"date"},{"id":"end","name":"End","type":"date"},{"id":"effort","name":"Effort","type":"number"},{"id":"labels","name":"Labels","type":"tags","options":[{"id":"web","name":"Web"}]},{"id":"ok","name":"Checked","type":"checkbox"}],
+        "records":[{"id":"r1","values":{"name":"Write the spec","status":"todo","start":"2026-12-14","end":"2026-12-18","effort":3,"labels":["web"],"ok":false}},{"id":"r2","values":{}}]
+        """;
+
+    [Fact]
+    public void Records_with_every_field_type_and_view_settings_are_valid() =>
+        Assert.Null(Problem(Doc(Box("r", "records", $$$"""{"view":"kanban","title":"Launch",{{{Plan}}},"kanban":{"group":"status"},"timeline":{"start":"start","end":"end","group":"status","scale":"week"},"matrix":{"x":"effort","y":"effort","max":10,"labels":["a","b","c","d"]},"style":{"fontSize":"s"}}"""))));
+
+    [Theory]
+    [InlineData("""{"view":"list","fields":[{"id":"n","name":"N","type":"text"}],"records":[]}""", "data.view must be")]
+    [InlineData("""{"view":"table","fields":[],"records":[]}""", "data.fields must be a list of 1 to 20")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"number"}],"records":[]}""", "data.fields[0] must be a text field")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"},{"id":"n","name":"M","type":"date"}],"records":[]}""", "data.fields[1].id n is used twice")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"},{"id":"s","name":"S","type":"select"}],"records":[]}""", "data.fields[1].options must be a list of 1 to 30")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text","options":[{"id":"a","name":"A"}]}],"records":[]}""", "data.fields[0].options are only for select and tags")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"}],"records":[{"id":"r","values":{"x":"1"}}]}""", "data.records[0].values has no field x")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"},{"id":"d","name":"D","type":"date"}],"records":[{"id":"r","values":{"d":"2026-02-30"}}]}""", "data.records[0].values.d must be a date")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"},{"id":"s","name":"S","type":"select","options":[{"id":"a","name":"A"}]}],"records":[{"id":"r","values":{"s":"b"}}]}""", "data.records[0].values.s must be one of the field's option ids")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"},{"id":"t","name":"T","type":"tags","options":[{"id":"a","name":"A"}]}],"records":[{"id":"r","values":{"t":["a","a"]}}]}""", "data.records[0].values.t must be a list of the field's option ids")]
+    [InlineData("""{"view":"table","fields":[{"id":"n","name":"N","type":"text"}],"records":[{"id":"r","values":{}},{"id":"r","values":{}}]}""", "data.records[1].id r is used twice")]
+    [InlineData("""{"view":"kanban","fields":[{"id":"n","name":"N","type":"text"}],"records":[],"kanban":{"group":"n"}}""", "data.kanban.group must be the id of a select field")]
+    [InlineData("""{"view":"timeline","fields":[{"id":"n","name":"N","type":"text"}],"records":[],"timeline":{"scale":"year"}}""", "data.timeline.scale must be")]
+    [InlineData("""{"view":"matrix","fields":[{"id":"n","name":"N","type":"text"}],"records":[],"matrix":{"max":0}}""", "data.matrix.max must be a number above 0")]
+    [InlineData("""{"view":"matrix","fields":[{"id":"n","name":"N","type":"text"}],"records":[],"matrix":{"labels":["a"]}}""", "data.matrix.labels must be a list of 4 names")]
+    public void Bad_records_are_refused(string data, string problem) =>
+        Assert.Contains(problem, Problem(Doc(Box("r", "records", data))));
 }

@@ -116,11 +116,14 @@ export interface ItemTypeDefinition {
   withTitle?(item: BoardItem, key: string, title: string): ItemData
   /** The title Enter or Tab (`back`: Shift+Tab) moves to after one, with the data that makes it (a new column); null ends. */
   nextTitle?(item: BoardItem, key: string, way: TitleWay): { key: string; data?: ItemData } | null
-  /** Lines a drag moves (a grid's columns, a swimlane's lanes): the one near a point, its cursor, the data it moves to. */
+  /** Lines or parts a drag moves (a grid's columns, a records item's cards): the one at a point, its cursor, the data it moves to. */
   divider?: {
     at(item: BoardItem, local: Point, tolerance: number): number | null
-    cursor(item: BoardItem): string
-    move(item: BoardItem, index: number, local: Point): ItemData
+    cursor(item: BoardItem, index: number): string
+    /** The data with the line moved to `local`; `start` is where the drag began, in the item's frame. */
+    move(item: BoardItem, index: number, local: Point, start: Point): ItemData
+    /** Only on the item when it is the one selected (a records item's cards): elsewhere a drag moves the item. */
+    selectedOnly?: boolean
   }
   /** Changes the selection bar's buttons make, by key (a grid's rows, a swimlane's lanes); the key is in `styles`. */
   commands?: Record<string, (item: BoardItem, value: unknown) => ItemData>

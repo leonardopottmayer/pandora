@@ -4783,6 +4783,52 @@
       "untitled": "Moldura sem nome",
       "remove": "Tirar o link"
     },
+    "records": {
+      "title": "Registros",
+      "view": "Visão",
+      "name": "Título",
+      "groupBy": "Agrupar por",
+      "start": "Início",
+      "end": "Fim",
+      "scale": "Escala",
+      "scales": {
+        "day": "Dias",
+        "week": "Semanas",
+        "month": "Meses"
+      },
+      "xAxis": "Eixo horizontal",
+      "yAxis": "Eixo vertical",
+      "max": "Máximo dos eixos",
+      "quadrants": {
+        "0": "Superior esquerdo",
+        "1": "Superior direito",
+        "2": "Inferior esquerdo",
+        "3": "Inferior direito"
+      },
+      "drag": {
+        "kanban": "Com o item selecionado, arraste um cartão para outra coluna.",
+        "timeline": "Com o item selecionado, arraste uma barra para movê-la, ou a ponta direita para esticá-la.",
+        "matrix": "Com o item selecionado, arraste um ponto para posicioná-lo."
+      },
+      "fields": "Campos",
+      "records": "Itens ({{count}})",
+      "paste": "Cole aqui linhas de uma planilha (primeira linha: nomes dos campos); elas substituem os itens",
+      "fieldName": "Nome do campo",
+      "fieldType": "Tipo do campo",
+      "types": {
+        "text": "Texto",
+        "number": "Número",
+        "select": "Seleção",
+        "tags": "Etiquetas",
+        "date": "Data",
+        "checkbox": "Caixa de seleção"
+      },
+      "remove": "Remover",
+      "color": "Cor",
+      "option": "Opção",
+      "addOption": "Adicionar opção",
+      "details": "Mostrar campos"
+    },
     "chart": {
       "title": "Gráfico",
       "chart": "Gráfico",
@@ -5197,6 +5243,7 @@
       }
     },
     "tools": {
+      "records": "Registros",
       "chart": "Gráfico",
       "sequence": "Diagrama de sequência",
       "dbtable": "Tabela de banco de dados",
@@ -5220,6 +5267,13 @@
       "pasteStyle": "Colar estilo",
       "copyPasteStyle": "Copiar ou colar estilo",
       "kind": "Tipo de gráfico",
+      "view": "Visão",
+      "recordsViews": {
+        "table": "Tabela",
+        "kanban": "Kanban",
+        "timeline": "Linha do tempo",
+        "matrix": "Matriz 2×2"
+      },
       "chartKinds": {
         "column": "Colunas",
         "bar": "Barras",

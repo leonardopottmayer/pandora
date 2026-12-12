@@ -16,7 +16,7 @@
   content by key (`flowchart:decision`, `lucide:monitor`), so a pack change shows on every board. Twenty-two system packs
   ship in the code and are synced at startup, among them cloud icons (AWS, Azure, Google Cloud, Kubernetes) and
   wireframe controls.
-- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (90 ship
+- **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (93 ship
   with the system packs: one per diagram type, such as flowchart, BPMN, mind map, org chart, UML and database model,
   plus workshop boards in five template-only packs: meetings and retrospectives, ideation, research and design, agile,
   strategy; and screens and cloud architectures in the wireframe and cloud packs).
@@ -47,6 +47,7 @@
 | `dbtable` | yes, never turned | no | `name`, `schema`, `comment`, `columns` (`id`, `name`, `type`, `pk`, `nn`, `uk`, `identity`, `default`, `check`, `comment`), `uniques`, `indexes`, `checks`, `style` |
 | `sequence` | yes, never turned | no | `participants` (`id`, `name`, `kind`: participant or actor), `steps` (`id`, `kind`: sync, async, reply or note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop or par; `label`, `from`, `to`, `branches` of `step` and `label`), `style` |
 | `chart` | yes, never turned | no | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
+| `records` | yes, never turned | no | `title`, `view` (`table`, `kanban`, `timeline`, `matrix`), `fields` (`id`, `name`, `type`: `text`, `number`, `select`, `tags`, `date`, `checkbox`; `options` for select and tags), `records` (`id`, `values` by field id), `kanban` (`group`), `timeline` (`start`, `end`, `group`, `scale`), `matrix` (`x`, `y`, `max`, `labels`), `style` |
 
 **Sequence diagrams**: one `sequence` item holds the whole diagram. Participants spread evenly across its width and
 its height follows the steps. A sync message opens an activation bar on its target and the next reply from that
@@ -58,6 +59,15 @@ texts are edited on the board (Enter adds the next message); kinds, order and fr
 and bars are grouped or `stacked`, lines break at gaps, areas fill to zero; a pie or donut draws the first series, one
 slice per category. The style bar switches the kind without losing the data; the side panel edits the numbers as a
 grid and fills it from rows pasted from a spreadsheet. Series without a `color` take the palette in order.
+
+**Records**: a `records` item is a small table of typed fields shown one of four ways, switched in the style bar
+without losing anything. A table lists every record; a kanban puts a card per record in the column of its select
+option (plus one for no value); a timeline draws a bar from the start date to the end date, a diamond when there is no
+end, grouped by a select, on a day, week or month scale with a line for today; a 2×2 matrix places each record by two
+number fields on axes from 0 to `max`, with a label per quadrant. With the item selected, a drag on the board moves a
+card to another column, moves a bar or stretches its end by whole days, or places a point. The side panel edits the
+view settings, fields, options and records, and replaces the records with rows pasted from a spreadsheet (the header
+row names the fields; new columns become fields of a guessed type).
 
 **Database models**: a connector between two `dbtable`s can carry `reference`: `columns` (pairs of a child column
 and the parent column it refers to), `name`, `onDelete`, `onUpdate`. A column is a foreign key only through a

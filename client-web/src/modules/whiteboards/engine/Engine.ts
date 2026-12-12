@@ -37,7 +37,7 @@ type Gesture =
   | { kind: 'resize'; handle: Exclude<Handle, 'rotate'>; original: BoardItem }
   | { kind: 'rotate'; original: BoardItem }
   /** Dragging a line inside an item (a grid's column, a swimlane's lane). */
-  | { kind: 'divide'; original: BoardItem; index: number }
+  | { kind: 'divide'; original: BoardItem; index: number; start: Point }
   | { kind: 'marquee'; start: Point; rect: Rect; before: string[] }
   | { kind: 'create'; start: Point; rect: Rect }
   /** Drawing a connector from `from` (an item or a point) to the pointer; from a quick-add dot, a click adds there. */
@@ -834,7 +834,7 @@ export class Engine {
     else if (handle) this.gesture = { kind: 'resize', handle, original: only }
     else if (this.dividerAt(board)) {
       const { item, index } = this.dividerAt(board)!
-      this.gesture = { kind: 'divide', original: item, index }
+      this.gesture = { kind: 'divide', original: item, index, start: toLocal(item, board) }
     } else {
       const hit = this.pick(this.itemAt(board))
       if (hit) {
@@ -899,7 +899,7 @@ export class Engine {
         this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey || !!itemType(g.original.type).keepRatio) }))
         break
       case 'divide':
-        this.store.set(this.fitHeight({ ...g.original, data: itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board)) }))
+        this.store.set(this.fitHeight({ ...g.original, data: itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board), g.start) }))
         break
       case 'rotate':
         // Shift turns in steps of 15°.
@@ -1486,7 +1486,8 @@ export class Engine {
     const near = this.store.inRect({ x: p.x - tolerance, y: p.y - tolerance, w: tolerance * 2, h: tolerance * 2 })
     for (let i = near.length - 1; i >= 0; i--) {
       const divider = itemType(near[i].type).divider
-      const index = divider && !isLocked(near[i]) ? divider.at(near[i], toLocal(near[i], p), tolerance) : null
+      const usable = divider && !isLocked(near[i]) && (!divider.selectedOnly || (this.selection.size === 1 && this.selection.has(near[i].id)))
+      const index = usable ? divider.at(near[i], toLocal(near[i], p), tolerance) : null
       if (index !== null) return { item: near[i], index }
     }
     return null
@@ -1584,7 +1585,7 @@ export class Engine {
       const line = handle ? null : this.dividerAt(this.view.toBoard(screen))
       if (handle) cursor = CURSORS[handle]
       else if (this.dotAt(screen) || this.linkAt(screen)) cursor = 'pointer'
-      else if (line) cursor = itemType(line.item.type).divider!.cursor(line.item)
+      else if (line) cursor = itemType(line.item.type).divider!.cursor(line.item, line.index)
       else if (this.hover) cursor = 'move'
     }
     this.container.style.cursor = cursor
