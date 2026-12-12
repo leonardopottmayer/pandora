@@ -57,7 +57,7 @@ required.
 | `account` | `account.created`, `account.updated`, `account.deleted`, `account.archived`, `account.unarchived` |
 | `card` | `card.created`, `card.updated`, `card.deleted`, `card.archived`, `card.unarchived` |
 | `statement` | `statement.created`, `statement.closed`, `statement.reopened`, `statement.payment-received`, `statement.paid`, `statement.overdue`, `statement.settled-without-cash` |
-| `transaction` | `transaction.created`, `transaction.edited`, `transaction.posted`, `transaction.voided`, `transaction.restored`, `transaction.reversed` |
+| `transaction` | `transaction.created`, `transaction.edited`, `transaction.posted`, `transaction.voided`, `transaction.restored`, `transaction.reversed`, `transaction.moved-to-statement` |
 | `installment-plan` | `installment-plan.created`, `installment-plan.voided`, `installment-plan.restored` |
 | `recurring-transaction` | `recurring.created`, `recurring.updated`, `recurring.deleted`, `recurring.paused`, `recurring.resumed`, `recurring.finished`, `recurring.occurrence-generated` |
 | `pending-transaction` | `pending.created`, `pending.edited`, `pending.approved`, `pending.rejected`, `pending.linked` |

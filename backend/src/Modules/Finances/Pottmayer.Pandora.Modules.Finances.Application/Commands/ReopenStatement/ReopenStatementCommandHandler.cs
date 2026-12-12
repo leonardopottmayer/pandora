@@ -34,7 +34,7 @@ public sealed class ReopenStatementCommandHandler(
             if (statement.Status == StatementStatus.Open)
                 return Result<CardStatement>.Failure([StatementErrors.AlreadyOpen]);
 
-            if (statement.Status == StatementStatus.Paid)
+            if (statement.IsPaidByPayments)
                 return Result<CardStatement>.Failure([StatementErrors.AlreadyPaid]);
 
             statement.Reopen(today, timeProvider);

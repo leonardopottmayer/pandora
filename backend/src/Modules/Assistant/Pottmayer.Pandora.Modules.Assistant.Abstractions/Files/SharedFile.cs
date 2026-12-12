@@ -15,10 +15,11 @@ public sealed record SharedFile(Guid UserId, string FileName, string ContentType
 
     public IReadOnlySet<string> Words { get; } = WordsOf(Caption);
 
-    /// <summary>Only images and PDFs are kept.</summary>
-    public static bool IsSupported(string contentType) =>
+    /// <summary>Only images, PDFs and XLSX, OFX, CSV or TXT documents (known by extension) are kept.</summary>
+    public static bool IsSupported(string contentType, string? fileName) =>
         contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
-        || contentType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase);
+        || contentType.Equals("application/pdf", StringComparison.OrdinalIgnoreCase)
+        || Path.GetExtension(fileName ?? string.Empty).ToLowerInvariant() is ".xlsx" or ".ofx" or ".csv" or ".txt";
 
     /// <summary>The words of a caption, lowercase and without accents.</summary>
     public static IReadOnlySet<string> WordsOf(string text)

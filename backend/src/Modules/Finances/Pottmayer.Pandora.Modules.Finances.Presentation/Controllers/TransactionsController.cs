@@ -1,8 +1,10 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.LinkTransactionToRecurrence;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransfer;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.MoveTransactionToStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.PostTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReverseTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetEntityTags;
@@ -121,6 +123,28 @@ public sealed class TransactionsController(
     {
         var command = new UnvoidTransactionCommand(new UnvoidTransactionInput(UserId, id, request?.UnvoidEntirePlan ?? false));
         var result = await sender.Send(command, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [HttpPost("{id:guid}/move-to-statement")]
+    [ProducesEnvelope<TransactionDto>]
+    public async Task<IActionResult> MoveToStatementAsync(Guid id, MoveTransactionToStatementRequest request, CancellationToken ct)
+    {
+        var command = new MoveTransactionToStatementCommand(new MoveTransactionToStatementInput(UserId, id, request.StatementId));
+        var result = await sender.Send(command, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>
+    /// Marks the transaction as a recurring transaction's occurrence for its period; that period's open
+    /// suggestion is resolved, or its scheduled date skipped, so it is not generated again.
+    /// </summary>
+    [HttpPost("{id:guid}/link-recurrence")]
+    [ProducesEnvelope<LinkTransactionToRecurrenceResult>]
+    public async Task<IActionResult> LinkRecurrenceAsync(Guid id, LinkTransactionToRecurrenceRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new LinkTransactionToRecurrenceCommand(
+            new LinkTransactionToRecurrenceInput(UserId, id, request.RecurringTransactionId)), ct);
         return result.ToActionResult(errorMapper);
     }
 

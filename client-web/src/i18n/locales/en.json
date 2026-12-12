@@ -2255,6 +2255,15 @@
       "amountTo": "Amount to"
     },
     "recurring": {
+      "link": "Link to recurrence",
+      "linkTitle": "Link to a recurrence",
+      "linkTarget": "Recurrence",
+      "linkNext": "next {{date}}",
+      "linkHint": "This transaction becomes the recurrence's occurrence for its period, so the recurrence does not create it again.",
+      "linked": "Linked to the recurrence.",
+      "linkedResolved": "Linked. The matching suggestion left the inbox.",
+      "linkedSkipped": "Linked. The recurrence will skip {{date}}.",
+      "linkError": "Could not link to the recurrence.",
       "new": "New recurrence",
       "newTitle": "New recurrence",
       "editTitle": "Edit recurrence",
@@ -2346,6 +2355,14 @@
       "preview": "Next: {{dates}}"
     },
     "inbox": {
+      "editSelected": "Edit selected ({{count}})",
+      "bulkEditTitle": "Edit {{count}} suggestions",
+      "bulkEditHint": "Fill in only what should change. Blank fields stay as they are in each suggestion.",
+      "bulkEditEmpty": "Fill in at least one field.",
+      "bulkEdited": "{{count}} suggestions updated.",
+      "bulkEditError": "Could not update the suggestions.",
+      "linkRecurrence": "Already entered",
+      "linkRecurrenceTitle": "Link to a transaction already entered",
       "subtitle": "Suggestions from imports and recurrences waiting for your decision.",
       "empty": "Nothing to review.",
       "count_one": "{{count}} suggestion",
@@ -2513,7 +2530,14 @@
       "cycleDates": "Closes on {{closing}} · Due on {{due}}",
       "noTransactions": "No transactions to show. Adjust the filters if needed.",
       "transactionCount_one": "{{count}} transaction",
-      "transactionCount_other": "{{count}} transactions"
+      "transactionCount_other": "{{count}} transactions",
+      "move": "Move to another statement",
+      "moveTitle": "Move to another statement",
+      "moveTarget": "Target statement",
+      "moveHint": "The entry keeps its amount, date and links; both statements' totals are recalculated. Closed statements accept it too.",
+      "moved": "Entry moved.",
+      "moveError": "Could not move the entry.",
+      "moreActions": "More actions for {{name}}"
     },
     "installments": {
       "title": "Installment plans",
@@ -3035,7 +3059,7 @@
       "title": "Attachments",
       "upload": "Attach files",
       "kind": "Attachment type",
-      "empty": "No attachments yet. Images and PDFs, up to 25 MB each.",
+      "empty": "No attachments yet. Images, PDFs and XLSX, OFX, CSV or TXT files, up to 25 MB each.",
       "button": "Attachments",
       "uploaded": "\"{{name}}\" attached.",
       "uploadError": "Could not attach the file.",

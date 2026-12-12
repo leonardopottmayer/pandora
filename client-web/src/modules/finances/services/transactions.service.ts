@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
+  LinkTransactionToRecurrenceResult,
   CreateTransactionRequest,
   CreateTransferRequest,
   SetEntityTagsRequest,
@@ -85,6 +86,19 @@ export async function voidTransaction(
   body?: VoidTransactionRequest,
 ): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/void`, body ?? {})
+  return data
+}
+
+export async function moveTransactionToStatement(id: string, statementId: string): Promise<TransactionDto> {
+  const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/move-to-statement`, { statementId })
+  return data
+}
+
+export async function linkTransactionToRecurrence(
+  id: string,
+  recurringTransactionId: string,
+): Promise<LinkTransactionToRecurrenceResult> {
+  const { data } = await apiClient.post<LinkTransactionToRecurrenceResult>(`${BASE}/${id}/link-recurrence`, { recurringTransactionId })
   return data
 }
 

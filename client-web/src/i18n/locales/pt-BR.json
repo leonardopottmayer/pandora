@@ -2255,6 +2255,15 @@
       "amountTo": "até"
     },
     "recurring": {
+      "link": "Vincular à recorrência",
+      "linkTitle": "Vincular a uma recorrência",
+      "linkTarget": "Recorrência",
+      "linkNext": "próxima {{date}}",
+      "linkHint": "Este lançamento passa a ser a ocorrência da recorrência no período dele, e a recorrência não gera outro igual.",
+      "linked": "Vinculado à recorrência.",
+      "linkedResolved": "Vinculado. A sugestão correspondente saiu da caixa de entrada.",
+      "linkedSkipped": "Vinculado. A recorrência vai pular {{date}}.",
+      "linkError": "Não foi possível vincular à recorrência.",
       "new": "Nova recorrencia",
       "newTitle": "Nova recorrencia",
       "editTitle": "Editar recorrencia",
@@ -2346,6 +2355,14 @@
       "preview": "Próximas: {{dates}}"
     },
     "inbox": {
+      "editSelected": "Editar selecionadas ({{count}})",
+      "bulkEditTitle": "Editar {{count}} sugestões",
+      "bulkEditHint": "Preencha só o que deve mudar. Campos em branco ficam como estão em cada sugestão.",
+      "bulkEditEmpty": "Preencha pelo menos um campo.",
+      "bulkEdited": "{{count}} sugestões atualizadas.",
+      "bulkEditError": "Não foi possível atualizar as sugestões.",
+      "linkRecurrence": "Já lancei",
+      "linkRecurrenceTitle": "Vincular a um lançamento que já existe",
       "subtitle": "Sugestões de importações e recorrências esperando sua decisão.",
       "empty": "Nada para revisar.",
       "count_one": "{{count}} sugestão",
@@ -2513,7 +2530,14 @@
       "cycleDates": "Fechamento em {{closing}} · Vencimento em {{due}}",
       "noTransactions": "Nenhum lançamento para mostrar. Ajuste os filtros se necessário.",
       "transactionCount_one": "{{count}} lançamento",
-      "transactionCount_other": "{{count}} lançamentos"
+      "transactionCount_other": "{{count}} lançamentos",
+      "move": "Mover para outra fatura",
+      "moveTitle": "Mover para outra fatura",
+      "moveTarget": "Fatura de destino",
+      "moveHint": "O lançamento mantém valor, data e vínculos; os totais das duas faturas são recalculados. Faturas fechadas também aceitam.",
+      "moved": "Lançamento movido.",
+      "moveError": "Não foi possível mover o lançamento.",
+      "moreActions": "Mais ações para {{name}}"
     },
     "installments": {
       "title": "Parcelamentos",
@@ -3035,7 +3059,7 @@
       "title": "Anexos",
       "upload": "Anexar arquivos",
       "kind": "Tipo do anexo",
-      "empty": "Nenhum anexo ainda. Imagens e PDFs, até 25 MB cada.",
+      "empty": "Nenhum anexo ainda. Imagens, PDFs e arquivos XLSX, OFX, CSV ou TXT, até 25 MB cada.",
       "button": "Anexos",
       "uploaded": "\"{{name}}\" anexado.",
       "uploadError": "Não foi possível anexar o arquivo.",

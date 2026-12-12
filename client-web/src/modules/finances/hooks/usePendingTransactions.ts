@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { financeKeys } from './queryKeys'
 import type {
+  BulkUpdatePendingTransactionsRequest,
   CreateTransferFromPendingRequest,
   PendingTransactionFilters,
   UpdatePendingTransactionRequest,
@@ -61,6 +62,14 @@ export function useApprovePendingTransactionBatch() {
   const invalidate = useInvalidatePendingEffects()
   return useMutation({
     mutationFn: (ids: string[]) => pendingService.approvePendingTransactionBatch(ids),
+    onSuccess: invalidate,
+  })
+}
+
+export function useBulkUpdatePendingTransactions() {
+  const invalidate = useInvalidatePendingEffects()
+  return useMutation({
+    mutationFn: (body: BulkUpdatePendingTransactionsRequest) => pendingService.bulkUpdatePendingTransactions(body),
     onSuccess: invalidate,
   })
 }

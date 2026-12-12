@@ -1,3 +1,10 @@
+## [1.12.0](https://github.com/leonardopottmayer/pandora/compare/v1.11.0...v1.12.0) (2026-12-11)
+
+### Features
+
+* **finances:** move card entries between statements and fix the closing day ([#114](https://github.com/leonardopottmayer/pandora/issues/114)) ([f70490f](https://github.com/leonardopottmayer/pandora/commit/f70490f8075ecb795a90e7283e07ba8ae6eb1871))
+* **projects:** add the Projects module ([#112](https://github.com/leonardopottmayer/pandora/issues/112)) ([af6ad28](https://github.com/leonardopottmayer/pandora/commit/af6ad28871835338cacac22f6099e23e28432ddf))
+
 ## [1.11.0](https://github.com/leonardopottmayer/pandora/compare/v1.10.0...v1.11.0) (2026-12-06)
 
 ### Features

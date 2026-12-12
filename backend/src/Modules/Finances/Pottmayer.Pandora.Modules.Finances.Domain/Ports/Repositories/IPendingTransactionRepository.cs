@@ -1,4 +1,4 @@
-﻿using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
+using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 using Pottmayer.Tars.Data.Abstractions.Repositories;
 
 namespace Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
@@ -22,5 +22,7 @@ public interface IPendingTransactionRepository : IStandardRepository<PendingTran
     /// Checks whether a pending transaction already exists for the given recurrence and occurrence date.
     /// Used to enforce idempotency in the generation job.
     /// </summary>
+    Task<IReadOnlyList<PendingTransaction>> GetOpenForRecurrenceAsync(Guid recurringTransactionId, Guid userId, CancellationToken ct = default);
+
     Task<bool> ExistsForRecurrenceOnDateAsync(Guid recurringTransactionId, DateOnly occurredOn, CancellationToken ct = default);
 }

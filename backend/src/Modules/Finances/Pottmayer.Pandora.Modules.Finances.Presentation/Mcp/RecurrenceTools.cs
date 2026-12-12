@@ -5,6 +5,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.CloseStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.GenerateRecurringTransactionOccurrence;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.LinkTransactionToRecurrence;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.PauseRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ResumeRecurringTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RunImportParsing;
@@ -91,6 +92,14 @@ public sealed class RecurrenceTools(ISender sender, IUserContextAccessor<UserDat
         string? notes = null, Guid? systemCategoryId = null, Guid? userCategoryId = null, CancellationToken ct = default) =>
         (await sender.Send(new GenerateRecurringTransactionOccurrenceCommand(new GenerateRecurringTransactionOccurrenceInput(
             UserId, id, destination, advanceSchedule, occurredOn, amount, description, payee, notes, systemCategoryId, userCategoryId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "finances_link_transaction_to_recurrence", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Marks a transaction already in the ledger (entered by hand or imported) as this period's occurrence of a recurring transaction. That period's open pending suggestion is resolved as it, or else the upcoming scheduled date is skipped, so nothing is counted twice.")]
+    [RequiresPermission(FinancesPermissions.Recurrences.Update)]
+    public async Task<LinkTransactionToRecurrenceResult> LinkTransactionAsync(
+        Guid transactionId, Guid recurringTransactionId, CancellationToken ct = default) =>
+        (await sender.Send(new LinkTransactionToRecurrenceCommand(
+            new LinkTransactionToRecurrenceInput(UserId, transactionId, recurringTransactionId)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_delete_recurrence", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Deletes a recurring transaction; occurrences already generated stay.")]

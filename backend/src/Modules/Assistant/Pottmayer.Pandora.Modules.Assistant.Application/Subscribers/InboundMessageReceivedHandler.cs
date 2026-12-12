@@ -187,13 +187,14 @@ public sealed class InboundMessageReceivedHandler(
 
     /// <summary>
     /// Parks a shared file in the queue its caption names and says where it went — or why it did not:
-    /// not an image or PDF, no queue named, or larger than a bot may download.
+    /// not an image, PDF or XLSX/OFX/CSV/TXT document, no queue named, or larger than a bot may download.
     /// </summary>
     private async Task<string> QueueFileAsync(InboundMessageReceived @event, AssistantToolContext context, CancellationToken ct)
     {
         var contentType = @event.MediaMimeType ?? "application/octet-stream";
-        if (!SharedFile.IsSupported(contentType))
-            return context.Text("📎 Só guardo imagens e PDFs.", "📎 I only keep images and PDFs.");
+        if (!SharedFile.IsSupported(contentType, @event.MediaFileName))
+            return context.Text("📎 Só guardo imagens, PDFs e arquivos XLSX, OFX, CSV ou TXT.",
+                "📎 I only keep images, PDFs and XLSX, OFX, CSV or TXT files.");
 
         var caption = @event.Text?.Trim() ?? string.Empty;
         var words = SharedFile.WordsOf(caption);

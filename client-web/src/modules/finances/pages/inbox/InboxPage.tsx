@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePrivacyToggle } from '../../lib/privacy'
 import { App, Button, Checkbox, Dropdown, Empty, Input, Modal, Popconfirm, Skeleton, Space, Tag, Typography, theme } from 'antd'
-import { CheckOutlined, EllipsisOutlined, PaperClipOutlined, SwapOutlined } from '@ant-design/icons'
+import { CheckOutlined, EditOutlined, EllipsisOutlined, PaperClipOutlined, SwapOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import type { PendingSource, PendingTransactionDto } from '../../models'
@@ -28,6 +28,7 @@ import {
 } from '../../hooks/usePendingTransactions'
 import { PendingTransactionEditModal } from './PendingTransactionEditModal'
 import { TransferFromPendingModal } from './TransferFromPendingModal'
+import { BulkEditPendingModal } from './BulkEditPendingModal'
 
 // A whole import is usually handled at once, so imports come first.
 const SOURCE_ORDER: PendingSource[] = ['import', 'recurrence', 'manual']
@@ -45,6 +46,7 @@ export function InboxPage() {
   const [viewTxId, setViewTxId] = useState<string | null>(null)
   const [linking, setLinking] = useState<PendingTransactionDto | null>(null)
   const [transferOpen, setTransferOpen] = useState(false)
+  const [bulkEditOpen, setBulkEditOpen] = useState(false)
   const [attachmentsFor, setAttachmentsFor] = useState<string | null>(null)
 
   const { data, isLoading } = usePendingTransactions({ take: 1000 })
@@ -238,8 +240,8 @@ export function InboxPage() {
               items: [
                 { key: 'edit', label: t('common.edit'), onClick: () => openEdit(p) },
                 { key: 'attachments', label: t('finances.attachments.button'), onClick: () => setAttachmentsFor(p.id) },
-                ...(p.source === 'import'
-                  ? [{ key: 'link', label: t('finances.imports.link'), onClick: () => setLinking(p) }]
+                ...(p.source === 'import' || p.source === 'recurrence'
+                  ? [{ key: 'link', label: t(p.source === 'import' ? 'finances.imports.link' : 'finances.inbox.linkRecurrence'), onClick: () => setLinking(p) }]
                   : []),
                 { type: 'divider' as const },
                 { key: 'reject', danger: true, label: t('finances.inbox.reject'), onClick: () => setRejecting(p) },
@@ -292,6 +294,9 @@ export function InboxPage() {
           {privacyToggle}
           {selectedIds.length > 0 && (
             <Space wrap>
+              <Button icon={<EditOutlined />} onClick={() => setBulkEditOpen(true)}>
+                {t('finances.inbox.editSelected', { count: selectedIds.length })}
+              </Button>
               {canTransfer && (
                 <Button icon={<SwapOutlined />} onClick={() => setTransferOpen(true)}>
                   {t('finances.inbox.makeTransfer')}
@@ -360,9 +365,21 @@ export function InboxPage() {
         defaultSearch={linking?.description}
         accountId={linking?.accountId}
         loading={linkMutation.isPending}
+        title={linking?.source === 'recurrence' ? t('finances.inbox.linkRecurrenceTitle') : undefined}
         onClose={() => setLinking(null)}
         onPick={handleLink}
       />
+
+      {bulkEditOpen && (
+        <BulkEditPendingModal
+          pendings={selectedPendings}
+          onClose={() => setBulkEditOpen(false)}
+          onDone={() => {
+            setBulkEditOpen(false)
+            setSelectedIds([])
+          }}
+        />
+      )}
 
       <TransferFromPendingModal
         open={transferOpen}

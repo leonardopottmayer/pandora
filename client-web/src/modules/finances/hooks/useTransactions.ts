@@ -89,6 +89,29 @@ export function useVoidTransaction() {
   })
 }
 
+export function useMoveTransactionToStatement() {
+  const invalidate = useInvalidateTransactionEffects()
+  return useMutation({
+    mutationFn: ({ id, statementId }: { id: string; statementId: string }) =>
+      transactionsService.moveTransactionToStatement(id, statementId),
+    onSuccess: invalidate,
+  })
+}
+
+export function useLinkTransactionToRecurrence() {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateTransactionEffects()
+  return useMutation({
+    mutationFn: ({ id, recurringTransactionId }: { id: string; recurringTransactionId: string }) =>
+      transactionsService.linkTransactionToRecurrence(id, recurringTransactionId),
+    onSuccess: () => {
+      invalidate()
+      queryClient.invalidateQueries({ queryKey: financeKeys.pending() })
+      queryClient.invalidateQueries({ queryKey: financeKeys.recurring() })
+    },
+  })
+}
+
 export function useUnvoidTransaction() {
   const invalidate = useInvalidateTransactionEffects()
   return useMutation({

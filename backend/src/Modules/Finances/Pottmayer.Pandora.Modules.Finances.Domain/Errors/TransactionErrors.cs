@@ -4,6 +4,9 @@ namespace Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 
 public static class TransactionErrors
 {
+    public static Error LinkedToAnotherRecurrence =>
+        Error.Conflict("Transactions.LinkedToAnotherRecurrence", "Transaction already belongs to another recurring transaction.");
+
     public static Error NotFound =>
         Error.NotFound("Transactions.NotFound", "Transaction not found.");
 
@@ -45,6 +48,12 @@ public static class TransactionErrors
 
     public static Error AlreadyReversed =>
         Error.Conflict("Transactions.AlreadyReversed", "This transaction was already reversed; to undo it, reverse the reversal transaction instead.");
+
+    public static Error NotOnCardStatement =>
+        Error.Validation("Transactions.NotOnCardStatement", "Only a card purchase or refund can move to another statement.");
+
+    public static Error StatementOfAnotherCard =>
+        Error.Validation("Transactions.StatementOfAnotherCard", "The statement belongs to another card.");
 
     public static Error ReversalNotSupported(string kind) =>
         Error.Validation("Transactions.ReversalNotSupported", $"Transactions of kind '{kind}' cannot be reversed.");

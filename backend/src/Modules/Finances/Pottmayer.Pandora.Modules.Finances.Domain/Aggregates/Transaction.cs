@@ -361,6 +361,19 @@ public sealed class Transaction : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
+    /// Records that an already-existing transaction is this period's occurrence of a recurring
+    /// template (e.g. a card subscription entered by hand or imported). Unlike
+    /// <see cref="MarkAsRecurrence"/> it keeps <see cref="Origin"/>, since the entry did not come from
+    /// the template. Returns <c>false</c> when it already belongs to a different template.
+    /// </summary>
+    public bool LinkToRecurrence(Guid recurringTransactionId)
+    {
+        if (RecurringTransactionId is { } current && current != recurringTransactionId) return false;
+        RecurringTransactionId = recurringTransactionId;
+        return true;
+    }
+
+    /// <summary>
     /// Marks a freshly-created transaction as the reversal of <paramref name="reversedTransactionId"/>:
     /// sets <see cref="Origin"/> to <see cref="EntryOrigin.Reversal"/> and links back to the original.
     /// </summary>
@@ -395,6 +408,14 @@ public sealed class Transaction : AggregateRoot<Guid>, IAuditable
     /// <see cref="CardId"/>; it is metadata, so it stays editable like the cosmetic fields.
     /// </summary>
     public void SetCardNumber(Guid? cardNumberId) => CardNumberId = cardNumberId;
+
+    /// <summary>
+    /// Moves a card purchase/refund to another statement of the same card. The one change of
+    /// destination allowed in place: the card is the same, only the billing cycle was wrong, and a
+    /// void plus a new entry would lose the link to the inbox, import or installment plan. The caller
+    /// checks the statement belongs to <see cref="CardId"/> and adjusts both statement totals.
+    /// </summary>
+    public void MoveToStatement(Guid cardStatementId) => CardStatementId = cardStatementId;
 
     /// <summary>Edits the cosmetic fields. Value, destination and kind are intentionally absent.</summary>
     public void UpdateDetails(

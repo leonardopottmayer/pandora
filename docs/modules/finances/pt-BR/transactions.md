@@ -135,10 +135,11 @@ pode ser restaurado ([Investimentos](investments.md#regras-dos-movimentos)).
 | POST | `/transactions/{id}/void` | Cancelar |
 | POST | `/transactions/{id}/unvoid` | Desfazer cancelamento |
 | POST | `/transactions/{id}/reverse` | Criar uma reversão-espelho |
+| POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão ([Cartões e faturas](cards-and-statements.md)) |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
 
 ## Eventos de auditoria
 
 `transaction.created`, `transaction.posted`, `transaction.edited`, `transaction.voided`,
-`transaction.restored`, `transaction.reversed`. Transferências auditam as duas pernas com a mesma
+`transaction.restored`, `transaction.reversed`, `transaction.moved-to-statement`. Transferências auditam as duas pernas com a mesma
 correlação.

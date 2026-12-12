@@ -27,9 +27,9 @@ internal static class StatementMaintenance
                 return Result<StatementResolutionResult>.Failure([StatementErrors.NotFound]);
             if (forced.CardId != card.Id)
                 return Result<StatementResolutionResult>.Failure([StatementErrors.ForcedStatementDoesNotBelongToCard]);
-            if (forced.IsClosedToNewPurchases)
-                return await EnsureNextStatementAsync(statements, resolver, card, userId, forced.ClosingDate.AddDays(1), timeProvider, ct);
 
+            // An explicit choice is honored even when the statement is already closed: it is how a
+            // purchase recorded late (a bank statement typed in after the closing) reaches its cycle.
             return Result<StatementResolutionResult>.Success(new StatementResolutionResult(forced, Created: false));
         }
 

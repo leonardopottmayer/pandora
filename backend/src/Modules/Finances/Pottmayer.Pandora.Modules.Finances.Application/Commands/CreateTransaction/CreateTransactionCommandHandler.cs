@@ -284,9 +284,10 @@ public sealed class CreateTransactionCommandHandler(
                 else
                 {
                     // Each later installment lands on the statement N months after the first,
-                    // anchored to the card's own closing day so it always picks the right cycle.
+                    // anchored to the eve of the card's closing day (the last day of that cycle) so it
+                    // always picks the right one.
                     var anchorMonth = firstMonth.AddMonths(i - 1);
-                    var anchor = new DateOnly(anchorMonth.Year, anchorMonth.Month, card.ClosingDay);
+                    var anchor = new DateOnly(anchorMonth.Year, anchorMonth.Month, card.ClosingDay).AddDays(-1);
                     var ensuredI = await StatementMaintenance.EnsureExactStatementAsync(
                         statements, statementResolver, card, input.UserId, anchor, timeProvider, token);
                     statement = ensuredI.Value!.Statement;

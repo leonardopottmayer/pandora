@@ -78,6 +78,8 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | PUT | `/transactions/{id}` | Editar campos cosméticos |
 | POST | `/transactions/{id}/post` | Postar um lançamento agendado |
 | POST | `/transactions/{id}/void` · `/unvoid` · `/reverse` | Cancelar / desfazer / estornar |
+| POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão |
+| POST | `/transactions/{id}/link-recurrence` | Tornar um lançamento existente a ocorrência de uma recorrência no período dele |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
 
 ## Planos de parcelamento — `/installment-plans`
@@ -122,6 +124,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | PUT | `/pending-transactions/{id}` | Editar proposta |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decidir |
 | POST | `/pending-transactions/approve-batch` | Aprovar em lote |
+| POST | `/pending-transactions/bulk-update` | Mesmos campos em várias sugestões (tudo ou nada) |
 | POST | `/pending-transactions/transfer` | Montar transferência de duas sugestões |
 
 ## Anexos — `/attachments`
@@ -129,7 +132,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | Método | Rota | Propósito |
 |---|---|---|
 | GET | `/attachments?transactionId=` · `?pendingTransactionId=` · `?cardStatementId=` · `?queued=true` | Anexos de um dono, ou a fila, mais antigos primeiro |
-| POST | `/attachments` | `multipart/form-data`: `file` (imagem ou PDF, ≤ 25 MB), `kind`, e no máximo um de `transactionId` · `pendingTransactionId` · `cardStatementId` (nenhum põe na fila) |
+| POST | `/attachments` | `multipart/form-data`: `file` (imagem, PDF ou documento `.xlsx`/`.ofx`/`.csv`/`.txt`, ≤ 25 MB), `kind`, e no máximo um de `transactionId` · `pendingTransactionId` · `cardStatementId` (nenhum põe na fila) |
 | POST | `/attachments/{id}/assign` | Atribui um anexo da fila: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 se já tem dono |
 | GET | `/attachments/{id}` | Os bytes, inline, com o content type e o nome guardados |
 | DELETE | `/attachments/{id}` | Remove o anexo e os bytes |

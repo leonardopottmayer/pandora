@@ -26,6 +26,15 @@ Subscriptions, Work Expenses, Pets, …) and income groups (Primary Income, Inve
 Income, Support Income, …), each with a set of children including an `is_other` fallback. Specific
 system codes referenced by the app include `credit-card-payment` (used on statement payments).
 
+Later migrations add more specific children, each placed before its group's catch-all:
+Telecom (internet, mobile, landline), accounting, hosting and supplements (2026-06); and, from sorting
+real card statements, foreign transaction tax (IOF) and statement refinancing under Financial
+Expenses, AI tools, domains and security & privacy (VPN, password managers, antivirus) under
+Subscriptions, bakery and beverages under Food, electronics accessories, repairs and watches &
+jewelry under Shopping, music streaming and celebrations (graduations, birthdays, weddings) under
+Entertainment, and discounts under Misc Income (2026-12). The `streaming` code was renamed "Video
+Streaming" in place, so entries on it keep their meaning.
+
 ### User categories (`fin003_user_category`)
 
 - Full CRUD, scoped to `user_id`.

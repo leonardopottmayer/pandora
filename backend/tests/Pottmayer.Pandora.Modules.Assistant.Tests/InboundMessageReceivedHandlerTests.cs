@@ -293,15 +293,26 @@ public sealed class InboundMessageReceivedHandlerTests
     }
 
     [Fact]
-    public async Task Only_images_and_pdfs_are_kept()
+    public async Task Only_images_pdfs_and_statement_documents_are_kept()
     {
         var (handler, _, bus) = Build();
 
-        await handler.HandleAsync(File("video/mp4", "financeiro"));
+        await handler.HandleAsync(File("video/mp4", "financeiro", "clip.mp4"));
 
         Assert.Null(_media.Opened);
         Assert.Empty(_queue.Received);
-        Assert.Equal("📎 Só guardo imagens e PDFs.", Assert.IsType<SendAssistantReply>(Assert.Single(bus.Published)).Text);
+        Assert.Equal("📎 Só guardo imagens, PDFs e arquivos XLSX, OFX, CSV ou TXT.",
+            Assert.IsType<SendAssistantReply>(Assert.Single(bus.Published)).Text);
+    }
+
+    [Fact]
+    public async Task A_statement_document_is_known_by_its_extension()
+    {
+        var (handler, _, _) = Build();
+
+        await handler.HandleAsync(File("application/octet-stream", "financeiro", "Nubank_2026-12-18.ofx"));
+
+        Assert.Equal("Nubank_2026-12-18.ofx", Assert.Single(_queue.Received).FileName);
     }
 
     [Fact]
