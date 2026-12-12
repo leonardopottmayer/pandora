@@ -26,6 +26,7 @@ Do mais antigo ao mais novo.
 | 2026-12-11 | [Quadros: paridade com o Miro](2026-12-11-whiteboards-miro-parity/README.pt-BR.md) | planejado | Tudo o que o Miro tem e os quadros não, em seis ondas: básico do quadro, templates, pacotes, registros com visões, formatos novos, importação. |
 | 2026-12-11 | [Quadros: básico do quadro (W1)](2026-12-11-whiteboards-canvas-basics/README.pt-BR.md) | concluído | Adição rápida, encaixe com guias, copiar/colar estilo, saltos de linha, fundo e vista inicial, links entre itens, modos da caneta. |
 | 2026-12-11 | [Quadros: pacotes (W3)](2026-12-11-whiteboards-packs/README.pt-BR.md) | concluído | Fluxograma, BPMN e UML mais completos; pacote de wireframe; pacotes de ícones AWS, Azure, Google Cloud e Kubernetes com aba Nuvem e um template de arquitetura cada. |
+| 2026-12-11 | [Quadros: formatos (W5)](2026-12-11-whiteboards-formats/README.pt-BR.md) | concluído | Camadas, adesivos Twemoji, itens `doc`, `slide`, `journey` e `storymap`, notas do apresentador, um pacote de apresentações. |
 | 2026-12-11 | [Quadros: registros com visões (W4)](2026-12-11-whiteboards-records/README.pt-BR.md) | concluído | Um item `records` mostrado como tabela, kanban, linha do tempo ou matriz 2×2; arrastes no quadro; painel lateral com colar de planilha; três templates. |
 | 2026-12-11 | [Quadros: templates de oficina (W2)](2026-12-11-whiteboards-workshop-templates/README.pt-BR.md) | concluído | 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa, ágil, estratégia); busca e filtro por pacote na galeria. |
 

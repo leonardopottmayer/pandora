@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
-import { ArrowLeftOutlined, CheckOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, BlockOutlined, CheckOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { Engine, type EditorFrame, type PenMode } from '../engine/Engine'
@@ -18,10 +18,14 @@ import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardHistoryEntryDto } from '../models'
 import { getVersion, loadImage, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { HistoryPanel } from '../components/HistoryPanel'
+import { LayersPanel } from '../components/LayersPanel'
 import { DbPanel } from '../components/DbPanel'
 import { SequencePanel } from '../components/SequencePanel'
 import { ChartPanel } from '../components/ChartPanel'
 import { RecordsPanel } from '../components/RecordsPanel'
+import { SlidesPanel } from '../components/SlidesPanel'
+import { JourneyPanel } from '../components/JourneyPanel'
+import { StoryMapPanel } from '../components/StoryMapPanel'
 import { VersionPreview } from '../components/VersionPreview'
 import { useBoard, useRenameBoard, useSaveAsTemplate } from '../hooks/useWhiteboards'
 import { BoardNameModal } from '../components/BoardNameModal'
@@ -75,6 +79,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [titling, setTitling] = useState<{ id: string; key: string | null; rect: Rect; title: string } | null>(null)
   const [name, setName] = useState(board.name)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [layersOpen, setLayersOpen] = useState(false)
   // The database panel, open while one table or reference is selected.
   const [details, setDetails] = useState(false)
   const [finding, setFinding] = useState(false)
@@ -293,7 +298,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const e = live?.engine
   // The one table or reference the database panel shows; it closes when the selection is something else.
   const picked = state?.selection.length === 1 ? live?.engine.item(state.selection[0]) : undefined
-  const detailed = picked && (picked.type === 'dbtable' || picked.type === 'sequence' || picked.type === 'chart' || picked.type === 'records' || picked.data.reference) && !preview ? picked : undefined
+  const detailed = picked && (picked.type === 'dbtable' || picked.type === 'sequence' || picked.type === 'chart' || picked.type === 'records' || picked.type === 'slide' || picked.type === 'journey' || picked.type === 'storymap' || picked.data.reference) && !preview ? picked : undefined
   const showPanel = !!state?.selectionRect && state.selection.length > 0 && !state.busy && !editing && !titling && !preview
 
   function act(action: PanelAction) {
@@ -335,6 +340,9 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           </Tooltip>
           <Tooltip title={t('whiteboards.find.title')}>
             <Button type={finding ? 'primary' : 'text'} icon={<SearchOutlined />} aria-label={t('whiteboards.find.title')} aria-pressed={finding} onClick={() => setFinding((on) => !on)} />
+          </Tooltip>
+          <Tooltip title={t('whiteboards.layers.title')}>
+            <Button type={layersOpen ? 'primary' : 'text'} icon={<BlockOutlined />} aria-label={t('whiteboards.layers.title')} aria-pressed={layersOpen} onClick={() => setLayersOpen(!layersOpen)} />
           </Tooltip>
           <Tooltip title={t('whiteboards.history.title')}>
             <Button type={historyOpen ? 'primary' : 'text'} icon={<HistoryOutlined />} aria-label={t('whiteboards.history.title')} aria-pressed={historyOpen} onClick={toggleHistory} />
@@ -491,7 +499,8 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             }}
           />
         )}
-        {details && detailed && live && (detailed.type === 'sequence' ? <SequencePanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} /> : detailed.type === 'chart' ? <ChartPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : detailed.type === 'records' ? <RecordsPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : <DbPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} />)}
+        {details && detailed && live && (detailed.type === 'sequence' ? <SequencePanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} /> : detailed.type === 'chart' ? <ChartPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : detailed.type === 'records' ? <RecordsPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : detailed.type === 'slide' ? <SlidesPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} /> : detailed.type === 'journey' ? <JourneyPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : detailed.type === 'storymap' ? <StoryMapPanel engine={live.engine} item={detailed} isDark={isDark} onClose={() => setDetails(false)} /> : <DbPanel engine={live.engine} item={detailed} onClose={() => setDetails(false)} />)}
+        {layersOpen && !historyOpen && live && <LayersPanel engine={live.engine} selected={state?.selection.length ?? 0} onClose={() => setLayersOpen(false)} />}
         {historyOpen && (
           <HistoryPanel
             boardId={board.id}
@@ -540,6 +549,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
             initial={editing.frame.initial}
             key={editing.item.id}
             plain={itemType(editing.item.type).plainText}
+            blocks={editing.item.type === 'doc'}
             onTab={canBeNode(editing.item) ? (shift) => e?.addNode(editing.item.id, shift ? 'sibling' : 'child') : undefined}
             align={editing.align}
             ink={inkOn(resolve, fillOf(editing.item))}

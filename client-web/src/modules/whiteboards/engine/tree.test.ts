@@ -21,6 +21,6 @@ describe('trees', () => {
     const store = new ItemStore([node('r', 0, 0, { layout: 'down' }), node('a', 9, 9, { parent: 'r', collapsed: true }), node('k', 9, 9, { parent: 'a' })])
     const moves = treeMoves(store)
     expect(moves.map((m) => [m.id, m.after.x, m.after.y])).toEqual([['a', 0, 160]])
-    expect(store.isFolded('k')).toBe(true)
+    expect(store.isHidden('k')).toBe(true)
   })
 })

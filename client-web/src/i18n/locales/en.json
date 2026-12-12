@@ -4783,6 +4783,55 @@
       "untitled": "Untitled frame",
       "remove": "Remove the link"
     },
+    "layers": {
+      "title": "Layers",
+      "newName": "Layer {{n}}",
+      "show": "Show",
+      "hide": "Hide",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "remove": "Remove (its items go to the base layer)",
+      "empty": "No layers yet: everything is on the base layer.",
+      "moveSelection": "Move the selection to",
+      "base": "Base layer",
+      "hint": "Hidden layers are not drawn or exported; items on locked layers cannot be selected."
+    },
+    "journey": {
+      "title": "Journey map",
+      "stages": "Stages",
+      "lanes": "Lanes",
+      "newStage": "New stage",
+      "newLane": "New lane",
+      "earlier": "Earlier",
+      "later": "Later",
+      "remove": "Remove",
+      "kind": "Kind",
+      "kinds": {
+        "text": "Notes",
+        "emotion": "Emotion curve"
+      },
+      "color": "Color",
+      "hint": "Type notes in the cells on the board; with the map selected, drag the emotion points up or down."
+    },
+    "storymap": {
+      "title": "Story map",
+      "activities": "Activities",
+      "releases": "Releases",
+      "newActivity": "New activity",
+      "newStep": "New step",
+      "newRelease": "New release",
+      "addStep": "Add step",
+      "hint": "Click + in a cell to add a story; with the map selected, drag cards between cells."
+    },
+    "slides": {
+      "title": "Slides",
+      "count": "Slides ({{count}})",
+      "untitled": "Untitled slide",
+      "earlier": "Earlier",
+      "later": "Later",
+      "notes": "Speaker notes",
+      "hint": "Present shows the slides in this order; N shows a slide's notes while presenting."
+    },
     "records": {
       "title": "Records",
       "view": "View",
@@ -5243,6 +5292,10 @@
       }
     },
     "tools": {
+      "journey": "Journey map",
+      "storymap": "Story map",
+      "slide": "Slide",
+      "doc": "Document",
       "records": "Records",
       "chart": "Chart",
       "sequence": "Sequence diagram",
@@ -5414,6 +5467,7 @@
       "next": "Next (Enter)"
     },
     "present": {
+      "notesKey": "N: notes",
       "title": "Presenting",
       "start": "Present (Ctrl+Enter)",
       "noFrames": "Add frames to present them, one per slide."
@@ -5476,6 +5530,8 @@
       "logos": "Logos",
       "icons": "Icons",
       "cloud": "Cloud",
+      "stickers": "Stickers",
+      "emojiGroups": {"smileys_people": "Smileys and people", "animals_nature": "Animals and nature", "food_drink": "Food and drink", "travel_places": "Travel and places", "activities": "Activities", "objects": "Objects", "symbols": "Symbols", "flags": "Flags"},
       "groupsLabel": "Groups",
       "groups": {"cloud": "Cloud and hosting", "languages": "Languages and formats", "frameworks": "Frameworks and libraries", "databases": "Databases and search", "messaging": "Messaging and streaming", "data": "Data and analytics", "ai": "AI", "devops": "DevOps and infrastructure", "observability": "Observability", "security": "Security and identity", "tools": "Developer tools", "os": "Systems and browsers", "payments": "Payments", "apps": "Apps and companies"},
       "categories": {"accessibility": "Accessibility", "account": "Accounts & access", "ai": "AI", "animals": "Animals", "arrows": "Arrows", "buildings": "Buildings", "charts": "Charts", "communication": "Communication", "connectivity": "Connectivity", "cursors": "Cursors", "design": "Design", "development": "Coding & development", "devices": "Devices", "education": "Education", "emoji": "Emoji", "files": "File icons", "finance": "Finance", "food-beverage": "Food & beverage", "gaming": "Gaming", "home": "Home", "layout": "Layout", "letters-digits": "Letters & digits", "logistics": "Logistics", "mail": "Mail", "math": "Mathematics", "medical": "Medical", "multimedia": "Multimedia", "nature": "Nature", "navigation": "Navigation & places", "notifications": "Notifications", "people": "People", "photography": "Photography", "science": "Science", "security": "Security", "shapes": "Shapes", "shopping": "Shopping", "social": "Social", "sports": "Sports", "sustainability": "Sustainability", "text": "Text formatting", "time": "Time & calendar", "tools": "Tools", "transportation": "Transportation", "travel": "Travel", "weather": "Weather"},

@@ -20,6 +20,9 @@ export class ItemStore {
   /** Tree children by parent node, and the nodes under a collapsed one; built when asked, dropped on any change. */
   private kids: Map<string, BoardItem[]> | null = null
   private folded: Set<string> | null = null
+  /** The board's hidden and locked layers, by id. */
+  private hiddenLayers = new Set<string>()
+  private lockedLayers = new Set<string>()
 
   constructor(items: BoardItem[] = []) {
     items.forEach((item) => this.set(item))
@@ -91,13 +94,29 @@ export class ItemStore {
     return found
   }
 
-  /** Whether an item is hidden under a collapsed node. */
-  isFolded(id: string): boolean {
+  /** Takes the board's layers (`board.layers`): which are hidden and which locked. */
+  setLayers(layers: unknown): void {
+    const list = Array.isArray(layers) ? (layers as { id?: unknown; hidden?: unknown; locked?: unknown }[]) : []
+    this.hiddenLayers = new Set(list.filter((l) => l.hidden === true).map((l) => String(l.id)))
+    this.lockedLayers = new Set(list.filter((l) => l.locked === true).map((l) => String(l.id)))
+    this.folded = null
+  }
+
+  /** Whether an item is off the board for now: under a collapsed node, or on a hidden layer. */
+  isHidden(id: string): boolean {
     if (!this.folded) {
       this.folded = new Set()
-      for (const item of this.items.values()) if (item.tree?.collapsed) for (const hidden of this.branch(item.id)) this.folded.add(hidden.id)
+      for (const item of this.items.values()) {
+        if (item.tree?.collapsed) for (const hidden of this.branch(item.id)) this.folded.add(hidden.id)
+        if (item.layer && this.hiddenLayers.has(item.layer)) this.folded.add(item.id)
+      }
     }
     return this.folded.has(id)
+  }
+
+  /** Whether an item sits on a locked layer: drawn, but not picked. */
+  isLayerLocked(item: BoardItem): boolean {
+    return !!item.layer && this.lockedLayers.has(item.layer)
   }
 
   // ponytail: membersOf and descendants scan every item; keep a parent → members index if big boards get slow.

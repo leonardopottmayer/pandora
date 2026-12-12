@@ -19,6 +19,8 @@ export interface BoardItem {
   tree?: { parent?: string; layout?: string; collapsed?: boolean }
   /** A web or mail address, or `item:<id>` for another item of the board: a mark at its corner opens it. */
   link?: string
+  /** One of `board.layers` by id; none is the base layer. */
+  layer?: string
   data: ItemData
 }
 

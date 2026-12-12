@@ -37,7 +37,7 @@ public sealed class SwimlaneType : IBoardItemType
         return ItemStyle.Check(data["style"], Style);
     }
 
-    public string? CheckParent(BoardItem parent) => parent.Type.Name == "frame" ? null : "a swimlane can only sit in a frame";
+    public string? CheckParent(BoardItem parent) => parent.Type.Name is "frame" or "slide" ? null : "a swimlane can only sit in a frame or a slide";
 
     private static bool IsTitle(JsonNode node) => Json.AsString(node) is { } text && text.Length <= MaxTitleLength;
 }

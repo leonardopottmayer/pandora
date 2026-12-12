@@ -62,9 +62,36 @@ export interface Segment {
 
 export interface Line {
   segments: Segment[]
-  /** A list item's bullet or number, on its first line only. */
+  /** A list item's bullet or number, or a to-do's box, on its first line only. */
   marker?: { text: string; x: number; font: string }
+  /** Its height when not the text size's (a heading's line); see {@link lineHeightOf}. */
+  height?: number
+  /** A quote's line: where its bar runs, from the text box's left edge. */
+  bar?: number
+  /** A divider: a rule across the box, no text. */
+  rule?: boolean
+  /** A to-do's first line: which to-do it is, counting every to-do of the text in order (nested ones included). */
+  todo?: number
 }
+
+/** A line's height at the text's size. */
+export const lineHeightOf = (line: Line, size: number): number => line.height ?? size * LINE_HEIGHT
+
+/** The height of laid-out lines at the text's size. */
+export const linesHeight = (lines: Line[], size: number): number => lines.reduce((h, line) => h + lineHeightOf(line, size), 0)
+
+/** A heading's size against the text's, by level (Notes' `heading` block, `props.level` 1–3). */
+export const HEADING_SCALE: Record<number, number> = { 1: 1.6, 2: 1.35, 3: 1.15 }
+const levelOf = (block: TextBlock): number => {
+  const level = (block.props as { level?: unknown } | undefined)?.level
+  return level === 2 || level === 3 ? level : 1
+}
+const isChecked = (block: TextBlock): boolean => (block.props as { checked?: unknown } | undefined)?.checked === true
+/** Adds a mark to every run (a heading's bold, a done to-do's strike). */
+const marked = (block: TextBlock, type: string): TextBlock => ({
+  ...block,
+  content: (block.content ?? []).map((run) => (run.marks?.some((m) => m.type === type) ? run : { ...run, marks: [...(run.marks ?? []), { type }] })),
+})
 
 export interface LayoutOptions {
   width: number
@@ -111,19 +138,37 @@ interface Piece {
 export function layoutText(text: RichText, o: LayoutOptions, measure: Measure): Line[] {
   const lines: Line[] = []
   const indent = o.size * LIST_INDENT
+  let todos = 0
   const walk = (blocks: TextBlock[], depth: number) => {
     let number = 0
     for (const block of blocks) {
       number = block.type === 'numbered' ? number + 1 : 0
-      const list = isList(block)
-      const left = list ? (depth + 1) * indent : depth * indent
-      const marker = list ? (block.type === 'numbered' ? numberLabel(number, depth) : BULLETS[depth % 3]) : null
       const first = lines.length
-      layoutBlock(block, left, list ? 'left' : o.align, o, measure, lines)
+      if (block.type === 'divider') {
+        lines.push({ segments: [], rule: true })
+        continue
+      }
+      if (block.type === 'heading') {
+        const size = o.size * HEADING_SCALE[levelOf(block)]
+        layoutBlock(marked(block, 'bold'), depth * indent, o.align, { ...o, size }, measure, lines)
+        for (let i = first; i < lines.length; i++) lines[i].height = size * LINE_HEIGHT
+        continue
+      }
+      if (block.type === 'quote') {
+        layoutBlock(block, depth * indent + o.size, 'left', o, measure, lines)
+        for (let i = first; i < lines.length; i++) lines[i].bar = depth * indent + o.size * 0.3
+        continue
+      }
+      const todo = block.type === 'todo'
+      const list = isList(block) || todo
+      const left = list ? (depth + 1) * indent : depth * indent
+      const marker = todo ? (isChecked(block) ? '☑' : '☐') : list ? (block.type === 'numbered' ? numberLabel(number, depth) : BULLETS[depth % 3]) : null
+      layoutBlock(todo && isChecked(block) ? marked(block, 'strike') : block, left, list ? 'left' : o.align, o, measure, lines)
       if (marker) {
         const font = runFont(undefined, o.size, o.family)
         lines[first].marker = { text: marker, x: left - o.size * MARKER_GAP - measure(marker, font), font }
       }
+      if (todo) lines[first].todo = todos++
       if (Array.isArray(block.children)) walk(block.children, depth + 1)
     }
   }
@@ -191,7 +236,9 @@ function place(pieces: Piece[], left: number, available: number, align: Align): 
 
 /** Keeps the lines that fit the height; the last kept line ends with `…` when some were dropped. */
 function cut(lines: Line[], o: LayoutOptions, measure: Measure): Line[] {
-  const fit = Math.max(1, Math.floor(o.height / (o.size * LINE_HEIGHT)))
+  let fit = 0
+  for (let used = 0; fit < lines.length && used + lineHeightOf(lines[fit], o.size) <= o.height + 0.01; fit++) used += lineHeightOf(lines[fit], o.size)
+  fit = Math.max(1, fit)
   if (lines.length <= fit) return lines
   const kept = lines.slice(0, fit)
   const last = { ...kept[fit - 1], segments: kept[fit - 1].segments.map((s) => ({ ...s })) }
@@ -218,7 +265,7 @@ function cut(lines: Line[], o: LayoutOptions, measure: Measure): Line[] {
 export function fitText(text: RichText, o: LayoutOptions, measure: Measure): { lines: Line[]; size: number } {
   for (let size = o.size; size > AUTO_MIN_SIZE; size--) {
     const lines = layoutText(text, { ...o, size, height: Infinity }, measure)
-    if (lines.length * size * LINE_HEIGHT <= o.height) return { lines, size }
+    if (linesHeight(lines, size) <= o.height) return { lines, size }
   }
   return { lines: layoutText(text, { ...o, size: AUTO_MIN_SIZE }, measure), size: AUTO_MIN_SIZE }
 }

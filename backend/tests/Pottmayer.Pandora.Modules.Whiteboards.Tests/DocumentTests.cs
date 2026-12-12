@@ -42,8 +42,79 @@ public sealed class DocumentTests
     public void The_document_itself_is_checked(string json, string expected) => Assert.Contains(expected, Problem(json));
 
     [Fact]
+    public void A_doc_with_headings_todos_quotes_and_dividers_is_valid() =>
+        Assert.Null(Problem(Doc(Box("d", "doc", """{"text":[{"type":"heading","props":{"level":1},"content":[{"text":"Plan"}]},{"type":"todo","props":{"checked":true},"content":[{"text":"Draft"}],"children":[{"type":"todo","content":[{"text":"Sub"}]}]},{"type":"quote","content":[{"text":"Q"}]},{"type":"divider"}],"style":{"fill":"white","fontSize":"s"}}"""))));
+
+    [Theory]
+    [InlineData("""[{"type":"heading","content":[]}]""", "heading's props")]
+    [InlineData("""[{"type":"heading","props":{"level":4}}]""", "heading's props")]
+    [InlineData("""[{"type":"todo","props":{"checked":"yes"}}]""", "todo's props")]
+    [InlineData("""[{"type":"quote","props":{"level":1}}]""", "a quote block has no props")]
+    [InlineData("""[{"type":"divider","content":[{"text":"x"}]}]""", "a divider has no content")]
+    [InlineData("""[{"type":"heading","props":{"level":1},"children":[]}]""", "a heading has no children")]
+    public void Bad_document_blocks_are_refused(string text, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("d", "doc", $$"""{"text":{{text}}}"""))));
+
+    [Fact]
+    public void A_slide_holds_items_and_takes_notes() =>
+        Assert.Null(Problem(Doc(Box("s", "slide", """{"title":"Intro","notes":"Say hi","order":1,"style":{"fill":"white"}}"""), Sticky("n", extra: ""","parent":"s" """))));
+
+    [Theory]
+    [InlineData("""{"notes":5}""", "data.notes must be a string")]
+    [InlineData("""{"style":{"fill":"none"}}""", "fill")]
+    [InlineData("""{"layout":"title"}""", "data has no field layout")]
+    public void Bad_slides_are_refused(string data, string expected) => Assert.Contains(expected, Problem(Doc(Box("s", "slide", data))));
+
+    private const string Journey = """{"title":"Buy","stages":[{"id":"s1","name":"Find"},{"id":"s2","name":"Pay"}],"lanes":[{"id":"a","name":"Actions","kind":"text","color":"blue"},{"id":"e","name":"Emotion","kind":"emotion"}],"cells":{"a":{"s1":"Searches"}},"scores":{"s1":1,"s2":-2},"style":{"fill":"white","fontSize":"s"}}""";
+
+    [Fact]
+    public void A_journey_map_is_valid() => Assert.Null(Problem(Doc(Box("j", "journey", Journey))));
+
+    [Theory]
+    [InlineData("\"stages\":[{\"id\":\"s1\",\"name\":\"Find\"},{\"id\":\"s2\",\"name\":\"Pay\"}]", "\"stages\":[]", "data.stages must be a list of 1 to 20")]
+    [InlineData("\"kind\":\"emotion\"", "\"kind\":\"chart\"", "a lane's kind must be")]
+    [InlineData("\"cells\":{\"a\":", "\"cells\":{\"e\":", "must name a text lane")]
+    [InlineData("{\"s1\":\"Searches\"}", "{\"zz\":\"Searches\"}", "data.cells.a.zz must name a stage")]
+    [InlineData("\"s2\":-2", "\"s2\":-3", "must be a number from -2 to 2")]
+    [InlineData("{\"id\":\"s2\",", "{\"id\":\"s1\",", "the id s1 is used twice")]
+    public void Bad_journey_maps_are_refused(string from, string to, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("j", "journey", Journey.Replace(from, to)))));
+
+    private const string StoryMap = """{"title":"Shop","activities":[{"id":"a1","name":"Find","color":"blue"}],"steps":[{"id":"s1","name":"Search","activity":"a1"}],"releases":[{"id":"r1","name":"MVP"}],"stories":[{"id":"x1","step":"s1","release":"r1","text":"By name"}],"style":{"fill":"white"}}""";
+
+    [Fact]
+    public void A_story_map_is_valid() => Assert.Null(Problem(Doc(Box("m", "storymap", StoryMap))));
+
+    [Theory]
+    [InlineData("\"activity\":\"a1\"", "\"activity\":\"zz\"", "must name one of data.activities")]
+    [InlineData("\"step\":\"s1\"", "\"step\":\"zz\"", "must name one of data.steps")]
+    [InlineData("\"release\":\"r1\"", "\"release\":\"zz\"", "must name one of data.releases")]
+    [InlineData("\"releases\":[{\"id\":\"r1\",\"name\":\"MVP\"}]", "\"releases\":[]", "data.releases must be a list of 1 to 10")]
+    [InlineData("\"color\":\"blue\"", "\"color\":\"teal-ish\"", "an activity's color")]
+    public void Bad_story_maps_are_refused(string from, string to, string expected) =>
+        Assert.Contains(expected, Problem(Doc(Box("m", "storymap", StoryMap.Replace(from, to)))));
+
+    [Fact]
+    public void Layers_and_items_on_them_are_valid() =>
+        Assert.Null(Problem($$"""{"version":1,"board":{"layers":[{"id":"l1","name":"Notes","hidden":true,"locked":false},{"id":"l2","name":"Ideas"}]},"items":[{{Sticky(extra: ""","layer":"l1" """)}}]}"""));
+
+    [Theory]
+    [InlineData("""{"layers":{}}""", "board.layers must be an array")]
+    [InlineData("""{"layers":[{"id":"a b","name":"x"}]}""", "layer's id")]
+    [InlineData("""{"layers":[{"id":"a","name":"x"},{"id":"a","name":"y"}]}""", "layer id a is repeated")]
+    [InlineData("""{"layers":[{"id":"a","name":""}]}""", "layer's name")]
+    [InlineData("""{"layers":[{"id":"a","name":"x","hidden":1}]}""", "hidden must be true or false")]
+    [InlineData("""{"layers":[{"id":"a","name":"x","color":"red"}]}""", "a layer has no field color")]
+    public void Bad_layers_are_refused(string board, string expected) =>
+        Assert.Contains(expected, Problem($$"""{"version":1,"board":{{board}},"items":[]}"""));
+
+    [Fact]
+    public void An_item_must_name_a_layer_of_the_board() =>
+        Assert.Contains("layer must name one of board.layers", Problem(Doc(Sticky(extra: ""","layer":"zz" """))));
+
+    [Fact]
     public void An_unknown_type_is_refused() =>
-        Assert.Contains("type must be card, chart, code, connector, dbtable, frame, grid, group, icon, image, pen, records, sequence, shape, sticky, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
+        Assert.Contains("type must be card, chart, code, connector, dbtable, doc, frame, grid, group, icon, image, journey, pen, records, sequence, shape, slide, sticky, storymap, swimlane or text", Problem(Doc(Box("a", "kanban", "{}"))));
 
     [Fact]
     public void A_type_field_outside_data_is_refused() =>
@@ -90,7 +161,7 @@ public sealed class DocumentTests
     [InlineData("""{"style":{"stroke":"red"}}""", "style has no field stroke")]
     [InlineData("""{"style":{"fill":"plaid"}}""", "style.fill must be a palette color")]
     [InlineData("""{"style":{"fontSize":"auto"}}""", null)]
-    [InlineData("""{"text":[{"type":"heading","content":[]}]}""", "a block's type must be")]
+    [InlineData("""{"text":[{"type":"callout","content":[]}]}""", "a block's type must be")]
     [InlineData("""{"text":[{"type":"paragraph","content":[{"text":"x","marks":[{"type":"link","attrs":{"href":"javascript:x"}}]}]}]}""", "attrs.href")]
     [InlineData("""{"title":"x"}""", "data has no field title")]
     public void A_sticky_checks_its_data(string data, string? expected)
@@ -185,7 +256,7 @@ public sealed class DocumentTests
     [InlineData("code", """{"style":{"lineNumbers":"yes"}}""", "style.lineNumbers must be true or false")]
     [InlineData("code", """{"style":{"fill":"red"}}""", "style has no field fill")]
     [InlineData("card", """{"flipped":"yes"}""", "data.flipped must be true or false")]
-    [InlineData("card", """{"back":[{"type":"heading","content":[]}]}""", "back: a block's type must be")]
+    [InlineData("card", """{"back":[{"type":"callout","content":[]}]}""", "back: a block's type must be")]
     [InlineData("card", """{"style":{"backFill":"plaid"}}""", "style.backFill must be a palette color")]
     public void Code_and_card_data_are_checked(string type, string data, string expected) =>
         Assert.Contains(expected, Problem(Doc(Box("a", type, data))));

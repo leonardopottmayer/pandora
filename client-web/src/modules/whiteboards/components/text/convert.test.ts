@@ -4,6 +4,20 @@ import type { RichText } from '../../engine/text'
 import { fromDoc, toDoc } from './convert'
 
 describe('board text ↔ editor document', () => {
+  it('round-trips a document: headings, to-dos with sub-to-dos, quotes in a row and dividers', () => {
+    const text: RichText = [
+      { type: 'heading', props: { level: 2 }, content: [{ text: 'Plan' }] },
+      { type: 'todo', props: { checked: true }, content: [{ text: 'Draft' }], children: [{ type: 'todo', props: { checked: false }, content: [{ text: 'Outline' }] }] },
+      { type: 'quote', content: [{ text: 'One' }] },
+      { type: 'quote', content: [{ text: 'Two' }] },
+      { type: 'divider' },
+      { type: 'paragraph', content: [{ text: 'End' }] },
+    ]
+    const doc = toDoc(text)
+    expect(doc.content!.map((n) => n.type)).toEqual(['heading', 'taskList', 'blockquote', 'horizontalRule', 'paragraph'])
+    expect(fromDoc(doc)).toEqual(text)
+  })
+
   it('round-trips marks and nested lists', () => {
     const text: RichText = [
       { type: 'paragraph', content: [{ text: 'Due ', marks: [{ type: 'bold' }] }, { text: 'Friday' }] },

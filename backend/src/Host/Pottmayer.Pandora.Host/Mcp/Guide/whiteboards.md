@@ -15,9 +15,11 @@ same format:
 
 - **Coordinates** are board units (about pixels at 100% zoom), x to the right, y down. `rotation` in
   degrees, 0 up to 360. `z` stacks items: higher is on top.
-- Every item has `id`, `type`, `z` and `data`; `parent` (the frame or group it sits in) and `locked`
+- Every item has `id`, `type`, `z` and `data`; `parent` (the frame, slide or group it sits in) and `locked`
   (the user cannot move it by accident; agents are not blocked) are optional, and so is `link`: an
-  `http`, `https` or `mailto` address, or `item:<id>` for another item (a mark on the item opens it). Items with a box also
+  `http`, `https` or `mailto` address, or `item:<id>` for another item (a mark on the item opens it), and `layer`: the id
+  of one of `board.layers` (up to 20 `{ id, name, hidden?, locked? }`; a hidden layer's items are not drawn or exported,
+  a locked layer's cannot be picked). Items with a box also
   have `x`, `y`, `w`, `h`, `rotation`. A type's own fields go in `data`; anything else is refused, and
   the error says what was wrong.
 - **Trees** (mind maps, org charts): a sticky, shape or text can take `tree`: `{ "parent": "<node id>" }`
@@ -26,9 +28,10 @@ same format:
   draws the branch lines, so give only the root a place; no connectors are needed.
 - **Colors**: white, gray, black, yellow, orange, red, pink, purple, blue, cyan, green, lime, or `#rrggbb`.
 - **Text** (`data.text`, a connector's `data.label`): a plain string (a paragraph per line), or blocks:
-  `[{ "type": "paragraph" | "bulleted" | "numbered", "content": [{ "text": "Hi", "marks": [{ "type": "bold" }] }], "children": [...] }]`.
+  `[{ "type": "paragraph" | "bulleted" | "numbered" | "todo" | "heading" | "quote" | "divider", "content": [{ "text": "Hi", "marks": [{ "type": "bold" }] }], "children": [...] }]`.
   Marks: bold, italic, underline, strike, code, link (`attrs.href`), color and highlight (`attrs.color`).
-  Only list items take `children`, three levels at most.
+  Only list items (bulleted, numbered, todo) take `children`, three levels at most. `props`: a heading needs
+  `{ "level": 1 | 2 | 3 }`, a todo may take `{ "checked": true }`; a divider has no content.
 
 ## Item types
 
@@ -40,7 +43,7 @@ same format:
 | `frame` | yes, never rotated, no parent | `title`, `order` (its place in a presentation); style `fill` (or none). Items join it with `parent`. |
 | `group` | no | empty; its members (`parent` set to the group) make it, so it needs at least one. |
 | `connector` | no | `from` and `to`: `{ "item": "<id>", "anchor": "auto" \| "top" \| "right" \| "bottom" \| "left" }` or a free point `{ "x", "y" }`; `routing` (straight, curved, elbow); `label`; `waypoints` (`[x1, y1, x2, y2, ...]`, up to 50 points); style `stroke`, `strokeWidth`, `dash`, `startArrow` and `endArrow` (none, arrow, triangle, circle, diamond, triangle-open, diamond-open, circle-open, er-one, er-zero-one, er-many, er-one-many, er-zero-many). Its parent can only be a group. |
-| `icon` | yes, 64×64 usual | `icon` (pack key and item, as `lucide.cloud`, `simple-icons.github` or a cloud icon such as `aws.amazon-simple-storage-service`, `azure.app-services`, `gcp.bigquery`, `kubernetes.pod`; list a pack's items for the keys), `text` (a label under it); style `stroke` (a general icon's color), `fill` (a logo's color; cloud icons keep their own colors), `fontSize`, `font`, `align` |
+| `icon` | yes, 64×64 usual | `icon` (pack key and item, as `lucide.cloud`, `simple-icons.github`, a cloud icon such as `aws.amazon-simple-storage-service`, `azure.app-services`, `gcp.bigquery`, `kubernetes.pod`, or a sticker `emoji.<code points>` as `emoji.1f600` or `emoji.2764-fe0f` (Twemoji); list a pack's items for the keys), `text` (a label under it); style `stroke` (a general icon's color), `fill` (a logo's color; cloud icons keep their own colors), `fontSize`, `font`, `align` |
 | `image` | yes | `image` (the id of an image uploaded in the web app), `name` |
 | `pen` | yes | `points`: `[x1, y1, x2, y2, ...]`, 2 to 5,000 points from 0 to 1 across the box; `highlight` (true draws it as a highlighter: wide, see-through); style `stroke`, `strokeWidth` |
 | `code` | yes, its height follows its lines (30 + 20 per line + 12) | `code` (plain text, up to 20,000 characters), `language` (plaintext, bash, c, cpp, csharp, css, dockerfile, go, html, java, javascript, json, kotlin, markdown, php, python, ruby, rust, sql, swift, typescript, yaml); style `lineNumbers` (true or false), `codeTheme` (auto: follows the board, dark) |
@@ -51,6 +54,10 @@ same format:
 | `sequence` | yes, never rotated; its height follows its steps | a UML sequence diagram the board lays out: `participants` (1 to 20 `{ "id", "name", "kind" }`, kind `participant` or `actor`), `steps` in order (up to 200 `{ "id", "kind", "from", "to", "text" }`: kind `sync`, `async`, `reply` or `note`; a message goes `from` a participant `to` another or itself, a note sits over `from` or spans `from` to `to`; plain `text` up to 200), `fragments` (`{ "id", "kind", "label", "from", "to", "branches" }`: kind `alt`, `opt`, `loop` or `par`, `from` and `to` the first and last step it holds, `branches` `[{ "step", "label" }]` starting each further part); style `fill` (the participant boxes), `fontSize`, `font`. Activation bars are worked out: a `sync` message opens one on its target, the next `reply` from it closes it. Give it about 180 of width per participant. |
 | `chart` | yes | a chart drawn from its own numbers: `kind` (`column`, `bar` horizontal, `line`, `area`, `pie`, `donut`), `categories` (1–50 names), `series` (1–10 of `{ id, name, values, color? }`, one number or `null` per category), optional `stacked` (column, bar, area), `title` (plain text), `legend` (default true), `labels` (default false), `style` (`fontSize`, `font`). A pie or donut draws the first series. |
 | `records` | yes, its height follows its rows except in a matrix | records with typed fields shown in one `view` (`table`, `kanban`, `timeline`, `matrix`): `fields` (1–20 of `{ id, name, type, options? }`; the first is `text`, the record's name; types `text`, `number`, `select`, `tags`, `date`, `checkbox`; `options` 1–30 of `{ id, name, color? }` for select and tags), `records` (up to 500 of `{ id, values }`, `values` by field id: text, number, option id, list of option ids, `YYYY-MM-DD`, true/false), optional `kanban` `{ group }` (a select), `timeline` `{ start, end, group, scale: day/week/month }`, `matrix` `{ x, y, max, labels: [4 names] }` (numbers, 0 to `max`), `title`; style `fontSize`, `font` |
+| `doc` | yes, its height follows its text; never rotated | a page of rich text (headings, to-dos, quotes, dividers, lists): `text`; style `fill`, `fontSize`, `font`, `align` |
+| `slide` | yes, 960×540 (keeps 16:9), never rotated, no parent | a presentation slide that holds items like a frame: `title`, `notes` (speaker notes, up to 5,000), `order`; style `fill`. A board with slides presents its slides, not its frames. |
+| `journey` | yes, its height follows its lanes; never rotated | a customer journey map: `title`, `stages` (1–20 `{ id, name }`), `lanes` (1–12 `{ id, name, kind: text \| emotion, color? }`), `cells` (lane id → stage id → text up to 500, text lanes only), `scores` (stage id → −2 to 2, drawn as a curve in emotion lanes); style `fill`, `fontSize`, `font` |
+| `storymap` | yes, its height follows its cards; never rotated | a user story map: `title`, `activities` (1–30 `{ id, name, color? }`), `steps` (up to 100 `{ id, name, activity }`), `releases` (1–10 `{ id, name }`), `stories` (up to 500 `{ id, step, release, text }`, text up to 300; list order is the order in a cell); style `fill`, `fontSize`, `font` |
 
 **Database models.** A relationship is a connector from the child table to the parent table with `reference`:
 `{ "columns": [{ "from": "<child column id>", "to": "<parent column id>" }], "name"?, "onDelete"?, "onUpdate"? }`

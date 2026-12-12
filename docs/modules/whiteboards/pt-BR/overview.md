@@ -48,6 +48,10 @@
 | `sequence` | sim, nunca girado | não | `participants` (`id`, `name`, `kind`: participant ou actor), `steps` (`id`, `kind`: sync, async, reply ou note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop ou par; `label`, `from`, `to`, `branches` com `step` e `label`), `style` |
 | `chart` | sim, nunca girado | não | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
 | `records` | sim, nunca girado | não | `title`, `view` (`table`, `kanban`, `timeline`, `matrix`), `fields` (`id`, `name`, `type`: `text`, `number`, `select`, `tags`, `date`, `checkbox`; `options` em select e tags), `records` (`id`, `values` por id de campo), `kanban` (`group`), `timeline` (`start`, `end`, `group`, `scale`), `matrix` (`x`, `y`, `max`, `labels`), `style` |
+| `doc` | sim, nunca girado | não | `text` (texto rico com títulos, tarefas, citações e divisórias), `style` |
+| `slide` | sim, nunca girado, 16:9 | sim | `title`, `notes` (notas do apresentador), `order`, `style` |
+| `journey` | sim, nunca girado | não | `title`, `stages` (`id`, `name`), `lanes` (`id`, `name`, `kind`: text ou emotion, `color`), `cells` (raia → etapa → texto), `scores` (etapa → −2 a 2), `style` |
+| `storymap` | sim, nunca girado | não | `title`, `activities` (`id`, `name`, `color`), `steps` (`id`, `name`, `activity`), `releases` (`id`, `name`), `stories` (`id`, `step`, `release`, `text`), `style` |
 
 **Diagramas de sequência**: um item `sequence` guarda o diagrama inteiro. Os participantes se espalham pela largura
 e a altura acompanha os passos. Uma mensagem síncrona abre uma barra de ativação no destino e a próxima resposta dele
@@ -69,6 +73,17 @@ põe cada registro por dois campos numéricos em eixos de 0 a `max`, com um rót
 selecionado, arrastar no quadro move um cartão para outra coluna, move uma barra ou estica o fim em dias inteiros, ou
 posiciona um ponto. O painel lateral edita os ajustes da visão, campos, opções e registros, e troca os registros por
 linhas coladas de uma planilha (a primeira linha nomeia os campos; colunas novas viram campos de tipo adivinhado).
+
+**Formatos (W5)**: um `doc` é uma página de texto rico com títulos, tarefas (clicar na caixinha marca), citações e
+divisórias. Um `slide` é uma moldura 16:9 com notas do apresentador; um quadro com slides apresenta os slides no lugar
+das molduras, N mostra as notas durante a apresentação e o painel lateral ordena os slides e edita as notas. Um mapa
+de jornada (`journey`) tem etapas na horizontal e raias na vertical: raias de texto guardam uma nota por etapa
+(escrita no quadro), uma raia de emoção desenha notas de −2 a 2 como uma curva cujos pontos se arrastam com o mapa
+selecionado. Um mapa de histórias (`storymap`) tem atividades, seus passos e faixas de versão; o + numa célula cria
+uma história e os cartões se arrastam entre células. Etapas, raias, atividades, passos e versões dos dois mapas ficam
+no painel lateral. **Camadas** (`board.layers`, `layer` no item) escondem ou travam conjuntos inteiros de itens; o
+empilhamento continua pelo `z`. **Adesivos** são emojis Twemoji como ícones `emoji.<código>`, na aba Adesivos do
+painel de ícones.
 
 **Modelos de banco**: um conector entre duas `dbtable`s pode ter `reference`: `columns` (pares de uma coluna da filha
 e a coluna do pai a que ela se refere), `name`, `onDelete`, `onUpdate`. Uma coluna só é chave estrangeira por meio de

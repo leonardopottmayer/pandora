@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Engine } from '../engine/Engine'
+import { slideNotes } from '../engine/items/slide'
 
 interface Props {
   engine: Engine
@@ -20,6 +21,10 @@ export function PresentOverlay({ engine, frames, onExit }: Props) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [counter, setCounter] = useState(true)
+  // N shows the slide's speaker notes along the bottom (a second screen is not ours to open).
+  const [notesOn, setNotesOn] = useState(false)
+  const current = engine.item(frames[index])
+  const notes = current ? slideNotes(current) : ''
   const self = useRef<HTMLDivElement>(null)
   const go = (i: number) => {
     setIndex(Math.max(0, Math.min(frames.length - 1, i)))
@@ -57,6 +62,7 @@ export function PresentOverlay({ engine, frames, onExit }: Props) {
         else if (e.key === 'Home') go(0)
         else if (e.key === 'End') go(frames.length - 1)
         else if (e.key === 'Escape') onExit()
+        else if (e.key === 'n' || e.key === 'N') setNotesOn(!notesOn)
       }}
     >
       <div
@@ -64,7 +70,17 @@ export function PresentOverlay({ engine, frames, onExit }: Props) {
         style={{ background: 'rgba(0, 0, 0, 0.55)', opacity: counter ? 1 : 0 }}
       >
         {index + 1} / {frames.length}
+        {notes && !notesOn && <span className="ml-2 opacity-75">· {t('whiteboards.present.notesKey')}</span>}
       </div>
+      {notesOn && notes && (
+        <div
+          className="absolute inset-x-6 bottom-16 max-h-[30%] overflow-y-auto whitespace-pre-wrap rounded-lg px-4 py-3 text-base text-white"
+          style={{ background: 'rgba(0, 0, 0, 0.75)' }}
+          aria-label={t('whiteboards.slides.notes')}
+        >
+          {notes}
+        </div>
+      )}
     </div>
   )
 }

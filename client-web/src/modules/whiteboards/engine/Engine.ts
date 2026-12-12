@@ -151,6 +151,7 @@ export class Engine {
     this.board = board
     this.kept = kept
     this.store = new ItemStore(items)
+    this.store.setLayers(board?.layers)
     // Trees written elsewhere (an agent) are laid out as they open; saved with the next change.
     new PatchItems(treeMoves(this.store)).apply(this.store)
     this.history = new History(this.store)
@@ -402,7 +403,7 @@ export class Engine {
     if (this.selection.size !== 1 || !node || !canBeNode(node)) return []
     const branch = new Set([node.id, ...this.store.branch(node.id).map((item) => item.id)])
     const middle = { ...center(this.store.box(node.id)!), w: 0, h: 0 }
-    const target = this.store.inRect(middle).filter((item) => canBeNode(item) && !branch.has(item.id) && !this.store.isFolded(item.id) && contains(item, middle)).pop()
+    const target = this.store.inRect(middle).filter((item) => canBeNode(item) && !branch.has(item.id) && !this.store.isHidden(item.id) && contains(item, middle)).pop()
     const parent = treeParentOf(node)
     if (target) return target.id === parent ? [] : [patchOf(node, { tree: { ...node.tree, parent: target.id, layout: undefined } })]
     if (!parent) return []
@@ -536,7 +537,7 @@ export class Engine {
   private linkMarks(): { item: BoardItem; at: Point }[] {
     return this.store
       .inRect(this.view.visible(this.renderer.width, this.renderer.height))
-      .filter((item) => item.link && !itemType(item.type).line && !this.store.isFolded(item.id))
+      .filter((item) => item.link && !itemType(item.type).line && !this.store.isHidden(item.id))
       .map((item) => {
         const corner = this.view.toScreen(corners(item)[1])
         return { item, at: { x: corner.x - LINK_MARK / 2, y: corner.y - LINK_MARK / 2 - 4 } }
@@ -550,7 +551,20 @@ export class Engine {
 
   /** The board's frames in presenting order. */
   frames(): BoardItem[] {
-    return presentOrder(this.store.all().filter((item) => itemType(item.type).container === 'frame'))
+    const frames = this.store.all().filter((item) => itemType(item.type).container === 'frame')
+    // A board with slides presents them; its frames are then just areas.
+    const slides = frames.filter((item) => item.type === 'slide')
+    return presentOrder(slides.length ? slides : frames)
+  }
+
+  /** Puts slides (or frames) in this presenting order: `order` 1, 2, 3… as one undo step. */
+  setOrder(ids: string[]): void {
+    if (this.readOnly) return
+    const patches = ids.flatMap((id, i) => {
+      const item = this.store.get(id)
+      return item && item.data.order !== i + 1 ? [patchOf(item, { data: { ...item.data, order: i + 1 } })] : []
+    })
+    if (patches.length) this.run(new PatchItems(patches))
   }
 
   /** Shows a frame whole and as big as it fits (present mode). */
@@ -586,7 +600,7 @@ export class Engine {
       region = exportRegion([...keep].map((id) => this.store.box(id)).filter((box): box is Rect => !!box))
     }
     if (!region) return null
-    const items = this.store.inRect(region).filter((item) => !keep || keep.has(item.id))
+    const items = this.store.inRect(region).filter((item) => (!keep || keep.has(item.id)) && !this.store.isHidden(item.id))
     return { items, region, host, images: this.renderer.images ?? undefined }
   }
 
@@ -594,7 +608,7 @@ export class Engine {
   frameSources(host: EngineHost): ExportSource[] {
     return this.frames().map((frame) => {
       const region = exportRegion([frame])!
-      return { items: this.store.inRect(region), region, host, images: this.renderer.images ?? undefined }
+      return { items: this.store.inRect(region).filter((item) => !this.store.isHidden(item.id)), region, host, images: this.renderer.images ?? undefined }
     })
   }
 
@@ -727,7 +741,29 @@ export class Engine {
     const board = { ...this.board, [key]: value }
     if (value === undefined) delete board[key]
     this.board = board
+    if (key === 'layers') {
+      this.store.setLayers(value)
+      this.selection = new Set([...this.selection].filter((id) => !this.store.isHidden(id)))
+    }
     this.changed()
+  }
+
+  /** Puts the selection (whole groups and frames with what they hold) on a layer; null is the base layer. */
+  moveSelectionToLayer(layer: string | null): void {
+    if (this.readOnly) return
+    const ids = [...this.selection]
+    const items = [...ids.map((id) => this.store.get(id)), ...this.store.descendants(ids)].filter((item): item is BoardItem => !!item)
+    const patches = items.filter((item) => (item.layer ?? null) !== layer).map((item) => patchOf(item, { layer: layer ?? undefined }))
+    if (patches.length) this.run(new PatchItems(patches))
+  }
+
+  /** Takes a layer away; its items go to the base layer (one undo step for them, the layer list itself is a setting). */
+  removeLayer(id: string): void {
+    if (this.readOnly) return
+    const patches = this.store.all().filter((item) => item.layer === id).map((item) => patchOf(item, { layer: undefined }))
+    if (patches.length) this.run(new PatchItems(patches))
+    const layers = (this.board?.layers as { id: string }[] | undefined)?.filter((l) => l.id !== id)
+    this.setSetting('layers', layers?.length ? layers : undefined)
   }
 
   /** Keeps what is on screen now as the view the board opens at. */
@@ -825,6 +861,13 @@ export class Engine {
       return
     }
 
+    const clicked = e.shiftKey ? null : this.itemAt(board)
+    const changed = clicked && !isLocked(clicked) ? itemType(clicked.type).click?.(clicked, toLocal(clicked, board), this.textFit()) : null
+    if (changed) {
+      this.downAt = null
+      return this.run(new PatchItems(this.fitHeights([patchOf(clicked!, { data: changed })])))
+    }
+
     const [only, ...rest] = this.selected()
     const handle = only && !rest.length && !isLocked(only) ? this.handleAt(only, screen) : null
     const dot = handle ? null : this.dotAt(screen)
@@ -899,7 +942,7 @@ export class Engine {
         this.store.set(this.fitHeight({ ...g.original, ...resize(g.original, g.handle, board, e.shiftKey || !!itemType(g.original.type).keepRatio) }))
         break
       case 'divide':
-        this.store.set(this.fitHeight({ ...g.original, data: itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board), g.start) }))
+        this.store.set(this.fitHeight({ ...g.original, data: itemType(g.original.type).divider!.move(g.original, g.index, toLocal(g.original, board), g.start, this.textFit()) }))
         break
       case 'rotate':
         // Shift turns in steps of 15°.
@@ -909,7 +952,7 @@ export class Engine {
         g.rect = rectFrom(g.start, board)
         // A group is taken whole, as a click takes it, once all of it is inside.
         const inside = new Set(this.store.inRect(g.rect).map((item) => this.outermost(item)))
-        const taken = [...inside].filter((item) => contains(g.rect, this.store.box(item.id)!))
+        const taken = [...inside].filter((item) => !this.store.isHidden(item.id) && !this.store.isLayerLocked(item) && contains(g.rect, this.store.box(item.id)!))
         this.selection = new Set([...g.before, ...taken.map((item) => item.id)])
         this.emitState()
         break
@@ -1037,7 +1080,7 @@ export class Engine {
       if (e.shiftKey) this.sendToBack()
       else this.stepOrder(false)
     } else if (mod && key === 'a') {
-      this.select(this.store.all().map((item) => item.id))
+      this.select(this.store.all().filter((item) => !this.store.isHidden(item.id) && !this.store.isLayerLocked(item)).map((item) => item.id))
     } else if (key === 'delete' || key === 'backspace') {
       this.deleteSelection()
     } else if (key === 'escape') {
@@ -1126,7 +1169,7 @@ export class Engine {
     if (points.length < 3) return
     const area = union(points.map((p) => ({ ...p, w: 0, h: 0 })))!
     const inside = new Set(this.store.inRect(area).map((item) => this.outermost(item)))
-    const taken = [...inside].filter((item) => !this.store.isFolded(item.id) && corners(item).every((p) => inPolygon(p, points)))
+    const taken = [...inside].filter((item) => !this.store.isHidden(item.id) && !this.store.isLayerLocked(item) && corners(item).every((p) => inPolygon(p, points)))
     this.setTool('select')
     this.select(taken.map((item) => item.id))
   }
@@ -1167,7 +1210,8 @@ export class Engine {
     // A shape has its pack's size; one picked by key, the size its geometry was drawn for.
     const base = (definition.type === 'shape' && (this.options.size ?? shapeOf(this.options.shape)?.defaultSize)) || definition.defaultSize
     const w = size?.w ?? base.w
-    const h = size?.h ?? base.h
+    // A slide keeps its 16:9 however it is dragged out.
+    const h = size ? (definition.keepRatio ? (size.w * base.h) / base.w : size.h) : base.h
     const item = this.fitHeight({
       id: newId(), type: this.tool, x: size?.x ?? at.x - w / 2, y: size?.y ?? at.y - h / 2, w, h, rotation: 0, z: this.store.topZ() + 1, data: definition.create(this.options),
     })
@@ -1487,7 +1531,7 @@ export class Engine {
     for (let i = near.length - 1; i >= 0; i--) {
       const divider = itemType(near[i].type).divider
       const usable = divider && !isLocked(near[i]) && (!divider.selectedOnly || (this.selection.size === 1 && this.selection.has(near[i].id)))
-      const index = usable ? divider.at(near[i], toLocal(near[i], p), tolerance) : null
+      const index = usable ? divider.at(near[i], toLocal(near[i], p), tolerance, this.textFit()) : null
       if (index !== null) return { item: near[i], index }
     }
     return null
@@ -1556,7 +1600,7 @@ export class Engine {
     if (titled.length) return titled[titled.length - 1]
     const near = this.store.inRect({ x: p.x - tolerance, y: p.y - tolerance, w: tolerance * 2, h: tolerance * 2 })
     for (let i = near.length - 1; i >= 0; i--) {
-      if (which(near[i]) && !this.store.isFolded(near[i].id) && itemType(near[i].type).hitTest(near[i], toLocal(near[i], p), tolerance)) return near[i]
+      if (which(near[i]) && !this.store.isHidden(near[i].id) && !this.store.isLayerLocked(near[i]) && itemType(near[i].type).hitTest(near[i], toLocal(near[i], p), tolerance)) return near[i]
     }
     return null
   }

@@ -28,7 +28,7 @@ public static class BoardDocument
     public const string Empty = """{"version":1,"items":[]}""";
 
     private static readonly string[] DocumentKeys = ["version", "board", "items"];
-    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "tree", "link", "data"];
+    private static readonly string[] CommonKeys = ["id", "type", "z", "parent", "locked", "tree", "link", "layer", "data"];
     private static readonly string[] BoxKeys = ["x", "y", "w", "h", "rotation"];
 
     /// <summary>Parses and checks a document sent whole (the web's save).</summary>
@@ -64,8 +64,11 @@ public static class BoardDocument
         }
 
         var board = new BoardCheck(byId);
+        var layers = BoardSettings.LayerIds(document["board"]);
         foreach (var item in byId.Values)
         {
+            if (item.Node["layer"] is { } layer && (Json.AsString(layer) is not { } layerId || !layers.Contains(layerId)))
+                return Invalid($"{Name(item)}: layer must name one of board.layers");
             if (CheckParent(item, board) is { } parentProblem) return Invalid($"{Name(item)}: {parentProblem}");
             if (item.Type.Check(item, board) is { } problem) return Invalid($"{Name(item)}: {problem}");
         }

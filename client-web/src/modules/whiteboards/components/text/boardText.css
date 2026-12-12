@@ -34,3 +34,33 @@
   color: var(--wb-link);
   text-decoration: underline;
 }
+/* A document's blocks (engine/textLayout.ts HEADING_SCALE, the quote's 1em indent, a divider as one line). */
+.wb-text h1, .wb-text h2, .wb-text h3 {
+  margin: 0;
+  font-weight: bold;
+  line-height: inherit;
+}
+.wb-text h1 { font-size: 1.6em; }
+.wb-text h2 { font-size: 1.35em; }
+.wb-text h3 { font-size: 1.15em; }
+.wb-text blockquote {
+  margin: 0;
+  padding-left: 1em;
+  border-left: 0.15em solid rgba(127, 127, 127, 0.6);
+}
+.wb-text hr {
+  margin: 0.65em 0;
+  border: none;
+  border-top: 1px solid rgba(127, 127, 127, 0.6);
+}
+.wb-text ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+.wb-text ul[data-type='taskList'] li {
+  display: flex;
+  gap: 0.4em;
+}
+.wb-text ul[data-type='taskList'] li > label { flex: none; }
+.wb-text ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.wb-text ul[data-type='taskList'] li[data-checked='true'] > div { text-decoration: line-through; }

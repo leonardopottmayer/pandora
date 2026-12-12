@@ -48,6 +48,12 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
   (others none); up to 500 records, each value matching its field (a date as `yyyy-MM-dd`, a select an option id,
   tags unique option ids, text up to 1,000 characters). The view settings name fields of the right type; the matrix
   `max` is above 0 and `labels` has four entries.
+- `board.layers` has up to 20 `{ id, name, hidden?, locked? }` with unique ids; an item's `layer` names one of them.
+- A `slide` holds items like a frame and has no parent; `notes` up to 5,000 characters. A swimlane sits in a frame or
+  a slide.
+- A `journey` has 1–20 stages and 1–12 lanes with unique ids; `cells` name text lanes and stages (text up to 500),
+  `scores` name stages (−2 to 2). A `storymap` has 1–30 activities, up to 100 steps (each naming an activity), 1–10
+  releases and up to 500 stories (each naming a step and a release; text up to 300).
 - A pack template's item `data` is a whole board document, checked like a saved one when a board is made from it.
-- Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, with
-  sub-items in `children`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.
+- Colors are palette names or `#rrggbb`. Rich text is a list of blocks (`paragraph`, `bulleted`, `numbered`, `todo`, `heading`, `quote`,
+  `divider`; list types with sub-items in `children`, a heading with `props.level` 1–3, a to-do with `props.checked`) holding runs `{ text, marks? }`, a subset of Notes' block format checked by `RichText`.

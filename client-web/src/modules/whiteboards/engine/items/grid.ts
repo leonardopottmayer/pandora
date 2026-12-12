@@ -2,7 +2,7 @@ import type { Point, Rect } from '../geometry'
 import type { BoardItem, ItemData } from '../model'
 import { registerItemType, type ItemTypeDefinition, type TextFit, type TextSlot } from '../registry'
 import type { RichText } from '../text'
-import { familyOf, fontSizeOf, LINE_HEIGHT } from '../textLayout'
+import { familyOf, fontSizeOf, LINE_HEIGHT, linesHeight } from '../textLayout'
 import { drawText, fillWith, inkOn, textLayout } from './drawText'
 
 /** A cell: rich text like a sticky's, and its own fill. */
@@ -80,7 +80,7 @@ function rowEdges(item: BoardItem, fit: TextFit): number[] {
     row.forEach((cell, c) => {
       if (!Array.isArray(cell.text) || !cell.text.length) return
       const { lines } = textLayout(withText(item, cell.text), textBox(columns, c, 0, Infinity), fit.layout, fit.measure, fit.family)
-      tallest = Math.max(tallest, Math.ceil(lines.length * size * LINE_HEIGHT + CELL_PADDING * 2))
+      tallest = Math.max(tallest, Math.ceil(linesHeight(lines, size) + CELL_PADDING * 2))
     })
     edges.push(edges[edges.length - 1] + tallest)
   }

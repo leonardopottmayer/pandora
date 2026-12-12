@@ -11,6 +11,10 @@ import { registerGroup } from './items/group'
 import { registerIcon } from './items/icon'
 import { registerImage } from './items/image'
 import { registerRecords } from './items/records'
+import { registerDoc } from './items/doc'
+import { registerSlide } from './items/slide'
+import { registerJourney } from './items/journey'
+import { registerStoryMap } from './items/storymap'
 import { registerPen } from './items/pen'
 import { registerShapeType } from './items/shape'
 import { registerSticky } from './items/sticky'
@@ -52,6 +56,10 @@ export function registerBuiltins(): void {
   registerSequence()
   registerChart()
   registerRecords()
+  registerDoc()
+  registerSlide()
+  registerJourney()
+  registerStoryMap()
   registerBasicShapes()
   registerFlowchartShapes()
   registerOrgShapes()

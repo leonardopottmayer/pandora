@@ -1,16 +1,18 @@
 /**
  * The icon packs the web draws: Lucide's general icons (stroked), a few hundred Simple Icons technology logos (filled,
- * with their brand color) and the cloud vendors' architecture icons (whole colored pictures), each one JSON chunk loaded
+ * with their brand color), the cloud vendors' architecture icons and Twemoji's emoji (whole colored pictures), each one JSON chunk loaded
  * the first time an icon of it is drawn or the icons panel needs it. Names are the pack's key and the icon's, as the
  * backend's packs list them: `lucide.cloud`, `simple-icons.github`, `aws.amazon-s3`.
  */
-export type IconSet = 'lucide' | 'simple-icons' | CloudSet
+export type IconSet = 'lucide' | 'simple-icons' | PictureSet
 export type CloudSet = 'aws' | 'azure' | 'gcp' | 'kubernetes'
+/** The sets drawn as whole pictures: the cloud vendors' and the emoji (the panel's stickers). */
+export type PictureSet = CloudSet | 'emoji'
 
 type Lucide = Record<string, string>
 /** A logo: its path, its brand color without `#`, its title. */
 type Simple = Record<string, [string, string, string]>
-/** A cloud icon: its title and its SVG document. */
+/** A picture icon (cloud or emoji): its title and its SVG document. */
 type Cloud = Record<string, [string, string]>
 
 const importers: Record<IconSet, () => Promise<{ default: unknown }>> = {
@@ -20,9 +22,10 @@ const importers: Record<IconSet, () => Promise<{ default: unknown }>> = {
   azure: () => import('../icons/azure.json'),
   gcp: () => import('../icons/gcp.json'),
   kubernetes: () => import('../icons/kubernetes.json'),
+  emoji: () => import('../icons/emoji.json'),
 }
 
-const loaded: { lucide?: Lucide; 'simple-icons'?: Simple } & Partial<Record<CloudSet, Cloud>> = {}
+const loaded: { lucide?: Lucide; 'simple-icons'?: Simple } & Partial<Record<PictureSet, Cloud>> = {}
 const pending = new Map<IconSet, Promise<void>>()
 const failed = new Set<IconSet>()
 const listeners = new Set<() => void>()
@@ -34,10 +37,11 @@ export const CLOUD_SETS: CloudSet[] = ['aws', 'azure', 'gcp', 'kubernetes']
 export function setOf(icon: unknown): IconSet | null {
   if (typeof icon !== 'string') return null
   const set = icon.slice(0, icon.indexOf('.')) as IconSet
-  return set === 'lucide' || set === 'simple-icons' || isCloud(set) ? set : null
+  return set === 'lucide' || set === 'simple-icons' || isPicture(set) ? set : null
 }
 
 export const isCloud = (set: unknown): set is CloudSet => CLOUD_SETS.includes(set as CloudSet)
+export const isPicture = (set: unknown): set is PictureSet => set === 'emoji' || isCloud(set)
 
 const nameOf = (icon: string): string => icon.slice(icon.indexOf('.') + 1)
 
@@ -108,7 +112,7 @@ export function iconPath(icon: unknown): IconPath | IconPicture | 'loading' | 'm
   }
   const entry = data[nameOf(icon as string)]
   if (!entry) return 'missing'
-  if (isCloud(set)) {
+  if (isPicture(set)) {
     let url = urls.get(icon as string)
     if (!url) urls.set(icon as string, (url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent((entry as Cloud[string])[1])}`))
     return { url }
@@ -158,6 +162,9 @@ export interface IconCatalog {
   tags: Record<string, string[]>
   /** The cloud icons by vendor and category (`AWS · Compute`), as full names. */
   cloud: Record<string, string[]>
+  /** The emoji codes by category (`smileys_people`), and each one's search words in English and Portuguese. */
+  emoji: Record<string, string[]>
+  emojiWords: Record<string, string>
 }
 
 let catalog: IconCatalog | null = null
@@ -171,16 +178,28 @@ export async function loadIconCatalog(): Promise<IconCatalog> {
 
 const logoEntry = (slug: string): IconEntry => ({ icon: `simple-icons.${slug}`, title: loaded['simple-icons']?.[slug]?.[2] ?? slug })
 const iconEntry = (name: string): IconEntry => ({ icon: `lucide.${name}`, title: name.replace(/-/g, ' ') })
-const cloudEntry = (icon: string): IconEntry => ({ icon, title: (loaded[setOf(icon) as CloudSet]?.[nameOf(icon)]?.[0]) ?? nameOf(icon) })
+const cloudEntry = (icon: string): IconEntry => ({ icon, title: (loaded[setOf(icon) as PictureSet]?.[nameOf(icon)]?.[0]) ?? nameOf(icon) })
 
-/** A group's logos, a category's icons or a cloud group's icons, as the panel lists them. */
-export function groupIcons(kind: 'logos' | 'icons' | 'cloud', key: string): IconEntry[] {
+/** A group's logos, a category's icons, a cloud group's icons or a category's emoji, as the panel lists them. */
+export function groupIcons(kind: 'logos' | 'icons' | 'cloud' | 'emoji', key: string): IconEntry[] {
   if (kind === 'cloud') return (catalog?.cloud[key] ?? []).map(cloudEntry)
+  if (kind === 'emoji') return (catalog?.emoji[key] ?? []).map((code) => cloudEntry(`emoji.${code}`))
   return (catalog?.[kind][key] ?? []).map(kind === 'logos' ? logoEntry : iconEntry).sort((a, b) => a.title.localeCompare(b.title))
 }
 
 /** Loads the cloud sets (the panel's cloud tab). */
 export const loadCloudSets = (): Promise<void[]> => Promise.all(CLOUD_SETS.map(loadIconSet))
+
+/** The emoji whose English or Portuguese words have the term (the stickers tab's search). */
+export function searchEmoji(term: string, limit = 120): IconEntry[] {
+  const t = term.trim().toLowerCase()
+  const out: IconEntry[] = []
+  for (const [code, words] of Object.entries(catalog?.emojiWords ?? {})) {
+    if (out.length >= limit) break
+    if (words.includes(t)) out.push(cloudEntry(`emoji.${code}`))
+  }
+  return out
+}
 
 /** The loaded sets' icons whose name, title or search words have the term, logos first. */
 export function searchIcons(term: string, limit = 120): IconEntry[] {

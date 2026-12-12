@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Segmented, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, InteractionOutlined, BarChartOutlined, ProjectOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, InteractionOutlined, BarChartOutlined, ProjectOutlined, ProfileOutlined, FundProjectionScreenOutlined, RiseOutlined, PartitionOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 import type { PenMode } from '../engine/Engine'
 import type { ToolName } from '../engine/host'
@@ -24,6 +24,10 @@ const TOOLS: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'sequence', icon: <InteractionOutlined /> },
   { tool: 'chart', icon: <BarChartOutlined /> },
   { tool: 'records', icon: <ProjectOutlined /> },
+  { tool: 'doc', icon: <ProfileOutlined /> },
+  { tool: 'slide', icon: <FundProjectionScreenOutlined /> },
+  { tool: 'journey', icon: <RiseOutlined /> },
+  { tool: 'storymap', icon: <PartitionOutlined /> },
 ]
 
 interface Props {

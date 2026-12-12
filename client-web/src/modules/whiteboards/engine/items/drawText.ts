@@ -3,7 +3,7 @@ import type { EngineHost } from '../host'
 import type { BoardItem } from '../model'
 import type { DrawEnv } from '../registry'
 import type { RichText, TextMark } from '../text'
-import { alignOf, familyOf, fontSizeOf, isAutoSize, LINE_HEIGHT, valignOf, type Line, type Measure, type TextLayoutCache } from '../textLayout'
+import { alignOf, familyOf, fontSizeOf, isAutoSize, lineHeightOf, linesHeight, valignOf, type Line, type Measure, type TextLayoutCache } from '../textLayout'
 
 const MIN_SCREEN_SIZE = 4
 
@@ -63,8 +63,7 @@ export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv,
   if (fontSizeOf(item.data.style) * env.zoom < MIN_SCREEN_SIZE) return
   const { lines, size } = textLayout(item, box, env.layout, env.measure, env.host.fontFamily)
   if (!lines.length || size * env.zoom < MIN_SCREEN_SIZE) return
-  const lineHeight = size * LINE_HEIGHT
-  let y = firstLineY(item, box, lines.length * lineHeight, top)
+  let y = firstLineY(item, box, linesHeight(lines, size), top)
   const { ctx, host } = env
   const ink = inkOn(host.color, fill)
   const linkColor = linkOn(host.color, ink)
@@ -73,6 +72,7 @@ export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv,
     ctx.fillStyle = ink
     ctx.globalAlpha = 0.35
     for (const line of lines) {
+      const lineHeight = lineHeightOf(line, size)
       const first = line.segments[0]
       const last = line.segments[line.segments.length - 1]
       if (first) ctx.fillRect(box.x + first.x, y + lineHeight * 0.3, last.x + last.width - first.x, lineHeight * 0.4)
@@ -86,7 +86,14 @@ export function drawText(item: BoardItem, box: Rect, fill: string, env: DrawEnv,
   ctx.textBaseline = 'middle'
   const thickness = Math.max(1, size / 14)
   for (const line of lines) {
+    const lineHeight = lineHeightOf(line, size)
     const middle = y + lineHeight / 2
+    if (line.rule || line.bar !== undefined) {
+      ctx.fillStyle = host.color('muted')
+      if (line.rule) ctx.fillRect(box.x, middle - thickness / 2, box.w, thickness)
+      else ctx.fillRect(box.x + line.bar!, y, thickness * 3, lineHeight)
+      ctx.fillStyle = ink
+    }
     if (line.marker) {
       ctx.font = line.marker.font
       ctx.fillStyle = ink

@@ -1,6 +1,6 @@
 import type { BoardItem } from '../model'
 import { registerItemType, type ItemTypeDefinition } from '../registry'
-import { LINE_HEIGHT, type Measure, type TextLayoutCache } from '../textLayout'
+import { LINE_HEIGHT, linesHeight, type Measure, type TextLayoutCache } from '../textLayout'
 import { drawText, fillWith, textLayout } from './drawText'
 
 const PADDING = 4
@@ -28,7 +28,7 @@ export const textType: ItemTypeDefinition = {
 export function textHeight(item: BoardItem, layout: TextLayoutCache, measure: Measure, family: string): number {
   const box = { x: 0, y: 0, w: Math.max(1, item.w - PADDING * 2), h: Infinity }
   const { lines, size } = textLayout(item, box, layout, measure, family)
-  return Math.ceil(Math.max(1, lines.length) * size * LINE_HEIGHT + PADDING * 2)
+  return Math.ceil(Math.max(size * LINE_HEIGHT, linesHeight(lines, size)) + PADDING * 2)
 }
 
 export const registerText = (): void => registerItemType(textType)

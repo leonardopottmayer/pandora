@@ -25,7 +25,7 @@ public sealed class SystemPackSyncTests(PandoraWebApplicationFactory factory) : 
         var result = await SyncAsync(SystemPackFiles.Load());
 
         Assert.Equal(
-            ["agile", "ai", "aws", "azure", "basic", "bpmn", "dfd", "er", "flowchart", "gcp", "ideation", "kubernetes", "lucide", "meetings", "mindmap", "org", "research", "simple-icons", "strategy", "uml", "vsm", "wireframe"],
+            ["agile", "ai", "aws", "azure", "basic", "bpmn", "dfd", "er", "flowchart", "gcp", "ideation", "kubernetes", "lucide", "meetings", "mindmap", "org", "presentations", "research", "simple-icons", "strategy", "uml", "vsm", "wireframe"],
             result.Created.Order());
         var (shapes, icons) = await ReadAsync(async packs => (
             await packs.ListItemsAsync(Guid.Parse("019b1f00-0000-7000-8000-000000000013"), PackItemKind.Shape),

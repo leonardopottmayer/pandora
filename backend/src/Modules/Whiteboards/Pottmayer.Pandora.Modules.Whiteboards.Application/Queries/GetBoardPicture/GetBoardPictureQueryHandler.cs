@@ -31,7 +31,7 @@ public sealed class GetBoardPictureQueryHandler(
             {
                 // The frame's box as the board has it now; the picture may be older, so its edges cut the crop.
                 var frame = (JsonNode.Parse(content.Document)?["items"] as JsonArray)?
-                    .FirstOrDefault(item => (string?)item?["id"] == frameId && (string?)item?["type"] == "frame");
+                    .FirstOrDefault(item => (string?)item?["id"] == frameId && (string?)item?["type"] is "frame" or "slide");
                 if (frame is null) return Result<BoardPictureDto>.Failure([BoardErrors.FrameNotFound]);
                 var (x, y, w, h) = ((double)frame["x"]!, (double)frame["y"]!, (double)frame["w"]!, (double)frame["h"]!);
                 var size = images.Inspect(file.Content);

@@ -4,8 +4,9 @@ using System.Text.Json.Nodes;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Domain.Documents;
 
 /// <summary>
-/// An item's rich text: a subset of Notes' block format. Blocks are paragraphs and list items (<c>bulleted</c>,
-/// <c>numbered</c>, sub-items in <c>children</c>); each holds runs <c>{ text, marks? }</c>. Marks: bold, italic,
+/// An item's rich text: a subset of Notes' block format. Blocks are paragraphs, list items (<c>bulleted</c>,
+/// <c>numbered</c>, <c>todo</c> with <c>props.checked</c>; sub-items in <c>children</c>), <c>heading</c>s
+/// (<c>props.level</c> 1–3), <c>quote</c>s and <c>divider</c>s (no content); each holds runs <c>{ text, marks? }</c>. Marks: bold, italic,
 /// underline, strike, code, link (<c>attrs.href</c>), color and highlight (<c>attrs.color</c>).
 /// </summary>
 public static class RichText
@@ -13,7 +14,8 @@ public static class RichText
     public const int MaxChars = 20_000;
     public const int MaxDepth = 3;
 
-    public static readonly IReadOnlyList<string> BlockTypes = ["paragraph", "bulleted", "numbered"];
+    public static readonly IReadOnlyList<string> BlockTypes = ["paragraph", "bulleted", "numbered", "todo", "heading", "quote", "divider"];
+    private static readonly string[] ListTypes = ["bulleted", "numbered", "todo"];
     public static readonly IReadOnlyList<string> Marks = ["bold", "italic", "underline", "strike", "code", "link", "color", "highlight"];
 
     private static readonly string[] LinkSchemes = ["http", "https", "mailto"];
@@ -56,9 +58,11 @@ public static class RichText
         foreach (var node in blocks)
         {
             if (node is not JsonObject block) return "every block must be an object";
-            if (Json.UnknownKey(block, ["type", "content", "children"]) is { } extra) return $"a block has no field {extra}";
+            if (Json.UnknownKey(block, ["type", "props", "content", "children"]) is { } extra) return $"a block has no field {extra}";
             var type = Json.AsString(block["type"]);
             if (!BlockTypes.Contains(type)) return $"a block's type must be {Json.List(BlockTypes)}";
+            if (CheckProps(type!, block["props"]) is { } propsProblem) return propsProblem;
+            if (type == "divider" && block["content"] is JsonArray { Count: > 0 }) return "a divider has no content";
             if (block["content"] is { } content)
             {
                 if (content is not JsonArray runs) return $"a {type} block's content must be an array";
@@ -67,13 +71,30 @@ public static class RichText
             }
 
             if (block["children"] is not { } children) continue;
-            if (type == "paragraph") return "a paragraph has no children; only list items do";
+            if (!ListTypes.Contains(type)) return $"a {type} has no children; only list items do";
             if (children is not JsonArray nested) return "children must be an array";
             if (depth >= MaxDepth) return $"lists nest at most {MaxDepth} levels";
             if (CheckBlocks(nested, depth + 1, ref chars) is { } inner) return inner;
         }
 
         return null;
+    }
+
+    private static string? CheckProps(string type, JsonNode? props)
+    {
+        switch (type)
+        {
+            case "heading":
+                return props is JsonObject h && Json.UnknownKey(h, ["level"]) is null && Json.IsNumber(h["level"], out var level) && level is 1 or 2 or 3
+                    ? null
+                    : "a heading's props must be { level } with level 1, 2 or 3";
+            case "todo":
+                return props is null || (props is JsonObject t && Json.UnknownKey(t, ["checked"]) is null && (t["checked"] is null || Json.IsBool(t["checked"])))
+                    ? null
+                    : "a todo's props must be { checked } with true or false";
+            default:
+                return props is null ? null : $"a {type} block has no props";
+        }
     }
 
     private static string? CheckRun(JsonNode? node, ref int chars)
@@ -114,6 +135,10 @@ public static class RichText
             number = type == "numbered" ? number + 1 : 0;
             var line = new StringBuilder();
             if (type is "bulleted" or "numbered") line.Append(' ', depth * 2).Append(type == "numbered" ? $"{number}. " : "- ");
+            if (type == "todo") line.Append(' ', depth * 2).Append(block["props"]?["checked"]?.GetValue<bool>() == true ? "[x] " : "[ ] ");
+            if (type == "heading") line.Append('#', block["props"]?["level"]?.GetValue<int>() ?? 1).Append(' ');
+            if (type == "quote") line.Append("> ");
+            if (type == "divider") line.Append("---");
             if (block["content"] is JsonArray runs)
                 foreach (var run in runs) line.Append(Json.AsString(run?["text"]));
             lines.Add(line.ToString());

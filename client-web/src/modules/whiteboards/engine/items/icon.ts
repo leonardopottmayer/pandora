@@ -1,4 +1,4 @@
-import { brandColor, iconImage, iconPath, isCloud, readableOn, setOf } from '../icons'
+import { brandColor, iconImage, iconPath, isPicture, readableOn, setOf } from '../icons'
 import type { BoardItem } from '../model'
 import { registerItemType, type DrawEnv, type ItemTypeDefinition } from '../registry'
 import { under } from '../shapes/common'
@@ -16,7 +16,7 @@ const path2d = (d: string): Path2D => {
 
 const isLogo = (item: BoardItem): boolean => String(item.data.icon).startsWith('simple-icons.')
 /** A cloud vendor's icon: a picture in its own colors, nothing to color. */
-const isCloudIcon = (item: BoardItem): boolean => isCloud(setOf(item.data.icon))
+const isCloudIcon = (item: BoardItem): boolean => isPicture(setOf(item.data.icon))
 
 /**
  * The color an icon is drawn in: a general icon's stroke, a logo's fill; a logo as dark or as light as the board
@@ -36,7 +36,7 @@ export const iconType: ItemTypeDefinition = {
   create: ({ icon }) => {
     const name = icon ?? 'lucide.circle'
     // A logo keeps its brand color; its pack is loaded, the icons panel listed it.
-    const style = isCloud(setOf(name))
+    const style = isPicture(setOf(name))
       ? { fontSize: 's' }
       : name.startsWith('simple-icons.')
         ? { fill: brandColor(name) ?? 'black', fontSize: 's' }

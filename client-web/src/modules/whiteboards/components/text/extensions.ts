@@ -1,5 +1,6 @@
 import { Extension, Mark, type AnyExtension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
+import { TaskItem, TaskList } from '@tiptap/extension-list'
 
 export const SAFE_LINK = /^(https?:|mailto:)/i
 
@@ -28,15 +29,17 @@ const colorMark = (name: 'color' | 'highlight', css: 'color' | 'background-color
 
 /**
  * Only what the board stores and the canvas draws: paragraphs, bulleted and numbered lists, and the eight
- * marks. No headings, quotes, code blocks or line breaks, so nothing typed here looks different once drawn.
+ * marks; a document (`blocks`) adds headings 1–3, to-dos, quotes and dividers. No code blocks or line breaks, so
+ * nothing typed here looks different once drawn.
  */
-export function boardTextExtensions(resolve: (c: string) => string, onLinkKey: () => void): AnyExtension[] {
+export function boardTextExtensions(resolve: (c: string) => string, onLinkKey: () => void, blocks = false): AnyExtension[] {
   return [
+    ...(blocks ? [TaskList, TaskItem.configure({ nested: true })] : []),
     StarterKit.configure({
-      heading: false,
-      blockquote: false,
+      heading: blocks ? { levels: [1, 2, 3] } : false,
+      blockquote: blocks ? {} : false,
       codeBlock: false,
-      horizontalRule: false,
+      horizontalRule: blocks ? {} : false,
       hardBreak: false,
       dropcursor: false,
       gapcursor: false,

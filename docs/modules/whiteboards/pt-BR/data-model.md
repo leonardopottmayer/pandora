@@ -49,8 +49,14 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
   opções (os outros nenhuma); até 500 registros, cada valor do tipo do campo (data como `yyyy-MM-dd`, seleção um id
   de opção, etiquetas ids de opção únicos, texto até 1.000 caracteres). Os ajustes das visões citam campos do tipo
   certo; o `max` da matriz é maior que 0 e `labels` tem quatro itens.
+- `board.layers` tem até 20 `{ id, name, hidden?, locked? }` com ids únicos; o `layer` de um item nomeia uma delas.
+- Um `slide` guarda itens como uma moldura e não tem pai; `notes` até 5.000 caracteres. Uma raia fica numa moldura ou
+  num slide.
+- Um `journey` tem 1–20 etapas e 1–12 raias com ids únicos; `cells` nomeia raias de texto e etapas (texto até 500),
+  `scores` nomeia etapas (−2 a 2). Um `storymap` tem 1–30 atividades, até 100 passos (cada um nomeia uma atividade),
+  1–10 versões e até 500 histórias (cada uma nomeia um passo e uma versão; texto até 300).
 - O `data` de um template de pacote é um documento de quadro inteiro, validado como um salvo quando um quadro é criado
   a partir dele.
-- Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, com
-  subitens em `children`) com trechos `{ text, marks? }`, um subconjunto do formato de blocos do Notes validado por
+- Cores são nomes da paleta ou `#rrggbb`. Texto rico é uma lista de blocos (`paragraph`, `bulleted`, `numbered`, `todo`, `heading`, `quote`,
+  `divider`; tipos de lista com subitens em `children`, título com `props.level` 1–3, tarefa com `props.checked`) com trechos `{ text, marks? }`, um subconjunto do formato de blocos do Notes validado por
   `RichText`.

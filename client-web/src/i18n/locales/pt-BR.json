@@ -4783,6 +4783,55 @@
       "untitled": "Moldura sem nome",
       "remove": "Tirar o link"
     },
+    "layers": {
+      "title": "Camadas",
+      "newName": "Camada {{n}}",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "lock": "Travar",
+      "unlock": "Destravar",
+      "remove": "Remover (os itens vão para a camada base)",
+      "empty": "Nenhuma camada ainda: tudo está na camada base.",
+      "moveSelection": "Mover a seleção para",
+      "base": "Camada base",
+      "hint": "Camadas ocultas não são desenhadas nem exportadas; itens de camadas travadas não podem ser selecionados."
+    },
+    "journey": {
+      "title": "Mapa de jornada",
+      "stages": "Etapas",
+      "lanes": "Raias",
+      "newStage": "Nova etapa",
+      "newLane": "Nova raia",
+      "earlier": "Antes",
+      "later": "Depois",
+      "remove": "Remover",
+      "kind": "Tipo",
+      "kinds": {
+        "text": "Notas",
+        "emotion": "Curva de emoção"
+      },
+      "color": "Cor",
+      "hint": "Escreva as notas nas células no quadro; com o mapa selecionado, arraste os pontos de emoção para cima ou para baixo."
+    },
+    "storymap": {
+      "title": "Mapa de histórias",
+      "activities": "Atividades",
+      "releases": "Versões",
+      "newActivity": "Nova atividade",
+      "newStep": "Novo passo",
+      "newRelease": "Nova versão",
+      "addStep": "Adicionar passo",
+      "hint": "Clique no + de uma célula para criar uma história; com o mapa selecionado, arraste os cartões entre as células."
+    },
+    "slides": {
+      "title": "Slides",
+      "count": "Slides ({{count}})",
+      "untitled": "Slide sem título",
+      "earlier": "Antes",
+      "later": "Depois",
+      "notes": "Notas do apresentador",
+      "hint": "A apresentação mostra os slides nesta ordem; N mostra as notas do slide ao apresentar."
+    },
     "records": {
       "title": "Registros",
       "view": "Visão",
@@ -5243,6 +5292,10 @@
       }
     },
     "tools": {
+      "journey": "Mapa de jornada",
+      "storymap": "Mapa de histórias",
+      "slide": "Slide",
+      "doc": "Documento",
       "records": "Registros",
       "chart": "Gráfico",
       "sequence": "Diagrama de sequência",
@@ -5414,6 +5467,7 @@
       "next": "Próximo (Enter)"
     },
     "present": {
+      "notesKey": "N: notas",
       "title": "Apresentando",
       "start": "Apresentar (Ctrl+Enter)",
       "noFrames": "Adicione molduras para apresentá-las, uma por slide."
@@ -5476,6 +5530,8 @@
       "logos": "Logos",
       "icons": "Ícones",
       "cloud": "Nuvem",
+      "stickers": "Adesivos",
+      "emojiGroups": {"smileys_people": "Carinhas e pessoas", "animals_nature": "Animais e natureza", "food_drink": "Comida e bebida", "travel_places": "Viagens e lugares", "activities": "Atividades", "objects": "Objetos", "symbols": "Símbolos", "flags": "Bandeiras"},
       "groupsLabel": "Grupos",
       "groups": {"cloud": "Nuvem e hospedagem", "languages": "Linguagens e formatos", "frameworks": "Frameworks e bibliotecas", "databases": "Bancos de dados e busca", "messaging": "Mensageria e streaming", "data": "Dados e analytics", "ai": "IA", "devops": "DevOps e infraestrutura", "observability": "Observabilidade", "security": "Segurança e identidade", "tools": "Ferramentas de desenvolvimento", "os": "Sistemas e navegadores", "payments": "Pagamentos", "apps": "Apps e empresas"},
       "categories": {"accessibility": "Acessibilidade", "account": "Contas e acesso", "ai": "IA", "animals": "Animais", "arrows": "Setas", "buildings": "Construções", "charts": "Gráficos", "communication": "Comunicação", "connectivity": "Conectividade", "cursors": "Cursores", "design": "Design", "development": "Código e desenvolvimento", "devices": "Dispositivos", "education": "Educação", "emoji": "Emoji", "files": "Arquivos", "finance": "Finanças", "food-beverage": "Comida e bebida", "gaming": "Jogos", "home": "Casa", "layout": "Layout", "letters-digits": "Letras e números", "logistics": "Logística", "mail": "E-mail", "math": "Matemática", "medical": "Saúde", "multimedia": "Multimídia", "nature": "Natureza", "navigation": "Navegação e lugares", "notifications": "Notificações", "people": "Pessoas", "photography": "Fotografia", "science": "Ciência", "security": "Segurança", "shapes": "Formas", "shopping": "Compras", "social": "Social", "sports": "Esportes", "sustainability": "Sustentabilidade", "text": "Formatação de texto", "time": "Tempo e calendário", "tools": "Ferramentas", "transportation": "Transporte", "travel": "Viagem", "weather": "Clima"},

@@ -48,6 +48,10 @@
 | `sequence` | yes, never turned | no | `participants` (`id`, `name`, `kind`: participant or actor), `steps` (`id`, `kind`: sync, async, reply or note; `from`, `to`, `text`), `fragments` (`id`, `kind`: alt, opt, loop or par; `label`, `from`, `to`, `branches` of `step` and `label`), `style` |
 | `chart` | yes, never turned | no | `kind` (`column`, `bar`, `line`, `area`, `pie`, `donut`), `stacked`, `title`, `categories`, `series` (`id`, `name`, `values`, `color`), `legend`, `labels`, `style` |
 | `records` | yes, never turned | no | `title`, `view` (`table`, `kanban`, `timeline`, `matrix`), `fields` (`id`, `name`, `type`: `text`, `number`, `select`, `tags`, `date`, `checkbox`; `options` for select and tags), `records` (`id`, `values` by field id), `kanban` (`group`), `timeline` (`start`, `end`, `group`, `scale`), `matrix` (`x`, `y`, `max`, `labels`), `style` |
+| `doc` | yes, never turned | no | `text` (rich text with headings, to-dos, quotes and dividers), `style` |
+| `slide` | yes, never turned, 16:9 | yes | `title`, `notes` (speaker notes), `order`, `style` |
+| `journey` | yes, never turned | no | `title`, `stages` (`id`, `name`), `lanes` (`id`, `name`, `kind`: text or emotion, `color`), `cells` (lane → stage → text), `scores` (stage → −2 to 2), `style` |
+| `storymap` | yes, never turned | no | `title`, `activities` (`id`, `name`, `color`), `steps` (`id`, `name`, `activity`), `releases` (`id`, `name`), `stories` (`id`, `step`, `release`, `text`), `style` |
 
 **Sequence diagrams**: one `sequence` item holds the whole diagram. Participants spread evenly across its width and
 its height follows the steps. A sync message opens an activation bar on its target and the next reply from that
@@ -68,6 +72,16 @@ number fields on axes from 0 to `max`, with a label per quadrant. With the item 
 card to another column, moves a bar or stretches its end by whole days, or places a point. The side panel edits the
 view settings, fields, options and records, and replaces the records with rows pasted from a spreadsheet (the header
 row names the fields; new columns become fields of a guessed type).
+
+**Formats (W5)**: a `doc` is a page of rich text with headings, to-dos (a click on the box ticks it), quotes and
+dividers. A `slide` is a 16:9 frame with speaker notes; a board with slides presents them instead of its frames, N
+shows the notes while presenting, and the side panel orders the slides and edits their notes. A `journey` map has
+stages across and lanes down: text lanes hold a note per stage (typed on the board), an emotion lane draws scores from
+−2 to 2 as a curve whose points are dragged with the map selected. A `storymap` has activities, their steps and
+release bands; a + in a cell adds a story and cards are dragged between cells. Both maps get their stages, lanes,
+activities, steps and releases in the side panel. **Layers** (`board.layers`, an item's `layer`) hide or lock
+whole sets of items; stacking stays by `z`. **Stickers** are Twemoji emoji as `emoji.<code>` icons, in the icons
+panel's Stickers tab.
 
 **Database models**: a connector between two `dbtable`s can carry `reference`: `columns` (pairs of a child column
 and the parent column it refers to), `name`, `onDelete`, `onUpdate`. A column is a foreign key only through a

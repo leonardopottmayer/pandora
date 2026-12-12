@@ -122,7 +122,7 @@ export class Renderer {
       env.under = (item) => lines.filter((other) => other.z < item.z)
     }
     for (const item of visible) {
-      if (hidden.has(item.id) || store.isFolded(item.id) || itemType(item.type).attachedTo?.(item).some((id) => store.isFolded(id))) continue
+      if (hidden.has(item.id) || store.isHidden(item.id) || itemType(item.type).attachedTo?.(item).some((id) => store.isHidden(id))) continue
       // ponytail: a branch line is drawn with its child, so it is missing while only the parent is in view.
       const parent = item.tree?.parent ? store.get(item.tree.parent) : undefined
       if (parent) drawItem(branchLine(parent, item, layoutOf(rootOf(parent, (id) => store.get(id)))), env)

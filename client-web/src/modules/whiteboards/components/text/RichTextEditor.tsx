@@ -17,6 +17,8 @@ interface Props {
   resolve: (color: string) => string
   /** Plain text (code): no formatting bar. */
   plain?: boolean
+  /** A document's text: headings, to-dos, quotes and dividers too. */
+  blocks?: boolean
   /** Tab outside a list ends the edit and calls this (a tree node: add a child, or a sibling with Shift). */
   onTab?: (shift: boolean) => void
   onAlign: (align: Align) => void
@@ -31,7 +33,7 @@ const PLACE: Record<VAlign, string> = { top: 'items-start', middle: 'items-cente
  */
 // ponytail: plain text still takes the editor's typing shortcuts ("- " starts a list, saved back as "- "); a plain
 // textarea if code blocks need them off.
-export function RichTextEditor({ frame, initial, align, ink, link, resolve, plain, onTab, onAlign, onDone }: Props) {
+export function RichTextEditor({ frame, initial, align, ink, link, resolve, plain, blocks, onTab, onAlign, onDone }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const done = useRef(false)
   const tab = useRef(onTab)
@@ -42,7 +44,7 @@ export function RichTextEditor({ frame, initial, align, ink, link, resolve, plai
   const finish = useRef<() => void>(() => {})
 
   const editor = useEditor({
-    extensions: boardTextExtensions(resolve, () => setLinkOpen(true)),
+    extensions: boardTextExtensions(resolve, () => setLinkOpen(true), blocks),
     content: toDoc(initial),
     autofocus: 'end',
     shouldRerenderOnTransaction: true,
