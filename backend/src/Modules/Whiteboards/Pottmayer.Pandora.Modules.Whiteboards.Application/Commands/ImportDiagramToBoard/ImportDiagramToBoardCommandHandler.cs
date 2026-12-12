@@ -19,10 +19,10 @@ public sealed class ImportDiagramToBoardCommandHandler(DiagramImport import, Boa
         var result = await editor.EditAsync(input.UserId, input.BoardId, document =>
         {
             var (x, y) = input.X is { } ax && input.Y is { } ay ? (ax, ay) : ImportPlacement.RightOf(document);
-            return BoardEdits.Add(document, ImportPlacement.Place(imported.Value.Items, x, y));
+            return BoardEdits.Add(document, ImportPlacement.Place(imported.Value!.Items, x, y));
         }, ct);
         return result.IsFailure
             ? Fail([.. result.Errors])
-            : Ok(new DiagramAddedDto(result.Value.Value, imported.Value.Warnings, result.Value.Version));
+            : Ok(new DiagramAddedDto(result.Value.Value, imported.Value!.Warnings, result.Value.Version));
     }
 }

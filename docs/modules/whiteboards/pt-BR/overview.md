@@ -6,6 +6,8 @@
 
 - **Quadro** — um nome e um documento. A lista mostra os quadros do usuário, o último editado primeiro, com miniatura
   (a última foto); os arquivados ficam à parte.
+- **Pasta** — quadros podem ficar em pastas, aninhadas quanto se quiser; um quadro fica numa pasta ou na raiz.
+  Excluir uma pasta move os quadros e pastas dela para a pasta de cima; nada mais é excluído.
 - **Documento** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` guarda as configurações do próprio quadro
   (`background`, `view`, `lineJumps`, `dialect`): a cor de fundo (`none` é liso, sem pontos), a vista em que o quadro
   abre, os saltos de linha onde conectores se cruzam e o banco para o qual sugere os tipos das colunas de um modelo.
@@ -19,7 +21,8 @@
 - **Template** — um documento de quadro para começar quadros novos: salvo pelo usuário, ou vindo de um pacote (93 vêm
   nos pacotes do sistema: um por tipo de diagrama, como fluxograma, BPMN, mapa mental, organograma, UML e modelo de
   banco, mais quadros de oficina em cinco pacotes só de templates: reuniões e retrospectivas, ideação, pesquisa e design,
-  ágil, estratégia; e telas e arquiteturas de nuvem nos pacotes de wireframe e de nuvem).
+  ágil, estratégia; e telas e arquiteturas de nuvem nos pacotes de wireframe e de nuvem). Cada template de pacote
+  diz sua categoria na galeria: flows, software, cloud, agile, workshops, research, strategy ou presentations.
 - **Histórico** — estados anteriores do documento, cada um com o motivo: `edit` (o web salvou depois de dez minutos
   sem versão guardada), `agent` (antes da alteração de um agente, no máximo uma por minuto), `restore` (antes de uma
   restauração) ou `named` (guardada à mão, com nome). As 100 versões sem nome mais novas ficam, as nomeadas sempre.
@@ -108,10 +111,17 @@ partir da raiz e desenha as linhas dos galhos; excluir um nó leva o galho, no w
 
 ## Telas
 
-- **Quadros** (`/whiteboards`): a lista com miniaturas, novo quadro (vazio, de um template de pacote ou de um do
-  usuário; a galeria tem busca e filtro por pacote), renomear, arquivar, excluir.
-- **Quadro** (`/whiteboards/:id`): o canvas com a barra de ferramentas à esquerda (seleção, post-it, texto, formas,
-  conector, moldura, caneta, código, cartão, tabela, raias, tabela de banco, ícones, imagem), a barra de estilo sobre a seleção e a
+- **Quadros** (`/whiteboards`): o caminho da pasta aberta no topo, depois as pastas e quadros dela numa lista só,
+  pastas primeiro; a pasta aberta fica em `?folder=`. Clicar numa pasta abre; clicar num trecho do caminho volta. A
+  busca procura em todas as pastas e mostra o caminho de cada resultado. Nova pasta (dentro da aberta); o menu de uma
+  pasta ou quadro tem renomear, Mover para… e excluir; um quadro ou pasta arrastado para a linha de uma pasta ou um
+  trecho do caminho vai para lá. Novo quadro entra na pasta aberta: vazio, de um template de pacote ou de
+  um do usuário; a galeria tem busca e uma coluna com Seus modelos e as categorias, e só desenha a miniatura quando o
+  cartão aparece. Renomear, arquivar, excluir.
+- **Quadro** (`/whiteboards/:id`): o canvas com a barra de ferramentas à esquerda (seleção, post-it, texto, forma,
+  mais formas, caneta, conector, moldura, e cinco grupos que abrem uma lista e mostram a última ferramenta usada:
+  diagramas — tabela de banco, sequência, raias, código; dados — registros, gráfico, tabela, cartão; mapas — jornada,
+  mapa de histórias; documentos — doc, slide; mídia — ícones e adesivos, imagem), a barra de estilo sobre a seleção e a
   barra de cima (desfazer, refazer, apresentar, buscar, histórico, zoom, exportar). Painéis: formas por pacote, ícones
   e logos, histórico com prévia, e os detalhes de uma tabela de banco ou referência (colunas, chaves, checks, índices,
   o banco do quadro; pares e ações). O modo apresentação percorre as molduras em ordem; exportar salva PNG, SVG ou PDF.

@@ -16,4 +16,7 @@ public sealed class BoardRepository(IDataContextAccessor accessor) : StandardRep
             .Where(b => b.UserId == userId && (b.ArchivedAt != null) == archived)
             .OrderByDescending(b => b.UpdatedAt ?? b.CreatedAt)
             .ToListAsync(ct);
+
+    public Task MoveAllAsync(Guid userId, Guid from, Guid? to, CancellationToken ct = default) =>
+        Set.Where(b => b.UserId == userId && b.FolderId == from).ExecuteUpdateAsync(s => s.SetProperty(b => b.FolderId, to), ct);
 }

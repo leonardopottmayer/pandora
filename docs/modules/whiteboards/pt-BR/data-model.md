@@ -6,7 +6,7 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 
 | Tabela | O quê |
 |---|---|
-| `wbd001_board` | Um quadro: `user_id`, `name`, `item_count`, `archived_at`, `created_at`, `updated_at`. |
+| `wbd001_board` | Um quadro: `user_id`, `name`, `folder_id` (nulo na raiz), `item_count`, `archived_at`, `created_at`, `updated_at`. |
 | `wbd002_board_content` | O documento (`document` jsonb) e a `version`, uma linha por quadro. |
 | `wbd003_board_picture` | A última foto: o arquivo (`storage_backend`, `storage_key`), a `document_version` que mostra e a área do quadro que cobre (`x`, `y`, `w`, `h`), `taken_at`. |
 | `wbd004_user_template` | Um template salvo pelo usuário: `name` e `document`. |
@@ -14,8 +14,9 @@ Schema `whiteboards`, migrations em `migrations/migrations/whiteboards/`.
 | `wbd006_file_blob` | O armazenamento de arquivos do módulo: os bytes de imagens, prévias e fotos. |
 | `wbd007_board_version` | Um estado anterior: `number`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from`, `name`, `item_count`, `document`. |
 | `wbd008_pack` | Um pacote: `key`, `owner_user_id` (nulo num pacote do sistema), `name`, `description`, `access` (`free`, `granted`), `revision`, `status` (`active`, `retired`). |
-| `wbd009_pack_item` | Um item do pacote: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb). |
+| `wbd009_pack_item` | Um item do pacote: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb), `category` (a categoria de um template na galeria: `flows`, `software`, `cloud`, `agile`, `workshops`, `research`, `strategy`, `presentations`). |
 | `wbd010_pack_grant` | Quem pode usar um pacote liberado por concessão: `source` (`admin`, `purchase`), `granted_at`, `expires_at`. Nenhum pacote é concedido hoje. |
+| `wbd011_folder` | Uma pasta de quadros: `user_id`, `parent_id` (nulo na raiz), `name`, `created_at`. |
 
 ## O documento
 

@@ -34,4 +34,4 @@ public interface IPackRepository : IStandardRepository<Pack, Guid>
 }
 
 /// <summary>A pack item as the panel lists it; <see cref="Data"/> is its small catalog JSON (a shape's size, a logo's color).</summary>
-public sealed record PackItemSummary(PackItemKind Kind, string Key, string Name, string[] Tags, int Position, string Data);
+public sealed record PackItemSummary(PackItemKind Kind, string Key, string Name, string[] Tags, int Position, string Data, string? Category = null);

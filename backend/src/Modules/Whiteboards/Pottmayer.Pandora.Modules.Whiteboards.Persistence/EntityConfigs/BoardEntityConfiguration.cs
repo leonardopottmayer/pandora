@@ -16,6 +16,7 @@ internal sealed class BoardEntityConfiguration : IEntityTypeConfiguration<Board>
         builder.Property(b => b.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(b => b.UserId).HasColumnName("user_id").IsRequired();
         builder.Property(b => b.Name).HasColumnName("name").HasMaxLength(Board.NameMaxLength).IsRequired();
+        builder.Property(b => b.FolderId).HasColumnName("folder_id");
         builder.Property(b => b.ItemCount).HasColumnName("item_count").IsRequired();
         builder.Property(b => b.ArchivedAt).HasColumnName("archived_at");
         builder.Property(b => b.CreatedAt).HasColumnName("created_at").IsRequired();

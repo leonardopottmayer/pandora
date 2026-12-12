@@ -8,10 +8,11 @@ Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
 
 | Método | Rota | O quê | Permissão |
 |---|---|---|---|
-| GET | `/boards` | Os quadros do usuário (`archived` para os arquivados). | `boards.read` |
-| POST | `/boards` | Cria um quadro, vazio ou de um template (`templateId` para um do usuário, `packTemplate` para um de pacote). | `boards.create` |
+| GET | `/boards` | Os quadros do usuário (`archived` para os arquivados), cada um com seu `folderId`. | `boards.read` |
+| POST | `/boards` | Cria um quadro, vazio ou de um template (`templateId` para um do usuário, `packTemplate` para um de pacote), em `folderId` ou na raiz. | `boards.create` |
 | GET | `/boards/{id}` | Um quadro com o documento e a versão. | `boards.read` |
 | PUT | `/boards/{id}` | Renomeia. | `boards.update` |
+| PUT | `/boards/{id}/folder` | Move para uma pasta, ou para a raiz (`folderId` nulo). | `boards.update` |
 | POST | `/boards/{id}/archive`, `/unarchive` | Arquiva, desarquiva. | `boards.update` |
 | DELETE | `/boards/{id}` | Exclui o quadro, o histórico e a foto. | `boards.delete` |
 | PUT | `/boards/{id}/content` | Salva o documento com a versão lida; uma versão mais nova responde conflito. | `boards.update` |
@@ -24,11 +25,16 @@ Sob `/api/v1.0/whiteboards`, atrás da feature flag `whiteboards`.
 | GET | `/boards/{id}/picture` | A última foto. | `boards.read` |
 | POST | `/boards/{id}/save-as-template` | Salva o quadro como template. | `templates.create` |
 | GET | `/templates` | Os templates do usuário. | `templates.read` |
-| GET | `/templates/packs` | Os templates dos pacotes que o usuário pode usar (`template` é `pacote.chave`). | `templates.read` |
+| GET | `/templates/packs` | Os templates dos pacotes que o usuário pode usar (`template` é `pacote.chave`, `category` a da galeria). | `templates.read` |
 | PUT | `/templates/{id}` | Renomeia um template. | `templates.update` |
 | DELETE | `/templates/{id}` | Exclui um template. | `templates.delete` |
 | POST | `/images` | Envia uma imagem (até 20 MB). | `boards.update` |
 | GET | `/images/{id}`, `/images/{id}/preview` | Uma imagem, ou a prévia dela. | `boards.read` |
+| GET | `/folders` | As pastas do usuário, planas (`parentId` nulo na raiz). | `boards.read` |
+| POST | `/folders` | Cria uma pasta (`name`, `parentId`). | `boards.create` |
+| PUT | `/folders/{id}` | Renomeia. | `boards.update` |
+| PUT | `/folders/{id}/parent` | Move para outra pasta ou para a raiz (`parentId`); não para dentro de si mesma nem das suas. | `boards.update` |
+| DELETE | `/folders/{id}` | Exclui; os quadros e pastas dela vão para a pasta de cima. | `boards.update` |
 | GET | `/packs` | Os pacotes que o usuário pode usar. | `packs.read` |
 | GET | `/packs/{id}/items` | As formas, ícones e templates de um pacote. | `packs.read` |
 | POST | `/import` | Código Mermaid ou arquivo draw.io (`format`: `mermaid` ou `drawio`, `source` até 500 KB) como itens de quadro posicionados a partir de (0, 0), com `warnings` do que ficou de fora; não altera quadro nenhum. | `boards.update` |
@@ -40,7 +46,8 @@ Agentes leem o tópico do guia `whiteboards` (`pandora_guide("whiteboards")`) an
 | Tool | O quê |
 |---|---|
 | `whiteboards_list_boards`, `_get_board` | Os quadros; um quadro com o documento inteiro. |
-| `whiteboards_create_board`, `_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | Ciclo de vida do quadro. |
+| `whiteboards_create_board`, `_rename_board`, `_archive_board`, `_unarchive_board`, `_delete_board` | Ciclo de vida do quadro; `create_board` aceita `folderId`. |
+| `whiteboards_list_folders`, `_create_folder`, `_rename_folder`, `_move_folder`, `_delete_folder`, `_move_board` | Pastas, e mover um quadro entre elas. |
 | `whiteboards_add_items`, `_update_items`, `_delete_items` | Edição de itens no formato do documento; o estado anterior vira uma versão `agent` (no máximo uma por minuto). |
 | `whiteboards_list_versions`, `_get_version`, `_save_version`, `_restore_version` | O histórico. |
 | `whiteboards_get_board_picture` | A última foto, como imagem; com `frame`, recortada naquela moldura. |

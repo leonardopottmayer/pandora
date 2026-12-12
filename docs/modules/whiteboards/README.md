@@ -17,7 +17,7 @@ from the code at startup. The board keeps earlier states of itself (the history)
 
 - [Overview](en/overview.md) — concepts, rules, each item type and the screens.
 - [Architecture](en/architecture.md) — the backend, the Canvas 2D engine and how to add an item type or a pack.
-- [Data model](en/data-model.md) — schema `whiteboards`, tables `wbd001`–`wbd010` and the document format.
+- [Data model](en/data-model.md) — schema `whiteboards`, tables `wbd001`–`wbd011` and the document format.
 - [API reference](en/api-reference.md) — REST endpoints and MCP tools.
 - [Implementation status](en/implementation-status.md) — what each piece built and what is left.
 
@@ -28,4 +28,4 @@ from the code at startup. The board keeps earlier states of itself (the history)
   it through `EngineHost`.
 - **Permissions:** `whiteboards.boards.*`, `whiteboards.templates.*` and `whiteboards.packs.read`, under the
   `whiteboards` feature flag.
-- **MCP:** 22 tools (`whiteboards_*`) and the guide topic `whiteboards`.
+- **MCP:** 29 tools (`whiteboards_*`) and the guide topic `whiteboards`.

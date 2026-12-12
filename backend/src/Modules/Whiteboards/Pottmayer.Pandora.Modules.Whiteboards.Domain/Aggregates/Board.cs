@@ -15,6 +15,9 @@ public sealed class Board : AggregateRoot<Guid>
     public Guid UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
 
+    /// <summary>The folder it sits in; null at the root.</summary>
+    public Guid? FolderId { get; private set; }
+
     /// <summary>How many items the document holds, kept on each save for the list.</summary>
     public int ItemCount { get; private set; }
 
@@ -24,13 +27,14 @@ public sealed class Board : AggregateRoot<Guid>
 
     private Board() { }
 
-    public static Result<Board> Create(Guid userId, string name, int itemCount, TimeProvider timeProvider)
+    /// <param name="folderId">A folder already checked to be the user's; null for the root.</param>
+    public static Result<Board> Create(Guid userId, string name, int itemCount, TimeProvider timeProvider, Guid? folderId = null)
     {
         var clean = Names.Clean(name, NameMaxLength);
         if (clean is null) return Result<Board>.Failure([BoardErrors.InvalidName]);
         return Result<Board>.Success(new Board
         {
-            Id = Guid.CreateVersion7(), UserId = userId, Name = clean, ItemCount = itemCount,
+            Id = Guid.CreateVersion7(), UserId = userId, Name = clean, ItemCount = itemCount, FolderId = folderId,
             CreatedAt = timeProvider.GetUtcNow(),
         });
     }
@@ -43,6 +47,9 @@ public sealed class Board : AggregateRoot<Guid>
         UpdatedAt = timeProvider.GetUtcNow();
         return null;
     }
+
+    /// <summary>Into a folder already checked to be the user's, or the root (null). Not an edit: the edit time stays.</summary>
+    public void MoveTo(Guid? folderId) => FolderId = folderId;
 
     public void SetArchived(bool archived, TimeProvider timeProvider)
     {

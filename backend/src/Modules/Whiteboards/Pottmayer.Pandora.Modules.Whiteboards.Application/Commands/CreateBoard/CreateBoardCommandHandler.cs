@@ -33,7 +33,9 @@ public sealed class CreateBoardCommandHandler(IUnitOfWorkFactory factory, BoardI
                 document = copied;
             }
 
-            var created = Board.Create(input.UserId, input.Name, BoardDocument.ItemCount(document), timeProvider);
+            if (input.FolderId is { } folderId && (await ctx.AcquireRepository<IFolderRepository>().GetByIdAsync(folderId, token))?.UserId != input.UserId)
+                return Result<BoardDto>.Failure([BoardErrors.FolderNotFound]);
+            var created = Board.Create(input.UserId, input.Name, BoardDocument.ItemCount(document), timeProvider, input.FolderId);
             if (created.IsFailure) return Result<BoardDto>.Failure(created.Errors);
             var board = created.Value!;
             var content = BoardContent.Create(board.Id, document, timeProvider);

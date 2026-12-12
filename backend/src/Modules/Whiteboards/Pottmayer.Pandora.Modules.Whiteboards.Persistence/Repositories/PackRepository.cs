@@ -45,6 +45,6 @@ public sealed class PackRepository(IDataContextAccessor accessor) : StandardRepo
         await Items.AsNoTracking()
             .Where(i => i.PackId == packId && (kind == null || i.Kind == kind))
             .OrderBy(i => i.Position).ThenBy(i => i.Name)
-            .Select(i => new PackItemSummary(i.Kind, i.Key, i.Name, i.Tags, i.Position, i.Data))
+            .Select(i => new PackItemSummary(i.Kind, i.Key, i.Name, i.Tags, i.Position, i.Data, i.Category))
             .ToListAsync(ct);
 }

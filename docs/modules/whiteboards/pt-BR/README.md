@@ -17,7 +17,7 @@ partir do código na inicialização. O quadro guarda estados anteriores (o hist
 
 - [Visão geral](overview.md) — conceitos, regras, cada tipo de item e as telas.
 - [Arquitetura](architecture.md) — o backend, o motor em Canvas 2D e como adicionar um tipo de item ou um pacote.
-- [Modelo de dados](data-model.md) — schema `whiteboards`, tabelas `wbd001`–`wbd010` e o formato do documento.
+- [Modelo de dados](data-model.md) — schema `whiteboards`, tabelas `wbd001`–`wbd011` e o formato do documento.
 - [Referência da API](api-reference.md) — endpoints REST e tools MCP.
 - [Status da implementação](implementation-status.md) — o que cada peça construiu e o que falta.
 
@@ -28,4 +28,4 @@ partir do código na inicialização. O quadro guarda estados anteriores (o hist
   `EngineHost`.
 - **Permissões:** `whiteboards.boards.*`, `whiteboards.templates.*` e `whiteboards.packs.read`, sob a feature flag
   `whiteboards`.
-- **MCP:** 22 tools (`whiteboards_*`) e o tópico do guia `whiteboards`.
+- **MCP:** 29 tools (`whiteboards_*`) e o tópico do guia `whiteboards`.

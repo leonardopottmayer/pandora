@@ -48,10 +48,10 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
         (await sender.Send(new GetBoardQuery(new GetBoardInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_create_board", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates a whiteboard, empty or as a copy of a template: one of the user's (templateId from whiteboards_list_templates) or one from a pack (packTemplate, as er.database-model, from whiteboards_list_pack_templates).")]
+    [Description("Creates a whiteboard, empty or as a copy of a template: one of the user's (templateId from whiteboards_list_templates) or one from a pack (packTemplate, as er.database-model, from whiteboards_list_pack_templates); in folderId (whiteboards_list_folders) or at the root.")]
     [RequiresPermission(WhiteboardsPermissions.Boards.Create)]
-    public async Task<BoardDto> CreateAsync(string name, Guid? templateId = null, string? packTemplate = null, CancellationToken ct = default) =>
-        (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId, packTemplate)), ct)).Unwrap();
+    public async Task<BoardDto> CreateAsync(string name, Guid? templateId = null, string? packTemplate = null, Guid? folderId = null, CancellationToken ct = default) =>
+        (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId, packTemplate, folderId)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_rename_board", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a whiteboard.")]

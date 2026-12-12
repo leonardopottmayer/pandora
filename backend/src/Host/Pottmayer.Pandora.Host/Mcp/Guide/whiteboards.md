@@ -84,6 +84,9 @@ A board can also start from the `er` pack's ready model: `whiteboards_create_boa
 `packTemplate: "er.database-model"`. Every diagram type has one (`flowchart.flowchart`, `bpmn.order-process`,
 `mindmap.mind-map`, `org.org-chart`, `uml.class-diagram`…): `whiteboards_list_pack_templates` lists them all.
 
+Boards can sit in folders: `whiteboards_list_folders` gives the tree (`parentId`), `whiteboards_create_board` takes a
+`folderId`, and `whiteboards_move_board` moves one. Deleting a folder moves what it holds to its parent.
+
 `whiteboards_list_packs` and `whiteboards_list_pack_items` list the shapes a `shape` names and the icons an `icon` names, with each
 one's usual size in its data: use it for `w` and `h`.
 

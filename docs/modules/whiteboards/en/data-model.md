@@ -6,7 +6,7 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 
 | Table | What |
 |---|---|
-| `wbd001_board` | A board: `user_id`, `name`, `item_count`, `archived_at`, `created_at`, `updated_at`. |
+| `wbd001_board` | A board: `user_id`, `name`, `folder_id` (null at the root), `item_count`, `archived_at`, `created_at`, `updated_at`. |
 | `wbd002_board_content` | Its document (`document` jsonb) and `version`, one row per board. |
 | `wbd003_board_picture` | The last picture: its file (`storage_backend`, `storage_key`), the `document_version` it shows and the board area it covers (`x`, `y`, `w`, `h`), `taken_at`. |
 | `wbd004_user_template` | A template the user saved: `name` and `document`. |
@@ -14,8 +14,9 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 | `wbd006_file_blob` | The module's file storage: the bytes of images, previews and pictures. |
 | `wbd007_board_version` | An earlier state: `number`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from`, `name`, `item_count`, `document`. |
 | `wbd008_pack` | A pack: `key`, `owner_user_id` (null for a system pack), `name`, `description`, `access` (`free`, `granted`), `revision`, `status` (`active`, `retired`). |
-| `wbd009_pack_item` | A pack's item: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb). |
+| `wbd009_pack_item` | A pack's item: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb), `category` (a template's gallery category: `flows`, `software`, `cloud`, `agile`, `workshops`, `research`, `strategy`, `presentations`). |
 | `wbd010_pack_grant` | Who may use a granted pack: `source` (`admin`, `purchase`), `granted_at`, `expires_at`. No pack is granted today. |
+| `wbd011_folder` | A folder of boards: `user_id`, `parent_id` (null at the root), `name`, `created_at`. |
 
 ## The document
 

@@ -14,5 +14,6 @@ public static class PresentationDI
 
     /// <summary>The module's MCP tools (docs/architecture/en/mcp-server.md).</summary>
     public static IMcpServerBuilder AddWhiteboardsMcpTools(this IMcpServerBuilder builder) =>
-        builder.WithTools<BoardTools>(TarsMcpJson.SerializerOptions).WithTools<BoardItemTools>(TarsMcpJson.SerializerOptions);
+        builder.WithTools<BoardTools>(TarsMcpJson.SerializerOptions).WithTools<BoardItemTools>(TarsMcpJson.SerializerOptions)
+            .WithTools<FolderTools>(TarsMcpJson.SerializerOptions);
 }

@@ -30,6 +30,7 @@ Oldest first.
 | 2026-12-11 | [Whiteboards: formats (W5)](2026-12-11-whiteboards-formats/README.md) | done | Layers, Twemoji stickers, `doc`, `slide`, `journey` and `storymap` items, speaker notes, a presentations pack. |
 | 2026-12-11 | [Whiteboards: records with views (W4)](2026-12-11-whiteboards-records/README.md) | done | One `records` item shown as a table, kanban, timeline or 2×2 matrix; drags on the board; a side panel with paste from a spreadsheet; three templates. |
 | 2026-12-11 | [Whiteboards: workshop templates (W2)](2026-12-11-whiteboards-workshop-templates/README.md) | done | 60 templates in five new packs (meetings and retrospectives, ideation, research, agile, strategy); gallery search and pack filter. |
+| 2026-12-12 | [Whiteboards: organization](2026-12-12-whiteboards-organization/README.md) | done | Folders with subfolders for boards, gallery categories, thumbnails drawn on demand, the toolbar in groups. |
 
 ## Conventions
 

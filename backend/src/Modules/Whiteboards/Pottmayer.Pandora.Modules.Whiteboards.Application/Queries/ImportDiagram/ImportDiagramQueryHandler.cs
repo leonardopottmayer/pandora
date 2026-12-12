@@ -10,6 +10,6 @@ public sealed class ImportDiagramQueryHandler(DiagramImport import) : QueryHandl
     protected override Task<Result<ImportedDiagramDto>> HandleAsync(ImportDiagramQuery request, CancellationToken ct)
     {
         var result = import.Run(request.Input.Format, request.Input.Source);
-        return Task.FromResult(result.IsFailure ? Fail([.. result.Errors]) : Ok(ImportedDiagramDto.From(result.Value)));
+        return Task.FromResult(result.IsFailure ? Fail([.. result.Errors]) : Ok(ImportedDiagramDto.From(result.Value!)));
     }
 }

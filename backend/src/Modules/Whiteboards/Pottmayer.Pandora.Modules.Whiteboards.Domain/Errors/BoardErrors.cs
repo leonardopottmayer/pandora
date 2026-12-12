@@ -8,6 +8,12 @@ public static class BoardErrors
     public static Error NotFound =>
         Error.NotFound("Whiteboards.NotFound", "The board was not found.");
 
+    public static Error FolderNotFound =>
+        Error.NotFound("Whiteboards.FolderNotFound", "The folder was not found.");
+
+    public static Error FolderCycle =>
+        Error.Validation("Whiteboards.FolderCycle", "A folder cannot go inside itself or one of its own folders.");
+
     public static Error InvalidName =>
         Error.Validation("Whiteboards.InvalidName", "The name must have 1 to 100 characters.");
 

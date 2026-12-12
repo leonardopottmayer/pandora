@@ -33,9 +33,25 @@ function useInvalidating<V, R>(fn: (vars: V) => Promise<R>, key: QueryKey) {
 
 export const useCreateBoard = () =>
   useInvalidating(
-    ({ name, templateId, packTemplate }: { name: string; templateId?: string; packTemplate?: string }) => service.createBoard(name, templateId, packTemplate),
+    ({ name, templateId, packTemplate, folderId }: { name: string; templateId?: string; packTemplate?: string; folderId?: string | null }) =>
+      service.createBoard(name, templateId, packTemplate, folderId),
     whiteboardKeys.boards(),
   )
+export const useMoveBoard = () =>
+  useInvalidating(({ id, folderId }: { id: string; folderId: string | null }) => service.moveBoard(id, folderId), whiteboardKeys.boards())
+
+export function useFolders() {
+  return useQuery({ queryKey: whiteboardKeys.folders(), queryFn: service.listFolders })
+}
+
+export const useCreateFolder = () =>
+  useInvalidating(({ name, parentId }: { name: string; parentId: string | null }) => service.createFolder(name, parentId), whiteboardKeys.folders())
+export const useRenameFolder = () =>
+  useInvalidating(({ id, name }: { id: string; name: string }) => service.renameFolder(id, name), whiteboardKeys.folders())
+export const useMoveFolder = () =>
+  useInvalidating(({ id, parentId }: { id: string; parentId: string | null }) => service.moveFolder(id, parentId), whiteboardKeys.folders())
+/** Its boards move too: both lists are refetched. */
+export const useDeleteFolder = () => useInvalidating((id: string) => service.deleteFolder(id), whiteboardKeys.all)
 export const useRenameBoard = () =>
   useInvalidating(({ id, name }: { id: string; name: string }) => service.renameBoard(id, name), whiteboardKeys.boards())
 export const useSetBoardArchived = () =>

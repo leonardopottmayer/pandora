@@ -42,7 +42,7 @@ public sealed record SystemPackFile(
 
     public IReadOnlyList<PackItemSpec> Specs() =>
         [.. Items.Select((i, position) => new PackItemSpec(
-            PackItemKind.FromValue(i.Kind), i.Key, i.Name, i.Tags ?? [], position, i.Data.GetRawText()))];
+            PackItemKind.FromValue(i.Kind), i.Key, i.Name, i.Tags ?? [], position, i.Data.GetRawText(), i.Category))];
 }
 
-public sealed record SystemPackFileItem(string Kind, string Key, string Name, string[]? Tags, JsonElement Data);
+public sealed record SystemPackFileItem(string Kind, string Key, string Name, string[]? Tags, JsonElement Data, string? Category = null);

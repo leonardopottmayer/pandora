@@ -10,24 +10,43 @@ import { IconsPanel } from './IconsPanel'
 import { ShapeIcon } from './ShapeIcon'
 import { ShapesPanel } from './ShapesPanel'
 
-const TOOLS: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
+/** Always on the bar, before the pen; the shape tool and the pen follow. */
+const FIXED: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'select', key: 'V', icon: <DragOutlined /> },
   { tool: 'sticky', key: 'N', icon: <FileTextOutlined /> },
   { tool: 'text', key: 'T', icon: <FontSizeOutlined /> },
+]
+
+/** After the shape tool and the pen. */
+const AFTER: { tool: ToolName; key?: string; icon: React.ReactNode }[] = [
   { tool: 'connector', key: 'C', icon: <NodeIndexOutlined /> },
   { tool: 'frame', key: 'F', icon: <BorderOutlined /> },
-  { tool: 'code', icon: <CodeOutlined /> },
-  { tool: 'card', icon: <CreditCardOutlined /> },
-  { tool: 'grid', icon: <TableOutlined /> },
-  { tool: 'swimlane', icon: <InsertRowBelowOutlined /> },
-  { tool: 'dbtable', icon: <DatabaseOutlined /> },
-  { tool: 'sequence', icon: <InteractionOutlined /> },
-  { tool: 'chart', icon: <BarChartOutlined /> },
-  { tool: 'records', icon: <ProjectOutlined /> },
-  { tool: 'doc', icon: <ProfileOutlined /> },
-  { tool: 'slide', icon: <FundProjectionScreenOutlined /> },
-  { tool: 'journey', icon: <RiseOutlined /> },
-  { tool: 'storymap', icon: <PartitionOutlined /> },
+]
+
+type GroupItem = { tool: ToolName; icon: React.ReactNode }
+
+/** The rest of the tools, a button each group: it opens the group's list and shows the item last used. */
+const GROUPS: { key: string; icon: React.ReactNode; items: GroupItem[] }[] = [
+  { key: 'diagrams', icon: <DatabaseOutlined />, items: [
+    { tool: 'dbtable', icon: <DatabaseOutlined /> },
+    { tool: 'sequence', icon: <InteractionOutlined /> },
+    { tool: 'swimlane', icon: <InsertRowBelowOutlined /> },
+    { tool: 'code', icon: <CodeOutlined /> },
+  ] },
+  { key: 'data', icon: <ProjectOutlined />, items: [
+    { tool: 'records', icon: <ProjectOutlined /> },
+    { tool: 'chart', icon: <BarChartOutlined /> },
+    { tool: 'grid', icon: <TableOutlined /> },
+    { tool: 'card', icon: <CreditCardOutlined /> },
+  ] },
+  { key: 'maps', icon: <RiseOutlined />, items: [
+    { tool: 'journey', icon: <RiseOutlined /> },
+    { tool: 'storymap', icon: <PartitionOutlined /> },
+  ] },
+  { key: 'documents', icon: <ProfileOutlined />, items: [
+    { tool: 'doc', icon: <ProfileOutlined /> },
+    { tool: 'slide', icon: <FundProjectionScreenOutlined /> },
+  ] },
 ]
 
 interface Props {
@@ -47,15 +66,17 @@ interface Props {
 }
 
 const PEN_MODES: PenMode[] = ['pen', 'highlighter', 'eraser', 'lasso']
-/** The pen's place in the tool list: after the frame. */
-const PEN_AT = 5
 
-/** The tools on the left of the board: the last shape picked, and every pack's shapes in a panel. */
+/** The tools on the left of the board: the common ones, the last shape picked with every pack's shapes in a panel, and the rest in groups. */
 export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, pen, onPen, isDark }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const [panel, setPanel] = useState(false)
   const [icons, setIcons] = useState(false)
+  const [group, setGroup] = useState<string | null>(null)
+  const [mediaView, setMediaView] = useState<'menu' | 'icons'>('menu')
+  // Each group's item last used: its button shows it and places it with one click.
+  const [last, setLast] = useState<Record<string, GroupItem>>({})
   const [penMenu, setPenMenu] = useState(false)
   const penLabel = `${t('whiteboards.tools.pen')} (P)`
   const file = useRef<HTMLInputElement>(null)
@@ -65,7 +86,7 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, p
       className="absolute left-3 top-1/2 z-10 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl p-1"
       style={{ background: token.colorBgElevated, boxShadow: token.boxShadowSecondary }}
     >
-      {TOOLS.slice(0, PEN_AT).map(({ tool: name, key, icon }) => {
+      {FIXED.map(({ tool: name, key, icon }) => {
         const label = key ? `${t(`whiteboards.tools.${name}`)} (${key})` : t(`whiteboards.tools.${name}`)
         return (
           <Tooltip key={name} title={label} placement="right">
@@ -73,6 +94,28 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, p
           </Tooltip>
         )
       })}
+      <Tooltip title={shapeLabel} placement="right">
+        <Button type={tool === 'shape' ? 'primary' : 'text'} icon={<ShapeIcon shape={shape} />} aria-label={shapeLabel} aria-pressed={tool === 'shape'} onClick={() => onTool('shape')} />
+      </Tooltip>
+      <Popover
+        open={panel}
+        onOpenChange={setPanel}
+        trigger="click"
+        placement="rightTop"
+        destroyOnHidden
+        content={
+          <ShapesPanel
+            onShape={(s) => {
+              setPanel(false)
+              onShape(s)
+            }}
+          />
+        }
+      >
+        <Tooltip title={panel ? null : t('whiteboards.tools.moreShapes')} placement="right">
+          <Button type="text" icon={<AppstoreOutlined />} aria-label={t('whiteboards.tools.moreShapes')} />
+        </Tooltip>
+      </Popover>
       <Popover
         open={penMenu && tool === 'pen'}
         onOpenChange={setPenMenu}
@@ -119,7 +162,7 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, p
           />
         </Tooltip>
       </Popover>
-      {TOOLS.slice(PEN_AT).map(({ tool: name, key, icon }) => {
+      {AFTER.map(({ tool: name, key, icon }) => {
         const label = key ? `${t(`whiteboards.tools.${name}`)} (${key})` : t(`whiteboards.tools.${name}`)
         return (
           <Tooltip key={name} title={label} placement="right">
@@ -127,50 +170,96 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, p
           </Tooltip>
         )
       })}
-      <Tooltip title={shapeLabel} placement="right">
-        <Button type={tool === 'shape' ? 'primary' : 'text'} icon={<ShapeIcon shape={shape} />} aria-label={shapeLabel} aria-pressed={tool === 'shape'} onClick={() => onTool('shape')} />
-      </Tooltip>
-      <Popover
-        open={panel}
-        onOpenChange={setPanel}
-        trigger="click"
-        placement="rightTop"
-        destroyOnHidden
-        content={
-          <ShapesPanel
-            onShape={(s) => {
-              setPanel(false)
-              onShape(s)
-            }}
-          />
-        }
-      >
-        <Tooltip title={panel ? null : t('whiteboards.tools.moreShapes')} placement="right">
-          <Button type="text" icon={<AppstoreOutlined />} aria-label={t('whiteboards.tools.moreShapes')} />
-        </Tooltip>
-      </Popover>
+      {GROUPS.map((g) => {
+        const current = g.items.find((i) => i.tool === tool) ?? last[g.key] ?? g.items[0]!
+        const label = t(`whiteboards.toolGroups.${g.key}`)
+        return (
+          <Popover
+            key={g.key}
+            open={group === g.key}
+            onOpenChange={(open) => setGroup(open ? g.key : null)}
+            trigger="click"
+            placement="rightTop"
+            content={
+              <div className="flex w-56 flex-col">
+                {g.items.map((item) => (
+                  <Button
+                    key={item.tool}
+                    type={tool === item.tool ? 'primary' : 'text'}
+                    icon={item.icon}
+                    className="!justify-start"
+                    onClick={() => {
+                      setLast((l) => ({ ...l, [g.key]: item }))
+                      setGroup(null)
+                      onTool(item.tool)
+                    }}
+                  >
+                    {t(`whiteboards.tools.${item.tool}`)}
+                  </Button>
+                ))}
+              </div>
+            }
+          >
+            <Tooltip title={group === g.key ? null : label} placement="right">
+              <Button
+                type={g.items.some((i) => i.tool === tool) ? 'primary' : 'text'}
+                icon={current.icon}
+                aria-label={label}
+                aria-haspopup="menu"
+                aria-expanded={group === g.key}
+              />
+            </Tooltip>
+          </Popover>
+        )
+      })}
       <Popover
         open={icons}
-        onOpenChange={setIcons}
+        onOpenChange={(open) => {
+          setIcons(open)
+          if (!open) setMediaView('menu')
+        }}
         trigger="click"
         placement="rightTop"
         destroyOnHidden
         content={
-          <IconsPanel
-            onIcon={(icon) => {
-              setIcons(false)
-              onIcon(icon)
-            }}
-          />
+          mediaView === 'icons' ? (
+            <IconsPanel
+              onIcon={(icon) => {
+                setIcons(false)
+                setMediaView('menu')
+                onIcon(icon)
+              }}
+            />
+          ) : (
+            <div className="flex w-56 flex-col">
+              <Button type="text" icon={<SmileOutlined />} className="!justify-start" onClick={() => setMediaView('icons')}>
+                {t('whiteboards.tools.icon')}
+              </Button>
+              <Button
+                type="text"
+                icon={<PictureOutlined />}
+                className="!justify-start"
+                onClick={() => {
+                  setIcons(false)
+                  file.current?.click()
+                }}
+              >
+                {t('whiteboards.tools.image')}
+              </Button>
+            </div>
+          )
         }
       >
-        <Tooltip title={icons ? null : t('whiteboards.tools.icon')} placement="right">
-          <Button type={tool === 'icon' ? 'primary' : 'text'} icon={<SmileOutlined />} aria-label={t('whiteboards.tools.icon')} aria-pressed={tool === 'icon'} />
+        <Tooltip title={icons ? null : t('whiteboards.toolGroups.media')} placement="right">
+          <Button
+            type={tool === 'icon' ? 'primary' : 'text'}
+            icon={<PictureOutlined />}
+            aria-label={t('whiteboards.toolGroups.media')}
+            aria-haspopup="menu"
+            aria-expanded={icons}
+          />
         </Tooltip>
       </Popover>
-      <Tooltip title={t('whiteboards.tools.image')} placement="right">
-        <Button type="text" icon={<PictureOutlined />} aria-label={t('whiteboards.tools.image')} onClick={() => file.current?.click()} />
-      </Tooltip>
       <input
         ref={file}
         type="file"

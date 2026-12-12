@@ -30,6 +30,15 @@ public sealed class PackTests
         Assert.Equal(valid, Pack.IsValidKey(key));
 
     [Fact]
+    public void Every_system_template_has_a_gallery_category_and_only_templates_have_one()
+    {
+        var specs = SystemPackFiles.Load().SelectMany(f => f.Specs()).ToList();
+        Assert.All(specs.Where(s => s.Kind == PackItemKind.Template), s => Assert.Contains(s.Category, PackItem.TemplateCategories));
+        Assert.All(specs.Where(s => s.Kind != PackItemKind.Template), s => Assert.Null(s.Category));
+        Assert.Equal(PackItem.TemplateCategories.Order(), specs.Select(s => s.Category).OfType<string>().Distinct().Order());
+    }
+
+    [Fact]
     public void A_user_pack_is_free_owned_and_starts_at_revision_one()
     {
         var owner = Guid.NewGuid();

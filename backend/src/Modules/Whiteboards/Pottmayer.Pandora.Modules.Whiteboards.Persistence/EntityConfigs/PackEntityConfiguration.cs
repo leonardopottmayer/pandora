@@ -47,6 +47,7 @@ internal sealed class PackItemEntityConfiguration : IEntityTypeConfiguration<Pac
         builder.Property(i => i.Key).HasColumnName("key").HasMaxLength(PackItem.KeyMaxLength).IsRequired();
         builder.Property(i => i.Name).HasColumnName("name").HasMaxLength(PackItem.NameMaxLength).IsRequired();
         builder.Property(i => i.Tags).HasColumnName("tags").IsRequired();
+        builder.Property(i => i.Category).HasColumnName("category").HasMaxLength(30);
         builder.Property(i => i.Position).HasColumnName("position").IsRequired();
         builder.Property(i => i.Data).HasColumnName("data").HasColumnType("jsonb").IsRequired();
         builder.Property(i => i.CreatedAt).HasColumnName("created_at").IsRequired();

@@ -30,6 +30,7 @@ Do mais antigo ao mais novo.
 | 2026-12-11 | [Quadros: formatos (W5)](2026-12-11-whiteboards-formats/README.pt-BR.md) | concluído | Camadas, adesivos Twemoji, itens `doc`, `slide`, `journey` e `storymap`, notas do apresentador, um pacote de apresentações. |
 | 2026-12-11 | [Quadros: registros com visões (W4)](2026-12-11-whiteboards-records/README.pt-BR.md) | concluído | Um item `records` mostrado como tabela, kanban, linha do tempo ou matriz 2×2; arrastes no quadro; painel lateral com colar de planilha; três templates. |
 | 2026-12-11 | [Quadros: templates de oficina (W2)](2026-12-11-whiteboards-workshop-templates/README.pt-BR.md) | concluído | 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa, ágil, estratégia); busca e filtro por pacote na galeria. |
+| 2026-12-12 | [Quadros: organização](2026-12-12-whiteboards-organization/README.pt-BR.md) | concluído | Pastas com subpastas para os quadros, categorias na galeria, miniaturas sob demanda, a barra em grupos. |
 
 ## Convenções
 

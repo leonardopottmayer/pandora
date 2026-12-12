@@ -3,7 +3,7 @@ import { getAccessToken } from '@/lib/api/tokenStorage'
 import i18n from '@/i18n'
 import type { Rect } from '../engine/geometry'
 import type { BoardDocument } from '../engine/model'
-import type { BoardDto, BoardHistoryEntryDto, BoardHistoryVersionDto, BoardSummaryDto, PackDto, PackItemDto, PackTemplateDto, UserTemplateDto } from '../models'
+import type { BoardDto, BoardHistoryEntryDto, FolderDto, BoardHistoryVersionDto, BoardSummaryDto, PackDto, PackItemDto, PackTemplateDto, UserTemplateDto } from '../models'
 
 const BASE = '/api/v1.0/whiteboards/boards'
 const TEMPLATES = '/api/v1.0/whiteboards/templates'
@@ -20,9 +20,40 @@ export async function getBoard(id: string): Promise<BoardDto> {
 }
 
 /** A new board, empty or a copy of one of the user's templates. */
-export async function createBoard(name: string, templateId?: string, packTemplate?: string): Promise<BoardDto> {
-  const { data } = await apiClient.post<BoardDto>(BASE, { name, templateId, packTemplate })
+export async function createBoard(name: string, templateId?: string, packTemplate?: string, folderId?: string | null): Promise<BoardDto> {
+  const { data } = await apiClient.post<BoardDto>(BASE, { name, templateId, packTemplate, folderId })
   return data
+}
+
+/** Into a folder, or to the root (null). */
+export async function moveBoard(id: string, folderId: string | null): Promise<void> {
+  await apiClient.put(`${BASE}/${id}/folder`, { folderId })
+}
+
+const FOLDERS = '/api/v1.0/whiteboards/folders'
+
+export async function listFolders(): Promise<FolderDto[]> {
+  const { data } = await apiClient.get<FolderDto[]>(FOLDERS)
+  return data
+}
+
+export async function createFolder(name: string, parentId: string | null): Promise<FolderDto> {
+  const { data } = await apiClient.post<FolderDto>(FOLDERS, { name, parentId })
+  return data
+}
+
+export async function renameFolder(id: string, name: string): Promise<void> {
+  await apiClient.put(`${FOLDERS}/${id}`, { name })
+}
+
+/** Into another folder, or to the root (null); the server refuses a folder of its own. */
+export async function moveFolder(id: string, parentId: string | null): Promise<void> {
+  await apiClient.put(`${FOLDERS}/${id}/parent`, { parentId })
+}
+
+/** Deletes the folder; its boards and folders move to its parent. */
+export async function deleteFolder(id: string): Promise<void> {
+  await apiClient.delete(`${FOLDERS}/${id}`)
 }
 
 export async function renameBoard(id: string, name: string): Promise<void> {

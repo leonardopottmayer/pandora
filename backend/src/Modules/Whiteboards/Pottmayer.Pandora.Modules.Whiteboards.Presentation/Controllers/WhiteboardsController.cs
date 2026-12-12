@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.MoveBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RenameBoardVersion;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.RestoreBoardVersion;
@@ -49,7 +50,7 @@ public sealed class WhiteboardsController(
     [HttpPost]
     [ProducesEnvelope<BoardDto>]
     public async Task<IActionResult> CreateAsync(CreateBoardRequest r, CancellationToken ct)
-        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId, r.PackTemplate)), ct)).ToActionResult(errorMapper);
+        => (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, r.Name, r.TemplateId, r.PackTemplate, r.FolderId)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("{id:guid}")]
     [ProducesEnvelope<BoardDto>]
@@ -60,6 +61,12 @@ public sealed class WhiteboardsController(
     [ProducesEnvelope<BoardSummaryDto>]
     public async Task<IActionResult> RenameAsync(Guid id, RenameBoardRequest r, CancellationToken ct)
         => (await sender.Send(new RenameBoardCommand(new RenameBoardInput(UserId, id, r.Name)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Moves the board into a folder, or to the root.</summary>
+    [HttpPut("{id:guid}/folder")]
+    [ProducesEnvelope<BoardSummaryDto>]
+    public async Task<IActionResult> MoveAsync(Guid id, MoveToFolderRequest r, CancellationToken ct)
+        => (await sender.Send(new MoveBoardCommand(new MoveBoardInput(UserId, id, r.FolderId)), ct)).ToActionResult(errorMapper);
 
     [HttpPost("{id:guid}/archive")]
     [ProducesEnvelope<BoardSummaryDto>]

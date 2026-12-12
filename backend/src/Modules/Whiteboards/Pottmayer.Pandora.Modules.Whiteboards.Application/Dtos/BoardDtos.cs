@@ -5,23 +5,30 @@ using Pottmayer.Pandora.Modules.Whiteboards.Domain.Ports.Repositories;
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 
 /// <summary>A board in the list, without its document; <paramref name="HasPicture"/> when the web took one (its thumbnail).</summary>
+/// <param name="FolderId">The folder it sits in; null at the root.</param>
 public sealed record BoardSummaryDto(
-    Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, bool HasPicture = false)
+    Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, bool HasPicture = false, Guid? FolderId = null)
 {
     public static BoardSummaryDto From(Board b, bool hasPicture = false) =>
-        new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt, hasPicture);
+        new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt, hasPicture, b.FolderId);
+}
+
+/// <summary>A folder of boards; <paramref name="ParentId"/> is null at the root.</summary>
+public sealed record FolderDto(Guid Id, Guid? ParentId, string Name, DateTimeOffset CreatedAt)
+{
+    public static FolderDto From(Folder f) => new(f.Id, f.ParentId, f.Name, f.CreatedAt);
 }
 
 /// <summary>A board with its document and the <paramref name="Version"/> the next save must name.</summary>
 public sealed record BoardDto(
     Guid Id, string Name, bool Archived, int ItemCount, DateTimeOffset CreatedAt, DateTimeOffset? UpdatedAt, int Version,
-    JsonElement Document)
+    JsonElement Document, Guid? FolderId = null)
 {
     public static BoardDto From(Board b, BoardContent c)
     {
         using var document = JsonDocument.Parse(c.Document);
         return new(b.Id, b.Name, b.ArchivedAt is not null, b.ItemCount, b.CreatedAt, b.UpdatedAt, c.Version,
-            document.RootElement.Clone());
+            document.RootElement.Clone(), b.FolderId);
     }
 }
 
@@ -84,14 +91,15 @@ public sealed record PackDto(Guid Id, string Key, string Name, string? Descripti
 }
 
 /// <summary>A template from a pack: <see cref="Template"/> (<c>pack.key</c>) creates a board from it.</summary>
-public sealed record PackTemplateDto(string Template, string PackName, string Name, int ItemCount, JsonElement Document)
+/// <param name="Category">The gallery category (flows, software, cloud, agile, workshops, research, strategy, presentations); null when it has none.</param>
+public sealed record PackTemplateDto(string Template, string PackName, string Name, int ItemCount, JsonElement Document, string? Category)
 {
     public static PackTemplateDto From(Pack pack, PackItemSummary item)
     {
         using var document = JsonDocument.Parse(item.Data);
         var root = document.RootElement.Clone();
         var count = root.TryGetProperty("items", out var items) ? items.GetArrayLength() : 0;
-        return new($"{pack.Key}.{item.Key}", pack.Name, item.Name, count, root);
+        return new($"{pack.Key}.{item.Key}", pack.Name, item.Name, count, root, item.Category);
     }
 }
 

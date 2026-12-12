@@ -10,6 +10,16 @@ export interface BoardSummaryDto {
   createdAt: string
   updatedAt: string | null
   hasPicture: boolean
+  /** The folder it sits in; null at the root. */
+  folderId: string | null
+}
+
+/** A folder of boards; `parentId` is null at the root. */
+export interface FolderDto {
+  id: string
+  parentId: string | null
+  name: string
+  createdAt: string
 }
 
 /** A board with its document and the version the next save must name. */
@@ -32,7 +42,13 @@ export interface PackTemplateDto {
   name: string
   itemCount: number
   document: BoardDocument
+  /** The gallery category; null when it has none. */
+  category: TemplateCategory | null
 }
+
+/** The new-board gallery's categories, in the order it lists them. */
+export const TEMPLATE_CATEGORIES = ['flows', 'software', 'cloud', 'agile', 'workshops', 'research', 'strategy', 'presentations'] as const
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
 
 export interface UserTemplateDto {
   id: string

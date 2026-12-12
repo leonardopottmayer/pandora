@@ -4770,6 +4770,26 @@
     }
   },
   "whiteboards": {
+    "folders": {
+      "root": "Meus quadros",
+      "new": "Nova pasta",
+      "rename": "Renomear pasta",
+      "moveTo": "Mover para…",
+      "move": "Mover",
+      "moved": "Quadro movido.",
+      "deleteConfirm": "Excluir esta pasta?",
+      "deleteHint": "Os quadros e pastas dentro de \"{{name}}\" vão para a pasta de cima; nada mais é excluído.",
+      "deleted": "Pasta excluída.",
+      "empty": "Nenhum quadro nesta pasta. Arraste um para cá ou crie um novo.",
+      "saveError": "Não foi possível salvar a pasta.",
+      "open": "Abrir",
+      "folderMoved": "Pasta movida.",
+      "boards_zero": "Nenhum quadro",
+      "boards_one": "{{count}} quadro",
+      "boards_other": "{{count}} quadros",
+      "folders_one": "{{count}} pasta",
+      "folders_other": "{{count}} pastas"
+    },
     "pen": {
       "pen": "Caneta",
       "highlighter": "Marca-texto",
@@ -5006,7 +5026,18 @@
       "moreActions": "Mais ações para {{name}}"
     },
     "templates": {
-      "system": "Do sistema",
+      "categories": {
+        "flows": "Fluxos e processos",
+        "software": "Software e dados",
+        "cloud": "Nuvem",
+        "agile": "Ágil e projetos",
+        "workshops": "Reuniões e workshops",
+        "research": "Pesquisa e design",
+        "strategy": "Estratégia e negócios",
+        "presentations": "Apresentações",
+        "other": "Outros"
+      },
+      "results": "Resultados",
       "own": "Seus modelos",
       "saveAs": "Salvar como modelo",
       "saved": "Modelo salvo.",
@@ -5017,7 +5048,6 @@
       "deleteConfirm": "Excluir este modelo? Os quadros feitos com ele continuam.",
       "ownHint": "Seus próprios modelos aparecem aqui: abra um quadro e salve-o como modelo.",
       "search": "Buscar modelos",
-      "allPacks": "Todos os pacotes",
       "noMatch": "Nenhum modelo encontrado.",
       "saveError": "Não foi possível salvar o modelo.",
       "deleteError": "Não foi possível excluir o modelo."
@@ -5290,6 +5320,13 @@
         "tool": "Ferramenta",
         "vector-store": "Banco vetorial"
       }
+    },
+    "toolGroups": {
+      "diagrams": "Diagramas",
+      "data": "Dados e planejamento",
+      "maps": "Mapas",
+      "documents": "Documentos e slides",
+      "media": "Ícones, adesivos e imagens"
     },
     "tools": {
       "journey": "Mapa de jornada",

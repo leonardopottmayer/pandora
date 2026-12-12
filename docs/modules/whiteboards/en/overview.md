@@ -6,6 +6,8 @@
 
 - **Board** — a name and one document. The list shows the user's boards, the last edited first, with a thumbnail
   (the last picture); archived boards are kept apart.
+- **Folder** — boards can sit in folders, nested as deep as wanted; a board is in one folder or at the root. Deleting
+  a folder moves its boards and folders to its parent; nothing else is deleted.
 - **Document** — `{ "version": 1, "board": {…}, "items": [ … ] }`. `board` holds the board's own settings
   (`background`, `view`, `lineJumps`, `dialect`): the background color (`none` is plain, without dots), the view the
   board opens at, line jumps where connectors cross, and the database a model's column types are suggested for.
@@ -19,7 +21,8 @@
 - **Template** — a board document to start new boards from: saved by the user, or one that comes in a pack (93 ship
   with the system packs: one per diagram type, such as flowchart, BPMN, mind map, org chart, UML and database model,
   plus workshop boards in five template-only packs: meetings and retrospectives, ideation, research and design, agile,
-  strategy; and screens and cloud architectures in the wireframe and cloud packs).
+  strategy; and screens and cloud architectures in the wireframe and cloud packs). Each pack template names a gallery
+  category: flows, software, cloud, agile, workshops, research, strategy or presentations.
 - **History** — earlier states of the document, each with why it was kept: `edit` (the web saved after ten minutes
   without a kept version), `agent` (before an agent's change, at most one a minute), `restore` (before a restore) or
   `named` (kept by hand, with a name). The 100 newest unnamed versions are kept, named ones always. A preview opens a
@@ -105,10 +108,16 @@ root's position and draws the branch lines; deleting a node takes its branch, in
 
 ## Screens
 
-- **Boards** (`/whiteboards`): the list with thumbnails, new board (empty, from a pack's template or from one of the
-  user's; the gallery has a search and a pack filter), rename, archive, delete.
-- **Board** (`/whiteboards/:id`): the canvas with the toolbar on the left (select, sticky, text, shapes, connector,
-  frame, pen, code, card, grid, swimlane, database table, icons, image), the style bar over the selection, and the top bar (undo,
+- **Boards** (`/whiteboards`): the open folder's path on top, then its folders and boards in one list, folders first;
+  the open folder is kept in `?folder=`. A click on a folder opens it; a click on a part of the path goes back up. A
+  search looks in every folder and shows each result's path. New folder (inside the open one); a folder's or board's
+  menu has rename, Move to… and delete; a board or folder dragged onto a folder row or a part of the path moves there. New board goes into the open folder: empty, from a pack's template or from one of the user's;
+  the gallery has a search and a column with Your templates and the categories, and draws a thumbnail only when its
+  card comes into view. Rename, archive, delete.
+- **Board** (`/whiteboards/:id`): the canvas with the toolbar on the left (select, sticky, text, shape, more shapes,
+  pen, connector, frame, and five groups that open a list and show their last-used tool: diagrams — database table,
+  sequence, swimlane, code; data — records, chart, grid, card; maps — journey, story map; documents — doc, slide;
+  media — icons and stickers, image), the style bar over the selection, and the top bar (undo,
   redo, present, find, history, zoom, export). Panels: shapes by pack, icons and logos, history with preview, and a
   database table's or reference's details (columns, keys, checks, indexes, the board's dialect; pairs and actions).
   Present mode walks the frames in order; export saves PNG, SVG or PDF. `?` lists the shortcuts. The more menu holds

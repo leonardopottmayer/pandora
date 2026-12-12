@@ -4770,6 +4770,26 @@
     }
   },
   "whiteboards": {
+    "folders": {
+      "root": "My boards",
+      "new": "New folder",
+      "rename": "Rename folder",
+      "moveTo": "Move to…",
+      "move": "Move",
+      "moved": "Board moved.",
+      "deleteConfirm": "Delete this folder?",
+      "deleteHint": "The boards and folders inside \"{{name}}\" move to the folder above; nothing else is deleted.",
+      "deleted": "Folder deleted.",
+      "empty": "No boards in this folder. Drag one here or create a new one.",
+      "saveError": "Could not save the folder.",
+      "open": "Open",
+      "folderMoved": "Folder moved.",
+      "boards_zero": "No boards",
+      "boards_one": "{{count}} board",
+      "boards_other": "{{count}} boards",
+      "folders_one": "{{count}} folder",
+      "folders_other": "{{count}} folders"
+    },
     "pen": {
       "pen": "Pen",
       "highlighter": "Highlighter",
@@ -5006,7 +5026,18 @@
       "moreActions": "More actions for {{name}}"
     },
     "templates": {
-      "system": "From the system",
+      "categories": {
+        "flows": "Flows and processes",
+        "software": "Software and data",
+        "cloud": "Cloud",
+        "agile": "Agile and projects",
+        "workshops": "Meetings and workshops",
+        "research": "Research and design",
+        "strategy": "Strategy and business",
+        "presentations": "Presentations",
+        "other": "Other"
+      },
+      "results": "Results",
       "own": "Your templates",
       "saveAs": "Save as template",
       "saved": "Template saved.",
@@ -5017,7 +5048,6 @@
       "deleteConfirm": "Delete this template? Boards made from it stay.",
       "ownHint": "Your own templates show here: open a board and save it as a template.",
       "search": "Search templates",
-      "allPacks": "All packs",
       "noMatch": "No template matches.",
       "saveError": "Could not save the template.",
       "deleteError": "Could not delete the template."
@@ -5290,6 +5320,13 @@
         "tool": "Tool",
         "vector-store": "Vector store"
       }
+    },
+    "toolGroups": {
+      "diagrams": "Diagrams",
+      "data": "Data and planning",
+      "maps": "Maps",
+      "documents": "Documents and slides",
+      "media": "Icons, stickers and images"
     },
     "tools": {
       "journey": "Journey map",
