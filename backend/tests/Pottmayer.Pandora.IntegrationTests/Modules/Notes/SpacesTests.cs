@@ -147,9 +147,9 @@ public sealed class SpacesTests : IAsyncLifetime
     {
         await AuthAsync("spaces8");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync(SpacesUrl, new { name = "  " })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync(SpacesUrl, new { name = "Ok", color = "red" })).StatusCode);
     }
 

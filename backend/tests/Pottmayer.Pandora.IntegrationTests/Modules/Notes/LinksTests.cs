@@ -47,7 +47,7 @@ public sealed class LinksTests : IAsyncLifetime
     {
         await AuthAsync("links2");
         var response = await _client.GetAsync(PreviewUrl + Uri.EscapeDataString(url));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

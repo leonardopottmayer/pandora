@@ -1,6 +1,6 @@
 import axios, { type AxiosError } from 'axios'
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './tokenStorage'
-import { isSuccessEnvelope, isErrorEnvelope, errorFromEnvelope } from './envelope'
+import { isSuccessEnvelope, isErrorEnvelope, errorFromEnvelope, isProblem, errorFromProblem } from './envelope'
 import i18n from '@/i18n'
 
 function getBaseURL(): string {
@@ -102,8 +102,8 @@ apiClient.interceptors.response.use(
     const isAuthRoute = (originalRequest?.url ?? '').includes('/identity/auth/')
 
     // 401 on an authenticated request: refresh the token once, then replay.
-    // This must run BEFORE the envelope mapping below — the backend returns a
-    // Tars error envelope on 401, so converting it here first would swallow the
+    // This must run BEFORE the error mapping below — the backend returns a
+    // body on 401, so converting it here first would swallow the
     // retry. Skipped on auth routes (e.g. a bad-credentials sign-in) and when
     // there is no refresh token to use.
     if (
@@ -127,8 +127,12 @@ apiClient.interceptors.response.use(
       }
     }
 
-    // Otherwise, map the Tars error envelope to a friendly ApiResponseError.
+    // Otherwise, map the error (Problem Details, or the Tars error envelope when the backend is set
+    // to write it) to a friendly ApiResponseError.
     const data = error.response?.data
+    if (isProblem(data)) {
+      return Promise.reject(errorFromProblem(data))
+    }
     if (isErrorEnvelope(data)) {
       return Promise.reject(errorFromEnvelope(data))
     }

@@ -87,7 +87,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
 
         var response = await _client.GetAsync($"{Analytics}/spending?from=2026-03-01&to=2026-02-01");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{Analytics}/views/spending-by-category", new { view = "bar" })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{Analytics}/views/spending-by-category", new { collapsed = true })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Analytics}/views/Not A Key", new { view = "bar" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Analytics}/views/Not A Key", new { view = "bar" })).StatusCode);
 
         var views = await GetAsync<List<ViewNode>>($"{Analytics}/views");
         Assert.Equal(new ViewNode("spending-by-category", "bar", true), Assert.Single(views));
@@ -112,7 +112,7 @@ public sealed class AnalyticsTests : IAsyncLifetime
         Assert.Equal([120m, 30m], top.Select(t => t.Amount));
         Assert.Equal(ledger.Card, top[0].CardId);
         Assert.Single(await GetAsync<List<TopNode>>($"{Analytics}/top-expenses?from=2026-02-01&to=2026-02-28&limit=1"));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.GetAsync($"{Analytics}/top-expenses?from=2026-02-01&to=2026-02-28&limit=0")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.GetAsync($"{Analytics}/top-expenses?from=2026-02-01&to=2026-02-28&limit=0")).StatusCode);
 
         // Trip: the 120 purchase and the 30 one, less the 20 refund. Gift: only the refund, so nothing was spent on it.
         var trip = await PostIdAsync(Tags, new { name = "Trip" });
@@ -261,8 +261,8 @@ public sealed class AnalyticsTests : IAsyncLifetime
         Assert.Equal(2, (await GetAsync<BudgetsNode>($"{Budgets}?month=2026-02-01&today=2026-02-14")).Items.Count);
 
         var income = await PostIdAsync(Categories, new { name = "Bonus", nature = "income", displayOrder = 2 });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Budgets}/{income}", new { month = "2026-02-01", amount = 10m })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Budgets}/{ledger.Food}", new { month = "2026-02-01", amount = 0m })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Budgets}/{income}", new { month = "2026-02-01", amount = 10m })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Budgets}/{ledger.Food}", new { month = "2026-02-01", amount = 0m })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PutAsJsonAsync($"{Budgets}/{Guid.NewGuid()}", new { month = "2026-02-01", amount = 10m })).StatusCode);
     }
 

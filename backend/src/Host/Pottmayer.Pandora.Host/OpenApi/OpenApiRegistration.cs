@@ -22,6 +22,7 @@ internal static class OpenApiRegistration
             options.AddDocumentTransformer<PandoraDocumentTransformer>();
             options.AddOperationTransformer<PandoraOperationTransformer>();
             options.AddTarsEnvelopeErrors();
+            options.AddTarsJsonSchemas();
         });
 
         return services;

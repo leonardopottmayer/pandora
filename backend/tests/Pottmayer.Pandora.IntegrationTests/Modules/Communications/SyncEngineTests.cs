@@ -27,7 +27,7 @@ namespace Pottmayer.Pandora.IntegrationTests.Modules.Communications;
 public sealed class SyncEngineTests : IAsyncLifetime
 {
     private const string MessageReceived = "communications.mail-message-received";
-    private const string NotifyUser = "notify-user-requested";
+    private const string NotifyUser = "channels.notify-user-requested";
 
     private readonly PandoraWebApplicationFactory _factory;
     private readonly FakeMailProvider _provider = new();

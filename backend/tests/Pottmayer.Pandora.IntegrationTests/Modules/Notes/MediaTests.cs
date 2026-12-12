@@ -95,8 +95,8 @@ public sealed class MediaTests : IAsyncLifetime
     {
         await AuthAsync("media4");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostFileAsync([1, 2, 3], "clip.mp4", "video/mp4")).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostFileAsync([], "empty.png", "image/png")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostFileAsync([1, 2, 3], "clip.mp4", "video/mp4")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostFileAsync([], "empty.png", "image/png")).StatusCode);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 export interface Tokens {
   accessToken: string
-  accessTokenExpiresAt: number
+  accessTokenExpiresAt: string
   refreshToken: string
   refreshTokenExpiresAt: string
 }

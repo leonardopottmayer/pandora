@@ -59,12 +59,12 @@ public sealed class GoalsTests : IAsyncLifetime
             name = "Peso", kind = "value", shape = "deadline", rule = "at-least", unit = "kg", weekdays = 127, pace = false,
             display = "bar", deadline = "2099-01-01", target = 78,
         });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, mixed.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, mixed.StatusCode);
 
         var goal = await CreateAsync(Water);
         var today = goal.StartsOn;
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await AddEntryAsync(goal.Id, new { occurredOn = today.AddDays(1), value = 1 })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await AddEntryAsync(goal.Id, new { occurredOn = today, value = 0 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await AddEntryAsync(goal.Id, new { occurredOn = today.AddDays(1), value = 1 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await AddEntryAsync(goal.Id, new { occurredOn = today, value = 0 })).StatusCode);
     }
 
     [Fact]

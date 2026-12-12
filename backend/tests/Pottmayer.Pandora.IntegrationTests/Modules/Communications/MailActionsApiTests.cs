@@ -69,7 +69,7 @@ public sealed class MailActionsApiTests : IAsyncLifetime
         _provider.FailWith = MailErrors.ProviderFailed("Gmail answered 500");
         var response = await SendAsync(client, mailbox, "mark-read", [message.Id]);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("Gmail answered 500", await response.Content.ReadAsStringAsync());
         _provider.FailWith = null;
         Assert.True((await OnlyMessageAsync(client)).IsUnread);
@@ -122,9 +122,9 @@ public sealed class MailActionsApiTests : IAsyncLifetime
         _provider.Writes.Clear();
 
         var tooMany = Enumerable.Range(0, 101).Select(_ => Guid.NewGuid()).ToArray();
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "mark-read", tooMany)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "mark-read", [])).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "delete-forever", [message.Id])).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "mark-read", tooMany)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "mark-read", [])).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "delete-forever", [message.Id])).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(client, mailbox, "move", [message.Id], Guid.NewGuid())).StatusCode);
 
         Assert.Empty(_provider.Writes);
@@ -215,7 +215,7 @@ public sealed class MailActionsApiTests : IAsyncLifetime
         UseFolders();
         _provider.Writes.Clear();
         var refused = await SendAsync(gmail, gmailBox, "archive", [message.Id]);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Contains(MailErrors.NoArchiveFolder.Code, await refused.Content.ReadAsStringAsync());
         Assert.Empty(_provider.Writes);
 
@@ -253,11 +253,11 @@ public sealed class MailActionsApiTests : IAsyncLifetime
         var category = labels.Single(l => l.Name == "CATEGORY_UPDATES");
         _provider.Writes.Clear();
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "move", [message.Id], sent.Id)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "move", [message.Id], category.Id)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SendAsync(client, mailbox, "add-label", [message.Id], sent.Id)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.PatchAsJsonAsync($"{Base}/labels/{sent.Id}", new { name = "x" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await client.DeleteAsync($"{Base}/labels/{sent.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "move", [message.Id], sent.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "move", [message.Id], category.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, mailbox, "add-label", [message.Id], sent.Id)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PatchAsJsonAsync($"{Base}/labels/{sent.Id}", new { name = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.DeleteAsync($"{Base}/labels/{sent.Id}")).StatusCode);
 
         Assert.Empty(_provider.Writes);
     }
@@ -275,7 +275,7 @@ public sealed class MailActionsApiTests : IAsyncLifetime
 
         var refused = await SendAsync(client, mailbox, "add-label", [message.Id], target.Id);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Contains(MailErrors.ActionNotSupported.Code, await refused.Content.ReadAsStringAsync());
         Assert.Empty(_provider.Writes);
     }
@@ -298,9 +298,9 @@ public sealed class MailActionsApiTests : IAsyncLifetime
 
         Assert.Equal(["create:pandora-test", "rename:pandora-test:renamed", "delete:pandora-test"], _provider.Writes);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await client.PostAsJsonAsync($"{Base}/mailboxes/{mailbox}/labels", new { name = "   " })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await client.PostAsJsonAsync($"{Base}/mailboxes/{mailbox}/labels", new { name = new string('x', 101) })).StatusCode);
     }
 

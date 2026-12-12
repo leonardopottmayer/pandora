@@ -4,6 +4,8 @@ import {
   isErrorEnvelope,
   ApiResponseError,
   errorFromEnvelope,
+  errorFromProblem,
+  isProblem,
   toErrorMessage,
   type TarsErrorEnvelope,
 } from './envelope'
@@ -107,5 +109,33 @@ describe('toErrorMessage', () => {
   it('uses the fallback for unknown values', () => {
     expect(toErrorMessage(42, 'fallback')).toBe('fallback')
     expect(toErrorMessage(new Error(''), 'fallback')).toBe('fallback')
+  })
+})
+
+describe('Problem Details', () => {
+  const problem = {
+    type: 'about:blank',
+    title: 'Bad Request',
+    status: 400,
+    detail: 'Informe o nome do papel.',
+    code: 'Admin.RoleNameRequired',
+    errors: [{ pointer: '#/items/0/name', detail: 'Informe o nome.' }],
+  }
+
+  it('recognises a problem and not an envelope', () => {
+    expect(isProblem(problem)).toBe(true)
+    expect(isProblem({ success: false, errorCode: 'X' })).toBe(false)
+  })
+
+  it('maps detail, code and field pointers', () => {
+    const err = errorFromProblem(problem)
+    expect(err.message).toBe('Informe o nome do papel.')
+    expect(err.code).toBe('Admin.RoleNameRequired')
+    expect(err.fieldErrors).toEqual([{ code: 'items.0.name', message: 'Informe o nome.' }])
+    expect(err.firstMessage).toBe('Informe o nome.')
+  })
+
+  it('falls back to the title without a detail', () => {
+    expect(errorFromProblem({ type: 'about:blank', title: 'Not Found', status: 404, code: 'Tars.NotFound' }).message).toBe('Not Found')
   })
 })

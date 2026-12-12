@@ -58,7 +58,7 @@ public sealed class PagesTests : IAsyncLifetime
         await AuthAsync("notes2");
 
         var bad = await CreateAsync(new { title = "   " });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.status);
+        Assert.Equal(HttpStatusCode.BadRequest, bad.status);
     }
 
     [Fact]
@@ -194,12 +194,12 @@ public sealed class PagesTests : IAsyncLifetime
         var wrong = NoteBlocks.Doc(new { id = "c1", type = "callout", props = new { calloutType = "info" } });
 
         var created = await _client.PostAsJsonAsync(Url, new { title = "Props", content = wrong });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, created.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, created.StatusCode);
         Assert.Contains("takes no prop \\\"calloutType\\\"", await created.Content.ReadAsStringAsync());
 
         var page = await CreateAsync(new { title = "Props", content = NoteBlocks.Text("corpo") });
         var updated = await _client.PutAsJsonAsync($"{Url}/{page.dto!.Id}", new { title = "Props", content = wrong });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, updated.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, updated.StatusCode);
     }
 
     [Fact]

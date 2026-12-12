@@ -214,7 +214,7 @@ public sealed class QueryEngineTests
         // Rows come grouped.
         Assert.Equal(["Active", "Active", "Closed", "New"], result.Rows.Select(r => (string?)r.Values["state"] ?? "-"));
         Assert.Equal("Timebox hours", result.Columns[4].Label);
-        Assert.Equal(3m, result.Rows.Single(r => r.Key == "PAN-2").Values["remainingWork"]);
+        Assert.Equal(3d, result.Rows.Single(r => r.Key == "PAN-2").Values["remainingWork"]);
     }
 
     [Fact]

@@ -401,3 +401,8 @@ export interface PageGraphDto {
 export interface PageTreeNode extends PageSummaryDto {
   children: PageTreeNode[]
 }
+
+/** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
+  'number', 'restoredFrom', 'sizeBytes', 'totalBytes', 'unusedBytes',
+])

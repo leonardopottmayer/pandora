@@ -56,7 +56,7 @@ public sealed class AccountActivationTests : IAsyncLifetime
     {
         var response = await _client.PostAsJsonAsync(ActivateUrl, new { token = "not-a-real-token" });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class AccountActivationTests : IAsyncLifetime
         Assert.True(first.IsSuccessStatusCode);
 
         var second = await _client.PostAsJsonAsync(ActivateUrl, new { token });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
     }
 
     private Task<HttpResponseMessage> SignUpAsync(string email, string username)

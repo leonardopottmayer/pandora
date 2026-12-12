@@ -65,7 +65,7 @@ public sealed class DashboardsMcpTests(PandoraWebApplicationFactory factory) : I
         var read = await CallAsync(client, "projects_get_dashboard", new() { ["key"] = "DSH", ["dashboardId"] = id });
         var data = read.GetProperty("widgets").EnumerateArray().ToList();
         Assert.All(data, w => Assert.Equal(JsonValueKind.Null, w.GetProperty("error").ValueKind));
-        Assert.Equal((await DataAsync($"{Url}/DSH/reports/burndown?current=true")).ToString(), data[0].GetProperty("data").ToString());
+        Assert.Equal(JsonNumbers.Normalized(await DataAsync($"{Url}/DSH/reports/burndown?current=true")), JsonNumbers.Normalized(data[0].GetProperty("data")));
         Assert.Equal(1, data[3].GetProperty("data").GetProperty("total").GetInt32());
 
         // A chart built from a saved query follows the items.
@@ -75,7 +75,7 @@ public sealed class DashboardsMcpTests(PandoraWebApplicationFactory factory) : I
 
         // Sharing needs shared saved queries; REST names the widget.
         var share = await _user.PutAsJsonAsync($"{Url}/DSH/dashboards/{id}", new { name = "Sprint", isShared = true, widgets });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, share.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, share.StatusCode);
         Assert.Contains("Dashboards.InvalidWidget", await share.Content.ReadAsStringAsync());
 
         var renamed = await CallAsync(client, "projects_update_dashboard", new() { ["key"] = "DSH", ["dashboardId"] = id, ["name"] = "Team" });
@@ -88,7 +88,7 @@ public sealed class DashboardsMcpTests(PandoraWebApplicationFactory factory) : I
 
         // Roadmap: the epics with dates, the dependency, and the dateless one apart.
         var roadmap = await CallAsync(client, "projects_get_roadmap", new() { ["key"] = "DSH" });
-        Assert.Equal((await DataAsync($"{Url}/DSH/roadmap")).ToString(), roadmap.ToString());
+        Assert.Equal(JsonNumbers.Normalized(await DataAsync($"{Url}/DSH/roadmap")), JsonNumbers.Normalized(roadmap));
         var items = roadmap.GetProperty("items").EnumerateArray().ToList();
         Assert.Equal(["Checkout", "Payments", "Someday"], items.Select(i => i.GetProperty("title").GetString()));
         Assert.Equal(today.AddDays(60).ToString("yyyy-MM-dd"), items[1].GetProperty("endDate").GetString());

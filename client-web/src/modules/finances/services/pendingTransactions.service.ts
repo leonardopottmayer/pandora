@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type {
   BulkUpdatePendingTransactionsRequest,
@@ -24,7 +26,7 @@ export async function listPendingTransactions(
       take: filters.take,
     },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function updatePendingTransaction(
@@ -32,12 +34,12 @@ export async function updatePendingTransaction(
   body: UpdatePendingTransactionRequest,
 ): Promise<PendingTransactionDto> {
   const { data } = await apiClient.put<PendingTransactionDto>(`${BASE}/${id}`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function approvePendingTransaction(id: string): Promise<TransactionDto> {
   const { data } = await apiClient.post<TransactionDto>(`${BASE}/${id}/approve`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function rejectPendingTransaction(
@@ -45,19 +47,19 @@ export async function rejectPendingTransaction(
   reason?: string | null,
 ): Promise<PendingTransactionDto> {
   const { data } = await apiClient.post<PendingTransactionDto>(`${BASE}/${id}/reject`, { reason })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function approvePendingTransactionBatch(ids: string[]): Promise<number> {
   const { data } = await apiClient.post<number>(`${BASE}/approve-batch`, { ids })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function bulkUpdatePendingTransactions(
   body: BulkUpdatePendingTransactionsRequest,
 ): Promise<PendingTransactionDto[]> {
   const { data } = await apiClient.post<PendingTransactionDto[]>(`${BASE}/bulk-update`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function linkPendingTransaction(
@@ -65,12 +67,12 @@ export async function linkPendingTransaction(
   transactionId: string,
 ): Promise<PendingTransactionDto> {
   const { data } = await apiClient.post<PendingTransactionDto>(`${BASE}/${id}/link`, { transactionId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function createTransferFromPending(
   body: CreateTransferFromPendingRequest,
 ): Promise<TransactionDto[]> {
   const { data } = await apiClient.post<TransactionDto[]>(`${BASE}/transfer`, body)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }

@@ -41,8 +41,8 @@ public sealed class LocalizationTests : IAsyncLifetime
         var response = await _client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        var error = await response.Content.ReadFromJsonAsync<ErrorEnvelope>();
-        Assert.Equal("As credenciais informadas são inválidas.", error!.ErrorMessage);
+        var error = await response.Content.ReadFromJsonAsync<Problem>();
+        Assert.Equal("As credenciais informadas são inválidas.", error!.Detail);
     }
 
     [Fact]
@@ -53,9 +53,9 @@ public sealed class LocalizationTests : IAsyncLifetime
         var response = await _client.PostAsJsonAsync(SignInUrl, new { emailOrUsername = "bob", password = "wrong" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        var error = await response.Content.ReadFromJsonAsync<ErrorEnvelope>();
-        Assert.Equal("The provided credentials are invalid.", error!.ErrorMessage);
+        var error = await response.Content.ReadFromJsonAsync<Problem>();
+        Assert.Equal("The provided credentials are invalid.", error!.Detail);
     }
 
-    private sealed record ErrorEnvelope(string ErrorCode, string ErrorMessage);
+    private sealed record Problem(string Code, string Detail);
 }

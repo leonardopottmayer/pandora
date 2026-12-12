@@ -55,10 +55,10 @@ public sealed class PlanningTests : IAsyncLifetime
         // Neighbours from another project, none at all, or out of order are refused.
         var other = await CreateProjectAsync("OTH");
         var foreign = await CreateItemAsync("OTH", other.Types.Single(t => t.Name == "User Story").Id, "Elsewhere");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostRankAsync(a.Key, foreign.Key, null)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostRankAsync(a.Key, null, null)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostRankAsync(a.Key, c.Key, b.Key)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostRankAsync(a.Key, a.Key, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostRankAsync(a.Key, foreign.Key, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostRankAsync(a.Key, null, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostRankAsync(a.Key, c.Key, b.Key)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostRankAsync(a.Key, a.Key, null)).StatusCode);
     }
 
     [Fact]
@@ -79,9 +79,9 @@ public sealed class PlanningTests : IAsyncLifetime
         // Sibling names are unique ignoring case; dates come in pairs; nothing goes under itself.
         Assert.Equal(HttpStatusCode.Conflict,
             (await _client.PostAsJsonAsync($"{Url}/PAN/iterations", new { parentId = year.Id, name = "q4" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/iterations", new { name = "Half", startDate = "2026-12-07" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/iterations/{year.Id}/move", new { parentId = sprint.Id, position = 0 })).StatusCode);
 
         // Q4 to the top, first.
@@ -133,7 +133,7 @@ public sealed class PlanningTests : IAsyncLifetime
         Assert.Equal(9, sprint.WorkingDays);
         Assert.Equal(48m, sprint.Capacity.Single().CapacityHours);
         Assert.Equal(48m, sprint.TotalCapacityHours);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{Url}/PAN/iterations/{sprint1.Id}/capacity",
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{Url}/PAN/iterations/{sprint1.Id}/capacity",
             new[] { new { userId = Guid.NewGuid(), hoursPerDay = 6m, daysOff = Array.Empty<string>() } })).StatusCode);
 
         // Three stories in the sprint, one outside.
@@ -198,10 +198,10 @@ public sealed class PlanningTests : IAsyncLifetime
             version = s2After.Version, itemTypeId = s2After.ItemTypeId, stateId = s2After.StateId, title = "S2",
             tags = Array.Empty<string>(), iterationId = sprint1.Id,
         });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Contains("Iterations.Closed", await refused.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.Conflict, (await _client.PostAsJsonAsync($"{Url}/PAN/iterations/{sprint1.Id}/close", new { })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/iterations/{sprint2.Id}/close", new { moveTo = sprint1.Id })).StatusCode);
     }
 

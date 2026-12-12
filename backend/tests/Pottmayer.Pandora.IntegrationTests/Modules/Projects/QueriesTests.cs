@@ -79,13 +79,13 @@ public sealed class QueriesTests : IAsyncLifetime
         Assert.Equal(saved.Id, listed.Id);
 
         // Exactly one of query and text; errors name what is wrong.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{Url}/PAN/query", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{Url}/PAN/query", new { })).StatusCode);
         var syntax = await ErrorAsync(await _client.PostAsJsonAsync($"{Url}/PAN/query/parse", new { text = "title = 'open" }));
-        Assert.Equal("Queries.Syntax", syntax.GetProperty("errorCode").GetString());
-        Assert.Contains("9", syntax.GetProperty("errorMessage").GetString());
+        Assert.Equal("Queries.Syntax", syntax.GetProperty("code").GetString());
+        Assert.Contains("9", syntax.GetProperty("detail").GetString());
         var invalid = await ErrorAsync(await _client.PostAsJsonAsync($"{Url}/PAN/query", new { text = "priority = high" }));
-        Assert.Equal("Queries.Invalid", invalid.GetProperty("errorCode").GetString());
-        Assert.Contains("priority = high", invalid.GetProperty("errorMessage").GetString());
+        Assert.Equal("Queries.Invalid", invalid.GetProperty("code").GetString());
+        Assert.Contains("priority = high", invalid.GetProperty("detail").GetString());
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class QueriesTests : IAsyncLifetime
         var personal = await SendAsync<SavedNode>(HttpMethod.Post, $"{Url}/PAN/queries", new { name = "Private", query, isShared = false });
         Assert.Equal(HttpStatusCode.Conflict,
             (await _client.PostAsJsonAsync($"{Url}/PAN/queries", new { name = "mine", query, isShared = false })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PostAsJsonAsync($"{Url}/PAN/queries", new { name = "Bad", query = new { filter = new { field = "nope", op = "eq", value = 1 } }, isShared = false })).StatusCode);
         var renamed = await SendAsync<SavedNode>(HttpMethod.Put, $"{Url}/PAN/queries/{shared.Id}", new { name = "Mine (all)", query, isShared = true });
         Assert.Equal("Mine (all)", renamed.Name);
@@ -183,9 +183,9 @@ public sealed class QueriesTests : IAsyncLifetime
         {
             name = "Stories", styleRules = new[] { new { filter = new { field = "priority", op = "eq", value = 1 }, color = "red" } },
         }));
-        Assert.Equal("Boards.InvalidStyleRule", badColor.GetProperty("errorCode").GetString());
+        Assert.Equal("Boards.InvalidStyleRule", badColor.GetProperty("code").GetString());
         var badFilter = await ErrorAsync(await _client.PutAsJsonAsync(boardUrl, new { name = "Stories", filter = new { field = "nope", op = "eq", value = 1 } }));
-        Assert.Equal("Queries.Invalid", badFilter.GetProperty("errorCode").GetString());
+        Assert.Equal("Queries.Invalid", badFilter.GetProperty("code").GetString());
 
         // Clearing the filter brings every card back.
         board = await SendAsync<BoardNode>(HttpMethod.Put, boardUrl, new { name = "Stories" });
@@ -245,7 +245,7 @@ public sealed class QueriesTests : IAsyncLifetime
 
     private static async Task<JsonElement> ErrorAsync(HttpResponseMessage response)
     {
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
     }
 

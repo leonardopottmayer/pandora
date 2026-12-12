@@ -21,6 +21,17 @@ export interface TarsErrorEnvelope {
   traceId: string | null
 }
 
+/** RFC 9457 Problem Details with the Tars extensions: how the backend answers every error. */
+export interface TarsProblem {
+  type: string
+  title: string
+  status: number
+  detail?: string | null
+  code: string
+  errors?: { pointer: string; detail: string; code?: string | null }[] | null
+  traceId?: string | null
+}
+
 export function isSuccessEnvelope(value: unknown): value is TarsSuccessEnvelope<unknown> {
   return (
     value !== null &&
@@ -33,6 +44,15 @@ export function isSuccessEnvelope(value: unknown): value is TarsSuccessEnvelope<
 export function isErrorEnvelope(value: unknown): value is TarsErrorEnvelope {
   return (
     value !== null && typeof value === 'object' && (value as { success?: unknown }).success === false
+  )
+}
+
+export function isProblem(value: unknown): value is TarsProblem {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    typeof (value as { status?: unknown }).status === 'number' &&
+    typeof (value as { code?: unknown }).code === 'string'
   )
 }
 
@@ -63,6 +83,14 @@ export class ApiResponseError extends Error {
 export function errorFromEnvelope(env: TarsErrorEnvelope): ApiResponseError {
   const message = env.errorMessage ?? env.fieldErrors?.[0]?.message ?? 'Request failed.'
   return new ApiResponseError(message, env.errorCode, env.fieldErrors, env.traceId)
+}
+
+/** A field error's JSON Pointer (`#/items/0/name`) becomes the dotted field name (`items.0.name`). */
+export function errorFromProblem(problem: TarsProblem): ApiResponseError {
+  const fieldErrors =
+    problem.errors?.map((e) => ({ code: e.pointer.replace(/^#\/?/, '').replaceAll('/', '.'), message: e.detail })) ?? null
+  const message = problem.detail ?? fieldErrors?.[0]?.message ?? problem.title ?? 'Request failed.'
+  return new ApiResponseError(message, problem.code, fieldErrors, problem.traceId ?? null)
 }
 
 /** Extracts a readable error message from any caught error. */

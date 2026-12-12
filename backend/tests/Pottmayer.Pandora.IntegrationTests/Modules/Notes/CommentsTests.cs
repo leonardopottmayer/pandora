@@ -36,9 +36,9 @@ public sealed class CommentsTests : IAsyncLifetime
         Assert.Equal(thread.Id, reply.ThreadId);
 
         // A reply is answered on its thread, and only a thread is resolved.
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{CommentsUrl}/{reply.Id}/replies", new { body = "x" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PutAsJsonAsync($"{CommentsUrl}/{reply.Id}/resolved", new { resolved = true })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{PagesUrl}/{page}/comments", new { blockId = "b1", body = " " })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{CommentsUrl}/{reply.Id}/replies", new { body = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PutAsJsonAsync($"{CommentsUrl}/{reply.Id}/resolved", new { resolved = true })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{PagesUrl}/{page}/comments", new { blockId = "b1", body = " " })).StatusCode);
 
         var edited = await SendAsync<CommentItem>(HttpMethod.Put, $"{CommentsUrl}/{reply.Id}", new { body = "Abril, confirmado." });
         Assert.NotNull(edited.EditedAt);

@@ -20,7 +20,7 @@ const MFA = `${TEST_API_BASE}/api/v1/identity/mfa`
 
 const tokens = {
   accessToken: 'access-1',
-  accessTokenExpiresAt: 0,
+  accessTokenExpiresAt: '0',
   refreshToken: 'refresh-1',
   refreshTokenExpiresAt: '2030-01-01',
 }

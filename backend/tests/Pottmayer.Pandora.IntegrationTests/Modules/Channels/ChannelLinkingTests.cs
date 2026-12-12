@@ -56,7 +56,7 @@ public sealed class ChannelLinkingTests : IAsyncLifetime
 
         var response = await _client.PostAsync($"{ChannelsUrl}/email/link", content: null);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class ChannelLinkingTests : IAsyncLifetime
 
         var response = await _client.PostAsync($"{ChannelsUrl}/telegram/test", content: null);
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]

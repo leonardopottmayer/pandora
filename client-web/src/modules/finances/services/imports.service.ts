@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import { fetchAllPages } from './transactions.service'
 import type {
@@ -14,7 +16,7 @@ export async function listImportFiles(filters: ImportFileFilters = {}): Promise<
   const { data } = await apiClient.get<ImportFileDto[]>(BASE, {
     params: { skip: filters.skip, take: filters.take },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** Complete import history, without silently cutting off older files. */
@@ -24,12 +26,12 @@ export function listAllImportFiles(): Promise<ImportFileDto[]> {
 
 export async function getImportFile(id: string): Promise<ImportFileDto> {
   const { data } = await apiClient.get<ImportFileDto>(`${BASE}/${id}`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function getImportRows(importFileId: string): Promise<ImportRowDto[]> {
   const { data } = await apiClient.get<ImportRowDto[]>(`${BASE}/${importFileId}/rows`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function uploadImportFile(
@@ -47,7 +49,7 @@ export async function uploadImportFile(
   const { data } = await apiClient.post<ImportFileDto>(BASE, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function abortImportFile(id: string): Promise<void> {
@@ -60,5 +62,5 @@ export async function retryImportFile(id: string): Promise<void> {
 
 export async function listImportLayouts(): Promise<ImportLayoutDto[]> {
   const { data } = await apiClient.get<ImportLayoutDto[]>(LAYOUTS_BASE)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }

@@ -59,6 +59,12 @@ describe('pendingTransactions.service', () => {
     expect(seenUrl?.searchParams.get('accountId')).toBe('a1')
   })
 
+  it('reads the amount the backend writes as a decimal string', async () => {
+    server.use(http.get(BASE, () => HttpResponse.json({ success: true, data: [{ ...pending, amount: '1500.00' }] })))
+    const [first] = await listPendingTransactions()
+    expect(first.amount).toBe(1500)
+  })
+
   it('updates a pending transaction', async () => {
     server.use(
       http.put(`${BASE}/p1`, () =>

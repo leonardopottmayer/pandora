@@ -7,6 +7,7 @@ namespace Pottmayer.Pandora.Modules.Identity.Contracts.IntegrationEvents;
 /// activation link proves the user owns the address, so Channels can provision it as a verified
 /// e-mail channel — the address "comes from the account itself". Broker-ready POCO.
 /// </summary>
+[IntegrationEventName("identity.account-activated")]
 public sealed record AccountActivated(
     Guid EventId,
     DateTimeOffset OccurredAt,

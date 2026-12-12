@@ -68,7 +68,7 @@ public sealed class AccountsTests : IAsyncLifetime
 
         var response = await _client.PutAsJsonAsync(TitanPasswordUrl, new { username, password });
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class AccountsTests : IAsyncLifetime
         var blank = await _client.PatchAsJsonAsync($"{AccountsApi.AccountsUrl}/{id}", new { label = " " });
 
         Assert.Equal(HttpStatusCode.OK, rename.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, blank.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
         Assert.Equal("Personal", Assert.Single(await AccountsApi.AccountsAsync(_client)).Label);
     }
 

@@ -10,11 +10,11 @@
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Integrations.Abstractions/Pottmayer.Pandora.Modules.Integrations.Abstractions.csproj" />
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Integrations.Domain/Pottmayer.Pandora.Modules.Integrations.Domain.csproj" />
     <!-- Tars: DataProtection (AES-GCM secret protector) -->
-    <PackageReference Include="Pottmayer.Tars.Security.DataProtection" Version="0.1.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.DataProtection" Version="0.11.0" />
     <!-- Hosting / options / http for provider config and the token endpoint client -->
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

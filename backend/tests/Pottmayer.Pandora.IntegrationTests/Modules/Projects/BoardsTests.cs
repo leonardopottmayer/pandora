@@ -126,12 +126,12 @@ public sealed class BoardsTests : IAsyncLifetime
         });
         var closed = Leaf(board, "Closed").Id;
         Assert.Equal(HttpStatusCode.Conflict, (await PostMoveAsync(board.Id, item.Id, moved.Version - 1, closed, null)).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostMoveAsync(board.Id, item.Id, moved.Version, closed, "Unknown")).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await PostMoveAsync(board.Id, item.Id, moved.Version, group.Id, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostMoveAsync(board.Id, item.Id, moved.Version, closed, "Unknown")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostMoveAsync(board.Id, item.Id, moved.Version, group.Id, null)).StatusCode);
         var done = await MoveAsync(board.Id, item.Id, moved.Version, closed, "Released");
         Assert.Equal(State(story, "Closed"), done.StateId);
         Assert.Equal("Released", (await GetAsync<ItemNode>($"{Url}/items/{item.Key}")).Reason);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await PostMoveAsync(board.Id, item.Id, done.Version, Leaf(board, "New").Id, null)).StatusCode);
     }
 

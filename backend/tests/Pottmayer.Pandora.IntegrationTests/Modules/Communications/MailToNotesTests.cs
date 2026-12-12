@@ -126,9 +126,9 @@ public sealed class MailToNotesTests : IAsyncLifetime
     {
         var id = await SeedAsync("mail-limits");
         foreach (var title in new[] { " ", new string('a', 256) })
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{Mail}/messages/{id}/notes", new { title })).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{Mail}/messages/{id}/notes", new { title })).StatusCode);
         await CacheAsync(id, new string('x', 2 * 1024 * 1024), null);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync($"{Mail}/messages/{id}/notes", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync($"{Mail}/messages/{id}/notes", new { })).StatusCode);
         Assert.Empty((await GetAsync($"{Notes}/pages")).EnumerateArray());
     }
 

@@ -265,7 +265,7 @@ public sealed class ImportsTests : IAsyncLifetime
 
         var big = new byte[11 * 1024 * 1024];
         var response = await UploadRawAsync(big, "big.ofx", accountId: account);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class ImportsTests : IAsyncLifetime
         // Nubank card OFX uploaded targeting an account — should fail layout+destination check
         var ofx = BuildNubankCardOfx([new("M-001", new DateOnly(2026, 6, 1), 10m, "Tx", IsCredit: false)]);
         var response = await UploadRawAsync(Encoding.UTF8.GetBytes(ofx), "nubank-card.ofx", accountId: account);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public sealed class ImportsTests : IAsyncLifetime
             outflowPendingId = pending[0].Id,
             inflowPendingId = pending[1].Id,
         });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     // ── helpers ──

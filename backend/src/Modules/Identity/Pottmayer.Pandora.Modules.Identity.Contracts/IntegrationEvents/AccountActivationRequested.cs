@@ -7,6 +7,7 @@ namespace Pottmayer.Pandora.Modules.Identity.Contracts.IntegrationEvents;
 /// <see cref="RequiresApproval"/> tells the message to say an administrator still has to approve the
 /// account. Broker-ready POCO: no domain value objects leak across the boundary.
 /// </summary>
+[IntegrationEventName("identity.account-activation-requested")]
 public sealed record AccountActivationRequested(
     Guid EventId,
     DateTimeOffset OccurredAt,

@@ -170,7 +170,7 @@ public sealed class FilesScanTests : IAsyncLifetime
 
         var invalid = await _user.PostAsJsonAsync($"{Files}/filters/preview",
             new { name = "Broken", action = "exclude", appliesTo = "file", matcher = "regex", pattern = "(" });
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
     }
 
     [Fact]

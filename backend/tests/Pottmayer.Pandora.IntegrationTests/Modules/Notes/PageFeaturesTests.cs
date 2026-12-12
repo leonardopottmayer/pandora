@@ -39,9 +39,9 @@ public sealed class PageFeaturesTests : IAsyncLifetime
         var looked = await PutAsync($"{PagesUrl}/{page.Id}/appearance",
             new { cover = new { gradient = "ocean", position = 30 }, width = "wide", font = "serif", smallText = true });
         Assert.Equal(("wide", "serif", true, "ocean"), (looked.Appearance.Width, looked.Appearance.Font, looked.Appearance.SmallText, looked.Appearance.Cover!.Gradient));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PutAsJsonAsync($"{PagesUrl}/{page.Id}/appearance", new { width = "huge" })).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PutAsJsonAsync($"{PagesUrl}/{page.Id}/appearance", new { cover = new { gradient = "ocean", mediaId = Guid.NewGuid() } })).StatusCode);
 
         Assert.True((await PutAsync($"{PagesUrl}/{page.Id}/lock", new { locked = true })).IsLocked);
@@ -51,7 +51,7 @@ public sealed class PageFeaturesTests : IAsyncLifetime
         Assert.InRange((verified.VerifiedUntil!.Value - verified.VerifiedAt!.Value).TotalDays, 29.9, 30.1);
         Assert.Null((await PutAsync($"{PagesUrl}/{page.Id}/verification", new { verified = true, days = (int?)null })).VerifiedUntil);
         Assert.Null((await PutAsync($"{PagesUrl}/{page.Id}/verification", new { verified = false })).VerifiedAt);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+        Assert.Equal(HttpStatusCode.BadRequest,
             (await _client.PutAsJsonAsync($"{PagesUrl}/{page.Id}/verification", new { verified = true, days = 0 })).StatusCode);
     }
 

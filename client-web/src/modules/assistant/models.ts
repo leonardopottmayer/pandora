@@ -173,3 +173,8 @@ export const VOICE_SPEEDS = [0.5, 1, 1.5, 2]
 export function speedLabel(speed: number, language: string): string {
   return `${speed.toLocaleString(language)}×`
 }
+
+/** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
+  'cachedPromptTokens', 'completionTokens', 'latencyMs', 'promptTokens', 'thinkingTokens', 'used', 'voiceSpeed',
+])

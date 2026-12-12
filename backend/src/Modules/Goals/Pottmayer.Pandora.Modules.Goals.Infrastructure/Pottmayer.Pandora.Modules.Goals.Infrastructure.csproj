@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Goals.Application/Pottmayer.Pandora.Modules.Goals.Application.csproj" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

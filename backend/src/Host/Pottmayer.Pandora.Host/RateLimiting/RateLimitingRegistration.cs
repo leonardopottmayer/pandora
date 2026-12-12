@@ -8,6 +8,7 @@ using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Core.Localization.Abstractions;
 using Pottmayer.Tars.Web.Http;
 using Pottmayer.Tars.Web.Http.Abstractions;
+using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
 
 namespace Pottmayer.Pandora.Host.RateLimiting;
 
@@ -66,7 +67,7 @@ internal static class RateLimitingRegistration
     private static string UserOrIp(HttpContext http) =>
         http.User.FindFirstValue("sub") ?? http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? $"ip:{Ip(http)}";
 
-    // The same envelope as every other error, so the client shows the message like any failure.
+    // The same Problem Details as every other error, so the client shows the message like any failure.
     private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken ct)
     {
         var http = context.HttpContext;
@@ -74,11 +75,12 @@ internal static class RateLimitingRegistration
             http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
         var messages = http.RequestServices.GetRequiredService<IMessageProvider>();
-        await http.Response.WriteAsJsonAsync(new HttpErrorResponse
+        await new HttpProblemResult(new HttpProblem
         {
-            Success = false,
-            ErrorCode = RejectedCode,
-            ErrorMessage = messages.Get(RejectedCode, fallback: "Too many requests. Wait a moment and try again."),
-        }, ct);
+            Title = DefaultHttpErrorMapper.TitleFor(StatusCodes.Status429TooManyRequests),
+            Status = StatusCodes.Status429TooManyRequests,
+            Code = RejectedCode,
+            Detail = messages.Get(RejectedCode, fallback: "Too many requests. Wait a moment and try again."),
+        }).ExecuteAsync(http);
     }
 }

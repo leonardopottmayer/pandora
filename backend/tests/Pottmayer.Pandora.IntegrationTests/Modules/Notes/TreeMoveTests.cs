@@ -110,7 +110,7 @@ public sealed class TreeMoveTests(PandoraWebApplicationFactory factory) : IAsync
             new { spaceId = page.SpaceId, kind = "page", parentId = page.Id, folderId = Guid.NewGuid(), itemIds = new[] { page.Id } },
             new { spaceId = page.SpaceId, kind = "folder", folderId = Guid.NewGuid(), itemIds = new[] { page.Id } },
             new { spaceId = page.SpaceId, kind = "page", itemIds = Array.Empty<Guid>() } })
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _client.PostAsJsonAsync(Move, body)).StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, (await _client.PostAsJsonAsync(Move, body)).StatusCode);
     }
 
     [Theory]

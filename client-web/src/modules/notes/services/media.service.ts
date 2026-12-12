@@ -1,3 +1,5 @@
+import { withNumbers } from '@/lib/api/numbers'
+import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
 import type { MediaFolderDto, MediaFoldersDto, MediaItemDto, MediaUsageDto } from '../models'
 
@@ -13,7 +15,7 @@ export async function uploadMedia(file: File, folderId?: string | null): Promise
   const { data } = await apiClient.post<MediaItemDto>(BASE, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export interface MediaFilter {
@@ -36,7 +38,7 @@ export async function listMedia(filter: MediaFilter): Promise<MediaItemDto[]> {
       unused: filter.unused || undefined,
     },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** The items behind these ids, deleted ones included; ids that are not the user's are left out. */
@@ -45,24 +47,24 @@ export async function lookupMedia(ids: string[]): Promise<MediaItemDto[]> {
     params: { ids },
     paramsSerializer: { indexes: null },
   })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** The pages that show an item. */
 export async function getMediaUsages(id: string): Promise<MediaUsageDto[]> {
   const { data } = await apiClient.get<MediaUsageDto[]>(`${BASE}/${id}/usages`)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function renameMedia(id: string, name: string): Promise<MediaItemDto> {
   const { data } = await apiClient.put<MediaItemDto>(`${BASE}/${id}`, { name })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** To a folder, or to no folder at all ("Unsorted") with null. */
 export async function moveMedia(id: string, folderId: string | null): Promise<MediaItemDto> {
   const { data } = await apiClient.post<MediaItemDto>(`${BASE}/${id}/move`, { folderId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function deleteMedia(id: string): Promise<void> {
@@ -71,22 +73,22 @@ export async function deleteMedia(id: string): Promise<void> {
 
 export async function listMediaFolders(): Promise<MediaFoldersDto> {
   const { data } = await apiClient.get<MediaFoldersDto>(FOLDERS)
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function createMediaFolder(name: string, parentId: string | null): Promise<MediaFolderDto> {
   const { data } = await apiClient.post<MediaFolderDto>(FOLDERS, { name, parentId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function renameMediaFolder(id: string, name: string): Promise<MediaFolderDto> {
   const { data } = await apiClient.put<MediaFolderDto>(`${FOLDERS}/${id}`, { name })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 export async function moveMediaFolder(id: string, parentId: string | null): Promise<MediaFolderDto> {
   const { data } = await apiClient.post<MediaFolderDto>(`${FOLDERS}/${id}/move`, { parentId })
-  return data
+  return withNumbers(data, NUMBER_FIELDS)
 }
 
 /** What the folder holds moves up a level; nothing is deleted with it. */
