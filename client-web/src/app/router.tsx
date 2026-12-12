@@ -53,6 +53,8 @@ export const router = createBrowserRouter([
       { path: 'goals', lazy: page(() => import('@/modules/goals/pages/GoalsTodayPage'), 'GoalsTodayPage') },
       { path: 'goals/all', lazy: page(() => import('@/modules/goals/pages/GoalsAllPage'), 'GoalsAllPage') },
       { path: 'goals/:id', lazy: page(() => import('@/modules/goals/pages/GoalDetailPage'), 'GoalDetailPage') },
+      { path: 'whiteboards', lazy: page(() => import('@/modules/whiteboards/pages/WhiteboardsListPage'), 'WhiteboardsListPage') },
+      { path: 'whiteboards/:id', lazy: page(() => import('@/modules/whiteboards/pages/BoardPage'), 'BoardPage') },
       { path: 'projects', lazy: page(() => import('@/modules/projects/pages/ProjectsListPage'), 'ProjectsListPage') },
       {
         path: 'projects/:key',

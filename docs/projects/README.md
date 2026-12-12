@@ -19,6 +19,18 @@ Oldest first.
 | 2026-12-06 | [OData (P3)](2026-12-06-odata/README.md) | planned | All user data read-only through OData under `/api/odata`, for Excel/Power BI and free queries; existing read permissions plus `identity.odata.read`. |
 | 2026-12-06 | [Whiteboards](2026-12-06-whiteboards/README.md) | planned | Our own whiteboard from scratch on Canvas 2D: shapes, sticky notes, rich text, connectors, export; code → board in Mermaid flowchart syntax; MCP tools. |
 | 2026-12-06 | [Projects module](2026-12-06-projects-module/README.md) | done | Work tracker like Azure Boards: projects, custom types and workflows, backlogs, sprints, boards with nested columns; J1–J6 and the J7 Assistant built. |
+| 2026-12-11 | [Whiteboards: database tables](2026-12-11-whiteboards-db-tables/README.md) | done | Database modeling on a board: tables with typed columns and constraints, keys, checks, indexes, column-to-column relationships with crow's foot ends; a dialect per board. |
+| 2026-12-11 | [Whiteboards: system templates](2026-12-11-whiteboards-system-templates/README.md) | done | 22 ready boards in the system packs, one per diagram type the board can draw, in the new-board gallery. |
+| 2026-12-11 | [Whiteboards: sequence diagrams](2026-12-11-whiteboards-sequence-diagrams/README.md) | done | UML sequence diagrams as one laid-out item: participants, lifelines, messages, activations, fragments and notes. |
+| 2026-12-11 | [Whiteboards: charts](2026-12-11-whiteboards-charts/README.md) | done | Column, bar, line, area, pie and donut charts as one item drawn from typed or pasted numbers. |
+| 2026-12-11 | [Whiteboards: import (W6)](2026-12-11-whiteboards-import/README.md) | done | Mermaid flowchart, sequence, class and ER diagrams and draw.io files as board items, laid out with MSAGL; a dialog, an endpoint and an MCP tool. |
+| 2026-12-11 | [Whiteboards: Miro parity](2026-12-11-whiteboards-miro-parity/README.md) | done | Everything Miro has that the boards lack, sorted into six waves: canvas basics, templates, packs, records with views, new formats, imports. |
+| 2026-12-11 | [Whiteboards: canvas basics (W1)](2026-12-11-whiteboards-canvas-basics/README.md) | done | Quick add, snapping with guides, copy/paste style, line jumps, background and start view, links between items, pen modes. |
+| 2026-12-11 | [Whiteboards: packs (W3)](2026-12-11-whiteboards-packs/README.md) | done | Fuller flowchart, BPMN and UML; a wireframe pack; AWS, Azure, Google Cloud and Kubernetes icon packs with a Cloud tab and one architecture template each. |
+| 2026-12-11 | [Whiteboards: formats (W5)](2026-12-11-whiteboards-formats/README.md) | done | Layers, Twemoji stickers, `doc`, `slide`, `journey` and `storymap` items, speaker notes, a presentations pack. |
+| 2026-12-11 | [Whiteboards: records with views (W4)](2026-12-11-whiteboards-records/README.md) | done | One `records` item shown as a table, kanban, timeline or 2×2 matrix; drags on the board; a side panel with paste from a spreadsheet; three templates. |
+| 2026-12-11 | [Whiteboards: workshop templates (W2)](2026-12-11-whiteboards-workshop-templates/README.md) | done | 60 templates in five new packs (meetings and retrospectives, ideation, research, agile, strategy); gallery search and pack filter. |
+| 2026-12-12 | [Whiteboards: organization](2026-12-12-whiteboards-organization/README.md) | done | Folders with subfolders for boards, gallery categories, thumbnails drawn on demand, the toolbar in groups. |
 
 ## Conventions
 

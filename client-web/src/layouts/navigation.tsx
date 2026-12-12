@@ -41,6 +41,7 @@ import {
   AimOutlined,
   UnorderedListOutlined,
   ProjectOutlined,
+  BlockOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 
@@ -128,6 +129,15 @@ export const navigationModules: NavModule[] = [
     icon: <ProjectOutlined />,
     screens: [
       { key: 'projects-list', labelKey: 'nav.projects', path: '/projects', icon: <ProjectOutlined />, permission: 'projects.projects.read' },
+    ],
+  },
+  {
+    key: 'whiteboards',
+    feature: 'whiteboards',
+    labelKey: 'nav.whiteboards',
+    icon: <BlockOutlined />,
+    screens: [
+      { key: 'whiteboards-list', labelKey: 'nav.whiteboards', path: '/whiteboards', icon: <BlockOutlined />, permission: 'whiteboards.boards.read' },
     ],
   },
   {

@@ -64,6 +64,11 @@
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Application/Pottmayer.Pandora.Modules.Projects.Application.csproj" />
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Persistence/Pottmayer.Pandora.Modules.Projects.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Presentation/Pottmayer.Pandora.Modules.Projects.Presentation.csproj" />
+    <!-- Whiteboards module -->
+    <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Application/Pottmayer.Pandora.Modules.Whiteboards.Application.csproj" />
+    <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure/Pottmayer.Pandora.Modules.Whiteboards.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Persistence/Pottmayer.Pandora.Modules.Whiteboards.Persistence.csproj" />
+    <ProjectReference Include="../../Modules/Whiteboards/Pottmayer.Pandora.Modules.Whiteboards.Presentation/Pottmayer.Pandora.Modules.Whiteboards.Presentation.csproj" />
     <!-- Admin module -->
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Application/Pottmayer.Pandora.Modules.Admin.Application.csproj" />
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Infrastructure/Pottmayer.Pandora.Modules.Admin.Infrastructure.csproj" />
