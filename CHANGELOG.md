@@ -1,3 +1,17 @@
+## [1.17.0](https://github.com/leonardopottmayer/pandora/compare/v1.16.0...v1.17.0) (2026-12-12)
+
+### ⚠ BREAKING CHANGES
+
+* adopt the Tars spec v1 (Tars 0.11.0)
+
+### Features
+
+* adopt the Tars spec v1 (Tars 0.11.0) ([5a794d8](https://github.com/leonardopottmayer/pandora/commit/5a794d8aab5cf8642b835e3a7d3670a25a79050d))
+
+### Bug Fixes
+
+* **goals:** store the reminder slot in UTC ([727f149](https://github.com/leonardopottmayer/pandora/commit/727f1495e9a8a30cc6f49e5f9585f55800c9faa5))
+
 ## [1.16.0](https://github.com/leonardopottmayer/pandora/compare/v1.15.0...v1.16.0) (2026-12-12)
 
 ### Features
