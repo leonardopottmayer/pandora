@@ -1,3 +1,27 @@
+## [1.16.0](https://github.com/leonardopottmayer/pandora/compare/v1.15.0...v1.16.0) (2026-12-12)
+
+### Features
+
+* **whiteboards:** rebuild the whiteboards module ([#124](https://github.com/leonardopottmayer/pandora/issues/124)) ([6e453f6](https://github.com/leonardopottmayer/pandora/commit/6e453f633d1f5a713e31b8a61d3e1df76ebe735f))
+
+## [1.15.0](https://github.com/leonardopottmayer/pandora/compare/v1.14.0...v1.15.0) (2026-12-11)
+
+### Features
+
+* **finances:** bulk edit inbox suggestions and link transactions to recurrences ([#122](https://github.com/leonardopottmayer/pandora/issues/122)) ([4037301](https://github.com/leonardopottmayer/pandora/commit/4037301e03a47e6e4e0faee799f91bf45f978c19))
+
+## [1.14.0](https://github.com/leonardopottmayer/pandora/compare/v1.13.0...v1.14.0) (2026-12-11)
+
+### Features
+
+* **finances:** accept XLSX, OFX, CSV and TXT attachments ([#120](https://github.com/leonardopottmayer/pandora/issues/120)) ([d019f63](https://github.com/leonardopottmayer/pandora/commit/d019f637897695914dc2c8a39f68f32fc9537f00))
+
+## [1.13.0](https://github.com/leonardopottmayer/pandora/compare/v1.12.0...v1.13.0) (2026-12-11)
+
+### Features
+
+* **finances:** add more specific system categories ([#117](https://github.com/leonardopottmayer/pandora/issues/117)) ([a5eeaba](https://github.com/leonardopottmayer/pandora/commit/a5eeaba7c835ddef2ec1349de6a6a87fb134efad))
+
 ## [1.12.0](https://github.com/leonardopottmayer/pandora/compare/v1.11.0...v1.12.0) (2026-12-11)
 
 ### Features
