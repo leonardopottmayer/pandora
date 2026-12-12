@@ -19,6 +19,7 @@
     <ProjectReference Include="../../src/Modules/Notes/Pottmayer.Pandora.Modules.Notes.Domain/Pottmayer.Pandora.Modules.Notes.Domain.csproj" />
     <ProjectReference Include="../../src/Modules/Notes/Pottmayer.Pandora.Modules.Notes.Infrastructure/Pottmayer.Pandora.Modules.Notes.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/Notes/Pottmayer.Pandora.Modules.Notes.Persistence/Pottmayer.Pandora.Modules.Notes.Persistence.csproj" />
+    <ProjectReference Include="../../src/Shared/Pottmayer.Pandora.Shared.Infrastructure/Pottmayer.Pandora.Shared.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

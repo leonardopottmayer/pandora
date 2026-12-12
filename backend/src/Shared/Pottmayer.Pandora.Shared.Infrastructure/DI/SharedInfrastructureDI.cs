@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using OpenTelemetry.Metrics;
 using Pottmayer.Pandora.Shared.Domain;
+using Pottmayer.Pandora.Shared.Domain.Images;
+using Pottmayer.Pandora.Shared.Infrastructure.Images;
 using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.Observability.DI;
 using Pottmayer.Tars.Observability.Options;
@@ -17,6 +19,8 @@ public static class SharedInfrastructureDI
     public static IHostApplicationBuilder AddPandoraSharedInfrastructure(this IHostApplicationBuilder builder)
     {
         builder.Services.TryAddSingleton(TimeProvider.System);
+        // Reads and resizes uploaded images, for every module that takes them (Notes media, Whiteboards images).
+        builder.Services.TryAddSingleton<IImageProcessor, ImageSharpProcessor>();
         builder.Services.AddUserContext();
         builder.AddObservability();
 

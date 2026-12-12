@@ -3,7 +3,7 @@
 # Servidor MCP
 
 > **Status:** construído (2026-12-06): 335 tools em Agenda, Finanças, Notas, Metas, Projects, Comunicações,
-> Canais e Integrações (só leitura); o Projects entrou com a J1 e cresceu da J2 à J6 (94 tools, [a API dele](../../modules/projects/pt-BR/api-reference.md#tools-mcp)); Arquivos adiado (§8). Ainda não conferido em staging. Projeto P4 da trilha do MCP: depois das
+> Canais e Integrações (só leitura); o Projects entrou com a J1 e cresceu da J2 à J6 (94 tools, [a API dele](../../modules/projects/pt-BR/api-reference.md#tools-mcp)); o Whiteboards entrou na reconstrução (2026-12-11, 22 tools: quadros, histórico, foto, templates, pacotes e edição de itens no formato do documento); Arquivos adiado (§8). Ainda não conferido em staging. Projeto P4 da trilha do MCP: depois das
 > [Chaves de API](../../modules/identity/pt-BR/api-keys.md) (P1) e da [Documentação da API](api-docs.md)
 > (P2), antes das skills, do plugin e da tela "Conectar agente" (P5) e do OAuth (P6).
 
@@ -125,7 +125,7 @@ agente trabalhe sem ler o código do Pandora
 
 - `pandora_guide()` lista os tópicos; `pandora_guide("<tópico>")` devolve um, em Markdown. Um tópico
   desconhecido é erro de tool que lista os válidos.
-- Tópicos: `overview`, `notes-blocks`, `finances-investments`. Cada um é um arquivo em
+- Tópicos: `overview`, `notes-blocks`, `finances-investments`, `whiteboards`. Cada um é um arquivo em
   `Host/Mcp/Guide/<tópico>.md`, embutido no Host, e nomeado em `GuideTools.Topics` com seu resumo.
 - Não pede permissão: toda chave a vê.
 - As **instruções** do servidor (enviadas no `initialize`, que todo cliente lê) dizem em um parágrafo
