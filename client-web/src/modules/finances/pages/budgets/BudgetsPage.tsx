@@ -158,7 +158,7 @@ export function BudgetsPage() {
         className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
       >
-        <div ref={setScrollEl} className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
+        <div ref={setScrollEl} className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
           <Table
             rowKey="categoryId"
             loading={isLoading}

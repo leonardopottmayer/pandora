@@ -296,7 +296,7 @@ export function RecurringTransactionsListPage() {
         className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: divider, background: token.colorBgContainer }}
       >
-        <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
+        <div className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
           {isLoading ? (
             <Skeleton active className="p-4" />
           ) : all.length === 0 ? (

@@ -83,7 +83,7 @@ export function ImportRowsTable({ rows, loading, processing, onOpen, onLink, onV
       {(text || status || dedup) && <Button type="link" onClick={() => { setText(''); setStatus(undefined); setDedup(undefined) }}>{t('finances.filters.clear')}</Button>}
     </div>
     <div className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
-      <div ref={setScrollEl} className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
+      <div ref={setScrollEl} className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
         <Table rowKey="id" loading={loading} dataSource={filtered} columns={columns} tableLayout="fixed" size="middle" pagination={false}
           sticky={scrollEl ? { getContainer: () => scrollEl } : undefined}
           onRow={(row) => ({ onClick: () => onOpen(row), className: 'cursor-pointer' })}
