@@ -1,3 +1,9 @@
+## [1.18.2](https://github.com/leonardopottmayer/pandora/compare/v1.18.1...v1.18.2) (2026-12-13)
+
+### Bug Fixes
+
+* **web:** no inner scroll box under tables on phones; revalidate index.html ([#139](https://github.com/leonardopottmayer/pandora/issues/139)) ([27367f1](https://github.com/leonardopottmayer/pandora/commit/27367f1aba517dfaf033fb41875c639c4cc7c4cf))
+
 ## [1.18.1](https://github.com/leonardopottmayer/pandora/compare/v1.18.0...v1.18.1) (2026-12-13)
 
 ### Bug Fixes
