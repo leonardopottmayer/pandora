@@ -1,3 +1,9 @@
+## [1.19.0](https://github.com/leonardopottmayer/pandora/compare/v1.18.2...v1.19.0) (2026-12-13)
+
+### Features
+
+* **web:** P monogram app icon and favicon ([#142](https://github.com/leonardopottmayer/pandora/issues/142)) ([c483992](https://github.com/leonardopottmayer/pandora/commit/c483992c383c0b337611a6ec225a8d984f997d5a))
+
 ## [1.18.2](https://github.com/leonardopottmayer/pandora/compare/v1.18.1...v1.18.2) (2026-12-13)
 
 ### Bug Fixes
