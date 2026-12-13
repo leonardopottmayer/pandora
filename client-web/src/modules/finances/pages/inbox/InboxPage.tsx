@@ -330,10 +330,10 @@ export function InboxPage() {
 
       {/* One panel: only its rows scroll, and each source's heading holds at the top. */}
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
+        className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: divider, background: token.colorBgContainer }}
       >
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
           {isLoading ? (
             <Skeleton active className="p-4" />
           ) : groups.length === 0 ? (

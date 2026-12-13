@@ -293,10 +293,10 @@ export function RecurringTransactionsListPage() {
 
       {/* One panel, as in Transactions: only its rows scroll, and each group's heading holds at the top. */}
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl"
+        className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: divider, background: token.colorBgContainer }}
       >
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
           {isLoading ? (
             <Skeleton active className="p-4" />
           ) : all.length === 0 ? (
