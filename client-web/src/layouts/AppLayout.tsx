@@ -290,7 +290,7 @@ export function AppLayout() {
 
         <Content
           style={{
-            padding: 24,
+            padding: isMobile ? 12 : 24,
             background: token.colorBgLayout,
             minHeight: `calc(100dvh - ${HEADER_HEIGHT}px)`,
             overflow: 'auto',
