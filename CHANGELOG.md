@@ -1,3 +1,9 @@
+## [1.18.1](https://github.com/leonardopottmayer/pandora/compare/v1.18.0...v1.18.1) (2026-12-13)
+
+### Bug Fixes
+
+* **web:** page scroll for tables and two-up summary tiles on phones ([#136](https://github.com/leonardopottmayer/pandora/issues/136)) ([7342f74](https://github.com/leonardopottmayer/pandora/commit/7342f744bdebc33688107e36ff78a4451c4a1638))
+
 ## [1.18.0](https://github.com/leonardopottmayer/pandora/compare/v1.17.0...v1.18.0) (2026-12-13)
 
 ### Features
