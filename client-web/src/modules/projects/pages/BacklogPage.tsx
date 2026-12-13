@@ -73,7 +73,7 @@ export function BacklogPage() {
         className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
       >
-        <div className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
+        <div className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
           <BacklogList
             items={rows}
             detail={detail}

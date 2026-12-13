@@ -81,7 +81,7 @@ export function CategoryListTab<T extends CategoryNode<T>>({
         {hasFilters && <Button type="link" onClick={() => { setText(''); setNature(undefined); onIncludeInactiveChange?.(false) }}>{t('finances.filters.clear')}</Button>}
       </div>
       <div className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
-        <div ref={setScrollEl} className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
+        <div ref={setScrollEl} className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
           <Table<T>
             rowKey="id" dataSource={filtered.map((category) => ({ ...category, subcategories: category.children.length ? category.children : undefined }))} loading={loading} columns={columns} size="middle" tableLayout="fixed" pagination={false}
             sticky={scrollEl ? { getContainer: () => scrollEl } : undefined}
