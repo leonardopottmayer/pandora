@@ -111,8 +111,8 @@ export function ImportsListPage() {
       {(text || status) && <Button type="link" onClick={() => { setText(''); setStatus(undefined) }}>{t('finances.filters.clear')}</Button>}
     </div>
     {isError && <Alert type="error" title={error.message} showIcon className="shrink-0" />}
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
-      <div ref={setScrollEl} className="min-h-0 flex-1 overflow-auto">
+    <div className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
+      <div ref={setScrollEl} className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
         <Table rowKey="id" loading={isLoading} dataSource={filtered} columns={columns} size="middle" tableLayout="fixed" pagination={false}
           sticky={scrollEl ? { getContainer: () => scrollEl } : undefined}
           onRow={(file) => ({ onClick: () => navigate(`/finances/imports/${file.id}`), className: 'cursor-pointer' })}

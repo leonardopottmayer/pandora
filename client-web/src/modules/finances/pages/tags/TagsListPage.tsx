@@ -98,8 +98,8 @@ export function TagsListPage() {
           />
         )}
       </ChartBand>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
-        <div ref={setScrollEl} className="min-h-0 flex-1 overflow-auto">
+      <div className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
+        <div ref={setScrollEl} className="overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-auto">
           <Table rowKey="id" loading={isLoading} dataSource={filtered} columns={columns} tableLayout="fixed" size="middle" pagination={false}
             sticky={scrollEl ? { getContainer: () => scrollEl } : undefined}
             onRow={(tag) => ({ onClick: () => openForm(tag), className: 'cursor-pointer' })}
