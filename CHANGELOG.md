@@ -1,3 +1,13 @@
+## [1.18.0](https://github.com/leonardopottmayer/pandora/compare/v1.17.0...v1.18.0) (2026-12-13)
+
+### Features
+
+* **web:** installable PWA manifest and iPhone home screen icons ([#133](https://github.com/leonardopottmayer/pandora/issues/133)) ([4587c26](https://github.com/leonardopottmayer/pandora/commit/4587c26fe800b09e16a764ef99e29fdffa3b2d2a))
+
+### Bug Fixes
+
+* **deps:** bump the npm group in /client-web with 9 updates ([cd7bd97](https://github.com/leonardopottmayer/pandora/commit/cd7bd97d7830aa8f21b7f25bc553fc6d5d29888e))
+
 ## [1.17.0](https://github.com/leonardopottmayer/pandora/compare/v1.16.0...v1.17.0) (2026-12-12)
 
 ### ⚠ BREAKING CHANGES
