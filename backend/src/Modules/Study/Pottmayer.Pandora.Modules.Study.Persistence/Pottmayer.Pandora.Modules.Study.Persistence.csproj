@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Study.Abstractions/Pottmayer.Pandora.Modules.Study.Abstractions.csproj" />
+    <ProjectReference Include="../Pottmayer.Pandora.Modules.Study.Domain/Pottmayer.Pandora.Modules.Study.Domain.csproj" />
+    <ProjectReference Include="../../../Shared/Pottmayer.Pandora.Shared.Persistence/Pottmayer.Pandora.Shared.Persistence.csproj" />
+    <!-- Tars: Data -->
+    <PackageReference Include="Pottmayer.Tars.Data.Relational" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.EntityFrameworkCore" Version="0.11.0" />
+  </ItemGroup>
+
+</Project>

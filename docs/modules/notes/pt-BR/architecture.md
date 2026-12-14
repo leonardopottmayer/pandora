@@ -11,7 +11,8 @@ O módulo segue os outros módulos, dividido em projetos por camada em `backend/
 ```
 Pottmayer.Pandora.Modules.Notes.
   Abstractions      → NotesModule, NotesFeatures, NotesPermissions, e as portas que outros módulos
-                      chamam: INoteImporter ("salvar no Notes" do Communications), INoteCapture (/nota)
+                      chamam: INoteImporter ("salvar no Notes" do Communications), INoteCapture (/nota),
+                      INoteStudySource (o Estudos lê as páginas de uma pasta ou página, e o texto de uma página)
   Application       → Commands, Queries, Dtos, Services, ferramentas do Assistant, DI
   Contracts         → vazio: o módulo não publica eventos de integração
   Domain            → Aggregates, ValueObjects, Errors, Ports (Repositories)
@@ -88,6 +89,7 @@ o leitor de links. Os bytes passam pela porta compartilhada `IFileStorage` com a
 | `TagFilter` | "Que páginas têm todas estas tags?" — uma regra para barra lateral, busca e grafo. |
 | `PageTagReader` | As tags da página para os handlers que não mexeram no documento. |
 | `NoteImporter`, `NoteCaptureService` | As portas `INoteImporter` e `INoteCapture`. |
+| `NoteStudySourceService` | A porta `INoteStudySource`: envia `ReadStudySourceQuery` (exige `notes.pages.read`), que percorre a árvore do usuário para uma pasta ou página, com ou sem filhos, sem as páginas arquivadas; e `ReadStudyPageTextQuery` (mesma permissão), o texto da página bloco a bloco com os ids (`PageContent.ReadableBlocks`). |
 | `NoteAnswerParser` | Valida a resposta do modelo no pergunte às suas notas. |
 
 ### Versões sem chamada em cada handler

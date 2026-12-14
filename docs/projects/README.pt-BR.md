@@ -31,6 +31,7 @@ Do mais antigo ao mais novo.
 | 2026-12-11 | [Quadros: registros com visões (W4)](2026-12-11-whiteboards-records/README.pt-BR.md) | concluído | Um item `records` mostrado como tabela, kanban, linha do tempo ou matriz 2×2; arrastes no quadro; painel lateral com colar de planilha; três templates. |
 | 2026-12-11 | [Quadros: templates de oficina (W2)](2026-12-11-whiteboards-workshop-templates/README.pt-BR.md) | concluído | 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa, ágil, estratégia); busca e filtro por pacote na galeria. |
 | 2026-12-12 | [Quadros: organização](2026-12-12-whiteboards-organization/README.pt-BR.md) | concluído | Pastas com subpastas para os quadros, categorias na galeria, miniaturas sob demanda, a barra em grupos. |
+| 2026-12-13 | [Módulo Estudos](2026-12-13-study-module/README.pt-BR.md) | planejado | Páginas do Notes agrupadas em assuntos viram cards revisados por repetição espaçada (FSRS primeiro, trocável), com IA para propor cards e corrigir respostas. |
 
 ## Convenções
 

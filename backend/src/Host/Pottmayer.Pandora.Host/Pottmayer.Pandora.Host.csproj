@@ -60,6 +60,11 @@
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Infrastructure/Pottmayer.Pandora.Modules.Goals.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Persistence/Pottmayer.Pandora.Modules.Goals.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Presentation/Pottmayer.Pandora.Modules.Goals.Presentation.csproj" />
+    <!-- Study module -->
+    <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Application/Pottmayer.Pandora.Modules.Study.Application.csproj" />
+    <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Infrastructure/Pottmayer.Pandora.Modules.Study.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Persistence/Pottmayer.Pandora.Modules.Study.Persistence.csproj" />
+    <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Presentation/Pottmayer.Pandora.Modules.Study.Presentation.csproj" />
     <!-- Projects module -->
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Application/Pottmayer.Pandora.Modules.Projects.Application.csproj" />
     <ProjectReference Include="../../Modules/Projects/Pottmayer.Pandora.Modules.Projects.Persistence/Pottmayer.Pandora.Modules.Projects.Persistence.csproj" />

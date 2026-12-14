@@ -1,0 +1,5 @@
+Study: {{summary}}
+Your Study reminder:
+
+{{summary}}.
+{{detail}}

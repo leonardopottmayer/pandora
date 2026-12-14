@@ -11,6 +11,7 @@ import {
   LogoutOutlined,
   PlusOutlined,
   SearchOutlined,
+  ReadOutlined,
 } from '@ant-design/icons'
 import type { CreateLinkState } from '@/lib/useCreateFromLink'
 import type { NavModule } from './navigation'
@@ -88,6 +89,7 @@ export function CommandSearch({
         icon: a.icon,
         run: () => navigate(a.path, { state: { create: Date.now() } satisfies CreateLinkState }),
       })),
+      ...(visible.has('/study') ? [{ key: 'study-review', label: t('search.startReview'), icon: <ReadOutlined />, run: () => navigate('/study/review') }] : []),
       { key: 'password', label: t('nav.changePassword'), icon: <LockOutlined />, run: () => navigate('/account/password') },
       { key: 'theme', label: t('search.toggleTheme'), icon: <BulbOutlined />, run: onToggleTheme },
       { key: 'sign-out', label: t('nav.signOut'), icon: <LogoutOutlined />, run: onSignOut },

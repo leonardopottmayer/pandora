@@ -238,11 +238,14 @@ public sealed partial class PageContent
     /// The page as readable text, one line per block, lists and headings marked the markdown way —
     /// what the Assistant sends a user who asked to read a note.
     /// </summary>
-    public string ToReadableText()
+    public string ToReadableText() => string.Join('\n', ReadableBlocks().Select(b => b.Text)).TrimEnd();
+
+    /// <summary>The readable text block by block, in document order, with each block's id; blocks with no text are left out.</summary>
+    public IReadOnlyList<(string Id, string Text)> ReadableBlocks()
     {
-        var sb = new StringBuilder();
-        Readable(Blocks, 0, sb);
-        return sb.ToString().TrimEnd();
+        var lines = new List<(string, string)>();
+        Readable(Blocks, 0, lines);
+        return lines;
     }
 
     private static PageContent Build(JsonArray blocks)
@@ -329,7 +332,7 @@ public sealed partial class PageContent
     /// <summary>A short random id, the same shape the editor gives its blocks.</summary>
     private static string NewId() => Guid.NewGuid().ToString("N")[..12];
 
-    private static void Readable(JsonArray blocks, int depth, StringBuilder sb)
+    private static void Readable(JsonArray blocks, int depth, List<(string Id, string Text)> lines)
     {
         var number = 0;
         foreach (var node in blocks)
@@ -357,10 +360,10 @@ public sealed partial class PageContent
             };
 
             if (line.Trim().Length > 0)
-                sb.Append(line).Append('\n');
+                lines.Add(((string?)block["id"] ?? string.Empty, line));
 
             if (block["children"] is JsonArray children)
-                Readable(children, depth + 1, sb);
+                Readable(children, depth + 1, lines);
         }
     }
 
