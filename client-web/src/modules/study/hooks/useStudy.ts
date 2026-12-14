@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { studyKeys } from './queryKeys'
-import type { CardKind, CardRequest, CardStatus, TopicRequest } from '../models'
+import type { CardKind, CardRequest, CardStatus, StudySettingsDto, TopicRequest } from '../models'
 import * as service from '../services/study.service'
 
 export const useStudyCatalog = () => useQuery({ queryKey: studyKeys.catalog(), queryFn: service.getCatalog, staleTime: Infinity })
@@ -10,6 +10,8 @@ export const useStudyToday = (topicId?: string) =>
 
 export const useCardSource = (cardId: string) =>
   useQuery({ queryKey: studyKeys.cardSource(cardId), queryFn: () => service.getCardSource(cardId), retry: false })
+
+export const useStudySettings = () => useQuery({ queryKey: studyKeys.settings(), queryFn: service.getSettings })
 
 export const useStudyTopics = () => useQuery({ queryKey: studyKeys.topics(), queryFn: service.listTopics })
 
@@ -25,6 +27,8 @@ function useStudyMutation<V, R>(fn: (vars: V) => Promise<R>) {
   return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: studyKeys.all }) })
 }
 
+// The settings screen keeps the cache itself (it writes each change first), so no refetch here.
+export const useUpdateStudySettings = () => useMutation({ mutationFn: (body: StudySettingsDto) => service.updateSettings(body) })
 export const useCreateTopic = () => useStudyMutation((body: Partial<TopicRequest> & { name: string }) => service.createTopic(body))
 export const useUpdateTopic = () => useStudyMutation(({ id, body }: { id: string; body: TopicRequest }) => service.updateTopic(id, body))
 export const useSetTopicArchived = () =>

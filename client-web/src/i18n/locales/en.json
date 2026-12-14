@@ -216,6 +216,7 @@
     "study": "Study",
     "studyToday": "Today",
     "studyTopics": "Topics",
+    "studySettings": "Settings",
     "assistant": "Assistant",
     "sectionDaily": "Day to day",
     "sectionWealth": "Wealth",
@@ -468,6 +469,7 @@
       "agenda.task": "Tasks",
       "agenda.event": "Events",
       "goals.reminder": "Goals",
+      "study.reminder": "Study",
       "communications.mailbox": "Mailboxes"
     },
     "tabSettings": "Settings",
@@ -1885,6 +1887,24 @@
   },
   "study": {
     "saveError": "Couldn't save the change.",
+    "settings": {
+      "title": "Study settings",
+      "intro": "The daily reminder and the limits a new topic starts with.",
+      "groupReminder": "Daily reminder",
+      "reminderLabel": "Remind me to review",
+      "reminderDesc": "One message a day with how many cards are due. None on days with nothing to review.",
+      "timeLabel": "Time",
+      "timeDesc": "In your time zone ({{timeZone}}).",
+      "channelsLabel": "Where it arrives",
+      "channelsDesc": "Channels and quiet hours are the ones in Notifications, under the Study category.",
+      "channelsLink": "Open Notifications",
+      "groupLimits": "Limits of a new topic",
+      "limitsIntro": "They apply to topics created from now on. Existing topics keep their own.",
+      "newLabel": "New cards a day",
+      "newDesc": "How many never-seen cards join each day's session.",
+      "reviewsLabel": "Reviews a day",
+      "reviewsDesc": "The most already-seen cards a day."
+    },
     "today": {
       "subtitle": "Cards due today across your topics.",
       "start": "Start review",

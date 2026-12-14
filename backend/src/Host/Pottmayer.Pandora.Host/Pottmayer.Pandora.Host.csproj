@@ -62,6 +62,7 @@
     <ProjectReference Include="../../Modules/Goals/Pottmayer.Pandora.Modules.Goals.Presentation/Pottmayer.Pandora.Modules.Goals.Presentation.csproj" />
     <!-- Study module -->
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Application/Pottmayer.Pandora.Modules.Study.Application.csproj" />
+    <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Infrastructure/Pottmayer.Pandora.Modules.Study.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Persistence/Pottmayer.Pandora.Modules.Study.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Presentation/Pottmayer.Pandora.Modules.Study.Presentation.csproj" />
     <!-- Projects module -->

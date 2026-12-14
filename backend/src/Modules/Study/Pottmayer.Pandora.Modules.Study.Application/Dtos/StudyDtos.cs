@@ -65,3 +65,10 @@ public sealed record GenerateCardsDto(IReadOnlyList<CardDto> Drafts, int Invalid
 
 /// <param name="Blocks">The text of the blocks the card comes from; empty for a card that names none.</param>
 public sealed record CardSourceDto(Guid PageId, string Title, IReadOnlyList<string> Blocks);
+
+/// <param name="ReminderTime">Local time, "HH:mm".</param>
+public sealed record StudySettingsDto(bool ReminderEnabled, string ReminderTime, int DefaultNewCardsPerDay, int DefaultReviewsPerDay)
+{
+    public static StudySettingsDto From(StudySettings s) =>
+        new(s.ReminderEnabled, s.ReminderTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture), s.DefaultNewCardsPerDay, s.DefaultReviewsPerDay);
+}

@@ -16,12 +16,14 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.SetCardStatus;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UndoReview;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateCard;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateSettings;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.CheckAnswer;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCardSource;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCards;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetSettings;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetToday;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopics;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopicSources;
@@ -57,6 +59,18 @@ public sealed class StudyController(
     [ProducesEnvelope<TodayDto>]
     public async Task<IActionResult> GetTodayAsync([FromQuery] Guid? topicId = null, CancellationToken ct = default)
         => (await sender.Send(new GetTodayQuery(new GetTodayInput(UserId, topicId)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>The daily reminder and the limits a new topic starts with; the defaults when never saved.</summary>
+    [HttpGet("settings")]
+    [ProducesEnvelope<StudySettingsDto>]
+    public async Task<IActionResult> GetSettingsAsync(CancellationToken ct)
+        => (await sender.Send(new GetSettingsQuery(new GetSettingsInput(UserId)), ct)).ToActionResult(errorMapper);
+
+    [HttpPut("settings")]
+    [ProducesEnvelope<StudySettingsDto>]
+    public async Task<IActionResult> UpdateSettingsAsync(UpdateSettingsRequest r, CancellationToken ct)
+        => (await sender.Send(new UpdateSettingsCommand(new UpdateSettingsInput(
+            UserId, r.ReminderEnabled, r.ReminderTime, r.DefaultNewCardsPerDay, r.DefaultReviewsPerDay)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("topics")]
     [ProducesEnvelope<IReadOnlyList<TopicDto>>]

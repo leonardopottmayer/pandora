@@ -138,3 +138,11 @@ export interface GenerateCardsDto {
   repeated: number
   parts: number
 }
+
+export interface StudySettingsDto {
+  reminderEnabled: boolean
+  /** Local time, "HH:mm". */
+  reminderTime: string
+  defaultNewCardsPerDay: number
+  defaultReviewsPerDay: number
+}

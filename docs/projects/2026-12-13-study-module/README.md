@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** E3 built (browser check pending). Started 2026-12-13.
+> **Status:** E4 built (E3 committed). Started 2026-12-13.
 
 ## Goal
 
@@ -30,7 +30,7 @@ written answers.
 | E1 | Topics, sources, manual cards, FSRS, Today and the review session, MCP | built |
 | E2 | AI card generation from pages, drafts, changed pages | built |
 | E3 | AI grading of written answers, source excerpt on a miss | built |
-| E4 | Daily reminder through Channels, settings | planned |
+| E4 | Daily reminder through Channels, settings | built |
 | E5 | Topic tree and trails, suggested next topics | planned |
 
 ## Notes from E1
@@ -61,6 +61,17 @@ written answers.
 - The grader key `ai` now applies to every short answer and explain card whose grader was not set,
   including those made before E3.
 - `StudyCatalog` became scoped, because the `ai` grader uses the Assistant per request.
+
+## Notes from E4
+
+- The default limits in the settings only fill a new topic's limits; existing topics keep theirs and
+  there is no "follow the settings" option (decision).
+- The reminder counts today's session (the Today number) and starts off, at 08:00 (decision).
+- A reminder missed by more than 30 minutes (the Goals grace) skips the day (decision).
+- The category is `study.reminder`, following `goals.reminder`, instead of the spec's `study-due`.
+- Study got its own outbox table and relay, and an `Infrastructure` project for the sweep, like Goals.
+- The settings screen saves each change at once, one save after another, so quick changes reach the
+  server in order.
 
 ## Outcome
 

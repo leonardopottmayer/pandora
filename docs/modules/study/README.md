@@ -3,9 +3,9 @@
 > Spaced-repetition study over the user's Notes, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: E3 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
-> AI card generation from pages, drafts, changed pages; AI grading and the source excerpt on a miss).
-> Reminders and topic trails come next — see the
+> **Status: E4 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
+> AI card generation from pages, drafts, changed pages; AI grading and the source excerpt on a miss;
+> the daily reminder and the settings screen). Topic trails come next — see the
 > [project](../../projects/2026-12-13-study-module/README.md) and its [spec](../../projects/2026-12-13-study-module/spec.md).
 
 A **topic** is something the user studies ("Kafka"). Its **sources** are Notes folders or pages; Notes
@@ -15,10 +15,12 @@ the topic's **review method** says it is due. **Today** gathers the cards due ac
 
 ## Quick facts
 
-- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tables `stu001`–`stu006`.
+- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tables `stu001`–`stu007` and the
+  transactional outbox (`study.tars_outbox_message`). `Infrastructure` holds the reminder sweep.
 - **Frontend:** `client-web/src/modules/study` — Today (`/study`), the review session
   (`/study/review?topicId=`), topics (`/study/topics`) and a topic with its cards and sources
-  (`/study/topics/:id`), and the topic's drafts (`/study/topics/:id/drafts`). Ctrl K has "Start review".
+  (`/study/topics/:id`), the topic's drafts (`/study/topics/:id/drafts`) and the settings
+  (`/study/settings`). Ctrl K has "Start review".
 - **Permissions:** `study.topics.*`, `study.cards.*`, `study.reviews.read|create`, under the `study`
   feature flag. Members get `study.*`.
 - **Notes boundary:** `INoteStudySource` in `Notes.Abstractions`: `ReadAsync` (a folder or page, with or
@@ -51,6 +53,7 @@ multiple-choice `exact`, short answer and explain `ai`.
 | `stu004_card_schedule` | Per card **and method**: due date, method state (jsonb), reps, lapses, last review |
 | `stu005_review` | The append-only log: rating, answer, suggested rating, duration, due before/after, undone at |
 | `stu006_source_page` | Per topic and Notes page: the version last generated from or marked as seen, last generation time |
+| `stu007_settings` | Per user: reminder on/off and local time, the limits a new topic starts with, the last reminder slot handled. No row means the defaults (off, 08:00, 10 new, 100 reviews) |
 
 ## Rules
 
@@ -71,6 +74,14 @@ multiple-choice `exact`, short answer and explain `ai`.
 - **Undo** marks the card's last live review as undone and rebuilds the schedule by replaying the rest.
 - **Switching a topic's method** replays every card's live log with the new method, from the card's
   creation, so switching back gives the same dates.
+- **The daily reminder** is a sweep that runs once a minute. When the reminder time has passed in the
+  user's zone (by at most 30 minutes; a later start skips the day), it counts today's session (the Today
+  number, limits applied) and sends `NotifyUserRequested` (category `study.reminder`, template
+  `study.reminder.due`: "12 cards para revisar hoje" plus one line per topic) through the outbox. A day
+  with nothing to review sends nothing. Either way the slot is recorded, so the day is handled once;
+  changing the time clears it. Channels and quiet hours are the user's Notifications settings.
+- **Default limits** in the settings fill the limits of a topic created without its own; existing topics
+  keep theirs.
 - Review times are stored to the microsecond (PostgreSQL's precision) so replays are exact.
 - A source whose folder or page is gone, archived or not the user's shows as **unavailable**; its cards
   stay.
@@ -100,6 +111,7 @@ All under `/api/v1/study`:
 | Verb | Route | Does |
 |---|---|---|
 | GET | `catalog` | Methods, kinds (with their default grader) and graders |
+| GET, PUT | `settings` | The reminder (`reminderEnabled`, `reminderTime` "HH:mm") and the default limits; the defaults when never saved |
 | GET | `today?topicId=` | Cards to review now (prompts only), per-topic counts, more due/new, reviewed today, streak |
 | GET, POST | `topics` | List topics (with cards / due / new counts); create one |
 | PUT, DELETE | `topics/{id}` | Edit (a new method key replays the log); delete with everything in it |
@@ -119,4 +131,4 @@ All under `/api/v1/study`:
 
 Sources list each page with `version`, `versionSeen` and `changed`.
 
-MCP tools mirror the API (`study_*`, 23 tools); the guide topic is `study`.
+MCP tools mirror the API (`study_*`, 25 tools); the guide topic is `study`.

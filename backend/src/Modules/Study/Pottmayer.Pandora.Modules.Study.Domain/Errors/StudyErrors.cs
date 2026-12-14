@@ -7,6 +7,9 @@ public static class StudyErrors
     public static Error TopicNotFound =>
         Error.NotFound("Study.TopicNotFound", "The topic was not found.");
 
+    public static Error InvalidSettings =>
+        Error.Validation("Study.InvalidSettings", "The reminder time must be HH:mm, and the default daily limits 0 to 1,000 new cards and 0 to 10,000 reviews.");
+
     public static Error InvalidTopic =>
         Error.Validation("Study.InvalidTopic", "The name must have 1 to 80 characters, the description up to 500, and the daily limits 0 to 1,000 new cards and 0 to 10,000 reviews.");
 

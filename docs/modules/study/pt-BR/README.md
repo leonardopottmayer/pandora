@@ -3,9 +3,9 @@
 > Repetição espaçada sobre o Notes do usuário, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: E3 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
+> **Status: E4 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
 > MCP; geração de cards por IA a partir das páginas, rascunhos, páginas alteradas; correção por IA e
-> trecho da fonte ao errar). Lembretes e trilhas vêm depois — veja o
+> trecho da fonte ao errar; lembrete diário e tela de configurações). Trilhas vêm depois — veja o
 > [projeto](../../../projects/2026-12-13-study-module/README.pt-BR.md) e a [spec](../../../projects/2026-12-13-study-module/spec.md).
 
 Um **tópico** é algo que o usuário estuda ("Kafka"). As **fontes** dele são pastas ou páginas do Notes;
@@ -15,10 +15,11 @@ tópicos, e a **sessão de revisão** mostra um por vez.
 
 ## Resumo
 
-- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tabelas `stu001`–`stu006`.
+- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tabelas `stu001`–`stu007` e o outbox
+  transacional (`study.tars_outbox_message`). O `Infrastructure` tem a varredura do lembrete.
 - **Frontend:** `client-web/src/modules/study` — Hoje (`/study`), sessão de revisão
   (`/study/review?topicId=`), tópicos (`/study/topics`) e um tópico com cards e fontes
-  (`/study/topics/:id`) e os rascunhos do tópico (`/study/topics/:id/drafts`). O Ctrl K tem "Começar revisão".
+  (`/study/topics/:id`) os rascunhos do tópico (`/study/topics/:id/drafts`) e as configurações (`/study/settings`). O Ctrl K tem "Começar revisão".
 - **Permissões:** `study.topics.*`, `study.cards.*`, `study.reviews.read|create`, sob a flag `study`.
   Membros recebem `study.*`.
 - **Fronteira com o Notes:** `INoteStudySource` em `Notes.Abstractions`: `ReadAsync` (pasta ou página,
@@ -57,6 +58,15 @@ e explicar `ai`.
 - **Desfazer** marca a última revisão do card como desfeita e refaz o agendamento com o resto.
 - **Trocar o método** de um tópico reprocessa o histórico de cada card com o método novo, desde a
   criação do card; voltar ao anterior dá as mesmas datas.
+- **O lembrete diário** é uma varredura que roda a cada minuto. Quando o horário do lembrete passou no
+  fuso do usuário (por no máximo 30 minutos; se o servidor voltar depois disso, o dia é pulado), ela
+  conta a sessão de hoje (o número da tela Hoje, com os limites) e envia `NotifyUserRequested`
+  (categoria `study.reminder`, template `study.reminder.due`: "12 cards para revisar hoje" e uma linha
+  por tópico) pelo outbox. Um dia sem nada para revisar não envia nada. Nos dois casos o horário fica
+  registrado, então o dia é tratado uma vez só; mudar o horário limpa o registro. Canais e horário de
+  silêncio são os das Notificações do usuário.
+- **Os limites padrão** das configurações preenchem os limites de um tópico criado sem os seus; os
+  tópicos que já existem ficam como estão.
 - Os horários das revisões são gravados em microssegundos (a precisão do PostgreSQL) para o
   reprocessamento ser exato.
 - Uma fonte cuja pasta ou página sumiu, foi arquivada ou não é do usuário aparece como

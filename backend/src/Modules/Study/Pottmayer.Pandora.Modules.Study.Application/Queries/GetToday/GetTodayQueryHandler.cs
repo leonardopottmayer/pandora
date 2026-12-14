@@ -22,18 +22,24 @@ public sealed class GetTodayQueryHandler(
         var input = request.Input;
         var day = await StudyDay.ResolveAsync(timeZones, input.UserId, timeProvider, ct);
 
+        return Ok(await LoadAsync(factory, catalog, day, input.UserId, input.TopicId, ct));
+    }
+
+    /// <summary>The session of a user's day; the daily reminder counts it too.</summary>
+    public static async Task<TodayDto> LoadAsync(IUnitOfWorkFactory factory, StudyCatalog catalog, StudyDay day, Guid userId, Guid? topicId, CancellationToken ct)
+    {
         var data = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>
         {
-            var topics = (await ctx.AcquireRepository<ITopicRepository>().ListForUserAsync(input.UserId, token))
-                .Where(t => t.ArchivedAt is null && (input.TopicId is null || t.Id == input.TopicId)).ToList();
-            var cards = await ctx.AcquireRepository<ICardRepository>().ListActiveForUserAsync(input.UserId, input.TopicId, token);
+            var topics = (await ctx.AcquireRepository<ITopicRepository>().ListForUserAsync(userId, token))
+                .Where(t => t.ArchivedAt is null && (topicId is null || t.Id == topicId)).ToList();
+            var cards = await ctx.AcquireRepository<ICardRepository>().ListActiveForUserAsync(userId, topicId, token);
             var schedules = await ctx.AcquireRepository<ICardScheduleRepository>().ListForCardsAsync([.. cards.Select(c => c.Id)], token);
             var reviews = await ctx.AcquireRepository<IReviewRepository>()
-                .ListLiveForUserSinceAsync(input.UserId, day.Start.AddDays(-StreakWindowDays), token);
+                .ListLiveForUserSinceAsync(userId, day.Start.AddDays(-StreakWindowDays), token);
             return (topics, cards, schedules, reviews);
         }, cancellationToken: ct);
 
-        return Ok(Build(catalog, day, data.topics, data.cards, data.schedules, data.reviews));
+        return Build(catalog, day, data.topics, data.cards, data.schedules, data.reviews);
     }
 
     /// <summary>The session from what is loaded; pure, so it is tested without a database.</summary>

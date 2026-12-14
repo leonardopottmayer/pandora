@@ -25,3 +25,5 @@ public sealed record GenerateCardsRequest(Guid PageId, IReadOnlyList<string> Kin
 public sealed record CardIdsRequest(IReadOnlyList<Guid> CardIds);
 
 public sealed record PageIdsRequest(IReadOnlyList<Guid> PageIds);
+
+public sealed record UpdateSettingsRequest(bool ReminderEnabled, string ReminderTime, int DefaultNewCardsPerDay, int DefaultReviewsPerDay);

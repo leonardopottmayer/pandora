@@ -216,6 +216,7 @@
     "study": "Estudos",
     "studyToday": "Hoje",
     "studyTopics": "Tópicos",
+    "studySettings": "Configurações",
     "assistant": "Assistente",
     "sectionDaily": "Dia a dia",
     "sectionWealth": "Patrimônio",
@@ -468,6 +469,7 @@
       "agenda.task": "Tarefas",
       "agenda.event": "Eventos",
       "goals.reminder": "Metas",
+      "study.reminder": "Estudos",
       "communications.mailbox": "Caixas de email"
     },
     "tabSettings": "Configurar",
@@ -1885,6 +1887,24 @@
   },
   "study": {
     "saveError": "Não foi possível salvar a alteração.",
+    "settings": {
+      "title": "Configurações do Estudos",
+      "intro": "O lembrete diário e os limites com que um tópico novo começa.",
+      "groupReminder": "Lembrete diário",
+      "reminderLabel": "Lembrar de revisar",
+      "reminderDesc": "Uma mensagem por dia com quantos cards há para revisar. Não chega nos dias sem nada para revisar.",
+      "timeLabel": "Horário",
+      "timeDesc": "No seu fuso ({{timeZone}}).",
+      "channelsLabel": "Onde chega",
+      "channelsDesc": "Os canais e o horário de silêncio são os das Notificações, na categoria Estudos.",
+      "channelsLink": "Abrir Notificações",
+      "groupLimits": "Limites de um tópico novo",
+      "limitsIntro": "Valem para os tópicos criados daqui para frente. Os que já existem guardam os seus.",
+      "newLabel": "Cards novos por dia",
+      "newDesc": "Quantos cards nunca vistos entram na sessão de cada dia.",
+      "reviewsLabel": "Revisões por dia",
+      "reviewsDesc": "O máximo de cards já vistos por dia."
+    },
     "today": {
       "subtitle": "Os cards de hoje em todos os seus tópicos.",
       "start": "Começar revisão",

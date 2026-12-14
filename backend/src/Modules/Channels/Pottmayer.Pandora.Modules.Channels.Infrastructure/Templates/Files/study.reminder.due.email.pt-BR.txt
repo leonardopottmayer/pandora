@@ -1,0 +1,5 @@
+Estudos: {{summary}}
+Lembrete do Estudos:
+
+{{summary}}.
+{{detail}}

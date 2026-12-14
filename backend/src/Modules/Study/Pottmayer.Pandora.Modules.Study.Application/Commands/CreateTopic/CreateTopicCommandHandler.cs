@@ -20,14 +20,18 @@ public sealed class CreateTopicCommandHandler(IUnitOfWorkFactory factory, StudyC
         var scheduler = catalog.Scheduler(input.SchedulerKey ?? FsrsScheduler.SchedulerKey);
         if (scheduler is null) return Fail([StudyErrors.UnknownScheduler]);
 
-        var created = Topic.Create(input.UserId,
-            new TopicSettings(input.Name, input.Description, input.Icon, input.Color,
-                input.NewCardsPerDay ?? Topic.DefaultNewCardsPerDay, input.ReviewsPerDay ?? Topic.DefaultReviewsPerDay),
-            scheduler.Key, scheduler.DefaultParameters.ToJsonString(), timeProvider);
-        if (created.IsFailure) return Fail([.. created.Errors]);
-
-        await factory.ExecuteAsync(StudyModule.DatabaseKey,
-            (ctx, token) => ctx.AcquireRepository<ITopicRepository>().AddAsync(created.Value!, token), cancellationToken: ct);
-        return Ok(TopicDto.From(created.Value!));
+        var created = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>
+        {
+            // Limits left out come from the user's settings.
+            var settings = await ctx.AcquireRepository<IStudySettingsRepository>().FindForUserAsync(input.UserId, token);
+            var topic = Topic.Create(input.UserId,
+                new TopicSettings(input.Name, input.Description, input.Icon, input.Color,
+                    input.NewCardsPerDay ?? settings?.DefaultNewCardsPerDay ?? Topic.DefaultNewCardsPerDay,
+                    input.ReviewsPerDay ?? settings?.DefaultReviewsPerDay ?? Topic.DefaultReviewsPerDay),
+                scheduler.Key, scheduler.DefaultParameters.ToJsonString(), timeProvider);
+            if (topic.IsSuccess) await ctx.AcquireRepository<ITopicRepository>().AddAsync(topic.Value!, token);
+            return topic;
+        }, cancellationToken: ct);
+        return created.IsFailure ? Fail([.. created.Errors]) : Ok(TopicDto.From(created.Value!));
     }
 }

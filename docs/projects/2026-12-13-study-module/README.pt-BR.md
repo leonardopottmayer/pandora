@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** E3 construída (falta conferir no navegador). Iniciado em 2026-12-13.
+> **Status:** E4 construída (E3 commitada). Iniciado em 2026-12-13.
 
 ## Objetivo
 
@@ -33,7 +33,7 @@ propor cards e corrigir respostas escritas.
 | E1 | Assuntos, fontes, cards manuais, FSRS, Hoje e a sessão de revisão, MCP | construída |
 | E2 | Geração de cards pela IA a partir das páginas, rascunhos, páginas alteradas | construída |
 | E3 | Correção de respostas escritas pela IA, trecho da fonte ao errar | construída |
-| E4 | Lembrete diário pelo Channels, configurações | planejada |
+| E4 | Lembrete diário pelo Channels, configurações | construída |
 | E5 | Árvore de assuntos e trilhas, próximos assuntos sugeridos | planejada |
 
 ## Notas da E1
@@ -65,6 +65,18 @@ propor cards e corrigir respostas escritas.
 - A chave `ai` vale para todo card de resposta curta e explicar sem corretor definido, inclusive os
   criados antes da E3.
 - O `StudyCatalog` virou scoped, porque o corretor `ai` usa o Assistente por requisição.
+
+## Notas da E4
+
+- Os limites padrão das configurações só preenchem os limites de um tópico novo; os que já existem
+  ficam com os seus e não há opção "seguir as configurações" (decisão).
+- O lembrete conta a sessão de hoje (o número da tela Hoje) e vem desligado, às 08:00 (decisão).
+- Um lembrete perdido por mais de 30 minutos (a tolerância das Metas) pula o dia (decisão).
+- A categoria é `study.reminder`, seguindo `goals.reminder`, em vez do `study-due` da spec.
+- O Estudos ganhou tabela de outbox e relay próprios, e um projeto `Infrastructure` para a varredura,
+  como as Metas.
+- A tela de configurações salva cada mudança na hora, um salvamento depois do outro, para que mudanças
+  rápidas cheguem ao servidor em ordem.
 
 ## Resultado
 

@@ -6,9 +6,11 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.CreateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.DeleteTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.RemoveTopicSource;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateSettings;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetSettings;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopics;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopicSources;
 using Pottmayer.Pandora.Shared.Domain;
@@ -42,8 +44,8 @@ public sealed class StudyTopicTools(ISender sender, IUserContextAccessor<UserDat
     [RequiresPermission(StudyPermissions.Topics.Create)]
     public async Task<TopicDto> CreateAsync(
         string name, string? description = null, string? icon = null, string? color = null,
-        [Description("New cards a day, default 10.")] int? newCardsPerDay = null,
-        [Description("Reviews a day, default 100.")] int? reviewsPerDay = null,
+        [Description("New cards a day; default from the settings (10).")] int? newCardsPerDay = null,
+        [Description("Reviews a day; default from the settings (100).")] int? reviewsPerDay = null,
         string? schedulerKey = null, CancellationToken ct = default) =>
         (await sender.Send(new CreateTopicCommand(new CreateTopicInput(
             UserId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
@@ -56,6 +58,24 @@ public sealed class StudyTopicTools(ISender sender, IUserContextAccessor<UserDat
         string? description = null, string? icon = null, string? color = null, CancellationToken ct = default) =>
         (await sender.Send(new UpdateTopicCommand(new UpdateTopicInput(
             UserId, topicId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_get_settings", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("The user's Study settings: the daily reminder (on/off and local time) and the daily limits a new topic starts with.")]
+    [RequiresPermission(StudyPermissions.Topics.Read)]
+    public async Task<StudySettingsDto> GetSettingsAsync(CancellationToken ct = default) =>
+        (await sender.Send(new GetSettingsQuery(new GetSettingsInput(UserId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_update_settings", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Replaces the Study settings. The reminder goes out once a day at the time given, through the user's channels, only when cards are due.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<StudySettingsDto> UpdateSettingsAsync(
+        bool reminderEnabled,
+        [Description("Local time in the user's time zone, HH:mm.")] string reminderTime,
+        [Description("New cards a day for topics created from now on.")] int defaultNewCardsPerDay,
+        [Description("Reviews a day for topics created from now on.")] int defaultReviewsPerDay,
+        CancellationToken ct = default) =>
+        (await sender.Send(new UpdateSettingsCommand(new UpdateSettingsInput(
+            UserId, reminderEnabled, reminderTime, defaultNewCardsPerDay, defaultReviewsPerDay)), ct)).Unwrap();
 
     [McpServerTool(Name = "study_archive_topic", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Archives a topic (it leaves Today, its cards are kept) or, with archived false, brings it back.")]

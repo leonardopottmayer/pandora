@@ -54,3 +54,10 @@ topic → **sources** (Notes folders or pages it studies) and **cards** → **re
 4. `study_undo_review` with the review id undoes the card's last answer.
 
 `again` brings the card back in 10 minutes, within the same session; the other ratings move it by days.
+
+## Settings and the daily reminder
+
+`study_get_settings` / `study_update_settings`: the daily reminder (on or off, local time "HH:mm" in the
+user's time zone) and the limits a topic created without its own starts with. The reminder says how many
+cards today's session has, once a day, through the user's channels (category `study.reminder` in
+`channels_list_preferences`); on a day with nothing to review it does not go out.

@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
-  AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CardSourceDto, CatalogDto, CheckAnswerDto, Rating, TodayDto, TopicDto, TopicRequest,
+  AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CardSourceDto, CatalogDto, CheckAnswerDto, Rating, StudySettingsDto, TodayDto, TopicDto, TopicRequest,
   TopicSourceDto,
 } from '../models'
 
@@ -12,6 +12,14 @@ export async function getCatalog(): Promise<CatalogDto> {
 
 export async function getToday(topicId?: string): Promise<TodayDto> {
   return (await apiClient.get<TodayDto>(`${BASE}/today`, { params: { topicId } })).data
+}
+
+export async function getSettings(): Promise<StudySettingsDto> {
+  return (await apiClient.get<StudySettingsDto>(`${BASE}/settings`)).data
+}
+
+export async function updateSettings(body: StudySettingsDto): Promise<StudySettingsDto> {
+  return (await apiClient.put<StudySettingsDto>(`${BASE}/settings`, body)).data
 }
 
 export async function listTopics(): Promise<TopicDto[]> {

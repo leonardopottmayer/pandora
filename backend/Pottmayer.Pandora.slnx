@@ -107,6 +107,7 @@
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Abstractions/Pottmayer.Pandora.Modules.Study.Abstractions.csproj" />
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Domain/Pottmayer.Pandora.Modules.Study.Domain.csproj" />
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Application/Pottmayer.Pandora.Modules.Study.Application.csproj" />
+    <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Infrastructure/Pottmayer.Pandora.Modules.Study.Infrastructure.csproj" />
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Persistence/Pottmayer.Pandora.Modules.Study.Persistence.csproj" />
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Presentation/Pottmayer.Pandora.Modules.Study.Presentation.csproj" />
   </Folder>

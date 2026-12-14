@@ -131,6 +131,7 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'study-today', labelKey: 'nav.studyToday', path: '/study', icon: <ReadOutlined />, permission: 'study.topics.read' },
       { key: 'study-topics', labelKey: 'nav.studyTopics', path: '/study/topics', icon: <UnorderedListOutlined />, permission: 'study.topics.read' },
+      { key: 'study-settings', labelKey: 'nav.studySettings', path: '/study/settings', icon: <SettingOutlined />, permission: 'study.topics.read' },
     ],
   },
   {
