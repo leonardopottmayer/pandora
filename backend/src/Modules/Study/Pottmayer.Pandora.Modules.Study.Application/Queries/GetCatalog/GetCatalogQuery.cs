@@ -5,7 +5,7 @@ using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
 
-public sealed record GetCatalogInput;
+public sealed record GetCatalogInput(Guid UserId);
 
 /// <summary>The review methods, card kinds and graders the screens can offer (spec §4).</summary>
 [RequiresPermission(StudyPermissions.Topics.Read)]

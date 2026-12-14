@@ -1,0 +1,85 @@
+# Study Module
+
+> Spaced-repetition study over the user's Notes, inside the Pandora modular monolith.
+> **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
+>
+> **Status: E1 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP).
+> AI card generation, AI grading, reminders and topic trails come next — see the
+> [project](../../projects/2026-12-13-study-module/README.md) and its [spec](../../projects/2026-12-13-study-module/spec.md).
+
+A **topic** is something the user studies ("Kafka"). Its **sources** are Notes folders or pages; Notes
+owns the content and Study only references it. A topic holds **cards**, and each card comes back when
+the topic's **review method** says it is due. **Today** gathers the cards due across topics, and the
+**review session** shows them one at a time.
+
+## Quick facts
+
+- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tables `stu001`–`stu005`.
+- **Frontend:** `client-web/src/modules/study` — Today (`/study`), the review session
+  (`/study/review?topicId=`), topics (`/study/topics`) and a topic with its cards and sources
+  (`/study/topics/:id`). Ctrl K has "Start review".
+- **Permissions:** `study.topics.*`, `study.cards.*`, `study.reviews.read|create`, under the `study`
+  feature flag. Members get `study.*`.
+- **Notes boundary:** `INoteStudySource` in `Notes.Abstractions` (one read: a folder or page, with or
+  without children, as page titles and versions). Study never reads Notes tables.
+
+## Extension points
+
+Each is chosen by a string key and registered in `ApplicationDI`; `StudyCatalog` looks them up and
+`GET /study/catalog` lists them.
+
+| Point | Interface | Built |
+|---|---|---|
+| Review method | `IReviewScheduler` (`Initial`, `Next`, default parameters as JSON) | `fsrs` (FSRS-6, default weights, retention 0.9, max interval 36 500 days) |
+| Card kind | `ICardKind` (validates the content JSON, cuts what the review shows before the answer) | `basic`, `multiple-choice`, `short-answer`, `explain` |
+| Grader | `IAnswerGrader` (suggests a rating and feedback) | `self` (no suggestion), `exact` (choices; short answer ignoring case, accents and spaces) |
+
+A card's grader is its own key, else its kind's default, else `self`. Until the `ai` grader exists,
+short answer uses `exact` and explain uses `self`.
+
+## Data
+
+| Table | Holds |
+|---|---|
+| `stu001_topic` | Name, description, method key and parameters (jsonb), new cards and reviews per day, archived |
+| `stu002_topic_source` | A Notes folder or page per row, with or without children; unique per topic |
+| `stu003_card` | Kind, grader key, content (jsonb), status (`active`, `suspended`, `archived`), source page and its version |
+| `stu004_card_schedule` | Per card **and method**: due date, method state (jsonb), reps, lapses, last review |
+| `stu005_review` | The append-only log: rating, answer, suggested rating, duration, due before/after, undone at |
+
+## Rules
+
+- **Today** counts days in the user's time zone. Cards in learning (answered today, due before the day
+  ends) have no limit; due cards are ordered by how overdue they are relative to their interval and
+  capped at the topic's reviews per day; new cards are capped at new cards per day, minus what was
+  already reviewed or introduced today. Topics take turns in the list.
+- **Answering** stores the rating the user picked; a grader's suggestion is kept beside it, never applied
+  on its own. `check` grades and reveals the card without storing anything.
+- **Undo** marks the card's last live review as undone and rebuilds the schedule by replaying the rest.
+- **Switching a topic's method** replays every card's live log with the new method, from the card's
+  creation, so switching back gives the same dates.
+- Review times are stored to the microsecond (PostgreSQL's precision) so replays are exact.
+- A source whose folder or page is gone, archived or not the user's shows as **unavailable**; its cards
+  stay.
+
+## API
+
+All under `/api/v1/study`:
+
+| Verb | Route | Does |
+|---|---|---|
+| GET | `catalog` | Methods, kinds (with their default grader) and graders |
+| GET | `today?topicId=` | Cards to review now (prompts only), per-topic counts, more due/new, reviewed today, streak |
+| GET, POST | `topics` | List topics (with cards / due / new counts); create one |
+| PUT, DELETE | `topics/{id}` | Edit (a new method key replays the log); delete with everything in it |
+| POST | `topics/{id}/archive`, `topics/{id}/unarchive` | Archive or bring back |
+| GET, POST | `topics/{id}/sources` | List sources with their pages; add a folder or page |
+| DELETE | `topics/{id}/sources/{sourceId}` | Remove a source (cards stay) |
+| GET, POST | `topics/{id}/cards` | List cards with their schedule; create one |
+| PUT, DELETE | `cards/{id}` | Edit content, grader or source page; delete with its history |
+| POST | `cards/{id}/status` | `active`, `suspended` or `archived` |
+| POST | `cards/{id}/check` | Grade an answer and reveal the card; stores nothing |
+| POST | `cards/{id}/reviews` | Store the rating and move the due date |
+| POST | `reviews/{id}/undo` | Undo the card's last review |
+
+MCP tools mirror the API (`study_*`, 18 tools); the guide topic is `study`.

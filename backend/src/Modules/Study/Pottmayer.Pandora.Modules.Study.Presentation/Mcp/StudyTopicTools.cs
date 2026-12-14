@@ -29,7 +29,7 @@ public sealed class StudyTopicTools(ISender sender, IUserContextAccessor<UserDat
     [Description("The review methods (schedulers), card kinds with their default grader, and graders available.")]
     [RequiresPermission(StudyPermissions.Topics.Read)]
     public async Task<CatalogDto> CatalogAsync(CancellationToken ct = default) =>
-        (await sender.Send(new GetCatalogQuery(new GetCatalogInput()), ct)).Unwrap();
+        (await sender.Send(new GetCatalogQuery(new GetCatalogInput(UserId)), ct)).Unwrap();
 
     [McpServerTool(Name = "study_list_topics", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Lists the user's study topics, archived ones included, with active, due-today and new card counts.")]

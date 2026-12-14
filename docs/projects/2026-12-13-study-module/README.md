@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** planned. Started 2026-12-13.
+> **Status:** E1 built (browser check pending). Started 2026-12-13.
 
 ## Goal
 
@@ -27,11 +27,18 @@ written answers.
 
 | Step | What | State |
 |---|---|---|
-| E1 | Topics, sources, manual cards, FSRS, Today and the review session, MCP | planned |
+| E1 | Topics, sources, manual cards, FSRS, Today and the review session, MCP | built |
 | E2 | AI card generation from pages, drafts, changed pages | planned |
 | E3 | AI grading of written answers, source excerpt on a miss | planned |
 | E4 | Daily reminder through Channels, settings | planned |
 | E5 | Topic tree and trails, suggested next topics | planned |
+
+## Notes from E1
+
+- The Notes port is one read call (`ReadAsync`); page text comes with E2 (spec §5.2).
+- Short answer and explain use `exact` and `self` until the `ai` grader arrives in E3.
+- Switching a topic's method always replays the whole log; `stu006`/`stu007` (generation runs, page
+  versions) wait for E2.
 
 ## Outcome
 

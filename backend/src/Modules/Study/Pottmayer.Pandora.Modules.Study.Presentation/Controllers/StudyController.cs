@@ -46,7 +46,7 @@ public sealed class StudyController(
     [HttpGet("catalog")]
     [ProducesEnvelope<CatalogDto>]
     public async Task<IActionResult> GetCatalogAsync(CancellationToken ct)
-        => (await sender.Send(new GetCatalogQuery(new GetCatalogInput()), ct)).ToActionResult(errorMapper);
+        => (await sender.Send(new GetCatalogQuery(new GetCatalogInput(UserId)), ct)).ToActionResult(errorMapper);
 
     [HttpGet("today")]
     [ProducesEnvelope<TodayDto>]

@@ -30,6 +30,7 @@ organized by module plus a few cross-cutting concerns.
   | [Admin](modules/admin/README.md) | Built (A1–A4); browser check pending | Global feature flags, per-action permissions, master admin panel |
   | [Files](modules/files/README.md) | F1 (catalog) and F2 (metadata) implemented; F1 homelab check pending | Catalog of the user's disks, fed by the desktop agent |
   | [Goals](modules/goals/README.md) | G1–G3 implemented (manual goals, Finances sources, reminders and Assistant); G4 postponed | Habits, limits and targets with a deadline: entries on any day, pace, streaks, history, Telegram reminders |
+  | [Study](modules/study/README.md) | E1 built (topics, Notes sources, manual cards, FSRS, review session, MCP); browser check pending; E2–E5 planned | Spaced repetition over Notes pages: topics, four card kinds, swappable review method (FSRS first) |
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
   | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
   | [Projects](modules/projects/README.md) | Built (items, workflows, boards, sprints, queries, reports and dashboards, Assistant, MCP) | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
@@ -81,7 +82,9 @@ plan (en + pt-BR), which also records what was built. See [Files' README](module
 [Admin's README](modules/admin/README.md). **Databases** and
 **Radar** are in the same state until they are built: only a product plan
 ([Databases](modules/databases/README.md), [Radar](modules/radar/README.md)). **Projects** has the
-topic set without `architecture.md`; its spec is in [its project](projects/2026-12-06-projects-module/README.md).
+topic set without `architecture.md`; its spec is in [its project](projects/2026-12-06-projects-module/README.md). **Study**
+has a single README (en + pt-BR) with its model, rules and API; its spec is in
+[its project](projects/2026-12-13-study-module/README.md).
 
 ## What is out of scope for this folder
 

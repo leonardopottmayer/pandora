@@ -1,0 +1,39 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { studyKeys } from './queryKeys'
+import type { CardKind, CardRequest, CardStatus, TopicRequest } from '../models'
+import * as service from '../services/study.service'
+
+export const useStudyCatalog = () => useQuery({ queryKey: studyKeys.catalog(), queryFn: service.getCatalog, staleTime: Infinity })
+
+export const useStudyToday = (topicId?: string) =>
+  useQuery({ queryKey: studyKeys.today(topicId), queryFn: () => service.getToday(topicId) })
+
+export const useStudyTopics = () => useQuery({ queryKey: studyKeys.topics(), queryFn: service.listTopics })
+
+export const useTopicSources = (topicId: string) =>
+  useQuery({ queryKey: studyKeys.sources(topicId), queryFn: () => service.listSources(topicId) })
+
+export const useTopicCards = (topicId: string) =>
+  useQuery({ queryKey: studyKeys.cards(topicId), queryFn: () => service.listCards(topicId) })
+
+// Topics, cards and Today are all counts of each other, so every write refreshes the module.
+function useStudyMutation<V, R>(fn: (vars: V) => Promise<R>) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn: fn, onSuccess: () => queryClient.invalidateQueries({ queryKey: studyKeys.all }) })
+}
+
+export const useCreateTopic = () => useStudyMutation((body: Partial<TopicRequest> & { name: string }) => service.createTopic(body))
+export const useUpdateTopic = () => useStudyMutation(({ id, body }: { id: string; body: TopicRequest }) => service.updateTopic(id, body))
+export const useSetTopicArchived = () =>
+  useStudyMutation(({ id, archived }: { id: string; archived: boolean }) => service.setTopicArchived(id, archived))
+export const useDeleteTopic = () => useStudyMutation((id: string) => service.deleteTopic(id))
+export const useAddSource = () =>
+  useStudyMutation(({ topicId, body }: { topicId: string; body: Parameters<typeof service.addSource>[1] }) => service.addSource(topicId, body))
+export const useRemoveSource = () =>
+  useStudyMutation(({ topicId, sourceId }: { topicId: string; sourceId: string }) => service.removeSource(topicId, sourceId))
+export const useCreateCard = () =>
+  useStudyMutation(({ topicId, body }: { topicId: string; body: CardRequest & { kind: CardKind } }) => service.createCard(topicId, body))
+export const useUpdateCard = () => useStudyMutation(({ id, body }: { id: string; body: CardRequest }) => service.updateCard(id, body))
+export const useSetCardStatus = () =>
+  useStudyMutation(({ id, status }: { id: string; status: CardStatus }) => service.setCardStatus(id, status))
+export const useDeleteCard = () => useStudyMutation((id: string) => service.deleteCard(id))

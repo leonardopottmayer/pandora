@@ -164,14 +164,19 @@ A read port in `Notes.Abstractions`, implemented in Notes, so Study never reads 
 ```csharp
 public interface INoteStudySource
 {
-    Task<IReadOnlyList<NotePageRef>> ListPagesAsync(Guid userId, NoteSourceRef source, CancellationToken ct);
-    Task<NotePageText?> GetPageTextAsync(Guid userId, Guid pageId, CancellationToken ct);  // null when gone or not allowed
+    // A folder (its pages and their sub-pages; subfolders too when IncludeChildren) or a page (and its
+    // sub-pages when IncludeChildren). Fails with Notes' not-found error when gone or not the user's.
+    Task<Result<NoteStudySource>> ReadAsync(Guid userId, NoteStudySourceRef source, CancellationToken ct);
 }
 
-public sealed record NotePageRef(Guid PageId, string Title, int Version, DateTimeOffset UpdatedAt, bool Archived);
-public sealed record NotePageText(Guid PageId, string Title, int Version, IReadOnlyList<NoteBlockText> Blocks);
-public sealed record NoteBlockText(string BlockId, string Text);
+public enum NoteStudySourceKind { Folder, Page }
+public sealed record NoteStudySourceRef(NoteStudySourceKind Kind, Guid Id, bool IncludeChildren);
+public sealed record NoteStudySource(string Name, IReadOnlyList<NoteStudyPage> Pages);
+public sealed record NoteStudyPage(Guid PageId, string Title, long Version, DateTimeOffset? UpdatedAt);
 ```
+
+> **As built in E1:** one read call instead of `ListPagesAsync`; archived pages are left out. Reading a
+> page's text (`GetPageTextAsync`, blocks as text) comes with E2, which is the first step that needs it.
 
 - Reads respect the user's Notes permissions; without them the source shows as "unavailable", not an
   error (as Goals does with Finances).

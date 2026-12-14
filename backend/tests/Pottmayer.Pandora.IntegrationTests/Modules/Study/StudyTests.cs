@@ -35,6 +35,17 @@ public sealed class StudyTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    public async Task The_catalog_lists_what_the_screens_offer()
+    {
+        await AuthAsync("study0");
+        var catalog = await GetAsync<CatalogNode>($"{Url}/catalog");
+        Assert.Contains("fsrs", catalog.Schedulers);
+        Assert.Contains("ladder", catalog.Schedulers);
+        Assert.Equal(["basic", "explain", "multiple-choice", "short-answer"], catalog.Kinds.Select(k => k.Key).Order());
+        Assert.Equal(["exact", "self"], catalog.Graders.Order());
+    }
+
+    [Fact]
     public async Task A_folder_source_covers_its_pages_subfolders_and_sub_pages()
     {
         await AuthAsync("study1");
@@ -198,6 +209,8 @@ public sealed class StudyTests : IAsyncLifetime
 
     private sealed record Envelope<T>(T Data);
     private sealed record IdNode(Guid Id);
+    private sealed record CatalogNode(List<string> Schedulers, List<KindNode> Kinds, List<string> Graders);
+    private sealed record KindNode(string Key, string DefaultGrader);
     private sealed record TopicNode(Guid Id, string Name, string SchedulerKey);
     private sealed record SourceNode(Guid Id, string Kind, bool Available, string? Name, List<PageNode> Pages);
     private sealed record PageNode(Guid PageId, string Title);
