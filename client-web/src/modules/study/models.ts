@@ -30,7 +30,14 @@ export interface TopicDto {
   due: number
   /** Never reviewed. */
   new: number
+  /** Cards whose interval reached 21 days. */
+  mastered: number
+  /** The parent topic in the tree; null at the top. */
+  parentId: string | null
 }
+
+/** A topic the AI proposes; nothing exists until the user creates it. */
+export interface TopicSuggestionDto { name: string; description: string | null; reason: string }
 
 export interface SourcePageDto {
   pageId: string
@@ -124,6 +131,7 @@ export interface TopicRequest {
   newCardsPerDay: number
   reviewsPerDay: number
   schedulerKey: string
+  parentId: string | null
 }
 
 export interface CardRequest { content: CardContent; graderKey: string | null; sourcePageId: string | null }

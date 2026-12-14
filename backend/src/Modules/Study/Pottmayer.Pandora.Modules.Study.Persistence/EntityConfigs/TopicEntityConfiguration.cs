@@ -14,6 +14,7 @@ internal sealed class TopicEntityConfiguration : IEntityTypeConfiguration<Topic>
 
         builder.Property(t => t.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(t => t.UserId).HasColumnName("user_id").IsRequired();
+        builder.Property(t => t.ParentId).HasColumnName("parent_id");
         builder.Property(t => t.Name).HasColumnName("name").HasMaxLength(Topic.NameMaxLength).IsRequired();
         builder.Property(t => t.Description).HasColumnName("description").HasMaxLength(Topic.DescriptionMaxLength);
         builder.Property(t => t.Icon).HasColumnName("icon").HasMaxLength(50);

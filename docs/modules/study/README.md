@@ -3,9 +3,10 @@
 > Spaced-repetition study over the user's Notes, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: E4 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
+> **Status: E5 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
 > AI card generation from pages, drafts, changed pages; AI grading and the source excerpt on a miss;
-> the daily reminder and the settings screen). Topic trails come next — see the
+> the daily reminder and the settings screen; the topic tree with mastery, AI-suggested next topics and
+> a starter page in Notes). The steps of the project are done — see the
 > [project](../../projects/2026-12-13-study-module/README.md) and its [spec](../../projects/2026-12-13-study-module/spec.md).
 
 A **topic** is something the user studies ("Kafka"). Its **sources** are Notes folders or pages; Notes
@@ -47,7 +48,7 @@ multiple-choice `exact`, short answer and explain `ai`.
 
 | Table | Holds |
 |---|---|
-| `stu001_topic` | Name, description, method key and parameters (jsonb), new cards and reviews per day, archived |
+| `stu001_topic` | Name, description, parent topic (`parent_id`, null at the top; deleting a parent lifts its children), method key and parameters (jsonb), new cards and reviews per day, archived |
 | `stu002_topic_source` | A Notes folder or page per row, with or without children; unique per topic |
 | `stu003_card` | Kind, grader key, content (jsonb), origin (`manual`, `ai`), status (`draft`, `active`, `suspended`, `archived`), source page, its version and the block ids a generated card is based on (jsonb) |
 | `stu004_card_schedule` | Per card **and method**: due date, method state (jsonb), reps, lapses, last review |
@@ -82,6 +83,15 @@ multiple-choice `exact`, short answer and explain `ai`.
   changing the time clears it. Channels and quiet hours are the user's Notifications settings.
 - **Default limits** in the settings fill the limits of a topic created without its own; existing topics
   keep theirs.
+- **Topics form a tree.** A topic can sit under any of the user's topics except itself or one below it.
+  The Topics screen shows the tree with each topic's **mastery**: the share of its cards whose interval
+  reached 21 days (Anki's "mature", for any method); a topic without cards shows as "to study", a gap.
+- **Next topics.** The AI looks at the tree (names, parents, cards, mastered) and proposes 3 to 5 topics:
+  subtopics of one topic, or from the whole tree. Nothing is created until the user picks one. The pick
+  becomes a topic under that parent and, if the user keeps the box ticked, a **starter page**: a draft
+  the AI writes (headings and lists only), created in Notes in the folder chosen (by default the
+  parent's first folder source, else the default space) and added as the topic's page source. A failed
+  page leaves the topic.
 - Review times are stored to the microsecond (PostgreSQL's precision) so replays are exact.
 - A source whose folder or page is gone, archived or not the user's shows as **unavailable**; its cards
   stay.
@@ -113,8 +123,10 @@ All under `/api/v1/study`:
 | GET | `catalog` | Methods, kinds (with their default grader) and graders |
 | GET, PUT | `settings` | The reminder (`reminderEnabled`, `reminderTime` "HH:mm") and the default limits; the defaults when never saved |
 | GET | `today?topicId=` | Cards to review now (prompts only), per-topic counts, more due/new, reviewed today, streak |
-| GET, POST | `topics` | List topics (with cards / due / new counts); create one |
-| PUT, DELETE | `topics/{id}` | Edit (a new method key replays the log); delete with everything in it |
+| GET, POST | `topics` | List topics (with cards / due / new / mastered counts and `parentId`); create one (optional `parentId`) |
+| POST | `topics/suggestions` | `{ parentId? }`: 3 to 5 suggested topics (`name`, `description`, `reason`); creates nothing |
+| POST | `topics/{id}/starter-page` | `{ folderId? }`: the AI writes a first page, created in Notes and added as a source |
+| PUT, DELETE | `topics/{id}` | Edit, the parent included (a new method key replays the log); delete with everything in it |
 | POST | `topics/{id}/archive`, `topics/{id}/unarchive` | Archive or bring back |
 | GET, POST | `topics/{id}/sources` | List sources with their pages; add a folder or page |
 | DELETE | `topics/{id}/sources/{sourceId}` | Remove a source (cards stay) |
@@ -131,4 +143,4 @@ All under `/api/v1/study`:
 
 Sources list each page with `version`, `versionSeen` and `changed`.
 
-MCP tools mirror the API (`study_*`, 25 tools); the guide topic is `study`.
+MCP tools mirror the API (`study_*`, 27 tools); the guide topic is `study`.

@@ -13,6 +13,12 @@ public interface INoteStudySource
 
     /// <summary>A page's readable text, block by block, for generating cards from it.</summary>
     Task<Result<NoteStudyPageText>> ReadPageTextAsync(Guid userId, Guid pageId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Creates a top-level page from text (markdown line starts become headings, lists, to-dos and quotes)
+    /// in a folder, or in the user's default space without one. Returns the page id.
+    /// </summary>
+    Task<Result<Guid>> CreatePageAsync(Guid userId, string title, string text, Guid? folderId, CancellationToken ct = default);
 }
 
 public enum NoteStudySourceKind { Folder, Page }

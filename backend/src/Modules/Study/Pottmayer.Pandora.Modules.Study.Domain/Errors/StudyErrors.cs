@@ -13,6 +13,9 @@ public static class StudyErrors
     public static Error InvalidTopic =>
         Error.Validation("Study.InvalidTopic", "The name must have 1 to 80 characters, the description up to 500, and the daily limits 0 to 1,000 new cards and 0 to 10,000 reviews.");
 
+    public static Error InvalidParent =>
+        Error.Validation("Study.InvalidParent", "The parent topic does not exist, or is the topic itself or one of its subtopics.");
+
     public static Error UnknownScheduler =>
         Error.Validation("Study.UnknownScheduler", "The review method is not one of the supported ones.");
 
@@ -69,6 +72,12 @@ public static class StudyErrors
 
     public static Error InvalidGrade =>
         Error.Validation("Study.InvalidGrade", "The assistant did not return a rating.");
+
+    public static Error InvalidSuggestions =>
+        Error.Validation("Study.InvalidSuggestions", "The assistant did not return topic suggestions. Try again.");
+
+    public static Error InvalidStarterPage =>
+        Error.Validation("Study.InvalidStarterPage", "The assistant did not write a page. Try again.");
 
     public static Error InvalidGeneratedCards =>
         Error.Validation("Study.InvalidGeneratedCards", "The assistant did not return a list of cards. Try again.");

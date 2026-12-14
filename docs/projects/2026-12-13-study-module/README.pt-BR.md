@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** E4 construída (E3 commitada). Iniciado em 2026-12-13.
+> **Status:** E5 construída (E4 commitada). Iniciado em 2026-12-13.
 
 ## Objetivo
 
@@ -34,7 +34,7 @@ propor cards e corrigir respostas escritas.
 | E2 | Geração de cards pela IA a partir das páginas, rascunhos, páginas alteradas | construída |
 | E3 | Correção de respostas escritas pela IA, trecho da fonte ao errar | construída |
 | E4 | Lembrete diário pelo Channels, configurações | construída |
-| E5 | Árvore de assuntos e trilhas, próximos assuntos sugeridos | planejada |
+| E5 | Árvore de assuntos e trilhas, próximos assuntos sugeridos | construída |
 
 ## Notas da E1
 
@@ -77,6 +77,20 @@ propor cards e corrigir respostas escritas.
   como as Metas.
 - A tela de configurações salva cada mudança na hora, um salvamento depois do outro, para que mudanças
   rápidas cheguem ao servidor em ordem.
+
+## Notas da E5
+
+- O status de um tópico é calculado pelos cards, não marcado pelo usuário: sem cards é "A estudar" (uma
+  lacuna); com cards, o domínio é a fração de cards com intervalo de 21 dias ou mais (decisão).
+- As sugestões partem de um tópico (os subtópicos dele) ou da árvore toda (decisão); não criam nada.
+- Aceitar uma sugestão cria o tópico sob o pai e, com uma caixa marcada por padrão, uma página inicial
+  escrita pela IA na pasta escolhida, que vira fonte do tópico (decisão).
+- A árvore fica na tela Tópicos e o formulário do tópico ganhou o campo "Tópico pai"; não há tela
+  "Trilhas" separada (decisão).
+- O Notes só lê o início das linhas como markdown, então a instrução da página inicial pede títulos e
+  listas sem marcas dentro da linha (achado no navegador: `**` aparecia como texto).
+- O formulário do tópico agora começa com os limites padrão das configurações; na E4 ele ainda preenchia
+  10 e 100 por conta própria.
 
 ## Resultado
 

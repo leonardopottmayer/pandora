@@ -22,6 +22,10 @@ public sealed class CreateTopicCommandHandler(IUnitOfWorkFactory factory, StudyC
 
         var created = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>
         {
+            var topics = ctx.AcquireRepository<ITopicRepository>();
+            if (!Topic.CanMoveUnder(await topics.ListForUserAsync(input.UserId, token), null, input.ParentId))
+                return Result<Topic>.Failure([StudyErrors.InvalidParent]);
+
             // Limits left out come from the user's settings.
             var settings = await ctx.AcquireRepository<IStudySettingsRepository>().FindForUserAsync(input.UserId, token);
             var topic = Topic.Create(input.UserId,
@@ -29,7 +33,9 @@ public sealed class CreateTopicCommandHandler(IUnitOfWorkFactory factory, StudyC
                     input.NewCardsPerDay ?? settings?.DefaultNewCardsPerDay ?? Topic.DefaultNewCardsPerDay,
                     input.ReviewsPerDay ?? settings?.DefaultReviewsPerDay ?? Topic.DefaultReviewsPerDay),
                 scheduler.Key, scheduler.DefaultParameters.ToJsonString(), timeProvider);
-            if (topic.IsSuccess) await ctx.AcquireRepository<ITopicRepository>().AddAsync(topic.Value!, token);
+            if (topic.IsFailure) return topic;
+            topic.Value!.MoveTo(input.ParentId, timeProvider);
+            await topics.AddAsync(topic.Value!, token);
             return topic;
         }, cancellationToken: ct);
         return created.IsFailure ? Fail([.. created.Errors]) : Ok(TopicDto.From(created.Value!));

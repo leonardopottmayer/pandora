@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Form, Input, InputNumber, Modal, Select } from 'antd'
+import { App, Form, Input, InputNumber, Modal, Select, TreeSelect } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
-import { useCreateTopic, useStudyCatalog, useUpdateTopic } from '../hooks/useStudy'
+import { useCreateTopic, useStudyCatalog, useStudySettings, useStudyTopics, useUpdateTopic } from '../hooks/useStudy'
+import { withDescendants } from '../lib/topicTree'
 import type { TopicDto, TopicRequest } from '../models'
 
 interface Props {
@@ -20,15 +21,29 @@ export function TopicFormModal({ open, topic, onClose, onCreated }: Props) {
   const create = useCreateTopic()
   const update = useUpdateTopic()
   const { data: catalog } = useStudyCatalog()
+  const { data: settings } = useStudySettings()
+  const { data: topics = [] } = useStudyTopics()
+  // A topic cannot go under itself or below itself.
+  const blocked = topic ? withDescendants(topics, topic.id) : new Set<string>()
+  const parents = topics
+    .filter((x) => !x.archivedAt || x.id === topic?.parentId)
+    .map((x) => ({ id: x.id, pId: x.parentId ?? 0, value: x.id, title: x.name, disabled: blocked.has(x.id) }))
 
   useEffect(() => {
     if (!open) return
     form.resetFields()
-    form.setFieldsValue(topic ?? { newCardsPerDay: 10, reviewsPerDay: 100, schedulerKey: 'fsrs' })
-  }, [open, topic, form])
+    form.setFieldsValue(topic ?? {
+      newCardsPerDay: settings?.defaultNewCardsPerDay ?? 10,
+      reviewsPerDay: settings?.defaultReviewsPerDay ?? 100,
+      schedulerKey: 'fsrs',
+    })
+  }, [open, topic, form, settings])
 
   async function submit(values: TopicRequest) {
-    const body = { ...values, description: values.description || null, icon: topic?.icon ?? null, color: topic?.color ?? null }
+    const body = {
+      ...values, description: values.description || null, parentId: values.parentId ?? null,
+      icon: topic?.icon ?? null, color: topic?.color ?? null,
+    }
     try {
       if (topic) {
         await update.mutateAsync({ id: topic.id, body })
@@ -60,6 +75,16 @@ export function TopicFormModal({ open, topic, onClose, onCreated }: Props) {
         </Form.Item>
         <Form.Item name="description" label={t('study.topics.description')}>
           <Input.TextArea maxLength={500} autoSize={{ minRows: 2, maxRows: 5 }} />
+        </Form.Item>
+        <Form.Item name="parentId" label={t('study.topics.parent')}>
+          <TreeSelect
+            allowClear
+            showSearch={{ treeNodeFilterProp: 'title' }}
+            treeDefaultExpandAll
+            treeDataSimpleMode={{ id: 'id', pId: 'pId', rootPId: 0 }}
+            treeData={parents}
+            placeholder={t('study.topics.noParent')}
+          />
         </Form.Item>
         <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
           <Form.Item name="newCardsPerDay" label={t('study.topics.newPerDay')} rules={[{ required: true }]}>

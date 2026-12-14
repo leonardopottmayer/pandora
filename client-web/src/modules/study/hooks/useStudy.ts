@@ -34,6 +34,10 @@ export const useUpdateTopic = () => useStudyMutation(({ id, body }: { id: string
 export const useSetTopicArchived = () =>
   useStudyMutation(({ id, archived }: { id: string; archived: boolean }) => service.setTopicArchived(id, archived))
 export const useDeleteTopic = () => useStudyMutation((id: string) => service.deleteTopic(id))
+// Suggesting creates nothing, so there is nothing to refresh.
+export const useSuggestTopics = () => useMutation({ mutationFn: (parentId: string | null) => service.suggestTopics(parentId) })
+export const useWriteStarterPage = () =>
+  useStudyMutation(({ topicId, folderId }: { topicId: string; folderId: string | null }) => service.writeStarterPage(topicId, folderId))
 export const useAddSource = () =>
   useStudyMutation(({ topicId, body }: { topicId: string; body: Parameters<typeof service.addSource>[1] }) => service.addSource(topicId, body))
 export const useRemoveSource = () =>

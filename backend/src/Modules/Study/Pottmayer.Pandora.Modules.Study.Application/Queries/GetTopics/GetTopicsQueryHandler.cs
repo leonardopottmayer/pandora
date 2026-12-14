@@ -29,7 +29,8 @@ public sealed class GetTopicsQueryHandler(IUnitOfWorkFactory factory, IEffective
                 var own = cards.Where(c => c.TopicId == t.Id).Select(c => schedules[c.Id].FirstOrDefault(s => s.SchedulerKey == t.SchedulerKey)).ToList();
                 return TopicDto.From(t, own.Count,
                     due: own.Count(s => s is { Reps: > 0 } && s.DueAt < day.End),
-                    @new: own.Count(s => s is null || s.Reps == 0));
+                    @new: own.Count(s => s is null || s.Reps == 0),
+                    mastered: own.Count(s => s is { IsMature: true }));
             })];
             return dtos;
         }, cancellationToken: ct));

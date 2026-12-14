@@ -3,9 +3,10 @@
 > Repetição espaçada sobre o Notes do usuário, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: E4 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
+> **Status: E5 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
 > MCP; geração de cards por IA a partir das páginas, rascunhos, páginas alteradas; correção por IA e
-> trecho da fonte ao errar; lembrete diário e tela de configurações). Trilhas vêm depois — veja o
+> trecho da fonte ao errar; lembrete diário e tela de configurações; árvore de tópicos com domínio,
+> próximos tópicos sugeridos pela IA e página inicial no Notes). As etapas do projeto terminaram — veja o
 > [projeto](../../../projects/2026-12-13-study-module/README.pt-BR.md) e a [spec](../../../projects/2026-12-13-study-module/spec.md).
 
 Um **tópico** é algo que o usuário estuda ("Kafka"). As **fontes** dele são pastas ou páginas do Notes;
@@ -67,6 +68,15 @@ e explicar `ai`.
   silêncio são os das Notificações do usuário.
 - **Os limites padrão** das configurações preenchem os limites de um tópico criado sem os seus; os
   tópicos que já existem ficam como estão.
+- **Os tópicos formam uma árvore.** Um tópico pode ficar sob qualquer tópico do usuário, menos ele mesmo
+  ou um abaixo dele; excluir o pai sobe os filhos para o topo. A tela Tópicos mostra a árvore com o
+  **domínio** de cada tópico: a fração dos cards com intervalo de 21 dias ou mais (o "maduro" do Anki,
+  para qualquer método); um tópico sem cards aparece como "A estudar", uma lacuna.
+- **Próximos tópicos.** A IA olha a árvore (nomes, pais, cards, dominados) e propõe 3 a 5 tópicos:
+  subtópicos de um tópico ou a partir da árvore toda. Nada é criado até o usuário escolher. A escolha
+  vira um tópico sob aquele pai e, se a caixa ficar marcada, uma **página inicial**: um rascunho escrito
+  pela IA (só títulos e listas), criado no Notes na pasta escolhida (por padrão a primeira pasta-fonte
+  do pai, senão o espaço padrão) e adicionado como fonte do tópico. Se a página falhar, o tópico fica.
 - Os horários das revisões são gravados em microssegundos (a precisão do PostgreSQL) para o
   reprocessamento ser exato.
 - Uma fonte cuja pasta ou página sumiu, foi arquivada ou não é do usuário aparece como

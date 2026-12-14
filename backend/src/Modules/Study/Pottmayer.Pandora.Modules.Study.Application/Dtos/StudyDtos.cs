@@ -5,17 +5,24 @@ namespace Pottmayer.Pandora.Modules.Study.Application.Dtos;
 
 /// <param name="Due">Cards already seen that are due by the end of the user's day.</param>
 /// <param name="New">Cards never reviewed.</param>
+/// <param name="Mastered">Cards whose interval reached <see cref="CardSchedule.MatureInterval"/>.</param>
+/// <param name="ParentId">The parent topic in the tree; null at the top.</param>
 public sealed record TopicDto(
     Guid Id, string Name, string? Description, string? Icon, string? Color, string SchedulerKey, int NewCardsPerDay,
-    int ReviewsPerDay, DateTimeOffset? ArchivedAt, DateTimeOffset CreatedAt, int Cards = 0, int Due = 0, int New = 0)
+    int ReviewsPerDay, DateTimeOffset? ArchivedAt, DateTimeOffset CreatedAt, int Cards = 0, int Due = 0, int New = 0,
+    int Mastered = 0, Guid? ParentId = null)
 {
-    public static TopicDto From(Topic t, int cards = 0, int due = 0, int @new = 0) =>
+    public static TopicDto From(Topic t, int cards = 0, int due = 0, int @new = 0, int mastered = 0) =>
         new(t.Id, t.Name, t.Description, t.Icon, t.Color, t.SchedulerKey, t.NewCardsPerDay, t.ReviewsPerDay, t.ArchivedAt, t.CreatedAt,
-            cards, due, @new);
+            cards, due, @new, mastered, t.ParentId);
 }
 
 /// <param name="Kind">folder or page.</param>
 /// <param name="Available">False when the folder or page is gone or the user can no longer read Notes.</param>
+/// <summary>A topic the AI proposes to study next; nothing is created until the user accepts it.</summary>
+/// <param name="Reason">Why this topic, in one sentence.</param>
+public sealed record TopicSuggestionDto(string Name, string? Description, string Reason);
+
 public sealed record TopicSourceDto(
     Guid Id, string Kind, Guid NotesId, bool IncludeChildren, bool Available, string? Name, IReadOnlyList<SourcePageDto> Pages);
 

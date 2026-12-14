@@ -1991,7 +1991,28 @@
       "showArchived": "Mostrar arquivados",
       "empty": "Nenhum tópico ainda.",
       "notFound": "Tópico não encontrado.",
-      "moreActions": "Mais ações para {{name}}"
+      "moreActions": "Mais ações para {{name}}",
+      "parent": "Tópico pai",
+      "noParent": "Nenhum (tópico principal)"
+    },
+    "trails": {
+      "suggest": "Sugerir tópicos",
+      "suggestSub": "Sugerir subtópicos",
+      "title": "O que estudar em seguida",
+      "titleFor": "O que estudar em {{name}}",
+      "thinking": "Pensando nos próximos passos...",
+      "again": "Outras sugestões",
+      "error": "Não foi possível sugerir tópicos.",
+      "create": "Criar tópico",
+      "withPage": "Criar uma página inicial no Notes (rascunho escrito pela IA)",
+      "folder": "Pasta do Notes",
+      "defaultSpace": "Espaço padrão do Notes",
+      "pageHelp": "A página vira fonte do tópico; revise e complete no Notes.",
+      "createdWithPage": "Tópico e página inicial criados.",
+      "pageError": "O tópico foi criado, mas a página inicial não.",
+      "mastery": "Domínio",
+      "toStudy": "A estudar",
+      "masteryHelp": "{{mastered}} de {{cards}} cards dominados (intervalo de 21 dias ou mais)"
     },
     "cards": {
       "new": "Novo card",

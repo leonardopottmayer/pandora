@@ -24,10 +24,13 @@ public sealed class UpdateTopicCommandHandler(IUnitOfWorkFactory factory, StudyC
             var topics = ctx.AcquireRepository<ITopicRepository>();
             var topic = await topics.FindForUserAsync(input.TopicId, input.UserId, token);
             if (topic is null) return Result<Topic>.Failure([StudyErrors.TopicNotFound]);
+            if (!Topic.CanMoveUnder(await topics.ListForUserAsync(input.UserId, token), topic.Id, input.ParentId))
+                return Result<Topic>.Failure([StudyErrors.InvalidParent]);
 
             var updated = topic.Update(
                 new TopicSettings(input.Name, input.Description, input.Icon, input.Color, input.NewCardsPerDay, input.ReviewsPerDay), timeProvider);
             if (updated.IsFailure) return Result<Topic>.Failure(updated.Errors);
+            if (topic.ParentId != input.ParentId) topic.MoveTo(input.ParentId, timeProvider);
 
             if (scheduler.Key != topic.SchedulerKey)
             {

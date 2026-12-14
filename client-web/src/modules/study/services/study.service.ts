@@ -1,8 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CardSourceDto, CatalogDto, CheckAnswerDto, Rating, StudySettingsDto, TodayDto, TopicDto, TopicRequest,
-  TopicSourceDto,
-} from '../models'
+  TopicSourceDto, TopicSuggestionDto } from '../models'
 
 const BASE = '/api/v1.0/study'
 
@@ -44,6 +43,14 @@ export async function deleteTopic(id: string): Promise<void> {
 
 export async function listSources(topicId: string): Promise<TopicSourceDto[]> {
   return (await apiClient.get<TopicSourceDto[]>(`${BASE}/topics/${topicId}/sources`)).data
+}
+
+export async function suggestTopics(parentId: string | null): Promise<TopicSuggestionDto[]> {
+  return (await apiClient.post<TopicSuggestionDto[]>(`${BASE}/topics/suggestions`, { parentId })).data
+}
+
+export async function writeStarterPage(topicId: string, folderId: string | null): Promise<TopicSourceDto> {
+  return (await apiClient.post<TopicSourceDto>(`${BASE}/topics/${topicId}/starter-page`, { folderId })).data
 }
 
 export async function addSource(topicId: string, body: { kind: 'folder' | 'page'; notesId: string; includeChildren: boolean }): Promise<TopicSourceDto> {

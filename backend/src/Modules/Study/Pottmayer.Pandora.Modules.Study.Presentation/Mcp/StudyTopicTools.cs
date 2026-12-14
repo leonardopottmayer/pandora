@@ -7,6 +7,8 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.DeleteTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.RemoveTopicSource;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateSettings;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.SuggestTopics;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.WriteStarterPage;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
@@ -46,18 +48,35 @@ public sealed class StudyTopicTools(ISender sender, IUserContextAccessor<UserDat
         string name, string? description = null, string? icon = null, string? color = null,
         [Description("New cards a day; default from the settings (10).")] int? newCardsPerDay = null,
         [Description("Reviews a day; default from the settings (100).")] int? reviewsPerDay = null,
-        string? schedulerKey = null, CancellationToken ct = default) =>
+        string? schedulerKey = null,
+        [Description("The topic it goes under, from study_list_topics; omit for a top-level topic.")] Guid? parentId = null,
+        CancellationToken ct = default) =>
         (await sender.Send(new CreateTopicCommand(new CreateTopicInput(
-            UserId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
+            UserId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey, parentId)), ct)).Unwrap();
 
     [McpServerTool(Name = "study_update_topic", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Replaces a topic's settings. A different scheduler key rebuilds every card's schedule from its review log.")]
+    [Description("Replaces a topic's settings, its place in the tree included (omitting parentId moves it to the top). A different scheduler key rebuilds every card's schedule from its review log.")]
     [RequiresPermission(StudyPermissions.Topics.Update)]
     public async Task<TopicDto> UpdateAsync(
         Guid topicId, string name, int newCardsPerDay, int reviewsPerDay, string schedulerKey,
-        string? description = null, string? icon = null, string? color = null, CancellationToken ct = default) =>
+        string? description = null, string? icon = null, string? color = null, Guid? parentId = null, CancellationToken ct = default) =>
         (await sender.Send(new UpdateTopicCommand(new UpdateTopicInput(
-            UserId, topicId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
+            UserId, topicId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey, parentId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_suggest_topics", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Asks the Assistant for 3 to 5 topics to study next, from the user's topic tree and progress. Creates nothing: show them, and create the ones the user picks with study_create_topic.")]
+    [RequiresPermission(StudyPermissions.Topics.Create)]
+    public async Task<IReadOnlyList<TopicSuggestionDto>> SuggestAsync(
+        [Description("Suggest subtopics of this topic; omit to suggest from the whole tree.")] Guid? parentId = null, CancellationToken ct = default) =>
+        (await sender.Send(new SuggestTopicsCommand(new SuggestTopicsInput(UserId, parentId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_write_starter_page", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Has the Assistant write a first draft page for a topic, creates it in Notes and adds it to the topic's sources. The user corrects it in Notes afterwards.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<TopicSourceDto> WriteStarterPageAsync(
+        Guid topicId, [Description("The Notes folder for the page (notes_list_folders); omit for the default space.")] Guid? folderId = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new WriteStarterPageCommand(new WriteStarterPageInput(UserId, topicId, folderId)), ct)).Unwrap();
 
     [McpServerTool(Name = "study_get_settings", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("The user's Study settings: the daily reminder (on/off and local time) and the daily limits a new topic starts with.")]

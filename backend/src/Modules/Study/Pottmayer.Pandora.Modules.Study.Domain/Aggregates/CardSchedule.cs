@@ -15,6 +15,11 @@ public sealed class CardSchedule
     public int Lapses { get; private set; }
     public DateTimeOffset? LastReviewedAt { get; private set; }
 
+    /// <summary>How long an interval has to be for the card to count as known (Anki's "mature"), for any method.</summary>
+    public static readonly TimeSpan MatureInterval = TimeSpan.FromDays(21);
+
+    public bool IsMature => Reps > 0 && LastReviewedAt is { } last && DueAt - last >= MatureInterval;
+
     private CardSchedule() { }
 
     public static CardSchedule Create(Guid cardId, Guid userId, string schedulerKey, ScheduleProgress progress)

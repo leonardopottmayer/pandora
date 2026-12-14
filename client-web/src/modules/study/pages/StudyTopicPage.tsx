@@ -16,6 +16,7 @@ import { TopicFormModal } from '../components/TopicFormModal'
 import { CardFormModal } from '../components/CardFormModal'
 import { SourceFormModal } from '../components/SourceFormModal'
 import { GenerateCardsModal } from '../components/GenerateCardsModal'
+import { TopicSuggestionsModal } from '../components/TopicSuggestionsModal'
 
 export function StudyTopicPage() {
   const { id = '' } = useParams()
@@ -31,6 +32,7 @@ export function StudyTopicPage() {
   const [cardModal, setCardModal] = useState<{ card: CardDto | null } | null>(null)
   const [addingSource, setAddingSource] = useState(false)
   const [generating, setGenerating] = useState<{ pageIds?: string[] } | null>(null)
+  const [suggesting, setSuggesting] = useState(false)
   const setArchived = useSetTopicArchived()
   const deleteTopic = useDeleteTopic()
   const setStatus = useSetCardStatus()
@@ -161,6 +163,7 @@ export function StudyTopicPage() {
             trigger={['click']}
             menu={{ items: [
               { key: 'edit', label: t('common.edit'), onClick: () => setEditingTopic(true) },
+              { key: 'suggest', label: t('study.trails.suggestSub'), onClick: () => setSuggesting(true) },
               {
                 key: 'archive', label: t(topic.archivedAt ? 'study.topics.unarchive' : 'study.topics.archive'),
                 onClick: () => run(() => setArchived.mutateAsync({ id, archived: !topic.archivedAt }), 'study.topics.saved'),
@@ -264,6 +267,11 @@ export function StudyTopicPage() {
 
       <TopicFormModal open={editingTopic} topic={topic} onClose={() => setEditingTopic(false)} />
       <CardFormModal open={!!cardModal} topicId={id} card={cardModal?.card} pages={pages} onClose={() => setCardModal(null)} />
+      {suggesting && <TopicSuggestionsModal
+        parent={topic}
+        onClose={() => setSuggesting(false)}
+        onCreated={(created) => { setSuggesting(false); navigate(`/study/topics/${created.id}`) }}
+      />}
       <SourceFormModal open={addingSource} topicId={id} onClose={() => setAddingSource(false)} />
       {generating && (
         <GenerateCardsModal

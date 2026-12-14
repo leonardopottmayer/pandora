@@ -3,10 +3,16 @@ using System.Text.Json.Nodes;
 namespace Pottmayer.Pandora.Modules.Study.Presentation.Requests;
 
 public sealed record CreateTopicRequest(
-    string Name, string? Description, string? Icon, string? Color, int? NewCardsPerDay, int? ReviewsPerDay, string? SchedulerKey);
+    string Name, string? Description, string? Icon, string? Color, int? NewCardsPerDay, int? ReviewsPerDay, string? SchedulerKey,
+    Guid? ParentId = null);
 
 public sealed record UpdateTopicRequest(
-    string Name, string? Description, string? Icon, string? Color, int NewCardsPerDay, int ReviewsPerDay, string SchedulerKey);
+    string Name, string? Description, string? Icon, string? Color, int NewCardsPerDay, int ReviewsPerDay, string SchedulerKey,
+    Guid? ParentId = null);
+
+public sealed record SuggestTopicsRequest(Guid? ParentId);
+
+public sealed record WriteStarterPageRequest(Guid? FolderId);
 
 public sealed record AddTopicSourceRequest(string Kind, Guid NotesId, bool IncludeChildren);
 

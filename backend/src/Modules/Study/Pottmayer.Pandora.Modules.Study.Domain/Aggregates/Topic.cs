@@ -13,6 +13,8 @@ public sealed class Topic : AggregateRoot<Guid>
     public const int DefaultReviewsPerDay = 100;
 
     public Guid UserId { get; private set; }
+    /// <summary>The topic this one belongs to in the user's tree; null at the top.</summary>
+    public Guid? ParentId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public string? Icon { get; private set; }
@@ -64,6 +66,28 @@ public sealed class Topic : AggregateRoot<Guid>
         SchedulerKey = schedulerKey;
         SchedulerParams = schedulerParams;
         UpdatedAt = time.GetUtcNow();
+    }
+
+    /// <summary>The caller checks the parent with <see cref="CanMoveUnder"/>.</summary>
+    public void MoveTo(Guid? parentId, TimeProvider time)
+    {
+        ParentId = parentId;
+        UpdatedAt = time.GetUtcNow();
+    }
+
+    /// <summary>
+    /// Whether a topic (null: one not created yet) can sit under <paramref name="parentId"/>: the parent is one of
+    /// the user's <paramref name="topics"/>, and neither the topic itself nor one of its descendants.
+    /// </summary>
+    public static bool CanMoveUnder(IReadOnlyCollection<Topic> topics, Guid? topicId, Guid? parentId)
+    {
+        if (parentId is null) return true;
+        var parentOf = topics.ToDictionary(t => t.Id, t => t.ParentId);
+        if (!parentOf.ContainsKey(parentId.Value)) return false;
+        // Walk up from the parent: meeting the topic means the parent is the topic or below it.
+        for (Guid? cursor = parentId; cursor is { } id; cursor = parentOf.GetValueOrDefault(id))
+            if (id == topicId) return false;
+        return true;
     }
 
     public void SetArchived(bool archived, TimeProvider time)

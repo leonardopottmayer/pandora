@@ -17,6 +17,8 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UndoReview;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateSettings;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.SuggestTopics;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.WriteStarterPage;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.CheckAnswer;
@@ -81,13 +83,23 @@ public sealed class StudyController(
     [ProducesEnvelope<TopicDto>]
     public async Task<IActionResult> CreateTopicAsync(CreateTopicRequest r, CancellationToken ct)
         => (await sender.Send(new CreateTopicCommand(new CreateTopicInput(
-            UserId, r.Name, r.Description, r.Icon, r.Color, r.NewCardsPerDay, r.ReviewsPerDay, r.SchedulerKey)), ct)).ToActionResult(errorMapper);
+            UserId, r.Name, r.Description, r.Icon, r.Color, r.NewCardsPerDay, r.ReviewsPerDay, r.SchedulerKey, r.ParentId)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("topics/{id:guid}")]
     [ProducesEnvelope<TopicDto>]
     public async Task<IActionResult> UpdateTopicAsync(Guid id, UpdateTopicRequest r, CancellationToken ct)
         => (await sender.Send(new UpdateTopicCommand(new UpdateTopicInput(
-            UserId, id, r.Name, r.Description, r.Icon, r.Color, r.NewCardsPerDay, r.ReviewsPerDay, r.SchedulerKey)), ct)).ToActionResult(errorMapper);
+            UserId, id, r.Name, r.Description, r.Icon, r.Color, r.NewCardsPerDay, r.ReviewsPerDay, r.SchedulerKey, r.ParentId)), ct)).ToActionResult(errorMapper);
+
+    [HttpPost("topics/suggestions")]
+    [ProducesEnvelope<IReadOnlyList<TopicSuggestionDto>>]
+    public async Task<IActionResult> SuggestTopicsAsync(SuggestTopicsRequest r, CancellationToken ct)
+        => (await sender.Send(new SuggestTopicsCommand(new SuggestTopicsInput(UserId, r.ParentId)), ct)).ToActionResult(errorMapper);
+
+    [HttpPost("topics/{id:guid}/starter-page")]
+    [ProducesEnvelope<TopicSourceDto>]
+    public async Task<IActionResult> WriteStarterPageAsync(Guid id, WriteStarterPageRequest r, CancellationToken ct)
+        => (await sender.Send(new WriteStarterPageCommand(new WriteStarterPageInput(UserId, id, r.FolderId)), ct)).ToActionResult(errorMapper);
 
     [HttpPost("topics/{id:guid}/archive")]
     [ProducesEnvelope<TopicDto>]

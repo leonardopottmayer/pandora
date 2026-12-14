@@ -1991,7 +1991,28 @@
       "showArchived": "Show archived",
       "empty": "No topics yet.",
       "notFound": "Topic not found.",
-      "moreActions": "More actions for {{name}}"
+      "moreActions": "More actions for {{name}}",
+      "parent": "Parent topic",
+      "noParent": "None (top-level topic)"
+    },
+    "trails": {
+      "suggest": "Suggest topics",
+      "suggestSub": "Suggest subtopics",
+      "title": "What to study next",
+      "titleFor": "What to study in {{name}}",
+      "thinking": "Thinking about next steps...",
+      "again": "Other suggestions",
+      "error": "Could not suggest topics.",
+      "create": "Create topic",
+      "withPage": "Create a starter page in Notes (a draft written by the AI)",
+      "folder": "Notes folder",
+      "defaultSpace": "Default Notes space",
+      "pageHelp": "The page becomes a source of the topic; review and complete it in Notes.",
+      "createdWithPage": "Topic and starter page created.",
+      "pageError": "The topic was created, but the starter page was not.",
+      "mastery": "Mastery",
+      "toStudy": "To study",
+      "masteryHelp": "{{mastered}} of {{cards}} cards mastered (interval of 21 days or more)"
     },
     "cards": {
       "new": "New card",

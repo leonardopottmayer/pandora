@@ -61,3 +61,12 @@ topic → **sources** (Notes folders or pages it studies) and **cards** → **re
 user's time zone) and the limits a topic created without its own starts with. The reminder says how many
 cards today's session has, once a day, through the user's channels (category `study.reminder` in
 `channels_list_preferences`); on a day with nothing to review it does not go out.
+
+## The topic tree and what to study next
+
+Topics form a tree: `parentId` in `study_create_topic` / `study_update_topic` (omitting it in an update
+moves the topic to the top). `study_list_topics` gives each topic's `parentId` and `mastered` (cards whose
+interval reached 21 days); a topic with no cards is a gap still to study. When the user asks what to study
+next, call `study_suggest_topics` (with `parentId` for subtopics of one topic), show the suggestions and
+create only what the user picks; `study_write_starter_page` then drafts a first page in Notes for it and
+adds it to the topic's sources.

@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** E4 built (E3 committed). Started 2026-12-13.
+> **Status:** E5 built (E4 committed). Started 2026-12-13.
 
 ## Goal
 
@@ -31,7 +31,7 @@ written answers.
 | E2 | AI card generation from pages, drafts, changed pages | built |
 | E3 | AI grading of written answers, source excerpt on a miss | built |
 | E4 | Daily reminder through Channels, settings | built |
-| E5 | Topic tree and trails, suggested next topics | planned |
+| E5 | Topic tree and trails, suggested next topics | built |
 
 ## Notes from E1
 
@@ -72,6 +72,19 @@ written answers.
 - Study got its own outbox table and relay, and an `Infrastructure` project for the sweep, like Goals.
 - The settings screen saves each change at once, one save after another, so quick changes reach the
   server in order.
+
+## Notes from E5
+
+- A topic's status is computed from its cards, not set by the user: no cards means "to study" (a gap),
+  otherwise mastery is the share of cards with an interval of 21 days or more (decision).
+- Suggestions start from a topic (its subtopics) or from the whole tree (decision); they create nothing.
+- Accepting a suggestion creates the topic under its parent and, with a box ticked by default, a starter
+  page written by the AI in the folder picked, which becomes the topic's source (decision).
+- The tree lives on the Topics screen and the topic form has a parent picker; no separate "Trails" screen
+  (decision).
+- Notes reads only line starts as markdown, so the starter page instruction asks for headings and lists
+  and no inline marks (found in the browser: `**` showed as text).
+- The topic form now starts from the settings' default limits; in E4 it still filled 10 and 100 itself.
 
 ## Outcome
 
