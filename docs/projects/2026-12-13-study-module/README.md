@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** E1 built (browser check pending). Started 2026-12-13.
+> **Status:** E2 built (browser check pending). Started 2026-12-13.
 
 ## Goal
 
@@ -28,7 +28,7 @@ written answers.
 | Step | What | State |
 |---|---|---|
 | E1 | Topics, sources, manual cards, FSRS, Today and the review session, MCP | built |
-| E2 | AI card generation from pages, drafts, changed pages | planned |
+| E2 | AI card generation from pages, drafts, changed pages | built |
 | E3 | AI grading of written answers, source excerpt on a miss | planned |
 | E4 | Daily reminder through Channels, settings | planned |
 | E5 | Topic tree and trails, suggested next topics | planned |
@@ -39,6 +39,17 @@ written answers.
 - Short answer and explain use `exact` and `self` until the `ai` grader arrives in E3.
 - Switching a topic's method always replays the whole log; `stu006`/`stu007` (generation runs, page
   versions) wait for E2.
+
+## Notes from E2
+
+- Long pages are split at headings in Study (§7); Notes' page summary refuses pages over 32,000
+  characters rather than splitting them, so the spec's "as Notes does" was wrong and is fixed.
+- A page counts as seen only when cards are generated from it or the user marks it as seen (decision:
+  editing or reviewing a card of the page does not).
+- After generating, the screen opens the topic's drafts.
+- The changed-pages banner offers "generate from the changes" and "mark as seen"; opening the cards of a
+  single page waits for a page filter on the Cards tab.
+- `stu007_settings` waits for E4, which is the first step that needs it.
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
-  AnswerDto, CardDto, CardKind, CardRequest, CardStatus, CatalogDto, CheckAnswerDto, Rating, TodayDto, TopicDto, TopicRequest,
+  AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CatalogDto, CheckAnswerDto, Rating, TodayDto, TopicDto, TopicRequest,
   TopicSourceDto,
 } from '../models'
 
@@ -79,4 +79,21 @@ export async function answerCard(
 
 export async function undoReview(reviewId: string): Promise<CardDto> {
   return (await apiClient.post<CardDto>(`${BASE}/reviews/${reviewId}/undo`)).data
+}
+
+/** Drafts cards from one source page with the user's Assistant. */
+export async function generateCards(topicId: string, body: { pageId: string; kinds: CardKind[]; perPage: number }): Promise<GenerateCardsDto> {
+  return (await apiClient.post<GenerateCardsDto>(`${BASE}/topics/${topicId}/generate`, body)).data
+}
+
+export async function acceptDrafts(topicId: string, cardIds: string[]): Promise<CardDto[]> {
+  return (await apiClient.post<CardDto[]>(`${BASE}/topics/${topicId}/drafts/accept`, { cardIds })).data
+}
+
+export async function discardDrafts(topicId: string, cardIds: string[]): Promise<number> {
+  return (await apiClient.post<number>(`${BASE}/topics/${topicId}/drafts/discard`, { cardIds })).data
+}
+
+export async function markPagesSeen(topicId: string, pageIds: string[]): Promise<number> {
+  return (await apiClient.post<number>(`${BASE}/topics/${topicId}/pages/seen`, { pageIds })).data
 }

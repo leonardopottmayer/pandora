@@ -12,7 +12,7 @@ The module mirrors the other modules, split into layered projects under `backend
 Pottmayer.Pandora.Modules.Notes.
   Abstractions      → NotesModule, NotesFeatures, NotesPermissions, and the ports other modules call:
                       INoteImporter (Communications' "save to Notes"), INoteCapture (Telegram /nota),
-                      INoteStudySource (Study reads a folder's or page's pages)
+                      INoteStudySource (Study reads a folder's or page's pages, and a page's text)
   Application       → Commands, Queries, Dtos, Services, Assistant tools, DI
   Contracts         → empty: the module publishes no integration events
   Domain            → Aggregates, ValueObjects, Errors, Ports (Repositories)
@@ -89,7 +89,7 @@ its database backend writes `nte003_file_blob`. AI calls go through `ITextComple
 | `TagFilter` | "Which pages carry all of these tags?" — one rule for the sidebar, search and graph. |
 | `PageTagReader` | The page's tags for handlers that did not touch the document. |
 | `NoteImporter`, `NoteCaptureService` | The `INoteImporter` and `INoteCapture` ports. |
-| `NoteStudySourceService` | The `INoteStudySource` port: sends `ReadStudySourceQuery` (needs `notes.pages.read`), which walks the user's tree for a folder or page, with or without children, leaving archived pages out. |
+| `NoteStudySourceService` | The `INoteStudySource` port: sends `ReadStudySourceQuery` (needs `notes.pages.read`), which walks the user's tree for a folder or page, with or without children, leaving archived pages out; and `ReadStudyPageTextQuery` (same permission), a page's readable text block by block with the block ids (`PageContent.ReadableBlocks`). |
 | `NoteAnswerParser` | Validates the model's answer for ask your notes. |
 
 ### Versions without a call in every handler

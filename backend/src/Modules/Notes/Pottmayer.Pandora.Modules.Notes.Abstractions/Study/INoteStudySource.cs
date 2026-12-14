@@ -10,6 +10,9 @@ namespace Pottmayer.Pandora.Modules.Notes.Abstractions.Study;
 public interface INoteStudySource
 {
     Task<Result<NoteStudySource>> ReadAsync(Guid userId, NoteStudySourceRef source, CancellationToken ct = default);
+
+    /// <summary>A page's readable text, block by block, for generating cards from it.</summary>
+    Task<Result<NoteStudyPageText>> ReadPageTextAsync(Guid userId, Guid pageId, CancellationToken ct = default);
 }
 
 public enum NoteStudySourceKind { Folder, Page }
@@ -22,3 +25,9 @@ public sealed record NoteStudySource(string Name, IReadOnlyList<NoteStudyPage> P
 
 /// <param name="Version">The page's history number: it grows on every saved change.</param>
 public sealed record NoteStudyPage(Guid PageId, string Title, long Version, DateTimeOffset? UpdatedAt);
+
+/// <param name="Blocks">In document order; a heading's text starts with one to three <c>#</c>.</param>
+public sealed record NoteStudyPageText(Guid PageId, string Title, long Version, IReadOnlyList<NoteStudyBlock> Blocks);
+
+/// <param name="Id">The block id inside the page, as the editor gives it.</param>
+public sealed record NoteStudyBlock(string Id, string Text);

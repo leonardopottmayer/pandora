@@ -2,19 +2,20 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
-import { App, Button, Dropdown, Result, Skeleton, Space, Table, Tabs, Tag, Typography, theme } from 'antd'
+import { Alert, App, Button, Dropdown, Result, Skeleton, Space, Table, Tabs, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { EllipsisOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons'
+import { EllipsisOutlined, PlayCircleOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import {
-  useDeleteCard, useDeleteTopic, useRemoveSource, useSetCardStatus, useSetTopicArchived, useStudyTopics, useTopicCards, useTopicSources,
+  useDeleteCard, useDeleteTopic, useMarkPagesSeen, useRemoveSource, useSetCardStatus, useSetTopicArchived, useStudyTopics, useTopicCards, useTopicSources,
 } from '../hooks/useStudy'
-import { cardTitle } from '../lib/cards'
+import { cardTitle, sourcePages } from '../lib/cards'
 import type { CardDto, TopicSourceDto } from '../models'
 import { TopicFormModal } from '../components/TopicFormModal'
 import { CardFormModal } from '../components/CardFormModal'
 import { SourceFormModal } from '../components/SourceFormModal'
+import { GenerateCardsModal } from '../components/GenerateCardsModal'
 
 export function StudyTopicPage() {
   const { id = '' } = useParams()
@@ -29,16 +30,21 @@ export function StudyTopicPage() {
   const [editingTopic, setEditingTopic] = useState(false)
   const [cardModal, setCardModal] = useState<{ card: CardDto | null } | null>(null)
   const [addingSource, setAddingSource] = useState(false)
+  const [generating, setGenerating] = useState<{ pageIds?: string[] } | null>(null)
   const setArchived = useSetTopicArchived()
   const deleteTopic = useDeleteTopic()
   const setStatus = useSetCardStatus()
   const deleteCard = useDeleteCard()
   const removeSource = useRemoveSource()
+  const markSeen = useMarkPagesSeen()
 
   if (topics.isLoading) return <Skeleton active />
   if (!topic) return <Result status="404" title={t('study.topics.notFound')} extra={<Link to="/study/topics">{t('nav.studyTopics')}</Link>} />
 
-  const pages = (sources.data ?? []).flatMap((s) => s.pages)
+  const pages = sourcePages(sources.data)
+  const changed = pages.filter((p) => p.changed)
+  const drafts = (cards.data ?? []).filter((c) => c.status === 'draft').length
+  const listed = (cards.data ?? []).filter((c) => c.status !== 'draft')
 
   const run = async (action: () => Promise<unknown>, success: string) => {
     try {
@@ -122,6 +128,7 @@ export function StudyTopicPage() {
             {t(`study.sources.${source.kind}`)}
             {source.includeChildren && ` · ${t(source.kind === 'folder' ? 'study.sources.withSubfolders' : 'study.sources.withSubpages')}`}
             {source.available && ` · ${t('study.sources.pages', { count: source.pages.length })}`}
+            {source.pages.some((p) => p.changed) && ` · ${t('study.sources.changedPages', { count: source.pages.filter((p) => p.changed).length })}`}
           </Typography.Text>
         </div>
       ),
@@ -172,22 +179,55 @@ export function StudyTopicPage() {
           <Button icon={<PlayCircleOutlined />} disabled={!topic.due && !topic.new} onClick={() => navigate(`/study/review?topicId=${id}`)}>
             {t('study.today.review')}
           </Button>
+          <Button icon={<ThunderboltOutlined />} disabled={!pages.length} onClick={() => setGenerating({})}>{t('study.generate.open')}</Button>
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setCardModal({ card: null })}>{t('study.cards.new')}</Button>
         </Space>
       </div>
+
+      {changed.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          title={t('study.changed.title', { count: changed.length })}
+          description={
+            <div className="flex flex-col gap-2">
+              <span>{changed.map((p) => p.title || t('study.sources.untitled')).join(', ')}</span>
+              <Space wrap>
+                <Button size="small" type="primary" onClick={() => setGenerating({ pageIds: changed.map((p) => p.pageId) })}>
+                  {t('study.changed.generate')}
+                </Button>
+                <Button size="small" onClick={() => run(() => markSeen.mutateAsync({ topicId: id, pageIds: changed.map((p) => p.pageId) }), 'study.changed.marked')}>
+                  {t('study.changed.markSeen')}
+                </Button>
+              </Space>
+            </div>
+          }
+        />
+      )}
+
+      {drafts > 0 && (
+        <Alert
+          type="info"
+          showIcon
+          title={t('study.drafts.waiting', { count: drafts })}
+          description={
+            <Button size="small" type="primary" onClick={() => navigate(`/study/topics/${id}/drafts`)}>{t('study.drafts.review')}</Button>
+          }
+        />
+      )}
 
       <Tabs
         items={[
           {
             key: 'cards',
-            label: `${t('study.topics.cards')} (${cards.data?.length ?? 0})`,
+            label: `${t('study.topics.cards')} (${listed.length})`,
             children: (
               <div className="overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
                 <Table
                   rowKey="id"
                   tableLayout="fixed"
                   loading={cards.isLoading}
-                  dataSource={cards.data}
+                  dataSource={listed}
                   columns={cardColumns}
                   pagination={false}
                   onRow={(card) => ({ onClick: () => setCardModal({ card }), className: 'cursor-pointer' })}
@@ -225,6 +265,15 @@ export function StudyTopicPage() {
       <TopicFormModal open={editingTopic} topic={topic} onClose={() => setEditingTopic(false)} />
       <CardFormModal open={!!cardModal} topicId={id} card={cardModal?.card} pages={pages} onClose={() => setCardModal(null)} />
       <SourceFormModal open={addingSource} topicId={id} onClose={() => setAddingSource(false)} />
+      {generating && (
+        <GenerateCardsModal
+          topicId={id}
+          pages={pages}
+          initialPageIds={generating.pageIds}
+          onClose={() => setGenerating(null)}
+          onDone={() => navigate(`/study/topics/${id}/drafts`)}
+        />
+      )}
     </div>
   )
 }

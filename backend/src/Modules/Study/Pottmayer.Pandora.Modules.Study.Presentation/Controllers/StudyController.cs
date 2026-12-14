@@ -1,12 +1,16 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.AcceptDrafts;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.AddTopicSource;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.AnswerCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.CreateCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.CreateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.DeleteCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.DeleteTopic;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.DiscardDrafts;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.GenerateCards;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.MarkPagesSeen;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.RemoveTopicSource;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.SetCardStatus;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
@@ -111,6 +115,29 @@ public sealed class StudyController(
     public async Task<IActionResult> CreateCardAsync(Guid id, CreateCardRequest r, CancellationToken ct)
         => (await sender.Send(new CreateCardCommand(new CreateCardInput(UserId, id, r.Kind, r.Content, r.GraderKey, r.SourcePageId)), ct))
             .ToActionResult(errorMapper);
+
+    /// <summary>Drafts cards from one page of the topic's sources with the Assistant.</summary>
+    [HttpPost("topics/{id:guid}/generate")]
+    [ProducesEnvelope<GenerateCardsDto>]
+    public async Task<IActionResult> GenerateCardsAsync(Guid id, GenerateCardsRequest r, CancellationToken ct)
+        => (await sender.Send(new GenerateCardsCommand(new GenerateCardsInput(UserId, id, r.PageId, r.Kinds ?? [], r.PerPage)), ct))
+            .ToActionResult(errorMapper);
+
+    [HttpPost("topics/{id:guid}/drafts/accept")]
+    [ProducesEnvelope<IReadOnlyList<CardDto>>]
+    public async Task<IActionResult> AcceptDraftsAsync(Guid id, CardIdsRequest r, CancellationToken ct)
+        => (await sender.Send(new AcceptDraftsCommand(new AcceptDraftsInput(UserId, id, r.CardIds ?? [])), ct)).ToActionResult(errorMapper);
+
+    [HttpPost("topics/{id:guid}/drafts/discard")]
+    [ProducesEnvelope<int>]
+    public async Task<IActionResult> DiscardDraftsAsync(Guid id, CardIdsRequest r, CancellationToken ct)
+        => (await sender.Send(new DiscardDraftsCommand(new DiscardDraftsInput(UserId, id, r.CardIds ?? [])), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Source pages stop showing as changed until they change again.</summary>
+    [HttpPost("topics/{id:guid}/pages/seen")]
+    [ProducesEnvelope<int>]
+    public async Task<IActionResult> MarkPagesSeenAsync(Guid id, PageIdsRequest r, CancellationToken ct)
+        => (await sender.Send(new MarkPagesSeenCommand(new MarkPagesSeenInput(UserId, id, r.PageIds ?? [])), ct)).ToActionResult(errorMapper);
 
     [HttpPut("cards/{id:guid}")]
     [ProducesEnvelope<CardDto>]

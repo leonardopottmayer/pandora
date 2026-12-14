@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** E1 construída (falta conferir no navegador). Iniciado em 2026-12-13.
+> **Status:** E2 construída (falta conferir no navegador). Iniciado em 2026-12-13.
 
 ## Objetivo
 
@@ -31,7 +31,7 @@ propor cards e corrigir respostas escritas.
 | Etapa | O quê | Estado |
 |---|---|---|
 | E1 | Assuntos, fontes, cards manuais, FSRS, Hoje e a sessão de revisão, MCP | construída |
-| E2 | Geração de cards pela IA a partir das páginas, rascunhos, páginas alteradas | planejada |
+| E2 | Geração de cards pela IA a partir das páginas, rascunhos, páginas alteradas | construída |
 | E3 | Correção de respostas escritas pela IA, trecho da fonte ao errar | planejada |
 | E4 | Lembrete diário pelo Channels, configurações | planejada |
 | E5 | Árvore de assuntos e trilhas, próximos assuntos sugeridos | planejada |
@@ -42,6 +42,18 @@ propor cards e corrigir respostas escritas.
 - Resposta curta e explicar usam `exact` e `self` até o corretor `ai` chegar na E3.
 - Trocar o método de um tópico sempre reprocessa o histórico inteiro; `stu006`/`stu007` (gerações e
   versões de página) ficam para a E2.
+
+## Notas da E2
+
+- Páginas longas são divididas nos títulos pelo Estudos (§7); o resumo de página do Notes recusa páginas
+  com mais de 32.000 caracteres em vez de dividir, então o "como o Notes faz" da spec estava errado e foi
+  corrigido.
+- Uma página só conta como vista quando se gera cards dela ou quando o usuário marca como vista (decisão:
+  editar ou revisar um card da página não conta).
+- Depois de gerar, a tela abre os rascunhos do tópico.
+- A faixa de páginas alteradas oferece "gerar do que mudou" e "marcar como vistas"; abrir os cards de uma
+  página só espera um filtro por página na aba Cards.
+- `stu007_settings` fica para a E4, que é a primeira etapa que precisa dela.
 
 ## Resultado
 

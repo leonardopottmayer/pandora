@@ -19,7 +19,9 @@ public sealed record TopicDto(
 public sealed record TopicSourceDto(
     Guid Id, string Kind, Guid NotesId, bool IncludeChildren, bool Available, string? Name, IReadOnlyList<SourcePageDto> Pages);
 
-public sealed record SourcePageDto(Guid PageId, string Title);
+/// <param name="VersionSeen">The version cards were last generated from or that was marked as seen; null when never.</param>
+/// <param name="Changed">The page changed since then.</param>
+public sealed record SourcePageDto(Guid PageId, string Title, long Version, long? VersionSeen, bool Changed);
 
 /// <param name="Grader">The grader in effect: the card's own or its kind's default.</param>
 public sealed record CardDto(
@@ -52,3 +54,9 @@ public sealed record AnswerDto(Guid ReviewId, DateTimeOffset DueAt, int Reps, in
 public sealed record CatalogDto(IReadOnlyList<string> Schedulers, IReadOnlyList<CatalogKindDto> Kinds, IReadOnlyList<string> Graders);
 
 public sealed record CatalogKindDto(string Key, string DefaultGrader);
+
+/// <param name="Drafts">The new drafts, waiting to be accepted.</param>
+/// <param name="Invalid">Cards the assistant wrote that did not fit their kind and were dropped.</param>
+/// <param name="Repeated">Cards dropped because the topic already asks the same question.</param>
+/// <param name="Parts">How many pieces the page was read in (pages over 32,000 characters are split at headings).</param>
+public sealed record GenerateCardsDto(IReadOnlyList<CardDto> Drafts, int Invalid, int Repeated, int Parts);

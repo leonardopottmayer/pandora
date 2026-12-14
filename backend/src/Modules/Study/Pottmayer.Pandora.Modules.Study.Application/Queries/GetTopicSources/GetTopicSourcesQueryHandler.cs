@@ -16,15 +16,20 @@ public sealed class GetTopicSourcesQueryHandler(IUnitOfWorkFactory factory, Sour
     protected override async Task<Result<IReadOnlyList<TopicSourceDto>>> HandleAsync(GetTopicSourcesQuery request, CancellationToken ct)
     {
         var input = request.Input;
-        var sources = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>
+        var found = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>
             await ctx.AcquireRepository<ITopicRepository>().FindForUserAsync(input.TopicId, input.UserId, token) is null
                 ? null
-                : await ctx.AcquireRepository<ITopicSourceRepository>().ListForTopicAsync(input.TopicId, token),
+                : new
+                {
+                    Sources = await ctx.AcquireRepository<ITopicSourceRepository>().ListForTopicAsync(input.TopicId, token),
+                    Seen = (await ctx.AcquireRepository<ISourcePageRepository>().ListForTopicAsync(input.TopicId, token))
+                        .ToDictionary(p => p.PageId, p => p.VersionSeen),
+                },
             cancellationToken: ct);
-        if (sources is null) return Fail([StudyErrors.TopicNotFound]);
+        if (found is null) return Fail([StudyErrors.TopicNotFound]);
 
-        var dtos = new List<TopicSourceDto>(sources.Count);
-        foreach (var source in sources) dtos.Add(await reader.DescribeAsync(input.UserId, source, ct));
+        var dtos = new List<TopicSourceDto>(found.Sources.Count);
+        foreach (var source in found.Sources) dtos.Add(await reader.DescribeAsync(input.UserId, source, found.Seen, ct));
         return Ok(dtos);
     }
 }

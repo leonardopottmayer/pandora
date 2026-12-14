@@ -2008,6 +2008,7 @@
       "suspend": "Suspend",
       "activate": "Resume",
       "status": {
+        "draft": "Draft",
         "suspended": "Suspended",
         "archived": "Archived"
       },
@@ -2027,6 +2028,10 @@
       "withSubpages": "with sub-pages",
       "pages_one": "{{count}} page",
       "pages_other": "{{count}} pages",
+      "changed": "changed",
+      "neverGenerated": "no cards generated",
+      "changedPages_one": "{{count}} page changed",
+      "changedPages_other": "{{count}} pages changed",
       "source": "Source",
       "untitled": "Untitled",
       "unavailable": "Unavailable",
@@ -2037,6 +2042,51 @@
       "saveError": "Couldn't add the source.",
       "empty": "No sources yet.",
       "moreActions": "More actions for {{name}}"
+    },
+    "generate": {
+      "open": "Generate cards",
+      "title": "Generate cards with AI",
+      "help": "The assistant reads each page and proposes cards. They arrive as drafts: you accept, edit or discard them before they enter the reviews.",
+      "pages": "Pages",
+      "noPages": "The topic's sources have no pages yet.",
+      "kinds": "Card kinds",
+      "all": "Select all",
+      "none": "Select none",
+      "perPage": "Cards per page (approx.)",
+      "run_one": "Generate from {{count}} page",
+      "run_other": "Generate from {{count}} pages",
+      "reading": "Page {{n}} of {{total}}: {{page}}",
+      "pageFailed": "Failed on \"{{page}}\": {{error}} Drafts already made were kept.",
+      "done_one": "{{count}} draft created ({{invalid}} invalid, {{repeated}} repeated dropped).",
+      "done_other": "{{count}} drafts created ({{invalid}} invalid, {{repeated}} repeated dropped)."
+    },
+    "changed": {
+      "title_one": "{{count}} page changed since cards were last generated",
+      "title_other": "{{count}} pages changed since cards were last generated",
+      "generate": "Generate cards from the changes",
+      "markSeen": "Mark as seen",
+      "marked": "Pages marked as seen."
+    },
+    "drafts": {
+      "title": "Drafts",
+      "help": "Cards the AI proposed. Only accepted ones enter the reviews.",
+      "waiting_one": "{{count}} draft waiting for review",
+      "waiting_other": "{{count}} drafts waiting for review",
+      "review": "Review drafts",
+      "accept": "Accept",
+      "discard": "Discard",
+      "acceptAll": "Accept all",
+      "discardAll": "Discard all",
+      "acceptSelected": "Accept ({{count}})",
+      "discardSelected": "Discard ({{count}})",
+      "discardConfirm_one": "Discard {{count}} draft?",
+      "discardConfirm_other": "Discard {{count}} drafts?",
+      "accepted_one": "{{count}} card accepted.",
+      "accepted_other": "{{count}} cards accepted.",
+      "discarded_one": "{{count}} draft discarded.",
+      "discarded_other": "{{count}} drafts discarded.",
+      "empty": "No drafts.",
+      "backToTopic": "Back to the topic"
     }
   },
   "finances": {

@@ -37,3 +37,12 @@ export const useUpdateCard = () => useStudyMutation(({ id, body }: { id: string;
 export const useSetCardStatus = () =>
   useStudyMutation(({ id, status }: { id: string; status: CardStatus }) => service.setCardStatus(id, status))
 export const useDeleteCard = () => useStudyMutation((id: string) => service.deleteCard(id))
+export const useGenerateCards = () =>
+  useStudyMutation(({ topicId, body }: { topicId: string; body: Parameters<typeof service.generateCards>[1] }) =>
+    service.generateCards(topicId, body))
+export const useAcceptDrafts = () =>
+  useStudyMutation(({ topicId, cardIds }: { topicId: string; cardIds: string[] }) => service.acceptDrafts(topicId, cardIds))
+export const useDiscardDrafts = () =>
+  useStudyMutation(({ topicId, cardIds }: { topicId: string; cardIds: string[] }) => service.discardDrafts(topicId, cardIds))
+export const useMarkPagesSeen = () =>
+  useStudyMutation(({ topicId, pageIds }: { topicId: string; pageIds: string[] }) => service.markPagesSeen(topicId, pageIds))

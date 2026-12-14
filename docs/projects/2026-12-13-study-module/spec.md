@@ -175,8 +175,10 @@ public sealed record NoteStudySource(string Name, IReadOnlyList<NoteStudyPage> P
 public sealed record NoteStudyPage(Guid PageId, string Title, long Version, DateTimeOffset? UpdatedAt);
 ```
 
-> **As built in E1:** one read call instead of `ListPagesAsync`; archived pages are left out. Reading a
-> page's text (`GetPageTextAsync`, blocks as text) comes with E2, which is the first step that needs it.
+> **As built in E1:** one read call instead of `ListPagesAsync`; archived pages are left out.
+> **As built in E2:** `ReadPageTextAsync(userId, pageId)` returns `NoteStudyPageText(PageId, Title,
+> Version, Blocks)`, each block `NoteStudyBlock(Id, Text)` with the readable text Notes already derives
+> (a heading starts with `#`).
 
 - Reads respect the user's Notes permissions; without them the source shows as "unavailable", not an
   error (as Goals does with Finances).
@@ -220,8 +222,9 @@ All tables in schema `study`, with `user_id` on every row the user owns.
 
 1. On a topic, "Generate cards" picks pages from the sources (all changed pages by default), the kinds
    wanted and an approximate number per page (default 5).
-2. For each page, `GetPageTextAsync` gives the blocks; pages over 32,000 characters are split by
-   heading, as Notes does for summaries.
+2. For each page, `ReadPageTextAsync` gives the blocks; pages over 32,000 characters are split at
+   headings (a longer section between blocks), and the count is shared by length. Notes' summary refuses
+   such pages instead, so this split lives in Study.
 3. `ITextCompletion` gets an instruction to return a JSON list of cards of the requested kinds, each
    with the block ids it is based on, mixing simple and deeper questions.
 4. Each card is validated by its kind; invalid ones are dropped and counted. Cards whose question

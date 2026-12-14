@@ -19,7 +19,7 @@ public sealed class AddTopicSourceCommandHandler(IUnitOfWorkFactory factory, Sou
         if (input.Kind is not (TopicSource.Folder or TopicSource.Page)) return Fail([StudyErrors.SourceUnavailable]);
 
         var source = TopicSource.Create(input.TopicId, input.Kind == TopicSource.Folder, input.NotesId, input.IncludeChildren, timeProvider);
-        var described = await reader.DescribeAsync(input.UserId, source, ct);
+        var described = await reader.DescribeAsync(input.UserId, source, new Dictionary<Guid, long>(), ct);
         if (!described.Available) return Fail([StudyErrors.SourceUnavailable]);
 
         var saved = await factory.ExecuteAsync(StudyModule.DatabaseKey, async (ctx, token) =>

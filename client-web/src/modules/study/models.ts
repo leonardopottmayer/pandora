@@ -4,7 +4,8 @@ export const RATINGS: Rating[] = ['again', 'hard', 'good', 'easy']
 export type CardKind = 'basic' | 'multiple-choice' | 'short-answer' | 'explain'
 export const CARD_KINDS: CardKind[] = ['basic', 'multiple-choice', 'short-answer', 'explain']
 
-export type CardStatus = 'active' | 'suspended' | 'archived'
+/** A draft was proposed by the AI and waits to be accepted; it is never reviewed. */
+export type CardStatus = 'draft' | 'active' | 'suspended' | 'archived'
 
 export interface BasicContent { front: string; back: string }
 export interface MultipleChoiceContent { question: string; options: string[]; correct: number[]; explanation?: string }
@@ -31,7 +32,15 @@ export interface TopicDto {
   new: number
 }
 
-export interface SourcePageDto { pageId: string; title: string }
+export interface SourcePageDto {
+  pageId: string
+  title: string
+  version: number
+  /** The version cards were last generated from or that was marked as seen; null when never. */
+  versionSeen: number | null
+  /** Edited since then. */
+  changed: boolean
+}
 
 export interface TopicSourceDto {
   id: string
@@ -109,3 +118,12 @@ export interface TopicRequest {
 export interface CardRequest { content: CardContent; graderKey: string | null; sourcePageId: string | null }
 
 export interface CatalogDto { schedulers: string[]; kinds: { key: CardKind; defaultGrader: string }[]; graders: string[] }
+
+export interface GenerateCardsDto {
+  drafts: CardDto[]
+  /** Cards the AI wrote that did not fit their kind. */
+  invalid: number
+  /** Cards that repeated a question of the topic. */
+  repeated: number
+  parts: number
+}

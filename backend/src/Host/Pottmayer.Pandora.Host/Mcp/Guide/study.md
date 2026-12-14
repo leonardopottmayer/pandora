@@ -26,6 +26,18 @@ topic → **sources** (Notes folders or pages it studies) and **cards** → **re
 - A new card is due at once. `study_set_card_status`: `suspended` leaves the reviews for now,
   `archived` keeps it without ever showing it.
 
+## Generating cards from pages
+
+- `study_list_sources` gives each source's pages with `changed`: true when the page was edited after cards
+  were last generated from it or it was marked as seen.
+- `study_generate_cards` with a page id, the kinds and about how many cards: the user's Assistant writes
+  them as **drafts** (`status: draft`), which never enter the reviews. Show them to the user, then
+  `study_accept_drafts` the ones they keep and `study_discard_drafts` the rest. Edit a draft with
+  `study_update_card` before accepting it.
+- Generating marks the page as seen; `study_mark_pages_seen` does it without generating.
+- When you can read the page yourself (`notes_get_page`), you may write the cards with
+  `study_create_card` instead; they are active at once.
+
 ## Reviewing with the user
 
 1. `study_get_today`: the session in order. Each card has a `prompt` (never the answer), `kind` and

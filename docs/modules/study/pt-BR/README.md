@@ -3,8 +3,9 @@
 > Repetição espaçada sobre o Notes do usuário, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: E1 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
-> MCP). Geração de cards por IA, correção por IA, lembretes e trilhas vêm depois — veja o
+> **Status: E2 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
+> MCP; geração de cards por IA a partir das páginas, rascunhos, páginas alteradas). Correção por IA,
+> lembretes e trilhas vêm depois — veja o
 > [projeto](../../../projects/2026-12-13-study-module/README.pt-BR.md) e a [spec](../../../projects/2026-12-13-study-module/spec.md).
 
 Um **tópico** é algo que o usuário estuda ("Kafka"). As **fontes** dele são pastas ou páginas do Notes;
@@ -14,14 +15,17 @@ tópicos, e a **sessão de revisão** mostra um por vez.
 
 ## Resumo
 
-- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tabelas `stu001`–`stu005`.
+- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tabelas `stu001`–`stu006`.
 - **Frontend:** `client-web/src/modules/study` — Hoje (`/study`), sessão de revisão
   (`/study/review?topicId=`), tópicos (`/study/topics`) e um tópico com cards e fontes
-  (`/study/topics/:id`). O Ctrl K tem "Começar revisão".
+  (`/study/topics/:id`) e os rascunhos do tópico (`/study/topics/:id/drafts`). O Ctrl K tem "Começar revisão".
 - **Permissões:** `study.topics.*`, `study.cards.*`, `study.reviews.read|create`, sob a flag `study`.
   Membros recebem `study.*`.
-- **Fronteira com o Notes:** `INoteStudySource` em `Notes.Abstractions` (uma leitura: pasta ou página,
-  com ou sem filhos, como títulos e versões das páginas). O Estudos nunca lê tabelas do Notes.
+- **Fronteira com o Notes:** `INoteStudySource` em `Notes.Abstractions`: `ReadAsync` (pasta ou página,
+  com ou sem filhos, como títulos e versões das páginas) e `ReadPageTextAsync` (o texto da página, bloco
+  a bloco, com os ids dos blocos). O Estudos nunca lê tabelas do Notes.
+- **IA:** a geração passa pelo `ITextCompletion` (`Assistant.Abstractions`); precisa de um perfil do
+  Assistente ativo e de `assistant.commands.run`, como as ações de IA do Notes.
 
 ## Pontos de extensão
 
@@ -49,5 +53,22 @@ o padrão do tipo, senão `self`. Até existir o `ai`, resposta curta usa `exact
   reprocessamento ser exato.
 - Uma fonte cuja pasta ou página sumiu, foi arquivada ou não é do usuário aparece como
   **indisponível**; os cards continuam.
+
+### Geração de cards
+
+- Uma chamada por página, que precisa estar coberta por uma fonte do tópico. Os blocos vão para o
+  Assistente com os tipos pedidos, a quantidade aproximada e as perguntas que o tópico já tem; página com
+  mais de 32.000 caracteres é lida em partes cortadas nos títulos (seção maior é cortada entre blocos), e a
+  quantidade é dividida pelo tamanho.
+- A resposta precisa ser JSON. Campos nulos são removidos; cada card é validado pelo tipo e descartado se
+  for inválido, de um tipo não pedido ou repetir uma pergunta do tópico (rascunhos incluídos; sem
+  diferenciar maiúsculas, espaços e pontuação).
+- Os válidos viram **rascunhos** (`origin: ai`, sem agendamento): nunca entram na revisão e não recebem
+  status; são aceitos (viram ativos, novos para hoje) ou descartados (apagados), em lote e tudo-ou-nada.
+- Falha do provedor ou resposta ilegível não cria nada para aquela página. A tela vai página por página,
+  para na primeira falha e diz qual foi; os rascunhos das anteriores ficam.
+- Uma página da fonte **mudou** quando a versão atual é mais nova que a gravada em `stu006`. Gerar a
+  partir dela, ou "marcar como vista", grava a versão atual. Página da qual nunca se gerou não conta como
+  mudada.
 
 Tabelas, rotas da API e ferramentas MCP: veja o [README em inglês](../README.md#data).

@@ -48,4 +48,22 @@ public static class StudyErrors
 
     public static Error NotLastReview =>
         Error.Conflict("Study.NotLastReview", "Only the card's last review can be undone.");
+
+    public static Error NotADraft =>
+        Error.Conflict("Study.NotADraft", "Only a draft card can be accepted or discarded.");
+
+    public static Error DraftStatus =>
+        Error.Conflict("Study.DraftStatus", "A draft card is accepted or discarded, not given a status.");
+
+    public static Error InvalidGeneration =>
+        Error.Validation("Study.InvalidGeneration", "Pick at least one card kind and between 1 and 20 cards per page.");
+
+    public static Error PageNotInTopic =>
+        Error.Validation("Study.PageNotInTopic", "The page is not covered by any source of the topic.");
+
+    public static Error EmptyPage =>
+        Error.Validation("Study.EmptyPage", "The page has no text to make cards from.");
+
+    public static Error InvalidGeneratedCards =>
+        Error.Validation("Study.InvalidGeneratedCards", "The assistant did not return a list of cards. Try again.");
 }

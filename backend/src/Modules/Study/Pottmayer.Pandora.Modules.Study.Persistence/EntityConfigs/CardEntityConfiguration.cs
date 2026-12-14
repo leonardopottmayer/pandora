@@ -22,6 +22,7 @@ internal sealed class CardEntityConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(c => c.Status).HasColumnName("status").HasMaxLength(20).IsRequired();
         builder.Property(c => c.SourcePageId).HasColumnName("source_page_id");
         builder.Property(c => c.SourcePageVersion).HasColumnName("source_page_version");
+        builder.Property(c => c.SourceBlockIds).HasColumnName("source_block_ids").HasColumnType("jsonb");
         builder.Property(c => c.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(c => c.UpdatedAt).HasColumnName("updated_at").IsRequired();
     }

@@ -2008,6 +2008,7 @@
       "suspend": "Suspender",
       "activate": "Retomar",
       "status": {
+        "draft": "Rascunho",
         "suspended": "Suspenso",
         "archived": "Arquivado"
       },
@@ -2027,6 +2028,10 @@
       "withSubpages": "com subpáginas",
       "pages_one": "{{count}} página",
       "pages_other": "{{count}} páginas",
+      "changed": "mudou",
+      "neverGenerated": "sem cards gerados",
+      "changedPages_one": "{{count}} página mudou",
+      "changedPages_other": "{{count}} páginas mudaram",
       "source": "Fonte",
       "untitled": "Sem título",
       "unavailable": "Indisponível",
@@ -2037,6 +2042,51 @@
       "saveError": "Não foi possível adicionar a fonte.",
       "empty": "Nenhuma fonte ainda.",
       "moreActions": "Mais ações para {{name}}"
+    },
+    "generate": {
+      "open": "Gerar cards",
+      "title": "Gerar cards com IA",
+      "help": "O assistente lê cada página e propõe cards. Eles chegam como rascunhos: você aceita, edita ou descarta antes de entrarem na revisão.",
+      "pages": "Páginas",
+      "noPages": "As fontes do tópico ainda não têm páginas.",
+      "kinds": "Tipos de card",
+      "all": "Marcar todas",
+      "none": "Desmarcar todas",
+      "perPage": "Cards por página (aprox.)",
+      "run_one": "Gerar de {{count}} página",
+      "run_other": "Gerar de {{count}} páginas",
+      "reading": "Página {{n}} de {{total}}: {{page}}",
+      "pageFailed": "Falhou em \"{{page}}\": {{error}} Os rascunhos já criados ficaram.",
+      "done_one": "{{count}} rascunho criado ({{invalid}} inválidos, {{repeated}} repetidos descartados).",
+      "done_other": "{{count}} rascunhos criados ({{invalid}} inválidos, {{repeated}} repetidos descartados)."
+    },
+    "changed": {
+      "title_one": "{{count}} página mudou desde a última geração",
+      "title_other": "{{count}} páginas mudaram desde a última geração",
+      "generate": "Gerar cards do que mudou",
+      "markSeen": "Marcar como vistas",
+      "marked": "Páginas marcadas como vistas."
+    },
+    "drafts": {
+      "title": "Rascunhos",
+      "help": "Cards propostos pela IA. Só os aceitos entram na revisão.",
+      "waiting_one": "{{count}} rascunho esperando revisão",
+      "waiting_other": "{{count}} rascunhos esperando revisão",
+      "review": "Revisar rascunhos",
+      "accept": "Aceitar",
+      "discard": "Descartar",
+      "acceptAll": "Aceitar todos",
+      "discardAll": "Descartar todos",
+      "acceptSelected": "Aceitar ({{count}})",
+      "discardSelected": "Descartar ({{count}})",
+      "discardConfirm_one": "Descartar {{count}} rascunho?",
+      "discardConfirm_other": "Descartar {{count}} rascunhos?",
+      "accepted_one": "{{count}} card aceito.",
+      "accepted_other": "{{count}} cards aceitos.",
+      "discarded_one": "{{count}} rascunho descartado.",
+      "discarded_other": "{{count}} rascunhos descartados.",
+      "empty": "Nenhum rascunho.",
+      "backToTopic": "Voltar ao tópico"
     }
   },
   "finances": {

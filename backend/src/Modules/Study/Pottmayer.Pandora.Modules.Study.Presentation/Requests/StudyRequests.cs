@@ -19,3 +19,9 @@ public sealed record SetCardStatusRequest(string Status);
 public sealed record CheckAnswerRequest(string? Answer);
 
 public sealed record AnswerCardRequest(string Rating, string? Answer, string? SuggestedRating, string? Feedback, int? DurationMs);
+
+public sealed record GenerateCardsRequest(Guid PageId, IReadOnlyList<string> Kinds, int PerPage);
+
+public sealed record CardIdsRequest(IReadOnlyList<Guid> CardIds);
+
+public sealed record PageIdsRequest(IReadOnlyList<Guid> PageIds);

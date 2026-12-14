@@ -3,8 +3,8 @@
 > Spaced-repetition study over the user's Notes, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: E1 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP).
-> AI card generation, AI grading, reminders and topic trails come next — see the
+> **Status: E2 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
+> AI card generation from pages, drafts, changed pages). AI grading, reminders and topic trails come next — see the
 > [project](../../projects/2026-12-13-study-module/README.md) and its [spec](../../projects/2026-12-13-study-module/spec.md).
 
 A **topic** is something the user studies ("Kafka"). Its **sources** are Notes folders or pages; Notes
@@ -14,14 +14,17 @@ the topic's **review method** says it is due. **Today** gathers the cards due ac
 
 ## Quick facts
 
-- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tables `stu001`–`stu005`.
+- **Backend:** `Pottmayer.Pandora.Modules.Study.*`, schema `study`, tables `stu001`–`stu006`.
 - **Frontend:** `client-web/src/modules/study` — Today (`/study`), the review session
   (`/study/review?topicId=`), topics (`/study/topics`) and a topic with its cards and sources
-  (`/study/topics/:id`). Ctrl K has "Start review".
+  (`/study/topics/:id`), and the topic's drafts (`/study/topics/:id/drafts`). Ctrl K has "Start review".
 - **Permissions:** `study.topics.*`, `study.cards.*`, `study.reviews.read|create`, under the `study`
   feature flag. Members get `study.*`.
-- **Notes boundary:** `INoteStudySource` in `Notes.Abstractions` (one read: a folder or page, with or
-  without children, as page titles and versions). Study never reads Notes tables.
+- **Notes boundary:** `INoteStudySource` in `Notes.Abstractions`: `ReadAsync` (a folder or page, with or
+  without children, as page titles and versions) and `ReadPageTextAsync` (a page's readable text, block by
+  block with the block ids). Study never reads Notes tables.
+- **AI:** generation goes through `ITextCompletion` (`Assistant.Abstractions`), so it needs an enabled
+  Assistant profile and `assistant.commands.run`, like Notes' AI actions.
 
 ## Extension points
 
@@ -43,9 +46,10 @@ short answer uses `exact` and explain uses `self`.
 |---|---|
 | `stu001_topic` | Name, description, method key and parameters (jsonb), new cards and reviews per day, archived |
 | `stu002_topic_source` | A Notes folder or page per row, with or without children; unique per topic |
-| `stu003_card` | Kind, grader key, content (jsonb), status (`active`, `suspended`, `archived`), source page and its version |
+| `stu003_card` | Kind, grader key, content (jsonb), origin (`manual`, `ai`), status (`draft`, `active`, `suspended`, `archived`), source page, its version and the block ids a generated card is based on (jsonb) |
 | `stu004_card_schedule` | Per card **and method**: due date, method state (jsonb), reps, lapses, last review |
 | `stu005_review` | The append-only log: rating, answer, suggested rating, duration, due before/after, undone at |
+| `stu006_source_page` | Per topic and Notes page: the version last generated from or marked as seen, last generation time |
 
 ## Rules
 
@@ -61,6 +65,24 @@ short answer uses `exact` and explain uses `self`.
 - Review times are stored to the microsecond (PostgreSQL's precision) so replays are exact.
 - A source whose folder or page is gone, archived or not the user's shows as **unavailable**; its cards
   stay.
+
+### Card generation
+
+- One request per page. The page must be covered by one of the topic's sources. Its blocks go to the
+  Assistant with the kinds wanted, about how many cards, and the topic's existing questions; a page over
+  32,000 characters is read in parts cut at headings (a longer section is cut between blocks), with the
+  count shared by length.
+- The reply must be JSON (`{"cards": [...]}`, a bare list, or either inside a code fence). Null fields are
+  dropped; each card is validated by its kind and dropped if invalid, of a kind not asked for, or
+  repeating a question of the topic (drafts included; compared ignoring case, spacing and punctuation).
+  Block ids not in the page are dropped.
+- Valid cards are saved as **drafts** (`origin: ai`, no schedule). A draft is never reviewed and cannot
+  be given a status; it is accepted (becomes active, due now as new) or discarded (deleted), in bulk and
+  all-or-none. A draft can be edited like any card.
+- A provider failure or an unreadable reply creates nothing for that page. The screen runs page by
+  page, stops at the first failure and names the page; drafts from earlier pages stay.
+- A source page is **changed** when its current version is newer than the one in `stu006`. Generating
+  from it, or "mark as seen", records the current version. A page never generated from is not changed.
 
 ## API
 
@@ -81,5 +103,10 @@ All under `/api/v1/study`:
 | POST | `cards/{id}/check` | Grade an answer and reveal the card; stores nothing |
 | POST | `cards/{id}/reviews` | Store the rating and move the due date |
 | POST | `reviews/{id}/undo` | Undo the card's last review |
+| POST | `topics/{id}/generate` | Draft cards from one source page with the Assistant (`pageId`, `kinds`, `perPage` 1–20) |
+| POST | `topics/{id}/drafts/accept`, `topics/{id}/drafts/discard` | Accept or discard drafts (`cardIds`) |
+| POST | `topics/{id}/pages/seen` | Source pages stop showing as changed (`pageIds`) |
 
-MCP tools mirror the API (`study_*`, 18 tools); the guide topic is `study`.
+Sources list each page with `version`, `versionSeen` and `changed`.
+
+MCP tools mirror the API (`study_*`, 22 tools); the guide topic is `study`.

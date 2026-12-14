@@ -57,6 +57,7 @@ export const router = createBrowserRouter([
       { path: 'study/review', lazy: page(() => import('@/modules/study/pages/StudyReviewPage'), 'StudyReviewPage') },
       { path: 'study/topics', lazy: page(() => import('@/modules/study/pages/StudyTopicsPage'), 'StudyTopicsPage') },
       { path: 'study/topics/:id', lazy: page(() => import('@/modules/study/pages/StudyTopicPage'), 'StudyTopicPage') },
+      { path: 'study/topics/:id/drafts', lazy: page(() => import('@/modules/study/pages/StudyDraftsPage'), 'StudyDraftsPage') },
       { path: 'whiteboards', lazy: page(() => import('@/modules/whiteboards/pages/WhiteboardsListPage'), 'WhiteboardsListPage') },
       { path: 'whiteboards/:id', lazy: page(() => import('@/modules/whiteboards/pages/BoardPage'), 'BoardPage') },
       { path: 'projects', lazy: page(() => import('@/modules/projects/pages/ProjectsListPage'), 'ProjectsListPage') },
