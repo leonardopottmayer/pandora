@@ -128,9 +128,13 @@ public sealed class StudyTests : IAsyncLifetime
         Assert.Equal("again", (await PostAsync<CheckNode>($"{Url}/cards/{card.Id}/check", new { answer = "0" })).SuggestedRating);
         Assert.Equal("good", (await PostAsync<CheckNode>($"{Url}/cards/{card.Id}/check", new { answer = "2,0" })).SuggestedRating);
 
-        await PostAsync<AnswerNode>($"{Url}/cards/{card.Id}/reviews", new { rating = "again", answer = "0", suggestedRating = "again" });
-        var back = Assert.Single((await GetAsync<TodayNode>($"{Url}/today")).Cards);
-        Assert.False(back.IsNew);
+        var before = DateTimeOffset.UtcNow;
+        var answered = await PostAsync<AnswerNode>($"{Url}/cards/{card.Id}/reviews", new { rating = "again", answer = "0", suggestedRating = "again" });
+        Assert.InRange(answered.DueAt, before, before.AddMinutes(30));
+        // Today runs to the user's midnight (UTC here): a miss just before it comes back tomorrow instead.
+        var today = (await GetAsync<TodayNode>($"{Url}/today")).Cards;
+        if (answered.DueAt.UtcDateTime.Date == before.UtcDateTime.Date) Assert.False(Assert.Single(today).IsNew);
+        else Assert.Empty(today);
     }
 
     [Fact]
