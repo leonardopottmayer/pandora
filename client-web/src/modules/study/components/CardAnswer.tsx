@@ -7,14 +7,17 @@ import type { CardKind, CheckAnswerDto, ExplainContent, MultipleChoiceContent, S
 export function CardAnswer({ kind, check, answer }: { kind: CardKind; check: CheckAnswerDto; answer: string }) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
-  const verdict = check.suggestedRating && (
+  const rating = check.suggestedRating
+  const verdict = rating ? (
     <Alert
-      type={check.suggestedRating === 'again' ? 'error' : 'success'}
+      type={rating === 'again' ? 'error' : rating === 'hard' ? 'warning' : 'success'}
       showIcon
-      title={t(check.suggestedRating === 'again' ? 'study.review.wrong' : 'study.review.right')}
+      title={t(rating === 'again' ? 'study.review.wrong' : rating === 'hard' ? 'study.review.partly' : 'study.review.right')}
       description={check.feedback ?? undefined}
     />
-  )
+  ) : check.graderFailed ? (
+    <Alert type="info" showIcon title={t('study.review.graderFailed')} />
+  ) : null
 
   if (kind === 'multiple-choice') {
     const c = check.content as MultipleChoiceContent

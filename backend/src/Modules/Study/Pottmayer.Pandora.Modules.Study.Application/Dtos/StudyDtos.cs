@@ -47,7 +47,9 @@ public sealed record TodayTopicDto(Guid TopicId, string Name, string? Icon, stri
 
 /// <param name="SuggestedRating">again, hard, good or easy; null when the user rates on their own.</param>
 /// <param name="Content">The whole card, answer included, to show after answering.</param>
-public sealed record CheckAnswerDto(string Grader, string? SuggestedRating, string? Feedback, JsonObject Content);
+/// <param name="GraderFailed">The grader could not answer (the Assistant is off or failed): the user rates on their own.</param>
+/// <param name="SourcePageId">The card's Notes page, for the source excerpt (GET cards/{id}/source).</param>
+public sealed record CheckAnswerDto(string Grader, string? SuggestedRating, string? Feedback, JsonObject Content, bool GraderFailed, Guid? SourcePageId);
 
 public sealed record AnswerDto(Guid ReviewId, DateTimeOffset DueAt, int Reps, int Lapses);
 
@@ -60,3 +62,6 @@ public sealed record CatalogKindDto(string Key, string DefaultGrader);
 /// <param name="Repeated">Cards dropped because the topic already asks the same question.</param>
 /// <param name="Parts">How many pieces the page was read in (pages over 32,000 characters are split at headings).</param>
 public sealed record GenerateCardsDto(IReadOnlyList<CardDto> Drafts, int Invalid, int Repeated, int Parts);
+
+/// <param name="Blocks">The text of the blocks the card comes from; empty for a card that names none.</param>
+public sealed record CardSourceDto(Guid PageId, string Title, IReadOnlyList<string> Blocks);

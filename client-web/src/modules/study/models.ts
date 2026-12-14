@@ -101,7 +101,18 @@ export interface TodayDto {
   streak: number
 }
 
-export interface CheckAnswerDto { grader: string; suggestedRating: Rating | null; feedback: string | null; content: CardContent }
+export interface CheckAnswerDto {
+  grader: string
+  suggestedRating: Rating | null
+  feedback: string | null
+  content: CardContent
+  /** The grader could not answer (the Assistant is off or failed): the user rates alone. */
+  graderFailed: boolean
+  sourcePageId: string | null
+}
+
+/** The card's Notes page and the text of the blocks it comes from (none for a card written by hand). */
+export interface CardSourceDto { pageId: string; title: string; blocks: string[] }
 
 export interface AnswerDto { reviewId: string; dueAt: string; reps: number; lapses: number }
 

@@ -8,6 +8,9 @@ export const useStudyCatalog = () => useQuery({ queryKey: studyKeys.catalog(), q
 export const useStudyToday = (topicId?: string) =>
   useQuery({ queryKey: studyKeys.today(topicId), queryFn: () => service.getToday(topicId) })
 
+export const useCardSource = (cardId: string) =>
+  useQuery({ queryKey: studyKeys.cardSource(cardId), queryFn: () => service.getCardSource(cardId), retry: false })
+
 export const useStudyTopics = () => useQuery({ queryKey: studyKeys.topics(), queryFn: service.listTopics })
 
 export const useTopicSources = (topicId: string) =>

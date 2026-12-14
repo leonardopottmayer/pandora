@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** E2 construída (falta conferir no navegador). Iniciado em 2026-12-13.
+> **Status:** E3 construída (falta conferir no navegador). Iniciado em 2026-12-13.
 
 ## Objetivo
 
@@ -32,7 +32,7 @@ propor cards e corrigir respostas escritas.
 |---|---|---|
 | E1 | Assuntos, fontes, cards manuais, FSRS, Hoje e a sessão de revisão, MCP | construída |
 | E2 | Geração de cards pela IA a partir das páginas, rascunhos, páginas alteradas | construída |
-| E3 | Correção de respostas escritas pela IA, trecho da fonte ao errar | planejada |
+| E3 | Correção de respostas escritas pela IA, trecho da fonte ao errar | construída |
 | E4 | Lembrete diário pelo Channels, configurações | planejada |
 | E5 | Árvore de assuntos e trilhas, próximos assuntos sugeridos | planejada |
 
@@ -54,6 +54,17 @@ propor cards e corrigir respostas escritas.
 - A faixa de páginas alteradas oferece "gerar do que mudou" e "marcar como vistas"; abrir os cards de uma
   página só espera um filtro por página na aba Cards.
 - `stu007_settings` fica para a E4, que é a primeira etapa que precisa dela.
+
+## Notas da E3
+
+- Resposta curta tenta a comparação exata primeiro e só chama o Assistente quando erra (decisão).
+- O trecho no `again` são os blocos do card; card escrito à mão mostra só o link da página (decisão).
+  Escolher blocos para cards escritos à mão com a IA ficou de fora.
+- Quando o corretor falha, a tela avisa e o usuário avalia sozinho (decisão); o `check` traz
+  `graderFailed`.
+- A chave `ai` vale para todo card de resposta curta e explicar sem corretor definido, inclusive os
+  criados antes da E3.
+- O `StudyCatalog` virou scoped, porque o corretor `ai` usa o Assistente por requisição.
 
 ## Resultado
 

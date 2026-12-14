@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** E2 built (browser check pending). Started 2026-12-13.
+> **Status:** E3 built (browser check pending). Started 2026-12-13.
 
 ## Goal
 
@@ -29,7 +29,7 @@ written answers.
 |---|---|---|
 | E1 | Topics, sources, manual cards, FSRS, Today and the review session, MCP | built |
 | E2 | AI card generation from pages, drafts, changed pages | built |
-| E3 | AI grading of written answers, source excerpt on a miss | planned |
+| E3 | AI grading of written answers, source excerpt on a miss | built |
 | E4 | Daily reminder through Channels, settings | planned |
 | E5 | Topic tree and trails, suggested next topics | planned |
 
@@ -50,6 +50,17 @@ written answers.
 - The changed-pages banner offers "generate from the changes" and "mark as seen"; opening the cards of a
   single page waits for a page filter on the Cards tab.
 - `stu007_settings` waits for E4, which is the first step that needs it.
+
+## Notes from E3
+
+- Short answer tries an exact match first and calls the Assistant only on a miss (decision).
+- The excerpt on `again` is the card's blocks; a card written by hand shows only the page link
+  (decision). Picking blocks for hand-written cards with the AI is left out.
+- When the grader fails, the screen says so and the user rates alone (decision); `check` carries
+  `graderFailed`.
+- The grader key `ai` now applies to every short answer and explain card whose grader was not set,
+  including those made before E3.
+- `StudyCatalog` became scoped, because the `ai` grader uses the Assistant per request.
 
 ## Outcome
 

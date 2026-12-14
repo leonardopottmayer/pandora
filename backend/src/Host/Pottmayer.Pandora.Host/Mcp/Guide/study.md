@@ -18,8 +18,8 @@ topic → **sources** (Notes folders or pages it studies) and **cards** → **re
 |---|---|---|
 | `basic` | `{ "front": "...", "back": "..." }` | `self` |
 | `multiple-choice` | `{ "question": "...", "options": ["...", "..."], "correct": [0], "explanation": "..." }` | `exact` |
-| `short-answer` | `{ "question": "...", "answer": "...", "accept": ["other spelling"] }` | `exact` |
-| `explain` | `{ "prompt": "...", "keyPoints": ["...", "..."] }` | `self` |
+| `short-answer` | `{ "question": "...", "answer": "...", "accept": ["other spelling"] }` | `ai` |
+| `explain` | `{ "prompt": "...", "keyPoints": ["...", "..."] }` | `ai` |
 
 - `correct` holds option indexes (from 0); more than one makes it a "pick all that apply" card.
 - Text is plain with light markdown (code spans and blocks, lists).
@@ -43,9 +43,14 @@ topic → **sources** (Notes folders or pages it studies) and **cards** → **re
 1. `study_get_today`: the session in order. Each card has a `prompt` (never the answer), `kind` and
    `grader`. Ask the user the prompt.
 2. `study_check_answer` with what the user answered (multiple-choice: the option indexes, `"0,2"`;
-   basic: nothing). It returns a `suggestedRating` (or null) and the whole card. Show the answer.
+   basic: nothing). It returns a `suggestedRating` (or null), `feedback` and the whole card. Show the
+   answer and the feedback. The `ai` grader (short answer and explain) asks the user's Assistant; a short
+   answer that matches exactly is `good` without asking. `graderFailed: true` means the Assistant is off
+   or failed: the user rates alone.
 3. The user confirms a rating: `again` (forgot), `hard`, `good`, `easy`. `study_answer_card` stores
-   it with the `suggestedRating`; the next due date comes back. Never pick the rating for the user.
+   it with the `suggestedRating` and `feedback`; the next due date comes back. Never pick the rating
+   for the user. After `again`, `study_get_card_source` gives the blocks the card comes from (empty
+   for a card written by hand) and its page: go over them with the user.
 4. `study_undo_review` with the review id undoes the card's last answer.
 
 `again` brings the card back in 10 minutes, within the same session; the other ratings move it by days.

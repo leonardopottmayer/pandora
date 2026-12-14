@@ -73,9 +73,7 @@ public static partial class CardGeneration
     /// <summary>The cards in the reply, or null when the reply is not the JSON asked for. Entries without a kind or content are skipped.</summary>
     public static IReadOnlyList<Proposed>? Parse(string reply)
     {
-        var text = reply.Trim();
-        var fence = FenceRegex().Match(text);
-        if (fence.Success) text = fence.Groups[1].Value.Trim();
+        var text = Unfence(reply);
 
         JsonNode? root;
         try { root = JsonNode.Parse(text); }
@@ -122,4 +120,12 @@ public static partial class CardGeneration
 
     [GeneratedRegex(@"^```(?:json)?\s*([\s\S]*?)\s*```$")]
     private static partial Regex FenceRegex();
+
+    /// <summary>The reply without a markdown code fence around it, which models add even when told not to.</summary>
+    public static string Unfence(string reply)
+    {
+        var text = reply.Trim();
+        var fence = FenceRegex().Match(text);
+        return fence.Success ? fence.Groups[1].Value.Trim() : text;
+    }
 }

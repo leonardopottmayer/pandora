@@ -64,6 +64,9 @@ public static class StudyErrors
     public static Error EmptyPage =>
         Error.Validation("Study.EmptyPage", "The page has no text to make cards from.");
 
+    public static Error InvalidGrade =>
+        Error.Validation("Study.InvalidGrade", "The assistant did not return a rating.");
+
     public static Error InvalidGeneratedCards =>
         Error.Validation("Study.InvalidGeneratedCards", "The assistant did not return a list of cards. Try again.");
 }

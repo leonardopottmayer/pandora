@@ -5,6 +5,7 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.AnswerCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UndoReview;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.CheckAnswer;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCardSource;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetToday;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
@@ -26,8 +27,8 @@ public sealed class StudyReviewTools(ISender sender, IUserContextAccessor<UserDa
     public async Task<TodayDto> TodayAsync(Guid? topicId = null, CancellationToken ct = default) =>
         (await sender.Send(new GetTodayQuery(new GetTodayInput(UserId, topicId)), ct)).Unwrap();
 
-    [McpServerTool(Name = "study_check_answer", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Grades the user's answer to a card and reveals the whole card. Stores nothing: confirm with study_answer_card.")]
+    [McpServerTool(Name = "study_check_answer", ReadOnly = true, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Grades the user's answer to a card and reveals the whole card. Short answer and explain cards are graded by the Assistant (graderFailed means the user rates alone). Stores nothing: confirm with study_answer_card.")]
     [RequiresPermission(StudyPermissions.Reviews.Create)]
     public async Task<CheckAnswerDto> CheckAsync(
         Guid cardId,
@@ -44,8 +45,15 @@ public sealed class StudyReviewTools(ISender sender, IUserContextAccessor<UserDa
         [Description("again, hard, good or easy, as the user confirmed it.")] string rating,
         string? answer = null,
         [Description("The rating study_check_answer suggested, if any.")] string? suggestedRating = null,
+        [Description("The feedback study_check_answer gave, if any.")] string? feedback = null,
         CancellationToken ct = default) =>
-        (await sender.Send(new AnswerCardCommand(new AnswerCardInput(UserId, cardId, rating, answer, suggestedRating, null, null)), ct)).Unwrap();
+        (await sender.Send(new AnswerCardCommand(new AnswerCardInput(UserId, cardId, rating, answer, suggestedRating, feedback, null)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_get_card_source", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("The card's Notes page and the text of the blocks it comes from (empty for a card written by hand). Use it after an 'again' to go over the material.")]
+    [RequiresPermission(StudyPermissions.Cards.Read)]
+    public async Task<CardSourceDto> SourceAsync(Guid cardId, CancellationToken ct = default) =>
+        (await sender.Send(new GetCardSourceQuery(new GetCardSourceInput(UserId, cardId)), ct)).Unwrap();
 
     [McpServerTool(Name = "study_undo_review", OpenWorld = false, UseStructuredContent = true)]
     [Description("Undoes a card's last answer; the card is rescheduled as if it never happened.")]

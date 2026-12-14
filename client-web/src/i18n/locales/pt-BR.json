@@ -1917,6 +1917,11 @@
       "explainPlaceholder": "Explique com suas palavras",
       "right": "Certo",
       "wrong": "Não foi dessa vez",
+      "partly": "Quase lá",
+      "graderFailed": "Correção por IA indisponível; avalie você mesmo.",
+      "goOver": "Vamos rever isto",
+      "goOn": "Continuar",
+      "sourceGone": "A página de origem não está disponível.",
       "keyPoints": "Pontos-chave",
       "error": "Não foi possível salvar a resposta."
     },

@@ -25,6 +25,6 @@ public sealed class CheckAnswerQueryHandler(IUnitOfWorkFactory factory, StudyCat
         var graded = await grader.GradeAsync(new GradeRequest(input.UserId, card.Kind, content, input.Answer), ct);
         // A grader that fails never blocks the review: the user rates on their own.
         var suggestion = graded.IsSuccess ? graded.Value! : GradeSuggestion.None;
-        return Ok(new CheckAnswerDto(grader.Key, suggestion.Rating?.ToKey(), suggestion.Feedback, content));
+        return Ok(new CheckAnswerDto(grader.Key, suggestion.Rating?.ToKey(), suggestion.Feedback, content, graded.IsFailure, card.SourcePageId));
     }
 }

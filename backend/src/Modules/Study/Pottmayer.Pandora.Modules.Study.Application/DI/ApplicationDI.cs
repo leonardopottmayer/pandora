@@ -21,7 +21,9 @@ public static class ApplicationDI
         services.AddSingleton<ICardKind, ExplainCardKind>();
         services.AddSingleton<IAnswerGrader, SelfGrader>();
         services.AddSingleton<IAnswerGrader, ExactGrader>();
-        services.AddSingleton<StudyCatalog>();
+        // Scoped: the ai grader uses the Assistant per request.
+        services.AddScoped<IAnswerGrader, AiGrader>();
+        services.AddScoped<StudyCatalog>();
         services.AddScoped<SourceReader>();
         services.AddScoped<CardInputs>();
 

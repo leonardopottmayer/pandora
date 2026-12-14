@@ -1917,6 +1917,11 @@
       "explainPlaceholder": "Explain it in your own words",
       "right": "Right",
       "wrong": "Not quite",
+      "partly": "Almost there",
+      "graderFailed": "AI grading is unavailable; rate it yourself.",
+      "goOver": "Let's go over this again",
+      "goOn": "Continue",
+      "sourceGone": "The source page is not available.",
       "keyPoints": "Key points",
       "error": "Couldn't save the answer."
     },

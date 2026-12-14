@@ -3,9 +3,9 @@
 > Repetição espaçada sobre o Notes do usuário, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: E2 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
-> MCP; geração de cards por IA a partir das páginas, rascunhos, páginas alteradas). Correção por IA,
-> lembretes e trilhas vêm depois — veja o
+> **Status: E3 construída** (tópicos, fontes do Notes, cards manuais, FSRS, Hoje e a sessão de revisão,
+> MCP; geração de cards por IA a partir das páginas, rascunhos, páginas alteradas; correção por IA e
+> trecho da fonte ao errar). Lembretes e trilhas vêm depois — veja o
 > [projeto](../../../projects/2026-12-13-study-module/README.pt-BR.md) e a [spec](../../../projects/2026-12-13-study-module/spec.md).
 
 Um **tópico** é algo que o usuário estuda ("Kafka"). As **fontes** dele são pastas ou páginas do Notes;
@@ -33,10 +33,11 @@ tópicos, e a **sessão de revisão** mostra um por vez.
 |---|---|---|
 | Método de revisão | `IReviewScheduler` | `fsrs` (FSRS-6, pesos padrão, retenção 0,9, intervalo máximo 36 500 dias) |
 | Tipo de card | `ICardKind` | `basic`, `multiple-choice`, `short-answer`, `explain` |
-| Corretor | `IAnswerGrader` | `self` (sem sugestão), `exact` (escolhas; resposta curta ignorando maiúsculas, acentos e espaços) |
+| Corretor | `IAnswerGrader` | `self` (sem sugestão), `exact` (escolhas; resposta curta ignorando maiúsculas, acentos e espaços), `ai` (resposta curta e explicar, pelo Assistente) |
 
 Cada um é escolhido por uma chave; `GET /study/catalog` lista. O corretor de um card é a chave dele, senão
-o padrão do tipo, senão `self`. Até existir o `ai`, resposta curta usa `exact` e explicar usa `self`.
+o padrão do tipo, senão `self`. Padrões: frente e verso `self`, múltipla escolha `exact`, resposta curta
+e explicar `ai`.
 
 ## Regras
 
@@ -45,7 +46,14 @@ o padrão do tipo, senão `self`. Até existir o `ai`, resposta curta usa `exact
   revisões por dia do tópico; os novos, até o limite de novos por dia, descontando o que já foi feito
   hoje. Os tópicos se revezam na lista.
 - **Responder** guarda a nota que o usuário escolheu; a sugestão do corretor fica ao lado, nunca é
-  aplicada sozinha. `check` corrige e mostra o verso sem gravar nada.
+  aplicada sozinha, e o feedback também. `check` corrige e mostra o verso sem gravar nada.
+- **O corretor `ai`** manda a pergunta, a referência (resposta e grafias aceitas, ou os pontos-chave) e a
+  resposta digitada para o Assistente e lê `{"rating", "feedback"}`. Resposta vazia é `again` e resposta
+  curta idêntica é `good`, as duas sem chamada. Falha do provedor ou resposta ilegível nunca trava a
+  revisão: o `check` volta sem sugestão, com `graderFailed: true`, e o usuário avalia sozinho.
+- **No `again`**, a tela de revisão segura o card e mostra o trecho da fonte (o texto dos blocos de onde
+  ele veio, com link para a página do Notes) até o usuário continuar. Card escrito à mão não tem blocos e
+  mostra só o link; card sem página segue direto.
 - **Desfazer** marca a última revisão do card como desfeita e refaz o agendamento com o resto.
 - **Trocar o método** de um tópico reprocessa o histórico de cada card com o método novo, desde a
   criação do card; voltar ao anterior dá as mesmas datas.

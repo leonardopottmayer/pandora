@@ -19,6 +19,7 @@ using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateCard;
 using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
 using Pottmayer.Pandora.Modules.Study.Application.Dtos;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.CheckAnswer;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCardSource;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCards;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
 using Pottmayer.Pandora.Modules.Study.Application.Queries.GetToday;
@@ -160,6 +161,12 @@ public sealed class StudyController(
     [ProducesEnvelope<CheckAnswerDto>]
     public async Task<IActionResult> CheckAnswerAsync(Guid id, CheckAnswerRequest r, CancellationToken ct)
         => (await sender.Send(new CheckAnswerQuery(new CheckAnswerInput(UserId, id, r.Answer)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>The card's source excerpt: its page and the text of the blocks it comes from.</summary>
+    [HttpGet("cards/{id:guid}/source")]
+    [ProducesEnvelope<CardSourceDto>]
+    public async Task<IActionResult> GetCardSourceAsync(Guid id, CancellationToken ct)
+        => (await sender.Send(new GetCardSourceQuery(new GetCardSourceInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     [HttpPost("cards/{id:guid}/reviews")]
     [ProducesEnvelope<AnswerDto>]

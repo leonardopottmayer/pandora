@@ -5,4 +5,5 @@ export const studyKeys = {
   topics: () => [...studyKeys.all, 'topics'] as const,
   sources: (topicId: string) => [...studyKeys.all, 'sources', topicId] as const,
   cards: (topicId: string) => [...studyKeys.all, 'cards', topicId] as const,
+  cardSource: (cardId: string) => [...studyKeys.all, 'card-source', cardId] as const,
 }

@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import type {
-  AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CatalogDto, CheckAnswerDto, Rating, TodayDto, TopicDto, TopicRequest,
+  AnswerDto, CardDto, CardKind, GenerateCardsDto, CardRequest, CardStatus, CardSourceDto, CatalogDto, CheckAnswerDto, Rating, TodayDto, TopicDto, TopicRequest,
   TopicSourceDto,
 } from '../models'
 
@@ -71,8 +71,13 @@ export async function checkAnswer(id: string, answer: string | null): Promise<Ch
   return (await apiClient.post<CheckAnswerDto>(`${BASE}/cards/${id}/check`, { answer })).data
 }
 
+export async function getCardSource(id: string): Promise<CardSourceDto> {
+  return (await apiClient.get<CardSourceDto>(`${BASE}/cards/${id}/source`)).data
+}
+
 export async function answerCard(
-  id: string, body: { rating: Rating; answer: string | null; suggestedRating: Rating | null; durationMs: number },
+  id: string,
+  body: { rating: Rating; answer: string | null; suggestedRating: Rating | null; feedback: string | null; durationMs: number },
 ): Promise<AnswerDto> {
   return (await apiClient.post<AnswerDto>(`${BASE}/cards/${id}/reviews`, body)).data
 }

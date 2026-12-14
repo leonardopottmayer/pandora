@@ -65,8 +65,8 @@ public sealed class MultipleChoiceCardKind : ICardKind
 public sealed class ShortAnswerCardKind : ICardKind
 {
     public string Key => "short-answer";
-    // ponytail: the ai grader (spec) arrives in E3; until then exact suggests and the user confirms.
-    public string DefaultGrader => ExactGrader.GraderKey;
+    // "ai" (Application's AiGrader) tries an exact match first and asks the Assistant only when it misses.
+    public string DefaultGrader => "ai";
 
     public Result Validate(JsonObject content)
     {
@@ -84,8 +84,7 @@ public sealed class ShortAnswerCardKind : ICardKind
 public sealed class ExplainCardKind : ICardKind
 {
     public string Key => "explain";
-    // ponytail: the ai grader (spec) arrives in E3; until then the user rates against the key points.
-    public string DefaultGrader => SelfGrader.GraderKey;
+    public string DefaultGrader => "ai";
 
     public Result Validate(JsonObject content) =>
         CardContent.Text(content, "prompt") && CardContent.Texts(content, "keyPoints") is { Count: > 0 }

@@ -3,8 +3,9 @@
 > Spaced-repetition study over the user's Notes, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: E2 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
-> AI card generation from pages, drafts, changed pages). AI grading, reminders and topic trails come next — see the
+> **Status: E3 built** (topics, Notes sources, manual cards, FSRS, Today and the review session, MCP;
+> AI card generation from pages, drafts, changed pages; AI grading and the source excerpt on a miss).
+> Reminders and topic trails come next — see the
 > [project](../../projects/2026-12-13-study-module/README.md) and its [spec](../../projects/2026-12-13-study-module/spec.md).
 
 A **topic** is something the user studies ("Kafka"). Its **sources** are Notes folders or pages; Notes
@@ -35,10 +36,10 @@ Each is chosen by a string key and registered in `ApplicationDI`; `StudyCatalog`
 |---|---|---|
 | Review method | `IReviewScheduler` (`Initial`, `Next`, default parameters as JSON) | `fsrs` (FSRS-6, default weights, retention 0.9, max interval 36 500 days) |
 | Card kind | `ICardKind` (validates the content JSON, cuts what the review shows before the answer) | `basic`, `multiple-choice`, `short-answer`, `explain` |
-| Grader | `IAnswerGrader` (suggests a rating and feedback) | `self` (no suggestion), `exact` (choices; short answer ignoring case, accents and spaces) |
+| Grader | `IAnswerGrader` (suggests a rating and feedback) | `self` (no suggestion), `exact` (choices; short answer ignoring case, accents and spaces), `ai` (short answer and explain, through the Assistant) |
 
-A card's grader is its own key, else its kind's default, else `self`. Until the `ai` grader exists,
-short answer uses `exact` and explain uses `self`.
+A card's grader is its own key, else its kind's default, else `self`. Defaults: basic `self`,
+multiple-choice `exact`, short answer and explain `ai`.
 
 ## Data
 
@@ -58,7 +59,15 @@ short answer uses `exact` and explain uses `self`.
   capped at the topic's reviews per day; new cards are capped at new cards per day, minus what was
   already reviewed or introduced today. Topics take turns in the list.
 - **Answering** stores the rating the user picked; a grader's suggestion is kept beside it, never applied
-  on its own. `check` grades and reveals the card without storing anything.
+  on its own, and so is its feedback. `check` grades and reveals the card without storing anything.
+- **The `ai` grader** sends the question, the reference (answer and other accepted spellings, or the key
+  points) and the typed answer to the Assistant (`ITextCompletion`) and reads back
+  `{"rating", "feedback"}`. An empty answer is `again` and a short answer that matches exactly is
+  `good`, both without a call. A provider failure or an unreadable reply never blocks the review:
+  `check` returns no suggestion with `graderFailed: true` and the user rates alone.
+- **On `again`**, the review screen keeps the card and shows its source excerpt (the text of the blocks
+  it comes from, with a link to the Notes page) until the user goes on. A card written by hand names no
+  blocks, so it shows only the link; a card without a page goes straight on.
 - **Undo** marks the card's last live review as undone and rebuilds the schedule by replaying the rest.
 - **Switching a topic's method** replays every card's live log with the new method, from the card's
   creation, so switching back gives the same dates.
@@ -100,7 +109,8 @@ All under `/api/v1/study`:
 | GET, POST | `topics/{id}/cards` | List cards with their schedule; create one |
 | PUT, DELETE | `cards/{id}` | Edit content, grader or source page; delete with its history |
 | POST | `cards/{id}/status` | `active`, `suspended` or `archived` |
-| POST | `cards/{id}/check` | Grade an answer and reveal the card; stores nothing |
+| POST | `cards/{id}/check` | Grade an answer and reveal the card (`graderFailed`, `sourcePageId`); stores nothing |
+| GET | `cards/{id}/source` | The card's page and the text of its blocks (404 when it has no readable page) |
 | POST | `cards/{id}/reviews` | Store the rating and move the due date |
 | POST | `reviews/{id}/undo` | Undo the card's last review |
 | POST | `topics/{id}/generate` | Draft cards from one source page with the Assistant (`pageId`, `kinds`, `perPage` 1–20) |
@@ -109,4 +119,4 @@ All under `/api/v1/study`:
 
 Sources list each page with `version`, `versionSeen` and `changed`.
 
-MCP tools mirror the API (`study_*`, 22 tools); the guide topic is `study`.
+MCP tools mirror the API (`study_*`, 23 tools); the guide topic is `study`.

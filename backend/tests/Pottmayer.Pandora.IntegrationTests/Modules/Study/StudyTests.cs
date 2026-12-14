@@ -42,7 +42,7 @@ public sealed class StudyTests : IAsyncLifetime
         Assert.Contains("fsrs", catalog.Schedulers);
         Assert.Contains("ladder", catalog.Schedulers);
         Assert.Equal(["basic", "explain", "multiple-choice", "short-answer"], catalog.Kinds.Select(k => k.Key).Order());
-        Assert.Equal(["exact", "self"], catalog.Graders.Order());
+        Assert.Equal(["ai", "exact", "self"], catalog.Graders.Order());
     }
 
     [Fact]

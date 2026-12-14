@@ -11,6 +11,7 @@ import * as service from '../services/study.service'
 import { ANSWERED_KINDS } from '../lib/cards'
 import { RATINGS, type CheckAnswerDto, type Rating, type TodayCardDto } from '../models'
 import { CardAnswer } from '../components/CardAnswer'
+import { CardSource } from '../components/CardSource'
 
 /** Cards due later today (again in 10 minutes) wait while others are ready. */
 function nextCard(cards: TodayCardDto[]): TodayCardDto | undefined {
@@ -32,6 +33,8 @@ export function StudyReviewPage() {
   const [turned, setTurned] = useState<{ card: TodayCardDto; check: CheckAnswerDto }>()
   const card = turned?.card ?? (today && nextCard(today.cards))
   const checked = turned?.check
+  // After "again" on a card with a source page, the card stays with its excerpt until the user goes on (spec §8.3).
+  const [goingOver, setGoingOver] = useState(false)
   const [lastReviewId, setLastReviewId] = useState<string>()
   const [done, setDone] = useState(0)
   const startedAt = useRef(0)
@@ -53,18 +56,25 @@ export function StudyReviewPage() {
         rating,
         answer: ANSWERED_KINDS.includes(card!.kind) ? answer : null,
         suggestedRating: checked?.suggestedRating ?? null,
+        feedback: checked?.feedback ?? null,
         durationMs: Date.now() - startedAt.current,
       }),
-    onSuccess: async (result) => {
+    onSuccess: async (result, rating) => {
       // Today refreshes before the card is let go, so the answered one is not shown again.
       await refresh()
       setLastReviewId(result.reviewId)
       setDone((n) => n + 1)
-      setTurned(undefined)
-      setAnswer('')
+      if (rating === 'again' && checked?.sourcePageId) setGoingOver(true)
+      else next()
     },
     onError: (err) => message.error(toErrorMessage(err, t('study.review.error'))),
   })
+
+  function next() {
+    setGoingOver(false)
+    setTurned(undefined)
+    setAnswer('')
+  }
 
   const undo = useMutation({
     mutationFn: () => service.undoReview(lastReviewId!),
@@ -72,8 +82,7 @@ export function StudyReviewPage() {
       await refresh()
       setLastReviewId(undefined)
       setDone((n) => Math.max(0, n - 1))
-      setTurned(undefined)
-      setAnswer('')
+      next()
       message.success(t('study.review.undone'))
     },
     onError: (err) => message.error(toErrorMessage(err, t('study.review.error'))),
@@ -83,6 +92,10 @@ export function StudyReviewPage() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.key !== 'Enter')) return
+      if (goingOver) {
+        if (e.key === 'Enter') next()
+        return
+      }
       if (!checked && e.key === 'Enter' && card && !check.isPending) check.mutate()
       const rating = RATINGS[Number(e.key) - 1]
       if (checked && rating && !rate.isPending) rate.mutate(rating)
@@ -174,7 +187,12 @@ export function StudyReviewPage() {
 
           {checked && <CardAnswer kind={card.kind} check={checked} answer={answer} />}
 
-          {!checked ? (
+          {goingOver ? (
+            <>
+              <CardSource cardId={card.cardId} />
+              <Button type="primary" size="large" onClick={next}>{t('study.review.goOn')}</Button>
+            </>
+          ) : !checked ? (
             <Button type="primary" size="large" loading={check.isPending} onClick={() => check.mutate()}>
               {t(ANSWERED_KINDS.includes(card.kind) ? 'study.review.check' : 'study.review.show')}
             </Button>

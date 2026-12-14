@@ -13,6 +13,7 @@ namespace Pottmayer.Pandora.IntegrationTests.Modules.Study;
 /// <summary>
 /// Card generation (spec §7) with a fake Assistant: drafts, dropping invalid and repeated cards, accepting and
 /// discarding, a provider failure, and a source page showing as changed until it is generated or marked seen.
+/// Also the ai grader (spec §4.3) and the card's source excerpt (§8.3), with the same fake.
 /// </summary>
 [Collection("Integration")]
 public sealed class StudyGenerationTests : IAsyncLifetime
@@ -149,6 +150,46 @@ public sealed class StudyGenerationTests : IAsyncLifetime
         return (topic.Id, page.Id);
     }
 
+    [Fact]
+    public async Task Typed_answers_are_graded_by_the_assistant_and_cards_show_their_source()
+    {
+        await AuthAsync("grade1");
+        var (topic, page) = await TopicWithPageAsync();
+        _ai.Reply = Result<string>.Success(Reply);
+        var drafts = (await PostAsync<GeneratedNode>($"{Url}/topics/{topic}/generate",
+            new { pageId = page, kinds = new[] { "basic", "short-answer" }, perPage = 5 })).Drafts;
+        var shortAnswer = drafts.Single(d => d.Kind == "short-answer");
+        await PostAsync<List<CardNode>>($"{Url}/topics/{topic}/drafts/accept", new { cardIds = new[] { shortAnswer.Id } });
+
+        // An exact match is good without asking the Assistant.
+        var calls = _ai.Calls;
+        var exact = await PostAsync<CheckNode>($"{Url}/cards/{shortAnswer.Id}/check", new { answer = " 9092 " });
+        Assert.Equal(("ai", "good", false), (exact.Grader, exact.SuggestedRating, exact.GraderFailed));
+        Assert.Equal(calls, _ai.Calls);
+        Assert.Equal(page, exact.SourcePageId);
+
+        _ai.Reply = Result<string>.Success("```json\n{\"rating\": \"Hard\", \"feedback\": \" Close, the port is 9092. \"}\n```");
+        var graded = await PostAsync<CheckNode>($"{Url}/cards/{shortAnswer.Id}/check", new { answer = "9093" });
+        Assert.Equal(("hard", "Close, the port is 9092.", false), (graded.SuggestedRating, graded.Feedback, graded.GraderFailed));
+        Assert.Contains("9093", _ai.LastText);
+
+        // A failing or unreadable Assistant never blocks the review: no suggestion, the user rates alone.
+        _ai.Reply = Result<string>.Failure([Error.Validation("Assistant.NotEnabled", "No assistant.")]);
+        var failed = await PostAsync<CheckNode>($"{Url}/cards/{shortAnswer.Id}/check", new { answer = "9093" });
+        Assert.Equal((null, true), (failed.SuggestedRating, failed.GraderFailed));
+        _ai.Reply = Result<string>.Success("I think it is fine.");
+        Assert.True((await PostAsync<CheckNode>($"{Url}/cards/{shortAnswer.Id}/check", new { answer = "9093" })).GraderFailed);
+
+        // The excerpt is the card's blocks; a card written by hand gets its page with no blocks, or nothing without a page.
+        var source = await GetAsync<CardSourceNode>($"{Url}/cards/{shortAnswer.Id}/source");
+        Assert.Equal(page, source.PageId);
+        Assert.Equal(["Brokers listen on 9092."], source.Blocks);
+        var manual = await PostAsync<CardNode>($"{Url}/topics/{topic}/cards", new { kind = "basic", content = new { front = "f", back = "b" }, sourcePageId = page });
+        Assert.Empty((await GetAsync<CardSourceNode>($"{Url}/cards/{manual.Id}/source")).Blocks);
+        var loose = await PostAsync<CardNode>($"{Url}/topics/{topic}/cards", new { kind = "basic", content = new { front = "g", back = "b" } });
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync($"{Url}/cards/{loose.Id}/source")).StatusCode);
+    }
+
     private async Task<PageNode> PageAsync(Guid topic, Guid page) =>
         (await GetAsync<List<SourceNode>>($"{Url}/topics/{topic}/sources")).SelectMany(s => s.Pages).Single(p => p.PageId == page);
 
@@ -172,15 +213,19 @@ public sealed class StudyGenerationTests : IAsyncLifetime
     private sealed record GeneratedNode(List<CardNode> Drafts, int Invalid, int Repeated, int Parts);
     private sealed record TodayNode(List<IdNode> Cards);
     private sealed record SourceNode(List<PageNode> Pages);
+    private sealed record CheckNode(string Grader, string? SuggestedRating, string? Feedback, bool GraderFailed, Guid? SourcePageId);
+    private sealed record CardSourceNode(Guid PageId, string Title, List<string> Blocks);
     private sealed record PageNode(Guid PageId, long Version, long? VersionSeen, bool Changed);
 
     private sealed class FakeCompletion : ITextCompletion
     {
         public Result<string> Reply { get; set; } = Result<string>.Success("{\"cards\": []}");
         public string LastText { get; private set; } = string.Empty;
+        public int Calls { get; private set; }
 
         public Task<Result<string>> CompleteAsync(Guid userId, string instruction, string text, CancellationToken ct = default)
         {
+            Calls++;
             LastText = text;
             return Task.FromResult(Reply);
         }
