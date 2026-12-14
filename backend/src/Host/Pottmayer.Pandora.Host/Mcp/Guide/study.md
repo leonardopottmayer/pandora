@@ -1,0 +1,39 @@
+# Study
+
+## The model
+
+topic → **sources** (Notes folders or pages it studies) and **cards** → **reviews** (every answer, append-only).
+
+- `study_create_topic`, then `study_add_source` with a Notes folder or page id (`notes_list_folders`,
+  `notes_list_pages`). A folder covers the pages added to it later. Notes owns the pages: create and edit
+  them with the `notes_*` tools.
+- A topic reviews with one method (`study_get_catalog` lists them; `fsrs` by default). Changing it on
+  `study_update_topic` rebuilds every card's schedule from its review log; nothing is lost.
+
+## Cards
+
+`study_create_card` with a `kind` and its `content`:
+
+| kind | content | grader by default |
+|---|---|---|
+| `basic` | `{ "front": "...", "back": "..." }` | `self` |
+| `multiple-choice` | `{ "question": "...", "options": ["...", "..."], "correct": [0], "explanation": "..." }` | `exact` |
+| `short-answer` | `{ "question": "...", "answer": "...", "accept": ["other spelling"] }` | `exact` |
+| `explain` | `{ "prompt": "...", "keyPoints": ["...", "..."] }` | `self` |
+
+- `correct` holds option indexes (from 0); more than one makes it a "pick all that apply" card.
+- Text is plain with light markdown (code spans and blocks, lists).
+- A new card is due at once. `study_set_card_status`: `suspended` leaves the reviews for now,
+  `archived` keeps it without ever showing it.
+
+## Reviewing with the user
+
+1. `study_get_today`: the session in order. Each card has a `prompt` (never the answer), `kind` and
+   `grader`. Ask the user the prompt.
+2. `study_check_answer` with what the user answered (multiple-choice: the option indexes, `"0,2"`;
+   basic: nothing). It returns a `suggestedRating` (or null) and the whole card. Show the answer.
+3. The user confirms a rating: `again` (forgot), `hard`, `good`, `easy`. `study_answer_card` stores
+   it with the `suggestedRating`; the next due date comes back. Never pick the rating for the user.
+4. `study_undo_review` with the review id undoes the card's last answer.
+
+`again` brings the card back in 10 minutes, within the same session; the other ratings move it by days.

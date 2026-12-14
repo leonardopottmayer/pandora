@@ -1,0 +1,94 @@
+using System.ComponentModel;
+using ModelContextProtocol.Server;
+using Pottmayer.Pandora.Modules.Study.Abstractions;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.AddTopicSource;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.CreateTopic;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.DeleteTopic;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.RemoveTopicSource;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.SetTopicArchived;
+using Pottmayer.Pandora.Modules.Study.Application.Commands.UpdateTopic;
+using Pottmayer.Pandora.Modules.Study.Application.Dtos;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetCatalog;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopics;
+using Pottmayer.Pandora.Modules.Study.Application.Queries.GetTopicSources;
+using Pottmayer.Pandora.Shared.Domain;
+using Pottmayer.Tars.Ai.Mcp.Extensions;
+using Pottmayer.Tars.Core.Mediator.Abstractions;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
+using Pottmayer.Tars.UserContext.Abstractions.Context;
+
+namespace Pottmayer.Pandora.Modules.Study.Presentation.Mcp;
+
+/// <summary>Study topics and their Notes sources, as MCP tools (docs/architecture/en/mcp-server.md).</summary>
+[McpServerToolType]
+public sealed class StudyTopicTools(ISender sender, IUserContextAccessor<UserData> userContextAccessor)
+{
+    private Guid UserId => userContextAccessor.Context.User!.Id;
+
+    [McpServerTool(Name = "study_get_catalog", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("The review methods (schedulers), card kinds with their default grader, and graders available.")]
+    [RequiresPermission(StudyPermissions.Topics.Read)]
+    public async Task<CatalogDto> CatalogAsync(CancellationToken ct = default) =>
+        (await sender.Send(new GetCatalogQuery(new GetCatalogInput()), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_list_topics", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists the user's study topics, archived ones included, with active, due-today and new card counts.")]
+    [RequiresPermission(StudyPermissions.Topics.Read)]
+    public async Task<IReadOnlyList<TopicDto>> ListAsync(CancellationToken ct = default) =>
+        (await sender.Send(new GetTopicsQuery(new GetTopicsInput(UserId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_create_topic", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Creates a study topic. It reviews with FSRS unless another scheduler key is given.")]
+    [RequiresPermission(StudyPermissions.Topics.Create)]
+    public async Task<TopicDto> CreateAsync(
+        string name, string? description = null, string? icon = null, string? color = null,
+        [Description("New cards a day, default 10.")] int? newCardsPerDay = null,
+        [Description("Reviews a day, default 100.")] int? reviewsPerDay = null,
+        string? schedulerKey = null, CancellationToken ct = default) =>
+        (await sender.Send(new CreateTopicCommand(new CreateTopicInput(
+            UserId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_update_topic", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Replaces a topic's settings. A different scheduler key rebuilds every card's schedule from its review log.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<TopicDto> UpdateAsync(
+        Guid topicId, string name, int newCardsPerDay, int reviewsPerDay, string schedulerKey,
+        string? description = null, string? icon = null, string? color = null, CancellationToken ct = default) =>
+        (await sender.Send(new UpdateTopicCommand(new UpdateTopicInput(
+            UserId, topicId, name, description, icon, color, newCardsPerDay, reviewsPerDay, schedulerKey)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_archive_topic", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Archives a topic (it leaves Today, its cards are kept) or, with archived false, brings it back.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<TopicDto> ArchiveAsync(Guid topicId, bool archived = true, CancellationToken ct = default) =>
+        (await sender.Send(new SetTopicArchivedCommand(new SetTopicArchivedInput(UserId, topicId, archived)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_delete_topic", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Deletes a topic with its cards and review history. The Notes pages are not touched.")]
+    [RequiresPermission(StudyPermissions.Topics.Delete)]
+    public async Task<bool> DeleteAsync(Guid topicId, CancellationToken ct = default) =>
+        (await sender.Send(new DeleteTopicCommand(new DeleteTopicInput(UserId, topicId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_list_sources", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lists a topic's Notes sources with the pages each covers now; unavailable ones are gone or unreadable.")]
+    [RequiresPermission(StudyPermissions.Topics.Read)]
+    public async Task<IReadOnlyList<TopicSourceDto>> ListSourcesAsync(Guid topicId, CancellationToken ct = default) =>
+        (await sender.Send(new GetTopicSourcesQuery(new GetTopicSourcesInput(UserId, topicId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_add_source", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Links a Notes folder or page to a topic. Ids come from notes_list_folders and notes_list_pages.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<TopicSourceDto> AddSourceAsync(
+        Guid topicId,
+        [Description("folder or page.")] string kind,
+        [Description("The Notes folder id or page id.")] Guid notesId,
+        [Description("A folder's subfolders, or a page's sub-pages.")] bool includeChildren = false,
+        CancellationToken ct = default) =>
+        (await sender.Send(new AddTopicSourceCommand(new AddTopicSourceInput(UserId, topicId, kind, notesId, includeChildren)), ct)).Unwrap();
+
+    [McpServerTool(Name = "study_remove_source", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Unlinks a source from a topic. Cards made from its pages stay.")]
+    [RequiresPermission(StudyPermissions.Topics.Update)]
+    public async Task<bool> RemoveSourceAsync(Guid topicId, Guid sourceId, CancellationToken ct = default) =>
+        (await sender.Send(new RemoveTopicSourceCommand(new RemoveTopicSourceInput(UserId, topicId, sourceId)), ct)).Unwrap();
+}
