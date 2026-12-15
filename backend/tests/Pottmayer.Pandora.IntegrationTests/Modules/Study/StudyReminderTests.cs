@@ -71,12 +71,13 @@ public sealed class StudyReminderTests : IAsyncLifetime
         // Nothing to review: the day is handled without a message.
         Assert.Equal(0, await SweepAsync());
 
-        // Moving the time makes the day due again; with two new cards it goes out once.
+        // Moving the time (away and back, so it works right after midnight too) makes the day due again;
+        // with two new cards it goes out once.
         foreach (var front in new[] { "TCP?", "UDP?" })
             await SendAsync(HttpMethod.Post, $"{Url}/topics/{Id(topic)}/cards", new { kind = "basic", content = new { front, back = "x" } });
-        var later = await DueTimeAsync(minutesAgo: 1);
-        await SendAsync(HttpMethod.Put, $"{Url}/settings",
-            new { reminderEnabled = true, reminderTime = later, defaultNewCardsPerDay = 10, defaultReviewsPerDay = 100 });
+        foreach (var moved in new[] { time == "12:00" ? "13:00" : "12:00", time })
+            await SendAsync(HttpMethod.Put, $"{Url}/settings",
+                new { reminderEnabled = true, reminderTime = moved, defaultNewCardsPerDay = 10, defaultReviewsPerDay = 100 });
 
         Assert.Equal(1, await SweepAsync());
         var rendered = await LatestTelegramAsync();
