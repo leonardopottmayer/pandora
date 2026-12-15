@@ -1,3 +1,14 @@
+## [1.20.0](https://github.com/leonardopottmayer/pandora/compare/v1.19.0...v1.20.0) (2026-12-15)
+
+### Features
+
+* **study:** backend for the Study module (E1) ([ec118dc](https://github.com/leonardopottmayer/pandora/commit/ec118dc8f24268350b6735c09bddfd772c48d408))
+* **study:** E2 - AI card generation from Notes pages, drafts, changed pages ([96c74f6](https://github.com/leonardopottmayer/pandora/commit/96c74f615faf1f86e8a5b9c62119286c4f823853))
+* **study:** E3 - AI grading of typed answers, source excerpt on again ([ccc41de](https://github.com/leonardopottmayer/pandora/commit/ccc41de67b606a4b3c8b9777c21003ba5f3dcbad))
+* **study:** E4 - daily reminder through Channels, settings screen ([a4dd545](https://github.com/leonardopottmayer/pandora/commit/a4dd5454b3f7871a04fb535e41244c06d1ba7d2a))
+* **study:** E5 - topic tree with mastery, AI-suggested next topics, starter page ([343bee4](https://github.com/leonardopottmayer/pandora/commit/343bee42524ccbc479c4dba70792ab651e5fe9b2))
+* **study:** Study screens, docs and fixes from the browser check (E1) ([acaa86d](https://github.com/leonardopottmayer/pandora/commit/acaa86d66489ae3b197b2ff24df1957ce0fc5cf1))
+
 ## [1.19.0](https://github.com/leonardopottmayer/pandora/compare/v1.18.2...v1.19.0) (2026-12-13)
 
 ### Features
