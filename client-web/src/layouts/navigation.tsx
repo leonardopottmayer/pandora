@@ -42,6 +42,7 @@ import {
   UnorderedListOutlined,
   ProjectOutlined,
   BlockOutlined,
+  ReadOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 
@@ -120,6 +121,17 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'goals-today', labelKey: 'nav.goalsToday', path: '/goals', icon: <AimOutlined />, permission: 'goals.goals.read' },
       { key: 'goals-all', labelKey: 'nav.goalsAll', path: '/goals/all', icon: <UnorderedListOutlined />, permission: 'goals.goals.read' },
+    ],
+  },
+  {
+    key: 'study',
+    feature: 'study',
+    labelKey: 'nav.study',
+    icon: <ReadOutlined />,
+    screens: [
+      { key: 'study-today', labelKey: 'nav.studyToday', path: '/study', icon: <ReadOutlined />, permission: 'study.topics.read' },
+      { key: 'study-topics', labelKey: 'nav.studyTopics', path: '/study/topics', icon: <UnorderedListOutlined />, permission: 'study.topics.read' },
+      { key: 'study-settings', labelKey: 'nav.studySettings', path: '/study/settings', icon: <SettingOutlined />, permission: 'study.topics.read' },
     ],
   },
   {
