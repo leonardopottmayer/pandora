@@ -32,6 +32,7 @@ Do mais antigo ao mais novo.
 | 2026-12-11 | [Quadros: templates de oficina (W2)](2026-12-11-whiteboards-workshop-templates/README.pt-BR.md) | concluído | 60 templates em cinco pacotes novos (reuniões e retrospectivas, ideação, pesquisa, ágil, estratégia); busca e filtro por pacote na galeria. |
 | 2026-12-12 | [Quadros: organização](2026-12-12-whiteboards-organization/README.pt-BR.md) | concluído | Pastas com subpastas para os quadros, categorias na galeria, miniaturas sob demanda, a barra em grupos. |
 | 2026-12-13 | [Módulo Estudos](2026-12-13-study-module/README.pt-BR.md) | planejado | Páginas do Notes agrupadas em assuntos viram cards revisados por repetição espaçada (FSRS primeiro, trocável), com IA para propor cards e corrigir respostas. |
+| 2026-12-15 | [Passkeys](2026-12-15-passkeys/README.pt-BR.md) | planejado | Entrar com passkey (Face ID, Windows Hello, Bitwarden), sugerida pelo navegador; WebAuthn no tars para .NET e Node, abstrações mais adaptadores por biblioteca; dispensa o TOTP. |
 
 ## Convenções
 
