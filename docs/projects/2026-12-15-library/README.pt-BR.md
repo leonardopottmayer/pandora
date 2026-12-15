@@ -2,7 +2,7 @@
 
 [Projetos](../README.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** L1, L2 e L3 concluídas; próxima L4. Iniciado em 2026-12-15.
+> **Status:** L1, L2 e L3 concluídas; L4 adiada (2026-12-16). Iniciado em 2026-12-15.
 
 ## Objetivo
 
@@ -24,4 +24,4 @@ uma cópia de pastas escolhidas num disco.
 | L1 | Biblioteca no Files: tabelas, porta, usos, API, tags, página, ferramentas | concluída |
 | L2 | A mídia do Notes entra (mesmos ids) | concluída |
 | L3 | Finances, Projects e Quadros entram, com o seletor | concluída |
-| L4 | Cópia de pastas escolhidas para um disco pelo Desktop | planejada |
+| L4 | Cópia de pastas escolhidas para um disco pelo Desktop | adiada |

@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** L1, L2 and L3 done; L4 next. Started 2026-12-15.
+> **Status:** L1, L2 and L3 done; L4 postponed (2026-12-16). Started 2026-12-15.
 
 ## Goal
 
@@ -24,4 +24,4 @@ folders on a disk.
 | L1 | Library in Files: tables, port, usages, API, tags, page, tools | done |
 | L2 | Notes media moves in (same ids) | done |
 | L3 | Finances, Projects and Whiteboards move in, with the picker | done |
-| L4 | Desktop copy of chosen folders to a disk | planned |
+| L4 | Desktop copy of chosen folders to a disk | postponed |
