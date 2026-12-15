@@ -1,0 +1,2 @@
+Passkey removed
+The passkey "{{name}}" was removed from your Pandora account. If this wasn't you, change your password and contact support immediately.

@@ -307,7 +307,10 @@
     "forgot": "Esqueceu sua senha?",
     "noAccount": "Nao tem conta? Cadastre-se",
     "success": "Login realizado com sucesso.",
-    "error": "Email/usuario ou senha invalidos."
+    "error": "Email/usuario ou senha invalidos.",
+    "or": "ou",
+    "passkey": "Entrar com passkey",
+    "passkeyError": "Não foi possível entrar com a passkey."
   },
   "register": {
     "title": "Criar conta",
@@ -680,6 +683,32 @@
       "empty": "Nenhuma requisição ainda.",
       "emptyFiltered": "Nenhuma requisição com esse filtro.",
       "more": "Carregar mais antigas"
+    }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "add": "Adicionar passkey",
+    "addTitle": "Adicionar uma passkey",
+    "addDesc": "Seu aparelho ou gerenciador de senhas vai pedir para salvar uma passkey do Pandora. Da próxima vez, entre com ela em vez da senha e do código.",
+    "name": "Nome",
+    "nameHint": "Onde ela fica, para você diferenciar: \"iPhone\", \"Bitwarden\".",
+    "nameRequired": "Informe um nome de até 100 caracteres.",
+    "rename": "Renomear",
+    "renameTitle": "Renomear {{name}}",
+    "remove": "Remover",
+    "removeTitle": "Remover {{name}}?",
+    "removeDesc": "Ela deixa de entrar na sua conta na hora. Apague-a também do aparelho ou gerenciador de senhas que a guarda.",
+    "moreActions": "Mais ações para {{name}}",
+    "created": "Adicionada em {{date}}",
+    "lastUsed": "usada {{when}}",
+    "neverUsed": "nunca usada",
+    "synced": "sincronizada",
+    "empty": "Nenhuma passkey ainda. Uma passkey entra na sua conta com a digital, o rosto ou o PIN do aparelho, sem senha nem código.",
+    "saveError": "Não foi possível salvar a passkey.",
+    "done": {
+      "add": "Passkey adicionada.",
+      "rename": "Passkey renomeada.",
+      "remove": "Passkey removida."
     }
   },
   "security": {

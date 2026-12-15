@@ -17,6 +17,7 @@ import {
 } from 'antd'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
+import { PasskeysSection } from '../components/PasskeysSection'
 import { QRCodeSVG } from 'qrcode.react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as mfaService from '../services/mfa.service'
@@ -291,6 +292,8 @@ export function SecurityPage() {
           <EnableMfaFlow onDone={refreshStatus} />
         )}
       </SettingsSection>
+
+      <PasskeysSection />
 
       <PasswordCodeModal
         open={disableOpen}

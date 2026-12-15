@@ -21,6 +21,8 @@ and MFA management require a valid access token. **user** = a session or an [API
 | POST | `/auth/password/change` | session | Change password (verifies the current one). |
 | POST | `/auth/refresh` | anon | Rotate: consume the refresh token, issue a new access + refresh pair. |
 | POST | `/auth/signout` | session | Consume the current refresh token. |
+| POST | `/auth/passkey/options` | anon | Start a passkey sign-in → `{ ceremonyId, options }`. |
+| POST | `/auth/passkey` | anon | `{ ceremonyId, response }` → tokens, never an MFA challenge. Every refusal is 401 `Identity.InvalidCredentials`. |
 
 ## Current user — `/identity`
 
@@ -72,9 +74,23 @@ See [API Keys](api-keys.md). Session only: a key gets 401 here.
 
 ---
 
+## Passkeys — `/identity/passkeys`
+
+See [Passkeys](passkeys.md). Session only.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/passkeys` | session | The user's passkeys: `id, name, backedUp, createdAt, lastUsedAt`. |
+| POST | `/passkeys/registration/options` | session | `{ password }` → `{ ceremonyId, options }`. |
+| POST | `/passkeys/registration` | session | `{ ceremonyId, response, name }` → the passkey; publish `PasskeyAdded`. 409 `Tars.Passkey.CredentialExists` for one already stored. |
+| PATCH | `/passkeys/{id}` | session | Rename `{ name }`. |
+| DELETE | `/passkeys/{id}` | session | `{ password }` in the body; remove; publish `PasskeyRemoved`. |
+
+---
+
 ## Contracts (in-process events)
 
 Published for [Channels](../../channels/en/overview.md) to turn into email:
 
 `AccountActivationRequested`, `AccountActivated`, `PasswordResetRequested`, `PasswordChanged`,
-`MfaEnabled`, `MfaDisabled`.
+`MfaEnabled`, `MfaDisabled`, `PasskeyAdded`, `PasskeyRemoved`.

@@ -6,6 +6,8 @@ using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Activation;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.ChangePassword;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.PasswordReset;
+using Pottmayer.Pandora.Modules.Identity.Application.Commands.Passkeys.BeginSignIn;
+using Pottmayer.Pandora.Modules.Identity.Application.Commands.Passkeys.SignIn;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.RefreshToken;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.SignIn;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.SignOut;
@@ -49,6 +51,28 @@ public sealed class AuthController(
     {
         var command = new SignInCommand(new SignInInput(request.EmailOrUsername, request.Password));
         var result  = await sender.Send(command, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("passkey/options")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesEnvelope<PasskeyCeremonyDto>]
+    public async Task<IActionResult> PasskeyOptionsAsync(CancellationToken ct)
+    {
+        var result = await sender.Send(new BeginPasskeySignInCommand(new BeginPasskeySignInInput()), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>Signs in with a passkey: tokens like <c>signin</c>, never an MFA challenge.</summary>
+    [AllowAnonymous]
+    [HttpPost("passkey")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesEnvelope<TokenDto>]
+    public async Task<IActionResult> PasskeySignInAsync(PasskeySignInRequest request, CancellationToken ct)
+    {
+        var command = new PasskeySignInCommand(new PasskeySignInInput(request.CeremonyId, request.Response.GetRawText()));
+        var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
 
