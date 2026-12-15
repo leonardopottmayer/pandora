@@ -95,24 +95,26 @@ Rules every implementation follows:
 | `Pottmayer.Tars.Security.Passkeys` | `PasskeyService` (the rules of §3 that are not the engine's: ceremonies, counter, uniqueness, usage), `PasskeysOptions`, the in-memory ceremony store, DI |
 | `Pottmayer.Tars.Security.Passkeys.Fido2` | `Fido2PasskeyEngine` over [Fido2NetLib](https://github.com/passwordless-lib/fido2-net-lib) (FIDO-certified) |
 
-The engine only does the cryptography and the WebAuthn parsing; everything else is in the service, so a new
-engine (another library or our own) only writes four methods:
+The engine only does the WebAuthn checks (origin, RP ID, challenge, type, user verification, signature);
+everything else is in the service, so a new engine (another library or our own) only writes four methods.
+Options travel as the WebAuthn Level 3 JSON, which every engine reads the same way:
 
 ```csharp
 public interface IPasskeyEngine
 {
-    PasskeyChallenge CreateRegistrationOptions(PasskeyUser user, IReadOnlyList<byte[]> excludeCredentialIds, PasskeysOptions options);
-    Task<PasskeyRegistration> VerifyRegistrationAsync(string responseJson, PasskeyChallenge challenge, PasskeysOptions options, CancellationToken ct);
-    PasskeyChallenge CreateAssertionOptions(PasskeysOptions options);
-    Task<PasskeyAssertion> VerifyAssertionAsync(string responseJson, PasskeyChallenge challenge, StoredPasskey credential, PasskeysOptions options, CancellationToken ct);
+    string CreateRegistrationOptions(PasskeyUser user, IReadOnlyList<byte[]> excludeCredentialIds);
+    Task<PasskeyRegistration> VerifyRegistrationAsync(string optionsJson, string responseJson, CancellationToken ct);
+    string CreateSignInOptions();
+    Task<PasskeyAssertion> VerifySignInAsync(string optionsJson, string responseJson, StoredPasskey credential, CancellationToken ct);
 }
 ```
 
-- `PasskeyChallenge`: the options JSON for the browser plus the engine's opaque state (what the ceremony
-  store keeps).
+- The ceremony store keeps a `PasskeyChallenge`: the kind (registration or sign-in), the options JSON sent to
+  the browser and, for a registration, the user handle.
 - `PasskeyRegistration`: credential id, COSE public key, counter, transports, AAGUID, backup eligible,
   backed up.
 - `PasskeyAssertion`: credential id, user handle, new counter, backed up.
+- The engine throws `PasskeyVerificationException`; the service turns it into `Tars.Passkey.VerificationFailed`.
 
 `IPasskeyService` is what an application calls:
 
@@ -145,7 +147,7 @@ public interface IPasskeyCeremonyStore   // Tars ships an in-memory one
 }
 ```
 
-Options, section `Tars:Security:Passkeys`, validated at startup:
+`PasskeysOptions` (in the abstractions, so engines read it), section `Tars:Security:Passkeys`, validated at startup:
 
 | Option | Default | |
 |---|---|---|

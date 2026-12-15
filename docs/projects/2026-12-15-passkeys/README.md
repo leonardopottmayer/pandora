@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** planned. Started 2026-12-15.
+> **Status:** K1 built. Started 2026-12-15.
 
 ## Goal
 
@@ -22,7 +22,7 @@ code, with the browser or the password manager offering the passkey by itself on
 
 | Step | What | State |
 |---|---|---|
-| K1 | Tars .NET packages, `spec/passkeys.md` and conformance vectors | planned |
+| K1 | Tars .NET packages, `spec/passkeys.md` and conformance vectors | built (tars `feat/passkeys`) |
 | K2 | Tars Node packages, releases | planned |
 | K3 | Pandora backend: `idt012`, endpoints, events | planned |
 | K4 | Pandora frontend: sign-in page and Security card | planned |

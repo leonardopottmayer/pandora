@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** planejado. Iniciado em 2026-12-15.
+> **Status:** K1 construída. Iniciado em 2026-12-15.
 
 ## Objetivo
 
@@ -22,7 +22,7 @@ o navegador ou o gerenciador de senhas oferecendo a passkey sozinho na tela de l
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| K1 | Pacotes .NET no tars, `spec/passkeys.md` e vetores de conformidade | planejada |
+| K1 | Pacotes .NET no tars, `spec/passkeys.md` e vetores de conformidade | construída (tars `feat/passkeys`) |
 | K2 | Pacotes Node no tars, releases | planejada |
 | K3 | Backend do Pandora: `idt012`, endpoints, eventos | planejada |
 | K4 | Front do Pandora: tela de login e card na Segurança | planejada |
