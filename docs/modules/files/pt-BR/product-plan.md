@@ -36,9 +36,10 @@ precisar navegar por 20 TB de pastas.
 
 - **Não é ferramenta de sync ou backup.** A cópia na nuvem (hoje o iDrive) fica fora do Pandora; o
   módulo não sabe que ela existe. Trocar de provedor de backup não muda nada aqui.
-- **Não é servidor de arquivos.** O backend nunca guarda os bytes dos arquivos. Abrir um arquivo só
+- **Não é servidor de arquivos — no catálogo.** O catálogo nunca guarda os bytes dos arquivos do disco. Abrir um arquivo só
   funciona no dispositivo que o tem (na F1, mostrando-o no explorador de arquivos); servir ou fazer
-  streaming para outros dispositivos é uma decisão separada, para depois.
+  streaming para outros dispositivos é uma decisão separada, para depois. A **biblioteca** (seção 9) é a
+  outra metade do módulo: arquivos que o próprio Pandora guarda, com os bytes.
 - **Não é gerenciador de arquivos.** O agente **nunca escreve no disco** — não apaga, não move, não
   renomeia. O catálogo segue o disco; nunca o comanda.
 
@@ -377,7 +378,7 @@ nulo até ser lido, `{}` quando nada foi encontrado), `search_text` (gerada: nom
 O escopo é o mais específico não nulo entre `scope_path` (exige `root_id`) → `root_id` → `device_id`
 → usuário.
 
-Fases posteriores adicionam tags e classificações (`fil007`+).
+A biblioteca usa `fil007`–`fil012` (seção 9); as tags do catálogo (F3) reaproveitam a `fil010_tag`.
 
 ---
 
@@ -493,3 +494,51 @@ por merecer.
    outra máquina mas está montada no dispositivo (`Z:\` mapeado para um NAS) funcionaria com o mesmo
    agente, mas cai com muito mais frequência que um disco local — o freio de segurança dispararia
    mais. A resposta mais limpa costuma ser um agente headless na máquina que tem o disco.
+
+---
+
+## 9. Biblioteca
+
+> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 implementada** (núcleo);
+> L2 (mídia do Notes), L3 (Finances, Projects, Quadros) e L4 (cópia para o disco) a seguir.
+
+A **biblioteca** guarda os arquivos que o próprio Pandora mantém — o que antes eram os anexos de cada
+módulo — num lugar só, com pastas, tags, busca e download. Os módulos guardam só uma **referência** ao
+arquivo da biblioteca (o id); os bytes, o nome, a pasta e as tags ficam aqui.
+
+- **Sempre ligada.** O interruptor da conta (`fil004`) controla só o catálogo e o agente.
+- **Pastas de módulo.** O upload de um módulo cai na pasta dele (`Finances`, `Notes`, `Projects`,
+  `Whiteboards`), criada no primeiro uso e renomeável como qualquer outra.
+- **Desvincular, depois excluir.** Tirar um anexo num módulo só desvincula. Excluir um arquivo que um
+  módulo ainda usa é recusado (409 `Files.LibraryFileInUse`) e o arquivo mostra onde é usado; o
+  filtro **Sem uso** acha o que nada referencia.
+- **Imagens** são medidas e, quando passam de 400 px no lado maior, ganham uma miniatura WebP. O
+  upload vai até 25 MB (o armazenamento de blobs no banco).
+
+**Portas** (`Files.Abstractions/Library`): `ILibrary` — `AddAsync(userId, module, …)`, `GetAsync`,
+`GetManyAsync`, `OpenAsync(…, thumbnail)` — é o que os módulos chamam; cada módulo que referencia
+arquivos registra um `ILibraryUsageSource` que responde onde os arquivos dados são usados.
+
+**Modelo de dados:** `fil007_library_folder` (`parent_id`, `name`, `module` único por usuário quando
+preenchido), `fil008_library_file` (`folder_id`, `name`, `original_file_name`, `extension`,
+`content_type`, `category`, `size_bytes`, `fingerprint`, `width`, `height`, `storage_backend`,
+`storage_key`), `fil009_library_rendition` (`purpose` = `thumbnail`), `fil010_tag` (nome único por
+usuário, sem diferenciar maiúsculas), `fil011_library_file_tag`, `fil012_file_blob` (os bytes).
+
+**API** (`/api/v{version}/files/library`, recurso de permissão `files.library`):
+
+| Método | Caminho | Para quê |
+|---|---|---|
+| GET | `/folders` | a árvore de pastas (plana) com contagens, contagem da raiz e total |
+| POST · PUT · DELETE | `/folders[/{id}]` | criar / renomear ou mover / excluir (o conteúdo sobe um nível) |
+| GET | `/` | arquivos: `folderId`, `root`, `q`, `category`, `tagIds` (todas), `unused`, `skip`, `take`; mais novos primeiro |
+| POST | `/` | upload (multipart `file`, `folderId`) |
+| GET · PUT · DELETE | `/{id}` | detalhe com usos / renomear, mover, definir tags / excluir (409 enquanto em uso) |
+| GET | `/{id}/content` · `/{id}/thumbnail` | os bytes (`download=true` para salvar) / a imagem pequena |
+| GET · POST · PUT · DELETE | `/tags[/{id}]` | as tags do usuário |
+
+**MCP:** as tools `files_*` cobrem a biblioteca (listar, ver, alterar e excluir arquivos; pastas;
+tags). O upload passa pelo endpoint REST.
+
+**Web:** *Arquivos → Biblioteca*, primeira do menu: árvore de pastas, grade com miniaturas, filtros e
+um painel lateral para renomear, mover, marcar, baixar, ver usos e excluir.

@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** spec approved; L1 in progress. Started 2026-12-15.
+> **Status:** L1 done; L2 next. Started 2026-12-15.
 
 ## Goal
 
@@ -21,7 +21,7 @@ folders on a disk.
 
 | Step | What | State |
 |---|---|---|
-| L1 | Library in Files: tables, port, usages, API, tags, page, tools | planned |
+| L1 | Library in Files: tables, port, usages, API, tags, page, tools | done |
 | L2 | Notes media moves in (same ids) | planned |
 | L3 | Finances, Projects and Whiteboards move in, with the picker | planned |
 | L4 | Desktop copy of chosen folders to a disk | planned |

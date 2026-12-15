@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Admin.Application.Authorization;
 using Pottmayer.Tars.Communication.Email.Abstractions;
 using Pottmayer.Tars.Communication.Email.DI;
@@ -128,6 +129,9 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
             // The WebAuthn cryptography needs a device: a fake engine stands in, under the real Tars rules.
             services.RemoveAll<IPasskeyEngine>();
             services.AddSingleton<IPasskeyEngine, FakePasskeyEngine>();
+
+            // A module that uses the library files a test marks, until the real modules reference the library.
+            services.AddSingleton<ILibraryUsageSource, FakeLibraryUsageSource>();
 
             // Made-up user ids are members, as every real account is (see SyntheticUsersAreMembersStore).
             services.RemoveAll<IAuthorizationStore>();

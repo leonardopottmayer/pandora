@@ -33,7 +33,7 @@ Oldest first.
 | 2026-12-12 | [Whiteboards: organization](2026-12-12-whiteboards-organization/README.md) | done | Folders with subfolders for boards, gallery categories, thumbnails drawn on demand, the toolbar in groups. |
 | 2026-12-13 | [Study module](2026-12-13-study-module/README.md) | planned | Notes pages grouped into topics become cards reviewed by spaced repetition (FSRS first, swappable), with AI to propose cards and grade answers. |
 | 2026-12-15 | [Passkeys](2026-12-15-passkeys/README.md) | planned | Sign-in with a passkey (Face ID, Windows Hello, Bitwarden), suggested by the browser; WebAuthn in Tars for .NET and Node, abstractions plus library adapters; skips TOTP. |
-| 2026-12-15 | [Library](2026-12-15-library/README.md) | planned | One library in Files for every file Pandora keeps: folders, tags, search; Notes, Finances, Projects and Whiteboards reference library files instead of storing them; later a desktop copy to a disk. |
+| 2026-12-15 | [Library](2026-12-15-library/README.md) | in progress | One library in Files for every file Pandora keeps: folders, tags, search; Notes, Finances, Projects and Whiteboards reference library files instead of storing them; later a desktop copy to a disk. |
 
 ## Conventions
 

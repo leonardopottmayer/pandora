@@ -125,6 +125,7 @@ export const router = createBrowserRouter([
       { path: 'notes/:id', lazy: page(() => import('@/modules/notes/pages/NotesPage'), 'NotesPage') },
 
       // Files
+      { path: 'files/library', lazy: page(() => import('@/modules/files/pages/LibraryPage'), 'LibraryPage') },
       { path: 'files', lazy: page(() => import('@/modules/files/pages/CatalogPage'), 'CatalogPage') },
       { path: 'files/roots', lazy: page(() => import('@/modules/files/pages/RootsPage'), 'RootsPage') },
       { path: 'files/filters', lazy: page(() => import('@/modules/files/pages/FiltersPage'), 'FiltersPage') },
