@@ -3,6 +3,7 @@ import { getAccessToken, getLoginLabel, setLoginLabel } from '@/lib/api/tokenSto
 import { setOnUnauthorized } from '@/lib/api/client'
 import * as authService from '../services/auth.service'
 import * as usersService from '../services/users.service'
+import { signInWithPasskey } from '../services/passkeys.service'
 import type { CurrentUser, SignInResult } from '../models'
 import { AuthContext, type AuthContextValue } from './auth-context'
 
@@ -69,6 +70,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [reloadUser],
   )
 
+  const loginWithPasskey = useCallback(
+    async (mediation?: CredentialMediationRequirement, signal?: AbortSignal) => {
+      if (!(await signInWithPasskey(mediation, signal))) return false
+      setIsAuthenticated(true)
+      await reloadUser()
+      return true
+    },
+    [reloadUser],
+  )
+
   const logout = useCallback(async () => {
     await authService.signOut()
     setIsAuthenticated(false)
@@ -83,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading,
     login,
     completeMfa,
+    loginWithPasskey,
     logout,
     reloadUser,
   }

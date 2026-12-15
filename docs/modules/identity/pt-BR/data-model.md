@@ -23,6 +23,7 @@ As migrations ficam em `migrations/migrations/identity/`.
 | idt009 | `device` | Computadores pareados (cada um aponta para a sua chave) |
 | idt010 | `api_key` | Chaves de API: hash, tipo, acesso, permissões, validade |
 | idt011 | `api_key_request` | Histórico de cada requisição feita com chave |
+| idt012 | `passkey` | Passkeys: id da credencial, chave pública, contador, nome |
 
 ---
 
@@ -163,3 +164,24 @@ O histórico de uso: uma linha por requisição feita com chave, mantida para se
 | `ip` | varchar(45) NULL | |
 | `user_agent` | varchar(300) NULL | truncado |
 | `occurred_at` | timestamptz NOT NULL | |
+
+---
+
+## idt012_passkey
+
+As passkeys do usuário (credenciais WebAuthn). Ver [Passkeys](passkeys.md).
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid NOT NULL | FK → idt001 `ON DELETE CASCADE`; index `ix_idt012_user_id`; seus bytes são o user handle |
+| `credential_id` | bytea NOT NULL | unique `uq_idt012_credential_id` |
+| `public_key` | bytea NOT NULL | COSE key |
+| `sign_count` | bigint NOT NULL | |
+| `aaguid` | uuid NULL | o tipo de autenticador, quando ele informa |
+| `transports` | varchar(100) NULL | separados por vírgula (`internal,hybrid`) |
+| `backup_eligible` | boolean NOT NULL | |
+| `backed_up` | boolean NOT NULL | passkey sincronizada |
+| `name` | varchar(100) NOT NULL | o nome dado pelo usuário |
+| `created_at` | timestamptz NOT NULL | |
+| `last_used_at` | timestamptz NULL | |

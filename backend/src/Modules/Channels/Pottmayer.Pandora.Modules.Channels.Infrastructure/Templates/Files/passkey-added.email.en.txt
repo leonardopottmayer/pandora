@@ -1,0 +1,2 @@
+Passkey added
+The passkey "{{name}}" was added to your Pandora account and can now sign in to it. If this wasn't you, remove it on the Security page, change your password and contact support immediately.

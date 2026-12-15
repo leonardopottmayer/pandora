@@ -9,6 +9,8 @@ export interface AuthContextValue {
   isLoading: boolean
   login: (emailOrUsername: string, password: string) => Promise<SignInResult>
   completeMfa: (ticket: string, code: string) => Promise<void>
+  /** False when the user closed the sheet or the call was aborted. */
+  loginWithPasskey: (mediation?: CredentialMediationRequirement, signal?: AbortSignal) => Promise<boolean>
   logout: () => Promise<void>
   reloadUser: () => Promise<void>
 }

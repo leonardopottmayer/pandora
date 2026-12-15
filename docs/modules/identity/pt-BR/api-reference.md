@@ -21,6 +21,8 @@ mensagens **uniformes** onde a existência da conta não pode vazar. **usuário*
 | POST | `/auth/password/change` | sessão | Troca a senha (verifica a atual). |
 | POST | `/auth/refresh` | anon | Rotaciona: consome o refresh token, emite um novo par access + refresh. |
 | POST | `/auth/signout` | sessão | Consome o refresh token atual. |
+| POST | `/auth/passkey/options` | anon | Inicia um login com passkey → `{ ceremonyId, options }`. |
+| POST | `/auth/passkey` | anon | `{ ceremonyId, response }` → tokens, nunca um desafio de MFA. Toda recusa é 401 `Identity.InvalidCredentials`. |
 
 ## Usuário atual — `/identity`
 
@@ -72,9 +74,23 @@ Ver [Chaves de API](api-keys.md). Só com sessão: uma chave recebe 401 aqui.
 
 ---
 
+## Passkeys — `/identity/passkeys`
+
+Ver [Passkeys](passkeys.md). Só com sessão.
+
+| Método | Caminho | Auth | Função |
+|---|---|---|---|
+| GET | `/passkeys` | sessão | As passkeys do usuário: `id, name, backedUp, createdAt, lastUsedAt`. |
+| POST | `/passkeys/registration/options` | sessão | `{ password }` → `{ ceremonyId, options }`. |
+| POST | `/passkeys/registration` | sessão | `{ ceremonyId, response, name }` → a passkey; publica `PasskeyAdded`. 409 `Tars.Passkey.CredentialExists` se já estiver guardada. |
+| PATCH | `/passkeys/{id}` | sessão | Renomeia `{ name }`. |
+| DELETE | `/passkeys/{id}` | sessão | `{ password }` no corpo; remove; publica `PasskeyRemoved`. |
+
+---
+
 ## Contratos (eventos in-process)
 
 Publicados para o [Channels](../../channels/pt-BR/overview.md) transformar em e-mail:
 
 `AccountActivationRequested`, `AccountActivated`, `PasswordResetRequested`, `PasswordChanged`,
-`MfaEnabled`, `MfaDisabled`.
+`MfaEnabled`, `MfaDisabled`, `PasskeyAdded`, `PasskeyRemoved`.

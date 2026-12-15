@@ -4,10 +4,12 @@ using Pottmayer.Pandora.Modules.Identity.Application.Commands.SignIn;
 using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Application.Devices;
 using Pottmayer.Pandora.Modules.Identity.Application.Options;
+using Pottmayer.Pandora.Modules.Identity.Application.Passkeys;
 using Pottmayer.Pandora.Modules.Identity.Application.Preferences;
 using Pottmayer.Pandora.Modules.Identity.Application.Services;
 using Pottmayer.Pandora.Modules.Identity.Application.Users;
 using Pottmayer.Tars.Core.Mediator.DI;
+using Pottmayer.Tars.Security.Passkeys.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Identity.Application.DI;
 
@@ -29,6 +31,9 @@ public static class ApplicationDI
         // The port Admin consumes to find the accounts its bootstrap must promote.
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddScoped<IApiKeyDirectory, ApiKeyDirectory>();
+
+        // Tars keeps the passkey rules; this is where it stores the credentials.
+        services.AddScoped<IPasskeyCredentialStore, PasskeyCredentialStore>();
 
         // The effective-zone resolver other modules consume so a missing preference resolves to the
         // configured default instead of UTC.

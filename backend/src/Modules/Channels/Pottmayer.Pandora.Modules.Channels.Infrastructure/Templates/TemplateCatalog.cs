@@ -25,6 +25,8 @@ internal static class TemplateCatalog
             ["password-changed"] = [Channel.Email],
             ["mfa-enabled"] = [Channel.Email],
             ["mfa-disabled"] = [Channel.Email],
+            ["passkey-added"] = [Channel.Email],
+            ["passkey-removed"] = [Channel.Email],
             ["channel-test"] = [Channel.Email, Channel.Telegram],
             ["agenda.reminder.due"] = [Channel.Email, Channel.Telegram],
             ["agenda.task.due"] = [Channel.Email, Channel.Telegram],
