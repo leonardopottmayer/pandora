@@ -1,3 +1,9 @@
+## [1.21.0](https://github.com/leonardopottmayer/pandora/compare/v1.20.0...v1.21.0) (2026-12-15)
+
+### Features
+
+* **identity:** passkeys ([#149](https://github.com/leonardopottmayer/pandora/issues/149)) ([25a631e](https://github.com/leonardopottmayer/pandora/commit/25a631ebc3be44eabd382b6b3bd5594a3cb48911))
+
 ## [1.20.0](https://github.com/leonardopottmayer/pandora/compare/v1.19.0...v1.20.0) (2026-12-15)
 
 ### Features
