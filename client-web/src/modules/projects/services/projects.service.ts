@@ -121,6 +121,12 @@ export async function uploadAttachment(key: string, file: File): Promise<Attachm
   return withNumbers(data, NUMBER_FIELDS)
 }
 
+/** Attaches a file already in the user's library, without a copy. */
+export async function attachFromLibrary(key: string, libraryFileId: string): Promise<AttachmentDto> {
+  const { data } = await apiClient.post<AttachmentDto>(`${item(key)}/attachments/from-library`, { libraryFileId })
+  return data
+}
+
 export async function deleteAttachment(key: string, id: string): Promise<void> {
   await apiClient.delete(`${item(key)}/attachments/${id}`)
 }

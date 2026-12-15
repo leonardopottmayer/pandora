@@ -3,6 +3,7 @@ using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using ModelContextProtocol.Protocol;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.AddLibraryImage;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.CreateBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteBoard;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.DeleteTemplate;
@@ -52,6 +53,12 @@ public sealed class BoardTools(ISender sender, IUserContextAccessor<UserData> us
     [RequiresPermission(WhiteboardsPermissions.Boards.Create)]
     public async Task<BoardDto> CreateAsync(string name, Guid? templateId = null, string? packTemplate = null, Guid? folderId = null, CancellationToken ct = default) =>
         (await sender.Send(new CreateBoardCommand(new CreateBoardInput(UserId, name, templateId, packTemplate, folderId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "whiteboards_add_library_image", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Makes an image already in the library (files_list_library_files) available to boards, without copying it. Returns the image id to put in an image item (data.image) and its size.")]
+    [RequiresPermission(WhiteboardsPermissions.Boards.Update)]
+    public async Task<BoardImageDto> AddLibraryImageAsync(Guid libraryFileId, Guid? boardId = null, CancellationToken ct = default) =>
+        (await sender.Send(new AddLibraryImageCommand(new AddLibraryImageInput(UserId, boardId, libraryFileId)), ct)).Unwrap();
 
     [McpServerTool(Name = "whiteboards_rename_board", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Renames a whiteboard.")]

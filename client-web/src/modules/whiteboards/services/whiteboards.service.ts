@@ -185,7 +185,13 @@ export async function uploadImage(file: File, boardId: string): Promise<{ id: st
   return data
 }
 
-/** An image's bitmap: its preview (at most 1024 px a side) or the original. */
+/** Makes an image already in the library available to the board, without a copy; the answer is as an upload's. */
+export async function addLibraryImage(libraryFileId: string, boardId: string): Promise<{ id: string; name: string; width: number; height: number }> {
+  const { data } = await apiClient.post<{ id: string; name: string; width: number; height: number }>(`${IMAGES}/from-library`, { libraryFileId, boardId })
+  return data
+}
+
+/** An image's bitmap: its preview (the library thumbnail, at most 400 px a side) or the original. */
 export async function loadImage(id: string, size: 'preview' | 'original'): Promise<ImageBitmap> {
   const { data } = await apiClient.get<Blob>(`${IMAGES}/${id}${size === 'preview' ? '/preview' : ''}`, { responseType: 'blob' })
   return createImageBitmap(data)

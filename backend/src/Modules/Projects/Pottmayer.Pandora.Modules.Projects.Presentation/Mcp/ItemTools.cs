@@ -11,6 +11,7 @@ using Pottmayer.Tars.UserContext.Abstractions.Context;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.AddComment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.BulkEditItems;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteComment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteItem;
@@ -189,8 +190,14 @@ public sealed class ItemTools(ISender sender, IUserContextAccessor<UserData> use
     public async Task<IReadOnlyList<AttachmentDto>> AttachmentsAsync(string itemKey, CancellationToken ct = default) =>
         (await sender.Send(new GetAttachmentsQuery(new GetAttachmentsInput(UserId, itemKey)), ct)).Unwrap();
 
+    [McpServerTool(Name = "projects_attach_library_file", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Attaches a file already in the library (files_list_library_files) to an item, without copying it.")]
+    [RequiresPermission(ProjectsPermissions.Items.Update)]
+    public async Task<AttachmentDto> AttachLibraryFileAsync(string itemKey, Guid libraryFileId, CancellationToken ct = default) =>
+        (await sender.Send(new AttachLibraryFileCommand(new AttachLibraryFileInput(UserId, itemKey, libraryFileId)), ct)).Unwrap();
+
     [McpServerTool(Name = "projects_delete_attachment", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Removes a file attached to an item.")]
+    [Description("Removes a file attached to an item; the file stays in the library.")]
     [RequiresPermission(ProjectsPermissions.Items.Update)]
     public async Task<bool> DeleteAttachmentAsync(string itemKey, Guid attachmentId, CancellationToken ct = default) =>
         (await sender.Send(new DeleteAttachmentCommand(new DeleteAttachmentInput(UserId, itemKey, attachmentId)), ct)).Unwrap();

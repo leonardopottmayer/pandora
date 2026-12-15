@@ -15,7 +15,7 @@ module, and the web engine imports nothing from the app.
 | Domain | `Aggregates/` (`Board`, `BoardContent`, `BoardVersion`, `BoardPicture`, `BoardImage`, `UserTemplate`, `Pack`, `PackItem`, `PackGrant`); `Documents/`, static functions over the document as a `JsonObject`: `BoardDocument` parses and checks it, `BoardEdits` adds, updates and deletes items, `BoardSettings`, `BoardTrees`, `RichText`, `ItemStyle`, `BoardColors`, and `Types/` with one `IBoardItemType` per item type, listed in `BoardItemTypes.BuiltIn`. |
 | Application | Commands and queries; `Services/BoardDocumentEditor` (the read, change, check and save loop of the MCP item tools); `SystemPacks/` (the embedded pack files and `SystemPackSync`); `Importing/` (`DiagramImport`: one importer per Mermaid diagram type and one for draw.io, `GraphLayout` over MSAGL's layered layout, output checked with `BoardDocument.Parse`). |
 | Infrastructure | `SystemPackSyncService`, the startup job that syncs the system packs. |
-| Persistence | EF Core mappings and repositories; files (images, pictures) through the module's own `IFileStorage` on `wbd006_file_blob`. |
+| Persistence | EF Core mappings and repositories; board pictures through the module's own `IFileStorage` on `wbd006_file_blob`; images live in the library (Files, through `ILibrary`). |
 | Presentation | `WhiteboardsController`, `BoardImagesController`, `TemplatesController`, `PacksController`, `ImportController`; MCP tools in `Mcp/` (`BoardTools`, `BoardItemTools`). The guide topic lives in the Host (`Mcp/Guide/whiteboards.md`). |
 
 - **The document is JSON, end to end.** The backend never maps items to classes: it walks a `JsonNode` tree, and

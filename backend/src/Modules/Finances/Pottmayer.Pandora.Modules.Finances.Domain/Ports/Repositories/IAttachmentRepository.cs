@@ -14,6 +14,9 @@ public interface IAttachmentRepository : IStandardRepository<Attachment, Guid>
     Task<IReadOnlyList<Attachment>> GetByOwnerAsync(
         Guid userId, Guid? transactionId, Guid? pendingTransactionId, Guid? cardStatementId, CancellationToken ct = default);
 
+    /// <summary>The user's attachments of these library files: where the library says each file is used.</summary>
+    Task<IReadOnlyList<Attachment>> GetByLibraryFilesAsync(Guid userId, IReadOnlyCollection<Guid> fileIds, CancellationToken ct = default);
+
     /// <summary>How many attachments each of these transactions has; ids without any are absent.</summary>
     Task<IReadOnlyDictionary<Guid, int>> CountByTransactionsAsync(IReadOnlyCollection<Guid> transactionIds, CancellationToken ct = default);
 

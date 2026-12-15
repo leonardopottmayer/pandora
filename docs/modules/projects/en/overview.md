@@ -65,8 +65,9 @@
   adding or removing a file also write one.
 - **Comments.** Only the author edits a comment; the author or a project admin deletes it. A deleted
   comment stays in the list as "deleted", without its body.
-- **Attachments.** Any file up to 25 MB, in the shared file store (`prj024_file_blob`). Deleting an
-  item or a project deletes its files after the commit.
+- **Attachments.** Any file up to 25 MB, kept in the uploader's library (Files, Projects folder), or one
+  already in the library, attached without a copy. Removing an attachment, an item or a project leaves the
+  file in the library, which will not delete it while an item shows it.
 
 ## Roles
 

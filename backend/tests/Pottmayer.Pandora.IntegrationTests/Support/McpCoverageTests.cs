@@ -26,7 +26,6 @@ public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factor
     private static readonly Dictionary<string, string> Exclusions = new()
     {
         ["finances.analytics.update"] = "How each chart card is drawn: layout of the web screen, not data.",
-        ["finances.attachments.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
         ["notes.media.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
         ["files.library.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
         ["files.roots.create"] = Catalog,

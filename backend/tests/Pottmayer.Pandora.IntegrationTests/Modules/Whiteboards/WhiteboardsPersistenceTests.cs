@@ -70,7 +70,7 @@ public sealed class WhiteboardsPersistenceTests(PandoraWebApplicationFactory fac
                 await c.AcquireRepository<IUserTemplateRepository>().AddAsync(UserTemplate.Create(_userId, "Retro", "{}", Clock).Value!);
                 await c.AcquireRepository<IUserTemplateRepository>().AddAsync(UserTemplate.Create(other, "Theirs", "{}", Clock).Value!);
                 await c.AcquireRepository<IBoardImageRepository>().AddAsync(BoardImage.Create(
-                    other, null, "cat.png", "image/png", 3, 1, 1, storage.Backend, key, null, Clock));
+                    other, null, Guid.NewGuid(), Clock));
             });
         }
 

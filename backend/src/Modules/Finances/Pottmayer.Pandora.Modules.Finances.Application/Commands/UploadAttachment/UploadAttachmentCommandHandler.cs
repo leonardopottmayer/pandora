@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Services;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
@@ -6,7 +6,6 @@ using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
-using Pottmayer.Pandora.Shared.Domain.Storage;
 using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
@@ -15,7 +14,7 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadAttachme
 
 public sealed class UploadAttachmentCommandHandler(
     IUnitOfWorkFactory factory,
-    [FromKeyedServices(FinancesModule.DatabaseKey)] IFileStorage fileStorage,
+    ILibrary library,
     TimeProvider timeProvider)
     : CommandHandlerBase<UploadAttachmentCommand, AttachmentDto>
 {
@@ -48,22 +47,23 @@ public sealed class UploadAttachmentCommandHandler(
                 cancellationToken: ct))
             return Fail(AttachmentErrors.OwnerNotFound);
 
-        // Store the bytes first (like object storage: the blob write and its metadata row commit
-        // separately), then record the attachment that points at them.
-        var storageKey = await fileStorage.SaveAsync(input.FileName, contentType, input.Content, ct);
+        // The file goes to the library's Finances folder first (its own commit, like object storage),
+        // then the attachment that points at it.
+        var added = await library.AddAsync(input.UserId, LibraryModules.Finances, input.FileName, contentType, input.Content, ct);
+        if (added.File is not { } file)
+            return Fail(added.ErrorCode == "Files.LibraryFileEmpty" ? AttachmentErrors.Empty : AttachmentErrors.TooLarge);
 
         var attachment = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
         {
             var entity = Attachment.Create(
                 input.UserId, input.TransactionId, input.PendingTransactionId, input.CardStatementId,
-                AttachmentKind.FromValue(input.Kind), input.FileName, contentType, input.Content.Length,
-                fileStorage.Backend, storageKey, input.Note, timeProvider);
+                AttachmentKind.FromValue(input.Kind), file.Id, input.Note, timeProvider);
             await ctx.AcquireRepository<IAttachmentRepository>().AddAsync(entity, token);
-            await AttachmentOwners.RecordAsync(ctx, entity, added: true, entity.CreatedAt, token);
+            await AttachmentOwners.RecordAsync(ctx, entity, file.Name, added: true, entity.CreatedAt, token);
             return entity;
         }, cancellationToken: ct);
 
-        return Ok(AttachmentDto.From(attachment));
+        return Ok(AttachmentDto.From(attachment, file));
     }
 
     private static readonly Dictionary<string, string> DocumentTypes = new(StringComparer.OrdinalIgnoreCase)

@@ -154,9 +154,23 @@ public sealed class ProjectsTests : IAsyncLifetime
         var attachment = (await upload.Content.ReadFromJsonAsync<Envelope<AttachmentNode>>())!.Data;
         Assert.Equal("log line", await _client.GetStringAsync($"{itemUrl}/attachments/{attachment.Id}"));
 
+        // The file is in the library's Projects folder; the item shows it, so the library will not delete it.
+        var libraryFile = $"/api/v1/files/library/{attachment.LibraryFileId}";
+        var usage = Assert.Single((await _client.GetFromJsonAsync<Envelope<LibraryDetailNode>>(libraryFile))!.Data.Usages);
+        Assert.Equal(("projects", $"{bug.Key} Crash", $"/projects/PAN/items/{bug.Key}"), (usage.Module, usage.Label, usage.Url));
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync(libraryFile)).StatusCode);
+
+        // The same library file attached again, without a copy.
+        var again = await _client.PostAsJsonAsync($"{itemUrl}/attachments/from-library", new { libraryFileId = attachment.LibraryFileId });
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var second = (await again.Content.ReadFromJsonAsync<Envelope<AttachmentNode>>())!.Data;
+        Assert.Equal(("crash.log", attachment.LibraryFileId), (second.FileName, second.LibraryFileId));
+
         Assert.True((await _client.DeleteAsync($"{itemUrl}/comments/{commentId}")).IsSuccessStatusCode);
         Assert.True((await _client.DeleteAsync($"{itemUrl}/attachments/{attachment.Id}")).IsSuccessStatusCode);
+        Assert.True((await _client.DeleteAsync($"{itemUrl}/attachments/{second.Id}")).IsSuccessStatusCode);
         Assert.Empty((await _client.GetFromJsonAsync<Envelope<IReadOnlyList<AttachmentNode>>>($"{itemUrl}/attachments"))!.Data);
+        Assert.Equal(HttpStatusCode.OK, (await _client.DeleteAsync(libraryFile)).StatusCode);
         var comments = (await _client.GetFromJsonAsync<Envelope<IReadOnlyList<CommentNode>>>($"{itemUrl}/comments"))!.Data;
         Assert.All(comments, c => Assert.NotNull(c.DeletedAt));
     }
@@ -219,5 +233,7 @@ public sealed class ProjectsTests : IAsyncLifetime
     private sealed record ChangeNode(string Field, string? Old, string? New);
     private sealed record RevisionNode(IReadOnlyList<ChangeNode> Changes);
     private sealed record CommentNode(Guid Id, DateTimeOffset? DeletedAt);
-    private sealed record AttachmentNode(Guid Id, string FileName);
+    private sealed record AttachmentNode(Guid Id, string FileName, Guid LibraryFileId);
+    private sealed record UsageNode(string Module, string Label, string Url);
+    private sealed record LibraryDetailNode(IReadOnlyList<UsageNode> Usages);
 }

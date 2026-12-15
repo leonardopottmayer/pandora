@@ -15,9 +15,13 @@ public sealed class ItemAttachmentRepository(IDataContextAccessor accessor)
     public Task<ItemAttachment?> FindForItemAsync(Guid itemId, Guid id, CancellationToken ct = default) =>
         Set.FirstOrDefaultAsync(a => a.ItemId == itemId && a.Id == id, ct);
 
-    public async Task<IReadOnlyList<string>> StorageKeysOfProjectAsync(Guid projectId, CancellationToken ct = default) =>
-        await DbContext.Set<WorkItem>()
-                       .Where(i => i.ProjectId == projectId)
-                       .Join(Set, i => i.Id, a => a.ItemId, (_, a) => a.StorageKey)
-                       .ToListAsync(ct);
+    public async Task<IReadOnlyList<(Guid FileId, string ProjectKey, int ItemNumber, string ItemTitle)>> UsagesOfLibraryFilesAsync(
+        Guid uploaderId, IReadOnlyCollection<Guid> fileIds, CancellationToken ct = default)
+    {
+        var rows = await Set.Where(a => a.UploadedBy == uploaderId && fileIds.Contains(a.LibraryFileId))
+                            .Join(DbContext.Set<WorkItem>(), a => a.ItemId, i => i.Id, (a, i) => new { a.LibraryFileId, i.ProjectId, i.Number, i.Title })
+                            .Join(DbContext.Set<Project>(), x => x.ProjectId, p => p.Id, (x, p) => new { x.LibraryFileId, p.Key, x.Number, x.Title })
+                            .ToListAsync(ct);
+        return [.. rows.Select(r => (r.LibraryFileId, r.Key, r.Number, r.Title))];
+    }
 }

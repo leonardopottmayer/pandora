@@ -989,7 +989,10 @@
       "uploadError": "Couldn't add the file.",
       "tooLarge": "{{name}} is larger than 25 MB.",
       "openError": "Couldn't open the file.",
-      "deleteConfirm": "Remove this file?",
+      "deleteConfirm": "Remove this file from the item? It stays in the library.",
+      "fromLibrary": "From library",
+      "pickTitle": "Add from the library",
+      "uploadAndAttach": "Upload and add",
       "deleteNamed": "Remove {{name}}",
       "deleteError": "Couldn't remove the file.",
       "empty": "No files yet."
@@ -3350,7 +3353,10 @@
       "uploadError": "Could not attach the file.",
       "tooLarge": "\"{{name}}\" is larger than 25 MB.",
       "openError": "Could not open the file.",
-      "deleteConfirm": "Remove this attachment?",
+      "deleteConfirm": "Remove this attachment? The file stays in the library.",
+      "fromLibrary": "From library",
+      "pickTitle": "Attach from the library",
+      "uploadAndAttach": "Upload and attach",
       "deleted": "Attachment removed.",
       "deleteError": "Could not remove the attachment.",
       "queueTitle": "Files to file",
@@ -5651,6 +5657,7 @@
       "pen": "Pen",
       "icon": "Icons and logos",
       "image": "Image",
+      "libraryImage": "Image from the library",
       "connector": "Connector",
       "frame": "Frame",
       "select": "Select",
@@ -5894,7 +5901,9 @@
       "none": "No icon found."
     },
     "images": {
-      "uploadError": "Could not upload {{name}}."
+      "uploadError": "Could not upload {{name}}.",
+      "pickTitle": "Image from the library",
+      "uploadAndPlace": "Upload and place on the board"
     }
   }
 }

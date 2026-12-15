@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
@@ -77,6 +78,19 @@ public sealed class AttachmentsController(
         return result.ToActionResult(errorMapper);
     }
 
+    /// <summary>
+    /// Attaches a file already in the user's library (no copy) to a transaction, a pending transaction or a
+    /// card statement (at most one; none queues it).
+    /// </summary>
+    [HttpPost("from-library")]
+    [ProducesEnvelope<AttachmentDto>]
+    public async Task<IActionResult> AttachFromLibraryAsync([FromBody] AttachLibraryFileRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new AttachLibraryFileCommand(new AttachLibraryFileInput(
+            UserId, request.LibraryFileId, request.TransactionId, request.PendingTransactionId, request.CardStatementId, request.Kind)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
     /// <summary>Files a queued attachment under one transaction, pending transaction or card statement.</summary>
     [HttpPost("{id:guid}/assign")]
     [ProducesEnvelope<AttachmentDto>]
@@ -107,7 +121,7 @@ public sealed class AttachmentsController(
         return File(content.Content, content.ContentType);
     }
 
-    /// <summary>Removes an attachment and its bytes.</summary>
+    /// <summary>Removes an attachment; its file stays in the library.</summary>
     [HttpDelete("{id:guid}")]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
@@ -115,6 +129,9 @@ public sealed class AttachmentsController(
         var result = await sender.Send(new DeleteAttachmentCommand(new DeleteAttachmentInput(UserId, id)), ct);
         return result.ToActionResult(errorMapper);
     }
+
+    public sealed record AttachLibraryFileRequest(
+        Guid LibraryFileId, string Kind, Guid? TransactionId, Guid? PendingTransactionId, Guid? CardStatementId);
 
     public sealed record AssignAttachmentRequest(Guid? TransactionId, Guid? PendingTransactionId, Guid? CardStatementId);
 }

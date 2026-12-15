@@ -32,11 +32,11 @@ spec (áreas, iterações, vínculos, boards, consultas…) vêm com as etapas d
 | `prj020_board_item` | Onde um cartão foi solto | PK (`board_id`, `item_id`), `column_id`, `lane_id` |
 | `prj014_comment` | Um comentário | `item_id`, `author_id`, `body` jsonb, `edited_at`, `deleted_at` |
 | `prj015_item_history` | Uma revisão | `item_id`, `changed_by`, `changed_at`, `changes` jsonb (`[{ field, old, new }]`) |
-| `prj023_attachment` | Um arquivo num item | `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`, `uploaded_by` |
-| `prj024_file_blob` | Os bytes | o formato compartilhado do armazenamento de arquivos (`MapFileBlobs`), como nos outros módulos |
+| `prj023_attachment` | Um arquivo da biblioteca num item | `item_id`, `library_file_id` (na biblioteca de `uploaded_by`), `uploaded_by`; as colunas antigas de arquivo não são mais gravadas |
+| `prj024_file_blob` | Os bytes de antes da biblioteca | copiados para o Files; saem junto com as colunas antigas da `prj023` |
 
 Excluir um projeto apaga em cascata membros, processo e itens; os comentários, o histórico e os anexos
-de um item vão junto. Os bytes são apagados pelo handler depois do commit.
+de um item vão junto. Os arquivos ficam na biblioteca.
 
 O próximo número de item é pego com
 `UPDATE prj001_project SET item_sequence = item_sequence + 1 … RETURNING item_sequence`, dentro da

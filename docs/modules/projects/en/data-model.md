@@ -32,11 +32,11 @@ spec's other tables (areas, iterations, links, boards, queries…) come with the
 | `prj012_item` | A work item | unique (`project_id`, `number`); `item_type_id`, `parent_id`, `state_id`, `reason`, `custom` jsonb, `rank` (`COLLATE "C"`), `iteration_id`, `area_id`, `release_id` (SET NULL), `title`, `description` and `acceptance_criteria` jsonb, `priority` 1–4, estimates numeric, dates, `tags` text[], `version`, `state_changed_at`, `closed_at` |
 | `prj014_comment` | A comment | `item_id`, `author_id`, `body` jsonb, `edited_at`, `deleted_at` |
 | `prj015_item_history` | A revision | `item_id`, `changed_by`, `changed_at`, `changes` jsonb (`[{ field, old, new }]`) |
-| `prj023_attachment` | A file on an item | `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`, `uploaded_by` |
-| `prj024_file_blob` | The bytes | the shared file-store shape (`MapFileBlobs`), like the other modules |
+| `prj023_attachment` | A library file on an item | `item_id`, `library_file_id` (in the `uploaded_by` user's library), `uploaded_by`; the old file columns are no longer written |
+| `prj024_file_blob` | The bytes before the library | copied to Files; to be dropped with the old `prj023` columns |
 
 Deleting a project cascades to its members, process and items; an item's comments, history and
-attachment rows go with it. The bytes are deleted by the handler after the commit.
+attachment rows go with it. Their files stay in the library.
 
 The next item number is taken with
 `UPDATE prj001_project SET item_sequence = item_sequence + 1 … RETURNING item_sequence`, inside the

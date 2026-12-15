@@ -499,8 +499,8 @@ por merecer.
 
 ## 9. Biblioteca
 
-> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 (núcleo) e L2 (mídia do
-> Notes) implementadas**; L3 (Finances, Projects, Quadros) e L4 (cópia para o disco) a seguir.
+> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 (núcleo), L2 (mídia do
+> Notes) e L3 (Finances, Projects, Quadros) implementadas**; L4 (cópia para o disco) a seguir.
 
 A **biblioteca** guarda os arquivos que o próprio Pandora mantém — o que antes eram os anexos de cada
 módulo — num lugar só, com pastas, tags, busca e download. Os módulos guardam só uma **referência** ao

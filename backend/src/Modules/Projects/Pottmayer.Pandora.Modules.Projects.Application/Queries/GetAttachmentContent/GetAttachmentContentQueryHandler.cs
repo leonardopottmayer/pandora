@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
 using Pottmayer.Pandora.Modules.Projects.Application.Dtos;
 using Pottmayer.Pandora.Modules.Projects.Application.Services;
@@ -14,7 +14,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Projects.Application.Queries.GetAttachmentContent;
 
-public sealed class GetAttachmentContentQueryHandler(IUnitOfWorkFactory factory, [FromKeyedServices(ProjectsModule.DatabaseKey)] IFileStorage fileStorage) : QueryHandlerBase<GetAttachmentContentQuery, StoredFile>
+public sealed class GetAttachmentContentQueryHandler(IUnitOfWorkFactory factory, ILibrary library) : QueryHandlerBase<GetAttachmentContentQuery, StoredFile>
 {
 
     protected override async Task<Result<StoredFile>> HandleAsync(GetAttachmentContentQuery request, CancellationToken ct)
@@ -29,7 +29,10 @@ public sealed class GetAttachmentContentQueryHandler(IUnitOfWorkFactory factory,
         }, cancellationToken: ct);
         if (attachment.IsFailure) return Fail([.. attachment.Errors]);
 
-        var file = await fileStorage.GetAsync(attachment.Value!.StorageKey, ct);
-        return file is null ? Fail(ItemErrors.AttachmentNotFound) : Ok(file with { FileName = attachment.Value!.FileName });
+        // The project grants the access; the file is read from the uploader's library.
+        var file = await library.OpenAsync(attachment.Value!.UploadedBy, attachment.Value!.LibraryFileId, ct: ct);
+        return file is null
+            ? Fail(ItemErrors.AttachmentNotFound)
+            : Ok(new StoredFile(file.FileName, file.ContentType, file.Content.Length, file.Content));
     }
 }

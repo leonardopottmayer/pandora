@@ -989,7 +989,10 @@
       "uploadError": "Não foi possível adicionar o arquivo.",
       "tooLarge": "{{name}} passa de 25 MB.",
       "openError": "Não foi possível abrir o arquivo.",
-      "deleteConfirm": "Remover este arquivo?",
+      "deleteConfirm": "Remover este arquivo do item? Ele continua na biblioteca.",
+      "fromLibrary": "Da biblioteca",
+      "pickTitle": "Adicionar da biblioteca",
+      "uploadAndAttach": "Enviar e adicionar",
       "deleteNamed": "Remover {{name}}",
       "deleteError": "Não foi possível remover o arquivo.",
       "empty": "Nenhum arquivo ainda."
@@ -3350,7 +3353,10 @@
       "uploadError": "Não foi possível anexar o arquivo.",
       "tooLarge": "\"{{name}}\" tem mais de 25 MB.",
       "openError": "Não foi possível abrir o arquivo.",
-      "deleteConfirm": "Remover este anexo?",
+      "deleteConfirm": "Remover este anexo? O arquivo continua na biblioteca.",
+      "fromLibrary": "Da biblioteca",
+      "pickTitle": "Anexar da biblioteca",
+      "uploadAndAttach": "Enviar e anexar",
       "deleted": "Anexo removido.",
       "deleteError": "Não foi possível remover o anexo.",
       "queueTitle": "Arquivos a atribuir",
@@ -5651,6 +5657,7 @@
       "pen": "Caneta",
       "icon": "Ícones e logos",
       "image": "Imagem",
+      "libraryImage": "Imagem da biblioteca",
       "connector": "Conector",
       "frame": "Moldura",
       "select": "Selecionar",
@@ -5894,7 +5901,9 @@
       "none": "Nenhum ícone encontrado."
     },
     "images": {
-      "uploadError": "Não foi possível enviar {{name}}."
+      "uploadError": "Não foi possível enviar {{name}}.",
+      "pickTitle": "Imagem da biblioteca",
+      "uploadAndPlace": "Enviar e colocar no quadro"
     }
   }
 }

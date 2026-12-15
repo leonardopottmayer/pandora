@@ -133,9 +133,10 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 |---|---|---|
 | GET | `/attachments?transactionId=` · `?pendingTransactionId=` · `?cardStatementId=` · `?queued=true` | Anexos de um dono, ou a fila, mais antigos primeiro |
 | POST | `/attachments` | `multipart/form-data`: `file` (imagem, PDF ou documento `.xlsx`/`.ofx`/`.csv`/`.txt`, ≤ 25 MB), `kind`, e no máximo um de `transactionId` · `pendingTransactionId` · `cardStatementId` (nenhum põe na fila) |
+| POST | `/attachments/from-library` | `{ libraryFileId, kind, transactionId? · pendingTransactionId? · cardStatementId? }`: anexa um arquivo que já está na biblioteca, sem cópia (nenhum dono põe na fila); 404 se o arquivo não é do usuário |
 | POST | `/attachments/{id}/assign` | Atribui um anexo da fila: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 se já tem dono |
-| GET | `/attachments/{id}` | Os bytes, inline, com o content type e o nome guardados |
-| DELETE | `/attachments/{id}` | Remove o anexo e os bytes |
+| GET | `/attachments/{id}` | Os bytes do arquivo da biblioteca, inline, com o content type e o nome dele |
+| DELETE | `/attachments/{id}` | Remove o anexo; o arquivo continua na biblioteca |
 
 As listas de lançamentos e de transações pendentes trazem `attachmentCount`.
 
