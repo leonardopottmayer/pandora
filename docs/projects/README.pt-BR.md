@@ -33,6 +33,7 @@ Do mais antigo ao mais novo.
 | 2026-12-12 | [Quadros: organização](2026-12-12-whiteboards-organization/README.pt-BR.md) | concluído | Pastas com subpastas para os quadros, categorias na galeria, miniaturas sob demanda, a barra em grupos. |
 | 2026-12-13 | [Módulo Estudos](2026-12-13-study-module/README.pt-BR.md) | planejado | Páginas do Notes agrupadas em assuntos viram cards revisados por repetição espaçada (FSRS primeiro, trocável), com IA para propor cards e corrigir respostas. |
 | 2026-12-15 | [Passkeys](2026-12-15-passkeys/README.pt-BR.md) | planejado | Entrar com passkey (Face ID, Windows Hello, Bitwarden), sugerida pelo navegador; WebAuthn no tars para .NET e Node, abstrações mais adaptadores por biblioteca; dispensa o TOTP. |
+| 2026-12-15 | [Biblioteca](2026-12-15-library/README.pt-BR.md) | planejado | Uma biblioteca no Files para todo arquivo que o Pandora guarda: pastas, tags, busca; Notes, Finances, Projects e Quadros referenciam arquivos da biblioteca em vez de guardá-los; depois uma cópia para um disco pelo Desktop. |
 
 ## Convenções
 
