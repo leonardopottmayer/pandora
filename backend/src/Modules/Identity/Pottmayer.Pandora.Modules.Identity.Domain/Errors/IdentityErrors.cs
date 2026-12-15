@@ -55,6 +55,12 @@ public static class IdentityErrors
     public static Error InvalidDeviceForm =>
         Error.Validation("Identity.InvalidDeviceForm", "The device form must be one of: desktop, headless, mobile.");
 
+    public static Error InvalidPasskeyName =>
+        Error.Validation("Identity.InvalidPasskeyName", "The passkey name is required and must be at most 100 characters.");
+
+    public static Error PasskeyNotFound =>
+        Error.NotFound("Identity.PasskeyNotFound", "The passkey was not found.");
+
     public static Error DeviceNotFound =>
         Error.NotFound("Identity.DeviceNotFound", "The device was not found.");
 

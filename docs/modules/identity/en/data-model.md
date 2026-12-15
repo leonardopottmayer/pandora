@@ -23,6 +23,7 @@ Migrations live in `migrations/migrations/identity/`.
 | idt009 | `device` | Paired computers (each points to its key) |
 | idt010 | `api_key` | API keys: hash, kind, access, permissions, expiry |
 | idt011 | `api_key_request` | Usage log of every request made with a key |
+| idt012 | `passkey` | Passkeys: credential id, public key, counter, name |
 
 ---
 
@@ -163,3 +164,24 @@ The usage log: one row per request made with a key, kept forever.
 | `ip` | varchar(45) NULL | |
 | `user_agent` | varchar(300) NULL | truncated |
 | `occurred_at` | timestamptz NOT NULL | |
+
+---
+
+## idt012_passkey
+
+A user's passkeys (WebAuthn credentials). See [Passkeys](passkeys.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid NOT NULL | FK → idt001 `ON DELETE CASCADE`; index `ix_idt012_user_id`; its bytes are the user handle |
+| `credential_id` | bytea NOT NULL | unique `uq_idt012_credential_id` |
+| `public_key` | bytea NOT NULL | COSE key |
+| `sign_count` | bigint NOT NULL | |
+| `aaguid` | uuid NULL | the kind of authenticator, when it says |
+| `transports` | varchar(100) NULL | comma-separated (`internal,hybrid`) |
+| `backup_eligible` | boolean NOT NULL | |
+| `backed_up` | boolean NOT NULL | synced passkey |
+| `name` | varchar(100) NOT NULL | the user's label |
+| `created_at` | timestamptz NOT NULL | |
+| `last_used_at` | timestamptz NULL | |

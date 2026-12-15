@@ -13,6 +13,8 @@ using Pottmayer.Tars.Security.Identity.Abstractions.Contracts;
 using Pottmayer.Tars.Security.Identity.Abstractions.Stores;
 using Pottmayer.Tars.Security.Identity.AspNetCore.DI;
 using Pottmayer.Tars.Security.Identity.DI;
+using Pottmayer.Tars.Security.Passkeys.DI;
+using Pottmayer.Tars.Security.Passkeys.Fido2.DI;
 
 namespace Pottmayer.Pandora.Modules.Identity.Infrastructure.DI;
 
@@ -28,6 +30,7 @@ public static class InfrastructureDI
         builder.Services.AddIdentityTokenServices();
         builder.Services.AddIdentityAuthentication();
         builder.Services.AddDeviceAuthorization();
+        builder.AddPasskeys();
         builder.Services.AddHostedService<RefreshTokenPurgeBackgroundService>();
 
         return builder;
@@ -47,6 +50,22 @@ public static class InfrastructureDI
 
         return builder;
     }
+
+    /// <summary>
+    /// Passkeys with the Tars rules and the Fido2NetLib engine. Ceremonies stay in memory: Pandora is one instance,
+    /// and a restart only means trying again.
+    /// </summary>
+    private static IHostApplicationBuilder AddPasskeys(this IHostApplicationBuilder builder)
+    {
+        builder.AddTarsPasskeysOptions(sectionName: PasskeysSectionName);
+        builder.Services.AddTarsPasskeys();
+        builder.Services.AddTarsPasskeysInMemoryCeremonyStore();
+        builder.Services.AddTarsPasskeysFido2();
+
+        return builder;
+    }
+
+    private const string PasskeysSectionName = "Pandora:Identity:Passkeys";
 
     private static IServiceCollection AddRefreshTokenStore(this IServiceCollection services)
     {

@@ -1,0 +1,2 @@
+Passkey adicionada
+A passkey "{{name}}" foi adicionada à sua conta Pandora e já pode entrar nela. Se não foi você, remova-a na página Segurança, troque sua senha e entre em contato com o suporte imediatamente.

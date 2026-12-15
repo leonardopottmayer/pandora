@@ -214,7 +214,7 @@ New table **`idt012_passkey`**:
 | `backed_up` | boolean NOT NULL | synced passkey |
 | `name` | varchar(100) NOT NULL | the user's label ("iPhone", "Bitwarden") |
 | `last_used_at` | timestamptz NULL | |
-| audit columns | | as every Identity table |
+| `created_at` | timestamptz NOT NULL | no audit columns, like `idt009` and the MFA tables |
 
 `IPasskeyCredentialStore` is implemented in Identity's persistence over this table; the user handle maps to
 `user_id` (its 16 bytes). Ceremonies use the Tars in-memory store (P8): a restart drops open ceremonies,

@@ -44,6 +44,10 @@ services:
       Tars__Security__Identity__Jwt__Keys__0__KeyId: ${JWT_KEY_ID:?JWT_KEY_ID is required}
       Tars__Security__Identity__Jwt__Keys__0__PrivateKeyPem: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       Pandora__Identity__Mfa__EncryptionKey: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY is required}
+      # Passkeys belong to the host the browser uses: in prod the Tailscale address, not localhost.
+      Pandora__Identity__Passkeys__RpId: ${PASSKEYS_RP_ID:-localhost}
+      Pandora__Identity__Passkeys__RpName: Pandora
+      Pandora__Identity__Passkeys__Origins__0: "${APP_BASE_URL:-http://localhost:${HTTP_PORT:-80}}"
       # Encrypts the credentials users connect (Google tokens, API keys, mailbox passwords). Required:
       # the default in appsettings.json is public. Same value forever, or those credentials become unreadable.
       Tars__Security__DataProtection__Keys__v1: ${DATA_PROTECTION_KEY:?DATA_PROTECTION_KEY is required}

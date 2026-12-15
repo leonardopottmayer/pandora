@@ -15,6 +15,7 @@ using Pottmayer.Tars.Messaging.EntityFrameworkCore.Options;
 using Pottmayer.Tars.Messaging.EntityFrameworkCore.Outbox;
 using Pottmayer.Tars.Messaging.EntityFrameworkCore.Relay;
 using Pottmayer.Tars.Security.Authorization.Abstractions;
+using Pottmayer.Tars.Security.Passkeys.Abstractions;
 using Respawn;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -104,7 +105,10 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 // server a day behind between 21:00 and midnight there.
                 ["Pandora:DefaultTimeZone"] = "UTC",
                 // Fixed AES-256 key (Base64 of 32 bytes) so MFA secrets can be encrypted in tests.
-                ["Pandora:Identity:Mfa:EncryptionKey"] = "7Mzi45PyKOyGH1hWmXvnDKCVOY9qKeEB8P8NTuZe3T4="
+                ["Pandora:Identity:Mfa:EncryptionKey"] = "7Mzi45PyKOyGH1hWmXvnDKCVOY9qKeEB8P8NTuZe3T4=",
+                ["Pandora:Identity:Passkeys:RpId"] = "localhost",
+                ["Pandora:Identity:Passkeys:RpName"] = "Pandora",
+                ["Pandora:Identity:Passkeys:Origins:0"] = "http://localhost:5173"
             });
         });
 
@@ -120,6 +124,10 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
             // suite off a live SMTP server.
             services.RemoveAll<IEmailSender>();
             services.AddTarsLoggingEmailSender();
+
+            // The WebAuthn cryptography needs a device: a fake engine stands in, under the real Tars rules.
+            services.RemoveAll<IPasskeyEngine>();
+            services.AddSingleton<IPasskeyEngine, FakePasskeyEngine>();
 
             // Made-up user ids are members, as every real account is (see SyntheticUsersAreMembersStore).
             services.RemoveAll<IAuthorizationStore>();
