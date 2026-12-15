@@ -4,28 +4,40 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from '@/i18n'
 import { server } from '@/test/msw/server'
-import { NOTES_BASE } from '@/test/constants'
+import { TEST_API_BASE } from '@/test/constants'
 import { renderWithProviders } from '@/test/utils'
 import type { MediaItemDto } from '../../models'
 import { MediaPickerModal } from './MediaPickerModal'
 
 const ok = (data: unknown) => HttpResponse.json({ success: true, data })
 
-const beach: MediaItemDto = {
+const beach = {
   id: 'm1',
   folderId: null,
+  name: 'beach.png',
+  extension: 'png',
+  contentType: 'image/png',
+  category: 'image',
+  sizeBytes: '100',
+  width: 10,
+  height: 10,
+  hasThumbnail: false,
+  tagIds: [],
+  usageCount: 0,
+  createdAt: '2026-11-02T10:00:00Z',
+  updatedAt: null,
+}
+
+const picked: MediaItemDto = {
+  id: 'm1',
   kind: 'image',
   name: 'beach.png',
-  originalFileName: 'beach.png',
   contentType: 'image/png',
   sizeBytes: 100,
   width: 10,
   height: 10,
   url: '/api/v1/notes/media/m1',
-  thumbnailUrl: null,
-  usageCount: 0,
-  isDeleted: false,
-  createdAt: '2026-11-02T10:00:00Z',
+  thumbnailUrl: '/api/v1/notes/media/m1/thumbnail',
 }
 
 beforeAll(async () => {
@@ -34,15 +46,14 @@ beforeAll(async () => {
 })
 
 describe('MediaPickerModal', () => {
-  it('asks for images only when picking an image, and hands back the one clicked', async () => {
+  it('lists the library images when picking an image, and hands back the one clicked as a note embeds it', async () => {
     const listed: string[] = []
     server.use(
-      http.get(`${NOTES_BASE}/media-folders`, () => ok({ folders: [], unsortedCount: 1, unusedCount: 1, totalCount: 1 })),
-      http.get(`${NOTES_BASE}/media`, ({ request }) => {
-        listed.push(new URL(request.url).search)
-        return ok([beach])
+      http.get(`${TEST_API_BASE}/api/v1/files/library/folders`, () => ok({ folders: [], rootFileCount: 0, totalFileCount: 1 })),
+      http.get(`${TEST_API_BASE}/api/v1/files/library`, ({ request }) => {
+        listed.push(new URL(request.url).searchParams.get('category') ?? '')
+        return ok({ items: [beach], hasMore: false })
       }),
-      http.get(`${NOTES_BASE}/media/:id`, () => new HttpResponse(new Blob(['x']))),
     )
     const onPick = vi.fn()
     const user = userEvent.setup()
@@ -50,7 +61,7 @@ describe('MediaPickerModal', () => {
 
     await user.click(await screen.findByRole('button', { name: 'beach.png' }))
 
-    expect(listed[0]).toBe('?kind=image')
-    expect(onPick).toHaveBeenCalledWith(beach)
+    expect(listed[0]).toBe('image')
+    expect(onPick).toHaveBeenCalledWith(picked)
   })
 })

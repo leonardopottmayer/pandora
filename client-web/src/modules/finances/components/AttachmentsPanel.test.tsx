@@ -15,6 +15,7 @@ const boleto: AttachmentDto = {
   pendingTransactionId: 'p1',
   cardStatementId: null,
   kind: 'bill',
+  libraryFileId: 'a1',
   fileName: 'boleto-junho.pdf',
   contentType: 'application/pdf',
   sizeBytes: 120_000,

@@ -24,16 +24,13 @@ internal sealed class AttachmentEntityConfiguration : IEntityTypeConfiguration<A
                .HasMaxLength(20)
                .HasConversion(k => k.Value, v => AttachmentKind.FromValue(v))
                .IsRequired();
-        builder.Property(a => a.FileName).HasColumnName("file_name").HasMaxLength(255).IsRequired();
-        builder.Property(a => a.ContentType).HasColumnName("content_type").HasMaxLength(255).IsRequired();
-        builder.Property(a => a.SizeBytes).HasColumnName("size_bytes").IsRequired();
-        builder.Property(a => a.StorageBackend).HasColumnName("storage_backend").HasMaxLength(50).IsRequired();
-        builder.Property(a => a.StorageKey).HasColumnName("storage_key").HasMaxLength(1024).IsRequired();
+        builder.Property(a => a.LibraryFileId).HasColumnName("library_file_id").IsRequired();
         builder.Property(a => a.Note).HasColumnName("note").HasMaxLength(500);
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
 
         builder.HasIndex(a => a.TransactionId).HasDatabaseName("ix_fin017_transaction_id");
         builder.HasIndex(a => a.PendingTransactionId).HasDatabaseName("ix_fin017_pending_transaction_id");
         builder.HasIndex(a => a.CardStatementId).HasDatabaseName("ix_fin017_card_statement_id");
+        builder.HasIndex(a => a.LibraryFileId).HasDatabaseName("ix_fin017_library_file_id");
     }
 }

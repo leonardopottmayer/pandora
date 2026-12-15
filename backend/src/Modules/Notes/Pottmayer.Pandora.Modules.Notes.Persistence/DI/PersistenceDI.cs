@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Persistence.Interceptors;
-using Pottmayer.Pandora.Shared.Persistence.DI;
 using Pottmayer.Pandora.Shared.Persistence.Interceptors;
 using Pottmayer.Tars.Data.DI;
 using Pottmayer.Tars.Data.Relational.DI;
@@ -23,9 +22,6 @@ public static class PersistenceDI
                 .Options);
 
         services.AddTarsDataRepositoriesFromAssemblies(typeof(PersistenceDI));
-
-        // Attachment bytes in the notes.nte003_file_blob table, keyed by this module's database key.
-        services.AddPandoraDatabaseFileStorage(NotesModule.DatabaseKey);
 
         return services;
     }

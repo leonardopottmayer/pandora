@@ -119,12 +119,14 @@ export const router = createBrowserRouter([
       { path: 'notes', lazy: page(() => import('@/modules/notes/pages/SpacesPage'), 'SpacesPage') },
       // Before the :id route, so "graph" is read as the view and not as a page id.
       { path: 'notes/graph', lazy: page(() => import('@/modules/notes/pages/NotesGraphPage'), 'NotesGraphPage') },
-      { path: 'notes/library', lazy: page(() => import('@/modules/notes/pages/LibraryPage'), 'LibraryPage') },
+      // The Notes library became the shared one in Files.
+      { path: 'notes/library', element: <Navigate to="/files/library" replace /> },
       { path: 'notes/s/:spaceId', lazy: page(() => import('@/modules/notes/pages/NotesPage'), 'NotesPage') },
       { path: 'notes/f/:folderId', lazy: page(() => import('@/modules/notes/pages/NotesPage'), 'NotesPage') },
       { path: 'notes/:id', lazy: page(() => import('@/modules/notes/pages/NotesPage'), 'NotesPage') },
 
       // Files
+      { path: 'files/library', lazy: page(() => import('@/modules/files/pages/LibraryPage'), 'LibraryPage') },
       { path: 'files', lazy: page(() => import('@/modules/files/pages/CatalogPage'), 'CatalogPage') },
       { path: 'files/roots', lazy: page(() => import('@/modules/files/pages/RootsPage'), 'RootsPage') },
       { path: 'files/filters', lazy: page(() => import('@/modules/files/pages/FiltersPage'), 'FiltersPage') },

@@ -10,8 +10,8 @@ Schema `whiteboards`, migrations in `migrations/migrations/whiteboards/`.
 | `wbd002_board_content` | Its document (`document` jsonb) and `version`, one row per board. |
 | `wbd003_board_picture` | The last picture: its file (`storage_backend`, `storage_key`), the `document_version` it shows and the board area it covers (`x`, `y`, `w`, `h`), `taken_at`. |
 | `wbd004_user_template` | A template the user saved: `name` and `document`. |
-| `wbd005_image` | An uploaded image: `name`, `content_type`, `size_bytes`, `width`, `height`, its file and its preview's file; `board_id` only records where it came from. |
-| `wbd006_file_blob` | The module's file storage: the bytes of images, previews and pictures. |
+| `wbd005_image` | An image boards show: `library_file_id`, the file in the user's library (name, size and the thumbnail used as preview come from there); `board_id` only records where it came from. The old file columns are no longer written. |
+| `wbd006_file_blob` | The module's file storage: the bytes of board pictures (and, until a later migration drops them, of the images copied to the library). |
 | `wbd007_board_version` | An earlier state: `number`, `source` (`edit`, `agent`, `restore`, `named`), `restored_from`, `name`, `item_count`, `document`. |
 | `wbd008_pack` | A pack: `key`, `owner_user_id` (null for a system pack), `name`, `description`, `access` (`free`, `granted`), `revision`, `status` (`active`, `retired`). |
 | `wbd009_pack_item` | A pack's item: `kind` (`shape`, `icon`, `template`), `key`, `name`, `tags`, `position`, `data` (jsonb), `category` (a template's gallery category: `flows`, `software`, `cloud`, `agile`, `workshops`, `research`, `strategy`, `presentations`). |

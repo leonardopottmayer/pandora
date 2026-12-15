@@ -7,8 +7,8 @@ export interface Bitmap {
 
 export type ImageSize = 'preview' | 'original'
 
-/** The longest side of an image's preview, in pixels. */
-export const PREVIEW_SIDE = 1024
+/** The longest side of an image's preview (the library thumbnail), in pixels. */
+export const PREVIEW_SIDE = 400
 
 interface Entry<B> {
   bitmap: B | null

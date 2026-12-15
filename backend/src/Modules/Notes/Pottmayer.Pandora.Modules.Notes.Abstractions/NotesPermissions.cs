@@ -54,8 +54,6 @@ public static class NotesPermissions
 
         public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
         public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
-        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
-        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
 
     public static class Tags

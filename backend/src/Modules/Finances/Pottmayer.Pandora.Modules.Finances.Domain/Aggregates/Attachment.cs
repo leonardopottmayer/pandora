@@ -5,8 +5,8 @@ namespace Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 
 /// <summary>
 /// A file attached to a transaction, an inbox suggestion or a card statement — a boleto, a receipt, an
-/// invoice (fin017). The bytes live in the module's <c>IFileStorage</c>; this row holds the metadata and
-/// the <see cref="StorageKey"/> that locates them. It belongs to at most one of <see cref="TransactionId"/>,
+/// invoice (fin017). The file itself lives in the library (Files); this row keeps its
+/// <see cref="LibraryFileId"/>, the kind and the note. It belongs to at most one of <see cref="TransactionId"/>,
 /// <see cref="PendingTransactionId"/> or <see cref="CardStatementId"/>; with none it is
 /// <see cref="IsQueued"/> — a file shared with the assistant bot, waiting for the user to file it
 /// (<see cref="AssignTo"/>). A month's boleto is attached to the suggestion the recurrence produced, and
@@ -20,15 +20,9 @@ public sealed class Attachment : AggregateRoot<Guid>
     public Guid? PendingTransactionId { get; private set; }
     public Guid? CardStatementId { get; private set; }
     public AttachmentKind Kind { get; private set; } = AttachmentKind.Other;
-    public string FileName { get; private set; } = string.Empty;
-    public string ContentType { get; private set; } = string.Empty;
-    public long SizeBytes { get; private set; }
 
-    /// <summary>Which <c>IFileStorage</c> backend holds the bytes (e.g. <c>Database</c>, later <c>S3</c>).</summary>
-    public string StorageBackend { get; private set; } = string.Empty;
-
-    /// <summary>The opaque key that locates the bytes within <see cref="StorageBackend"/>.</summary>
-    public string StorageKey { get; private set; } = string.Empty;
+    /// <summary>The library file attached; removing the attachment leaves it in the library.</summary>
+    public Guid LibraryFileId { get; private set; }
 
     /// <summary>What the user wrote with the file when they shared it (the bot caption), if anything.</summary>
     public string? Note { get; private set; }
@@ -41,8 +35,7 @@ public sealed class Attachment : AggregateRoot<Guid>
     private Attachment() { }
 
     /// <summary>
-    /// Records a file whose bytes are already stored under <paramref name="storageKey"/>, on at most one
-    /// owner — none puts it in the queue.
+    /// Attaches a library file to at most one owner — none puts it in the queue.
     /// </summary>
     public static Attachment Create(
         Guid userId,
@@ -50,11 +43,7 @@ public sealed class Attachment : AggregateRoot<Guid>
         Guid? pendingTransactionId,
         Guid? cardStatementId,
         AttachmentKind kind,
-        string fileName,
-        string contentType,
-        long sizeBytes,
-        string storageBackend,
-        string storageKey,
+        Guid libraryFileId,
         string? note,
         TimeProvider timeProvider)
     {
@@ -69,11 +58,7 @@ public sealed class Attachment : AggregateRoot<Guid>
             PendingTransactionId = pendingTransactionId,
             CardStatementId = cardStatementId,
             Kind = kind,
-            FileName = fileName,
-            ContentType = contentType,
-            SizeBytes = sizeBytes,
-            StorageBackend = storageBackend,
-            StorageKey = storageKey,
+            LibraryFileId = libraryFileId,
             Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
             CreatedAt = timeProvider.GetUtcNow()
         };

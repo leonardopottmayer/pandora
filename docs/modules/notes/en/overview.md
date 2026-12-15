@@ -19,7 +19,7 @@ lets a single user:
 - Link pages by **mentioning** them or with a **page-link block**, and read who mentions the open page
   ("Mentioned in").
 - Label pages with a **tags block** at the top, then filter the sidebar, search and graph by them.
-- Keep a **media library** of images and files, organized in folders, with thumbnails.
+- Show images and files from the shared **library** (Files), uploaded straight from the editor.
 - Find anything with **full-text search** (`Ctrl+K`), or **ask a question** and get an answer with its
   sources.
 - See the network as a **graph**, global or around the open page.
@@ -62,7 +62,7 @@ lets a single user:
 | **Synced block** | A block whose copies (`synced-ref`) show it read-only in other pages. |
 | **Backlink / "Mentioned in"** | The reverse read of an edge: the pages that reference the open one. |
 | **Tag** | A label from the page's tags block. Its slug is its identity per user; its color is the only thing the tag row adds. |
-| **Media item** | An image or file in the library, plus the `(storage_backend, storage_key)` pair locating its bytes. |
+| **Media item** | An image or file of the shared library (Files) that a page shows, by id. |
 | **Version** | A complete snapshot of a page after a save that changed it. |
 | **Block stamp** | When a block was written and last edited, and by what (edit, Assistant, restore). |
 | **Template** | A page marked `is_template`; new pages copy it with fresh block ids. |

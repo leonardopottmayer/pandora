@@ -25,6 +25,7 @@ public sealed class AttachmentsTests : IAsyncLifetime
     private const string Transactions = "/api/v1/finances/transactions";
     private const string RecurringTransactions = "/api/v1/finances/recurring-transactions";
     private const string PendingTransactions = "/api/v1/finances/pending-transactions";
+    private const string Library = "/api/v1/files/library";
 
     private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4];
     private static readonly byte[] Pdf = "%PDF-1.4 not really a pdf"u8.ToArray();
@@ -62,11 +63,39 @@ public sealed class AttachmentsTests : IAsyncLifetime
         var listed = (await _client.GetFromJsonAsync<ListEnvelope<TxNode>>($"{Transactions}?accountId={account}"))!.Data;
         Assert.Equal(1, Assert.Single(listed).AttachmentCount);
 
-        Assert.Equal(1, await CountBlobsAsync());
+        // The file lives in the library's Finances folder, and the library knows where it is used.
+        var file = $"{Library}/{attachment.LibraryFileId}";
+        Assert.Equal(HttpStatusCode.Conflict, (await _client.DeleteAsync(file)).StatusCode);
+        var usage = Assert.Single((await _client.GetFromJsonAsync<SingleEnvelope<LibraryDetailNode>>(file))!.Data.Usages);
+        Assert.Equal("finances", usage.Module);
+        Assert.Equal("Groceries", usage.Label);
+
+        // Removing the attachment only unlinks the file; then the library may delete it.
         Assert.Equal(HttpStatusCode.OK, (await _client.DeleteAsync(attachment.Url)).StatusCode);
         Assert.Empty(await ListAsync($"transactionId={tx}"));
-        Assert.Equal(0, await CountBlobsAsync());
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync(attachment.Url)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.DeleteAsync(file)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_file_already_in_the_library_is_attached_without_a_copy()
+    {
+        await AuthAsync("fin-attach-lib");
+        var account = await CreateAccountAsync();
+        var tx = await CreateTransactionAsync(account);
+        var (_, first) = await UploadAsync(Pdf, "nota.pdf", "application/pdf", "invoice");
+
+        var response = await _client.PostAsJsonAsync($"{Url}/from-library",
+            new { libraryFileId = first!.LibraryFileId, kind = "invoice", transactionId = tx });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var attached = (await response.Content.ReadFromJsonAsync<SingleEnvelope<AttachmentNode>>())!.Data;
+        Assert.Equal(first.LibraryFileId, attached.LibraryFileId);
+        Assert.Equal("nota.pdf", attached.FileName);
+        Assert.Equal(Pdf, await _client.GetByteArrayAsync(attached.Url));
+
+        var missing = await _client.PostAsJsonAsync($"{Url}/from-library",
+            new { libraryFileId = Guid.NewGuid(), kind = "invoice", transactionId = tx });
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]
@@ -265,19 +294,13 @@ public sealed class AttachmentsTests : IAsyncLifetime
     private async Task<IReadOnlyList<AttachmentNode>> ListAsync(string query) =>
         (await _client.GetFromJsonAsync<ListEnvelope<AttachmentNode>>($"{Url}?{query}"))!.Data;
 
-    private async Task<long> CountBlobsAsync()
-    {
-        await using var conn = new NpgsqlConnection(_factory.ConnectionString);
-        await conn.OpenAsync();
-        await using var cmd = new NpgsqlCommand("SELECT count(*) FROM finances.fin018_file_blob", conn);
-        return (long)(await cmd.ExecuteScalarAsync())!;
-    }
-
     private sealed record SingleEnvelope<T>(T Data);
     private sealed record ListEnvelope<T>(IReadOnlyList<T> Data);
     private sealed record IdNode(Guid Id);
     private sealed record TxNode(Guid Id, int AttachmentCount);
     private sealed record PendingNode(Guid Id, int AttachmentCount);
     private sealed record AttachmentNode(
-        Guid Id, Guid? TransactionId, Guid? PendingTransactionId, string Kind, string? Note, string Url);
+        Guid Id, Guid? TransactionId, Guid? PendingTransactionId, string Kind, Guid LibraryFileId, string FileName, string? Note, string Url);
+    private sealed record UsageNode(string Module, string Label, string Url);
+    private sealed record LibraryDetailNode(IReadOnlyList<UsageNode> Usages);
 }

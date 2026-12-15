@@ -57,7 +57,7 @@ public sealed class MailToNotesTests : IAsyncLifetime
         Assert.Empty(page.GetProperty("tags").EnumerateArray());
         Assert.Single((await GetAsync($"{Notes}/pages/{copiedId}/versions")).EnumerateArray());
         Assert.Single((await GetAsync($"{Notes}/pages/search?q=copycheck")).EnumerateArray());
-        Assert.Empty((await GetAsync($"{Notes}/media")).EnumerateArray());
+        Assert.Empty((await GetAsync("/api/v1/files/library")).GetProperty("items").EnumerateArray());
         Assert.True((await GetAsync($"{Mail}/messages/{id}")).GetProperty("message").GetProperty("isUnread").GetBoolean());
         Assert.Empty(_provider.Sent);
     }
@@ -84,7 +84,7 @@ public sealed class MailToNotesTests : IAsyncLifetime
         var noteId = await SaveAsync(id, new { });
         Assert.Equal(before + 1, _provider.RawFetches);
         Assert.Contains("Text of Original subject", (await GetAsync($"{Notes}/pages/{noteId}")).GetProperty("content").GetRawText());
-        Assert.Empty((await GetAsync($"{Notes}/media")).EnumerateArray());
+        Assert.Empty((await GetAsync("/api/v1/files/library")).GetProperty("items").EnumerateArray());
     }
 
     [Fact]

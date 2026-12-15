@@ -8,7 +8,7 @@ public sealed class AttachmentTests
 {
     private static Attachment Create(Guid? transactionId, Guid? pendingTransactionId, Guid? cardStatementId = null) =>
         Attachment.Create(Guid.NewGuid(), transactionId, pendingTransactionId, cardStatementId, AttachmentKind.Bill,
-            "boleto.pdf", "application/pdf", 10, "Database", "key", note: null, TimeProvider.System);
+            Guid.NewGuid(), note: null, TimeProvider.System);
 
     [Fact]
     public void Belongs_to_at_most_one_owner()

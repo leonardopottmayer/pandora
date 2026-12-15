@@ -29,8 +29,8 @@ Migrations em `migrations/migrations/finances/`.
 | fin014 | `import_row` | Linhas parseadas |
 | fin015 | *(reservado)* | Regras de categorização — **ainda não implementado** |
 | fin016 | `audit_event` | Log de auditoria append-only |
-| fin017 | `attachment` | Arquivos de um lançamento, sugestão ou fatura (boleto, comprovante, nota fiscal), ou na fila |
-| fin018 | `file_blob` | Os bytes por trás da fin017 |
+| fin017 | `attachment` | Arquivos da biblioteca num lançamento, sugestão ou fatura (boleto, comprovante, nota fiscal), ou na fila |
+| fin018 | `file_blob` | Os bytes de antes da biblioteca (copiados para o Files; a remover) |
 | fin019 | `card_number` | Números físico e virtuais de um cartão |
 | fin020 | `system_asset_class` | Tipos de investimento que o sistema traz (semeados) |
 | fin021 | `asset` | O que o usuário tem: uma ação, um produto de CDB, uma moeda |
@@ -309,10 +309,12 @@ Um arquivo (imagem, PDF ou documento XLSX/OFX/CSV/TXT, até 25 MB) em **no máxi
 está **na fila**: um arquivo mandado ao bot do assistente (`FinancesFileQueue`), esperando o usuário
 atribuí-lo (`POST /attachments/{id}/assign`, uma vez só); `note` guarda a legenda com que chegou, e o
 índice parcial `ix_fin017_queued` atende a fila. `kind` ∈ `bill` (boleto) · `receipt`
-(comprovante) · `invoice` (nota fiscal) · `other`. `storage_backend` + `storage_key` dizem onde estão os
-bytes: hoje `Database`, um id de linha na `fin018_file_blob` (a tabela de blobs do próprio módulo, via o
-`IFileStorage` compartilhado com a chave `finances`); linhas gravadas antes de um backend S3 continuam
-lendo do banco, sem migration.
+(comprovante) · `invoice` (nota fiscal) · `other`. `library_file_id` é o arquivo na biblioteca do usuário
+(Files, `fil008`), na pasta Finances quando enviado por aqui; um arquivo que já está na biblioteca é anexado
+sem cópia (`POST /attachments/from-library`). Remover um anexo só desvincula: o arquivo fica na biblioteca,
+que se recusa a excluí-lo enquanto um anexo o usa (`FinancesLibraryUsageSource`). `file_name`,
+`content_type`, `size_bytes`, `storage_backend` e `storage_key` não são mais gravados e saem, junto com a
+`fin018_file_blob`, numa migration futura.
 
 O boleto do mês é anexado à sugestão que a recorrência gerou; **aprovar**, **vincular** ou **transferir**
 a sugestão leva os anexos para o lançamento, onde o comprovante se junta a eles. Rejeitar os mantém na

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Capture;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Study;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Import;
@@ -27,6 +28,7 @@ public static class ApplicationDI
         services.AddScoped<INoteCapture, NoteCaptureService>();
         services.AddScoped<INoteImporter, NoteImporter>();
         services.AddScoped<INoteStudySource, NoteStudySourceService>();
+        services.AddScoped<ILibraryUsageSource, NotesLibraryUsageSource>();
 
         // What an administrator can switch off and grant in this module (see the Admin module).
         services.AddTarsFeatureFlagDefinitions(f => f.Add(NotesFeatures.Notes));
@@ -36,7 +38,7 @@ public static class ApplicationDI
                 .Resource(NotesPermissions.Spaces.Resource).Crud()
                 .Resource(NotesPermissions.Pages.Resource).Crud()
                 .Resource(NotesPermissions.Folders.Resource).Crud()
-                .Resource(NotesPermissions.Media.Resource).Crud()
+                .Resource(NotesPermissions.Media.Resource).Read().Create()
                 .Resource(NotesPermissions.Tags.Resource).Read().Update()
                 .Resource(NotesPermissions.Preferences.Resource).Read().Update());
 

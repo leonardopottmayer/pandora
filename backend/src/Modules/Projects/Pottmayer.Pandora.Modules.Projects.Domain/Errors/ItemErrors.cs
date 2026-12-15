@@ -43,6 +43,9 @@ public static class ItemErrors
     public static Error AttachmentNotFound =>
         Error.NotFound("Items.AttachmentNotFound", "The attachment was not found.");
 
+    public static Error LibraryFileNotFound =>
+        Error.NotFound("Items.LibraryFileNotFound", "The library file does not exist.");
+
     public static Error EmptyFile =>
         Error.Validation("Items.EmptyFile", "The file is empty.");
 

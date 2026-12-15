@@ -121,8 +121,6 @@ describe('NotesPage', () => {
       http.get(`${BASE}/pages/child/comments`, () => ok([])),
       http.get(`${BASE}/pages/child/block-stamps`, () => ok([])),
       http.post(`${BASE}/pages/child/viewed`, () => ok(true)),
-      http.get(`${BASE}/media`, () => ok([])),
-      http.get(`${BASE}/media-folders`, () => ok({ folders: [], unsortedCount: 0, unusedCount: 0, totalCount: 0, totalBytes: 0, unusedBytes: 0 })),
     )
     renderPage()
     const title = await screen.findByRole('textbox', { name: 'Page title' })

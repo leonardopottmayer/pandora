@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using System.Globalization;
 using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
@@ -13,7 +14,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Notes.Application.Commands.OpenDailyNote;
 
-public sealed class OpenDailyNoteCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, TimeProvider timeProvider)
+public sealed class OpenDailyNoteCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<OpenDailyNoteCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(OpenDailyNoteCommand request, CancellationToken ct)
@@ -69,7 +70,7 @@ public sealed class OpenDailyNoteCommandHandler(IUnitOfWorkFactory factory, IEff
                 template is { IsTemplate: true, IsArchived: false } ? template.Icon : null, 0, content, timeProvider, folder.Id);
             await pages.AddAsync(page, token);
             await PageLinkSynchronizer.RebuildAsync(page, content, pages, ctx.AcquireRepository<IPageLinkRepository>(), timeProvider, token);
-            await PageMediaSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
+            await PageMediaSynchronizer.RebuildAsync(page, content, library, ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
             await BlockStampSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<IBlockStampRepository>(), timeProvider, token);
             var tags = await PageTagSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<ITagRepository>(), ctx.AcquireRepository<IPageTagRepository>(), timeProvider, token);
             if (daily is null)

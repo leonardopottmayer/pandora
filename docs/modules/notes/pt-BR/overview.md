@@ -21,7 +21,7 @@ usuário:
   aberta ("Mencionada em").
 - Marcar páginas com um **bloco de tags** no topo, e filtrar a barra lateral, a busca e o grafo por
   elas.
-- Manter uma **biblioteca de mídia** de imagens e arquivos, em pastas, com miniaturas.
+- Mostrar imagens e arquivos da **biblioteca** compartilhada (Files), enviados direto do editor.
 - Achar qualquer coisa com a **busca de texto** (`Ctrl+K`), ou **fazer uma pergunta** e receber a
   resposta com as fontes.
 - Ver a rede como um **grafo**, global ou em volta da página aberta.
@@ -65,7 +65,7 @@ usuário:
 | **Bloco sincronizado** | Um bloco cujas cópias (`synced-ref`) o mostram somente leitura em outras páginas. |
 | **Backlink / "Mencionada em"** | A leitura reversa de uma aresta: as páginas que referenciam a aberta. |
 | **Tag** | Um rótulo do bloco de tags da página. O slug é a identidade por usuário; a cor é a única coisa que a linha da tag acrescenta. |
-| **Item de mídia** | Uma imagem ou arquivo da biblioteca, mais o par `(storage_backend, storage_key)` que localiza os bytes. |
+| **Item de mídia** | Uma imagem ou arquivo da biblioteca compartilhada (Files) que uma página mostra, pelo id. |
 | **Versão** | Um snapshot completo da página depois de um salvamento que a mudou. |
 | **Carimbo do bloco** | Quando um bloco foi escrito e editado pela última vez, e por quê (edição, Assistant, restauração). |
 | **Modelo** | Uma página marcada `is_template`; páginas novas a copiam com ids de bloco novos. |

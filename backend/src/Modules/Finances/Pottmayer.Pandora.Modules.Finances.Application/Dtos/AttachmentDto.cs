@@ -1,10 +1,11 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 
 /// <summary>
-/// An attachment's metadata; no owner id set means it is queued. <see cref="Url"/> is the authenticated path
-/// that serves its bytes.
+/// An attachment with its library file's name, type and size; no owner id set means it is queued.
+/// <see cref="Url"/> is the authenticated path that serves its bytes.
 /// </summary>
 public sealed record AttachmentDto(
     Guid Id,
@@ -12,6 +13,7 @@ public sealed record AttachmentDto(
     Guid? PendingTransactionId,
     Guid? CardStatementId,
     string Kind,
+    Guid LibraryFileId,
     string FileName,
     string ContentType,
     long SizeBytes,
@@ -19,9 +21,19 @@ public sealed record AttachmentDto(
     string Url,
     DateTimeOffset CreatedAt)
 {
-    public static AttachmentDto From(Attachment a) =>
-        new(a.Id, a.TransactionId, a.PendingTransactionId, a.CardStatementId, a.Kind.Value, a.FileName, a.ContentType,
-            a.SizeBytes, a.Note, $"/api/v1/finances/attachments/{a.Id}", a.CreatedAt);
+    public static AttachmentDto From(Attachment a, LibraryFileInfo? file) =>
+        new(a.Id, a.TransactionId, a.PendingTransactionId, a.CardStatementId, a.Kind.Value, a.LibraryFileId,
+            file?.Name ?? string.Empty, file?.ContentType ?? "application/octet-stream", file?.SizeBytes ?? 0,
+            a.Note, $"/api/v1/finances/attachments/{a.Id}", a.CreatedAt);
+
+    /// <summary>The attachments with their files, read from the library in one call.</summary>
+    public static async Task<IReadOnlyList<AttachmentDto>> FromManyAsync(
+        ILibrary library, Guid userId, IReadOnlyList<Attachment> attachments, CancellationToken ct)
+    {
+        var files = (await library.GetManyAsync(userId, [.. attachments.Select(a => a.LibraryFileId).Distinct()], ct))
+            .ToDictionary(f => f.Id);
+        return [.. attachments.Select(a => From(a, files.GetValueOrDefault(a.LibraryFileId)))];
+    }
 }
 
 /// <summary>The bytes and headers needed to serve an attachment download.</summary>

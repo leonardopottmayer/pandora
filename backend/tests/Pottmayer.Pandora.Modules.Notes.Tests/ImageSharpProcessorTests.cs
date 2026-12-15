@@ -1,5 +1,4 @@
 using System.Text;
-using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
 using Pottmayer.Pandora.Shared.Infrastructure.Images;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
@@ -33,7 +32,7 @@ public sealed class ImageSharpProcessorTests
     [Fact]
     public void Thumbnails_upright_within_the_longest_side_as_webp()
     {
-        var thumbnail = _processor.Thumbnail(TurnedJpeg(800, 300), RenditionPurpose.ThumbnailMaxSide)!;
+        var thumbnail = _processor.Thumbnail(TurnedJpeg(800, 300), 400)!;
 
         Assert.Equal("image/webp", thumbnail.ContentType);
         Assert.Equal((150, 400), (thumbnail.Width, thumbnail.Height));
@@ -71,21 +70,5 @@ public sealed class ImageSharpProcessorTests
 
         Assert.Null(_processor.Inspect(tiff));
         Assert.Null(_processor.Thumbnail(tiff, 400));
-    }
-
-    [Theory]
-    [InlineData("image/png", "image")]
-    [InlineData("IMAGE/JPEG", "image")]
-    [InlineData("video/mp4", "video")]
-    [InlineData("application/pdf", "file")]
-    public void Kind_follows_the_content_type(string contentType, string kind)
-    {
-        Assert.Equal(kind, MediaKind.FromContentType(contentType));
-    }
-
-    [Fact]
-    public void Video_is_known_but_not_accepted_yet()
-    {
-        Assert.DoesNotContain(MediaKind.Video, MediaKind.Accepted);
     }
 }

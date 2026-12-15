@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Popover, Segmented, Tooltip, theme } from 'antd'
-import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, InteractionOutlined, BarChartOutlined, ProjectOutlined, ProfileOutlined, FundProjectionScreenOutlined, RiseOutlined, PartitionOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BorderOutlined, CodeOutlined, CreditCardOutlined, DatabaseOutlined, InsertRowBelowOutlined, InteractionOutlined, BarChartOutlined, ProjectOutlined, ProfileOutlined, FundProjectionScreenOutlined, RiseOutlined, PartitionOutlined, TableOutlined, DragOutlined, EditOutlined, FileTextOutlined, FolderOpenOutlined, FontSizeOutlined, NodeIndexOutlined, PictureOutlined, SmileOutlined } from '@ant-design/icons'
 import { useRef, useState } from 'react'
 import type { PenMode } from '../engine/Engine'
 import type { ToolName } from '../engine/host'
@@ -59,6 +59,8 @@ interface Props {
   onIcon: (icon: string) => void
   /** Image files picked to upload. */
   onImages: (files: File[]) => void
+  /** Pick an image already in the library. */
+  onLibraryImage: () => void
   /** The pen tool's mode and color. */
   pen: { mode: PenMode; color: string }
   onPen: (mode: PenMode, color: string) => void
@@ -68,7 +70,7 @@ interface Props {
 const PEN_MODES: PenMode[] = ['pen', 'highlighter', 'eraser', 'lasso']
 
 /** The tools on the left of the board: the common ones, the last shape picked with every pack's shapes in a panel, and the rest in groups. */
-export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, pen, onPen, isDark }: Props) {
+export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, onLibraryImage, pen, onPen, isDark }: Props) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const [panel, setPanel] = useState(false)
@@ -245,6 +247,17 @@ export function BoardToolbar({ tool, shape, onTool, onShape, onIcon, onImages, p
                 }}
               >
                 {t('whiteboards.tools.image')}
+              </Button>
+              <Button
+                type="text"
+                icon={<FolderOpenOutlined />}
+                className="!justify-start"
+                onClick={() => {
+                  setIcons(false)
+                  onLibraryImage()
+                }}
+              >
+                {t('whiteboards.tools.libraryImage')}
               </Button>
             </div>
           )

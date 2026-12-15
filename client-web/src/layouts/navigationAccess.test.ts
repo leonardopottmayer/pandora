@@ -9,7 +9,7 @@ const member = accessOf({
   email: 'leo@x.com',
   username: 'leo',
   features: ['finances', 'notes'],
-  permissions: ['finances.accounts.read', 'notes.spaces.read', 'notes.media.read'],
+  permissions: ['finances.accounts.read', 'notes.spaces.read'],
 })
 
 describe('visibleModules', () => {
@@ -18,7 +18,7 @@ describe('visibleModules', () => {
     expect(keys).toEqual([
       ['dashboard', ['home']],
       ['finances', ['fin-accounts', 'fin-calculator']],
-      ['notes', ['notes-spaces', 'notes-library']],
+      ['notes', ['notes-spaces']],
       ['account', ['profile', 'security', 'api-keys', 'settings']],
     ])
   })

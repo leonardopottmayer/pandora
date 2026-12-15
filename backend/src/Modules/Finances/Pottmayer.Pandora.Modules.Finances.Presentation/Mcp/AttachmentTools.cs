@@ -3,6 +3,7 @@ using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CloseStatement;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RunImportParsing;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachments;
@@ -37,8 +38,15 @@ public sealed class AttachmentTools(ISender sender, IUserContextAccessor<UserDat
         Guid id, Guid? transactionId = null, Guid? pendingTransactionId = null, Guid? cardStatementId = null, CancellationToken ct = default) =>
         (await sender.Send(new AssignAttachmentCommand(new AssignAttachmentInput(UserId, id, transactionId, pendingTransactionId, cardStatementId)), ct)).Unwrap();
 
+    [McpServerTool(Name = "finances_attach_library_file", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Attaches a file already in the library (files_list_library_files) to a transaction, a pending transaction or a statement (one of them; none queues it). kind: bill, receipt, invoice or other.")]
+    [RequiresPermission(FinancesPermissions.Attachments.Create)]
+    public async Task<AttachmentDto> AttachLibraryFileAsync(
+        Guid libraryFileId, string kind, Guid? transactionId = null, Guid? pendingTransactionId = null, Guid? cardStatementId = null, CancellationToken ct = default) =>
+        (await sender.Send(new AttachLibraryFileCommand(new AttachLibraryFileInput(UserId, libraryFileId, transactionId, pendingTransactionId, cardStatementId, kind)), ct)).Unwrap();
+
     [McpServerTool(Name = "finances_delete_attachment", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Deletes an attachment and its file.")]
+    [Description("Removes an attachment; its file stays in the library (files_list_library_files).")]
     [RequiresPermission(FinancesPermissions.Attachments.Delete)]
     public async Task<bool> DeleteAsync(Guid id, CancellationToken ct = default) =>
         (await sender.Send(new DeleteAttachmentCommand(new DeleteAttachmentInput(UserId, id)), ct)).Unwrap();

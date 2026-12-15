@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Services;
@@ -11,7 +12,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Notes.Application.Commands.RestorePageVersion;
 
-public sealed class RestorePageVersionCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class RestorePageVersionCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<RestorePageVersionCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(RestorePageVersionCommand request, CancellationToken ct)
@@ -73,7 +74,7 @@ public sealed class RestorePageVersionCommandHandler(IUnitOfWorkFactory factory,
             await PageLinkSynchronizer.RebuildAsync(page, content, pages, ctx.AcquireRepository<IPageLinkRepository>(), timeProvider, token);
 
             await PageMediaSynchronizer.RebuildAsync(
-                page, content, ctx.AcquireRepository<IMediaItemRepository>(),
+                page, content, library,
                 ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
 
             // And when each block was written, and by what.

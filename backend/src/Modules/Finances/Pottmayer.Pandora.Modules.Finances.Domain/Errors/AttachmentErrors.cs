@@ -27,6 +27,10 @@ public static class AttachmentErrors
     public static Error AlreadyAssigned =>
         Error.Conflict("Attachments.AlreadyAssigned", "The file is already attached to something.");
 
+    /// <summary>The library file to attach does not exist or is not the user's.</summary>
+    public static Error LibraryFileNotFound =>
+        Error.NotFound("Attachments.LibraryFileNotFound", "The library file does not exist.");
+
     /// <summary>The owner does not exist or is not the user's (404-on-foreign-resource rule).</summary>
     public static Error OwnerNotFound =>
         Error.NotFound("Attachments.OwnerNotFound", "The transaction to attach to does not exist.");

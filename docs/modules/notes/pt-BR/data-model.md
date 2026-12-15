@@ -13,15 +13,15 @@ coluna nova entra no `CREATE TABLE` original da tabela.
 | Tabela | Nome | Guarda |
 |---|---|---|
 | nte001 | `page` | A página e seu documento de blocos |
-| nte002 | `media` | Um item da biblioteca |
-| nte003 | `file_blob` | Bytes de itens e miniaturas (backend de armazenamento em banco) |
+| nte002 | `media` | Item antigo da biblioteca, copiado para o Files; sai depois |
+| nte003 | `file_blob` | Bytes antigos, copiados para o Files; sai depois |
 | nte004 | `page_link` | Arestas derivadas entre páginas |
 | nte005 | `tag` | Uma tag do usuário |
 | nte006 | `page_tag` | Derivada: que páginas têm que tags |
 | nte007 | `space` | Um espaço |
-| nte008 | `media_folder` | Uma pasta da biblioteca |
-| nte009 | `media_rendition` | A miniatura de um item |
-| nte010 | `page_media` | Derivada: que páginas usam que itens |
+| nte008 | `media_folder` | Pasta antiga da biblioteca, copiada para o Files; sai depois |
+| nte009 | `media_rendition` | Miniatura antiga, copiada para o Files; sai depois |
+| nte010 | `page_media` | Derivada: que páginas usam que arquivos da biblioteca |
 | nte011 | `page_version` | Snapshots imutáveis de páginas |
 | nte012 | `folder` | Uma pasta de páginas |
 | nte013 | `page_comment` | Comentários e respostas |
@@ -99,7 +99,9 @@ menos que tenha cor. Ver [Tags](tags.md).
 | `nte003_file_blob` | `file_name`, `content_type`, `size_bytes`, `content` (bytea), `created_at` |
 | `nte008_media_folder` | `user_id`, `parent_id` (FK para ela mesma), `name`, colunas de auditoria |
 | `nte009_media_rendition` | `media_id` (FK `nte002`), `purpose` (`thumbnail`), `width`, `height`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`; único `(media_id, purpose)` |
-| `nte010_page_media` | `page_id`, `media_id`; único `(page_id, media_id)`, índice em `media_id` |
+| `nte010_page_media` | `page_id`, `media_id` (um id de `fil008_library_file`, sem FK entre módulos); único `(page_id, media_id)`, índice em `media_id` |
+
+`nte002`, `nte003`, `nte008` e `nte009` não são mais lidas: copiadas para a biblioteca com os mesmos ids, ficam uma release para permitir rollback.
 
 Ver [Biblioteca de mídia](media-library.md).
 

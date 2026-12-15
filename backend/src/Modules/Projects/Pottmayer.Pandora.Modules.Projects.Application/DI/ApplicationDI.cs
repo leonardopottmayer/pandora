@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Projects.Abstractions;
+using Pottmayer.Pandora.Modules.Projects.Application.Services;
 using Pottmayer.Pandora.Modules.Projects.Application.Assistant;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
@@ -24,6 +26,7 @@ public static class ApplicationDI
                 .Resource(ProjectsPermissions.Items.Resource).Crud());
 
         // Work items by voice or text through the Assistant (J7).
+        services.AddScoped<ILibraryUsageSource, ProjectsLibraryUsageSource>();
         services.AddScoped<IAssistantTool, CreateWorkItemTool>();
         services.AddScoped<IAssistantTool, ListWorkItemsTool>();
         services.AddScoped<IAssistantTool, UpdateWorkItemTool>();

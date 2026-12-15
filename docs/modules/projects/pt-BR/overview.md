@@ -64,8 +64,9 @@
   remover arquivo também gravam.
 - **Comentários.** Só o autor edita um comentário; o autor ou um admin do projeto exclui. O comentário
   excluído continua na lista como "excluído", sem o conteúdo.
-- **Anexos.** Qualquer arquivo de até 25 MB, no armazenamento compartilhado (`prj024_file_blob`).
-  Excluir um item ou projeto apaga os arquivos depois do commit.
+- **Anexos.** Qualquer arquivo de até 25 MB, guardado na biblioteca de quem enviou (Files, pasta Projects),
+  ou um que já está na biblioteca, anexado sem cópia. Remover um anexo, item ou projeto deixa o arquivo na
+  biblioteca, que não o exclui enquanto algum item o mostra.
 
 ## Papéis
 

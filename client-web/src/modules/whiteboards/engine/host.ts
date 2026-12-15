@@ -44,7 +44,7 @@ export interface EngineHost {
   /** Ctrl+F and ? on the board: the host opens its find bar or its shortcuts list (an editor's host only). */
   onFind?(): void
   onShortcuts?(): void
-  /** An image's bitmap, the preview (at most 1024 px a side) or the original; without it images draw as grey boxes. */
+  /** An image's bitmap, the preview (the library thumbnail, at most 400 px a side) or the original; without it images draw as grey boxes. */
   loadImage?(id: string, size: 'preview' | 'original'): Promise<ImageBitmap>
   /** Uploads an image file; without it images cannot be added. */
   uploadImage?(file: File): Promise<{ id: string; name: string; width: number; height: number }>

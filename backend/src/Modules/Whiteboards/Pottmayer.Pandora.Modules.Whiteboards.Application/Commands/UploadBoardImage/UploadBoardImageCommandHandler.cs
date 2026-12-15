@@ -1,11 +1,10 @@
-using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Whiteboards.Abstractions;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Errors;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Shared.Domain.Images;
-using Pottmayer.Pandora.Shared.Domain.Storage;
 using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
@@ -14,7 +13,7 @@ namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.UploadBoard
 
 public sealed class UploadBoardImageCommandHandler(
     IUnitOfWorkFactory factory,
-    [FromKeyedServices(WhiteboardsModule.DatabaseKey)] IFileStorage storage,
+    ILibrary library,
     IImageProcessor images,
     TimeProvider timeProvider)
     : CommandHandlerBase<UploadBoardImageCommand, BoardImageDto>
@@ -24,27 +23,23 @@ public sealed class UploadBoardImageCommandHandler(
         var input = request.Input;
         if (input.Content.Length == 0) return Fail([BoardErrors.EmptyImage]);
         if (input.Content.Length > BoardImage.MaxSizeBytes) return Fail([BoardErrors.ImageTooLarge]);
-        if (images.Inspect(input.Content) is not { } size) return Fail([BoardErrors.UnsupportedImage]);
-        var preview = Math.Max(size.Width, size.Height) > BoardImage.PreviewMaxSide
-            ? images.Thumbnail(input.Content, BoardImage.PreviewMaxSide)
-            : null;
+        if (images.Inspect(input.Content) is null) return Fail([BoardErrors.UnsupportedImage]);
 
         var name = string.IsNullOrWhiteSpace(input.FileName) ? "image" : Path.GetFileName(input.FileName.Trim());
         if (name.Length > 255) name = name[^255..];
 
+        // The file goes to the library's Whiteboards folder (which measures it and makes its thumbnail) first,
+        // then the image row the board items point at.
+        var added = await library.AddAsync(input.UserId, LibraryModules.Whiteboards, name, input.ContentType, input.Content, ct);
+        if (added.File is not { } file) return Fail([BoardErrors.ImageTooLarge]);
+
         var image = await factory.ExecuteAsync(WhiteboardsModule.DatabaseKey, async (ctx, token) =>
         {
-            var key = await storage.SaveAsync(name, input.ContentType, input.Content, token);
-            var previewKey = preview is null
-                ? null
-                : await storage.SaveAsync($"{Path.GetFileNameWithoutExtension(name)}.webp", preview.ContentType, preview.Content, token);
-            var created = BoardImage.Create(
-                input.UserId, input.BoardId, name, input.ContentType, input.Content.Length, size.Width, size.Height,
-                storage.Backend, key, previewKey, timeProvider);
+            var created = BoardImage.Create(input.UserId, input.BoardId, file.Id, timeProvider);
             await ctx.AcquireRepository<IBoardImageRepository>().AddAsync(created, token);
             return created;
         }, cancellationToken: ct);
 
-        return Ok(BoardImageDto.From(image));
+        return Ok(BoardImageDto.From(image, file));
     }
 }

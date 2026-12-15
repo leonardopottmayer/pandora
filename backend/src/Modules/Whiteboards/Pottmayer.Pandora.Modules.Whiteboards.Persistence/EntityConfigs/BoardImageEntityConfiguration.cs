@@ -16,15 +16,7 @@ internal sealed class BoardImageEntityConfiguration : IEntityTypeConfiguration<B
         builder.Property(i => i.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(i => i.UserId).HasColumnName("user_id").IsRequired();
         builder.Property(i => i.BoardId).HasColumnName("board_id");
-        builder.Property(i => i.Name).HasColumnName("name").HasMaxLength(255).IsRequired();
-        builder.Property(i => i.ContentType).HasColumnName("content_type").HasMaxLength(255).IsRequired();
-        builder.Property(i => i.SizeBytes).HasColumnName("size_bytes").IsRequired();
-        builder.Property(i => i.Width).HasColumnName("width").IsRequired();
-        builder.Property(i => i.Height).HasColumnName("height").IsRequired();
-        builder.Property(i => i.StorageBackend).HasColumnName("storage_backend").HasMaxLength(50).IsRequired();
-        builder.Property(i => i.StorageKey).HasColumnName("storage_key").HasMaxLength(1024).IsRequired();
-        builder.Property(i => i.PreviewStorageBackend).HasColumnName("preview_storage_backend").HasMaxLength(50);
-        builder.Property(i => i.PreviewStorageKey).HasColumnName("preview_storage_key").HasMaxLength(1024);
+        builder.Property(i => i.LibraryFileId).HasColumnName("library_file_id").IsRequired();
         builder.Property(i => i.CreatedAt).HasColumnName("created_at").IsRequired();
     }
 }

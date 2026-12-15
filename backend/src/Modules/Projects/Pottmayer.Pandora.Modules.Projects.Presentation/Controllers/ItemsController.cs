@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Projects.Application.Commands.RemoveLink;
 using Pottmayer.Pandora.Modules.Projects.Application.Queries.GetLinks;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateItem;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.CreateProject;
+using Pottmayer.Pandora.Modules.Projects.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteAttachment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteComment;
 using Pottmayer.Pandora.Modules.Projects.Application.Commands.DeleteItem;
@@ -137,6 +138,13 @@ public sealed class ItemsController(
             .ToActionResult(errorMapper);
     }
 
+    /// <summary>Attaches a file already in the user's library, without copying it.</summary>
+    [HttpPost("attachments/from-library")]
+    [ProducesEnvelope<AttachmentDto>]
+    public async Task<IActionResult> AttachFromLibraryAsync(string itemKey, [FromBody] AttachLibraryFileRequest request, CancellationToken ct)
+        => (await sender.Send(new AttachLibraryFileCommand(new AttachLibraryFileInput(UserId, itemKey, request.LibraryFileId)), ct))
+            .ToActionResult(errorMapper);
+
     /// <summary>Serves an attachment's bytes inline, with its content type and file name.</summary>
     [HttpGet("attachments/{attachmentId:guid}")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
@@ -158,4 +166,6 @@ public sealed class ItemsController(
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAttachmentAsync(string itemKey, Guid attachmentId, CancellationToken ct)
         => (await sender.Send(new DeleteAttachmentCommand(new DeleteAttachmentInput(UserId, itemKey, attachmentId)), ct)).ToActionResult(errorMapper);
+
+    public sealed record AttachLibraryFileRequest(Guid LibraryFileId);
 }

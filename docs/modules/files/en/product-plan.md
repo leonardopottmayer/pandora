@@ -35,9 +35,10 @@ browsing 20 TB of folders.
 
 - **Not a sync or backup tool.** The cloud copy (iDrive today) is outside Pandora; the module does
   not know it exists. Switching backup provider changes nothing here.
-- **Not a file server.** The backend never holds the files' bytes. Opening a file works only on the
+- **Not a file server — for the catalog.** The catalog never holds the bytes of the files on disk. Opening a file works only on the
   device that has it (F1 reveals it in the file explorer); serving or streaming files to other devices
-  is a separate, later decision.
+  is a separate, later decision. The **library** (section 9) is the other half of the module: files
+  Pandora itself keeps, bytes included.
 - **Not a file manager.** The agent **never writes to the disk** — no delete, move or rename. The
   catalog follows the disk; it never drives it.
 
@@ -361,7 +362,7 @@ Unique `(root_id, relative_path)`; index `(root_id, parent_path)` for browsing; 
 `case_sensitive` (null = the root's), `is_enabled`, `is_builtin`, `created_at/by`, `updated_at/by`.
 Scope is the most specific non-null of `scope_path` (needs `root_id`) → `root_id` → `device_id` → user.
 
-Later phases add tags and classifications (`fil007`+).
+The library uses `fil007`–`fil012` (section 9); the catalog's tags (F3) reuse `fil010_tag`.
 
 ---
 
@@ -471,3 +472,51 @@ provider); writing to the disk. Each would be its own decision, revisited when i
    another machine but is mounted on the device (`Z:\` mapped to a NAS) would work with the same
    agent, but it drops offline far more often than a local disk — the safety brake would fire more.
    The cleaner answer is usually a headless agent on the machine that owns the disk.
+
+---
+
+## 9. Library
+
+> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 (core), L2 (Notes
+> media) and L3 (Finances, Projects, Whiteboards) implemented**; L4 (copy to disk) postponed.
+
+The **library** holds the files Pandora itself keeps — what used to be each module's own attachments —
+in one place, with folders, tags, search and download. Modules keep only a **reference** to a library
+file (its id); the bytes and the file's name, folder and tags live here.
+
+- **Always on.** The account switch (`fil004`) gates only the catalog and the agent.
+- **Module folders.** A module's upload lands in its own folder (`Finances`, `Notes`, `Projects`,
+  `Whiteboards`), created on first use and renameable like any other.
+- **Unlink, then delete.** Removing an attachment in a module only unlinks it. Deleting a file that a
+  module still uses is refused (409 `Files.LibraryFileInUse`) and the file shows where it is used;
+  the **Unused** filter finds what nothing references.
+- **Images** are measured and, when larger than 400 px on their longer side, get a WebP thumbnail.
+  Uploads are capped at 25 MB (the database blob store).
+
+**Ports** (`Files.Abstractions/Library`): `ILibrary` — `AddAsync(userId, module, …)`, `GetAsync`,
+`GetManyAsync`, `OpenAsync(…, thumbnail)` — is what modules call; each module that references files
+registers an `ILibraryUsageSource` answering where given files are used.
+
+**Data model:** `fil007_library_folder` (`parent_id`, `name`, `module` unique per user when set),
+`fil008_library_file` (`folder_id`, `name`, `original_file_name`, `extension`, `content_type`,
+`category`, `size_bytes`, `fingerprint`, `width`, `height`, `storage_backend`, `storage_key`),
+`fil009_library_rendition` (`purpose` = `thumbnail`), `fil010_tag` (name unique per user regardless
+of case), `fil011_library_file_tag`, `fil012_file_blob` (the bytes).
+
+**API** (`/api/v{version}/files/library`, permission resource `files.library`):
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/folders` | the folder tree (flat) with file counts, root count and total |
+| POST · PUT · DELETE | `/folders[/{id}]` | create / rename or move / delete (contents move up a level) |
+| GET | `/` | files: `folderId`, `root`, `q`, `category`, `tagIds` (all), `unused`, `skip`, `take`; newest first |
+| POST | `/` | upload (multipart `file`, `folderId`) |
+| GET · PUT · DELETE | `/{id}` | detail with usages / rename, move, set tags / delete (409 while in use) |
+| GET | `/{id}/content` · `/{id}/thumbnail` | the bytes (`download=true` to save) / the small image |
+| GET · POST · PUT · DELETE | `/tags[/{id}]` | the user's tags |
+
+**MCP:** `files_*` tools cover the library (list, get, update and delete files; folders; tags). An
+upload goes through the REST endpoint.
+
+**Web:** *Files → Library*, first in the menu: folder tree, grid with thumbnails, filters, and a side
+panel to rename, move, tag, download, see usages and delete.

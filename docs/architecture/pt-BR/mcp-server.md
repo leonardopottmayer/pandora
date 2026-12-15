@@ -170,7 +170,7 @@ Branch `feat/mcp-server`; este spec é o primeiro commit; um commit por etapa.
 | M3 | Finanças |
 | M4 | Notas |
 | M5 | Comunicações |
-| M6 | Arquivos: **adiado**, o módulo ainda não está consolidado. Fora do teste de cobertura até voltar. |
+| M6 | Arquivos: só a **biblioteca** (`files_*`, spec 2026-12-15-library, L1). O catálogo é configurado pelo Pandora Desktop, então as permissões de escrita dele são exceções no teste de cobertura. |
 | M7 | Canais |
 | M8 | Integrações (leitura) |
 | M9 | Docs: status aqui, índice, tars-wiring e o spec das chaves de API apontando para cá |
@@ -192,7 +192,7 @@ snippets na tela "Conectar agente".
 ## 10. Fora da P4
 
 - Tools de Admin, Identity e Assistente.
-- Tools de Arquivos (M6 adiada).
+- Tools do catálogo de Arquivos (busca, revisão), se um dia fizerem falta fora do desktop.
 - Resources MCP (páginas como documentos) e prompts.
 - Sessões com estado, notificações do servidor para o cliente e progresso.
 - Uma visão de uso por tool: o log de uso da chave já mostra `mcp <tool>`.

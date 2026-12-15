@@ -27,6 +27,17 @@ export async function uploadAttachment(
   return withNumbers(data, NUMBER_FIELDS)
 }
 
+/** Attaches a file already in the library, without a copy (no owner id queues it). */
+export async function attachFromLibrary(
+  owner: AttachmentOwner,
+  kind: AttachmentKind,
+  libraryFileId: string,
+): Promise<AttachmentDto> {
+  const ids = 'queued' in owner ? {} : owner
+  const { data } = await apiClient.post<AttachmentDto>(`${BASE}/from-library`, { libraryFileId, kind, ...ids })
+  return withNumbers(data, NUMBER_FIELDS)
+}
+
 /** Files a queued attachment under one transaction, suggestion or statement. */
 export async function assignAttachment(id: string, owner: AttachmentOwner): Promise<AttachmentDto> {
   const { data } = await apiClient.post<AttachmentDto>(`${BASE}/${id}/assign`, owner)

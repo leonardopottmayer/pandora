@@ -29,8 +29,8 @@ Migrations live in `migrations/migrations/finances/`.
 | fin014 | `import_row` | Parsed rows |
 | fin015 | *(reserved)* | Categorization rules — **not yet implemented** |
 | fin016 | `audit_event` | Append-only audit log |
-| fin017 | `attachment` | Files on a transaction, a suggestion or a statement (boleto, receipt, invoice), or queued |
-| fin018 | `file_blob` | The bytes behind fin017 |
+| fin017 | `attachment` | Library files on a transaction, a suggestion or a statement (boleto, receipt, invoice), or queued |
+| fin018 | `file_blob` | The bytes before the library (copied to Files; to be dropped) |
 | fin019 | `card_number` | A card's physical and virtual numbers |
 | fin020 | `system_asset_class` | Kinds of investment the system ships (seeded) |
 | fin021 | `asset` | What the user owns: a stock, a CDB product, a coin |
@@ -309,9 +309,12 @@ A file (image, PDF or an XLSX/OFX/CSV/TXT document, up to 25 MB) on **at most on
 **queued**: a file shared with the assistant bot (`FinancesFileQueue`), waiting for the user to file it
 (`POST /attachments/{id}/assign`, once); `note` keeps the caption it came with, and the partial index
 `ix_fin017_queued` serves the queue. `kind` ∈ `bill` · `receipt` · `invoice` · `other`.
-`storage_backend` + `storage_key` say where the bytes are: today `Database`, a row id in `fin018_file_blob`
-(the module's own blob table, through the shared `IFileStorage` keyed `finances`); rows written before an
-S3 backend keep reading from the database with no migration.
+`library_file_id` is the file in the user's library (Files, `fil008`), in the Finances folder for a file
+uploaded here; a file already in the library is attached without a copy (`POST /attachments/from-library`).
+Removing an attachment only unlinks it: the file stays in the library, which refuses to delete it while an
+attachment holds it (`FinancesLibraryUsageSource`). `file_name`, `content_type`, `size_bytes`,
+`storage_backend` and `storage_key` are no longer written, and go with `fin018_file_blob` in a later
+migration.
 
 A month's boleto is attached to the suggestion its recurrence produced; **approving**, **linking** or
 **transferring** the suggestion moves its attachments to the transaction, where the receipt joins them.

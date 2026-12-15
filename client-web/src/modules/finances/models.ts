@@ -379,6 +379,8 @@ export interface AttachmentDto {
   pendingTransactionId: string | null
   cardStatementId: string | null
   kind: AttachmentKind
+  /** The library file attached; removing the attachment leaves it in the library. */
+  libraryFileId: string
   fileName: string
   contentType: string
   sizeBytes: number

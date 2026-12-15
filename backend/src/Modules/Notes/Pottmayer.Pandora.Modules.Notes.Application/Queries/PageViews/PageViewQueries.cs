@@ -1,9 +1,8 @@
-using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Domain.Errors;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports.Repositories;
-using Pottmayer.Pandora.Shared.Domain.Storage;
 using Pottmayer.Tars.Core.Cqrs.Queries;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
@@ -54,7 +53,7 @@ public sealed class GetPublicPageQueryHandler(IUnitOfWorkFactory factory) : Quer
     }
 }
 
-public sealed record GetPublicMediaInput(string Token, Guid MediaId, string? Purpose = null);
+public sealed record GetPublicMediaInput(string Token, Guid MediaId, bool Thumbnail = false);
 
 /// <summary>
 /// An image or file a public page shows: served only when the page itself uses it (its blocks or its
@@ -62,9 +61,7 @@ public sealed record GetPublicMediaInput(string Token, Guid MediaId, string? Pur
 /// </summary>
 public sealed class GetPublicMediaQuery(GetPublicMediaInput input) : QueryBase<GetPublicMediaInput, MediaContentDto>(input);
 
-public sealed class GetPublicMediaQueryHandler(
-    IUnitOfWorkFactory factory,
-    [FromKeyedServices(NotesModule.DatabaseKey)] IFileStorage fileStorage)
+public sealed class GetPublicMediaQueryHandler(IUnitOfWorkFactory factory, ILibrary library)
     : QueryHandlerBase<GetPublicMediaQuery, MediaContentDto>
 {
     protected override async Task<Result<MediaContentDto>> HandleAsync(GetPublicMediaQuery request, CancellationToken ct)
@@ -73,27 +70,16 @@ public sealed class GetPublicMediaQueryHandler(
         if (string.IsNullOrWhiteSpace(input.Token) || input.Token.Length > 64)
             return Fail(MediaErrors.NotFound);
 
-        var found = await factory.ExecuteAsync(NotesModule.DatabaseKey, async (ctx, token) =>
+        var ownerId = await factory.ExecuteAsync(NotesModule.DatabaseKey, async (ctx, token) =>
         {
             var page = await ctx.AcquireRepository<IPageRepository>().FindByPublicTokenAsync(input.Token, token);
             if (page is null)
-                return null;
+                return (Guid?)null;
             var uses = await ctx.AcquireRepository<IPageMediaRepository>().GetByPageAsync(page.Id, token);
-            if (uses.All(use => use.MediaId != input.MediaId))
-                return null;
-            // A deleted item still serves its bytes, as on the owner's side: the page still shows it.
-            var item = await ctx.AcquireRepository<IMediaItemRepository>().GetByIdAsync(input.MediaId, token);
-            if (item is null || item.UserId != page.UserId)
-                return null;
-            if (input.Purpose is null)
-                return (Name: item.OriginalFileName, item.ContentType, item.StorageKey);
-            var rendition = await ctx.AcquireRepository<IMediaRenditionRepository>().FindAsync(item.Id, input.Purpose, token);
-            return rendition is null ? null : ((string Name, string ContentType, string StorageKey)?)(item.OriginalFileName, rendition.ContentType, rendition.StorageKey);
+            return uses.Any(use => use.MediaId == input.MediaId) ? page.UserId : null;
         }, cancellationToken: ct);
 
-        if (found is null)
-            return Fail(MediaErrors.NotFound);
-        var blob = await fileStorage.GetAsync(found.Value.StorageKey, ct);
-        return blob is null ? Fail(MediaErrors.NotFound) : Ok(new MediaContentDto(found.Value.Name, found.Value.ContentType, blob.Content));
+        var content = ownerId is { } owner ? await library.OpenAsync(owner, input.MediaId, input.Thumbnail, ct) : null;
+        return content is null ? Fail(MediaErrors.NotFound) : Ok(MediaContentDto.From(content));
     }
 }

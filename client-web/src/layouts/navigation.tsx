@@ -20,7 +20,6 @@ import {
   LayoutOutlined,
   BookOutlined,
   FileTextOutlined,
-  PictureOutlined,
   ScheduleOutlined,
   CalendarOutlined,
   CheckSquareOutlined,
@@ -159,7 +158,6 @@ export const navigationModules: NavModule[] = [
     icon: <BookOutlined />,
     screens: [
       { key: 'notes-spaces', labelKey: 'nav.notesSpaces', path: '/notes', icon: <FileTextOutlined />, permission: 'notes.spaces.read' },
-      { key: 'notes-library', labelKey: 'nav.notesLibrary', path: '/notes/library', icon: <PictureOutlined />, permission: 'notes.media.read' },
     ],
   },
   {
@@ -179,6 +177,7 @@ export const navigationModules: NavModule[] = [
     labelKey: 'nav.files',
     icon: <FolderOpenOutlined />,
     screens: [
+      { key: 'files-library', labelKey: 'nav.filesLibrary', path: '/files/library', icon: <BookOutlined />, permission: 'files.library.read' },
       { key: 'files-catalog', labelKey: 'nav.filesCatalog', path: '/files', icon: <FolderOpenOutlined />, permission: 'files.entries.read' },
       { key: 'files-roots', labelKey: 'nav.filesRoots', path: '/files/roots', icon: <HddOutlined />, permission: 'files.roots.read' },
       { key: 'files-filters', labelKey: 'nav.filesFilters', path: '/files/filters', icon: <FilterOutlined />, permission: 'files.filters.read' },

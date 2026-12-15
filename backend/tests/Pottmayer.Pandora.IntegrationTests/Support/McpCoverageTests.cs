@@ -14,18 +14,28 @@ namespace Pottmayer.Pandora.IntegrationTests.Support;
 public sealed partial class McpCoverageTests(PandoraWebApplicationFactory factory)
 {
     private static readonly string[] Modules =
-        ["agenda", "finances", "notes", "goals", "communications", "channels", "integrations", "projects", "whiteboards", "study"];
+        ["agenda", "finances", "notes", "goals", "communications", "channels", "integrations", "projects", "whiteboards", "study", "files"];
 
     /// <summary>Modules whose tools are not built yet; empty when P4 ends.</summary>
     private static readonly string[] Pending =
         [];
 
+    private const string Catalog = "The disk catalog is set up from Pandora Desktop, next to the disks it reads.";
+
     /// <summary>Write permissions with no tool on purpose, and why.</summary>
     private static readonly Dictionary<string, string> Exclusions = new()
     {
         ["finances.analytics.update"] = "How each chart card is drawn: layout of the web screen, not data.",
-        ["finances.attachments.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
         ["notes.media.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
+        ["files.library.create"] = "A file upload: the bytes go through the multipart REST endpoint.",
+        ["files.roots.create"] = Catalog,
+        ["files.roots.update"] = Catalog,
+        ["files.roots.delete"] = Catalog,
+        ["files.scans.run"] = Catalog,
+        ["files.review.update"] = Catalog,
+        ["files.filters.update"] = Catalog,
+        ["files.filters.delete"] = Catalog,
+        ["files.preferences.update"] = Catalog,
         ["integrations.accounts.create"] = "Connecting an account is OAuth in the browser, or a secret typed into the screen.",
         ["integrations.accounts.update"] = "Renaming or replacing a secret: account settings stay on the screen.",
         ["integrations.accounts.delete"] = "Disconnecting an account cuts every module that uses it: done on the screen.",
