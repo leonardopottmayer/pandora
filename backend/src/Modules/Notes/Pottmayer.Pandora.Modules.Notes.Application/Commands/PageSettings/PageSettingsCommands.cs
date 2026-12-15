@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using System.Security.Cryptography;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
@@ -45,7 +46,7 @@ public sealed record SetPageAppearanceInput(Guid UserId, Guid PageId, PageCover?
 [RequiresPermission(NotesPermissions.Pages.Update)]
 public sealed class SetPageAppearanceCommand(SetPageAppearanceInput input) : CommandBase<SetPageAppearanceInput, PageDto>(input);
 
-public sealed class SetPageAppearanceCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class SetPageAppearanceCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<SetPageAppearanceCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(SetPageAppearanceCommand request, CancellationToken ct)
@@ -58,7 +59,7 @@ public sealed class SetPageAppearanceCommandHandler(IUnitOfWorkFactory factory, 
         {
             page.SetAppearance(appearance);
             await PageMediaSynchronizer.RebuildAsync(
-                page, PageContent.Parse(page.Content), ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(),
+                page, PageContent.Parse(page.Content), library, ctx.AcquireRepository<IPageMediaRepository>(),
                 timeProvider, token);
         }, ct);
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(result.Value!);

@@ -477,8 +477,8 @@ provider); writing to the disk. Each would be its own decision, revisited when i
 
 ## 9. Library
 
-> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 implemented** (core);
-> L2 (Notes media), L3 (Finances, Projects, Whiteboards) and L4 (copy to disk) to come.
+> Spec: [2026-12-15-library](../../../projects/2026-12-15-library/spec.md). **L1 (core) and L2 (Notes
+> media) implemented**; L3 (Finances, Projects, Whiteboards) and L4 (copy to disk) to come.
 
 The **library** holds the files Pandora itself keeps — what used to be each module's own attachments —
 in one place, with folders, tags, search and download. Modules keep only a **reference** to a library

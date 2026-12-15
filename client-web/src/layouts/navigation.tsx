@@ -20,7 +20,6 @@ import {
   LayoutOutlined,
   BookOutlined,
   FileTextOutlined,
-  PictureOutlined,
   ScheduleOutlined,
   CalendarOutlined,
   CheckSquareOutlined,
@@ -159,7 +158,6 @@ export const navigationModules: NavModule[] = [
     icon: <BookOutlined />,
     screens: [
       { key: 'notes-spaces', labelKey: 'nav.notesSpaces', path: '/notes', icon: <FileTextOutlined />, permission: 'notes.spaces.read' },
-      { key: 'notes-library', labelKey: 'nav.notesLibrary', path: '/notes/library', icon: <PictureOutlined />, permission: 'notes.media.read' },
     ],
   },
   {

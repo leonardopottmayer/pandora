@@ -8,10 +8,10 @@ import {
   FileWordOutlined,
   FileZipOutlined,
 } from '@ant-design/icons'
-import { formatBytes } from '../lib/format'
-import { useLibraryBlobUrl } from '../hooks/useLibrary'
-import { contentUrl, thumbnailUrl } from '../services/library.service'
-import type { LibraryFile } from '../models'
+import { formatBytes } from '@/lib/formatBytes'
+import { useLibraryBlobUrl } from './useLibrary'
+import { contentUrl, thumbnailUrl } from './library.service'
+import type { LibraryFile } from './models'
 
 /** A file's icon by what it is, for files with no picture to show. */
 function FileIcon({ contentType }: { contentType: string }) {

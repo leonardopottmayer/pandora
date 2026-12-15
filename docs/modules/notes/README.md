@@ -8,7 +8,7 @@ have sub-pages, and are **documents of blocks**: every paragraph, heading, list 
 callout or embed is a block with a stable id, stored as one `jsonb` document per page. Links, tags,
 media use and the search text are derived from the blocks on every save.
 
-Around the pages: a media library, page links with backlinks, tags, full-text search, a graph view,
+Around the pages: images and files from the shared library, page links with backlinks, tags, full-text search, a graph view,
 version history, comments, templates, daily notes, public links, and AI actions through the
 [Assistant](../assistant/README.md).
 
@@ -29,7 +29,7 @@ Start with the **Overview** for the product picture and vocabulary, then the top
 | 7 | [Links & Backlinks](en/links-and-backlinks.md) | Page mentions, page-link blocks, synced copies, "Mentioned in" |
 | 8 | [Tags](en/tags.md) | The tags block, normalization, colors, filters |
 | 9 | [Search](en/search.md) | `tsvector` over the derived text, the palette, highlighting |
-| 10 | [Media Library](en/media-library.md) | Items and folders, thumbnails, storage, serving, which pages use what |
+| 10 | [Media Library](en/media-library.md) | Library files in notes: upload, serving, which pages use what |
 | 11 | [Graph View](en/graph-view.md) | Global and local graph, families, inspection |
 | 12 | [Version History](en/version-history.md) | Snapshots, comparison, restoration |
 | 13 | [Comments](en/comments.md) | Threads on text or blocks, block dates |

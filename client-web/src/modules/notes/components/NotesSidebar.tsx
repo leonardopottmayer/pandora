@@ -493,7 +493,7 @@ export function NotesSidebar({
             icon={<PictureOutlined />}
             title={t('notes.library.title')}
             aria-label={t('notes.library.title')}
-            onClick={() => navigate('/notes/library')}
+            onClick={() => navigate('/files/library')}
           />
           <Dropdown menu={{ items: createMenu(null) }} trigger={['click']}>
             <Button type="text" size="small" icon={<PlusOutlined />} title={t('notes.folders.create')} aria-label={t('notes.folders.create')} />

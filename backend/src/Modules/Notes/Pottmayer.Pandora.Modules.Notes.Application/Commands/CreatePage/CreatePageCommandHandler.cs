@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Services;
@@ -11,7 +12,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Notes.Application.Commands.CreatePage;
 
-public sealed class CreatePageCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class CreatePageCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<CreatePageCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(CreatePageCommand request, CancellationToken ct)
@@ -66,7 +67,7 @@ public sealed class CreatePageCommandHandler(IUnitOfWorkFactory factory, TimePro
             var links = ctx.AcquireRepository<IPageLinkRepository>();
             await PageLinkSynchronizer.RebuildAsync(page, content, repo, links, timeProvider, token);
             await PageMediaSynchronizer.RebuildAsync(
-                page, content, ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(),
+                page, content, library, ctx.AcquireRepository<IPageMediaRepository>(),
                 timeProvider, token);
 
             // And when each block was written, and by what.

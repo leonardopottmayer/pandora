@@ -3,17 +3,20 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dropdown, Tree, Typography, theme } from 'antd'
 import type { DataNode } from 'antd/es/tree'
 import { AppstoreOutlined, DisconnectOutlined, EllipsisOutlined, FolderOutlined, InboxOutlined } from '@ant-design/icons'
-import { buildFolderTree, isFolderPlace, type LibraryFolderNode, type LibraryPlace } from '../lib/libraryFolders'
-import type { LibraryFolder, LibraryTree } from '../models'
+import { buildFolderTree, isFolderPlace, type LibraryFolderNode, type LibraryPlace } from './libraryFolders'
+import type { LibraryFolder, LibraryTree } from './models'
 
 interface LibraryFolderPanelProps {
   tree: LibraryTree | undefined
   place: LibraryPlace
   onPlaceChange: (place: LibraryPlace) => void
-  onCreateFolder: (parentId: string) => void
-  onRenameFolder: (folder: LibraryFolder) => void
-  onMoveFolder: (folder: LibraryFolder) => void
-  onDeleteFolder: (folder: LibraryFolder) => void
+  /** The folder menu's actions; without them the panel only navigates (a picker). */
+  folderActions?: {
+    onCreate: (parentId: string) => void
+    onRename: (folder: LibraryFolder) => void
+    onMove: (folder: LibraryFolder) => void
+    onDelete: (folder: LibraryFolder) => void
+  }
 }
 
 /** The library's places: every file, the root, the unused ones, and the folder tree with each folder's menu. */
@@ -21,10 +24,7 @@ export function LibraryFolderPanel({
   tree,
   place,
   onPlaceChange,
-  onCreateFolder,
-  onRenameFolder,
-  onMoveFolder,
-  onDeleteFolder,
+  folderActions,
 }: LibraryFolderPanelProps) {
   const { t } = useTranslation()
   const { token } = theme.useToken()
@@ -52,30 +52,32 @@ export function LibraryFolderPanel({
         <span className="group flex min-w-0 items-center gap-1.5">
           <FolderOutlined />
           <span className="flex-1 truncate">{node.name}</span>
-          <Typography.Text type="secondary" className="text-xs tabular-nums group-hover:hidden">
+          <Typography.Text type="secondary" className={`text-xs tabular-nums ${folderActions ? 'group-hover:hidden' : ''}`}>
             {node.fileCount || ''}
           </Typography.Text>
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: [
-                { key: 'new', label: t('files.library.newSubfolder'), onClick: () => onCreateFolder(node.id) },
-                { key: 'rename', label: t('files.library.rename'), onClick: () => onRenameFolder(node) },
-                { key: 'move', label: t('files.library.moveTo'), onClick: () => onMoveFolder(node) },
-                { type: 'divider' },
-                { key: 'delete', danger: true, label: t('common.delete'), onClick: () => onDeleteFolder(node) },
-              ],
-            }}
-          >
-            <Button
-              type="text"
-              size="small"
-              className="hidden group-hover:inline-flex [@media(hover:none)]:inline-flex"
-              icon={<EllipsisOutlined />}
-              aria-label={t('files.library.folderActions', { name: node.name })}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </Dropdown>
+          {folderActions && (
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  { key: 'new', label: t('files.library.newSubfolder'), onClick: () => folderActions.onCreate(node.id) },
+                  { key: 'rename', label: t('files.library.rename'), onClick: () => folderActions.onRename(node) },
+                  { key: 'move', label: t('files.library.moveTo'), onClick: () => folderActions.onMove(node) },
+                  { type: 'divider' },
+                  { key: 'delete', danger: true, label: t('common.delete'), onClick: () => folderActions.onDelete(node) },
+                ],
+              }}
+            >
+              <Button
+                type="text"
+                size="small"
+                className="hidden group-hover:inline-flex [@media(hover:none)]:inline-flex"
+                icon={<EllipsisOutlined />}
+                aria-label={t('files.library.folderActions', { name: node.name })}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Dropdown>
+          )}
         </span>
       ),
       children: node.children.length ? toData(node.children) : undefined,

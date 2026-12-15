@@ -98,7 +98,7 @@ export function MediaFileView({ node }: NodeViewProps) {
   const id = node.attrs.mediaId as string | null
   const name = String(node.attrs.name ?? '')
   const item = useMediaLookup(id ? [id] : []).get(id ?? '')
-  const meta = item ? [formatBytes(item.sizeBytes), item.isDeleted ? t('notes.media.removed') : null].filter(Boolean).join(' · ') : ''
+  const meta = item ? formatBytes(item.sizeBytes) : ''
 
   return (
     <NodeViewWrapper
@@ -106,7 +106,7 @@ export function MediaFileView({ node }: NodeViewProps) {
       onClick={() => {
         if (!id) return
         const path = mediaPath(id)
-        void downloadMedia(path, mediaFileName(path, item?.originalFileName ?? name)).catch(() => message.error(t('notes.downloadError')))
+        void downloadMedia(path, mediaFileName(path, item?.name ?? name)).catch(() => message.error(t('notes.downloadError')))
       }}
     >
       <span className="notes-file-glyph">{fileGlyph(item?.contentType ?? '')}</span>

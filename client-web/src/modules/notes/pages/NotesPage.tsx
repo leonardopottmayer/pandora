@@ -438,8 +438,8 @@ export function NotesPage() {
 
   async function handleUpload(file: File) {
     try {
-      // Pasted or dropped into a note, a file lands in the library unsorted.
-      return await uploadMedia.mutateAsync({ file })
+      // Pasted or dropped into a note, a file lands in the library's Notes folder.
+      return await uploadMedia.mutateAsync(file)
     } catch (err) {
       message.error(toErrorMessage(err, t('notes.uploadError')))
       throw err

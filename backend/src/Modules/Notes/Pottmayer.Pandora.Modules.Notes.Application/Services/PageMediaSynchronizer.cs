@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Notes.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
@@ -12,11 +13,11 @@ namespace Pottmayer.Pandora.Modules.Notes.Application.Services;
 internal static class PageMediaSynchronizer
 {
     /// <summary>
-    /// Rewrites the rows of <paramref name="page"/>, from its blocks and its cover. An id of an item that is not the owner's, or
-    /// does not exist, produces no row.
+    /// Rewrites the rows of <paramref name="page"/>, from its blocks, its cover and its icon. An id that is not one of the
+    /// owner's library files, or no longer exists, produces no row.
     /// </summary>
     public static async Task RebuildAsync(
-        Page page, PageContent content, IMediaItemRepository media, IPageMediaRepository pageMedia, TimeProvider timeProvider, CancellationToken ct)
+        Page page, PageContent content, ILibrary library, IPageMediaRepository pageMedia, TimeProvider timeProvider, CancellationToken ct)
     {
         // The blocks' items, the cover's and the icon's: a cover or an icon from the library is a use of it too.
         IReadOnlyCollection<Guid> referenced = [.. content.MediaIds
@@ -25,7 +26,7 @@ internal static class PageMediaSynchronizer
             .Distinct()];
         var owned = referenced.Count == 0
             ? []
-            : (await media.GetByIdsForUserAsync(referenced, page.UserId, ct)).Select(m => m.Id).ToHashSet();
+            : (await library.GetManyAsync(page.UserId, referenced, ct)).Select(f => f.Id).ToHashSet();
 
         var existing = await pageMedia.GetByPageAsync(page.Id, ct);
         var stale = existing.Where(r => !owned.Contains(r.MediaId)).ToList();

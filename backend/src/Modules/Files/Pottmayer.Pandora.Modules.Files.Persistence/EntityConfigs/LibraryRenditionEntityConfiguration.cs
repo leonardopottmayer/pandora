@@ -22,5 +22,9 @@ internal sealed class LibraryRenditionEntityConfiguration : IEntityTypeConfigura
         builder.Property(r => r.StorageBackend).HasColumnName("storage_backend").HasMaxLength(50).IsRequired();
         builder.Property(r => r.StorageKey).HasColumnName("storage_key").HasMaxLength(1024).IsRequired();
         builder.Property(r => r.CreatedAt).HasColumnName("created_at").IsRequired();
+
+        // Declared so EF inserts the file before its thumbnail when both are written together.
+        builder.HasOne<LibraryFile>().WithMany().HasForeignKey(r => r.FileId)
+            .HasConstraintName("fk_fil009_file_id").OnDelete(DeleteBehavior.Cascade);
     }
 }

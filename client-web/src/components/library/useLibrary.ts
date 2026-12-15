@@ -1,17 +1,16 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchBlob } from '@/lib/api/blob'
-import { filesKeys } from './useFiles'
-import * as library from '../services/library.service'
-import type { LibraryCriteria, LibraryFileChange } from '../models'
+import * as library from './library.service'
+import type { LibraryCriteria, LibraryFileChange } from './models'
 
 export const libraryKeys = {
-  all: [...filesKeys.all, 'library'] as const,
+  all: ['library'] as const,
   tree: () => [...libraryKeys.all, 'tree'] as const,
   files: (criteria: LibraryCriteria) => [...libraryKeys.all, 'files', criteria] as const,
   file: (id: string) => [...libraryKeys.all, 'file', id] as const,
   tags: () => [...libraryKeys.all, 'tags'] as const,
   // Outside `all`: a file's bytes never change, so a library change must not fetch them again.
-  blob: (path: string) => [...filesKeys.all, 'library-blob', path] as const,
+  blob: (path: string) => ['library-blob', path] as const,
 }
 
 export const useLibraryTree = () => useQuery({ queryKey: libraryKeys.tree(), queryFn: library.getTree })

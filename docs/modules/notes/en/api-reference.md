@@ -96,23 +96,15 @@ There is no POST and no DELETE: pages create tags and the sweep removes them. Se
 
 See [Comments §5](comments.md#5-api).
 
-## Media — `/media`, `/media-folders`
+## Media — `/media`
+
+The files are the library's (Files); these routes are what a note embeds and uploads through.
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/media?folderId=&unsorted=&kind=&q=&unused=` | List items |
-| GET | `/media/lookup?ids=` | Many items at once, deleted ones included |
-| GET | `/media/{id}/usages` | The pages using an item |
-| POST | `/media` | Upload (`multipart/form-data`: `file`, `folderId?`) |
-| PUT | `/media/{id}` | Rename: `{ name }` |
-| POST | `/media/{id}/move` | `{ folderId? }` |
-| DELETE | `/media/{id}` | Soft delete; the bytes stay served |
+| GET | `/media/lookup?ids=` | Many of the user's library files at once (up to 200) |
+| POST | `/media` | Upload into the library's Notes folder (`multipart/form-data`: `file`) |
 | GET | `/media/{id}` · `/media/{id}/thumbnail` | The bytes, cached as immutable |
-| GET | `/media-folders` | Folders, with `TotalBytes` and `UnusedBytes` |
-| POST | `/media-folders` | `{ name, parentId? }` |
-| PUT | `/media-folders/{id}` | Rename: `{ name }` |
-| POST | `/media-folders/{id}/move` | `{ parentId? }` |
-| DELETE | `/media-folders/{id}` | Its contents move up to its parent |
 
 ## Links — `/links`
 

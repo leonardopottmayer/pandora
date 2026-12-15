@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Services;
@@ -10,7 +11,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Notes.Application.Commands.UpdatePage;
 
-public sealed class UpdatePageCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class UpdatePageCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<UpdatePageCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(UpdatePageCommand request, CancellationToken ct)
@@ -44,7 +45,7 @@ public sealed class UpdatePageCommandHandler(IUnitOfWorkFactory factory, TimePro
 
             // And the library items it shows, so the library knows which notes use what.
             await PageMediaSynchronizer.RebuildAsync(
-                page, content, ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(),
+                page, content, library, ctx.AcquireRepository<IPageMediaRepository>(),
                 timeProvider, token);
 
             // And when each block was written, and by what.

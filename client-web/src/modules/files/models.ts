@@ -1,3 +1,5 @@
+import type { FileCategory } from '@/components/library/models'
+
 // Mirrors the Files backend DTOs (docs/modules/files/en/product-plan.md §6) and the agent's bridge (§4.5).
 
 export type SelectionMode = 'include' | 'exclude'
@@ -87,7 +89,7 @@ export interface FileMetadata {
 }
 
 export type EntryStatus = 'present' | 'missing' | 'excluded'
-export type FileCategory = 'video' | 'audio' | 'image' | 'document' | 'ebook' | 'archive' | 'code' | 'other'
+export type { FileCategory } from '@/components/library/models'
 
 export interface Entry {
   id: string
@@ -198,75 +200,3 @@ export interface AgentStatus {
 export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
   'sizeBytes',
 ])
-
-// ── Library ──
-
-/** A library file. `hasThumbnail`: an image the server could read, served small at `/thumbnail`. */
-export interface LibraryFile {
-  id: string
-  folderId: string | null
-  name: string
-  extension: string | null
-  contentType: string
-  category: FileCategory
-  sizeBytes: number
-  width: number | null
-  height: number | null
-  hasThumbnail: boolean
-  tagIds: string[]
-  /** How many places use it. */
-  usageCount: number | null
-  createdAt: string
-  updatedAt: string | null
-}
-
-/** Where a module uses a library file; `url` opens it in Pandora. */
-export interface LibraryUsage {
-  fileId: string
-  module: string
-  label: string
-  url: string | null
-}
-
-export interface LibraryFileDetail {
-  file: LibraryFile
-  originalFileName: string
-  usages: LibraryUsage[]
-}
-
-/** `module` marks a module's own folder (finances, notes, projects, whiteboards). */
-export interface LibraryFolder {
-  id: string
-  parentId: string | null
-  name: string
-  module: string | null
-  fileCount: number
-}
-
-export interface LibraryTree {
-  folders: LibraryFolder[]
-  rootFileCount: number
-  totalFileCount: number
-}
-
-export interface LibraryTag {
-  id: string
-  name: string
-  color: string | null
-}
-
-export interface LibraryCriteria {
-  folderId?: string
-  root?: boolean
-  q?: string
-  category?: FileCategory
-  tagIds?: string[]
-  unused?: boolean
-}
-
-export interface LibraryFileChange {
-  name?: string
-  folderId?: string
-  toRoot?: boolean
-  tagIds?: string[]
-}

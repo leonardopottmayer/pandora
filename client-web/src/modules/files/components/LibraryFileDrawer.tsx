@@ -7,11 +7,11 @@ import { downloadBlob } from '@/lib/api/blob'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { formatBytes } from '../lib/format'
-import { folderOptions, fromFolderOption, toFolderOption } from '../lib/libraryFolders'
-import { useChangeLibraryFile, useCreateLibraryTag, useDeleteLibraryFile, useLibraryFile, useLibraryTags } from '../hooks/useLibrary'
-import { contentUrl } from '../services/library.service'
-import type { LibraryFolder } from '../models'
-import { LibraryPicture } from './LibraryCard'
+import { folderOptions, fromFolderOption, toFolderOption } from '@/components/library/libraryFolders'
+import { useChangeLibraryFile, useCreateLibraryTag, useDeleteLibraryFile, useLibraryFile, useLibraryTags } from '@/components/library/useLibrary'
+import { contentUrl } from '@/components/library/library.service'
+import type { LibraryFolder } from '@/components/library/models'
+import { LibraryPicture } from '@/components/library/LibraryCard'
 
 /**
  * One library file up close: preview, name, folder, tags, where it is used, download and delete.

@@ -13,15 +13,15 @@ column goes into the table's original `CREATE TABLE`.
 | Table | Name | Holds |
 |---|---|---|
 | nte001 | `page` | The page and its block document |
-| nte002 | `media` | A library item |
-| nte003 | `file_blob` | Bytes of items and thumbnails (database storage backend) |
+| nte002 | `media` | Old library item, copied to Files; to be dropped |
+| nte003 | `file_blob` | Old bytes, copied to Files; to be dropped |
 | nte004 | `page_link` | Derived edges between pages |
 | nte005 | `tag` | A user's tag |
 | nte006 | `page_tag` | Derived: which pages carry which tags |
 | nte007 | `space` | A space |
-| nte008 | `media_folder` | A library folder |
-| nte009 | `media_rendition` | A thumbnail of an item |
-| nte010 | `page_media` | Derived: which pages use which items |
+| nte008 | `media_folder` | Old library folder, copied to Files; to be dropped |
+| nte009 | `media_rendition` | Old thumbnail, copied to Files; to be dropped |
+| nte010 | `page_media` | Derived: which pages use which library files |
 | nte011 | `page_version` | Immutable page snapshots |
 | nte012 | `folder` | A folder of pages |
 | nte013 | `page_comment` | Comments and replies |
@@ -99,7 +99,9 @@ has a color. See [Tags](tags.md).
 | `nte003_file_blob` | `file_name`, `content_type`, `size_bytes`, `content` (bytea), `created_at` |
 | `nte008_media_folder` | `user_id`, `parent_id` (FK self), `name`, audit columns |
 | `nte009_media_rendition` | `media_id` (FK `nte002`), `purpose` (`thumbnail`), `width`, `height`, `content_type`, `size_bytes`, `storage_backend`, `storage_key`; unique `(media_id, purpose)` |
-| `nte010_page_media` | `page_id`, `media_id`; unique `(page_id, media_id)`, index on `media_id` |
+| `nte010_page_media` | `page_id`, `media_id` (a `fil008_library_file` id, no FK across modules); unique `(page_id, media_id)`, index on `media_id` |
+
+`nte002`, `nte003`, `nte008` and `nte009` are no longer read: copied into the library with the same ids, they stay one release for a rollback.
 
 See [Media Library](media-library.md).
 

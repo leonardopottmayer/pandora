@@ -96,23 +96,15 @@ Não há POST nem DELETE: as páginas criam as tags e a varredura as remove. Ver
 
 Ver [Comentários §5](comments.md#5-api).
 
-## Mídia — `/media`, `/media-folders`
+## Mídia — `/media`
+
+Os arquivos são da biblioteca (Files); estas rotas são o que uma nota embute e por onde ela envia.
 
 | Método | Rota | Para quê |
 |---|---|---|
-| GET | `/media?folderId=&unsorted=&kind=&q=&unused=` | Listar itens |
-| GET | `/media/lookup?ids=` | Vários itens de uma vez, inclusive excluídos |
-| GET | `/media/{id}/usages` | As páginas que usam um item |
-| POST | `/media` | Upload (`multipart/form-data`: `file`, `folderId?`) |
-| PUT | `/media/{id}` | Renomear: `{ name }` |
-| POST | `/media/{id}/move` | `{ folderId? }` |
-| DELETE | `/media/{id}` | Soft delete; os bytes continuam servidos |
+| GET | `/media/lookup?ids=` | Vários arquivos da biblioteca do usuário de uma vez (até 200) |
+| POST | `/media` | Upload para a pasta Notes da biblioteca (`multipart/form-data`: `file`) |
 | GET | `/media/{id}` · `/media/{id}/thumbnail` | Os bytes, em cache como imutáveis |
-| GET | `/media-folders` | As pastas, com `TotalBytes` e `UnusedBytes` |
-| POST | `/media-folders` | `{ name, parentId? }` |
-| PUT | `/media-folders/{id}` | Renomear: `{ name }` |
-| POST | `/media-folders/{id}/move` | `{ parentId? }` |
-| DELETE | `/media-folders/{id}` | O conteúdo sobe para a pasta-pai |
 
 ## Links — `/links`
 

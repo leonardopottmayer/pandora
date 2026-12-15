@@ -5,7 +5,7 @@ import { Alert, App, Button, Empty, Input, Modal, Select, Skeleton, TreeSelect, 
 import { CloudUploadOutlined, FolderAddOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
-import type { FileCategory, LibraryCriteria, LibraryFile, LibraryFolder } from '../models'
+import type { FileCategory, LibraryCriteria, LibraryFile, LibraryFolder } from '@/components/library/models'
 import {
   useChangeLibraryFolder,
   useCreateLibraryFolder,
@@ -14,11 +14,11 @@ import {
   useLibraryTags,
   useLibraryTree,
   useUploadLibraryFile,
-} from '../hooks/useLibrary'
-import { folderAndDescendants, folderOptions, fromFolderOption, isFolderPlace, toFolderOption, type LibraryPlace } from '../lib/libraryFolders'
-import { LibraryCard } from '../components/LibraryCard'
+} from '@/components/library/useLibrary'
+import { folderAndDescendants, folderOptions, fromFolderOption, isFolderPlace, toFolderOption, type LibraryPlace } from '@/components/library/libraryFolders'
+import { LibraryCard } from '@/components/library/LibraryCard'
 import { LibraryFileDrawer } from '../components/LibraryFileDrawer'
-import { LibraryFolderPanel } from '../components/LibraryFolderPanel'
+import { LibraryFolderPanel } from '@/components/library/LibraryFolderPanel'
 
 const CATEGORIES: FileCategory[] = ['image', 'document', 'video', 'audio', 'ebook', 'archive', 'code', 'other']
 
@@ -168,10 +168,12 @@ export function LibraryPage() {
             tree={tree.data}
             place={place}
             onPlaceChange={goTo}
-            onCreateFolder={(parentId) => openDialog({ mode: 'create', parentId })}
-            onRenameFolder={(folder) => openDialog({ mode: 'rename', folder })}
-            onMoveFolder={(folder) => openDialog({ mode: 'move', folder })}
-            onDeleteFolder={confirmDeleteFolder}
+            folderActions={{
+              onCreate: (parentId) => openDialog({ mode: 'create', parentId }),
+              onRename: (folder) => openDialog({ mode: 'rename', folder }),
+              onMove: (folder) => openDialog({ mode: 'move', folder }),
+              onDelete: confirmDeleteFolder,
+            }}
           />
         </aside>
 

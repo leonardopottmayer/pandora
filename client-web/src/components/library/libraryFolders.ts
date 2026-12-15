@@ -1,4 +1,4 @@
-import type { LibraryFolder } from '../models'
+import type { LibraryFolder } from './models'
 
 const ROOT = '__root__'
 

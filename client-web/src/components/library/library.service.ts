@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api/client'
 import { withNumbers } from '@/lib/api/numbers'
-import { NUMBER_FIELDS } from '../models'
+import { NUMBER_FIELDS } from './models'
 import type {
   LibraryCriteria,
   LibraryFile,
@@ -9,11 +9,13 @@ import type {
   LibraryFolder,
   LibraryTag,
   LibraryTree,
-  Page,
-} from '../models'
-import { PAGE_SIZE } from './files.service'
+  LibraryFilePage,
+} from './models'
 
 const BASE = '/api/v1/files/library'
+
+/** Files a list asks for at a time. */
+const PAGE_SIZE = 100
 
 export const contentUrl = (id: string) => `${BASE}/${id}/content`
 export const thumbnailUrl = (id: string) => `${BASE}/${id}/thumbnail`
@@ -23,8 +25,8 @@ export async function getTree(): Promise<LibraryTree> {
   return data
 }
 
-export async function listFiles(criteria: LibraryCriteria, skip = 0): Promise<Page<LibraryFile>> {
-  const { data } = await apiClient.get<Page<LibraryFile>>(BASE, {
+export async function listFiles(criteria: LibraryCriteria, skip = 0): Promise<LibraryFilePage> {
+  const { data } = await apiClient.get<LibraryFilePage>(BASE, {
     params: { ...criteria, skip, take: PAGE_SIZE },
   })
   return withNumbers(data, NUMBER_FIELDS)
