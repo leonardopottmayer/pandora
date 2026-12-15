@@ -307,7 +307,10 @@
     "forgot": "Forgot your password?",
     "noAccount": "Don't have an account? Sign up",
     "success": "Signed in successfully.",
-    "error": "Invalid email/username or password."
+    "error": "Invalid email/username or password.",
+    "or": "or",
+    "passkey": "Sign in with a passkey",
+    "passkeyError": "Couldn't sign in with the passkey."
   },
   "register": {
     "title": "Create account",
@@ -680,6 +683,32 @@
       "empty": "No requests yet.",
       "emptyFiltered": "No requests match this filter.",
       "more": "Load older"
+    }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "add": "Add passkey",
+    "addTitle": "Add a passkey",
+    "addDesc": "Your device or password manager will ask to save a passkey for Pandora. Next time, sign in with it instead of your password and code.",
+    "name": "Name",
+    "nameHint": "Where it lives, so you can tell them apart: \"iPhone\", \"Bitwarden\".",
+    "nameRequired": "Enter a name of up to 100 characters.",
+    "rename": "Rename",
+    "renameTitle": "Rename {{name}}",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeDesc": "It stops signing you in at once. Also delete it from the device or password manager that keeps it.",
+    "moreActions": "More actions for {{name}}",
+    "created": "Added {{date}}",
+    "lastUsed": "used {{when}}",
+    "neverUsed": "never used",
+    "synced": "synced",
+    "empty": "No passkeys yet. A passkey signs you in with your fingerprint, face or device PIN, without the password or the code.",
+    "saveError": "Couldn't save the passkey.",
+    "done": {
+      "add": "Passkey added.",
+      "rename": "Passkey renamed.",
+      "remove": "Passkey removed."
     }
   },
   "security": {

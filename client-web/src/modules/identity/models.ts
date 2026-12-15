@@ -118,3 +118,12 @@ export interface CreateApiKeyInput extends ApiKeyInput {
 }
 
 export type { ApiKeyRequest, ApiKeyRequestStatus } from '@/components/apiKeys/models'
+
+export interface Passkey {
+  id: string
+  name: string
+  /** Synced to the user's other devices (iCloud Keychain, Google Password Manager, a password manager). */
+  backedUp: boolean
+  createdAt: string
+  lastUsedAt: string | null
+}

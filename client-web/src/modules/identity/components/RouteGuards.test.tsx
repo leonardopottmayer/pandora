@@ -13,6 +13,7 @@ function authValue(overrides: Partial<AuthContextValue>): AuthContextValue {
     isLoading: false,
     login: async () => ({ tokens: null, mfa: null }),
     completeMfa: async () => {},
+    loginWithPasskey: async () => false,
     logout: async () => {},
     reloadUser: async () => {},
     ...overrides,
