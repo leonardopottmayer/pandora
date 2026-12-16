@@ -173,6 +173,8 @@ export interface CommentDto {
 export interface AttachmentDto {
   id: string
   itemId: string
+  /** The file in the uploader's library; removing the attachment leaves it there. */
+  libraryFileId: string
   fileName: string
   contentType: string
   sizeBytes: number

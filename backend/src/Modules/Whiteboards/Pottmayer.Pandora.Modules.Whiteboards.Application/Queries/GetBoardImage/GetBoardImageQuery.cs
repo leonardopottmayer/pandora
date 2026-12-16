@@ -5,7 +5,7 @@ using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardImage;
 
-/// <param name="Preview">The preview's bytes; the original's when the image has none.</param>
+/// <param name="Preview">The library thumbnail's bytes; the original's when the image is already small.</param>
 public sealed record GetBoardImageInput(Guid UserId, Guid ImageId, bool Preview);
 
 [RequiresPermission(WhiteboardsPermissions.Boards.Read)]

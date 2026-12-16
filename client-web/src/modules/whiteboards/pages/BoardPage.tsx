@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Dropdown, Result, Spin, Tooltip, Typography, theme } from 'antd'
 import { ArrowLeftOutlined, BlockOutlined, CheckOutlined, CompassOutlined, EllipsisOutlined, HistoryOutlined, PlayCircleOutlined, RedoOutlined, SearchOutlined, UndoOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
+import { LibraryFilePicker } from '@/components/library/LibraryFilePicker'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { Engine, type EditorFrame, type PenMode } from '../engine/Engine'
 import type { EngineHost, EngineState } from '../engine/host'
@@ -16,7 +17,7 @@ import type { Align } from '../engine/textLayout'
 import { boardColor } from '../lib/palette'
 import type { BoardDocument } from '../engine/model'
 import type { BoardDto, BoardHistoryEntryDto } from '../models'
-import { getVersion, loadImage, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
+import { addLibraryImage, getVersion, loadImage, restoreVersion, uploadImage, uploadPicture } from '../services/whiteboards.service'
 import { HistoryPanel } from '../components/HistoryPanel'
 import { LayersPanel } from '../components/LayersPanel'
 import { DbPanel } from '../components/DbPanel'
@@ -85,6 +86,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
   const [details, setDetails] = useState(false)
   const [finding, setFinding] = useState(false)
   const [shortcuts, setShortcuts] = useState(false)
+  const [pickingImage, setPickingImage] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [importing, setImporting] = useState(false)
   const [presenting, setPresenting] = useState<string[] | null>(null)
@@ -438,6 +440,7 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
               e?.uploadImages(files)
               e?.focus()
             }}
+            onLibraryImage={() => setPickingImage(true)}
           />
         )}
         {showPanel && (
@@ -519,6 +522,25 @@ function BoardEditor({ board, onReload }: { board: BoardDto; onReload: () => Pro
           setExporting(false)
           e?.focus()
         }} />
+        <LibraryFilePicker
+          open={pickingImage}
+          imagesOnly
+          title={t('whiteboards.images.pickTitle')}
+          uploadLabel={t('whiteboards.images.uploadAndPlace')}
+          onUpload={async (file) => {
+            setPickingImage(false)
+            e?.uploadImages([file])
+            e?.focus()
+          }}
+          onPick={(file) => {
+            setPickingImage(false)
+            const added = addLibraryImage(file.id, board.id)
+            added.catch((err: unknown) => message.error(toErrorMessage(err, t('whiteboards.images.uploadError', { name: file.name }))))
+            e?.addImages([added])
+            e?.focus()
+          }}
+          onClose={() => setPickingImage(false)}
+        />
         <ShortcutsDialog open={shortcuts} onClose={() => {
           setShortcuts(false)
           e?.focus()

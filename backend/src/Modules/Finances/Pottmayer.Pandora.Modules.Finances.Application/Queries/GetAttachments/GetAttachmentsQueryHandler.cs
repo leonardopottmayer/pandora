@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
@@ -9,7 +10,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachments;
 
-public sealed class GetAttachmentsQueryHandler(IUnitOfWorkFactory factory)
+public sealed class GetAttachmentsQueryHandler(IUnitOfWorkFactory factory, ILibrary library)
     : QueryHandlerBase<GetAttachmentsQuery, IReadOnlyList<AttachmentDto>>
 {
     protected override async Task<Result<IReadOnlyList<AttachmentDto>>> HandleAsync(
@@ -25,6 +26,6 @@ public sealed class GetAttachmentsQueryHandler(IUnitOfWorkFactory factory)
                 .GetByOwnerAsync(input.UserId, input.TransactionId, input.PendingTransactionId, input.CardStatementId, token),
             cancellationToken: ct);
 
-        return Ok((IReadOnlyList<AttachmentDto>)[.. attachments.Select(AttachmentDto.From)]);
+        return Ok(await AttachmentDto.FromManyAsync(library, input.UserId, attachments, ct));
     }
 }

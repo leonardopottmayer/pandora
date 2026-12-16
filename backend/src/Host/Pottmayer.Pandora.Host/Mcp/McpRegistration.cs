@@ -5,6 +5,7 @@ using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Agenda.Presentation.DI;
 using Pottmayer.Pandora.Modules.Channels.Presentation.DI;
 using Pottmayer.Pandora.Modules.Communications.Presentation.DI;
+using Pottmayer.Pandora.Modules.Files.Presentation.DI;
 using Pottmayer.Pandora.Modules.Finances.Presentation.DI;
 using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Study.Presentation.DI;
@@ -52,6 +53,7 @@ internal static class McpRegistration
             .AddAgendaMcpTools()
             .AddChannelsMcpTools()
             .AddCommunicationsMcpTools()
+            .AddFilesMcpTools()
             .AddFinancesMcpTools()
             .AddGoalsMcpTools()
             .AddIntegrationsMcpTools()

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { libraryKeys } from '@/components/library/useLibrary'
 import { projectKeys } from './queryKeys'
 import type {
   CreateItemRequest,
@@ -74,10 +75,24 @@ export const useEditComment = () =>
 export const useDeleteComment = () =>
   useProjectsMutation(({ key, id }: { key: string; id: string }) => service.deleteComment(key, id))
 
+/** An attachment change also changes the library: a new file, or where one is used. */
+function useAttachmentMutation<V, R = unknown>(fn: (vars: V) => Promise<R>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: projectKeys.all })
+      queryClient.invalidateQueries({ queryKey: libraryKeys.all })
+    },
+  })
+}
+
 export const useUploadAttachment = () =>
-  useProjectsMutation(({ key, file }: { key: string; file: File }) => service.uploadAttachment(key, file))
+  useAttachmentMutation(({ key, file }: { key: string; file: File }) => service.uploadAttachment(key, file))
+export const useAttachFromLibrary = () =>
+  useAttachmentMutation(({ key, libraryFileId }: { key: string; libraryFileId: string }) => service.attachFromLibrary(key, libraryFileId))
 export const useDeleteAttachment = () =>
-  useProjectsMutation(({ key, id }: { key: string; id: string }) => service.deleteAttachment(key, id))
+  useAttachmentMutation(({ key, id }: { key: string; id: string }) => service.deleteAttachment(key, id))
 
 // Process editing: `key` is the project's key.
 type P<T = object> = { key: string } & T

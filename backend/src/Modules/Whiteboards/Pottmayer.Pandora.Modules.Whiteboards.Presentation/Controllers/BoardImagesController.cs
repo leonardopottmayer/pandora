@@ -3,6 +3,7 @@ using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.AddLibraryImage;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Commands.UploadBoardImage;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Dtos;
 using Pottmayer.Pandora.Modules.Whiteboards.Application.Queries.GetBoardImage;
@@ -43,11 +44,18 @@ public sealed class BoardImagesController(
             UserId, boardId, file.FileName, contentType, content.ToArray())), ct)).ToActionResult(errorMapper);
     }
 
+    /// <summary>Makes an image already in the user's library available to their boards, without copying it.</summary>
+    [HttpPost("from-library")]
+    [ProducesEnvelope<BoardImageDto>]
+    public async Task<IActionResult> AddFromLibraryAsync([FromBody] AddLibraryImageRequest request, CancellationToken ct)
+        => (await sender.Send(new AddLibraryImageCommand(new AddLibraryImageInput(UserId, request.BoardId, request.LibraryFileId)), ct))
+            .ToActionResult(errorMapper);
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public Task<IActionResult> ContentAsync(Guid id, CancellationToken ct) => ServeAsync(id, preview: false, ct);
 
-    /// <summary>At most 1024 px on its longer side (WebP); the original when that is already smaller.</summary>
+    /// <summary>The library thumbnail; the original when the image is already small.</summary>
     [HttpGet("{id:guid}/preview")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
     public Task<IActionResult> PreviewAsync(Guid id, CancellationToken ct) => ServeAsync(id, preview: true, ct);
@@ -64,4 +72,6 @@ public sealed class BoardImagesController(
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(content.Content, content.ContentType);
     }
+
+    public sealed record AddLibraryImageRequest(Guid LibraryFileId, Guid? BoardId);
 }

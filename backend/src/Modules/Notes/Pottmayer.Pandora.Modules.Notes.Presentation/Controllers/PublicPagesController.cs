@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Queries.PageViews;
-using Pottmayer.Pandora.Modules.Notes.Domain.ValueObjects;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.Web.Http.Abstractions;
 using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
@@ -33,15 +32,15 @@ public sealed class PublicPagesController(ISender sender, IHttpErrorMapper error
 
     [HttpGet("media/{mediaId:guid}")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
-    public Task<IActionResult> MediaAsync(string token, Guid mediaId, CancellationToken ct) => ServeAsync(token, mediaId, null, ct);
+    public Task<IActionResult> MediaAsync(string token, Guid mediaId, CancellationToken ct) => ServeAsync(token, mediaId, thumbnail: false, ct);
 
     [HttpGet("media/{mediaId:guid}/thumbnail")]
     [ProducesResponseType<Stream>(StatusCodes.Status200OK, "application/octet-stream")]
-    public Task<IActionResult> ThumbnailAsync(string token, Guid mediaId, CancellationToken ct) => ServeAsync(token, mediaId, RenditionPurpose.Thumbnail, ct);
+    public Task<IActionResult> ThumbnailAsync(string token, Guid mediaId, CancellationToken ct) => ServeAsync(token, mediaId, thumbnail: true, ct);
 
-    private async Task<IActionResult> ServeAsync(string token, Guid mediaId, string? purpose, CancellationToken ct)
+    private async Task<IActionResult> ServeAsync(string token, Guid mediaId, bool thumbnail, CancellationToken ct)
     {
-        var result = await sender.Send(new GetPublicMediaQuery(new GetPublicMediaInput(token, mediaId, purpose)), ct);
+        var result = await sender.Send(new GetPublicMediaQuery(new GetPublicMediaInput(token, mediaId, thumbnail)), ct);
         if (result.IsFailure)
         {
             var error = result.Errors[0];

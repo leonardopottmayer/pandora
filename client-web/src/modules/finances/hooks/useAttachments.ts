@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { libraryKeys } from '@/components/library/useLibrary'
 import { financeKeys } from './queryKeys'
 import type { AttachmentKind, AttachmentOwner } from '../models'
 import * as attachmentsService from '../services/attachments.service'
@@ -10,13 +11,14 @@ export function useAttachments(owner: AttachmentOwner) {
   })
 }
 
-/** Refreshes the owner's attachments and the lists that show how many each row has. */
+/** Refreshes the owner's attachments, the lists that show how many each row has, and the library (files and their uses). */
 function useInvalidateAttachments(owner: AttachmentOwner) {
   const queryClient = useQueryClient()
   return () => {
     queryClient.invalidateQueries({ queryKey: financeKeys.attachmentList(owner) })
     queryClient.invalidateQueries({ queryKey: financeKeys.transactions() })
     queryClient.invalidateQueries({ queryKey: financeKeys.pending() })
+    queryClient.invalidateQueries({ queryKey: libraryKeys.all })
   }
 }
 
@@ -25,6 +27,15 @@ export function useUploadAttachment(owner: AttachmentOwner) {
   return useMutation({
     mutationFn: ({ kind, file }: { kind: AttachmentKind; file: File }) =>
       attachmentsService.uploadAttachment(owner, kind, file),
+    onSuccess: invalidate,
+  })
+}
+
+export function useAttachFromLibrary(owner: AttachmentOwner) {
+  const invalidate = useInvalidateAttachments(owner)
+  return useMutation({
+    mutationFn: ({ kind, libraryFileId }: { kind: AttachmentKind; libraryFileId: string }) =>
+      attachmentsService.attachFromLibrary(owner, kind, libraryFileId),
     onSuccess: invalidate,
   })
 }

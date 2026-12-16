@@ -23,6 +23,10 @@ public sealed class AttachmentRepository(IDataContextAccessor accessor)
             .OrderBy(a => a.CreatedAt)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Attachment>> GetByLibraryFilesAsync(
+        Guid userId, IReadOnlyCollection<Guid> fileIds, CancellationToken ct = default)
+        => await Queryable().Where(a => a.UserId == userId && fileIds.Contains(a.LibraryFileId)).ToListAsync(ct);
+
     public async Task<IReadOnlyDictionary<Guid, int>> CountByTransactionsAsync(
         IReadOnlyCollection<Guid> transactionIds, CancellationToken ct = default)
     {

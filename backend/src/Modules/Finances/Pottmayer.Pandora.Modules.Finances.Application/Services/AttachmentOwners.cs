@@ -24,7 +24,7 @@ internal static class AttachmentOwners
     }
 
     /// <summary>Records the file arriving at (or leaving) its owner; nothing for a queued one.</summary>
-    public static Task RecordAsync(IDataContext ctx, Attachment attachment, bool added, DateTimeOffset at, CancellationToken ct)
+    public static Task RecordAsync(IDataContext ctx, Attachment attachment, string fileName, bool added, DateTimeOffset at, CancellationToken ct)
     {
         (string EntityType, Guid OwnerId, string Added, string Removed)? owner = attachment switch
         {
@@ -37,6 +37,6 @@ internal static class AttachmentOwners
             return Task.CompletedTask;
 
         return ctx.RecordAsync(attachment.UserId, attachment.UserId, o.EntityType, o.OwnerId, added ? o.Added : o.Removed, at,
-            new { attachmentId = attachment.Id, kind = attachment.Kind.Value, fileName = attachment.FileName }, ct: ct);
+            new { attachmentId = attachment.Id, kind = attachment.Kind.Value, fileName }, ct: ct);
     }
 }

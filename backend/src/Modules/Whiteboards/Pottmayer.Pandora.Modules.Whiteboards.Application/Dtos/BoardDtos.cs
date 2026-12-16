@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Whiteboards.Domain.Ports.Repositories;
 
@@ -78,7 +79,8 @@ public sealed record UserTemplateDto(Guid Id, string Name, int ItemCount, DateTi
 /// <summary>An uploaded image: its id goes in an image item's data.</summary>
 public sealed record BoardImageDto(Guid Id, string Name, int Width, int Height)
 {
-    public static BoardImageDto From(BoardImage i) => new(i.Id, i.Name, i.Width, i.Height);
+    /// <summary>The image with its library file's name and upright size.</summary>
+    public static BoardImageDto From(BoardImage i, LibraryFileInfo file) => new(i.Id, file.Name, file.Width ?? 0, file.Height ?? 0);
 }
 
 /// <summary>An image's bytes, to serve.</summary>

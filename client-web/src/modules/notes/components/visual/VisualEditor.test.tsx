@@ -314,7 +314,7 @@ describe('VisualEditor', () => {
   it('draws a library file as its card, with the size, and saves it on click', async () => {
     const { lookupMedia, downloadMedia } = await import('../../services/media.service')
     vi.mocked(lookupMedia).mockResolvedValueOnce([
-      { id: MEDIA, sizeBytes: 2048, contentType: 'application/pdf', originalFileName: 'r.pdf', isDeleted: false } as never,
+      { id: MEDIA, sizeBytes: 2048, contentType: 'application/pdf', name: 'r.pdf' } as never,
     ])
     const { container, props } = renderEditor([{ id: 'f', type: 'file', props: { mediaId: MEDIA, name: 'Relatório' } }])
 

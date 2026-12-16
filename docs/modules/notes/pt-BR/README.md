@@ -8,7 +8,7 @@ O **Notes** é uma base de conhecimento de um usuário só. As páginas ficam em
 lista, imagem, tabela, callout ou embed é um bloco com id estável, guardado como um documento `jsonb`
 por página. Links, tags, uso de mídia e o texto de busca são derivados dos blocos a cada salvamento.
 
-Em volta das páginas: biblioteca de mídia, links entre páginas com backlinks, tags, busca de texto,
+Em volta das páginas: imagens e arquivos da biblioteca compartilhada, links entre páginas com backlinks, tags, busca de texto,
 grafo, histórico de versões, comentários, modelos, notas diárias, links públicos e ações de IA pelo
 [Assistant](../../assistant/pt-BR/README.md).
 
@@ -29,7 +29,7 @@ Comece pela **Visão geral** para o produto e o vocabulário, depois o tópico q
 | 7 | [Links e backlinks](links-and-backlinks.md) | Menções, blocos de link de página, cópias sincronizadas, "Mencionada em" |
 | 8 | [Tags](tags.md) | O bloco de tags, normalização, cores, filtros |
 | 9 | [Busca](search.md) | `tsvector` sobre o texto derivado, a paleta, o destaque |
-| 10 | [Biblioteca de mídia](media-library.md) | Itens e pastas, miniaturas, armazenamento, entrega, que páginas usam o quê |
+| 10 | [Biblioteca de mídia](media-library.md) | Arquivos da biblioteca nas notas: upload, entrega, que páginas usam o quê |
 | 11 | [Grafo](graph-view.md) | Grafo global e local, famílias, inspeção |
 | 12 | [Histórico de versões](version-history.md) | Snapshots, comparação, restauração |
 | 13 | [Comentários](comments.md) | Conversas em texto ou blocos, datas dos blocos |

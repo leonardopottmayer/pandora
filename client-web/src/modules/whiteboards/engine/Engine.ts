@@ -1174,15 +1174,30 @@ export class Engine {
     this.select(taken.map((item) => item.id))
   }
 
-  /**
-   * Uploads image files through the host and puts each on the board as it arrives: at `at` (board units), else the
-   * pointer or the view's center, at most 400 units on its longer side. ponytail: no progress shown meanwhile.
-   */
+  /** Uploads image files through the host and puts each on the board as it arrives (see {@link addImages}). */
   uploadImages(files: File[], at?: Point): void {
     if (!this.host.uploadImage || this.readOnly) return
+    this.addImages(
+      files.map((file) =>
+        this.host.uploadImage!(file).catch((err: unknown) => {
+          this.host.onImageError?.(file)
+          throw err
+        }),
+      ),
+      at,
+    )
+  }
+
+  /**
+   * Puts stored images (uploaded, or picked from the library) on the board as each arrives: at `at` (board units),
+   * else the pointer or the view's center, at most 400 units on its longer side. One that fails is skipped; the
+   * caller reports it. ponytail: no progress shown meanwhile.
+   */
+  addImages(images: Promise<{ id: string; name: string; width: number; height: number }>[], at?: Point): void {
+    if (this.readOnly) return
     const where = at ?? this.pointer ?? this.view.toBoard({ x: this.renderer.width / 2, y: this.renderer.height / 2 })
-    files.forEach((file, i) => {
-      void this.host.uploadImage!(file).then(
+    images.forEach((pending, i) => {
+      void pending.then(
         (image) => {
           const scale = Math.min(1, IMAGE_SIDE / Math.max(image.width, image.height, 1))
           const w = Math.max(MIN_SIZE, image.width * scale)
@@ -1198,7 +1213,7 @@ export class Engine {
           this.changed()
           this.select([item.id])
         },
-        () => this.host.onImageError?.(file),
+        () => {},
       )
     })
   }

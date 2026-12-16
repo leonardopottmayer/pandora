@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using System.Globalization;
 using System.Text.Json;
 using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
@@ -15,7 +16,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 namespace Pottmayer.Pandora.Modules.Notes.Application.Commands.CaptureNote;
 
 /// <summary>Commits the page, derived data, history and event receipt together.</summary>
-public sealed class CaptureNoteCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, TimeProvider timeProvider)
+public sealed class CaptureNoteCommandHandler(IUnitOfWorkFactory factory, IEffectiveTimeZoneResolver timeZones, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<CaptureNoteCommand, NoteCaptureResult>
 {
     protected override async Task<Result<NoteCaptureResult>> HandleAsync(CaptureNoteCommand request, CancellationToken ct)
@@ -69,7 +70,7 @@ public sealed class CaptureNoteCommandHandler(IUnitOfWorkFactory factory, IEffec
             page.SetHistorySource(PageVersionSource.Assistant);
             var content = PageContent.Parse(page.Content);
             await PageLinkSynchronizer.RebuildAsync(page, content, pages, ctx.AcquireRepository<IPageLinkRepository>(), timeProvider, token);
-            await PageMediaSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
+            await PageMediaSynchronizer.RebuildAsync(page, content, library, ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
             await PageTagSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<ITagRepository>(), ctx.AcquireRepository<IPageTagRepository>(), timeProvider, token);
             await BlockStampSynchronizer.RebuildAsync(page, content, ctx.AcquireRepository<IBlockStampRepository>(), timeProvider, token);
             await captures.AddAsync(NoteCapture.Record(input.MessageId, input.UserId, page.Id, timeProvider), token);

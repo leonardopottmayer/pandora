@@ -23,7 +23,8 @@ Base `api/v1/projects`. Rich-text fields travel as a block document in a JSON st
 | GET, POST | `/items/{itemKey}/comments` | items.read / items.update | List, add (`body`) |
 | PUT, DELETE | `/items/{itemKey}/comments/{id}` | items.update | Edit (author), delete (author or admin) |
 | GET, POST | `/items/{itemKey}/attachments` | items.read / items.update | List, upload (multipart `file`, up to 25 MB) |
-| GET, DELETE | `/items/{itemKey}/attachments/{id}` | items.read / items.update | Download, remove |
+| POST | `/items/{itemKey}/attachments/from-library` | items.update | `{ libraryFileId }`: attach a file already in the user's library, without a copy |
+| GET, DELETE | `/items/{itemKey}/attachments/{id}` | items.read / items.update | Download, remove (the file stays in the library) |
 
 ### Process (J2)
 
@@ -141,7 +142,7 @@ turned into blocks.
 | `projects_create_item`, `projects_update_item`, `projects_delete_item` | Create (with `parentKey`, `reason`, `custom`); update only the arguments given (an empty `parentKey` clears the parent); delete |
 | `projects_get_item_history` | The revisions |
 | `projects_list_comments`, `projects_add_comment`, `projects_edit_comment`, `projects_delete_comment` | The discussion |
-| `projects_list_attachments`, `projects_delete_attachment` | Files; uploads go through the REST endpoint |
+| `projects_list_attachments`, `projects_attach_library_file`, `projects_delete_attachment` | Files; uploads go through the REST endpoint |
 | `projects_create_level`, `projects_update_level`, `projects_reorder_levels`, `projects_delete_level` | Backlog levels |
 | `projects_create_type`, `projects_update_type`, `projects_reorder_types`, `projects_delete_type` | Item types; update changes only the arguments given |
 | `projects_add_state`, `projects_update_state`, `projects_reorder_states`, `projects_delete_state` | A type's workflow states |

@@ -29,7 +29,8 @@ Under `/api/v1.0/whiteboards`, behind the `whiteboards` feature flag.
 | PUT | `/templates/{id}` | Rename a template. | `templates.update` |
 | DELETE | `/templates/{id}` | Delete a template. | `templates.delete` |
 | POST | `/images` | Upload an image (up to 20 MB). | `boards.update` |
-| GET | `/images/{id}`, `/images/{id}/preview` | An image, or its preview. | `boards.read` |
+| GET | `/images/{id}`, `/images/{id}/preview` | An image, or its preview (the library thumbnail, at most 400 px a side). | `boards.read` |
+| POST | `/images/from-library` | `{ libraryFileId, boardId? }`: an image already in the library, without a copy. | `boards.update` |
 | GET | `/folders` | The user's folders, flat (`parentId` null at the root). | `boards.read` |
 | POST | `/folders` | Create a folder (`name`, `parentId`). | `boards.create` |
 | PUT | `/folders/{id}` | Rename. | `boards.update` |
@@ -51,6 +52,7 @@ Agents read the guide topic `whiteboards` (`pandora_guide("whiteboards")`) befor
 | `whiteboards_add_items`, `_update_items`, `_delete_items` | Item edits in the document's format; the state before is kept as an `agent` version (at most one a minute). |
 | `whiteboards_list_versions`, `_get_version`, `_save_version`, `_restore_version` | The history. |
 | `whiteboards_get_board_picture` | The last picture, as an image; with `frame`, cut to that frame. |
+| `whiteboards_add_library_image` | Makes an image already in the library available to a board; the answer is the image id to use in an `image` item. |
 | `whiteboards_list_templates`, `_save_as_template`, `_rename_template`, `_delete_template` | Templates. |
 | `whiteboards_list_pack_templates` | Pack templates; `whiteboards_create_board` takes one as `packTemplate`. |
 | `whiteboards_list_packs`, `_list_pack_items` | Packs and their shapes and icons, to name them by key. |

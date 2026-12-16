@@ -48,9 +48,6 @@ export const noteKeys = {
   // An icon library (Ant, or a Font Awesome pack), loaded once per session.
   iconPack: (pack: string) => [...noteKeys.all, 'icon-pack', pack] as const,
 
-  // The library: its items per filter, and its folder tree with counts.
+  // Library files looked up by id, for the pages that show them.
   media: () => [...noteKeys.all, 'media'] as const,
-  mediaList: (filter: { folderId: string | null; unsorted: boolean; kind: string | null; q: string }) =>
-    [...noteKeys.media(), 'list', filter] as const,
-  mediaFolders: () => [...noteKeys.media(), 'folders'] as const,
 }

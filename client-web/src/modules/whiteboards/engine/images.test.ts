@@ -5,17 +5,17 @@ const tick = () => new Promise((r) => setTimeout(r))
 
 describe('ImageCache', () => {
   it('asks once per id and size, and picks the original only when drawn bigger than the preview', async () => {
-    const load = vi.fn(async (_id: string, size: string): Promise<Bitmap> => ({ width: size === 'original' ? 2000 : 1024, height: 10 }))
+    const load = vi.fn(async (_id: string, size: string): Promise<Bitmap> => ({ width: size === 'original' ? 2000 : 400, height: 10 }))
     const onLoad = vi.fn()
     const cache = new ImageCache(load, onLoad)
-    expect(cache.get('a', 500)).toBeNull()
-    cache.get('a', 500)
+    expect(cache.get('a', 300)).toBeNull()
+    cache.get('a', 300)
     await tick()
     expect(load).toHaveBeenCalledTimes(1)
     expect(onLoad).toHaveBeenCalledTimes(1)
-    expect((cache.get('a', 500) as Bitmap).width).toBe(1024)
+    expect((cache.get('a', 300) as Bitmap).width).toBe(400)
     // Bigger: the preview stands in while the original loads.
-    expect((cache.get('a', 1500) as Bitmap).width).toBe(1024)
+    expect((cache.get('a', 1500) as Bitmap).width).toBe(400)
     await tick()
     expect((cache.get('a', 1500) as Bitmap).width).toBe(2000)
     expect(load).toHaveBeenCalledTimes(2)

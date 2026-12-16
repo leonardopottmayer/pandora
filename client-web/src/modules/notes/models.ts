@@ -299,57 +299,23 @@ export interface LinkPreviewDto {
   embed: LinkEmbedDto | null
 }
 
-/** What a library item is: how it shows. `video` exists in the schema but is not accepted yet. */
-export type MediaKind = 'image' | 'file' | 'video'
+/** How a library file shows in a note: a picture, or a file card. */
+export type MediaKind = 'image' | 'file'
 
 /**
- * An item of the media library. `url` is the authenticated path a note embeds; `thumbnailUrl` is null
- * for a file, or for an image already small enough to show as it is.
+ * A library file as a note shows it. `url` is the authenticated path a note embeds; `thumbnailUrl`
+ * is set for a picture only.
  */
 export interface MediaItemDto {
   id: string
-  folderId: string | null
   kind: MediaKind
   name: string
-  originalFileName: string
   contentType: string
   sizeBytes: number
   width: number | null
   height: number | null
   url: string
   thumbnailUrl: string | null
-  /** How many pages show it. */
-  usageCount: number
-  /** Out of the library; notes that show it still do. */
-  isDeleted: boolean
-  createdAt: string
-}
-
-/** A page that shows a library item. */
-export interface MediaUsageDto {
-  pageId: string
-  spaceId: string
-  title: string
-  icon: string | null
-  isArchived: boolean
-}
-
-/** A virtual folder, with how many items it holds directly. */
-export interface MediaFolderDto {
-  id: string
-  parentId: string | null
-  name: string
-  itemCount: number
-}
-
-export interface MediaFoldersDto {
-  folders: MediaFolderDto[]
-  unsortedCount: number
-  unusedCount: number
-  totalCount: number
-  /** The space the items take (thumbnails not counted), and the part no page shows. */
-  totalBytes: number
-  unusedBytes: number
 }
 
 /** A page that mentions the one being read ("linked mention"), and how it mentions it. */

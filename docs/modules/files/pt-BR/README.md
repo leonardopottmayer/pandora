@@ -3,7 +3,8 @@
 > Um catálogo de tudo o que está nos discos do usuário, dentro do monolito modular Pandora.
 > 🇺🇸 [English version](../README.md).
 >
-> **Status: F1 e F2 implementadas** — catálogo (backend, agente desktop, web) e metadados. A
+> **Status: F1 e F2 implementadas** — catálogo (backend, agente desktop, web) e metadados; a
+> **biblioteca** (arquivos que o Pandora guarda, com pastas e tags) tem o núcleo (L1) implementado. A
 > verificação de "pronto quando" da F1 no homelab segue pendente — ver
 > [product-plan.md](product-plan.md).
 

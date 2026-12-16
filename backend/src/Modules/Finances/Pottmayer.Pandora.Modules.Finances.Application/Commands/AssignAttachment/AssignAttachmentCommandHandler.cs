@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Services;
@@ -10,7 +11,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
 
-public sealed class AssignAttachmentCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class AssignAttachmentCommandHandler(IUnitOfWorkFactory factory, ILibrary library, TimeProvider timeProvider)
     : CommandHandlerBase<AssignAttachmentCommand, AttachmentDto>
 {
     protected override async Task<Result<AttachmentDto>> HandleAsync(AssignAttachmentCommand request, CancellationToken ct)
@@ -30,10 +31,11 @@ public sealed class AssignAttachmentCommandHandler(IUnitOfWorkFactory factory, T
             if (!await AttachmentOwners.ExistsAsync(ctx, input.UserId, input.TransactionId, input.PendingTransactionId, input.CardStatementId, token))
                 return Fail(AttachmentErrors.OwnerNotFound);
 
+            var file = await library.GetAsync(input.UserId, attachment.LibraryFileId, token);
             attachment.AssignTo(input.TransactionId, input.PendingTransactionId, input.CardStatementId);
             await repo.UpdateAsync(attachment, token);
-            await AttachmentOwners.RecordAsync(ctx, attachment, added: true, timeProvider.GetUtcNow(), token);
-            return Ok(AttachmentDto.From(attachment));
+            await AttachmentOwners.RecordAsync(ctx, attachment, file?.Name ?? string.Empty, added: true, timeProvider.GetUtcNow(), token);
+            return Ok(AttachmentDto.From(attachment, file));
         }, cancellationToken: ct);
     }
 }

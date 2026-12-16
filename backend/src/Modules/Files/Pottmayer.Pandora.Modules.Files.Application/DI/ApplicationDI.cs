@@ -3,6 +3,8 @@ using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.FeatureFlags.DI;
 using Pottmayer.Tars.Security.Authorization.DI;
 using Pottmayer.Pandora.Modules.Files.Abstractions;
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
+using Pottmayer.Pandora.Modules.Files.Application.Library;
 
 namespace Pottmayer.Pandora.Modules.Files.Application.DI;
 
@@ -12,6 +14,11 @@ public static class ApplicationDI
     {
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
+
+        // The library: what other modules call (ILibrary) and the usage sources they register.
+        services.AddScoped<LibraryStore>();
+        services.AddScoped<LibraryUsages>();
+        services.AddScoped<ILibrary, LibraryService>();
 
         // What an administrator can switch off and grant in this module (see the Admin module).
         services.AddTarsFeatureFlagDefinitions(f => f.Add(FilesFeatures.Files));
@@ -23,7 +30,8 @@ public static class ApplicationDI
                 .Resource(FilesPermissions.Entries.Resource).Read()
                 .Resource(FilesPermissions.Review.Resource).Read().Update()
                 .Resource(FilesPermissions.Filters.Resource).Read().Update().Delete()
-                .Resource(FilesPermissions.Preferences.Resource).Read().Update());
+                .Resource(FilesPermissions.Preferences.Resource).Read().Update()
+                .Resource(FilesPermissions.Library.Resource).Crud());
 
         return services;
     }

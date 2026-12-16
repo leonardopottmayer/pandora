@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions;
 using Pottmayer.Pandora.Modules.Notes.Application.Dtos;
 using Pottmayer.Pandora.Modules.Notes.Application.Services;
@@ -96,7 +97,7 @@ public sealed record RestoreFromTrashInput(Guid UserId, Guid PageId);
 [RequiresPermission(NotesPermissions.Pages.Delete)]
 public sealed class RestoreFromTrashCommand(RestoreFromTrashInput input) : CommandBase<RestoreFromTrashInput, PageDto>(input);
 
-public sealed class RestoreFromTrashCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider)
+public sealed class RestoreFromTrashCommandHandler(IUnitOfWorkFactory factory, TimeProvider timeProvider, ILibrary library)
     : CommandHandlerBase<RestoreFromTrashCommand, PageDto>
 {
     protected override async Task<Result<PageDto>> HandleAsync(RestoreFromTrashCommand request, CancellationToken ct)
@@ -134,7 +135,7 @@ public sealed class RestoreFromTrashCommandHandler(IUnitOfWorkFactory factory, T
                 var content = PageContent.Parse(page.Content);
                 await PageLinkSynchronizer.RebuildAsync(page, content, repo, ctx.AcquireRepository<IPageLinkRepository>(), timeProvider, token);
                 await PageMediaSynchronizer.RebuildAsync(
-                    page, content, ctx.AcquireRepository<IMediaItemRepository>(), ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
+                    page, content, library, ctx.AcquireRepository<IPageMediaRepository>(), timeProvider, token);
                 var tags = await PageTagSynchronizer.RebuildAsync(
                     page, content, ctx.AcquireRepository<ITagRepository>(), ctx.AcquireRepository<IPageTagRepository>(), timeProvider, token);
                 if (isRoot) rootTags = [.. tags];

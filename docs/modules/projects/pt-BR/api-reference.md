@@ -23,7 +23,8 @@ Base `api/v1/projects`. Campos de rich text vão como documento de blocos numa s
 | GET, POST | `/items/{itemKey}/comments` | items.read / items.update | Listar, adicionar (`body`) |
 | PUT, DELETE | `/items/{itemKey}/comments/{id}` | items.update | Editar (autor), excluir (autor ou admin) |
 | GET, POST | `/items/{itemKey}/attachments` | items.read / items.update | Listar, enviar (multipart `file`, até 25 MB) |
-| GET, DELETE | `/items/{itemKey}/attachments/{id}` | items.read / items.update | Baixar, remover |
+| POST | `/items/{itemKey}/attachments/from-library` | items.update | `{ libraryFileId }`: anexa um arquivo que já está na biblioteca do usuário, sem cópia |
+| GET, DELETE | `/items/{itemKey}/attachments/{id}` | items.read / items.update | Baixar, remover (o arquivo continua na biblioteca) |
 
 ### Processo (J2)
 
@@ -141,7 +142,7 @@ simples, convertidos em blocos.
 | `projects_create_item`, `projects_update_item`, `projects_delete_item` | Criar (com `parentKey`, `reason`, `custom`); atualizar só os argumentos passados (`parentKey` vazio tira o pai); excluir |
 | `projects_get_item_history` | As revisões |
 | `projects_list_comments`, `projects_add_comment`, `projects_edit_comment`, `projects_delete_comment` | A discussão |
-| `projects_list_attachments`, `projects_delete_attachment` | Arquivos; o envio passa pelo endpoint REST |
+| `projects_list_attachments`, `projects_attach_library_file`, `projects_delete_attachment` | Arquivos; o envio passa pelo endpoint REST |
 | `projects_create_level`, `projects_update_level`, `projects_reorder_levels`, `projects_delete_level` | Níveis do backlog |
 | `projects_create_type`, `projects_update_type`, `projects_reorder_types`, `projects_delete_type` | Tipos de item; atualizar muda só os argumentos passados |
 | `projects_add_state`, `projects_update_state`, `projects_reorder_states`, `projects_delete_state` | Os estados do fluxo de um tipo |

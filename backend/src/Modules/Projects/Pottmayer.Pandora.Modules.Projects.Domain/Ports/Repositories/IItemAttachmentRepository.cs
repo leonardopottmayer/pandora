@@ -9,6 +9,7 @@ public interface IItemAttachmentRepository : IStandardRepository<ItemAttachment,
 
     Task<ItemAttachment?> FindForItemAsync(Guid itemId, Guid id, CancellationToken ct = default);
 
-    /// <summary>The storage keys of every attachment in a project, to delete the bytes with it.</summary>
-    Task<IReadOnlyList<string>> StorageKeysOfProjectAsync(Guid projectId, CancellationToken ct = default);
+    /// <summary>The items that show these files of the uploader's library: what the library lists as "used in".</summary>
+    Task<IReadOnlyList<(Guid FileId, string ProjectKey, int ItemNumber, string ItemTitle)>> UsagesOfLibraryFilesAsync(
+        Guid uploaderId, IReadOnlyCollection<Guid> fileIds, CancellationToken ct = default);
 }

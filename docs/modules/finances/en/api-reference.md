@@ -134,9 +134,10 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 |---|---|---|
 | GET | `/attachments?transactionId=` · `?pendingTransactionId=` · `?cardStatementId=` · `?queued=true` | One owner's attachments, or the queue, oldest first |
 | POST | `/attachments` | `multipart/form-data`: `file` (image, PDF or an `.xlsx`/`.ofx`/`.csv`/`.txt` document, ≤ 25 MB), `kind`, and at most one of `transactionId` · `pendingTransactionId` · `cardStatementId` (none queues it) |
+| POST | `/attachments/from-library` | `{ libraryFileId, kind, transactionId? · pendingTransactionId? · cardStatementId? }`: attaches a file already in the library, without a copy (none queues it); 404 if the file is not the user's |
 | POST | `/attachments/{id}/assign` | Files a queued attachment: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 if it already has an owner |
-| GET | `/attachments/{id}` | The bytes, inline, with the stored content type and file name |
-| DELETE | `/attachments/{id}` | Remove the attachment and its bytes |
+| GET | `/attachments/{id}` | The library file's bytes, inline, with its content type and name |
+| DELETE | `/attachments/{id}` | Remove the attachment; the file stays in the library |
 
 Lists of transactions and pending transactions carry `attachmentCount`.
 

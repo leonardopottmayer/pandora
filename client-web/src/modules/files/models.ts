@@ -1,3 +1,5 @@
+import type { FileCategory } from '@/components/library/models'
+
 // Mirrors the Files backend DTOs (docs/modules/files/en/product-plan.md §6) and the agent's bridge (§4.5).
 
 export type SelectionMode = 'include' | 'exclude'
@@ -87,7 +89,7 @@ export interface FileMetadata {
 }
 
 export type EntryStatus = 'present' | 'missing' | 'excluded'
-export type FileCategory = 'video' | 'audio' | 'image' | 'document' | 'ebook' | 'archive' | 'code' | 'other'
+export type { FileCategory } from '@/components/library/models'
 
 export interface Entry {
   id: string

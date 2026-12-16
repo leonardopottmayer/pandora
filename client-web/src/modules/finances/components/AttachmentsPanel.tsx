@@ -4,6 +4,7 @@ import { App, Button, Dropdown, Empty, Flex, Popconfirm, Select, Spin, Typograph
 import {
   DeleteOutlined,
   FileImageOutlined,
+  FolderOpenOutlined,
   FilePdfOutlined,
   FileTextOutlined,
   InboxOutlined,
@@ -11,10 +12,12 @@ import {
   UploadOutlined,
 } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
+import { LibraryFilePicker } from '@/components/library/LibraryFilePicker'
 import type { AttachmentDto, AttachmentKind, AttachmentOwner } from '../models'
 import { ATTACHMENT_KIND_META } from '../lib/enums'
 import {
   useAssignAttachment,
+  useAttachFromLibrary,
   useAttachments,
   useDeleteAttachment,
   useUploadAttachment,
@@ -50,6 +53,8 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
   const upload = useUploadAttachment(owner)
   const remove = useDeleteAttachment(owner)
   const assign = useAssignAttachment()
+  const attachFromLibrary = useAttachFromLibrary(owner)
+  const [picking, setPicking] = useState(false)
   const [kind, setKind] = useState<AttachmentKind>('receipt')
   const [filing, setFiling] = useState<AttachmentDto | null>(null)
 
@@ -71,6 +76,16 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
     try {
       await upload.mutateAsync({ kind, file })
       message.success(t('finances.attachments.uploaded', { name: file.name }))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('finances.attachments.uploadError')))
+    }
+  }
+
+  async function handlePick(libraryFileId: string, name: string) {
+    try {
+      await attachFromLibrary.mutateAsync({ kind, libraryFileId })
+      message.success(t('finances.attachments.uploaded', { name }))
+      setPicking(false)
     } catch (err) {
       message.error(toErrorMessage(err, t('finances.attachments.uploadError')))
     }
@@ -136,6 +151,9 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
               {t('finances.attachments.upload')}
             </Button>
           </Upload>
+          <Button size="small" icon={<FolderOpenOutlined />} onClick={() => setPicking(true)}>
+            {t('finances.attachments.fromLibrary')}
+          </Button>
         </Flex>
       </Flex>
 
@@ -188,6 +206,18 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
           ))}
         </Flex>
       )}
+
+      <LibraryFilePicker
+        open={picking}
+        title={t('finances.attachments.pickTitle')}
+        uploadLabel={t('finances.attachments.uploadAndAttach')}
+        onUpload={async (file) => {
+          await handleUpload(file)
+          setPicking(false)
+        }}
+        onPick={(file) => void handlePick(file.id, file.name)}
+        onClose={() => setPicking(false)}
+      />
 
       <LinkTransactionModal
         open={!!filing}

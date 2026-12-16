@@ -168,7 +168,7 @@ Branch `feat/mcp-server`; this spec is the first commit; one commit per step.
 | M3 | Finances |
 | M4 | Notes |
 | M5 | Communications |
-| M6 | Files: **postponed**, the module is not settled yet. Out of the coverage test until it comes back. |
+| M6 | Files: the **library** only (`files_*`, spec 2026-12-15-library, L1). The catalog is set up from Pandora Desktop, so its write permissions are exclusions in the coverage test. |
 | M7 | Channels |
 | M8 | Integrations (read) |
 | M9 | Docs: status here, index, tars-wiring, and the API keys spec pointing here |
@@ -190,7 +190,7 @@ Any client that speaks Streamable HTTP takes the same URL and header. P5 puts th
 ## 10. Not in P4
 
 - Tools for Admin, Identity and the Assistant.
-- Tools for Files (M6 postponed).
+- Tools for the Files catalog (search, review), if ever wanted outside the desktop.
 - MCP resources (pages as documents) and prompts.
 - Stateful sessions, server-to-client notifications and progress.
 - A per-tool usage view: the key's usage log already shows `mcp <tool>`.

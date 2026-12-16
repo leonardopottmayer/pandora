@@ -79,9 +79,10 @@ opens.
 
 `image` (`mediaId` or `src`: an image URL; `width`, `align`; caption in `content`), `gallery`
 (`items: [{ "mediaId": "...", "caption": "..." }]`), `file` (`mediaId`, `name`), `audio` and `pdf`
-(`mediaId` + `name`, or `url`). A `mediaId` is a file already in the library (`notes_list_media`). The
-tools cannot upload files: use `src`/`url` with a public address, or ask the user to drop the file in
-the editor.
+(`mediaId` + `name`, or `url`). A `mediaId` is the id of a file already in the library (`files_list_library_files`). To add a
+new file, `files_create_upload_link` gives a one-time URL to `POST` it to (`curl -F "file=@photo.png" <url>`),
+and the answer's `id` is the `mediaId`; without a shell, use `src`/`url` with a public address, or ask the
+user to drop the file in the editor.
 
 ## Around the content
 
