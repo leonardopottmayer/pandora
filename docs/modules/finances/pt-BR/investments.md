@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](README.md) · Relacionados: [Contas](accounts.md), [Lançamentos](transactions.md), [Modelo de dados](data-model.md#fin020_system_asset_class), [Plano de produto](product-plan.md)
 
-> **Status:** a parte 1, o núcleo da carteira, está construída (2026-11-23): posições, movimentos, valores informados e as telas. Cotações, importação, conversão entre moedas, rentabilidade e impostos são as próximas partes, no [Plano de produto](product-plan.md).
+> **Status:** a parte 1, o núcleo da carteira, está construída (2026-11-23): posições, movimentos, valores informados e as telas. A parte 2, cotações e curva da renda fixa (Q1–Q3), está construída (2026-12-16): ver [Cotações](quotes.md). IPCA+ (Q4), importação, conversão entre moedas, rentabilidade e impostos são as próximas partes, no [Plano de produto](product-plan.md).
 
 ## Contexto de negócio
 
@@ -132,6 +132,7 @@ Seguindo o `client-web/DESIGN.md`:
 | POST | `/positions/{id}/valuations` | Informar um valor numa data (mesma data substitui) |
 | POST | `/positions/valuations` | Informar vários valores de uma vez (a tela "Atualizar valores") |
 | GET | `/investments/summary` | Totais por moeda, por classe, por conta; próximos vencimentos |
+| POST | `/investments/refresh-quotes` | Busca cotações e CDI/Selic na hora e grava os valores gerados; uma vez a cada 15 minutos por usuário (MCP `finances_refresh_quotes`) |
 
 Permissões: `finances.investments.read`, `.create`, `.update`, `.delete`. O papel padrão já tem
 `finances.*`, então ninguém perde acesso.
@@ -147,7 +148,7 @@ Permissões: `finances.investments.read`, `.create`, `.update`, `.delete`. O pap
 
 ## Fora da parte 1
 
-Importação de qualquer fonte (parte 5, a próxima), cotações automáticas e curva (parte 2), conversão para
+Importação de qualquer fonte (parte 5, a próxima), IPCA+ na curva (parte 2, Q4), conversão para
 reais (parte 3), rentabilidade (B) e impostos (C), avisos de vencimento no Telegram, ferramentas do
 Assistant.
 

@@ -38,6 +38,7 @@ Migrations em `migrations/migrations/finances/`.
 | fin023 | `position_movement` | O que aconteceu com uma posição; é dono do seu lançamento |
 | fin024 | `position_valuation` | Valor informado de uma posição numa data |
 | fin025 | `user_asset_class` | As classes de ativo do próprio usuário |
+| fin026 | `market_price` | Preços de mercado e taxas de índice, comuns a todos |
 | fin027 | `chart_view` | Como o usuário quer cada card de gráfico ([Gráficos](charts.md)) |
 
 ---
@@ -381,8 +382,10 @@ Semeadas: `stock`, `fii`, `etf`, `bdr`, `fund`, `pension`, `crypto`, `currency` 
 | `issuer` | varchar(100) NULL | ex.: Banco Inter |
 | `currency` | varchar(10) NOT NULL | o mesmo `CurrencyCode` das contas |
 | `archived_at` | timestamptz NULL | |
+| `quote_source` | varchar(20) NULL | `brapi\|coingecko\|ptax`; null = valores informados à mão ([Cotações](quotes.md)) |
+| `quote_symbol` | varchar(40) NULL | o símbolo na fonte: `PETR4`, `bitcoin`, `USD` |
 
-Constraints: `ck_fin021_one_class` (exatamente uma das duas colunas de classe: diferente das duas
+Constraints: `ck_fin021_quote_source`, `ck_fin021_quote_symbol` (os dois preenchidos ou os dois nulos), `ck_fin021_one_class` (exatamente uma das duas colunas de classe: diferente das duas
 categorias de um lançamento, nunca as duas), `uq_fin021_user_name`, `uq_fin021_user_class_code` (código único por usuário e classe).
 
 ## fin022_position
@@ -435,12 +438,28 @@ taxa são informativos; a parte 2 usa para a curva.
 | `id` / `user_id` / `position_id → fin022` | uuid | |
 | `valued_on` | date NOT NULL | único por posição |
 | `value` | numeric(18,2) NOT NULL | valor total da posição nessa data |
-| `source` | varchar(20) NOT NULL | `manual\|import\|quote` |
+| `source` | varchar(20) NOT NULL | `manual\|import\|quote\|curve`; `quote` e `curve` são gerados e nunca sobrescrevem `manual`/`import` da mesma data |
 
 Migrations: `create-table-fin020-system-asset-class`, `insert-fin020-system-asset-classes`,
 `create-table-fin025-user-asset-class`, `create-table-fin021-asset`,
 `create-table-fin022-position`, `create-table-fin023-position-movement`, `create-table-fin024-position-valuation`.
 Nenhuma tabela existente muda.
+
+## fin026_market_price
+
+Dado de mercado, comum a todos os usuários (sem `user_id`): cada símbolo é buscado uma vez por dia ([Cotações](quotes.md)).
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid | |
+| `source` | varchar(20) NOT NULL | `brapi\|coingecko\|ptax\|sgs` |
+| `symbol` | varchar(40) NOT NULL | `PETR4`, `bitcoin`, `USD`; `cdi` ou `selic` para as taxas do SGS |
+| `currency` | varchar(10) NULL | moeda do preço; null nas taxas |
+| `price_on` | date NOT NULL | o dia de mercado |
+| `value` | numeric(24,10) NOT NULL | um preço, ou uma taxa em % ao dia |
+| `fetched_at` | timestamptz NOT NULL | |
+
+Constraint: `uq_fin026_source_symbol_currency_price_on` (`NULLS NOT DISTINCT`).
 
 ## fin027_chart_view
 

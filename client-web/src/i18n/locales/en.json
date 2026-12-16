@@ -3000,6 +3000,33 @@
       "valueOn": "value of {{date}}",
       "valueStale": "out of date · {{date}}",
       "noValue": "no value reported",
+      "valueOrigin": {
+        "manual": "reported",
+        "import": "imported",
+        "quote": "quote",
+        "curve": "curve · gross"
+      },
+      "refreshQuotes": "Refresh quotes",
+      "refreshQuotesHint": "Fetches your positions' prices and rates (CDI, Selic) now. It also runs by itself every day at 7 pm; you can ask once every 15 minutes.",
+      "quotesRefreshed_one": "{{count}} value updated.",
+      "quotesRefreshed_other": "{{count}} values updated.",
+      "quotesRefreshError": "Could not refresh the quotes.",
+      "quote": "Quote",
+      "quoteHint": "A value you report on the same date always beats the quote.",
+      "quoteDefault": "Class default",
+      "quoteNone": "Not quoted (I report the value)",
+      "quoteSources": {
+        "brapi": "B3 (brapi)",
+        "coingecko": "Crypto (CoinGecko)",
+        "ptax": "Currency (Central Bank PTAX)"
+      },
+      "quoteSymbol": "Symbol at the source",
+      "quoteSymbolHint": {
+        "brapi": "The B3 ticker, like PETR4.",
+        "coingecko": "The coin's CoinGecko id, like bitcoin.",
+        "ptax": "The currency code, like USD."
+      },
+      "quotedBy": "quoted by {{source}}: {{symbol}}",
       "position": "Position",
       "account": "Account",
       "asset": "Asset",
@@ -3150,6 +3177,7 @@
         "value": "Enter the value.",
         "assetClass": "Pick the class.",
         "assetName": "Enter the name.",
+        "quoteSymbol": "Enter the symbol.",
         "className": "Enter the name."
       }
     },

@@ -18,6 +18,7 @@
     <PackageReference Include="Pottmayer.Tars.Core.Localization" Version="0.11.0" />
     <!-- Hosting / options / logging for background jobs added in later phases -->
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
   </ItemGroup>

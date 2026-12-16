@@ -20,6 +20,8 @@ public static class ApplicationDI
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
         services.AddScoped<IStatementResolver, StatementResolver>();
+        services.AddScoped<MarketQuotes>();
+        services.AddSingleton<QuoteRefreshThrottle>();
 
         // The Finances contribution to the assistant tool catalog.
         services.AddScoped<IAssistantTool, RecordExpenseTool>();

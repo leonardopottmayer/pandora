@@ -13,6 +13,7 @@ a `JobConcurrency` guard prevents overlapping runs.
 | Job | Interval | Responsibility |
 |---|---|---|
 | `RecurrenceGenerationBackgroundService` | hourly (+ on demand) | For each active recurrence with occurrences inside the horizon (default 30 days), generate a `PendingTransaction` — or post directly when `auto_post`. Also posts scheduled `pending` transactions whose date has arrived. Idempotent via the unique `(recurring_transaction_id, occurred_on)` index. |
+| `MarketQuotesBackgroundService` | hourly check, runs once a day from 19:00 Brasília | Fetches the prices (brapi, CoinGecko, PTAX) and the CDI/Selic rates (SGS) the open positions use into `fin026`, then writes each position's generated value (`quote` or `curve`). A source that fails is logged and the last value stays. Idempotent. |
 | `StatementLifecycleBackgroundService` | hourly | Create upcoming statements, close statements whose `closing_date <= today` (the closing day already belongs to the next cycle), and mark `overdue` past the due date with an outstanding balance. Idempotent (running twice neither duplicates nor re-closes). |
 | `ImportParsingBackgroundService` | every 30s (queue polling) | Pick up `received` import files and parse them asynchronously. A row failure does not abort the file. |
 

@@ -5,7 +5,7 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import type { PositionMovementDto } from '../models'
 import type { FlowDirection } from '../lib/enums'
 import { formatDate, formatMoney, formatSignedPercent } from '../lib/format'
-import { assetClassLabel, movementKindLabel, positionGain, rateLabel, valuationChanges } from '../lib/investments'
+import { assetClassLabel, movementKindLabel, positionGain, rateLabel, valuationChanges, valueLabel } from '../lib/investments'
 import { useAccountNames } from '../hooks/useAccounts'
 import { useAssetClassMap, usePosition, useUndoPositionMovement } from '../hooks/useInvestments'
 import { CurrencyAmount } from './CurrencyAmount'
@@ -110,7 +110,7 @@ export function PositionDetailDrawer({ positionId, onClose }: { positionId: stri
               {!open && <Tag>{t('finances.investments.closed')}</Tag>}
             </span>
             <Typography.Text type="secondary" className="text-xs">
-              {p.valuedOn ? t('finances.investments.valueOn', { date: formatDate(p.valuedOn) }) : t('finances.investments.noValue')}
+              {valueLabel(p, false, t)}
             </Typography.Text>
             {gain && (
               <span className="flex flex-wrap items-baseline gap-1.5 tabular-nums">
@@ -182,7 +182,12 @@ export function PositionDetailDrawer({ positionId, onClose }: { positionId: stri
                   const change = changes.get(v.id)
                   return (
                     <div key={v.id} className="flex items-center justify-between gap-3 px-3 py-2" style={{ borderTop: index === 0 ? undefined : divider }}>
-                      <span className="tabular-nums">{formatDate(v.valuedOn)}</span>
+                      <span className="flex flex-col">
+                        <span className="tabular-nums">{formatDate(v.valuedOn)}</span>
+                        <Typography.Text type="secondary" className="text-xs">
+                          {t(`finances.investments.valueOrigin.${v.source}`)}
+                        </Typography.Text>
+                      </span>
                       <span className="flex flex-col items-end">
                         <span className="tabular-nums">{formatMoney(v.value, p.currency)}</span>
                         {change != null && (

@@ -16,6 +16,7 @@ beforeAll(async () => {
 const cdb: AssetClassDto = { id: 'c1', code: 'cdb', name: 'CDB', behavior: 'application', isSystem: true, archivedAt: null }
 const asset: AssetDto = {
   id: 's1', assetClassId: 'c1', name: 'Itaú Hunter CDB 110%', code: null, isin: null, issuer: null, currency: 'BRL', archivedAt: null,
+  quoteSource: null, quoteSymbol: null,
 }
 
 describe('AssetClassesPage', () => {

@@ -8,6 +8,7 @@ import type {
   PositionMovementKind,
   PositionValuationDto,
 } from '../models'
+import { formatDate } from './format'
 
 /** A value older than this is shown as out of date. */
 export const STALE_AFTER_DAYS = 30
@@ -18,9 +19,20 @@ export function assetClassLabel(assetClass: AssetClassDto | undefined, t: TFunct
   return assetClass.code ? t(`finances.investments.classes.${assetClass.code}`, assetClass.name) : assetClass.name
 }
 
-/** True when the position has no reported value, or its latest one is older than STALE_AFTER_DAYS. */
+/** A quoted or curve value is refreshed every business day, so it is stale much sooner. */
+export const GENERATED_STALE_AFTER_DAYS = 5
+
+/** True when the position has no value, or its latest one is older than STALE_AFTER_DAYS (5 days when generated). */
 export function isValueStale(position: PositionDto, today: Dayjs): boolean {
-  return !position.valuedOn || today.diff(dayjs(position.valuedOn), 'day') > STALE_AFTER_DAYS
+  const limit = position.valuationSource === 'quote' || position.valuationSource === 'curve' ? GENERATED_STALE_AFTER_DAYS : STALE_AFTER_DAYS
+  return !position.valuedOn || today.diff(dayjs(position.valuedOn), 'day') > limit
+}
+
+/** "valor de 12/12 · cotação": the latest value's date and where it came from. */
+export function valueLabel(position: PositionDto, stale: boolean, t: TFunction): string {
+  if (!position.valuedOn) return t('finances.investments.noValue')
+  const date = t(stale ? 'finances.investments.valueStale' : 'finances.investments.valueOn', { date: formatDate(position.valuedOn) })
+  return position.valuationSource ? `${date} · ${t(`finances.investments.valueOrigin.${position.valuationSource}`)}` : date
 }
 
 /** The movements a position can take after its first one. */

@@ -57,7 +57,7 @@ export async function createAsset(body: CreateAssetRequest): Promise<AssetDto> {
 /** The currency is fixed at creation; the class can change to one with the same behavior. */
 export async function updateAsset(
   id: string,
-  body: Pick<CreateAssetRequest, 'name' | 'code' | 'isin' | 'issuer' | 'assetClassId'>,
+  body: Pick<CreateAssetRequest, 'name' | 'code' | 'isin' | 'issuer' | 'assetClassId' | 'quoteSource' | 'quoteSymbol'>,
 ): Promise<AssetDto> {
   const { data } = await apiClient.put<AssetDto>(`${BASE}/assets/${id}`, body)
   return withNumbers(data, NUMBER_FIELDS)
@@ -112,6 +112,12 @@ export async function reportPositionValues(
 ): Promise<PositionValuationDto[]> {
   const { data } = await apiClient.post<PositionValuationDto[]>(`${BASE}/positions/valuations`, { valuedOn, items })
   return withNumbers(data, NUMBER_FIELDS)
+}
+
+/** Fetches the quotes and index rates now and writes the positions' values; returns how many were written. */
+export async function refreshQuotes(): Promise<number> {
+  const { data } = await apiClient.post<number>(`${BASE}/investments/refresh-quotes`)
+  return data
 }
 
 export async function getInvestmentsSummary(): Promise<InvestmentsSummaryDto> {

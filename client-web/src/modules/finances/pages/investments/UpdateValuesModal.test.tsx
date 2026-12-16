@@ -18,6 +18,7 @@ const position = (id: string, assetCode: string): PositionDto => ({
   id, accountId: 'a1', assetId: `s-${id}`, assetName: assetCode, assetCode, assetClassId: 'c1', behavior: 'unit',
   status: 'open', currency: 'BRL', quantity: 10, averageCost: 10, investedAmount: null, appliedOn: null, index: null,
   indexPercent: null, spreadRate: null, maturityOn: null, costBasis: 100, currentValue: 100, valuedOn: null, closedAt: null,
+  valuationSource: null,
 })
 
 describe('UpdateValuesModal', () => {

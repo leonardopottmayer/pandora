@@ -743,7 +743,15 @@ export interface AssetDto {
   issuer: string | null
   currency: string
   archivedAt: string | null
+  /** Where its price comes from; null when its values are reported by hand. */
+  quoteSource: QuoteSource | null
+  quoteSymbol: string | null
 }
+
+export type QuoteSource = 'brapi' | 'coingecko' | 'ptax'
+
+/** Where a value came from: reported by hand, imported, a market quote, or the index curve (gross of taxes). */
+export type ValuationSource = 'manual' | 'import' | 'quote' | 'curve'
 
 export interface PositionDto {
   id: string
@@ -768,6 +776,7 @@ export interface PositionDto {
   currentValue: number
   valuedOn: string | null
   closedAt: string | null
+  valuationSource: ValuationSource | null
 }
 
 export interface PositionMovementDto {
@@ -793,7 +802,7 @@ export interface PositionValuationDto {
   positionId: string
   valuedOn: string
   value: number
-  source: 'manual' | 'import' | 'quote'
+  source: ValuationSource
 }
 
 export interface PositionDetailDto {
@@ -823,6 +832,9 @@ export interface CreateAssetRequest {
   isin?: string | null
   issuer?: string | null
   currency: string
+  /** Omitted takes the class default; 'none' reports values by hand. */
+  quoteSource?: QuoteSource | 'none'
+  quoteSymbol?: string | null
 }
 
 export interface CreatePositionRequest {

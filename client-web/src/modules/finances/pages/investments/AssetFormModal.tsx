@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { App, AutoComplete, Form, Input, Modal, Select } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
-import type { AssetDto } from '../../models'
+import type { AssetDto, QuoteSource } from '../../models'
 import { COMMON_CURRENCIES } from '../../lib/enums'
 import { assetClassLabel } from '../../lib/investments'
 import { useAssetClasses, useCreateAsset, useUpdateAsset } from '../../hooks/useInvestments'
@@ -14,7 +14,12 @@ interface AssetFormValues {
   issuer?: string
   currency: string
   isin?: string
+  /** 'default' (create only) takes the class default; 'none' reports values by hand. */
+  quoteSource: QuoteSource | 'none' | 'default'
+  quoteSymbol?: string
 }
+
+const QUOTE_SOURCES: QuoteSource[] = ['brapi', 'coingecko', 'ptax']
 
 interface AssetFormModalProps {
   open: boolean
@@ -28,7 +33,8 @@ interface AssetFormModalProps {
 
 /**
  * Registers or edits an asset: a stock, a CDB product, a coin. The currency is fixed once created; the class
- * can change only to one with the same behavior, since positions follow the behavior.
+ * can change only to one with the same behavior, since positions follow the behavior. A unit asset may be
+ * quoted (brapi, CoinGecko, PTAX); a new one takes its class's default unless told otherwise.
  */
 export function AssetFormModal({ open, defaultCurrency = 'BRL', asset, onClose, onCreated }: AssetFormModalProps) {
   const { t } = useTranslation()
@@ -38,6 +44,10 @@ export function AssetFormModal({ open, defaultCurrency = 'BRL', asset, onClose, 
   const create = useCreateAsset()
   const update = useUpdateAsset()
   const behavior = asset ? classes?.find((c) => c.id === asset.assetClassId)?.behavior : undefined
+  const classId = Form.useWatch('assetClassId', form)
+  const quoteSource = Form.useWatch('quoteSource', form)
+  const isUnit = classes?.find((c) => c.id === classId)?.behavior === 'unit'
+  const pickedSource = quoteSource && quoteSource !== 'none' && quoteSource !== 'default'
 
   useEffect(() => {
     if (!open) return
@@ -51,8 +61,10 @@ export function AssetFormModal({ open, defaultCurrency = 'BRL', asset, onClose, 
             issuer: asset.issuer ?? undefined,
             isin: asset.isin ?? undefined,
             currency: asset.currency,
+            quoteSource: asset.quoteSource ?? 'none',
+            quoteSymbol: asset.quoteSymbol ?? undefined,
           }
-        : { currency: defaultCurrency },
+        : { currency: defaultCurrency, quoteSource: 'default' },
     )
   }, [open, defaultCurrency, asset, form])
 
@@ -62,6 +74,10 @@ export function AssetFormModal({ open, defaultCurrency = 'BRL', asset, onClose, 
       code: values.code?.trim() || null,
       issuer: values.issuer?.trim() || null,
       isin: values.isin?.trim() || null,
+      // Only unit assets are quoted; anything else keeps (or gets) no quote.
+      ...(values.quoteSource === 'default' || !isUnit
+        ? {}
+        : { quoteSource: values.quoteSource, quoteSymbol: values.quoteSource === 'none' ? null : values.quoteSymbol?.trim() || null }),
     }
     try {
       if (asset) {
@@ -125,6 +141,29 @@ export function AssetFormModal({ open, defaultCurrency = 'BRL', asset, onClose, 
             <AutoComplete disabled={!!asset} options={COMMON_CURRENCIES.map((c) => ({ value: c }))} />
           </Form.Item>
         </div>
+        {isUnit && (
+          <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+            <Form.Item name="quoteSource" label={t('finances.investments.quote')} extra={t('finances.investments.quoteHint')}>
+              <Select
+                options={[
+                  ...(asset ? [] : [{ value: 'default', label: t('finances.investments.quoteDefault') }]),
+                  ...QUOTE_SOURCES.map((s) => ({ value: s, label: t(`finances.investments.quoteSources.${s}`) })),
+                  { value: 'none', label: t('finances.investments.quoteNone') },
+                ]}
+              />
+            </Form.Item>
+            {pickedSource && (
+              <Form.Item
+                name="quoteSymbol"
+                label={t('finances.investments.quoteSymbol')}
+                extra={t(`finances.investments.quoteSymbolHint.${quoteSource}`)}
+                rules={[{ required: true, message: t('finances.investments.required.quoteSymbol') }]}
+              >
+                <Input maxLength={40} />
+              </Form.Item>
+            )}
+          </div>
+        )}
         <details>
           <summary className="mb-3 w-fit cursor-pointer select-none text-sm">{t('finances.investments.issuerAndIsin')}</summary>
           <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">

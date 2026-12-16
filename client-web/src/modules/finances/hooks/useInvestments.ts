@@ -136,6 +136,11 @@ export function useReportPositionValues() {
   })
 }
 
+export function useRefreshQuotes() {
+  const invalidate = useInvalidateAfterMovement()
+  return useMutation({ mutationFn: () => service.refreshQuotes(), onSuccess: invalidate })
+}
+
 export function useReportPositionValue() {
   const invalidate = useInvalidateAfterMovement()
   return useMutation({
