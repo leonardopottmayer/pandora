@@ -501,7 +501,8 @@ registers an `ILibraryUsageSource` answering where given files are used.
 `fil008_library_file` (`folder_id`, `name`, `original_file_name`, `extension`, `content_type`,
 `category`, `size_bytes`, `fingerprint`, `width`, `height`, `storage_backend`, `storage_key`),
 `fil009_library_rendition` (`purpose` = `thumbnail`), `fil010_tag` (name unique per user regardless
-of case), `fil011_library_file_tag`, `fil012_file_blob` (the bytes).
+of case), `fil011_library_file_tag`, `fil012_file_blob` (the bytes), `fil013_upload_link` (one-time upload
+links: `folder_id`, the token's SHA-256 in `token_hash`, `expires_at`, `used_at`).
 
 **API** (`/api/v{version}/files/library`, permission resource `files.library`):
 
@@ -511,12 +512,17 @@ of case), `fil011_library_file_tag`, `fil012_file_blob` (the bytes).
 | POST · PUT · DELETE | `/folders[/{id}]` | create / rename or move / delete (contents move up a level) |
 | GET | `/` | files: `folderId`, `root`, `q`, `category`, `tagIds` (all), `unused`, `skip`, `take`; newest first |
 | POST | `/` | upload (multipart `file`, `folderId`) |
+| POST | `/uploads/{token}` | upload through a one-time link (multipart `file`), **no sign-in**: the token is the authorization; 404 once used, expired (15 min) or unknown |
 | GET · PUT · DELETE | `/{id}` | detail with usages / rename, move, set tags / delete (409 while in use) |
 | GET | `/{id}/content` · `/{id}/thumbnail` | the bytes (`download=true` to save) / the small image |
 | GET · POST · PUT · DELETE | `/tags[/{id}]` | the user's tags |
 
-**MCP:** `files_*` tools cover the library (list, get, update and delete files; folders; tags). An
-upload goes through the REST endpoint.
+**MCP:** `files_*` tools cover the library (list, get, update and delete files; folders; tags). A tool
+argument can't carry a file without the model writing its bytes out, so `files_create_upload_link`
+(optional `folderId`) answers a one-time URL, valid 15 minutes, that takes one `POST` with the file
+(`curl -F "file=@receipt.pdf" <url>`); the answer is the new library file, which the modules' attach
+tools (`finances_attach_library_file`, `projects_attach_library_file`, `whiteboards_add_library_image`)
+then use. It needs a shell on the agent's side (Claude Code, not claude.ai).
 
 **Web:** *Files → Library*, first in the menu: folder tree, grid with thumbnails, filters, and a side
 panel to rename, move, tag, download, see usages and delete.

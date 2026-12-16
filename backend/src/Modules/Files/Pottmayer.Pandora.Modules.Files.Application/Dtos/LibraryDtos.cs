@@ -45,3 +45,6 @@ public sealed record TagDto(Guid Id, string Name, string? Color)
 }
 
 public sealed record LibraryContentDto(string FileName, string ContentType, byte[] Content);
+
+/// <summary>A one-time upload link: <see cref="Token"/> goes in <c>POST /files/library/uploads/{token}</c>.</summary>
+public sealed record UploadLinkDto(string Token, DateTimeOffset ExpiresAt);

@@ -7,6 +7,7 @@ using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeLibraryFile;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeLibraryFolder;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeTag;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.DeleteLibraryFile;
+using Pottmayer.Pandora.Modules.Files.Application.Commands.UploadByLink;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.UploadLibraryFile;
 using Pottmayer.Pandora.Modules.Files.Application.Dtos;
 using Pottmayer.Pandora.Modules.Files.Application.Queries.GetLibraryFile;
@@ -115,6 +116,24 @@ public sealed class LibraryController(
 
         return (await sender.Send(new UploadLibraryFileCommand(new UploadLibraryFileInput(
             UserId, folderId, file.FileName, file.ContentType, ms.ToArray())), ct)).ToActionResult(errorMapper);
+    }
+
+    /// <summary>
+    /// Adds a file through a one-time upload link (<c>files_create_upload_link</c>): no sign-in, the token is
+    /// the authorization and is spent by the call.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("uploads/{token}")]
+    [Consumes("multipart/form-data")]
+    [ProducesEnvelope<LibraryFileDto>]
+    public async Task<IActionResult> UploadByLinkAsync(string token, IFormFile file, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms, ct);
+
+        return (await sender.Send(new UploadByLinkCommand(new UploadByLinkInput(
+            token, file.FileName, file.ContentType, ms.ToArray())), ct)).ToActionResult(errorMapper);
     }
 
     /// <summary>The file with its tags, its original name and where it is used.</summary>

@@ -1,9 +1,11 @@
 using System.ComponentModel;
+using Microsoft.AspNetCore.Http;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Files.Abstractions;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeLibraryFile;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeLibraryFolder;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.ChangeTag;
+using Pottmayer.Pandora.Modules.Files.Application.Commands.CreateUploadLink;
 using Pottmayer.Pandora.Modules.Files.Application.Commands.DeleteLibraryFile;
 using Pottmayer.Pandora.Modules.Files.Application.Dtos;
 using Pottmayer.Pandora.Modules.Files.Application.Queries.GetLibraryFile;
@@ -20,7 +22,8 @@ namespace Pottmayer.Pandora.Modules.Files.Presentation.Mcp;
 
 /// <summary>The library (files Pandora keeps, in folders, with tags), as MCP tools (docs/architecture/en/mcp-server.md).</summary>
 [McpServerToolType]
-public sealed class LibraryTools(ISender sender, IUserContextAccessor<UserData> userContextAccessor)
+public sealed class LibraryTools(
+    ISender sender, IUserContextAccessor<UserData> userContextAccessor, IHttpContextAccessor httpContextAccessor)
 {
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
@@ -95,6 +98,22 @@ public sealed class LibraryTools(ISender sender, IUserContextAccessor<UserData> 
     [RequiresPermission(FilesPermissions.Library.Update)]
     public async Task<TagDto> SaveTagAsync(string name, Guid? id = null, string? color = null, CancellationToken ct = default) =>
         (await sender.Send(new ChangeTagCommand(new ChangeTagInput(UserId, id, name, color)), ct)).Unwrap();
+
+    [McpServerTool(Name = "files_create_upload_link", OpenWorld = false, UseStructuredContent = true)]
+    [Description("Creates a one-time link, valid for 15 minutes, to send ONE file to the library without passing its bytes through the model: "
+        + "POST it as multipart/form-data with the file in the field 'file' (e.g. curl -F \"file=@receipt.pdf\" <url>). "
+        + "The answer is the new library file; attach it with the modules' attach tools (finances_attach_library_file, "
+        + "projects_attach_library_file, whiteboards_add_library_image). Up to 25 MB.")]
+    [RequiresPermission(FilesPermissions.Library.Create)]
+    public async Task<UploadLinkResult> CreateUploadLinkAsync(
+        [Description("Library folder for the file; left out, the library's root.")] Guid? folderId = null, CancellationToken ct = default)
+    {
+        var link = (await sender.Send(new CreateUploadLinkCommand(new CreateUploadLinkInput(UserId, folderId)), ct)).Unwrap();
+        var path = $"/api/v1/files/library/uploads/{link.Token}";
+        // The server's own address as the agent reached it (forwarded headers already applied).
+        var url = httpContextAccessor.HttpContext?.Request is { } r ? $"{r.Scheme}://{r.Host}{r.PathBase}{path}" : path;
+        return new UploadLinkResult(url, link.ExpiresAt);
+    }
 
     [McpServerTool(Name = "files_delete_tag", Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Deletes a library tag; files lose it.")]

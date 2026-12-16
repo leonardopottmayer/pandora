@@ -32,6 +32,10 @@ public static class LibraryErrors
     public static Error FolderCycle =>
         Error.Conflict("Files.LibraryFolderCycle", "A folder cannot be moved into itself or one of its subfolders.");
 
+    /// <summary>Unknown, already used or expired: the agent asks for a new link.</summary>
+    public static Error UploadLinkInvalid =>
+        Error.NotFound("Files.UploadLinkInvalid", "This upload link is unknown, already used or expired; ask for a new one.");
+
     /// <summary>The usages are on the file (<c>GET /files/library/{id}</c>).</summary>
     public static Error InUse =>
         Error.Conflict("Files.LibraryFileInUse", "The file is in use; remove it from where it is used first.");
