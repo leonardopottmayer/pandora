@@ -1,3 +1,12 @@
+## [1.22.0](https://github.com/leonardopottmayer/pandora/compare/v1.21.0...v1.22.0) (2026-12-16)
+
+### Features
+
+* **files:** library core (L1) ([7724a8d](https://github.com/leonardopottmayer/pandora/commit/7724a8d088dd14aea9ce4adc13cbb7bd6aead4bb))
+* **files:** one-time upload links so agents can send files to the library ([3eaec59](https://github.com/leonardopottmayer/pandora/commit/3eaec59e5b5c2bae2bca4062466b9b47dd36a4e8))
+* **library:** move Finances, Projects and Whiteboards files into the library (L3) ([27821af](https://github.com/leonardopottmayer/pandora/commit/27821af5277c0754d83b4d2beac5a1b196a0f0fb))
+* **notes:** notes media moves into the library (L2) ([bbc377f](https://github.com/leonardopottmayer/pandora/commit/bbc377f79b29b7103c95d81866dc1b2c98344e08))
+
 ## [1.21.0](https://github.com/leonardopottmayer/pandora/compare/v1.20.0...v1.21.0) (2026-12-15)
 
 ### Features
