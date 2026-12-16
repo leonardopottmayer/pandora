@@ -9,4 +9,6 @@ public sealed record UpdatePendingTransactionRequest(
     string? Notes,
     Guid? SystemCategoryId,
     Guid? UserCategoryId,
-    Guid? SuggestedStatementId);
+    Guid? SuggestedStatementId,
+    Guid? AccountId = null,
+    Guid? CardId = null);

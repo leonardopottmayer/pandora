@@ -53,9 +53,12 @@ public sealed class PendingTransactionTools(ISender sender, IUserContextAccessor
     public async Task<PendingTransactionDto> UpdateAsync(
         Guid id, [Description("income, expense, refund, adjustment, yield, investment-contribution or investment-redemption (transfers have their own tool).")] string kind, decimal? amount, DateOnly occurredOn, string description,
         string? payee = null, string? notes = null, Guid? systemCategoryId = null, Guid? userCategoryId = null,
-        [Description("The card statement it should land on.")] Guid? suggestedStatementId = null, CancellationToken ct = default) =>
+        [Description("The card statement it should land on.")] Guid? suggestedStatementId = null,
+        [Description("New account (typed or receipt suggestions only); give this or cardId, or neither to keep it.")] Guid? accountId = null,
+        [Description("New card (typed or receipt suggestions only).")] Guid? cardId = null, CancellationToken ct = default) =>
         (await sender.Send(new UpdatePendingTransactionCommand(new UpdatePendingTransactionInput(
-            UserId, id, kind, amount, occurredOn, description, payee, notes, systemCategoryId, userCategoryId, suggestedStatementId)), ct)).Unwrap();
+            UserId, id, kind, amount, occurredOn, description, payee, notes, systemCategoryId, userCategoryId, suggestedStatementId,
+            accountId, cardId)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_bulk_update_pending_transactions", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Applies the same fields to several pending transactions at once (e.g. one category for all); fields left null are kept. All or nothing.")]

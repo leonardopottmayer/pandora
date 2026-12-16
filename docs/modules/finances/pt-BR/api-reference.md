@@ -121,7 +121,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | Método | Rota | Propósito |
 |---|---|---|
 | GET | `/pending-transactions` | Inbox (filtros) |
-| PUT | `/pending-transactions/{id}` | Editar proposta |
+| PUT | `/pending-transactions/{id}` | Editar proposta; uma manual sem destino também aceita `accountId` ou `cardId` |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decidir |
 | POST | `/pending-transactions/approve-batch` | Aprovar em lote |
 | POST | `/pending-transactions/bulk-update` | Mesmos campos em várias sugestões (tudo ou nada) |
@@ -134,6 +134,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | GET | `/attachments?transactionId=` · `?pendingTransactionId=` · `?cardStatementId=` · `?queued=true` | Anexos de um dono, ou a fila, mais antigos primeiro |
 | POST | `/attachments` | `multipart/form-data`: `file` (imagem, PDF ou documento `.xlsx`/`.ofx`/`.csv`/`.txt`, ≤ 25 MB), `kind`, e no máximo um de `transactionId` · `pendingTransactionId` · `cardStatementId` (nenhum põe na fila) |
 | POST | `/attachments/from-library` | `{ libraryFileId, kind, transactionId? · pendingTransactionId? · cardStatementId? }`: anexa um arquivo que já está na biblioteca, sem cópia (nenhum dono põe na fila); 404 se o arquivo não é do usuário |
+| POST | `/attachments/{id}/read` | Lê um recibo (imagem/PDF) da fila com a IA do usuário e cria uma despesa pendente que leva o arquivo ([Recibos lidos pela IA](recurrences-and-inbox.md#recibos-lidos-pela-ia)); 400 `ReceiptUnreadable` mantém na fila |
 | POST | `/attachments/{id}/assign` | Atribui um anexo da fila: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 se já tem dono |
 | GET | `/attachments/{id}` | Os bytes do arquivo da biblioteca, inline, com o content type e o nome dele |
 | DELETE | `/attachments/{id}` | Remove o anexo; o arquivo continua na biblioteca |
@@ -178,6 +179,13 @@ os de gasto aceitam `accountIds` e `cardIds`; `/spending`, `/spending/pace` e `/
 | GET | `/analytics/investments/flows?until=&months=12` | Por mês: aportes, resgates e proventos (líquidos) |
 | GET | `/analytics/views` | Tipo escolhido e estado recolhido de cada card |
 | PUT | `/analytics/views/{cardKey}` | Salva `view` e/ou `collapsed` (o que vier nulo fica como estava) |
+
+## Preferências — `/preferences`
+
+| Método | Rota | Propósito |
+|---|---|---|
+| GET | `/preferences` | `{ readReceiptsWithAi }`; os padrões quando nunca salvas |
+| PUT | `/preferences` | Salva (MCP `finances_get_preferences` / `finances_update_preferences`) |
 
 ## Orçamentos — `/budgets`
 

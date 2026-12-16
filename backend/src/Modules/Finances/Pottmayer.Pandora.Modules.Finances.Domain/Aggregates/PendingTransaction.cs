@@ -148,8 +148,9 @@ public sealed class PendingTransaction : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Builds a suggestion the user typed (e.g. "gastei 45 no mercado" to the assistant), held in the
-    /// inbox for review like any other. No recurrence or import provenance.
+    /// Builds a suggestion the user typed (e.g. "gastei 45 no mercado" to the assistant) or a receipt read
+    /// by AI, held in the inbox for review like any other. No recurrence or import provenance. A receipt may
+    /// leave the target empty; the user picks one before approving.
     /// </summary>
     public static PendingTransaction CreateManual(
         Guid userId,
@@ -163,8 +164,8 @@ public sealed class PendingTransaction : AggregateRoot<Guid>, IAuditable
         string originalPayload,
         TimeProvider timeProvider)
     {
-        if ((accountId is null) == (cardId is null))
-            throw new ArgumentException("A manual pending transaction targets exactly one account or card.");
+        if (accountId is not null && cardId is not null)
+            throw new ArgumentException("A manual pending transaction targets at most one account or card.");
         if (amount <= 0)
             throw new ArgumentOutOfRangeException(nameof(amount), amount, "The amount must be positive.");
 
@@ -209,6 +210,24 @@ public sealed class PendingTransaction : AggregateRoot<Guid>, IAuditable
         SystemCategoryId = systemCategoryId;
         UserCategoryId = userCategoryId;
         SuggestedStatementId = suggestedStatementId;
+    }
+
+    /// <summary>Points a typed or receipt suggestion at another account or card; the currency follows it.</summary>
+    public void Retarget(Guid? accountId, Guid? cardId, string currency)
+    {
+        if ((accountId is null) == (cardId is null))
+            throw new ArgumentException("A suggestion targets exactly one account or card.");
+        AccountId = accountId;
+        CardId = cardId;
+        Currency = currency;
+    }
+
+    /// <summary>Flags the suggestion as possibly the same movement as an existing transaction or suggestion.</summary>
+    public void MarkSuspectedDuplicate(Guid? transactionId, Guid? pendingTransactionId)
+    {
+        DedupStatus = DedupStatus.Suspected;
+        DuplicateOfTransactionId = transactionId;
+        DuplicateOfPendingId = pendingTransactionId;
     }
 
     /// <summary>

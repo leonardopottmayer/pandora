@@ -27,6 +27,9 @@ public sealed class CardNumberRepository(IDataContextAccessor accessor)
             .ThenBy(n => n.CreatedAt)];
     }
 
+    public async Task<IReadOnlyList<CardNumber>> GetActiveByLastFourAsync(Guid userId, string lastFour, CancellationToken ct = default)
+        => await Queryable().Where(n => n.UserId == userId && n.LastFour == lastFour && n.ArchivedAt == null).ToListAsync(ct);
+
     public Task<bool> ExistsWithLastFourAsync(Guid cardId, string lastFour, Guid? excludingId, CancellationToken ct = default)
     {
         var trimmed = lastFour.Trim();

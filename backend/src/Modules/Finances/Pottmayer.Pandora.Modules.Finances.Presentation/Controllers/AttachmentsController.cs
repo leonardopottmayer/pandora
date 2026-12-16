@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAttachment;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReadReceipt;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachmentContent;
@@ -98,6 +99,18 @@ public sealed class AttachmentsController(
     {
         var result = await sender.Send(new AssignAttachmentCommand(new AssignAttachmentInput(
             UserId, id, request.TransactionId, request.PendingTransactionId, request.CardStatementId)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>
+    /// Reads a queued receipt or invoice with the user's AI provider and turns it into an expense in the inbox,
+    /// with the file attached. The file is sent to that provider.
+    /// </summary>
+    [HttpPost("{id:guid}/read")]
+    [ProducesEnvelope<PendingTransactionDto>]
+    public async Task<IActionResult> ReadAsync(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new ReadReceiptCommand(new ReadReceiptInput(UserId, id)), ct);
         return result.ToActionResult(errorMapper);
     }
 

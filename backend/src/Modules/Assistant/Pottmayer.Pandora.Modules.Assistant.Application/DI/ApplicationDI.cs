@@ -22,6 +22,7 @@ public static class ApplicationDI
         // Locale + zone for confirmations and button taps (the pipeline builds its own).
         services.AddScoped<AssistantToolContextResolver>();
         services.AddScoped<ITextCompletion, TextCompletion>();
+        services.AddScoped<IFileReading, FileReading>();
 
         // Tells Integrations which account the assistant uses, for the connections screen's "used by".
         services.AddScoped<IExternalAccountUsageSource, AssistantAccountUsageSource>();

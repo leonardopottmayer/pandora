@@ -122,7 +122,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/pending-transactions` | Inbox (filters) |
-| PUT | `/pending-transactions/{id}` | Edit proposal |
+| PUT | `/pending-transactions/{id}` | Edit proposal; a manual one with no target also takes `accountId` or `cardId` |
 | POST | `/pending-transactions/{id}/approve` · `/reject` · `/link` | Decide |
 | POST | `/pending-transactions/approve-batch` | Batch approve |
 | POST | `/pending-transactions/bulk-update` | Same fields on several suggestions (all or nothing) |
@@ -136,6 +136,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | POST | `/attachments` | `multipart/form-data`: `file` (image, PDF or an `.xlsx`/`.ofx`/`.csv`/`.txt` document, ≤ 25 MB), `kind`, and at most one of `transactionId` · `pendingTransactionId` · `cardStatementId` (none queues it) |
 | POST | `/attachments/from-library` | `{ libraryFileId, kind, transactionId? · pendingTransactionId? · cardStatementId? }`: attaches a file already in the library, without a copy (none queues it); 404 if the file is not the user's |
 | POST | `/attachments/{id}/assign` | Files a queued attachment: `{ transactionId }` · `{ pendingTransactionId }` · `{ cardStatementId }`; 409 if it already has an owner |
+| POST | `/attachments/{id}/read` | Reads a queued image/PDF receipt with the user's AI into a pending expense that takes the file ([Receipts read by AI](recurrences-and-inbox.md#receipts-read-by-ai)); 400 `ReceiptUnreadable` keeps it queued |
 | GET | `/attachments/{id}` | The library file's bytes, inline, with its content type and name |
 | DELETE | `/attachments/{id}` | Remove the attachment; the file stays in the library |
 
@@ -180,6 +181,13 @@ its children.
 | GET | `/analytics/investments/flows?until=&months=12` | Per month: contributions, redemptions and income (net) |
 | GET | `/analytics/views` | The chosen view and collapsed state of each card |
 | PUT | `/analytics/views/{cardKey}` | Saves `view` and/or `collapsed` (a null part stays as it was) |
+
+## Preferences — `/preferences`
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/preferences` | `{ readReceiptsWithAi }`; the defaults when never saved |
+| PUT | `/preferences` | Saves them (MCP `finances_get_preferences` / `finances_update_preferences`) |
 
 ## Budgets — `/budgets`
 

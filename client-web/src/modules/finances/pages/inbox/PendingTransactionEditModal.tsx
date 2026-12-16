@@ -7,6 +7,8 @@ import { type PendingTransactionDto, type TransactionKind } from '../../models'
 import { natureForKind, transactionKindLabelKey } from '../../lib/enums'
 import { CategorySelect, type CategorySelection } from '../../components/CategorySelect'
 import { useUpdatePendingTransaction } from '../../hooks/usePendingTransactions'
+import { useAccounts } from '../../hooks/useAccounts'
+import { useCards } from '../../hooks/useCards'
 
 const ACCOUNT_KINDS: TransactionKind[] = [
   'income',
@@ -27,6 +29,8 @@ interface PendingFormValues {
   payee?: string
   notes?: string
   category?: CategorySelection
+  /** `account:<id>` or `card:<id>`; only for a suggestion with no target yet (a receipt read by AI). */
+  target?: string
 }
 
 interface PendingTransactionEditModalProps {
@@ -44,9 +48,13 @@ export function PendingTransactionEditModal({
   const { message } = App.useApp()
   const [form] = Form.useForm<PendingFormValues>()
   const kind = Form.useWatch('kind', form)
+  const target = Form.useWatch('target', form)
   const updateMutation = useUpdatePendingTransaction()
+  const needsTarget = !!pending && !pending.accountId && !pending.cardId
+  const { data: accounts } = useAccounts()
+  const { data: cards } = useCards()
 
-  const isCard = !!pending?.cardId
+  const isCard = !!pending?.cardId || !!target?.startsWith('card:')
   const kindOptions = (isCard ? CARD_KINDS : ACCOUNT_KINDS).map((k) => ({
     value: k,
     label: t(transactionKindLabelKey(k)),
@@ -70,6 +78,7 @@ export function PendingTransactionEditModal({
 
   async function handleSubmit(values: PendingFormValues) {
     if (!pending) return
+    const [targetKind, targetId] = values.target?.split(':') ?? []
     try {
       await updateMutation.mutateAsync({
         id: pending.id,
@@ -84,6 +93,8 @@ export function PendingTransactionEditModal({
           userCategoryId: values.category?.userCategoryId ?? null,
           // Preserve the statement hint generated for card-targeted proposals.
           suggestedStatementId: pending.suggestedStatementId,
+          ...(targetKind === 'account' && { accountId: targetId }),
+          ...(targetKind === 'card' && { cardId: targetId }),
         },
       })
       message.success(t('finances.inbox.updated'))
@@ -106,6 +117,28 @@ export function PendingTransactionEditModal({
       width={640}
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
+        {needsTarget && (
+          <Form.Item
+            name="target"
+            label={t('finances.inbox.target')}
+            extra={t('finances.inbox.targetHint')}
+          >
+            <Select
+              showSearch
+              optionFilterProp="label"
+              options={[
+                {
+                  label: t('nav.accounts'),
+                  options: (accounts ?? []).filter((a) => !a.archivedAt).map((a) => ({ value: `account:${a.id}`, label: a.name })),
+                },
+                {
+                  label: t('nav.cards'),
+                  options: (cards ?? []).filter((c) => !c.archivedAt).map((c) => ({ value: `card:${c.id}`, label: c.name })),
+                },
+              ]}
+            />
+          </Form.Item>
+        )}
         <Form.Item
           name="description"
           label={t('finances.transactions.description')}

@@ -9,6 +9,7 @@ import {
   FileTextOutlined,
   InboxOutlined,
   LinkOutlined,
+  RobotOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -20,6 +21,7 @@ import {
   useAttachFromLibrary,
   useAttachments,
   useDeleteAttachment,
+  useReadReceipt,
   useUploadAttachment,
 } from '../hooks/useAttachments'
 import { openAttachment } from '../services/attachments.service'
@@ -54,6 +56,7 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
   const remove = useDeleteAttachment(owner)
   const assign = useAssignAttachment()
   const attachFromLibrary = useAttachFromLibrary(owner)
+  const readReceipt = useReadReceipt()
   const [picking, setPicking] = useState(false)
   const [kind, setKind] = useState<AttachmentKind>('receipt')
   const [filing, setFiling] = useState<AttachmentDto | null>(null)
@@ -88,6 +91,15 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
       setPicking(false)
     } catch (err) {
       message.error(toErrorMessage(err, t('finances.attachments.uploadError')))
+    }
+  }
+
+  async function handleRead(attachment: AttachmentDto) {
+    try {
+      const pending = await readReceipt.mutateAsync(attachment.id)
+      message.success(t('finances.attachments.read', { name: pending.description }))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('finances.attachments.readError')))
     }
   }
 
@@ -188,6 +200,16 @@ export function AttachmentsPanel({ owner }: AttachmentsPanelProps) {
                 <Typography.Text type="secondary" className="shrink-0 whitespace-nowrap">{formatSize(a.sizeBytes)}</Typography.Text>
               </Flex>
               <Flex gap={4}>
+                {isQueue && (a.contentType.startsWith('image/') || a.contentType === 'application/pdf') && (
+                  <Button
+                    size="small"
+                    icon={<RobotOutlined />}
+                    loading={readReceipt.isPending && readReceipt.variables === a.id}
+                    onClick={() => void handleRead(a)}
+                  >
+                    {t('finances.attachments.readWithAi')}
+                  </Button>
+                )}
                 {isQueue && (
                   <Button size="small" icon={<LinkOutlined />} onClick={() => setFiling(a)}>
                     {t('finances.attachments.assign')}

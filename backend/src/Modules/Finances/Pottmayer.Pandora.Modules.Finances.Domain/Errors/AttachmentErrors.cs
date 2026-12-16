@@ -27,6 +27,10 @@ public static class AttachmentErrors
     public static Error AlreadyAssigned =>
         Error.Conflict("Attachments.AlreadyAssigned", "The file is already attached to something.");
 
+    /// <summary>The AI could not read an amount and a date from the receipt (or no AI is configured).</summary>
+    public static Error ReceiptUnreadable =>
+        Error.Validation("Attachments.ReceiptUnreadable", "Could not read the receipt.");
+
     /// <summary>The library file to attach does not exist or is not the user's.</summary>
     public static Error LibraryFileNotFound =>
         Error.NotFound("Attachments.LibraryFileNotFound", "The library file does not exist.");

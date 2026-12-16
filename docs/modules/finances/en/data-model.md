@@ -39,6 +39,7 @@ Migrations live in `migrations/migrations/finances/`.
 | fin024 | `position_valuation` | A position's reported value at a date |
 | fin025 | `user_asset_class` | The user's own asset classes |
 | fin027 | `chart_view` | How the user wants each chart card drawn ([Charts](../pt-BR/charts.md), pt-BR) |
+| fin029 | `preferences` | The user's Finances settings (reading receipts with AI) |
 
 ---
 
@@ -456,6 +457,20 @@ are computed from the ledger; nothing else is stored.
 | `updated_at` | timestamptz NOT NULL | |
 
 Migration: `create-table-fin027-chart-view`. `fin026` is reserved for quotes (investments part 2).
+
+---
+
+## fin029_preferences
+
+The user's Finances settings, one row per user; no row means the defaults.
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | uuid PK | |
+| `read_receipts_with_ai` | boolean NOT NULL DEFAULT false | read receipts that reach the queue with the AI |
+| `created_*` / `updated_*` | | |
+
+Migration: `create-table-fin029-preferences`.
 
 ---
 

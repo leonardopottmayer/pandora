@@ -11,7 +11,7 @@ using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Assistant.Application.Commands.CompleteText;
 
-/// <summary>Calls the configured provider without tools, history, or persisted prompts.</summary>
+/// <summary>Calls the configured provider without tools, history, or persisted prompts; optionally with one file.</summary>
 public sealed class CompleteTextCommandHandler(
     IUnitOfWorkFactory factory,
     IExternalCredentialProvider credentials,
@@ -35,7 +35,7 @@ public sealed class CompleteTextCommandHandler(
         try
         {
             var completion = await clientFactory.GetClient(profile.ChatProvider).CompleteAsync(new ChatRequest(
-                profile.ChatModel, [ChatMessage.System(input.Instruction), ChatMessage.User(input.Text)],
+                profile.ChatModel, [ChatMessage.System(input.Instruction), UserMessage(input)],
                 Temperature: 0, ApiKey: key.Value), ct);
             var text = completion.Message.Content?.Trim();
             return string.IsNullOrEmpty(text) || text.Length > 16_000
@@ -55,4 +55,9 @@ public sealed class CompleteTextCommandHandler(
             return Fail(AssistantErrors.TextCompletionFailed);
         }
     }
+
+    private static ChatMessage UserMessage(CompleteTextInput input) =>
+        input.FileContent is { } content && input.FileContentType is { } contentType
+            ? ChatMessage.User(input.Text, new ChatAttachment(content, contentType))
+            : ChatMessage.User(input.Text);
 }

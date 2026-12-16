@@ -257,6 +257,7 @@
     "agendaTasks": "Tarefas",
     "agendaCalendar": "Calendário",
     "agendaSettings": "Configurações",
+    "financesSettings": "Configurações",
     "assistantBar": "Comandos",
     "assistantSettings": "Configurações",
     "files": "Arquivos",
@@ -2658,6 +2659,11 @@
       "comesIn": "Entra, se aprovar tudo",
       "goesOut": "Sai, se aprovar tudo",
       "possibleDuplicate": "Possível duplicata",
+      "possibleDuplicatePending": "Parece repetir outra sugestão da Caixa de entrada (por exemplo, um recibo e a mesma compra importada do extrato).",
+      "noTarget": "Sem conta",
+      "noTargetHint": "Escolha a conta ou o cartão ao editar a sugestão.",
+      "target": "Conta ou cartão",
+      "targetHint": "O recibo não disse de qual cartão era. Escolha onde lançar.",
       "select": "Selecionar {{name}}",
       "selectGroup": "Selecionar todas de {{name}}",
       "approveItem": "Aprovar {{name}}",
@@ -3365,7 +3371,19 @@
       "assign": "Atribuir",
       "assignTitle": "Atribuir \"{{name}}\" a um lançamento",
       "assigned": "Arquivo anexado.",
-      "assignError": "Não foi possível anexar o arquivo."
+      "assignError": "Não foi possível anexar o arquivo.",
+      "readWithAi": "Ler com IA",
+      "read": "Recibo lido: \"{{name}}\" está na Caixa de entrada.",
+      "readError": "Não foi possível ler o recibo."
+    },
+    "settings": {
+      "title": "Configurações de Finanças",
+      "intro": "Como o Finanças trata o que chega até ele.",
+      "groupReceipts": "Recibos",
+      "readReceiptsLabel": "Ler recibos com IA",
+      "readReceiptsDesc": "Fotos e PDFs de recibo que chegam na fila (pelo Telegram ou enviados aqui) viram uma despesa pendente na Caixa de entrada. A imagem ou o PDF é enviado ao seu provedor de IA (Gemini), com a chave configurada no",
+      "assistantLink": "Assistente.",
+      "saveError": "Não foi possível salvar a configuração."
     }
   },
   "notes": {
