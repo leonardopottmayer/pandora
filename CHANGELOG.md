@@ -1,3 +1,29 @@
+## [1.22.0](https://github.com/leonardopottmayer/pandora/compare/v1.21.0...v1.22.0) (2026-12-16)
+
+### Features
+
+* **files:** library core (L1) ([7724a8d](https://github.com/leonardopottmayer/pandora/commit/7724a8d088dd14aea9ce4adc13cbb7bd6aead4bb))
+* **files:** one-time upload links so agents can send files to the library ([3eaec59](https://github.com/leonardopottmayer/pandora/commit/3eaec59e5b5c2bae2bca4062466b9b47dd36a4e8))
+* **library:** move Finances, Projects and Whiteboards files into the library (L3) ([27821af](https://github.com/leonardopottmayer/pandora/commit/27821af5277c0754d83b4d2beac5a1b196a0f0fb))
+* **notes:** notes media moves into the library (L2) ([bbc377f](https://github.com/leonardopottmayer/pandora/commit/bbc377f79b29b7103c95d81866dc1b2c98344e08))
+
+## [1.21.0](https://github.com/leonardopottmayer/pandora/compare/v1.20.0...v1.21.0) (2026-12-15)
+
+### Features
+
+* **identity:** passkeys ([#149](https://github.com/leonardopottmayer/pandora/issues/149)) ([25a631e](https://github.com/leonardopottmayer/pandora/commit/25a631ebc3be44eabd382b6b3bd5594a3cb48911))
+
+## [1.20.0](https://github.com/leonardopottmayer/pandora/compare/v1.19.0...v1.20.0) (2026-12-15)
+
+### Features
+
+* **study:** backend for the Study module (E1) ([ec118dc](https://github.com/leonardopottmayer/pandora/commit/ec118dc8f24268350b6735c09bddfd772c48d408))
+* **study:** E2 - AI card generation from Notes pages, drafts, changed pages ([96c74f6](https://github.com/leonardopottmayer/pandora/commit/96c74f615faf1f86e8a5b9c62119286c4f823853))
+* **study:** E3 - AI grading of typed answers, source excerpt on again ([ccc41de](https://github.com/leonardopottmayer/pandora/commit/ccc41de67b606a4b3c8b9777c21003ba5f3dcbad))
+* **study:** E4 - daily reminder through Channels, settings screen ([a4dd545](https://github.com/leonardopottmayer/pandora/commit/a4dd5454b3f7871a04fb535e41244c06d1ba7d2a))
+* **study:** E5 - topic tree with mastery, AI-suggested next topics, starter page ([343bee4](https://github.com/leonardopottmayer/pandora/commit/343bee42524ccbc479c4dba70792ab651e5fe9b2))
+* **study:** Study screens, docs and fixes from the browser check (E1) ([acaa86d](https://github.com/leonardopottmayer/pandora/commit/acaa86d66489ae3b197b2ff24df1957ce0fc5cf1))
+
 ## [1.19.0](https://github.com/leonardopottmayer/pandora/compare/v1.18.2...v1.19.0) (2026-12-13)
 
 ### Features
