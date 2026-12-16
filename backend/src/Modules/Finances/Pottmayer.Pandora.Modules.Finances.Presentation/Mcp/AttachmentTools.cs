@@ -5,6 +5,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.AssignAttachment;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.CloseStatement;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.AttachLibraryFile;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAttachment;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReadReceipt;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RunImportParsing;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetAttachments;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetInvestmentsSummary;
@@ -30,6 +31,12 @@ public sealed class AttachmentTools(ISender sender, IUserContextAccessor<UserDat
     public async Task<IReadOnlyList<AttachmentDto>> ListAsync(
         Guid? transactionId = null, Guid? pendingTransactionId = null, Guid? cardStatementId = null, bool queued = false, CancellationToken ct = default) =>
         (await sender.Send(new GetAttachmentsQuery(new GetAttachmentsInput(UserId, transactionId, pendingTransactionId, cardStatementId, queued)), ct)).Unwrap();
+
+    [McpServerTool(Name = "finances_read_receipt", OpenWorld = true, UseStructuredContent = true)]
+    [Description("Reads a queued receipt or invoice (image or PDF) with the user's AI provider and turns it into an expense in the inbox, with the file attached. Sends the file to that provider.")]
+    [RequiresPermission(FinancesPermissions.Pending.Create)]
+    public async Task<PendingTransactionDto> ReadReceiptAsync(Guid id, CancellationToken ct = default) =>
+        (await sender.Send(new ReadReceiptCommand(new ReadReceiptInput(UserId, id)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_assign_attachment", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Attaches a file to a transaction, a pending transaction or a statement (one of them).")]

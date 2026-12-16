@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Services;
+using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
 
 namespace Pottmayer.Pandora.Modules.Finances.Infrastructure.Import;
 
@@ -11,7 +12,8 @@ namespace Pottmayer.Pandora.Modules.Finances.Infrastructure.Import;
 /// Three-level dedup:
 ///   1. Certain  — same FITID (external_id) or same content hash already imported for this
 ///                 user+destination; generates a suggestion linked to the existing entity.
-///   2. Suspected — different hash but ±2-day date + same amount against existing transactions;
+///   2. Suspected — different hash but ±2-day date + same amount against existing transactions, or
+///                  against a typed or receipt suggestion still in the inbox (same target, or none yet);
 ///                  generates a flagged suggestion.
 ///   3. New      — no match; normal suggestion.
 /// Repositories are passed in by the caller so this detector shares the active UoW.
@@ -53,6 +55,10 @@ internal sealed class DuplicateDetector : IDuplicateDetector
         var fuzzyEnd = DateOnly.FromDayNumber(Math.Min(DateOnly.MaxValue.DayNumber, maxDate.DayNumber + FuzzyDayWindow));
         var recentTransactions = await LoadTransactionsInRangeAsync(
             userId, accountId, cardId, fuzzyWindow, fuzzyEnd, transactionRepo, ct);
+        var openManual = (await pendingRepo.QueryAsync(userId, new PendingTransactionFilter(
+                Source: EntryOrigin.Manual.Value, From: fuzzyWindow, To: fuzzyEnd, Take: 1000), ct))
+            .Where(p => (p.AccountId is null && p.CardId is null) || (p.AccountId == accountId && p.CardId == cardId))
+            .ToList();
 
         for (int i = 0; i < rows.Count; i++)
         {
@@ -81,6 +87,16 @@ internal sealed class DuplicateDetector : IDuplicateDetector
             {
                 results[i] = new DedupResult(i, key ?? BuildFallbackKey(row, accountId ?? cardId!.Value),
                     "suspected", fuzzyMatch, null);
+                continue;
+            }
+
+            var pendingMatch = openManual.FirstOrDefault(p => p.Amount is { } amount
+                && Math.Abs(amount - row.Amount) <= 0.01m
+                && Math.Abs(p.OccurredOn.DayNumber - row.OccurredOn.DayNumber) <= FuzzyDayWindow);
+            if (pendingMatch is not null)
+            {
+                results[i] = new DedupResult(i, key ?? BuildFallbackKey(row, accountId ?? cardId!.Value),
+                    "suspected", null, pendingMatch.Id);
                 continue;
             }
 

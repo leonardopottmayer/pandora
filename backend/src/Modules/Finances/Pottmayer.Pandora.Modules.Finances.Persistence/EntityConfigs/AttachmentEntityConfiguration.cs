@@ -28,6 +28,11 @@ internal sealed class AttachmentEntityConfiguration : IEntityTypeConfiguration<A
         builder.Property(a => a.Note).HasColumnName("note").HasMaxLength(500);
         builder.Property(a => a.CreatedAt).HasColumnName("created_at").IsRequired();
 
+        // Declared so EF inserts a new transaction or suggestion before the attachment that points at it
+        // (approving moves the attachment onto the transaction created in the same unit of work).
+        builder.HasOne<Transaction>().WithMany().HasForeignKey(a => a.TransactionId).HasConstraintName("fk_fin017_transaction_id");
+        builder.HasOne<PendingTransaction>().WithMany().HasForeignKey(a => a.PendingTransactionId).HasConstraintName("fk_fin017_pending_transaction_id");
+
         builder.HasIndex(a => a.TransactionId).HasDatabaseName("ix_fin017_transaction_id");
         builder.HasIndex(a => a.PendingTransactionId).HasDatabaseName("ix_fin017_pending_transaction_id");
         builder.HasIndex(a => a.CardStatementId).HasDatabaseName("ix_fin017_card_statement_id");

@@ -80,6 +80,9 @@ public sealed class Attachment : AggregateRoot<Guid>
     public static int OwnerCount(Guid? transactionId, Guid? pendingTransactionId, Guid? cardStatementId) =>
         (transactionId.HasValue ? 1 : 0) + (pendingTransactionId.HasValue ? 1 : 0) + (cardStatementId.HasValue ? 1 : 0);
 
+    /// <summary>Puts the file of a rejected suggestion back in the queue, to be filed elsewhere.</summary>
+    public void ReturnToQueue() => PendingTransactionId = null;
+
     /// <summary>Hands the file from the suggestion over to the transaction it became.</summary>
     public void MoveToTransaction(Guid transactionId)
     {

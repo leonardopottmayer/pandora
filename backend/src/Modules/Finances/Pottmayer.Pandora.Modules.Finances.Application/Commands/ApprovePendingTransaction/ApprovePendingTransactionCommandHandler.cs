@@ -37,6 +37,8 @@ public sealed class ApprovePendingTransactionCommandHandler(
             if (pending is null) return Result<Transaction>.Failure([PendingTransactionErrors.NotFound]);
             if (!pending.IsPending) return Result<Transaction>.Failure([PendingTransactionErrors.AlreadyDecided]);
             if (pending.Amount is null) return Result<Transaction>.Failure([PendingTransactionErrors.MissingAmount]);
+            if (pending.AccountId is null && pending.CardId is null)
+                return Result<Transaction>.Failure([PendingTransactionErrors.TargetRequired]);
 
             var kind = TransactionKind.FromValue(pending.Kind);
             Transaction tx;

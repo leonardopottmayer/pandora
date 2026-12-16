@@ -31,7 +31,9 @@ public sealed record PendingTransactionDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt,
     // Filled by the list query; zero elsewhere.
-    int AttachmentCount = 0)
+    int AttachmentCount = 0,
+    // The suggestion this one may repeat (e.g. a receipt read by AI and the same line imported later).
+    Guid? DuplicateOfPendingId = null)
 {
     public static PendingTransactionDto From(PendingTransaction p) => new(
         p.Id,
@@ -59,5 +61,6 @@ public sealed record PendingTransactionDto(
         p.DedupStatus?.Value,
         p.DuplicateOfTransactionId,
         p.CreatedAt,
-        p.UpdatedAt);
+        p.UpdatedAt,
+        DuplicateOfPendingId: p.DuplicateOfPendingId);
 }

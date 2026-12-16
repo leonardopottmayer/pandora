@@ -333,10 +333,10 @@ public sealed class InboundMessageReceivedHandlerTests
         public string Name => "Finances";
         public IReadOnlyList<string> Keywords { get; } = ["comprovante", "boleto", "financeiro", "financas"];
 
-        public Task<bool> EnqueueAsync(SharedFile file, CancellationToken ct = default)
+        public Task<EnqueueResult> EnqueueAsync(SharedFile file, CancellationToken ct = default)
         {
             Received.Add(file);
-            return Task.FromResult(true);
+            return Task.FromResult(new EnqueueResult(true));
         }
     }
 

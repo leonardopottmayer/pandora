@@ -9,6 +9,17 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Services;
 /// </summary>
 internal static class PendingAttachments
 {
+    /// <summary>A rejected suggestion's files go back to the queue instead of staying on it.</summary>
+    public static async Task ReturnToQueueAsync(
+        IAttachmentRepository attachments, Guid userId, Guid pendingTransactionId, CancellationToken ct)
+    {
+        foreach (var attachment in await attachments.GetByOwnerAsync(userId, null, pendingTransactionId, null, ct))
+        {
+            attachment.ReturnToQueue();
+            await attachments.UpdateAsync(attachment, ct);
+        }
+    }
+
     public static async Task MoveToTransactionAsync(
         IAttachmentRepository attachments, Guid userId, Guid pendingTransactionId, Guid transactionId, CancellationToken ct)
     {

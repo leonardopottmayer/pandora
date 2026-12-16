@@ -31,6 +31,14 @@ public static class PendingTransactionErrors
     public static Error SingleTargetRequired =>
         Error.Validation("PendingTransactions.SingleTargetRequired", "Choose exactly one account or card.");
 
+    /// <summary>A suggestion with no account or card (e.g. a receipt read by AI) cannot be approved yet.</summary>
+    public static Error TargetRequired =>
+        Error.Validation("PendingTransactions.TargetRequired", "Choose the account or card before approving.");
+
+    /// <summary>Only a typed or receipt suggestion may change its account or card; imports and recurrences keep theirs.</summary>
+    public static Error TargetFixed =>
+        Error.Validation("PendingTransactions.TargetFixed", "This suggestion's account or card cannot be changed.");
+
     public static Error InvalidAmount =>
         Error.Validation("PendingTransactions.InvalidAmount", "The amount must be positive.");
 
