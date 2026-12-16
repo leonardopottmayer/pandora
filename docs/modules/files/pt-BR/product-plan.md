@@ -523,7 +523,8 @@ arquivos registra um `ILibraryUsageSource` que responde onde os arquivos dados s
 preenchido), `fil008_library_file` (`folder_id`, `name`, `original_file_name`, `extension`,
 `content_type`, `category`, `size_bytes`, `fingerprint`, `width`, `height`, `storage_backend`,
 `storage_key`), `fil009_library_rendition` (`purpose` = `thumbnail`), `fil010_tag` (nome único por
-usuário, sem diferenciar maiúsculas), `fil011_library_file_tag`, `fil012_file_blob` (os bytes).
+usuário, sem diferenciar maiúsculas), `fil011_library_file_tag`, `fil012_file_blob` (os bytes), `fil013_upload_link` (links de upload de uso
+único: `folder_id`, o SHA-256 do token em `token_hash`, `expires_at`, `used_at`).
 
 **API** (`/api/v{version}/files/library`, recurso de permissão `files.library`):
 
@@ -533,12 +534,18 @@ usuário, sem diferenciar maiúsculas), `fil011_library_file_tag`, `fil012_file_
 | POST · PUT · DELETE | `/folders[/{id}]` | criar / renomear ou mover / excluir (o conteúdo sobe um nível) |
 | GET | `/` | arquivos: `folderId`, `root`, `q`, `category`, `tagIds` (todas), `unused`, `skip`, `take`; mais novos primeiro |
 | POST | `/` | upload (multipart `file`, `folderId`) |
+| POST | `/uploads/{token}` | upload por um link de uso único (multipart `file`), **sem login**: o token é a autorização; 404 depois de usado, vencido (15 min) ou desconhecido |
 | GET · PUT · DELETE | `/{id}` | detalhe com usos / renomear, mover, definir tags / excluir (409 enquanto em uso) |
 | GET | `/{id}/content` · `/{id}/thumbnail` | os bytes (`download=true` para salvar) / a imagem pequena |
 | GET · POST · PUT · DELETE | `/tags[/{id}]` | as tags do usuário |
 
 **MCP:** as tools `files_*` cobrem a biblioteca (listar, ver, alterar e excluir arquivos; pastas;
-tags). O upload passa pelo endpoint REST.
+tags). Um argumento de tool não carrega arquivo sem o modelo escrever os bytes, então
+`files_create_upload_link` (`folderId` opcional) devolve uma URL de uso único, válida por 15 minutos, que
+recebe um `POST` com o arquivo (`curl -F "file=@recibo.pdf" <url>`); a resposta é o novo arquivo da
+biblioteca, que as tools de anexar dos módulos (`finances_attach_library_file`,
+`projects_attach_library_file`, `whiteboards_add_library_image`) usam em seguida. Precisa de shell do
+lado do agente (Claude Code, não o claude.ai).
 
 **Web:** *Arquivos → Biblioteca*, primeira do menu: árvore de pastas, grade com miniaturas, filtros e
 um painel lateral para renomear, mover, marcar, baixar, ver usos e excluir.
