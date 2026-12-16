@@ -21,6 +21,9 @@ public sealed class PositionRepository(IDataContextAccessor accessor)
         return await query.OrderBy(p => p.CreatedAt).ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Guid>> ListUserIdsWithOpenAsync(CancellationToken ct = default)
+        => await Queryable().Where(p => p.Status == PositionStatus.Open).Select(p => p.UserId).Distinct().ToListAsync(ct);
+
     public Task<Position?> FindOpenUnitAsync(Guid accountId, Guid assetId, CancellationToken ct = default)
         => Queryable().FirstOrDefaultAsync(p =>
             p.AccountId == accountId && p.AssetId == assetId

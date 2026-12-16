@@ -6,7 +6,8 @@ using Pottmayer.Tars.Data.Abstractions.DataContext;
 namespace Pottmayer.Pandora.Modules.Finances.Application.Services;
 
 /// <summary>What a class id names, whichever table it lives in.</summary>
-internal sealed record AssetClassInfo(AssetClassRef Ref, AssetBehavior Behavior, bool IsArchived);
+/// <param name="Code">A system class's code (<c>stock</c>, <c>crypto</c>…); null for the user's own.</param>
+internal sealed record AssetClassInfo(AssetClassRef Ref, AssetBehavior Behavior, bool IsArchived, string? Code = null);
 
 /// <summary>
 /// The API speaks of one asset class id; the classes live in two tables, like the categories: the
@@ -17,7 +18,7 @@ internal static class AssetClassLookup
     public static async Task<AssetClassInfo?> FindAsync(IDataContext ctx, Guid id, Guid userId, CancellationToken ct)
     {
         if (await ctx.AcquireRepository<ISystemAssetClassRepository>().FindAsync(id, ct) is { } system)
-            return new(new AssetClassRef(system.Id, IsSystem: true), system.Behavior, IsArchived: false);
+            return new(new AssetClassRef(system.Id, IsSystem: true), system.Behavior, IsArchived: false, system.Code);
 
         var own = await ctx.AcquireRepository<IUserAssetClassRepository>().FindByIdForUserAsync(id, userId, ct);
         return own is null ? null : new(new AssetClassRef(own.Id, IsSystem: false), own.Behavior, own.IsArchived);

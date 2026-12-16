@@ -4,9 +4,14 @@ public sealed record CreateAssetClassRequest(string Name, string Behavior);
 
 public sealed record RenameAssetClassRequest(string Name);
 
-public sealed record CreateAssetRequest(Guid AssetClassId, string Name, string? Code, string? Isin, string? Issuer, string Currency);
+/// <param name="QuoteSource"><c>brapi</c>, <c>coingecko</c>, <c>ptax</c> or <c>none</c>; null takes the class default.</param>
+public sealed record CreateAssetRequest(
+    Guid AssetClassId, string Name, string? Code, string? Isin, string? Issuer, string Currency,
+    string? QuoteSource = null, string? QuoteSymbol = null);
 
-public sealed record UpdateAssetRequest(string Name, string? Code, string? Isin, string? Issuer, Guid? AssetClassId = null);
+/// <param name="QuoteSource"><c>brapi</c>, <c>coingecko</c>, <c>ptax</c> or <c>none</c>; null keeps it.</param>
+public sealed record UpdateAssetRequest(
+    string Name, string? Code, string? Isin, string? Issuer, Guid? AssetClassId = null, string? QuoteSource = null, string? QuoteSymbol = null);
 
 /// <summary>A new position and its first movement (<c>opening</c> or <c>buy</c>).</summary>
 public sealed record CreatePositionRequest(

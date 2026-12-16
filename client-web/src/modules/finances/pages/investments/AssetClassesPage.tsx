@@ -130,6 +130,7 @@ export function AssetClassesPage() {
       assetClass ? assetClassLabel(assetClass, t) : null,
       a.code,
       a.currency,
+      a.quoteSource && t('finances.investments.quotedBy', { source: t(`finances.investments.quoteSources.${a.quoteSource}`), symbol: a.quoteSymbol }),
       count ? t('finances.investments.openPositionsCount', { count }) : t('finances.investments.noOpenPositions'),
     ].filter(Boolean)
     return (

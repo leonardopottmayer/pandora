@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.RefreshQuotes;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetInvestmentsSummary;
 using Pottmayer.Pandora.Modules.Finances.Presentation.Requests;
@@ -28,4 +29,10 @@ public sealed class InvestmentsController(
     [ProducesEnvelope<InvestmentsSummaryDto>]
     public async Task<IActionResult> SummaryAsync(CancellationToken ct)
         => (await sender.Send(new GetInvestmentsSummaryQuery(new GetInvestmentsSummaryInput(UserId)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>Fetches the user's quotes and index rates now and writes their positions' values; once per 15 minutes.</summary>
+    [HttpPost("refresh-quotes")]
+    [ProducesEnvelope<int>]
+    public async Task<IActionResult> RefreshQuotesAsync(CancellationToken ct)
+        => (await sender.Send(new RefreshQuotesCommand(new RefreshQuotesInput(UserId)), ct)).ToActionResult(errorMapper);
 }

@@ -3006,6 +3006,33 @@
       "valueOn": "valor de {{date}}",
       "valueStale": "desatualizado · {{date}}",
       "noValue": "sem valor informado",
+      "valueOrigin": {
+        "manual": "informado",
+        "import": "importado",
+        "quote": "cotação",
+        "curve": "curva · bruto"
+      },
+      "refreshQuotes": "Atualizar cotações",
+      "refreshQuotesHint": "Busca agora os preços e as taxas (CDI, Selic) das suas posições. Isso também roda sozinho todo dia às 19h; dá para pedir uma vez a cada 15 minutos.",
+      "quotesRefreshed_one": "{{count}} valor atualizado.",
+      "quotesRefreshed_other": "{{count}} valores atualizados.",
+      "quotesRefreshError": "Não foi possível atualizar as cotações.",
+      "quote": "Cotação",
+      "quoteHint": "Valor informado por você na mesma data sempre vale mais que a cotação.",
+      "quoteDefault": "Padrão da classe",
+      "quoteNone": "Não cotar (informo o valor)",
+      "quoteSources": {
+        "brapi": "B3 (brapi)",
+        "coingecko": "Cripto (CoinGecko)",
+        "ptax": "Moeda (PTAX do Banco Central)"
+      },
+      "quoteSymbol": "Símbolo na fonte",
+      "quoteSymbolHint": {
+        "brapi": "O ticker na B3, como PETR4.",
+        "coingecko": "O id da moeda no CoinGecko, como bitcoin.",
+        "ptax": "O código da moeda, como USD."
+      },
+      "quotedBy": "cotado por {{source}}: {{symbol}}",
       "position": "Posição",
       "account": "Conta",
       "asset": "Ativo",
@@ -3156,6 +3183,7 @@
         "value": "Informe o valor.",
         "assetClass": "Escolha a classe.",
         "assetName": "Informe o nome.",
+        "quoteSymbol": "Informe o símbolo.",
         "className": "Informe o nome."
       }
     },

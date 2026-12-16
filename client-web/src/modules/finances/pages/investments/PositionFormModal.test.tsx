@@ -20,8 +20,8 @@ const classes: AssetClassDto[] = [
   { id: 'c-cdb', code: 'cdb', name: 'CDB', behavior: 'application', isSystem: true, archivedAt: null },
 ]
 const assets: AssetDto[] = [
-  { id: 's1', assetClassId: 'c-stock', name: 'Itaúsa', code: 'ITSA4', isin: null, issuer: null, currency: 'BRL', archivedAt: null },
-  { id: 's2', assetClassId: 'c-cdb', name: 'CDB Inter', code: null, isin: null, issuer: null, currency: 'BRL', archivedAt: null },
+  { id: 's1', assetClassId: 'c-stock', name: 'Itaúsa', code: 'ITSA4', isin: null, issuer: null, currency: 'BRL', archivedAt: null, quoteSource: 'brapi', quoteSymbol: 'ITSA4' },
+  { id: 's2', assetClassId: 'c-cdb', name: 'CDB Inter', code: null, isin: null, issuer: null, currency: 'BRL', archivedAt: null, quoteSource: null, quoteSymbol: null },
 ]
 
 function lookups() {

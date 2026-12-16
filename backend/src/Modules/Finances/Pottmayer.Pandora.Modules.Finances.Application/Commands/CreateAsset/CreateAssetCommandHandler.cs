@@ -23,6 +23,7 @@ public sealed class CreateAssetCommandHandler(IUnitOfWorkFactory factory, TimePr
         var input = request.Input;
         if (string.IsNullOrWhiteSpace(input.Name)) return Fail(AssetErrors.InvalidName);
         if (!CurrencyCode.TryCreate(input.Currency, out var currency)) return Fail(AccountErrors.InvalidCurrency(input.Currency));
+        if (!AssetQuoteChoice.TryParse(input.QuoteSource, input.QuoteSymbol, out var quoteSource)) return Fail(AssetErrors.InvalidQuote);
 
         var result = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
         {
@@ -37,9 +38,20 @@ public sealed class CreateAssetCommandHandler(IUnitOfWorkFactory factory, TimePr
                 return Result<Asset>.Failure([AssetErrors.CodeAlreadyExists]);
 
             var asset = Asset.Create(input.UserId, assetClass.Ref, input.Name, input.Code, input.Isin, input.Issuer, currency!, timeProvider);
+            if (input.QuoteSource is null)
+            {
+                var (source, symbol) = Asset.DefaultQuote(assetClass.Code, input.Code, input.Name, currency!);
+                asset.SetQuote(source, symbol);
+            }
+            else
+                asset.SetQuote(quoteSource, input.QuoteSymbol);
             await assets.AddAsync(asset, token);
             await ctx.RecordAsync(input.UserId, input.UserId, AssetEvents.EntityType, asset.Id, AssetEvents.Created, timeProvider.GetUtcNow(),
-                new { name = asset.Name, code = asset.Code, assetClassId = asset.AssetClassId, currency = asset.Currency.Value }, ct: token);
+                new
+                {
+                    name = asset.Name, code = asset.Code, assetClassId = asset.AssetClassId, currency = asset.Currency.Value,
+                    quoteSource = asset.QuoteSource?.Value, quoteSymbol = asset.QuoteSymbol
+                }, ct: token);
             return Result<Asset>.Success(asset);
         }, cancellationToken: ct);
 

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Services;
 using Pottmayer.Pandora.Modules.Finances.Infrastructure.Import;
 using Pottmayer.Pandora.Modules.Finances.Infrastructure.Jobs;
+using Pottmayer.Pandora.Modules.Finances.Infrastructure.MarketData;
 
 namespace Pottmayer.Pandora.Modules.Finances.Infrastructure.DI;
 
@@ -18,6 +19,13 @@ public static class InfrastructureDI
         builder.Services.AddHostedService<StatementLifecycleBackgroundService>();
         builder.Services.AddHostedService<RecurrenceGenerationBackgroundService>();
         builder.Services.AddHostedService<ImportParsingBackgroundService>();
+        builder.Services.AddHostedService<MarketQuotesBackgroundService>();
+
+        builder.Services.Configure<MarketPricesOptions>(builder.Configuration.GetSection(MarketPricesOptions.SectionName));
+        builder.Services.AddHttpClient<IMarketPriceSource, BrapiPriceSource>();
+        builder.Services.AddHttpClient<IMarketPriceSource, CoinGeckoPriceSource>();
+        builder.Services.AddHttpClient<IMarketPriceSource, PtaxPriceSource>();
+        builder.Services.AddHttpClient<IMarketPriceSource, SgsIndexSource>();
 
         builder.Services.AddSingleton<ILayoutDetector, LayoutDetector>();
         builder.Services.AddSingleton<IImportLayoutResolver, ImportLayoutResolver>();

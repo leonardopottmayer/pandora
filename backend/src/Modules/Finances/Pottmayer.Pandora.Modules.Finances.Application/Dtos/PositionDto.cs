@@ -28,7 +28,9 @@ public sealed record PositionDto(
     decimal CostBasis,
     decimal CurrentValue,
     DateOnly? ValuedOn,
-    DateTimeOffset? ClosedAt)
+    DateTimeOffset? ClosedAt,
+    // Where the latest value came from: manual, import, quote or curve (the curve's is gross of taxes).
+    string? ValuationSource = null)
 {
     /// <param name="currentValue">From <see cref="Position.CurrentValue"/>: the anchor moved by later movements.</param>
     public static PositionDto From(Position p, Asset asset, PositionValuation? latest, decimal currentValue) =>
@@ -36,7 +38,7 @@ public sealed record PositionDto(
             asset.Currency.Value, p.Quantity, p.AverageCost, p.InvestedAmount, p.AppliedOn, p.Index?.Value, p.IndexPercent,
             p.SpreadRate, p.MaturityOn, p.CostBasis,
             currentValue,
-            latest?.ValuedOn, p.ClosedAt);
+            latest?.ValuedOn, p.ClosedAt, latest?.Source.Value);
 }
 
 public sealed record PositionMovementDto(

@@ -45,7 +45,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | GET / POST | `/asset-classes` | List (system + own) / create |
 | PUT | `/asset-classes/{id}` | Rename (own only) |
 | POST | `/asset-classes/{id}/archive` · `/unarchive` | Own only |
-| GET / POST | `/assets` | List (`search`, `classId`) / create |
+| GET / POST | `/assets` | List (`search`, `classId`) / create; `quoteSource` (`brapi`, `coingecko`, `ptax`, `none`) + `quoteSymbol`, omitted = the class default |
 | PUT | `/assets/{id}` | Edit (class and currency fixed) |
 | POST | `/assets/{id}/archive` · `/unarchive` | Archived: no new positions |
 | GET | `/positions` | List (`accountId`, `classId`, `includeClosed`) with current value |
@@ -56,6 +56,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | POST | `/positions/{id}/valuations` | Report a value at a date (same date replaces) |
 | POST | `/positions/valuations` | Report many values on one date |
 | GET | `/investments/summary` | Totals per currency, by class, by account; next maturities |
+| POST | `/investments/refresh-quotes` | Fetch quotes and CDI/Selic now and write the generated values; once per 15 minutes per user (MCP `finances_refresh_quotes`) |
 
 ## Statements — `/statements`
 

@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.CreatePosition;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAsset;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.DeleteAssetClass;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReportPositionValues;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.RefreshQuotes;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.RunImportParsing;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetAssetArchived;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetAssetClassArchived;
@@ -85,19 +86,24 @@ public sealed class InvestmentTools(ISender sender, IUserContextAccessor<UserDat
         (await sender.Send(new GetAssetsQuery(new GetAssetsInput(UserId, classId, search)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_create_asset", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Creates an asset in a class.")]
+    [Description("Creates an asset in a class. Without quoteSource it is quoted by its class default (B3 tickers via brapi, coins via CoinGecko, a currency held in BRL via the PTAX).")]
     [RequiresPermission(FinancesPermissions.Investments.Create)]
     public async Task<AssetDto> CreateAssetAsync(
         Guid assetClassId, string name, [Description("ISO 4217 code.")] string currency, [Description("The ticker (PETR4).")] string? code = null,
-        string? isin = null, string? issuer = null, CancellationToken ct = default) =>
-        (await sender.Send(new CreateAssetCommand(new CreateAssetInput(UserId, assetClassId, name, code, isin, issuer, currency)), ct)).Unwrap();
+        string? isin = null, string? issuer = null,
+        [Description("brapi, coingecko, ptax, or none to report values by hand.")] string? quoteSource = null,
+        [Description("The symbol at the source: a B3 ticker, a CoinGecko id (bitcoin), a currency code (USD).")] string? quoteSymbol = null,
+        CancellationToken ct = default) =>
+        (await sender.Send(new CreateAssetCommand(new CreateAssetInput(
+            UserId, assetClassId, name, code, isin, issuer, currency, quoteSource, quoteSymbol)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_update_asset", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Replaces an asset's name, code, ISIN and issuer; assetClassId moves it to another class.")]
+    [Description("Replaces an asset's name, code, ISIN and issuer; assetClassId moves it to another class; quoteSource changes its quote (none turns it off; omitted keeps it).")]
     [RequiresPermission(FinancesPermissions.Investments.Update)]
     public async Task<AssetDto> UpdateAssetAsync(
-        Guid id, string name, string? code = null, string? isin = null, string? issuer = null, Guid? assetClassId = null, CancellationToken ct = default) =>
-        (await sender.Send(new UpdateAssetCommand(new UpdateAssetInput(UserId, id, name, code, isin, issuer, assetClassId)), ct)).Unwrap();
+        Guid id, string name, string? code = null, string? isin = null, string? issuer = null, Guid? assetClassId = null,
+        [Description("brapi, coingecko, ptax or none.")] string? quoteSource = null, string? quoteSymbol = null, CancellationToken ct = default) =>
+        (await sender.Send(new UpdateAssetCommand(new UpdateAssetInput(UserId, id, name, code, isin, issuer, assetClassId, quoteSource, quoteSymbol)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_archive_asset", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Archives an asset.")]
@@ -166,4 +172,10 @@ public sealed class InvestmentTools(ISender sender, IUserContextAccessor<UserDat
     [RequiresPermission(FinancesPermissions.Investments.Update)]
     public async Task<IReadOnlyList<PositionValuationDto>> ReportValuesAsync(DateOnly valuedOn, IReadOnlyList<PositionValueItem> items, CancellationToken ct = default) =>
         (await sender.Send(new ReportPositionValuesCommand(new ReportPositionValuesInput(UserId, valuedOn, items)), ct)).Unwrap();
+
+    [McpServerTool(Name = "finances_refresh_quotes", Idempotent = true, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Fetches the user's market prices and CDI/Selic rates now and updates quoted and curve-valued positions; returns how many values were written. Once per 15 minutes.")]
+    [RequiresPermission(FinancesPermissions.Investments.Update)]
+    public async Task<int> RefreshQuotesAsync(CancellationToken ct = default) =>
+        (await sender.Send(new RefreshQuotesCommand(new RefreshQuotesInput(UserId)), ct)).Unwrap();
 }

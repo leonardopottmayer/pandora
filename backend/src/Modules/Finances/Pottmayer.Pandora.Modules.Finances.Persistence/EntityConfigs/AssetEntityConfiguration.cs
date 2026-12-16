@@ -24,6 +24,9 @@ internal sealed class AssetEntityConfiguration : IEntityTypeConfiguration<Asset>
         builder.Property(x => x.Issuer).HasColumnName("issuer").HasMaxLength(100);
         builder.Property(x => x.Currency).HasColumnName("currency")
             .HasConversion(c => c.Value, v => CurrencyCode.Create(v)).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.QuoteSource).HasColumnName("quote_source")
+            .HasConversion(s => s!.Value, v => MarketSource.FromValue(v)).HasMaxLength(20);
+        builder.Property(x => x.QuoteSymbol).HasColumnName("quote_symbol").HasMaxLength(40);
         builder.Property(x => x.ArchivedAt).HasColumnName("archived_at");
 
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();

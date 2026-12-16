@@ -82,8 +82,46 @@ public sealed class Position : AggregateRoot<Guid>, IAuditable
         return Move(anchor.Value, ordered.Take(done).Where(m => m.OccurredOn > anchor.ValuedOn));
     }
 
+    /// <summary>
+    /// What a fixed-income application indexed to the CDI, the Selic or a fixed rate is worth at the end of
+    /// <paramref name="until"/> by its curve (gross, before taxes), or null when the curve does not apply: a unit
+    /// position, another index, or no reported value to start from.
+    /// The curve starts from the latest reported value (manual or imported, never a generated one), then each
+    /// business day d from it multiplies by d's factor: 1 + CDI(d) × percent, or (1 + rate)^(1/252) for a fixed
+    /// rate. The business days are the dates in <paramref name="rates"/> (the CDI or Selic series), so there is no
+    /// holiday calendar. Contributions and redemptions after the start move the value on their day, before it
+    /// earns that day. It stops at the maturity.
+    /// </summary>
+    /// <param name="rates">The CDI series for <c>cdi</c> and <c>pre</c>, the Selic series for <c>selic</c>.</param>
+    public decimal? CurveValueAt(
+        DateOnly until, IEnumerable<PositionValuation> valuations, IEnumerable<PositionMovement> movements, IReadOnlyList<IndexRate> rates)
+    {
+        if (!IsOpen || IsUnit || Index is null) return null;
+        if (Index != FixedIncomeIndex.Cdi && Index != FixedIncomeIndex.Selic && Index != FixedIncomeIndex.Pre) return null;
+        if (Index == FixedIncomeIndex.Pre && SpreadRate is null) return null;
+
+        var end = MaturityOn is { } maturity && maturity < until ? maturity : until;
+        var anchor = valuations.Where(v => !v.Source.IsGenerated && v.ValuedOn <= end).MaxBy(v => v.ValuedOn);
+        if (anchor is null) return null;
+
+        var percent = (IndexPercent ?? 100m) / 100m;
+        var preFactor = Index == FixedIncomeIndex.Pre ? (decimal)Math.Pow(1d + (double)SpreadRate!.Value / 100d, 1d / 252d) : 1m;
+        var pending = new Queue<PositionMovement>(movements
+            .Where(m => m.OccurredOn > anchor.ValuedOn && m.OccurredOn <= end)
+            .OrderBy(m => m.OccurredOn).ThenBy(m => m.CreatedAt).ThenBy(m => m.Id));
+
+        var value = anchor.Value;
+        foreach (var rate in rates.Where(r => r.On >= anchor.ValuedOn && r.On < end).OrderBy(r => r.On))
+        {
+            while (pending.TryPeek(out var m) && m.OccurredOn <= rate.On) value = Move(value, [pending.Dequeue()], round: false);
+            value *= Index == FixedIncomeIndex.Pre ? preFactor : 1m + rate.PercentPerDay / 100m * percent;
+        }
+
+        return Move(value, pending, round: true);
+    }
+
     /// <summary>Moves a reported value by the movements after it, in order.</summary>
-    private static decimal Move(decimal value, IEnumerable<PositionMovement> movements)
+    private static decimal Move(decimal value, IEnumerable<PositionMovement> movements, bool round = true)
     {
         foreach (var m in movements)
         {
@@ -95,7 +133,7 @@ public sealed class Position : AggregateRoot<Guid>, IAuditable
                 value = Math.Max(0m, value - (m.GrossAmount ?? 0m));
         }
 
-        return RoundMoney(value);
+        return round ? RoundMoney(value) : value;
     }
 
     private Position() { }

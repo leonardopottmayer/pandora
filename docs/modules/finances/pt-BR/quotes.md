@@ -2,7 +2,7 @@
 
 [← Voltar ao índice](../README.md) · Relacionados: [Investimentos](investments.md), [Modelo de dados](data-model.md), [Plano de produto](product-plan.md)
 
-> **Status:** especificação, nada construído (2026-11-26). Depende da parte 1, já construída.
+> **Status:** Q1, Q2 e Q3 construídas (2026-12-16); Q4 (IPCA+) não. O que mudou em relação à especificação está em [Como ficou](#como-ficou).
 
 ## Objetivo
 
@@ -80,10 +80,29 @@ Trocar a brapi por outra fonte é escrever uma implementação nova.
 Cada fatia tem testes do cálculo (unitários, com números conferidos contra um extrato real quando houver) e
 de integração com as fontes simuladas. Nenhum teste chama API de verdade.
 
+## Como ficou
+
+O que a construção mudou ou deixou de fora em relação ao texto acima:
+
+- **`CDI + taxa` não foi feito.** A posição não tem esse modo (a taxa só vale para pré, IPCA e outros), então
+  a curva cobre `% do CDI`, Selic e pré. Entra quando o formulário da posição ganhar "CDI + taxa".
+- **Criar a posição não calcula o valor do dia.** O próximo job ou o botão "Atualizar cotações" calcula.
+- **A curva grava na data da última taxa publicada**, não em "hoje": o CDI do dia só sai no dia útil
+  seguinte. O fator de um dia vale da data dele até o dia seguinte.
+- **PTAX só para moeda guardada em reais** (classe moeda com `currency = BRL`). Um ativo em USD com moeda USD
+  não tem o que cotar.
+- **A unicidade da `fin026` inclui a moeda** (`source`, `symbol`, `currency`, `price_on`), porque o mesmo
+  bitcoin pode ser cotado em BRL e em USD.
+- **A cotação e a curva não entram na auditoria**: são geradas, e a origem fica no `source` do valor.
+- O job se chama `MarketQuotesBackgroundService`. As chaves ficam em `Pandora:Finances:MarketPrices`
+  (`BrapiToken`, `CoinGeckoApiKey`), no `appsettings` e nunca no repositório; sem elas, a brapi só responde
+  PETR4, MGLU3, VALE3 e ITUB4.
+- A trava de 15 minutos fica em memória: reiniciar o processo a zera.
+
 ## Perguntas em aberto
 
 - **Token da brapi:** quem cria a conta é você. Eu não crio contas. Sem token, só PETR4, MGLU3, VALE3 e
-  ITUB4 funcionam.
+  ITUB4 funcionam. O código já lê o token de `Pandora:Finances:MarketPrices:BrapiToken`.
 - **Tesouro Direto:** o valor de mercado do Tesouro (marcação a mercado) difere do valor na curva. Esta parte
   usa a curva. O preço de mercado do Tesouro pode virar uma fonte depois, se fizer falta.
 - **Arredondamento da curva:** bancos truncam o fator em 8 ou 16 casas conforme o produto. Começamos

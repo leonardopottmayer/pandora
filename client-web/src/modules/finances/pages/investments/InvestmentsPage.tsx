@@ -2,8 +2,9 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePrivacyToggle } from '../../lib/privacy'
 import { useNavigate } from 'react-router-dom'
-import { Button, Empty, Skeleton, Space, Typography, theme } from 'antd'
-import { PlusOutlined, SyncOutlined } from '@ant-design/icons'
+import { App, Button, Empty, Skeleton, Space, Tooltip, Typography, theme } from 'antd'
+import { CloudDownloadOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons'
+import { toErrorMessage } from '@/lib/api/envelope'
 import { todayIn } from '@/lib/today'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { PageHeading } from '@/components/settings/PageHeading'
@@ -14,7 +15,7 @@ import { StatTile } from '../../components/StatTile'
 import { PositionRow } from '../../components/PositionRow'
 import { PositionDetailDrawer } from '../../components/PositionDetailDrawer'
 import { useAccountNames } from '../../hooks/useAccounts'
-import { useAssetClassMap, useInvestmentsSummary, usePositions } from '../../hooks/useInvestments'
+import { useAssetClassMap, useInvestmentsSummary, usePositions, useRefreshQuotes } from '../../hooks/useInvestments'
 import { ChartBand } from '../../components/charts/ChartBand'
 import { AllocationCard } from '../../components/charts/AllocationCard'
 import { InvestmentFlowsCard } from '../../components/charts/InvestmentFlowsCard'
@@ -30,6 +31,8 @@ export function InvestmentsPage() {
   const { timeZone } = usePreferences()
   const { token } = theme.useToken()
   const navigate = useNavigate()
+  const { message } = App.useApp()
+  const refresh = useRefreshQuotes()
   const [creating, setCreating] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -39,6 +42,15 @@ export function InvestmentsPage() {
   const classes = useAssetClassMap()
   const accountNames = useAccountNames()
   const today = todayIn(timeZone)
+
+  async function refreshQuotes() {
+    try {
+      const written = await refresh.mutateAsync()
+      message.success(t('finances.investments.quotesRefreshed', { count: written }))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('finances.investments.quotesRefreshError')))
+    }
+  }
 
   const totalOf = new Map((summary?.totals ?? []).map((total) => [total.currency, total.value]))
   const next = summary?.upcomingMaturities[0]
@@ -100,10 +112,15 @@ export function InvestmentsPage() {
         <Space wrap>
           {privacyToggle}
           <Button onClick={() => navigate('/finances/investments/classes')}>{t('finances.investments.classesButton')}</Button>
+          <Tooltip title={t('finances.investments.refreshQuotesHint')}>
+            <Button icon={<CloudDownloadOutlined />} loading={refresh.isPending} disabled={!positions?.length} onClick={refreshQuotes}>
+              {t('finances.investments.refreshQuotes')}
+            </Button>
+          </Tooltip>
           <Button icon={<PlusOutlined />} onClick={() => setCreating(true)}>
             {t('finances.investments.newPosition')}
           </Button>
-          {/* The routine task once positions exist: the values are reported, not fetched (INV-4). */}
+          {/* Still the routine task for what quotes do not reach (funds, pension, anything off the curve). */}
           <Button type="primary" icon={<SyncOutlined />} disabled={!positions?.length} onClick={() => setUpdating(true)}>
             {t('finances.investments.updateValues')}
           </Button>

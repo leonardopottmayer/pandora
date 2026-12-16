@@ -20,6 +20,10 @@ public sealed class Asset : AggregateRoot<Guid>, IAuditable
     public string? Isin { get; private set; }
     public string? Issuer { get; private set; }
     public CurrencyCode Currency { get; private set; } = null!;
+    /// <summary>Where the asset's price comes from; null when it is reported by hand.</summary>
+    public MarketSource? QuoteSource { get; private set; }
+    /// <summary>The symbol at <see cref="QuoteSource"/>: a B3 ticker, a CoinGecko id, a currency code.</summary>
+    public string? QuoteSymbol { get; private set; }
     public DateTimeOffset? ArchivedAt { get; private set; }
 
     public Guid? CreatedBy { get; set; }
@@ -68,6 +72,38 @@ public sealed class Asset : AggregateRoot<Guid>, IAuditable
         Code = NormalizeCode(code);
         Isin = NormalizeCode(isin);
         Issuer = Normalize(issuer);
+    }
+
+    /// <summary>Quotes the asset at a source, or stops quoting it (both null).</summary>
+    public void SetQuote(MarketSource? source, string? symbol)
+    {
+        var trimmed = Normalize(symbol);
+        QuoteSource = trimmed is null ? null : source;
+        QuoteSymbol = QuoteSource is null ? null : source == MarketSource.CoinGecko ? trimmed!.ToLowerInvariant() : trimmed!.ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// The quote a new asset gets from its class (the class code of a system class): B3 tickers to brapi,
+    /// coins to CoinGecko by their id, a currency held in reais to the PTAX. Anything else is not quoted.
+    /// </summary>
+    public static (MarketSource? Source, string? Symbol) DefaultQuote(string? classCode, string? code, string name, CurrencyCode currency)
+    {
+        var ticker = NormalizeCode(code);
+        return classCode switch
+        {
+            "stock" or "fii" or "etf" or "bdr" when ticker is not null => (MarketSource.Brapi, ticker),
+            "crypto" => (MarketSource.CoinGecko, ticker switch
+            {
+                "BTC" => "bitcoin",
+                "ETH" => "ethereum",
+                "SOL" => "solana",
+                "USDT" => "tether",
+                "USDC" => "usd-coin",
+                _ => name.Trim().ToLowerInvariant().Replace(' ', '-')
+            }),
+            "currency" when ticker is not null && currency.Value == "BRL" => (MarketSource.Ptax, ticker),
+            _ => (null, null)
+        };
     }
 
     public void Archive(TimeProvider timeProvider) => ArchivedAt ??= timeProvider.GetUtcNow();

@@ -44,7 +44,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | GET / POST | `/asset-classes` | Listar (sistema + próprias) / criar |
 | PUT | `/asset-classes/{id}` | Renomear (só próprias) |
 | POST | `/asset-classes/{id}/archive` · `/unarchive` | Só próprias |
-| GET / POST | `/assets` | Listar (`search`, `classId`) / criar |
+| GET / POST | `/assets` | Listar (`search`, `classId`) / criar; `quoteSource` (`brapi`, `coingecko`, `ptax`, `none`) + `quoteSymbol`, omitido = padrão da classe |
 | PUT | `/assets/{id}` | Editar (classe e moeda fixas) |
 | POST | `/assets/{id}/archive` · `/unarchive` | Arquivado: sem posições novas |
 | GET | `/positions` | Listar (`accountId`, `classId`, `includeClosed`) com valor atual |
@@ -55,6 +55,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | POST | `/positions/{id}/valuations` | Informar um valor numa data (mesma data substitui) |
 | POST | `/positions/valuations` | Informar vários valores numa data |
 | GET | `/investments/summary` | Totais por moeda, por classe, por conta; próximos vencimentos |
+| POST | `/investments/refresh-quotes` | Busca cotações e CDI/Selic na hora e grava os valores gerados; uma vez a cada 15 minutos por usuário (MCP `finances_refresh_quotes`) |
 
 ## Faturas — `/statements`
 
