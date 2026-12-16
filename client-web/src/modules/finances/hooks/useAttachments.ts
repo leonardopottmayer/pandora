@@ -54,6 +54,18 @@ export function useAssignAttachment() {
   })
 }
 
+/** Reads a queued receipt; the file leaves the queue for the new suggestion. */
+export function useReadReceipt() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => attachmentsService.readReceipt(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: financeKeys.attachments() })
+      queryClient.invalidateQueries({ queryKey: financeKeys.pending() })
+    },
+  })
+}
+
 export function useDeleteAttachment(owner: AttachmentOwner) {
   const invalidate = useInvalidateAttachments(owner)
   return useMutation({

@@ -356,6 +356,8 @@ export interface PendingTransactionDto {
   importRowId: string | null
   dedupStatus: DedupStatus | null
   duplicateOfTransactionId: string | null
+  /** Another suggestion this one may repeat (a receipt read by AI, then the same line imported). */
+  duplicateOfPendingId: string | null
   createdAt: string
   updatedAt: string | null
   attachmentCount: number
@@ -590,6 +592,9 @@ export interface UpdatePendingTransactionRequest {
   systemCategoryId?: string | null
   userCategoryId?: string | null
   suggestedStatementId?: string | null
+  /** Sets the target of a manual suggestion that has none yet (at most one of the two). */
+  accountId?: string | null
+  cardId?: string | null
 }
 
 export interface RejectPendingTransactionRequest {

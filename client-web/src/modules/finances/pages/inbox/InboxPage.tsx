@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePrivacyToggle } from '../../lib/privacy'
-import { App, Button, Checkbox, Dropdown, Empty, Input, Modal, Popconfirm, Skeleton, Space, Tag, Typography, theme } from 'antd'
+import { App, Button, Checkbox, Dropdown, Empty, Input, Modal, Popconfirm, Skeleton, Space, Tag, Tooltip, Typography, theme } from 'antd'
 import { CheckOutlined, EditOutlined, EllipsisOutlined, PaperClipOutlined, SwapOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -192,6 +192,18 @@ export function InboxPage() {
             <Typography.Text strong className="truncate">
               {p.description}
             </Typography.Text>
+            {p.duplicateOfPendingId && !p.duplicateOfTransactionId && (
+              <Tooltip title={t('finances.inbox.possibleDuplicatePending')}>
+                <Tag color="gold" className="m-0 shrink-0">
+                  {t('finances.inbox.possibleDuplicate')}
+                </Tag>
+              </Tooltip>
+            )}
+            {!p.accountId && !p.cardId && (
+              <Tag color="blue" className="m-0 shrink-0">
+                {t('finances.inbox.noTarget')}
+              </Tag>
+            )}
             {p.duplicateOfTransactionId && (
               <Tag
                 color="gold"
@@ -227,6 +239,9 @@ export function InboxPage() {
           <Button
             size="small"
             icon={<CheckOutlined />}
+            // A receipt whose card could not be told apart waits for the user to pick where it goes.
+            disabled={!p.accountId && !p.cardId}
+            title={!p.accountId && !p.cardId ? t('finances.inbox.noTargetHint') : undefined}
             loading={approveMutation.isPending && approveMutation.variables === p.id}
             onClick={() => void handleApprove(p)}
             aria-label={t('finances.inbox.approveItem', { name: p.description })}

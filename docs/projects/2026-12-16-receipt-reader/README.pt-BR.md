@@ -2,7 +2,7 @@
 
 [Projetos](../README.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** em andamento. Iniciado em 2026-12-16.
+> **Status:** em revisão (PR para a dev). Iniciado em 2026-12-16.
 
 ## Objetivo
 
@@ -24,4 +24,4 @@ quando ele liga a leitura automática ou clica em "Ler com IA" num arquivo.
 | Etapa | O quê | Estado |
 |---|---|---|
 | R1 | Backend: preferências, leitura por IA, despesa pendente com o recibo, duplicados, tools, testes | concluída |
-| R2 | Frontend: chave na configuração, "Ler com IA", escolha de conta, aviso de duplicado; docs estáveis | planejada |
+| R2 | Frontend: chave na configuração, "Ler com IA", escolha de conta, aviso de duplicado; docs estáveis | concluída |

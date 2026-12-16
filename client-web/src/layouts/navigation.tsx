@@ -97,6 +97,7 @@ export const navigationModules: NavModule[] = [
       { key: 'fin-tags', section: 'nav.sectionSetup', labelKey: 'nav.tags', path: '/finances/tags', icon: <TagsOutlined />, permission: 'finances.tags.read' },
       { key: 'fin-import-layouts', section: 'nav.sectionSetup', labelKey: 'nav.importLayouts', path: '/finances/import-layouts', icon: <LayoutOutlined />, permission: 'finances.imports.read', feature: 'finances.import' },
       { key: 'fin-audit', section: 'nav.sectionSetup', labelKey: 'nav.audit', path: '/finances/audit', icon: <AuditOutlined />, permission: 'finances.audit.read' },
+      { key: 'fin-settings', section: 'nav.sectionSetup', labelKey: 'nav.financesSettings', path: '/finances/settings', icon: <SettingOutlined />, permission: 'finances.preferences.read' },
     ],
   },
   {

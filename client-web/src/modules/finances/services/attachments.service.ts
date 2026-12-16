@@ -1,7 +1,7 @@
 import { withNumbers } from '@/lib/api/numbers'
 import { NUMBER_FIELDS } from '../models'
 import { apiClient } from '@/lib/api/client'
-import type { AttachmentDto, AttachmentKind, AttachmentOwner } from '../models'
+import type { AttachmentDto, AttachmentKind, AttachmentOwner, PendingTransactionDto } from '../models'
 
 const BASE = '/api/v1.0/finances/attachments'
 
@@ -41,6 +41,12 @@ export async function attachFromLibrary(
 /** Files a queued attachment under one transaction, suggestion or statement. */
 export async function assignAttachment(id: string, owner: AttachmentOwner): Promise<AttachmentDto> {
   const { data } = await apiClient.post<AttachmentDto>(`${BASE}/${id}/assign`, owner)
+  return withNumbers(data, NUMBER_FIELDS)
+}
+
+/** Reads a queued receipt with the AI into a pending expense that takes the file along. */
+export async function readReceipt(id: string): Promise<PendingTransactionDto> {
+  const { data } = await apiClient.post<PendingTransactionDto>(`${BASE}/${id}/read`)
   return withNumbers(data, NUMBER_FIELDS)
 }
 

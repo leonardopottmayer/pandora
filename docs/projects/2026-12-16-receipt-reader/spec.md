@@ -171,8 +171,9 @@ The Telegram reply becomes:
 ## 6. Frontend
 
 - **Finances settings**: a "Read receipts with AI" switch with the text "The image or PDF is sent to
-  your AI provider (Gemini)". When the Assistant has no key, the switch is disabled with a link to the
-  Assistant settings.
+  your AI provider (Gemini)" and a link to the Assistant settings, where the key lives. Finances does not
+  read the Assistant profile (modules don't import each other); without a key, a read fails with the
+  Assistant's own error, which tells the user what to set up.
 - **Attachment queue** (Inbox page): a "Read with AI" button on image and PDF attachments; on success
   the attachment leaves the queue and the new pending expense shows up.
 - **Inbox**: a pending transaction with no target shows an account/card picker; Approve is disabled until

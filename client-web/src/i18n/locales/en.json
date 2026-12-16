@@ -257,6 +257,7 @@
     "agendaTasks": "Tasks",
     "agendaCalendar": "Calendar",
     "agendaSettings": "Settings",
+    "financesSettings": "Settings",
     "assistantBar": "Commands",
     "assistantSettings": "Settings",
     "files": "Files",
@@ -2658,6 +2659,11 @@
       "comesIn": "Comes in, if all approved",
       "goesOut": "Goes out, if all approved",
       "possibleDuplicate": "Possible duplicate",
+      "possibleDuplicatePending": "Looks like it repeats another suggestion in the Inbox (for example, a receipt and the same purchase imported from the statement).",
+      "noTarget": "No account",
+      "noTargetHint": "Pick the account or card by editing the suggestion.",
+      "target": "Account or card",
+      "targetHint": "The receipt did not say which card it was. Pick where it goes.",
       "select": "Select {{name}}",
       "selectGroup": "Select all from {{name}}",
       "approveItem": "Approve {{name}}",
@@ -3365,7 +3371,19 @@
       "assign": "File it",
       "assignTitle": "File \"{{name}}\" under a transaction",
       "assigned": "File attached.",
-      "assignError": "Could not attach the file."
+      "assignError": "Could not attach the file.",
+      "readWithAi": "Read with AI",
+      "read": "Receipt read: \"{{name}}\" is in the Inbox.",
+      "readError": "Could not read the receipt."
+    },
+    "settings": {
+      "title": "Finances settings",
+      "intro": "How Finances handles what reaches it.",
+      "groupReceipts": "Receipts",
+      "readReceiptsLabel": "Read receipts with AI",
+      "readReceiptsDesc": "Receipt photos and PDFs that reach the queue (from Telegram or uploaded here) become a pending expense in the Inbox. The image or PDF is sent to your AI provider (Gemini), with the key set up in the",
+      "assistantLink": "Assistant.",
+      "saveError": "Could not save the setting."
     }
   },
   "notes": {

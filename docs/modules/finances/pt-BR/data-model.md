@@ -39,6 +39,7 @@ Migrations em `migrations/migrations/finances/`.
 | fin024 | `position_valuation` | Valor informado de uma posição numa data |
 | fin025 | `user_asset_class` | As classes de ativo do próprio usuário |
 | fin027 | `chart_view` | Como o usuário quer cada card de gráfico ([Gráficos](charts.md)) |
+| fin029 | `preferences` | As configurações de Finanças do usuário (ler recibos com IA) |
 
 ---
 
@@ -456,6 +457,20 @@ em si são calculados do ledger; nada mais é guardado. Ver [Gráficos](charts.m
 | `updated_at` | timestamptz NOT NULL | |
 
 Migration: `create-table-fin027-chart-view`. A `fin026` fica reservada para as [cotações](quotes.md).
+
+---
+
+## fin029_preferences
+
+As configurações de Finanças do usuário, uma linha por usuário; sem linha valem os padrões.
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `user_id` | uuid PK | |
+| `read_receipts_with_ai` | boolean NOT NULL DEFAULT false | ler com a IA os recibos que chegam na fila |
+| `created_*` / `updated_*` | | |
+
+Migration: `create-table-fin029-preferences`.
 
 ---
 

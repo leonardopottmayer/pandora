@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress. Started 2026-12-16.
+> **Status:** in review (PR into dev). Started 2026-12-16.
 
 ## Goal
 
@@ -23,4 +23,4 @@ turns automatic reading on, or clicks "Read with AI" on one file.
 | Step | What | State |
 |---|---|---|
 | R1 | Backend: preferences, AI reading, pending expense with the receipt, duplicates, tools, tests | done |
-| R2 | Frontend: settings switch, "Read with AI", target picker, duplicate warning; stable docs | planned |
+| R2 | Frontend: settings switch, "Read with AI", target picker, duplicate warning; stable docs | done |

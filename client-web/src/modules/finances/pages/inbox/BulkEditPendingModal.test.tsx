@@ -13,7 +13,7 @@ const base = {
   source: 'import', recurringTransactionId: null, accountId: 'a1', cardId: null, kind: 'expense', amount: 10,
   currency: 'BRL', occurredOn: '2026-06-13', payee: null, notes: null, systemCategoryId: null, userCategoryId: null,
   suggestedStatementId: null, originalPayload: '{}', status: 'pending', decidedAt: null, decidedBy: null,
-  rejectionReason: null, transactionId: null, importRowId: null, dedupStatus: null, duplicateOfTransactionId: null,
+  rejectionReason: null, transactionId: null, importRowId: null, dedupStatus: null, duplicateOfTransactionId: null, duplicateOfPendingId: null,
   attachmentCount: 0, createdAt: '2026-06-13T00:00:00Z', updatedAt: null,
 } as const
 const pendings = [

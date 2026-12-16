@@ -82,4 +82,6 @@ export const financeKeys = {
   importRows: (id: string, phase?: ImportStatus) => [...financeKeys.imports(), 'rows', id, ...(phase ? [phase] : [])] as const,
 
   importLayouts: () => [...financeKeys.all, 'import-layouts'] as const,
+
+  preferences: () => [...financeKeys.all, 'preferences'] as const,
 }

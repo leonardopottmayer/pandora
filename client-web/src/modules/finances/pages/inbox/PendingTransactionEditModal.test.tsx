@@ -33,7 +33,7 @@ const pending: PendingTransactionDto = {
   transactionId: null,
   importRowId: null,
   dedupStatus: null,
-  duplicateOfTransactionId: null,
+  duplicateOfTransactionId: null, duplicateOfPendingId: null,
   attachmentCount: 0,
   createdAt: '2026-06-13T00:00:00Z',
   updatedAt: null,

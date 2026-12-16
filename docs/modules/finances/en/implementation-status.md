@@ -19,6 +19,7 @@ to tell the difference between "documented because it exists" and "documented as
 | **Installments** | Manual plans only, cent split, void single/plan (`fin009`). Import-inferred plans + projections are **not** implemented — see below. |
 | **Tags** | Tag CRUD + polymorphic links (`fin004`, `fin005`). |
 | **Attachments** | Images/PDFs on a transaction, a suggestion or a statement, typed (boleto, receipt, invoice, other); a suggestion's files move to its transaction on approval. Files shared with the Telegram assistant bot (captioned "comprovante", "boleto", "financeiro"…) wait in a queue on the inbox until filed (`fin017`, `fin018`). |
+| **Receipts read by AI** | A queued receipt photo/PDF becomes a pending expense read by the user's AI: on demand, or automatically with the Finances setting on (`fin029`, off by default). Card picked by its last four digits, possible duplicates flagged; see [Receipts read by AI](recurrences-and-inbox.md#receipts-read-by-ai). |
 | **Recurrences & inbox** | Recurring templates + rule engine, staging inbox, approve/reject/link/transfer-from-pending, generation job (`fin010`, `fin011`). |
 | **Imports** | OFX **and** CSV, seeded bank layouts + auto-detection, three-level dedup/reconciliation, installment-marker extraction into `parsed_payload`/`ImportRow` (number/count only — no plan matching), cutoff date, retry (`fin012`–`fin014`). |
 | **Reversibility** | Void, unvoid, reverse (all cases), delete guards on account/card. |
