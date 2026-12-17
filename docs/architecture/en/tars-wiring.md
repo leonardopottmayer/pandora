@@ -130,6 +130,10 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
 
 - **File:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) plus `AddTarsProblemDetails()` in `Program.cs`.
 - Pandora uses a lighter subset of `Web.Http` than the framework's own `application-blueprint.md` example — no response-wrapping filters, just error mapping and RFC 7807 problem details.
+- **Health checks** (`Web.Http.Health.AspNetCore`, in `Program.cs`): `AddTarsHealthChecks()` with
+  `AddTarsRelationalDataCheck(IdentityModule.DatabaseKey)` (every module shares one database), and
+  `MapTarsHealthChecks()` maps the anonymous `/health/live` (no check) and `/health/ready` (the database; `503` when
+  it fails), outside `/api` so the rate limiter leaves them alone.
 
 ### Caching, Multitenancy
 
