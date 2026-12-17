@@ -123,6 +123,13 @@ requisição feita com chave pelo id da chave em vez do usuário. A API REST usa
 requisições por minuto** por padrão) e o servidor MCP a política `mcp` (**600 por minuto**), as duas em
 `Pandora:RateLimiting:Policies`. Acima do limite: **429** com `Retry-After`.
 
+### 5.5 Novas tentativas seguras
+
+Um cliente que pode repetir uma escrita (um script numa conexão instável, um agente) envia o header `Idempotency-Key`
+com um valor próprio, como um UUID, em `POST`, `PUT` e `PATCH`. A escrita roda uma vez; uma nova tentativa com a mesma
+chave recebe a primeira resposta com `Idempotent-Replayed: true`, por 24 horas. Sem o header nada muda. Ver
+[Tars wiring](../../../architecture/pt-BR/tars-wiring.md).
+
 ---
 
 ## 6. Histórico de uso

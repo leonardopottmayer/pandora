@@ -138,6 +138,11 @@ e `app.UseTarsUserContext()`.
 - **Rate limiting** (`Web.Http.RateLimiting.AspNetCore`, `Host/RateLimiting/RateLimitingRegistration.cs`): as
   políticas `api`, `auth`, `assistant` e `mcp` (`Pandora:RateLimiting`), contadas no `ICacheStore`;
   `UseTarsRateLimiting()` depois da autenticação. Ver [deployment](../../deployment/deployment.md#rate-limiting).
+- **Idempotency-Key** (`Web.Http.Idempotency.AspNetCore`, `Host/Idempotency/IdempotencyRegistration.cs`): todo
+  `POST`/`PUT`/`PATCH` autenticado de `/api` respeita o header quando enviado (`[Idempotent(Required = false)]` por uma
+  convenção no `MapControllers`); ações anônimas e Server-Sent Events ficam de fora. Uma nova tentativa com a mesma
+  chave recebe a primeira resposta (`Idempotent-Replayed: true`) por 24 h; a mesma chave com outro corpo é `422`.
+  Guardado no `ICacheStore`, depois da autenticação (`UseTarsIdempotency()`), então a resposta pertence ao usuário.
 
 ### Caching, Multitenancy
 

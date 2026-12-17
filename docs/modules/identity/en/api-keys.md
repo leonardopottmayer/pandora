@@ -124,6 +124,13 @@ with a key by key id instead of by user. The REST API uses the `api` policy (**3
 by default) and the MCP server the `mcp` policy (**600 per minute**), both under
 `Pandora:RateLimiting:Policies`. Over the budget: **429** with `Retry-After`.
 
+### 5.5 Safe retries
+
+A client that may retry a write (a script on a flaky connection, an agent) sends an `Idempotency-Key` header with a
+value of its own, such as a UUID, on `POST`, `PUT` and `PATCH`. The write runs once; a retry with the same key gets the
+first answer back with `Idempotent-Replayed: true`, for 24 hours. Without the header nothing changes. See
+[Tars wiring](../../../architecture/en/tars-wiring.md).
+
 ---
 
 ## 6. Usage log
