@@ -114,6 +114,14 @@ Every one of these is a natural key on the work itself, which is the form to pre
 processed-events table is a fallback for when no such key exists, and so far none of the modules has
 needed one.
 
+### Events document
+
+`/api/docs/asyncapi.json` (anonymous) describes every integration event as an AsyncAPI 3.0 document, built by Tars'
+`IntegrationEventAsyncApi` (`Host/OpenApi/AsyncApiDocument.cs`): a channel per event with its name, version and
+payload schema in the Tars envelope, a `send` operation for every event in the contracts assemblies
+(`OutboxRegistration.ContractAssemblies`) and a `receive` for every event a module handles
+(`IIntegrationEventHandler<T>`). In-process today, it is the contract a module moved onto a broker would keep.
+
 ---
 
 ## 5. What does not go through the bus
