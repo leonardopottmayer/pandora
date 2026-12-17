@@ -116,7 +116,10 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         builder.ConfigureServices(services =>
         {
             // Drop the periodic dispatcher: tests drive dispatch explicitly so timing is deterministic.
-            services.RemoveAll<IHostedService>();
+            // OpenFeature's lifecycle stays: it sets the flag provider at start, or every flag reads as off.
+            foreach (var hosted in services.Where(d => d.ServiceType == typeof(IHostedService)
+                         && d.ImplementationType?.Namespace?.StartsWith("OpenFeature", StringComparison.Ordinal) != true).ToList())
+                services.Remove(hosted);
 
             // Force the logging e-mail sender. The module picks its provider at registration time
             // from configuration (appsettings says "mailkit"), which runs before the test's in-memory

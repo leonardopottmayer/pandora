@@ -158,7 +158,7 @@ Cada permissão carrega:
 `IAuthorizationStore.GetGrantsAsync(subjectId)` devolve os padrões dos papéis do sujeito, as
 permissões diretas e as negações diretas. Ela só lê; o Pandora a implementa sobre `adm002`–`adm005`
 na própria persistência e grava as concessões (com a auditoria) ele mesmo, depois chama
-`Invalidate(subjectId)` ou `InvalidateAll()`. O Tars não traz store EF Core: uma consulta no Pandora
+`InvalidateAsync(subjectId)` ou `InvalidateAllAsync()`. O Tars não traz store EF Core: uma consulta no Pandora
 resolve, e uma genérica fica para quando uma segunda aplicação precisar.
 
 ---

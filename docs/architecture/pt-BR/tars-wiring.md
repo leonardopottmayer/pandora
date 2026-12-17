@@ -20,7 +20,7 @@ Para o que cada método realmente faz, ver o guia de configuração da própria 
 [`Host/Pottmayer.Pandora.Host/Program.cs`](../../../backend/src/Host/Pottmayer.Pandora.Host/Program.cs)
 chama, nesta ordem:
 
-1. `builder.AddPandoraSharedInfrastructure()` — Observability, UserContext, setup do middleware de correlation-id (ver abaixo).
+1. `builder.AddPandoraSharedInfrastructure()` — Observability, UserContext, o cache em memória, setup do middleware de correlation-id (ver abaixo).
 2. `builder.AddPandoraSharedPersistence()` — infraestrutura cross-módulo da família Data (resolvedor de conexão, accessor/factory de contexto, factory de unit-of-work).
 3. Por módulo, nesta ordem fixa — **Identity, Channels, Finances, Notes, Agenda, Integrations, Assistant, Communications, Files, Admin, Goals** — três chamadas cada: `Add<Módulo>Persistence()`, `Add<Módulo>Infrastructure()`, `Add<Módulo>Application()` (o Goals não tem projeto Infrastructure, então duas).
 4. `builder.AddPandoraOutbox()` — a família Messaging (outbox in-process). Registrado **depois** de todos os módulos, porque precisa do assembly de contratos e da chave de banco de cada um já conhecidos.
@@ -41,6 +41,13 @@ e `app.UseTarsUserContext()`.
 - **Arquivo:** [`Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs`](../../../backend/src/Shared/Pottmayer.Pandora.Shared.Infrastructure/DI/SharedInfrastructureDI.cs)
 - **Chamadas:** `AddTarsObservabilityOptions`, `AddTarsObservabilityResource`, `AddTarsTracing`, `AddTarsAspNetCoreTracing`, `AddTarsHttpClientTracing`, `AddTarsTracingOtlpExporter`, `AddTarsMetrics`, `AddTarsAspNetCoreMetrics`, `AddTarsHttpClientMetrics`, `AddTarsRuntimeMetrics`, `AddTarsMetricsOtlpExporter`, `AddTarsLogging`, `AddTarsLoggingOtlpExporter`, `UseTarsCorrelationId`.
 - Segue a ordem canônica documentada em [tars/docs/observability/configuration.md](../../../../tars/docs/observability/configuration.md) — pipeline → instrumentação → exporter, por sinal. `ILogger` nativo, não Serilog.
+- Spans e logs levam o correlation id no atributo `tars.correlation_id` (desde o Tars 0.18; antes era `CorrelationId`). Painéis, alertas e buscas de log filtram por esse nome.
+
+### Caching
+
+- **Arquivo:** o mesmo `SharedInfrastructureDI.cs`.
+- **Chamadas:** `AddTarsMemoryCachingOptions`, `AddTarsCacheKeyBuilder<MemoryCachingOptions>`, `AddMemoryCache`, `AddTarsMemoryCacheProvider`.
+- Um `ICacheStore` em memória para o host (o Pandora roda uma instância só). Hoje só o verificador de permissões usa. Os padrões de `Tars:Caching:Memory` não precisam de configuração.
 
 ### User Context
 
@@ -110,8 +117,9 @@ e `app.UseTarsUserContext()`.
   no seu assembly); o `ApplicationDI` do Admin declara as permissões `admin.*` e registra as duas
   stores (`IFeatureFlagStore`, `IAuthorizationStore`).
 - **Arquivo:** [`Modules/Admin/Pottmayer.Pandora.Modules.Admin.Infrastructure/DI/InfrastructureDI.cs`](../../../backend/src/Modules/Admin/Pottmayer.Pandora.Modules.Admin.Infrastructure/DI/InfrastructureDI.cs)
-- **Chamadas:** `AddTarsFeatureFlagCatalog`, `AddTarsFeatureFlagService`, `AddTarsPermissionCatalog`,
-  `AddTarsPermissionChecker`, `AddTarsAuthorizationGate`,
+- **Chamadas:** `AddTarsFeatureFlagCatalog`, `AddTarsFeatureFlagService`,
+  `AddOpenFeature(o => o.AddTarsFeatureFlagProvider())`, `AddTarsPermissionCatalog`,
+  `AddTarsPermissionChecker` (guarda as permissões efetivas no `ICacheStore`), `AddTarsAuthorizationGate`,
   `AddTarsAuthorizationActorResolver<InputUserIdActorResolver>`, `AddTarsAuthorizationBehavior`.
 - O behavior é o único pipeline behavior do mediator que o Pandora registra, então vale para as
   requisições de todos os módulos. Nenhum módulo referencia o Admin: só marcam as requisições com

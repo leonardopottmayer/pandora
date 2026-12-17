@@ -51,7 +51,7 @@ public sealed class SetUserExceptionsCommandHandler(
             return true;
         }, cancellationToken: ct);
 
-        checker.Invalidate(input.TargetUserId.ToString());
+        await checker.InvalidateAsync(input.TargetUserId.ToString(), ct);
         return Ok(true);
     }
 }

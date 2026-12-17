@@ -43,7 +43,7 @@ public sealed class DeleteRoleCommandHandler(IUnitOfWorkFactory factory, IPermis
         }, cancellationToken: ct);
 
         if (result.IsSuccess)
-            checker.InvalidateAll();
+            await checker.InvalidateAllAsync(ct);
         return result;
     }
 }

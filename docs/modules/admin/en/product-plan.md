@@ -154,8 +154,8 @@ Every permission carries:
 
 `IAuthorizationStore.GetGrantsAsync(subjectId)` returns the subject's role patterns, direct allows
 and direct denials. It only reads; Pandora implements it on `adm002`–`adm005` in its own persistence
-and writes grants (with the audit entry) itself, then calls `Invalidate(subjectId)` or
-`InvalidateAll()`. Tars ships no EF Core store: one query in Pandora does the job, and a generic one
+and writes grants (with the audit entry) itself, then calls `InvalidateAsync(subjectId)` or
+`InvalidateAllAsync()`. Tars ships no EF Core store: one query in Pandora does the job, and a generic one
 waits for a second application that needs it.
 
 ---
