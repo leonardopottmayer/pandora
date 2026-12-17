@@ -38,6 +38,7 @@ conhecia a `X-Api-Key` e não descrevia nenhuma resposta.
 | `/api/docs/scalar/` | Scalar (só responde com a barra no final) |
 | `/api/docs/swagger` | Swagger UI |
 | `/api/docs` | Redireciona para `/api/docs/scalar/` |
+| `/api/docs/asyncapi.json` | O documento AsyncAPI 3.0 dos eventos de integração ([Messaging](messaging.md#documento-dos-eventos)) |
 
 Todas anônimas. Tudo fica sob `/api/`, que o nginx já encaminha ao backend e o Vite encaminha em
 desenvolvimento, então o proxy não muda. Passam pelo limite global de `/api` como qualquer requisição.

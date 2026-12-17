@@ -1,3 +1,4 @@
+using System.Reflection;
 using Pottmayer.Pandora.Modules.Agenda.Abstractions;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions;
 using Pottmayer.Pandora.Modules.Channels.Abstractions;
@@ -29,6 +30,15 @@ namespace Pottmayer.Pandora.Host;
 /// </remarks>
 internal static class OutboxRegistration
 {
+    /// <summary>The assemblies holding the integration events, one representative event each.</summary>
+    public static readonly Assembly[] ContractAssemblies =
+    [
+        typeof(AccountActivationRequested).Assembly,   // Identity.Contracts
+        typeof(NotifyUserRequested).Assembly,          // Channels.Contracts
+        typeof(ExternalAccountDisconnected).Assembly,  // Integrations.Contracts
+        typeof(MailMessageReceived).Assembly,          // Communications.Contracts
+    ];
+
     public static IHostApplicationBuilder AddPandoraOutbox(this IHostApplicationBuilder builder)
     {
         var services = builder.Services;
@@ -36,13 +46,9 @@ internal static class OutboxRegistration
         // Relay tuning bindable from Tars:Messaging:Outbox (defaults apply when the section is absent).
         builder.AddTarsOutboxOptions();
 
-        // The process-wide registry — resolve a stored event name back to its type. One representative
-        // event per contracts assembly is enough; the registry scans the whole assembly.
-        services.AddTarsIntegrationEventTypeRegistry(
-            typeof(AccountActivationRequested).Assembly,   // Identity.Contracts
-            typeof(NotifyUserRequested).Assembly,          // Channels.Contracts
-            typeof(ExternalAccountDisconnected).Assembly,  // Integrations.Contracts
-            typeof(MailMessageReceived).Assembly);         // Communications.Contracts
+        // The process-wide registry — resolve a stored event name back to its type. The registry scans
+        // each contracts assembly whole.
+        services.AddTarsIntegrationEventTypeRegistry(ContractAssemblies);
 
         // The last mile, the serializer, the outbox-backed bus and the outbox store.
         services.AddTarsIntegrationEventDispatcher();
