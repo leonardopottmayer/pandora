@@ -129,7 +129,7 @@ public sealed class TreeMoveTests(PandoraWebApplicationFactory factory) : IAsync
         command.Parameters.AddWithValue(userId);
         command.Parameters.AddWithValue(permission);
         await command.ExecuteNonQueryAsync();
-        factory.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
         Assert.Equal(HttpStatusCode.Forbidden, (await _client.PostAsJsonAsync(Move,
             new { spaceId = item.SpaceId, kind, itemIds = new[] { item.Id } })).StatusCode);
     }

@@ -56,7 +56,7 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
     {
         var userId = await AuthenticateAsync("norole@pandora.test", "norole");
         await ExecuteAsync("DELETE FROM admin.adm004_user_role WHERE user_id = $1", userId);
-        Invalidate(userId);
+        await InvalidateAsync(userId);
 
         var response = await _client.GetAsync(Accounts);
 
@@ -71,7 +71,7 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
         var userId = await AuthenticateAsync("denied@pandora.test", "denied");
         await ExecuteAsync(
             "INSERT INTO admin.adm005_user_permission (user_id, pattern, effect) VALUES ($1, 'finances.accounts.*', 'deny')", userId);
-        Invalidate(userId);
+        await InvalidateAsync(userId);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await _client.GetAsync(Accounts)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync("/api/v1/finances/cards")).StatusCode);
@@ -123,8 +123,8 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<AdminBootstrapper>().RunAsync();
     }
 
-    private void Invalidate(Guid userId) =>
-        _factory.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+    private ValueTask InvalidateAsync(Guid userId) =>
+        _factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
 
     private async Task<MeDto> MeAsync()
     {

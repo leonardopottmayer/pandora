@@ -115,7 +115,7 @@ public sealed class MailToNotesTests : IAsyncLifetime
         command.Parameters.AddWithValue(userId);
         command.Parameters.AddWithValue(permission);
         await command.ExecuteNonQueryAsync();
-        _host.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await _host.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
         var before = _provider.RawFetches;
         Assert.Equal(HttpStatusCode.Forbidden, (await _client.PostAsJsonAsync($"{Mail}/messages/{id}/notes", new { })).StatusCode);
         Assert.Equal(before, _provider.RawFetches);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenFeature;
 using Pottmayer.Pandora.Modules.Admin.Abstractions;
 using Pottmayer.Pandora.Modules.Admin.Application.Authorization;
 using Pottmayer.Pandora.Modules.Admin.Infrastructure.Jobs;
@@ -22,6 +23,8 @@ public static class InfrastructureDI
         // over Admin's stores, and the mediator behavior that checks every [RequiresPermission] request.
         builder.Services.AddTarsFeatureFlagCatalog();
         builder.Services.AddTarsFeatureFlagService();
+        // Code reads flags through OpenFeature; the Tars provider answers from the catalog and Admin's overrides.
+        builder.Services.AddOpenFeature(o => o.AddTarsFeatureFlagProvider());
         builder.Services.AddTarsPermissionCatalog();
         builder.Services.AddTarsPermissionChecker();
         builder.Services.AddTarsApiKeyPermissionBound();
