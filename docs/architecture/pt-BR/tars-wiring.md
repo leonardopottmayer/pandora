@@ -123,8 +123,13 @@ e `app.UseTarsUserContext()`.
   `AddTarsAuthorizationActorResolver<InputUserIdActorResolver>`, `AddTarsAuthorizationBehavior`.
 - O behavior é o único pipeline behavior do mediator que o Pandora registra, então vale para as
   requisições de todos os módulos. Nenhum módulo referencia o Admin: só marcam as requisições com
-  `[RequiresPermission]`. O Identity lê `IFeatureFlags` e `IPermissionChecker` para o `/me`, e o
-  Assistant usa o `AuthorizationGate` para oferecer só as tools que o usuário pode usar. Ver
+  `[RequiresPermission]`. O Identity lê o `IPermissionChecker` para o `/me`, e o Assistant usa o
+  `AuthorizationGate` para oferecer só as tools que o usuário pode usar.
+- **Flags no cliente web:** OpenFeature de ponta a ponta. O `OfrepController` do Admin serve o endpoint
+  em lote do OpenFeature Remote Evaluation Protocol, `POST /api/ofrep/v1/evaluate/flags` (qualquer usuário
+  logado; caminho e corpo do próprio protocolo, sem envelope), avaliando cada flag declarada pelo
+  `IFeatureClient`. O `@openfeature/ofrep-web-provider` do cliente chama ele
+  (`modules/identity/lib/featureFlags.ts`). Ver
   [Admin](../../modules/admin/pt-BR/README.md).
 
 ### Web / HTTP

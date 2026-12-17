@@ -19,6 +19,8 @@
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@openfeature/ofrep-web-provider": "^0.4.3",
+    "@openfeature/web-sdk": "^1.10.0",
     "@ricky0123/vad-web": "^0.0.31",
     "@tanstack/react-query": "^5.108.7",
     "@tiptap/core": "^3.35.2",

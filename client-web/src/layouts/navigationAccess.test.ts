@@ -8,9 +8,8 @@ const member = accessOf({
   name: 'Leo',
   email: 'leo@x.com',
   username: 'leo',
-  features: ['finances', 'notes'],
   permissions: ['finances.accounts.read', 'notes.spaces.read'],
-})
+}, (feature) => ['finances', 'notes'].includes(feature))
 
 describe('visibleModules', () => {
   it('keeps the screens the user may open and drops empty or switched-off modules', () => {

@@ -4,6 +4,7 @@ import { setOnUnauthorized } from '@/lib/api/client'
 import * as authService from '../services/auth.service'
 import * as usersService from '../services/users.service'
 import { signInWithPasskey } from '../services/passkeys.service'
+import { syncFeatureFlags } from '../lib/featureFlags'
 import type { CurrentUser, SignInResult } from '../models'
 import { AuthContext, type AuthContextValue } from './auth-context'
 
@@ -37,6 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false
     }
   }, [reloadUser])
+
+  // The feature flags follow the signed-in user (OpenFeature over the backend's OFREP endpoint).
+  const userId = user?.id ?? null
+  useEffect(() => syncFeatureFlags(userId), [userId])
 
   // When the refresh fails, the client notifies us: tear down the session.
   useEffect(() => {

@@ -213,8 +213,10 @@ Nothing changes for anyone until an administrator edits a role.
 
 ### 6.6 API
 
-`GET /identity/me` gains `features: string[]` (enabled keys) and `permissions: string[]` (the user's
-effective keys, wildcards expanded). The rest is under `/api/v{version}/admin`:
+`GET /identity/me` carries `permissions: string[]` (the user's effective keys, wildcards expanded). The
+flags reach the web client through OpenFeature: `POST /api/ofrep/v1/evaluate/flags` is the OpenFeature
+Remote Evaluation Protocol bulk endpoint (every declared flag with `value`, `reason` and `variant`), for
+any signed-in user. The rest is under `/api/v{version}/admin`:
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -237,7 +239,8 @@ effective keys, wildcards expanded). The rest is under `/api/v{version}/admin`:
 Every write goes into `adm006` with the before and after state.
 ### 6.7 Frontend
 
-- `usePermission(key)`, `useFeature(key)` and `<Can permission="…">` read from `/me`. The menu shows a
+- `usePermission(key)` reads `/me`; `useFeature(key)` reads OpenFeature (the OFREP provider); `<Can>` reads
+  both. The menu shows a
   module when its flag is on and the user holds any permission in it; routes do the same and show a
   403 page otherwise.
 - **Roles screen**: a matrix, module → resource in rows and actions in columns. Module and resource
@@ -292,7 +295,8 @@ grants, plans or billing.
   Channels, Communications, Files, Integrations and Assistant.
 - **Bootstrap**: `AdminBootstrapper` at startup and `AccountActivatedHandler` (default role, plus
   `admin` for a bootstrap e-mail), each grant audited in `adm006` with no actor. Docker: `ADMIN_EMAIL`.
-- **`/me`** returns `features` (enabled keys) and `permissions` (effective keys).
+- **`/me`** returns `features` (enabled keys) and `permissions` (effective keys). Since 2026-12-17 the flags
+  come from the OFREP endpoint instead (§6.6).
 - **Assistant**: `IAssistantTool.Permissions`; `Interpret` offers the model only the tools the user
   may use.
 - **Identity** gained the `IUserDirectory` port (find an activated account by e-mail).
@@ -358,8 +362,8 @@ Decisions taken while building:
   sessions of accounts; `User.Disable`/`Enable`. Both end the refresh tokens only: the access token in
   hand stays valid until it expires (stateless JWT), so the user is signed out within minutes, not at once.
 - **Frontend**:
-  - `useFeature`, `usePermission`, `useAllows` and `<Can>` (`modules/identity`) read `/me`; while it is
-    unknown nothing is hidden.
+  - `useFeature`, `usePermission`, `useAllows` and `<Can>` (`modules/identity`) read the flags from
+    OpenFeature and the permissions from `/me`; while either is unknown nothing is hidden.
   - Every entry in `layouts/navigation.tsx` declares its `feature` and `permission`. The menu drops what
     the user cannot open; a route under a switched-off feature shows the 404 page, one without the
     permission a 403 page.
