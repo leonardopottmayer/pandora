@@ -131,6 +131,10 @@ e `app.UseTarsUserContext()`.
 
 - **Arquivo:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) mais `AddTarsProblemDetails()` no `Program.cs`.
 - O Pandora usa um subconjunto mais leve do `Web.Http` do que o exemplo do próprio `application-blueprint.md` do framework — sem filtros de response-wrapping, só error mapping e problem details no formato RFC 7807.
+- **Health checks** (`Web.Http.Health.AspNetCore`, no `Program.cs`): `AddTarsHealthChecks()` com
+  `AddTarsRelationalDataCheck(IdentityModule.DatabaseKey)` (todos os módulos usam o mesmo banco), e
+  `MapTarsHealthChecks()` mapeia os anônimos `/health/live` (nenhuma checagem) e `/health/ready` (o banco; `503` quando
+  falha), fora de `/api`, então o rate limiter não os afeta.
 
 ### Caching, Multitenancy
 
