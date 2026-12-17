@@ -216,8 +216,10 @@ Nada muda para ninguém até um administrador editar um papel.
 
 ### 6.6 API
 
-`GET /identity/me` ganha `features: string[]` (chaves ligadas) e `permissions: string[]` (as chaves
-efetivas do usuário, com os coringas expandidos). O resto fica em `/api/v{version}/admin`:
+`GET /identity/me` traz `permissions: string[]` (as chaves efetivas do usuário, com os coringas
+expandidos). As flags chegam ao cliente web pelo OpenFeature: `POST /api/ofrep/v1/evaluate/flags` é o
+endpoint em lote do OpenFeature Remote Evaluation Protocol (cada flag declarada com `value`, `reason` e
+`variant`), para qualquer usuário logado. O resto fica em `/api/v{version}/admin`:
 
 | Método | Rota | Para quê |
 |---|---|---|
@@ -240,7 +242,8 @@ efetivas do usuário, com os coringas expandidos). O resto fica em `/api/v{versi
 Toda escrita vai para o `adm006` com o estado de antes e de depois.
 ### 6.7 Frontend
 
-- `usePermission(key)`, `useFeature(key)` e `<Can permission="…">` leem do `/me`. O menu mostra um
+- `usePermission(key)` lê do `/me`; `useFeature(key)` lê do OpenFeature (o provider OFREP); `<Can>` lê os
+  dois. O menu mostra um
   módulo quando a flag dele está ligada e o usuário tem alguma permissão nele; as rotas fazem o mesmo
   e mostram uma página de 403 no caso contrário.
 - **Tela de papéis**: uma matriz com módulo → recurso nas linhas e ações nas colunas. As linhas de
@@ -296,7 +299,8 @@ sistema, permissões por tenant, planos ou cobrança.
   Channels, Communications, Files, Integrations e Assistant.
 - **Bootstrap**: `AdminBootstrapper` no startup e `AccountActivatedHandler` (papel padrão, mais `admin`
   para um e-mail de bootstrap), cada concessão auditada no `adm006` sem ator. Docker: `ADMIN_EMAIL`.
-- **`/me`** devolve `features` (chaves ligadas) e `permissions` (chaves efetivas).
+- **`/me`** devolve `features` (chaves ligadas) e `permissions` (chaves efetivas). Desde 2026-12-17 as flags
+  vêm do endpoint OFREP (§6.6).
 - **Assistant**: `IAssistantTool.Permissions`; o `Interpret` oferece ao modelo só as tools que o
   usuário pode usar.
 - **Identity** ganhou a porta `IUserDirectory` (achar uma conta ativada pelo e-mail).
@@ -362,8 +366,8 @@ Decisões tomadas na construção:
   sessões das contas; `User.Disable`/`Enable`. Os dois encerram só os refresh tokens: o access token já
   emitido vale até expirar (JWT sem estado), então o usuário cai em alguns minutos, não na hora.
 - **Frontend**:
-  - `useFeature`, `usePermission`, `useAllows` e `<Can>` (`modules/identity`) leem o `/me`; enquanto ele
-    não é conhecido, nada é escondido.
+  - `useFeature`, `usePermission`, `useAllows` e `<Can>` (`modules/identity`) leem as flags do OpenFeature
+    e as permissões do `/me`; enquanto um dos dois não é conhecido, nada é escondido.
   - Cada entrada de `layouts/navigation.tsx` declara sua `feature` e `permission`. O menu tira o que o
     usuário não pode abrir; uma rota sob uma feature desligada mostra a página 404, uma sem a permissão
     mostra a 403.

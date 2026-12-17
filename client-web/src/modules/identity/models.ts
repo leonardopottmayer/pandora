@@ -29,8 +29,6 @@ export interface CurrentUser {
   name: string
   email: string
   username: string
-  /** Feature flags switched on in the system. */
-  features: string[]
   /** The user's effective permission keys (wildcards already expanded). */
   permissions: string[]
 }

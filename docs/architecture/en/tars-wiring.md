@@ -122,8 +122,12 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   `AddTarsAuthorizationActorResolver<InputUserIdActorResolver>`, `AddTarsAuthorizationBehavior`.
 - The behavior is the only mediator pipeline behavior Pandora registers, so it applies to every
   module's requests. Modules never reference Admin: they only mark requests with
-  `[RequiresPermission]`. Identity reads `IFeatureFlags` and `IPermissionChecker` for `/me`, and the
-  Assistant uses `AuthorizationGate` to offer only the tools a user may use. See
+  `[RequiresPermission]`. Identity reads `IPermissionChecker` for `/me`, and the Assistant uses
+  `AuthorizationGate` to offer only the tools a user may use.
+- **Flags for the web client:** OpenFeature end to end. Admin's `OfrepController` serves the OpenFeature
+  Remote Evaluation Protocol bulk endpoint, `POST /api/ofrep/v1/evaluate/flags` (any signed-in user; the
+  protocol's own path and body, no envelope), evaluating every declared flag through `IFeatureClient`.
+  The client's `@openfeature/ofrep-web-provider` calls it (`modules/identity/lib/featureFlags.ts`). See
   [Admin](../../modules/admin/README.md).
 
 ### Web / HTTP

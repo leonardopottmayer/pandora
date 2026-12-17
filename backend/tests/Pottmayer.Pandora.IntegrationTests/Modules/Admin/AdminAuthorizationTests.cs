@@ -45,7 +45,7 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(Accounts)).StatusCode);
 
         var me = await MeAsync();
-        Assert.Contains("finances", me.Features);
+        Assert.True((await FlagsAsync())["finances"]);
         Assert.Contains("finances.cards.delete", me.Permissions);
         Assert.Contains("notes.pages.create", me.Permissions);
         Assert.DoesNotContain(me.Permissions, p => p.StartsWith("admin.", StringComparison.Ordinal));
@@ -90,9 +90,18 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Contains(FeatureFlagErrors.Disabled, await response.Content.ReadAsStringAsync());
         var me = await MeAsync();
-        Assert.DoesNotContain("finances", me.Features);
-        Assert.DoesNotContain("finances.import", me.Features);
+        var flags = await FlagsAsync();
+        Assert.False(flags["finances"]);
+        Assert.False(flags["finances.import"]);
         Assert.Contains("admin.users.manage", me.Permissions);
+    }
+
+    [Fact]
+    public async Task The_flags_need_a_signed_in_user()
+    {
+        var response = await _factory.CreateClient().PostAsJsonAsync("/api/ofrep/v1/evaluate/flags", new { context = new { } });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -132,6 +141,15 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
         return envelope!.Data;
     }
 
+    // The flags as the web client reads them: the OFREP bulk evaluation.
+    private async Task<Dictionary<string, bool>> FlagsAsync()
+    {
+        var response = await _client.PostAsJsonAsync("/api/ofrep/v1/evaluate/flags", new { context = new { } });
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<OfrepResponse>();
+        return body!.Flags.ToDictionary(f => f.Key, f => f.Value);
+    }
+
     private async Task ExecuteAsync(string sql, params object[] args)
     {
         await using var conn = new NpgsqlConnection(_factory.ConnectionString);
@@ -151,5 +169,7 @@ public sealed class AdminAuthorizationTests : IAsyncLifetime
     }
 
     private sealed record Envelope<T>(T Data);
-    private sealed record MeDto(string Id, string[] Features, string[] Permissions);
+    private sealed record MeDto(string Id, string[] Permissions);
+    private sealed record OfrepResponse(OfrepFlag[] Flags);
+    private sealed record OfrepFlag(string Key, bool Value, string? Reason);
 }
