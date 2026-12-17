@@ -8,21 +8,20 @@ using Xunit;
 
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Identity;
 
-/// <summary>The rate limiter, switched on with small limits on a host of its own.</summary>
+/// <summary>The rate limiter with small quotas, on a host of its own.</summary>
 [Collection("Integration")]
 public sealed class RateLimitingTests(PandoraWebApplicationFactory factory) : IAsyncLifetime
 {
     public Task InitializeAsync() => factory.ResetDatabaseAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    private WebApplicationFactory<Program> Limited(int authLimit, int apiLimit, int apiKeyLimit = 100) =>
+    // A fresh host has a fresh in-memory counter store, so earlier tests don't eat the quota.
+    private WebApplicationFactory<Program> Limited(int authLimit, int apiLimit) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) =>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Pandora:RateLimiting:Enabled"] = "true",
-                ["Pandora:RateLimiting:Auth:PermitLimit"] = authLimit.ToString(),
-                ["Pandora:RateLimiting:Api:PermitLimit"] = apiLimit.ToString(),
-                ["Pandora:RateLimiting:ApiKey:PermitLimit"] = apiKeyLimit.ToString(),
+                ["Pandora:RateLimiting:Policies:auth:Quota"] = authLimit.ToString(),
+                ["Pandora:RateLimiting:Policies:api:Quota"] = apiLimit.ToString(),
             })));
 
     [Fact]
@@ -38,7 +37,8 @@ public sealed class RateLimitingTests(PandoraWebApplicationFactory factory) : IA
 
         Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         Assert.True(refused.Headers.Contains("Retry-After"));
-        Assert.Contains("RateLimit.Exceeded", await refused.Content.ReadAsStringAsync());
+        Assert.Equal("\"auth\";q=2;w=60", refused.Headers.GetValues("RateLimit-Policy").Single());
+        Assert.Contains("Tars.RateLimited", await refused.Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public sealed class RateLimitingTests(PandoraWebApplicationFactory factory) : IA
     [Fact]
     public async Task An_api_key_has_a_budget_of_its_own()
     {
-        using var host = Limited(authLimit: 100, apiLimit: 100, apiKeyLimit: 2);
+        using var host = Limited(authLimit: 100, apiLimit: 2);
         var user = host.CreateClient();
         await IdentityHelper.AuthenticateAsync(user, factory.ConnectionString, "alice@example.com", "alice");
         var pairing = await user.PostAsJsonAsync("/api/v1/identity/devices", new { name = "HOMELAB", platform = "windows", form = "desktop" });
@@ -70,7 +70,7 @@ public sealed class RateLimitingTests(PandoraWebApplicationFactory factory) : IA
             statuses.Add((await device.GetAsync("/api/v1/identity/me")).StatusCode);
 
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
-        // The owner's session counts apart.
+        // The owner's session counts apart (its sign-in is not under "api", so its quota is untouched).
         Assert.Equal(HttpStatusCode.OK, (await user.GetAsync("/api/v1/identity/me")).StatusCode);
     }
 

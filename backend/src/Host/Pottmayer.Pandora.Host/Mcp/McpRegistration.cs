@@ -15,6 +15,8 @@ using Pottmayer.Pandora.Modules.Notes.Presentation.DI;
 using Pottmayer.Pandora.Modules.Projects.Presentation.DI;
 using Pottmayer.Pandora.Modules.Whiteboards.Presentation.DI;
 using Pottmayer.Tars.Ai.Mcp.DI;
+using Pottmayer.Pandora.Host.RateLimiting;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
 
 namespace Pottmayer.Pandora.Host.Mcp;
 
@@ -67,7 +69,9 @@ internal static class McpRegistration
     public static WebApplication MapPandoraMcp(this WebApplication app)
     {
         // A key only: a browser session has no business here, and OAuth comes later (P6).
-        app.MapMcp(Path).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = DeviceAuthorization.Scheme });
+        app.MapMcp(Path)
+            .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = DeviceAuthorization.Scheme })
+            .RequireTarsRateLimit(RateLimitingRegistration.Mcp);
         return app;
     }
 

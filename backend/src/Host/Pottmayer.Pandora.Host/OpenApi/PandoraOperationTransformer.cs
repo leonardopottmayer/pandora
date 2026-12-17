@@ -45,7 +45,7 @@ internal sealed class PandoraOperationTransformer : IOpenApiOperationTransformer
                 .ToList();
         }
 
-        // Every /api request passes the rate limiter (RateLimitingRegistration).
+        // Every /api request counts against a rate limit policy (RateLimitingRegistration).
         operation.Responses ??= [];
         operation.Responses.TryAdd("429", new OpenApiResponse
         {

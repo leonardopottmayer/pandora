@@ -119,9 +119,10 @@ their owner. A session-only endpoint names `SessionAuthorization.Scheme`.
 
 ### 5.4 Rate limit
 
-Each key has its own budget: **600 requests per minute** by default (`Pandora:RateLimiting:ApiKey`),
-in the host's existing rate limiter, partitioned by key id instead of by user. Over the budget: **429**
-with `Retry-After`. Sessions keep the per-user `/api` limit.
+Each key has its own budget, apart from its owner's session: the rate limit policies count a request made
+with a key by key id instead of by user. The REST API uses the `api` policy (**300 requests per minute**
+by default) and the MCP server the `mcp` policy (**600 per minute**), both under
+`Pandora:RateLimiting:Policies`. Over the budget: **429** with `Retry-After`.
 
 ### 5.5 Safe retries
 
@@ -304,7 +305,7 @@ key. Device scopes and the `device-scope:` policies are gone.
 - Every session-only endpoint answers 401 to a key.
 - Every request with a key writes one usage row with the right operation and status; a session
   request writes none.
-- The 601st request in a minute → 429.
+- The 301st REST request (601st MCP request) in a minute → 429.
 - A device key that existed before the migration still authenticates and reaches the Files agent.
 - Another user's key → 404 on `/identity/api-keys/{id}`; the admin route sees it.
 

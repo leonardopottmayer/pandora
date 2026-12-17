@@ -1,86 +1,73 @@
-using System.Globalization;
 using System.Security.Claims;
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
-using Pottmayer.Tars.Security.Authorization.Abstractions;
 using Pottmayer.Pandora.Shared.Domain;
-using Pottmayer.Tars.Core.Localization.Abstractions;
-using Pottmayer.Tars.Web.Http;
-using Pottmayer.Tars.Web.Http.Abstractions;
-using Pottmayer.Tars.Web.Http.AspNetCore.Problems;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.Options;
 
 namespace Pottmayer.Pandora.Host.RateLimiting;
 
 /// <summary>
-/// ASP.NET Core's rate limiter, with Pandora's limits: every <c>/api</c> request (per API key when one
-/// is used, per user otherwise), the auth endpoints and the Assistant. Counters are per process, in memory: a restart resets them, and a
-/// second instance would count on its own.
+/// Pandora's rate limits on the Tars rate limiter (fixed windows counted in the <c>ICacheStore</c>, today the
+/// in-memory one: a restart resets them). An endpoint counts against one policy: its own <c>[TarsRateLimit]</c>
+/// (<see cref="RateLimitPolicies"/>), <see cref="Mcp"/> for the MCP server, <see cref="Api"/> for every other
+/// <c>/api</c> endpoint. Quotas come from <c>Pandora:RateLimiting:Policies</c>; the defaults are below.
 /// </summary>
-/// <remarks>
-/// The options are read on each request, not at registration, so configuration layered on later
-/// (the integration tests) still applies. The client IP is the one the forwarded headers resolved.
-/// </remarks>
 internal static class RateLimitingRegistration
 {
-    public const string RejectedCode = "RateLimit.Exceeded";
+    public const string SectionName = "Pandora:RateLimiting";
 
-    public static IServiceCollection AddPandoraRateLimiting(this IServiceCollection services)
+    /// <summary>Every <c>/api</c> endpoint without a policy of its own, per API key, user or IP.</summary>
+    public const string Api = "api";
+
+    /// <summary>The MCP server, per API key or user: agents call many tools in a burst.</summary>
+    public const string Mcp = "mcp";
+
+    public static IHostApplicationBuilder AddPandoraRateLimiting(this IHostApplicationBuilder builder)
     {
-        services.AddOptions<RateLimitingOptions>().BindConfiguration(RateLimitingOptions.SectionName);
-
-        services.AddRateLimiter(limiter =>
+        builder.AddTarsRateLimitingOptions(SectionName, o =>
         {
-            limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            limiter.OnRejected = WriteRejectionAsync;
-
-            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
-                !http.Request.Path.StartsWithSegments("/api") ? RateLimitPartition.GetNoLimiter("none")
-                : http.User.FindFirstValue(ApiKeyClaims.KeyId) is { } keyId ? Partition(http, o => o.ApiKey, $"key:{keyId}")
-                : Partition(http, o => o.Api, $"api:{UserOrIp(http)}"));
-
-            limiter.AddPolicy(RateLimitPolicies.Auth, http => Partition(http, o => o.Auth, $"auth:{Ip(http)}"));
-            limiter.AddPolicy(RateLimitPolicies.Assistant, http => Partition(http, o => o.Assistant, $"assistant:{UserOrIp(http)}"));
+            Declare(o, Api, quota: 300, KeyOrUser);
+            Declare(o, Mcp, quota: 600, KeyOrUser);
+            Declare(o, RateLimitPolicies.Auth, quota: 10, http => $"ip:{Ip(http)}");
+            Declare(o, RateLimitPolicies.Assistant, quota: 20, KeyOrUser);
         });
-
-        return services;
+        return builder;
     }
 
-    private static RateLimitPartition<string> Partition(HttpContext http, Func<RateLimitingOptions, RateLimit> pick, string key)
+    /// <summary>Puts every <c>/api</c> controller action without a policy of its own under <see cref="Api"/>.</summary>
+    public static ControllerActionEndpointConventionBuilder WithPandoraRateLimit(this ControllerActionEndpointConventionBuilder controllers)
     {
-        var options = http.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value;
-        if (!options.Enabled)
-            return RateLimitPartition.GetNoLimiter("disabled");
-
-        var limit = pick(options);
-        // The limit is part of the key, so changing it in configuration starts a fresh window.
-        return RateLimitPartition.GetFixedWindowLimiter($"{key}:{limit.PermitLimit}/{limit.WindowSeconds}", _ => new FixedWindowRateLimiterOptions
+        controllers.Add(endpoint =>
         {
-            PermitLimit = limit.PermitLimit,
-            Window = TimeSpan.FromSeconds(limit.WindowSeconds),
-            QueueLimit = 0,
+            if (endpoint is RouteEndpointBuilder { RoutePattern.RawText: { } route }
+                && route.TrimStart('/').StartsWith("api/", StringComparison.OrdinalIgnoreCase)
+                && !endpoint.Metadata.OfType<TarsRateLimitAttribute>().Any())
+                endpoint.Metadata.Add(new TarsRateLimitAttribute(Api));
         });
+        return controllers;
+    }
+
+    // Configuration may set only the quota or the window; the rest keeps the default.
+    private static void Declare(RateLimitingOptions options, string name, int quota, Func<HttpContext, string> partition)
+    {
+        if (!options.Policies.TryGetValue(name, out var policy))
+            options.Policies[name] = policy = new RateLimitPolicyOptions();
+        if (policy.Quota == 0)
+            policy.Quota = quota;
+        if (policy.Window == 0)
+            policy.Window = 60;
+        policy.Partition = partition;
+    }
+
+    // An API key counts apart from its owner's session; the client IP is the one the forwarded headers resolved.
+    private static string KeyOrUser(HttpContext http)
+    {
+        if (http.User.FindFirstValue(ApiKeyClaims.KeyId) is { } keyId)
+            return $"key:{keyId}";
+        var user = http.User.FindFirstValue("sub") ?? http.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return user is null ? $"ip:{Ip(http)}" : $"user:{user}";
     }
 
     private static string Ip(HttpContext http) => http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
-    private static string UserOrIp(HttpContext http) =>
-        http.User.FindFirstValue("sub") ?? http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? $"ip:{Ip(http)}";
-
-    // The same Problem Details as every other error, so the client shows the message like any failure.
-    private static async ValueTask WriteRejectionAsync(OnRejectedContext context, CancellationToken ct)
-    {
-        var http = context.HttpContext;
-        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-            http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-
-        var messages = http.RequestServices.GetRequiredService<IMessageProvider>();
-        await new HttpProblemResult(new HttpProblem
-        {
-            Title = DefaultHttpErrorMapper.TitleFor(StatusCodes.Status429TooManyRequests),
-            Status = StatusCodes.Status429TooManyRequests,
-            Code = RejectedCode,
-            Detail = messages.Get(RejectedCode, fallback: "Too many requests. Wait a moment and try again."),
-        }).ExecuteAsync(http);
-    }
 }

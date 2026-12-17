@@ -130,6 +130,13 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
 
 - **File:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) plus `AddTarsProblemDetails()` in `Program.cs`.
 - Pandora uses a lighter subset of `Web.Http` than the framework's own `application-blueprint.md` example — no response-wrapping filters, just error mapping and RFC 7807 problem details.
+- **Health checks** (`Web.Http.Health.AspNetCore`, in `Program.cs`): `AddTarsHealthChecks()` with
+  `AddTarsRelationalDataCheck(IdentityModule.DatabaseKey)` (every module shares one database), and
+  `MapTarsHealthChecks()` maps the anonymous `/health/live` (no check) and `/health/ready` (the database; `503` when
+  it fails), outside `/api` so the rate limiter leaves them alone.
+- **Rate limiting** (`Web.Http.RateLimiting.AspNetCore`, `Host/RateLimiting/RateLimitingRegistration.cs`): the
+  `api`, `auth`, `assistant` and `mcp` policies (`Pandora:RateLimiting`), counted in the `ICacheStore`;
+  `UseTarsRateLimiting()` after authentication. See [deployment](../../deployment/deployment.md#rate-limiting).
 - **Idempotency-Key** (`Web.Http.Idempotency.AspNetCore`, `Host/Idempotency/IdempotencyRegistration.cs`): every
   signed-in `/api` `POST`/`PUT`/`PATCH` honours the header when sent (`[Idempotent(Required = false)]` by a convention
   on `MapControllers`); anonymous actions and Server-Sent Events stay out. A retry with the same key gets the first

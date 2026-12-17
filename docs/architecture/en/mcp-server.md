@@ -51,7 +51,7 @@ Out of P4:
 | Transport | Streamable HTTP, **stateless**: every request stands alone, no MCP session kept on the server |
 | Packages | `ModelContextProtocol.AspNetCore` and `Pottmayer.Tars.Ai.Mcp` in the Host; module Presentations reference `Pottmayer.Tars.Ai.Mcp` (which brings `ModelContextProtocol` and its attributes) |
 | Authentication | API key only (`X-Api-Key`, scheme `ApiKey`). A request without a valid key gets 401 |
-| Rate limit | The API-key limiter (`Pandora:RateLimiting:ApiKey`), like any request made with a key |
+| Rate limit | Its own `mcp` policy, 600 requests a minute per API key (`Pandora:RateLimiting:Policies:mcp`) |
 | Usage log | One row per request. *Operation* is `mcp <tool>` for `tools/call` and `mcp <method>` for the rest (`mcp tools/list`, `mcp initialize`) |
 
 Stateless means one HTTP request per JSON-RPC message, so the tool name is known inside the request:

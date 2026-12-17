@@ -2,7 +2,7 @@ namespace Pottmayer.Pandora.Shared.Domain;
 
 /// <summary>
 /// Names of the rate limiting policies the Host declares, for controllers to put on their actions
-/// with <c>[EnableRateLimiting]</c>. Every <c>/api</c> request also counts against the global limit.
+/// with <c>[TarsRateLimit]</c>. An action without one counts against the <c>api</c> policy.
 /// </summary>
 public static class RateLimitPolicies
 {

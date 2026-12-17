@@ -1,7 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Passkeys.BeginRegistration;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Passkeys.FinishRegistration;
@@ -40,7 +40,7 @@ public sealed class PasskeysController(
     }
 
     [HttpPost("registration/options")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<PasskeyCeremonyDto>]
     public async Task<IActionResult> RegistrationOptionsAsync(PasskeyPasswordRequest request, CancellationToken ct)
     {
@@ -68,7 +68,7 @@ public sealed class PasskeysController(
     }
 
     [HttpDelete("{id:guid}")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> RemoveAsync(Guid id, PasskeyPasswordRequest request, CancellationToken ct)
     {
