@@ -47,8 +47,12 @@ public sealed class MfaTests : IAsyncLifetime
         var ticket = await IdentityHelper.ReadMfaTicketAsync(signIn);
         Assert.False(string.IsNullOrWhiteSpace(ticket));
 
-        // Completing the challenge with a valid TOTP yields tokens.
-        var challenge = await anon.PostAsJsonAsync(ChallengeUrl, new { ticket, code = Code(secret) });
+        // The code that enabled MFA is spent: a code is never accepted twice.
+        var replay = await anon.PostAsJsonAsync(ChallengeUrl, new { ticket, code = Code(secret) });
+        Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
+
+        // Completing the challenge with the next valid TOTP yields tokens.
+        var challenge = await anon.PostAsJsonAsync(ChallengeUrl, new { ticket, code = NextCode(secret) });
         Assert.Equal(HttpStatusCode.OK, challenge.StatusCode);
         var tokens = await IdentityHelper.ReadTokensAsync(challenge);
         Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
@@ -98,7 +102,7 @@ public sealed class MfaTests : IAsyncLifetime
 
         // Correct password + TOTP disables MFA.
         var disable = await authed.PostAsJsonAsync(DisableUrl,
-            new { password = IdentityHelper.DefaultPassword, code = Code(secret) });
+            new { password = IdentityHelper.DefaultPassword, code = NextCode(secret) });
         Assert.Equal(HttpStatusCode.OK, disable.StatusCode);
 
         // Sign-in now returns tokens directly, no challenge.
@@ -143,6 +147,10 @@ public sealed class MfaTests : IAsyncLifetime
 
     private static string Code(string secret) =>
         new Totp(Base32Encoding.ToBytes(secret)).ComputeTotp();
+
+    // The code of the next 30-second step: still inside the one-step window, and later than the one already used.
+    private static string NextCode(string secret) =>
+        new Totp(Base32Encoding.ToBytes(secret)).ComputeTotp(DateTime.UtcNow.AddSeconds(30));
 
     private sealed record Env<T>(T Data);
     private sealed record SetupData(string Secret, string OtpauthUri);

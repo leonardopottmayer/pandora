@@ -15,6 +15,10 @@ using Pottmayer.Tars.Security.Identity.AspNetCore.DI;
 using Pottmayer.Tars.Security.Identity.DI;
 using Pottmayer.Tars.Security.Passkeys.DI;
 using Pottmayer.Tars.Security.Passkeys.Fido2.DI;
+using Pottmayer.Pandora.Modules.Identity.Application.Options;
+using Pottmayer.Tars.Security.DataProtection.DI;
+using Pottmayer.Tars.Security.Totp.DI;
+using Pottmayer.Tars.Security.Totp.OtpNet.DI;
 
 namespace Pottmayer.Pandora.Modules.Identity.Infrastructure.DI;
 
@@ -24,13 +28,12 @@ public static class InfrastructureDI
     {
         builder.AddIdentityOptions();
         builder.Services.AddScoped<IPasswordHasher, Argon2PasswordHasher>();
-        builder.Services.AddSingleton<ITotpAuthenticator, OtpNetTotpAuthenticator>();
-        builder.Services.AddSingleton<ISecretProtector, AesGcmSecretProtector>();
         builder.Services.AddRefreshTokenStore();
         builder.Services.AddIdentityTokenServices();
         builder.Services.AddIdentityAuthentication();
         builder.Services.AddDeviceAuthorization();
         builder.AddPasskeys();
+        builder.AddTotp();
         builder.Services.AddHostedService<RefreshTokenPurgeBackgroundService>();
 
         return builder;
@@ -66,6 +69,21 @@ public static class InfrastructureDI
     }
 
     private const string PasskeysSectionName = "Pandora:Identity:Passkeys";
+
+    /// <summary>
+    /// The authenticator app (TOTP) with the Tars rules and the Otp.NET engine. The options (issuer, recovery code
+    /// count) come from Identity's MFA section; the secret is protected with the Tars data protection key
+    /// (<c>Tars:Security:DataProtection</c>, the one Integrations uses too).
+    /// </summary>
+    private static IHostApplicationBuilder AddTotp(this IHostApplicationBuilder builder)
+    {
+        builder.AddTarsTotpOptions(sectionName: MfaOptions.SectionName);
+        builder.Services.AddTarsTotp();
+        builder.Services.AddTarsTotpOtpNet();
+        builder.AddTarsDataProtectionOptions();
+        builder.Services.AddTarsSecretProtector();
+        return builder;
+    }
 
     private static IServiceCollection AddRefreshTokenStore(this IServiceCollection services)
     {

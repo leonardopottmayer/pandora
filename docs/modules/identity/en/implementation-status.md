@@ -17,7 +17,7 @@ A snapshot of what is built in the codebase versus what is designed but not yet 
 | **Sign-in** | Argon2id verify; uniform failure; JWT access token + rotating refresh token (`idt002`), via Tars. |
 | **Refresh + sign-out** | `refresh` rotates single-use tokens (`consumed_at`); `signout` consumes; `RefreshTokenPurgeBackgroundService` cleans up. |
 | **Password reset/change** | `forgot` (uniform) → `PasswordResetRequested`; `reset` consumes `idt005`; authenticated `change`; `PasswordChanged`. |
-| **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; secret encrypted (`idt006`, `ISecretProtector`); recovery codes hashed single-use (`idt007`); sign-in challenge (`idt008`); `MfaEnabled`/`MfaDisabled`. |
+| **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; Tars TOTP library; secret encrypted (`idt006`, Tars `ISecretProtector`), no code accepted twice; recovery codes hashed single-use (`idt007`); sign-in challenge (`idt008`); `MfaEnabled`/`MfaDisabled`. |
 | **Preferences** | `idt003` — theme, language, **time zone, week start**; `GET`/`PUT` with validation. |
 | **Passkeys** | `idt012`; add (password, then the device) / list / rename / remove (password) under `/identity/passkeys`; sign-in through `/auth/passkey`, which skips MFA; `PasskeyAdded`/`PasskeyRemoved` e-mails. WebAuthn checks in tars (`Security.Passkeys.Fido2`). Screen: a Passkeys section on Security, and a button plus username-field suggestions on the sign-in page. See [Passkeys](passkeys.md). |
 | **Devices** | `idt009`; pair/list/revoke + `devices/me`; each device has a `desktop` API key; `DeviceAuthorization.Policy` for endpoints that need a computer. See [Devices](devices.md). |

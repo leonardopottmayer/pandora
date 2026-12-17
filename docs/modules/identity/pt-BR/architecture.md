@@ -44,8 +44,8 @@ Pottmayer.Pandora.Modules.Identity.
 
 ### Portas (`Domain/Ports`)
 
-- **Serviços:** `IPasswordHasher` (Argon2id — `Argon2PasswordHasher`), `ITotpAuthenticator` (verifica/
-  gera TOTP), `ISecretProtector` (encripta o segredo MFA — do Tars DataProtection).
+- **Serviços:** `IPasswordHasher` (Argon2id — `Argon2PasswordHasher`), `ITotpService` do Tars (regras do
+  TOTP, com o `TotpCredentialStore` do Identity), `ISecretProtector` do Tars (encripta o segredo MFA).
 - **Repositórios:** `IUserRepository`, `IRefreshTokenRepository`, `IActivationTokenRepository`,
   `IPasswordResetTokenRepository`, `IMfaCredentialRepository`, `IMfaRecoveryCodeRepository`,
   `IMfaChallengeRepository`.

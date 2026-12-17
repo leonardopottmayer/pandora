@@ -91,6 +91,7 @@ Mesma forma — um token de uso único, hasheado, com expiração, ligado a um u
 | `user_id` | uuid NOT NULL | **único** (`uq_idt006_user_id`); FK → idt001 `ON DELETE CASCADE` |
 | `secret_cipher` | text NOT NULL | o segredo TOTP, **encriptado** |
 | `confirmed_at` | timestamptz NULL | definido quando o enrolamento é confirmado |
+| `last_used_step` | bigint NULL | o último passo de 30 segundos em que um código foi aceito (sem reuso) |
 | `created_at` | timestamptz | |
 
 ## idt007_mfa_recovery_code
