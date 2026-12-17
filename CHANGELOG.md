@@ -1,3 +1,20 @@
+## [1.23.0](https://github.com/leonardopottmayer/pandora/compare/v1.22.0...v1.23.0) (2026-12-17)
+
+### Features
+
+* **finances:** market quotes and the fixed-income curve ([d62abf2](https://github.com/leonardopottmayer/pandora/commit/d62abf2cabd3587a25a46c9e9da84964a24ab5cd))
+* **finances:** read receipts with ai into the inbox ([e191525](https://github.com/leonardopottmayer/pandora/commit/e1915254010a66fd22df7cfcf2e9e05a2d31bb4e))
+* **finances:** receipt reader screens and docs ([d872613](https://github.com/leonardopottmayer/pandora/commit/d872613cae1438f368122cf6f50b7f168fd74c3f))
+* **host:** AsyncAPI document of the integration events ([8e82403](https://github.com/leonardopottmayer/pandora/commit/8e82403a89640c8f525388edf431944f84bdd908))
+* **host:** health checks with Tars ([541bbea](https://github.com/leonardopottmayer/pandora/commit/541bbea4a1af9d71ced4f2875a5163eeb2b55357))
+* **host:** Idempotency-Key on signed-in writes ([#160](https://github.com/leonardopottmayer/pandora/issues/160)) ([745a65e](https://github.com/leonardopottmayer/pandora/commit/745a65e36ded115e206f1e49a0efef7f8c0ffc3d))
+* **host:** rate limits on the Tars rate limiter ([#159](https://github.com/leonardopottmayer/pandora/issues/159)) ([449915a](https://github.com/leonardopottmayer/pandora/commit/449915a692ddf757339c9381da1b7da22621eeb4))
+* **identity:** two-factor on the Tars TOTP library ([72f455c](https://github.com/leonardopottmayer/pandora/commit/72f455c7ef418e3be6b42d497f5a457e1ac4e0af))
+
+### Bug Fixes
+
+* **deps:** bump the npm group in /client-web with 18 updates ([8ea7f95](https://github.com/leonardopottmayer/pandora/commit/8ea7f959a9e244a1e3069378a019c8b74b9feed4))
+
 ## [1.22.0](https://github.com/leonardopottmayer/pandora/compare/v1.21.0...v1.22.0) (2026-12-16)
 
 ### Features
