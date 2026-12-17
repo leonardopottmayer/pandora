@@ -326,6 +326,10 @@ docker compose --env-file .env.staging logs -f backend
 
 Open the app at `http://<homelab-ip>:8731` and Mailhog at `http://<homelab-ip>:8732`.
 
+The backend answers `GET /health/live` (the process is up) and `GET /health/ready` (it also reaches the database;
+`503` when not), anonymously, on its own port 8080 inside the compose network. Point a monitor such as Uptime Kuma at
+`/health/ready`.
+
 **Production deltas:** use the `prod` column above, leave `COMPOSE_PROFILES` empty
 (no Mailhog) and point `SMTP_HOST`/`SMTP_PORT` at a real provider, and pin
 `BACKEND_IMAGE` / `FRONTEND_IMAGE` to a version tag instead of `:dev`.

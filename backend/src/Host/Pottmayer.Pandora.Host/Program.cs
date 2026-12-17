@@ -67,6 +67,9 @@ using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
 using Pottmayer.Tars.Web.Http.DI;
+using Pottmayer.Tars.Web.Http.Health.AspNetCore.DI;
+using Pottmayer.Tars.Data.Relational.HealthChecks;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -147,6 +150,11 @@ builder.Services.AddTarsResponseWrapperResultFilter();
 builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
 // Decimals and longs as strings, enums in kebab-case (Tars spec/json.md).
 builder.Services.AddTarsJsonConventions();
+
+// Health checks for Docker and the homelab: /health/live answers while the process runs, /health/ready also needs
+// the database. Every module shares one database, so Identity's connection stands for all of them.
+builder.Services.AddTarsHealthChecks()
+    .AddTarsRelationalDataCheck(IdentityModule.DatabaseKey);
 
 // Rate limiting: every /api request, the auth endpoints, the Assistant and MCP (see RateLimitingRegistration).
 builder.AddPandoraRateLimiting();
@@ -265,6 +273,7 @@ app.UseTarsUserContext();
 app.MapControllers().WithPandoraRateLimit();
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
+app.MapTarsHealthChecks();
 
 app.Run();
 
