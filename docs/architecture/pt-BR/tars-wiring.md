@@ -135,6 +135,9 @@ e `app.UseTarsUserContext()`.
   `AddTarsRelationalDataCheck(IdentityModule.DatabaseKey)` (todos os módulos usam o mesmo banco), e
   `MapTarsHealthChecks()` mapeia os anônimos `/health/live` (nenhuma checagem) e `/health/ready` (o banco; `503` quando
   falha), fora de `/api`, então o rate limiter não os afeta.
+- **Rate limiting** (`Web.Http.RateLimiting.AspNetCore`, `Host/RateLimiting/RateLimitingRegistration.cs`): as
+  políticas `api`, `auth`, `assistant` e `mcp` (`Pandora:RateLimiting`), contadas no `ICacheStore`;
+  `UseTarsRateLimiting()` depois da autenticação. Ver [deployment](../../deployment/deployment.md#rate-limiting).
 
 ### Caching, Multitenancy
 

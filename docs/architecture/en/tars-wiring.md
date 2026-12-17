@@ -134,6 +134,9 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   `AddTarsRelationalDataCheck(IdentityModule.DatabaseKey)` (every module shares one database), and
   `MapTarsHealthChecks()` maps the anonymous `/health/live` (no check) and `/health/ready` (the database; `503` when
   it fails), outside `/api` so the rate limiter leaves them alone.
+- **Rate limiting** (`Web.Http.RateLimiting.AspNetCore`, `Host/RateLimiting/RateLimitingRegistration.cs`): the
+  `api`, `auth`, `assistant` and `mcp` policies (`Pandora:RateLimiting`), counted in the `ICacheStore`;
+  `UseTarsRateLimiting()` after authentication. See [deployment](../../deployment/deployment.md#rate-limiting).
 
 ### Caching, Multitenancy
 

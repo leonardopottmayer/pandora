@@ -94,8 +94,11 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 ["Tars:Data:Connections:communications:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:admin:ConnectionString"] = ConnectionString,
                 // The master admin bootstrap promotes this account (see AdminAuthorizationTests).
-                // Tests sign in many times from one address; RateLimitingTests turns it back on.
-                ["Pandora:RateLimiting:Enabled"] = "false",
+                // Tests sign in many times from one address: quotas nobody reaches. RateLimitingTests lowers them.
+                ["Pandora:RateLimiting:Policies:api:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:mcp:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:auth:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:assistant:Quota"] = "1000000",
                 // Pinned off whatever appsettings.json says; AdminPanelTests sets the waiting state itself.
                 ["Pandora:Identity:AccountApproval:Required"] = "false",
                 ["Pandora:Admin:BootstrapEmails:0"] = "boss@pandora.test",

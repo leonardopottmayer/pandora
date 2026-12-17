@@ -118,10 +118,10 @@ dono. Um endpoint só de sessão declara `SessionAuthorization.Scheme`.
 
 ### 5.4 Limite de requisições
 
-Cada chave tem o próprio limite: **600 requisições por minuto** por padrão
-(`Pandora:RateLimiting:ApiKey`), no rate limiter que o host já tem, particionado pelo id da chave em vez
-do usuário. Acima do limite: **429** com `Retry-After`. Sessões continuam com o limite por usuário do
-`/api`.
+Cada chave tem o próprio limite, separado da sessão do dono: as políticas de rate limit contam uma
+requisição feita com chave pelo id da chave em vez do usuário. A API REST usa a política `api` (**300
+requisições por minuto** por padrão) e o servidor MCP a política `mcp` (**600 por minuto**), as duas em
+`Pandora:RateLimiting:Policies`. Acima do limite: **429** com `Retry-After`.
 
 ---
 
@@ -298,7 +298,7 @@ deixam de existir.
 - Todo endpoint só-sessão responde 401 para chave.
 - Cada requisição com chave grava uma linha de histórico com a operação e o status certos; requisição
   de sessão não grava nada.
-- A 601ª requisição no minuto → 429.
+- A 301ª requisição REST (601ª no MCP) no minuto → 429.
 - Uma chave de dispositivo que existia antes da migration continua autenticando e alcança o agente do
   Files.
 - Chave de outro usuário → 404 em `/identity/api-keys/{id}`; a rota do admin enxerga.

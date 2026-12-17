@@ -41,7 +41,7 @@ conhecia a `X-Api-Key` e não descrevia nenhuma resposta.
 | `/api/docs/asyncapi.json` | O documento AsyncAPI 3.0 dos eventos de integração ([Messaging](messaging.md#documento-dos-eventos)) |
 
 Todas anônimas. Tudo fica sob `/api/`, que o nginx já encaminha ao backend e o Vite encaminha em
-desenvolvimento, então o proxy não muda. Passam pelo limite global de `/api` como qualquer requisição.
+desenvolvimento, então o proxy não muda. Contam no limite `api` como qualquer requisição.
 
 O documento não declara `servers`, então as duas telas chamam a origem de onde são servidas. O gerador
 escreveria o host da requisição, e o nginx o repassa sem a porta (o staging recebia `http://localhost/`
@@ -83,7 +83,7 @@ que um agente lê melhor.
 - **Erros**, por um transformer de operação, não por ação: todo status que o `IHttpErrorMapper`
   registrado produz (`400`, `401`, `403`, `404`, `409`, `422`, `500` com o mapa padrão) em toda
   operação, todos com `HttpProblem`. Um mapa customizado muda a lista sozinho. O Pandora soma o
-  `429` (do seu rate limiter, não do Tars) com um transformer próprio pequeno. Listar um erro que a ação
+  `429` (do rate limiter do Tars, que responde fora do mapa de erros) com um transformer próprio pequeno. Listar um erro que a ação
   nunca devolve não faz mal; faltar um é o que a referência precisa evitar.
 
 **No Tars** (publicado antes da D1, como a trava das chaves foi na P1):

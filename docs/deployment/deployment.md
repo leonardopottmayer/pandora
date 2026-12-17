@@ -431,16 +431,20 @@ so nothing reaches it except through nginx.
 
 ## Rate limiting
 
-ASP.NET Core's rate limiter, in memory and per process (a restart resets the counters).
-Fixed windows, configured under `Pandora:RateLimiting`:
+The Tars rate limiter (`Web.Http.RateLimiting.AspNetCore`): fixed windows aligned on the
+clock, counted in the Tars cache (in memory today, so a restart resets the counters).
+Each endpoint counts against one policy, configured under `Pandora:RateLimiting:Policies`:
 
-| Limit | Applies to | Counted per | Default |
+| Policy | Applies to | Counted per | Default |
 |---|---|---|---|
-| `Api` | every `/api` request | user, or IP before sign-in | 300 / 60 s |
-| `Auth` | sign-up, sign-in, activation, password forgot/reset/change, refresh, MFA challenge | IP | 10 / 60 s |
-| `Assistant` | the Assistant's commands (text and audio) | user | 20 / 60 s |
+| `api` | every `/api` endpoint without a policy of its own | API key, user, or IP before sign-in | 300 / 60 s |
+| `auth` | sign-up, sign-in, activation, password forgot/reset/change, refresh, MFA challenge, passkey sign-in | IP | 10 / 60 s |
+| `assistant` | the Assistant's commands (text and audio) | API key or user | 20 / 60 s |
+| `mcp` | the MCP server (`/api/mcp`) | API key or user | 600 / 60 s |
 
-Each takes `PermitLimit` and `WindowSeconds`; `Enabled: false` turns all of them off
-(the integration tests do). A refused request gets 429 with `Retry-After` and the
-usual Problem Details (`RateLimit.Exceeded`, localized). Controllers opt into a named
-limit with `[EnableRateLimiting(RateLimitPolicies.Auth)]` (`Shared.Domain`).
+Each takes `Quota` and `Window` (seconds), for example
+`Pandora__RateLimiting__Policies__api__Quota=600`. Every answer carries the
+`RateLimit-Policy` and `RateLimit` fields (IETF draft -12) so a client can slow down; past
+the quota it gets 429 with `Retry-After` and Problem Details `Tars.RateLimited`. Controllers
+name a policy with `[TarsRateLimit(RateLimitPolicies.Auth)]` (`Shared.Domain`); the Host puts
+every other `/api` action under `api`.

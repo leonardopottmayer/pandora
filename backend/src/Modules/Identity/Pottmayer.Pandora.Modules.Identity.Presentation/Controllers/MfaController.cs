@@ -1,7 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Challenge;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Disable;
@@ -86,7 +86,7 @@ public sealed class MfaController(
 
     [AllowAnonymous]
     [HttpPost("challenge")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<TokenDto>]
     public async Task<IActionResult> ChallengeAsync(MfaChallengeRequest request, CancellationToken ct)
     {

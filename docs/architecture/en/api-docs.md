@@ -42,7 +42,7 @@ in Development, did not know about `X-Api-Key` and described no response at all.
 | `/api/docs/asyncapi.json` | The AsyncAPI 3.0 document of the integration events ([Messaging](messaging.md#events-document)) |
 
 All anonymous. Everything sits under `/api/`, which nginx already proxies to the backend and Vite
-proxies in development, so no proxy change is needed. They pass through the global `/api` rate limit
+proxies in development, so no proxy change is needed. They count against the `api` rate limit
 like any request.
 
 The document declares no `servers`, so both screens call the origin they are served from. The
@@ -85,7 +85,7 @@ lost. The MCP tools keep writing them as JSON numbers, which is what an agent re
 - **Errors**, by an operation transformer, not per action: every status code the registered
   `IHttpErrorMapper` produces (`400`, `401`, `403`, `404`, `409`, `422`, `500` with the default mapper)
   on every operation, all with `HttpProblem`. A custom mapper changes the list by itself. Pandora
-  adds `429` (its rate limiter, not Tars) with its own small transformer. Listing an error an action
+  adds `429` (the Tars rate limiter, which answers outside the error mapper) with its own small transformer. Listing an error an action
   never returns is harmless; missing one is what the reference must avoid.
 
 **In Tars** (published before D1, like the API key bound was for P1):
