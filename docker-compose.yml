@@ -43,7 +43,6 @@ services:
       # ES256 signing key (P-256, PEM on one line); the dev key in appsettings.json is public.
       Tars__Security__Identity__Jwt__Keys__0__KeyId: ${JWT_KEY_ID:?JWT_KEY_ID is required}
       Tars__Security__Identity__Jwt__Keys__0__PrivateKeyPem: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
-      Pandora__Identity__Mfa__EncryptionKey: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY is required}
       # Passkeys belong to the host the browser uses: in prod the Tailscale address, not localhost.
       Pandora__Identity__Passkeys__RpId: ${PASSKEYS_RP_ID:-localhost}
       Pandora__Identity__Passkeys__RpName: Pandora

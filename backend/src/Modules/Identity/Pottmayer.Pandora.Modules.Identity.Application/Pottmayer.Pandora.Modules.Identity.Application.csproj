@@ -23,6 +23,7 @@
     <!-- Tars: Security -->
     <PackageReference Include="Pottmayer.Tars.Security.Identity.Abstractions" Version="0.18.0" />
     <PackageReference Include="Pottmayer.Tars.Security.Passkeys.Abstractions" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Security.Totp.Abstractions" Version="0.18.0" />
   </ItemGroup>
 
 </Project>
