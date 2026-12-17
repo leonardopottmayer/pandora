@@ -67,6 +67,7 @@ using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
 using Pottmayer.Tars.Web.Http.DI;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -147,8 +148,8 @@ builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
 // Decimals and longs as strings, enums in kebab-case (Tars spec/json.md).
 builder.Services.AddTarsJsonConventions();
 
-// Rate limiting: every /api request, the auth endpoints and the Assistant (see RateLimitingRegistration).
-builder.Services.AddPandoraRateLimiting();
+// Rate limiting: every /api request, the auth endpoints, the Assistant and MCP (see RateLimitingRegistration).
+builder.AddPandoraRateLimiting();
 
 // Presentation
 builder.Services.AddControllers()
@@ -256,12 +257,12 @@ app.UseCors("PandoraClient");
 app.UseAuthentication();
 app.UseIdentityApiKeyUsageLog();
 // After authentication, so the per-user limits know the user.
-app.UseRateLimiter();
+app.UseTarsRateLimiting();
 app.UseAuthorization();
 app.UseTarsUserContext();
 
 // Controllers
-app.MapControllers();
+app.MapControllers().WithPandoraRateLimit();
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
 

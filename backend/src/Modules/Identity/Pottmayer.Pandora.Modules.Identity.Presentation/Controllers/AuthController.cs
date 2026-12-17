@@ -1,7 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.Activation;
 using Pottmayer.Pandora.Modules.Identity.Application.Commands.ChangePassword;
@@ -33,7 +33,7 @@ public sealed class AuthController(
 {
     [AllowAnonymous]
     [HttpPost("signup")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<SignUpResult>]
     public async Task<IActionResult> SignUpAsync(SignUpRequest request, CancellationToken ct)
     {
@@ -45,7 +45,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("signin")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<SignInResultDto>]
     public async Task<IActionResult> SignInAsync(SignInRequest request, CancellationToken ct)
     {
@@ -56,7 +56,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("passkey/options")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<PasskeyCeremonyDto>]
     public async Task<IActionResult> PasskeyOptionsAsync(CancellationToken ct)
     {
@@ -67,7 +67,7 @@ public sealed class AuthController(
     /// <summary>Signs in with a passkey: tokens like <c>signin</c>, never an MFA challenge.</summary>
     [AllowAnonymous]
     [HttpPost("passkey")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<TokenDto>]
     public async Task<IActionResult> PasskeySignInAsync(PasskeySignInRequest request, CancellationToken ct)
     {
@@ -78,7 +78,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("activate")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> ActivateAsync(ActivateRequest request, CancellationToken ct)
     {
@@ -89,7 +89,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("password/forgot")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct)
     {
@@ -100,7 +100,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("password/reset")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct)
     {
@@ -111,7 +111,7 @@ public sealed class AuthController(
 
     [Authorize(AuthenticationSchemes = SessionAuthorization.Scheme)]
     [HttpPost("password/change")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct)
     {
@@ -124,7 +124,7 @@ public sealed class AuthController(
 
     [AllowAnonymous]
     [HttpPost("refresh")]
-    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [TarsRateLimit(RateLimitPolicies.Auth)]
     [ProducesEnvelope<TokenDto>]
     public async Task<IActionResult> RefreshAsync(RefreshRequest request, CancellationToken ct)
     {

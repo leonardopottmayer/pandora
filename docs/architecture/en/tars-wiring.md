@@ -130,6 +130,9 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
 
 - **File:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) plus `AddTarsProblemDetails()` in `Program.cs`.
 - Pandora uses a lighter subset of `Web.Http` than the framework's own `application-blueprint.md` example — no response-wrapping filters, just error mapping and RFC 7807 problem details.
+- **Rate limiting** (`Web.Http.RateLimiting.AspNetCore`, `Host/RateLimiting/RateLimitingRegistration.cs`): the
+  `api`, `auth`, `assistant` and `mcp` policies (`Pandora:RateLimiting`), counted in the `ICacheStore`;
+  `UseTarsRateLimiting()` after authentication. See [deployment](../../deployment/deployment.md#rate-limiting).
 
 ### Caching, Multitenancy
 
