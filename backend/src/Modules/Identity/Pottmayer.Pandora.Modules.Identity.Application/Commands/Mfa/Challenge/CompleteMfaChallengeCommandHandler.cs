@@ -3,19 +3,18 @@ using Pottmayer.Pandora.Modules.Identity.Application.Dtos;
 using Pottmayer.Pandora.Modules.Identity.Application.Services;
 using Pottmayer.Pandora.Modules.Identity.Domain.Errors;
 using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Repositories;
-using Pottmayer.Pandora.Modules.Identity.Domain.Ports.Services;
 using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 using Pottmayer.Tars.Security.Identity.Abstractions.Services;
 using Pottmayer.Tars.Security.Identity.Abstractions.Token;
+using Pottmayer.Tars.Security.Totp.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Identity.Application.Commands.Mfa.Challenge;
 
 public sealed class CompleteMfaChallengeCommandHandler(
     IUnitOfWorkFactory factory,
-    ITotpAuthenticator totp,
-    ISecretProtector protector,
+    ITotpService totp,
     ITokenIssuer tokenIssuer,
     IRefreshTokenService refreshTokenService,
     TimeProvider timeProvider)
@@ -27,20 +26,23 @@ public sealed class CompleteMfaChallengeCommandHandler(
         var now = timeProvider.GetUtcNow();
         var ticketHash = MfaTickets.Hash(input.Ticket);
 
+        var pending = await factory.ExecuteAsync(IdentityModule.DatabaseKey,
+            (ctx, token) => ctx.AcquireRepository<IMfaChallengeRepository>().FindByTokenHashAsync(ticketHash, token),
+            cancellationToken: ct);
+        if (pending is null || !pending.IsConsumable(now))
+            return Fail(IdentityErrors.InvalidMfaChallenge);
+
+        // Tars checks the code (no replay) or spends a recovery code, each atomically.
+        var verified = await totp.VerifyAsync(pending.UserId.ToString(), input.Code, ct);
+        if (verified.IsFailure)
+            return Fail(IdentityErrors.InvalidMfaCode);
+
         var authenticated = await factory.ExecuteAsync(IdentityModule.DatabaseKey, async (ctx, token) =>
         {
             var challenges = ctx.AcquireRepository<IMfaChallengeRepository>();
             var challenge = await challenges.FindByTokenHashAsync(ticketHash, token);
             if (challenge is null || !challenge.IsConsumable(now))
                 return Result<Guid>.Failure([IdentityErrors.InvalidMfaChallenge]);
-
-            var credentials = ctx.AcquireRepository<IMfaCredentialRepository>();
-            var recoveryCodes = ctx.AcquireRepository<IMfaRecoveryCodeRepository>();
-
-            var verified = await MfaCodeVerifier.VerifyAsync(
-                challenge.UserId, input.Code, credentials, recoveryCodes, totp, protector, now, token);
-            if (!verified)
-                return Result<Guid>.Failure([IdentityErrors.InvalidMfaCode]);
 
             challenge.Consume(now);
             await challenges.UpdateAsync(challenge, token);

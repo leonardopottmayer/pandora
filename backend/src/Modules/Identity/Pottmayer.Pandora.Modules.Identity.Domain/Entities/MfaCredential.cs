@@ -11,6 +11,8 @@ public sealed class MfaCredential
     public Guid UserId { get; private set; }
     public string SecretCipher { get; private set; } = string.Empty;
     public DateTimeOffset? ConfirmedAt { get; private set; }
+    /// <summary>The last 30-second step a code was accepted for; a code is never accepted twice.</summary>
+    public long? LastUsedStep { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
     private MfaCredential() { }

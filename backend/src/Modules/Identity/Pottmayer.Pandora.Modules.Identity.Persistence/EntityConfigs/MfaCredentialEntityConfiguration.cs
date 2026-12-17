@@ -35,6 +35,9 @@ internal sealed class MfaCredentialEntityConfiguration : IEntityTypeConfiguratio
         builder.Property(c => c.ConfirmedAt)
                .HasColumnName("confirmed_at");
 
+        builder.Property(c => c.LastUsedStep)
+               .HasColumnName("last_used_step");
+
         builder.Property(c => c.CreatedAt)
                .HasColumnName("created_at")
                .IsRequired();

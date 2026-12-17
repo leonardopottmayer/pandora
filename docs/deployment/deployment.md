@@ -130,8 +130,7 @@ files it uses:
 | `TIER_NETWORK` / `DB_HOST` | Which shared tier DB to use (`staging`/`staging-postgres`, `prod`/`prod-postgres`). |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Pandora's own role + database in the shared DB (all three connection strings). |
 | `JWT_KEY_ID` / `JWT_PRIVATE_KEY` | The ES256 key that signs access tokens: an id (written as the token's `kid`, e.g. `2026-12`) and the P-256 private key in PEM, on one line. Override `Tars:Security:Identity:Jwt:Keys:0`. **Required** (the dev key in `appsettings.json` is public). |
-| `MFA_ENCRYPTION_KEY` | Overrides `Pandora:Identity:Mfa:EncryptionKey`. **Required** (the default is public); never change it once set, or every MFA secret becomes unreadable. |
-| `DATA_PROTECTION_KEY` | Overrides `Tars:Security:DataProtection:Keys:v1`, which encrypts the credentials users connect (Google tokens, API keys, mailbox passwords). **Required**: compose refuses to start without it, since the default in `appsettings.json` is public. Never change it once set. |
+| `DATA_PROTECTION_KEY` | Overrides `Tars:Security:DataProtection:Keys:v1`, which encrypts the credentials users connect (Google tokens, API keys, mailbox passwords) and the two-factor secrets. **Required**: compose refuses to start without it, since the default in `appsettings.json` is public. Never change it once set. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | The Google OAuth client ([Google and Gemini setup](google-and-gemini-setup.md)). Empty leaves Google off. The redirect URI is `${APP_BASE_URL}/api/v1/integrations/google/callback`. |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` / `TELEGRAM_ASSISTANT_BOT_TOKEN` | The notifications bot (token and @username) and the Assistant bot. One pair of bots per environment. Empty leaves Telegram off. |
 | `ADMIN_EMAIL` | Overrides `Pandora:Admin:BootstrapEmails:0`: the account promoted to the `admin` role at startup and when it is activated. |
@@ -233,7 +232,6 @@ function New-Secret([int]$bytes, [string]$fmt = 'base64') {
   else { [Convert]::ToBase64String($b) }
 }
 New-Secret 24 hex   # Pandora DB role password (POSTGRES_PASSWORD)
-New-Secret 32       # MFA_ENCRYPTION_KEY
 New-Secret 32       # DATA_PROTECTION_KEY
 ```
 
@@ -268,7 +266,7 @@ Copy-Item .env.example .env.staging
 #   COMPOSE_PROJECT_NAME=pandora-staging  ASPNETCORE_ENVIRONMENT=Production
 #   COMPOSE_PROFILES=mailhog  TIER_NETWORK=staging  DB_HOST=staging-postgres
 #   POSTGRES_USER=pandora  POSTGRES_PASSWORD=<Pandora DB role secret>  POSTGRES_DB=pandora
-#   JWT_KEY_ID=2026-12  JWT_PRIVATE_KEY=<one-line PEM>  MFA_ENCRYPTION_KEY=<secret>  DATA_PROTECTION_KEY=<secret>
+#   JWT_KEY_ID=2026-12  JWT_PRIVATE_KEY=<one-line PEM>  DATA_PROTECTION_KEY=<secret>
 #   (Google and Telegram: optional, see the table above)
 #   SMTP_HOST=mailhog  SMTP_PORT=1025  MAILHOG_UI_PORT=8732  HTTP_PORT=8731
 #   BACKEND_IMAGE=ghcr.io/leonardopottmayer/pandora-backend:dev  (and FRONTEND_IMAGE …:dev)

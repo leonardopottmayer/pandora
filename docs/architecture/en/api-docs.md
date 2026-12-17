@@ -39,6 +39,7 @@ in Development, did not know about `X-Api-Key` and described no response at all.
 | `/api/docs/scalar/` | Scalar (it answers only with the trailing slash) |
 | `/api/docs/swagger` | Swagger UI |
 | `/api/docs` | Redirects to `/api/docs/scalar/` |
+| `/api/docs/asyncapi.json` | The AsyncAPI 3.0 document of the integration events ([Messaging](messaging.md#events-document)) |
 
 All anonymous. Everything sits under `/api/`, which nginx already proxies to the backend and Vite
 proxies in development, so no proxy change is needed. They count against the `api` rate limit

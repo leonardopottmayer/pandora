@@ -91,6 +91,7 @@ Same shape — a single-use, hashed, expiring token tied to a user.
 | `user_id` | uuid NOT NULL | **unique** (`uq_idt006_user_id`); FK → idt001 `ON DELETE CASCADE` |
 | `secret_cipher` | text NOT NULL | the TOTP secret, **encrypted** |
 | `confirmed_at` | timestamptz NULL | set when enrolment is confirmed |
+| `last_used_step` | bigint NULL | the last 30-second step a code was accepted for (no replay) |
 | `created_at` | timestamptz | |
 
 ## idt007_mfa_recovery_code

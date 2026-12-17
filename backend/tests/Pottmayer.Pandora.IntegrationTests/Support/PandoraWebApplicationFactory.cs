@@ -108,8 +108,6 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 // matches the tests' DateTime.UtcNow dates instead of the host's America/Sao_Paulo, which put the
                 // server a day behind between 21:00 and midnight there.
                 ["Pandora:DefaultTimeZone"] = "UTC",
-                // Fixed AES-256 key (Base64 of 32 bytes) so MFA secrets can be encrypted in tests.
-                ["Pandora:Identity:Mfa:EncryptionKey"] = "7Mzi45PyKOyGH1hWmXvnDKCVOY9qKeEB8P8NTuZe3T4=",
                 ["Pandora:Identity:Passkeys:RpId"] = "localhost",
                 ["Pandora:Identity:Passkeys:RpName"] = "Pandora",
                 ["Pandora:Identity:Passkeys:Origins:0"] = "http://localhost:5173"

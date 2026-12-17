@@ -5,7 +5,8 @@ namespace Pottmayer.Pandora.Host.OpenApi;
 
 /// <summary>
 /// The API reference (docs/architecture/en/api-docs.md): the OpenAPI document of each version under
-/// <c>/api/docs/openapi</c>, read by Scalar and Swagger UI. Served anonymously in every environment.
+/// <c>/api/docs/openapi</c>, read by Scalar and Swagger UI, and the AsyncAPI document of the integration events at
+/// <c>/api/docs/asyncapi.json</c>. Served anonymously in every environment.
 /// </summary>
 internal static class OpenApiRegistration
 {
@@ -44,6 +45,11 @@ internal static class OpenApiRegistration
         });
 
         app.MapGet(DocsPath, () => Results.Redirect(DocsPath + "/scalar/")).ExcludeFromDescription();
+
+        // The integration events, built once: the types don't change while the process runs.
+        var asyncApi = new Lazy<string>(() => AsyncApiDocument.Build(app.Services).ToJsonString());
+        app.MapGet(DocsPath + "/asyncapi.json", () => Results.Text(asyncApi.Value, "application/json"))
+            .ExcludeFromDescription();
 
         return app;
     }

@@ -5,11 +5,13 @@ using Pottmayer.Pandora.Modules.Identity.Application.ApiKeys;
 using Pottmayer.Pandora.Modules.Identity.Application.Devices;
 using Pottmayer.Pandora.Modules.Identity.Application.Options;
 using Pottmayer.Pandora.Modules.Identity.Application.Passkeys;
+using Pottmayer.Pandora.Modules.Identity.Application.Totp;
 using Pottmayer.Pandora.Modules.Identity.Application.Preferences;
 using Pottmayer.Pandora.Modules.Identity.Application.Services;
 using Pottmayer.Pandora.Modules.Identity.Application.Users;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.Security.Passkeys.Abstractions;
+using Pottmayer.Tars.Security.Totp.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Identity.Application.DI;
 
@@ -34,6 +36,8 @@ public static class ApplicationDI
 
         // Tars keeps the passkey rules; this is where it stores the credentials.
         services.AddScoped<IPasskeyCredentialStore, PasskeyCredentialStore>();
+        // The same for the authenticator app (TOTP): Tars keeps the rules, Identity the credential and codes.
+        services.AddScoped<ITotpCredentialStore, TotpCredentialStore>();
 
         // The effective-zone resolver other modules consume so a missing preference resolves to the
         // configured default instead of UTC.
