@@ -130,6 +130,11 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
 
 - **File:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) plus `AddTarsProblemDetails()` in `Program.cs`.
 - Pandora uses a lighter subset of `Web.Http` than the framework's own `application-blueprint.md` example — no response-wrapping filters, just error mapping and RFC 7807 problem details.
+- **Idempotency-Key** (`Web.Http.Idempotency.AspNetCore`, `Host/Idempotency/IdempotencyRegistration.cs`): every
+  signed-in `/api` `POST`/`PUT`/`PATCH` honours the header when sent (`[Idempotent(Required = false)]` by a convention
+  on `MapControllers`); anonymous actions and Server-Sent Events stay out. A retry with the same key gets the first
+  answer (`Idempotent-Replayed: true`) for 24 h; the same key on another body is `422`. Kept in the `ICacheStore`,
+  after authentication (`UseTarsIdempotency()`), so an answer belongs to its user.
 
 ### Caching, Multitenancy
 

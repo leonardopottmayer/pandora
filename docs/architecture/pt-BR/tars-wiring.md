@@ -131,6 +131,11 @@ e `app.UseTarsUserContext()`.
 
 - **Arquivo:** `Host/Pottmayer.Pandora.Host/Localization/LocalizationDI.cs` (`AddTarsHttpErrorMapper`) mais `AddTarsProblemDetails()` no `Program.cs`.
 - O Pandora usa um subconjunto mais leve do `Web.Http` do que o exemplo do próprio `application-blueprint.md` do framework — sem filtros de response-wrapping, só error mapping e problem details no formato RFC 7807.
+- **Idempotency-Key** (`Web.Http.Idempotency.AspNetCore`, `Host/Idempotency/IdempotencyRegistration.cs`): todo
+  `POST`/`PUT`/`PATCH` autenticado de `/api` respeita o header quando enviado (`[Idempotent(Required = false)]` por uma
+  convenção no `MapControllers`); ações anônimas e Server-Sent Events ficam de fora. Uma nova tentativa com a mesma
+  chave recebe a primeira resposta (`Idempotent-Replayed: true`) por 24 h; a mesma chave com outro corpo é `422`.
+  Guardado no `ICacheStore`, depois da autenticação (`UseTarsIdempotency()`), então a resposta pertence ao usuário.
 
 ### Caching, Multitenancy
 

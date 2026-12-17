@@ -67,6 +67,8 @@ using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
 using Pottmayer.Tars.Web.Http.DI;
+using Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.DI;
+using Pottmayer.Pandora.Host.Idempotency;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -146,6 +148,9 @@ builder.Services.AddTarsResponseWrapperResultFilter();
 builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
 // Decimals and longs as strings, enums in kebab-case (Tars spec/json.md).
 builder.Services.AddTarsJsonConventions();
+
+// Idempotency-Key on signed-in writes, kept 24 h in the Tars cache (see IdempotencyRegistration).
+builder.AddTarsIdempotencyOptions();
 
 // Rate limiting: every /api request, the auth endpoints and the Assistant (see RateLimitingRegistration).
 builder.Services.AddPandoraRateLimiting();
@@ -257,11 +262,13 @@ app.UseAuthentication();
 app.UseIdentityApiKeyUsageLog();
 // After authentication, so the per-user limits know the user.
 app.UseRateLimiter();
+// After authentication, so a kept answer belongs to its user.
+app.UseTarsIdempotency();
 app.UseAuthorization();
 app.UseTarsUserContext();
 
 // Controllers
-app.MapControllers();
+app.MapControllers().WithPandoraIdempotency();
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
 

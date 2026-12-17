@@ -123,6 +123,13 @@ Cada chave tem o próprio limite: **600 requisições por minuto** por padrão
 do usuário. Acima do limite: **429** com `Retry-After`. Sessões continuam com o limite por usuário do
 `/api`.
 
+### 5.5 Novas tentativas seguras
+
+Um cliente que pode repetir uma escrita (um script numa conexão instável, um agente) envia o header `Idempotency-Key`
+com um valor próprio, como um UUID, em `POST`, `PUT` e `PATCH`. A escrita roda uma vez; uma nova tentativa com a mesma
+chave recebe a primeira resposta com `Idempotent-Replayed: true`, por 24 horas. Sem o header nada muda. Ver
+[Tars wiring](../../../architecture/pt-BR/tars-wiring.md).
+
 ---
 
 ## 6. Histórico de uso

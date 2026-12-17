@@ -123,6 +123,13 @@ Each key has its own budget: **600 requests per minute** by default (`Pandora:Ra
 in the host's existing rate limiter, partitioned by key id instead of by user. Over the budget: **429**
 with `Retry-After`. Sessions keep the per-user `/api` limit.
 
+### 5.5 Safe retries
+
+A client that may retry a write (a script on a flaky connection, an agent) sends an `Idempotency-Key` header with a
+value of its own, such as a UUID, on `POST`, `PUT` and `PATCH`. The write runs once; a retry with the same key gets the
+first answer back with `Idempotent-Replayed: true`, for 24 hours. Without the header nothing changes. See
+[Tars wiring](../../../architecture/en/tars-wiring.md).
+
 ---
 
 ## 6. Usage log
