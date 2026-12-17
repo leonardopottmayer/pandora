@@ -43,13 +43,15 @@ public sealed class PendingTransactionTests
     }
 
     [Fact]
-    public void CreateManual_needs_exactly_one_target_and_a_positive_amount()
+    public void CreateManual_takes_at_most_one_target_and_a_positive_amount()
     {
         var time = new FixedTimeProvider(Now);
         Assert.Throws<ArgumentException>(() => PendingTransaction.CreateManual(
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "expense", 10m, "BRL", Today, "x", "{}", time));
-        Assert.Throws<ArgumentException>(() => PendingTransaction.CreateManual(
-            Guid.NewGuid(), null, null, "expense", 10m, "BRL", Today, "x", "{}", time));
+        // A receipt read by AI may not know its card yet.
+        var untargeted = PendingTransaction.CreateManual(Guid.NewGuid(), null, null, "expense", 10m, "BRL", Today, "x", "{}", time);
+        Assert.Null(untargeted.AccountId);
+        Assert.Null(untargeted.CardId);
         Assert.Throws<ArgumentOutOfRangeException>(() => PendingTransaction.CreateManual(
             Guid.NewGuid(), Guid.NewGuid(), null, "expense", 0m, "BRL", Today, "x", "{}", time));
     }

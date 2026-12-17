@@ -38,7 +38,9 @@ Migrations live in `migrations/migrations/finances/`.
 | fin023 | `position_movement` | What happened to a position; owns its ledger entry |
 | fin024 | `position_valuation` | A position's reported value at a date |
 | fin025 | `user_asset_class` | The user's own asset classes |
+| fin026 | `market_price` | Market prices and index rates, shared by all users |
 | fin027 | `chart_view` | How the user wants each chart card drawn ([Charts](../pt-BR/charts.md), pt-BR) |
+| fin029 | `preferences` | The user's Finances settings (reading receipts with AI) |
 
 ---
 
@@ -381,8 +383,10 @@ Seeded: `stock`, `fii`, `etf`, `bdr`, `fund`, `pension`, `crypto`, `currency` (`
 | `issuer` | varchar(100) NULL | e.g. Banco Inter |
 | `currency` | varchar(10) NOT NULL | same `CurrencyCode` as accounts |
 | `archived_at` | timestamptz NULL | |
+| `quote_source` | varchar(20) NULL | `brapi\|coingecko\|ptax`; null = values reported by hand ([Quotes](../pt-BR/quotes.md), pt-BR) |
+| `quote_symbol` | varchar(40) NULL | the symbol at the source: `PETR4`, `bitcoin`, `USD` |
 
-Constraints: `ck_fin021_one_class` (exactly one of the two class columns: unlike a transaction's two
+Constraints: `ck_fin021_quote_source`, `ck_fin021_quote_symbol` (both set or both null), `ck_fin021_one_class` (exactly one of the two class columns: unlike a transaction's two
 categories, never both), `uq_fin021_user_name`, `uq_fin021_user_class_code` (code unique per user and class).
 
 ## fin022_position
@@ -435,12 +439,28 @@ are informational; part 2 uses them for the curve.
 | `id` / `user_id` / `position_id → fin022` | uuid | |
 | `valued_on` | date NOT NULL | unique per position |
 | `value` | numeric(18,2) NOT NULL | total value of the position on that date |
-| `source` | varchar(20) NOT NULL | `manual\|import\|quote` |
+| `source` | varchar(20) NOT NULL | `manual\|import\|quote\|curve`; `quote` and `curve` are generated and never overwrite `manual`/`import` on the same date |
 
 Migrations: `create-table-fin020-system-asset-class`, `insert-fin020-system-asset-classes`,
 `create-table-fin025-user-asset-class`, `create-table-fin021-asset`,
 `create-table-fin022-position`, `create-table-fin023-position-movement`, `create-table-fin024-position-valuation`.
 No existing table changes.
+
+## fin026_market_price
+
+Market data, shared by every user (no `user_id`): each symbol is fetched once a day ([Quotes](../pt-BR/quotes.md), pt-BR).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid | |
+| `source` | varchar(20) NOT NULL | `brapi\|coingecko\|ptax\|sgs` |
+| `symbol` | varchar(40) NOT NULL | `PETR4`, `bitcoin`, `USD`; `cdi` or `selic` for the SGS rates |
+| `currency` | varchar(10) NULL | the price's currency; null for the index rates |
+| `price_on` | date NOT NULL | the market day |
+| `value` | numeric(24,10) NOT NULL | a price, or a rate in % a day |
+| `fetched_at` | timestamptz NOT NULL | |
+
+Constraint: `uq_fin026_source_symbol_currency_price_on` (`NULLS NOT DISTINCT`).
 
 ## fin027_chart_view
 
@@ -456,6 +476,20 @@ are computed from the ledger; nothing else is stored.
 | `updated_at` | timestamptz NOT NULL | |
 
 Migration: `create-table-fin027-chart-view`. `fin026` is reserved for quotes (investments part 2).
+
+---
+
+## fin029_preferences
+
+The user's Finances settings, one row per user; no row means the defaults.
+
+| Column | Type | Notes |
+|---|---|---|
+| `user_id` | uuid PK | |
+| `read_receipts_with_ai` | boolean NOT NULL DEFAULT false | read receipts that reach the queue with the AI |
+| `created_*` / `updated_*` | | |
+
+Migration: `create-table-fin029-preferences`.
 
 ---
 

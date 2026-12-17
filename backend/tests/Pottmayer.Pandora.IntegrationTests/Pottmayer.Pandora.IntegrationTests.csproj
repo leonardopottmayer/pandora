@@ -17,7 +17,7 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <!-- Compute TOTP codes from the secret returned by the setup endpoint. -->
-    <PackageReference Include="Otp.NET" Version="1.4.0" />
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -30,10 +30,10 @@
 
   <ItemGroup>
     <!-- Tars: Data (IUnitOfWorkFactory) -->
-    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.18.0" />
     <!-- Tars: outbox â€” drive the relay explicitly and dispatch events in tests -->
-    <PackageReference Include="Pottmayer.Tars.Messaging.EntityFrameworkCore" Version="0.11.0" />
-    <PackageReference Include="Pottmayer.Tars.Messaging.Broker" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.EntityFrameworkCore" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.Broker" Version="0.18.0" />
   </ItemGroup>
 
 </Project>

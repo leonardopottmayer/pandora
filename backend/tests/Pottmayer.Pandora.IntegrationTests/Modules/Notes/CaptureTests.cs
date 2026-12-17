@@ -152,7 +152,7 @@ public sealed class CaptureTests : IAsyncLifetime
         deny.Parameters.AddWithValue(user);
         deny.Parameters.AddWithValue(permission);
         await deny.ExecuteNonQueryAsync();
-        _host.Services.GetRequiredService<IPermissionChecker>().Invalidate(user.ToString());
+        await _host.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(user.ToString());
         using var scope = _host.Services.CreateScope();
         var result = await scope.ServiceProvider.GetRequiredService<INoteCapture>().CaptureAsync(new(user, Guid.NewGuid(), "Denied", ReceivedAt, "pt-BR"));
         Assert.True(result.IsFailure);

@@ -257,6 +257,7 @@
     "agendaTasks": "Tarefas",
     "agendaCalendar": "Calendário",
     "agendaSettings": "Configurações",
+    "financesSettings": "Configurações",
     "assistantBar": "Comandos",
     "assistantSettings": "Configurações",
     "files": "Arquivos",
@@ -2658,6 +2659,11 @@
       "comesIn": "Entra, se aprovar tudo",
       "goesOut": "Sai, se aprovar tudo",
       "possibleDuplicate": "Possível duplicata",
+      "possibleDuplicatePending": "Parece repetir outra sugestão da Caixa de entrada (por exemplo, um recibo e a mesma compra importada do extrato).",
+      "noTarget": "Sem conta",
+      "noTargetHint": "Escolha a conta ou o cartão ao editar a sugestão.",
+      "target": "Conta ou cartão",
+      "targetHint": "O recibo não disse de qual cartão era. Escolha onde lançar.",
       "select": "Selecionar {{name}}",
       "selectGroup": "Selecionar todas de {{name}}",
       "approveItem": "Aprovar {{name}}",
@@ -3000,6 +3006,33 @@
       "valueOn": "valor de {{date}}",
       "valueStale": "desatualizado · {{date}}",
       "noValue": "sem valor informado",
+      "valueOrigin": {
+        "manual": "informado",
+        "import": "importado",
+        "quote": "cotação",
+        "curve": "curva · bruto"
+      },
+      "refreshQuotes": "Atualizar cotações",
+      "refreshQuotesHint": "Busca agora os preços e as taxas (CDI, Selic) das suas posições. Isso também roda sozinho todo dia às 19h; dá para pedir uma vez a cada 15 minutos.",
+      "quotesRefreshed_one": "{{count}} valor atualizado.",
+      "quotesRefreshed_other": "{{count}} valores atualizados.",
+      "quotesRefreshError": "Não foi possível atualizar as cotações.",
+      "quote": "Cotação",
+      "quoteHint": "Valor informado por você na mesma data sempre vale mais que a cotação.",
+      "quoteDefault": "Padrão da classe",
+      "quoteNone": "Não cotar (informo o valor)",
+      "quoteSources": {
+        "brapi": "B3 (brapi)",
+        "coingecko": "Cripto (CoinGecko)",
+        "ptax": "Moeda (PTAX do Banco Central)"
+      },
+      "quoteSymbol": "Símbolo na fonte",
+      "quoteSymbolHint": {
+        "brapi": "O ticker na B3, como PETR4.",
+        "coingecko": "O id da moeda no CoinGecko, como bitcoin.",
+        "ptax": "O código da moeda, como USD."
+      },
+      "quotedBy": "cotado por {{source}}: {{symbol}}",
       "position": "Posição",
       "account": "Conta",
       "asset": "Ativo",
@@ -3150,6 +3183,7 @@
         "value": "Informe o valor.",
         "assetClass": "Escolha a classe.",
         "assetName": "Informe o nome.",
+        "quoteSymbol": "Informe o símbolo.",
         "className": "Informe o nome."
       }
     },
@@ -3365,7 +3399,19 @@
       "assign": "Atribuir",
       "assignTitle": "Atribuir \"{{name}}\" a um lançamento",
       "assigned": "Arquivo anexado.",
-      "assignError": "Não foi possível anexar o arquivo."
+      "assignError": "Não foi possível anexar o arquivo.",
+      "readWithAi": "Ler com IA",
+      "read": "Recibo lido: \"{{name}}\" está na Caixa de entrada.",
+      "readError": "Não foi possível ler o recibo."
+    },
+    "settings": {
+      "title": "Configurações de Finanças",
+      "intro": "Como o Finanças trata o que chega até ele.",
+      "groupReceipts": "Recibos",
+      "readReceiptsLabel": "Ler recibos com IA",
+      "readReceiptsDesc": "Fotos e PDFs de recibo que chegam na fila (pelo Telegram ou enviados aqui) viram uma despesa pendente na Caixa de entrada. A imagem ou o PDF é enviado ao seu provedor de IA (Gemini), com a chave configurada no",
+      "assistantLink": "Assistente.",
+      "saveError": "Não foi possível salvar a configuração."
     }
   },
   "notes": {

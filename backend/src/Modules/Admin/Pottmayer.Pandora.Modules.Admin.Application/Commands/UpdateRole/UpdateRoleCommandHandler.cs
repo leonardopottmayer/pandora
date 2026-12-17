@@ -62,7 +62,7 @@ public sealed class UpdateRoleCommandHandler(
         }, cancellationToken: ct);
 
         if (result.IsSuccess)
-            checker.InvalidateAll();
+            await checker.InvalidateAllAsync(ct);
         return result;
     }
 }

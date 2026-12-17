@@ -6,6 +6,9 @@ using OpenTelemetry.Metrics;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Pandora.Shared.Domain.Images;
 using Pottmayer.Pandora.Shared.Infrastructure.Images;
+using Pottmayer.Tars.Caching.DI;
+using Pottmayer.Tars.Caching.Memory.DI;
+using Pottmayer.Tars.Caching.Memory.Options;
 using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.Observability.DI;
 using Pottmayer.Tars.Observability.Options;
@@ -23,6 +26,21 @@ public static class SharedInfrastructureDI
         builder.Services.TryAddSingleton<IImageProcessor, ImageSharpProcessor>();
         builder.Services.AddUserContext();
         builder.AddObservability();
+        builder.AddCache();
+
+        return builder;
+    }
+
+    /// <summary>
+    /// The in-memory <c>ICacheStore</c> (Pandora runs one instance), shared by every tars piece that caches:
+    /// today the permission checker. Options from <c>Tars:Caching:Memory</c>; the defaults need no config.
+    /// </summary>
+    private static IHostApplicationBuilder AddCache(this IHostApplicationBuilder builder)
+    {
+        builder.AddTarsMemoryCachingOptions();
+        builder.Services.AddTarsCacheKeyBuilder<MemoryCachingOptions>();
+        builder.Services.AddMemoryCache();
+        builder.Services.AddTarsMemoryCacheProvider();
 
         return builder;
     }

@@ -100,7 +100,7 @@ public sealed class FolderPropertiesTests(PandoraWebApplicationFactory factory) 
         command.Parameters.AddWithValue(userId);
         command.Parameters.AddWithValue(permission);
         await command.ExecuteNonQueryAsync();
-        factory.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
         Assert.Equal(expected, (await _client.GetAsync($"{Folders}/{folderId}/properties")).StatusCode);
     }
 

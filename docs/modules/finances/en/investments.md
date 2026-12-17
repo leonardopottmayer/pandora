@@ -2,7 +2,7 @@
 
 [← Back to index](../README.md) · Related: [Accounts](accounts.md), [Transactions](transactions.md), [Data Model](data-model.md#fin020_system_asset_class), [Product Plan](product-plan.md)
 
-> **Status:** part 1, the portfolio core, is built (2026-11-23): positions, movements, reported values and the screens. Quotes, imports, conversion between currencies, returns and taxes are the next parts, in the [Product Plan](product-plan.md).
+> **Status:** part 1, the portfolio core, is built (2026-11-23): positions, movements, reported values and the screens. Part 2, quotes and the fixed-income curve (Q1–Q3), is built (2026-12-16): see [Quotes](../pt-BR/quotes.md) (pt-BR). IPCA+ (Q4), imports, conversion between currencies, returns and taxes are the next parts, in the [Product Plan](product-plan.md).
 
 ## Business context
 
@@ -133,6 +133,7 @@ Following `client-web/DESIGN.md`:
 | POST | `/positions/{id}/valuations` | Report a value at a date (same date replaces) |
 | POST | `/positions/valuations` | Report many values at once (the "Update values" screen) |
 | GET | `/investments/summary` | Totals per currency, by class, by account; upcoming maturities |
+| POST | `/investments/refresh-quotes` | Fetch quotes and CDI/Selic now and write the generated values; once per 15 minutes per user (MCP `finances_refresh_quotes`) |
 
 Permissions: `finances.investments.read`, `.create`, `.update`, `.delete`. The default role already holds
 `finances.*`, so nobody loses access.
@@ -148,7 +149,7 @@ Permissions: `finances.investments.read`, `.create`, `.update`, `.delete`. The d
 
 ## Out of part 1
 
-Imports from any source (part 5, next), automatic quotes and the curve (part 2), conversion to BRL (part 3),
+Imports from any source (part 5, next), IPCA+ on the curve (part 2, Q4), conversion to BRL (part 3),
 returns (B) and taxes (C), maturity alerts on Telegram, Assistant tools.
 
 ## Open questions

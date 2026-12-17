@@ -59,7 +59,8 @@ outcome is terminal.
   The editable payload lives in the regular columns; the diff between the two is always available.
 - Source is `recurrence` (⇒ `recurring_transaction_id`), `import` (⇒ `import_row_id`) or `manual`
   (typed by the user through the assistant's `record_expense`: an expense on exactly one account or
-  card, in its currency; approving it creates a `manual`-origin transaction linked back to it).
+  card, in its currency; or a receipt read by AI, which may have no target until the user picks one;
+  approving it creates a `manual`-origin transaction linked back to it).
 - Status `pending → approved | rejected` is terminal (`Approve`/`Reject` return `false` if already
   decided).
 
@@ -69,7 +70,7 @@ outcome is terminal.
 |---|---|
 | **Edit** (`PUT {id}`) | Replaces the editable payload (`UpdatePayload`); `original_payload` untouched. Each edit audits a diff. |
 | **Approve** (`POST {id}/approve`) | Creates the real `Transaction` from the current payload and links it back (`transaction_id`). Terminal. |
-| **Reject** (`POST {id}/reject`) | Ends the suggestion with an optional reason. Terminal. |
+| **Reject** (`POST {id}/reject`) | Ends the suggestion with an optional reason. Terminal. Its attachments go back to the queue. |
 | **Link to existing** (`POST {id}/link`) | Import or recurrence suggestions only. For a recurrence suggestion the transaction is also linked to that recurrence. Resolves the suggestion by pointing it at an existing transaction the user identified as the same movement — no new transaction created. Marked `rejected` + `dedup_status = matched`, reason `linked-to-existing-transaction`, records the matched transaction so the relationship is auditable. |
 | **Approve batch** (`POST /approve-batch`) | Approves several at once. |
 | **Bulk edit** (`POST /bulk-update`) | Applies the same description, payee, notes and/or category to several suggestions; fields not sent are kept. All or nothing: if any id is gone or already decided, nothing changes (409). MCP `finances_bulk_update_pending_transactions`. |
@@ -96,6 +97,27 @@ Audit: `transaction.linked-to-recurrence`, `recurring.occurrence-linked`.
 
 Suggestions from imports carry dedup/reconciliation badges (duplicate/suspected/matched) and links
 to the related transaction; see [Imports](imports.md).
+
+### Receipts read by AI
+
+A photo or PDF of a receipt can become a `manual` suggestion read by the user's AI (the Assistant's
+Gemini key, through `IFileReading`). The model returns amount, currency, date, merchant and the card's
+last four digits; the answer is validated (positive amount, a date no later than two days ahead) or the
+file stays in the queue.
+
+- **When**: always on demand (`POST /attachments/{id}/read`, MCP `finances_read_receipt`, the "Read with
+  AI" button on the queue). Automatically when a receipt or invoice image/PDF reaches the queue (Telegram
+  or upload) **only** if the user turned on `read_receipts_with_ai` (`fin029`, off by default, because
+  the file goes to the AI provider). The Telegram bot replies with what it read.
+- **Target**: the card whose active number (`fin019`) ends in the digits read, when exactly one card
+  matches; otherwise no target. A suggestion with no target cannot be approved (`TargetRequired`) until
+  the user picks an account or card on edit (`accountId`/`cardId` on `PUT {id}`, manual source only;
+  the currency follows the target).
+- **Duplicates**: a same-amount expense within ±3 days marks it `suspected` with
+  `duplicate_of_transaction_id`, or `duplicate_of_pending_id` for another open suggestion. An import
+  that later brings the same purchase marks the imported row against the receipt's suggestion.
+- **The file**: it moves from the queue to the suggestion, then to the transaction on approval.
+  Rejecting the suggestion sends it back to the queue.
 
 ### Transfer confirmation
 

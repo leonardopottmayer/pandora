@@ -115,6 +115,15 @@ Todas são chave natural sobre o próprio trabalho, que é a forma a preferir. U
 eventos processados é o plano B para quando não existe chave assim, e até aqui nenhum módulo precisou
 de uma.
 
+### Documento dos eventos
+
+`/api/docs/asyncapi.json` (anônimo) descreve todos os eventos de integração num documento AsyncAPI 3.0, montado
+pelo `IntegrationEventAsyncApi` do Tars (`Host/OpenApi/AsyncApiDocument.cs`): um canal por evento com nome, versão e
+schema do payload no envelope do Tars, uma operação `send` para cada evento dos assemblies de contratos
+(`OutboxRegistration.ContractAssemblies`) e uma `receive` para cada evento que algum módulo trata
+(`IIntegrationEventHandler<T>`). Hoje tudo é in-process; o documento é o contrato que um módulo levado para um
+broker manteria.
+
 ---
 
 ## 5. O que não passa pelo barramento

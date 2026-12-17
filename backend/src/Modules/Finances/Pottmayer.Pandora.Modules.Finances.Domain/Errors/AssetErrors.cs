@@ -22,6 +22,12 @@ public static class AssetErrors
     public static Error HasPositions =>
         Error.Conflict("Assets.HasPositions", "An asset with positions cannot be deleted; archive it instead.");
 
+    public static Error InvalidQuote =>
+        Error.Validation("Assets.InvalidQuote", "A quoted asset needs a source (brapi, coingecko or ptax) and a symbol.");
+
+    public static Error QuotesTooSoon =>
+        Error.Validation("Assets.QuotesTooSoon", "Quotes were refreshed a moment ago; try again in a few minutes.");
+
     public static Error ClassNotFound =>
         Error.NotFound("AssetClasses.NotFound", "Asset class not found.");
 

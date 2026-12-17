@@ -20,6 +20,8 @@ public static class ApplicationDI
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
         services.AddScoped<IStatementResolver, StatementResolver>();
+        services.AddScoped<MarketQuotes>();
+        services.AddSingleton<QuoteRefreshThrottle>();
 
         // The Finances contribution to the assistant tool catalog.
         services.AddScoped<IAssistantTool, RecordExpenseTool>();
@@ -52,7 +54,8 @@ public static class ApplicationDI
                 .Resource(FinancesPermissions.Imports.Resource, feature: FinancesFeatures.Import).Read().Actions(FinancesPermissions.Actions.Run)
                 .Resource(FinancesPermissions.Audit.Resource).Read()
                 .Resource(FinancesPermissions.Analytics.Resource).Read().Update()
-                .Resource(FinancesPermissions.Budgets.Resource).Read().Update());
+                .Resource(FinancesPermissions.Budgets.Resource).Read().Update()
+                .Resource(FinancesPermissions.Preferences.Resource).Read().Update());
 
         return services;
     }

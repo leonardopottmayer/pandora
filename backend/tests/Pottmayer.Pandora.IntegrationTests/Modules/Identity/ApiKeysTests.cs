@@ -54,7 +54,7 @@ public sealed class ApiKeysTests : IAsyncLifetime
 
         var userId = Guid.Parse((await MeAsync(_user)).Id);
         await ExecuteAsync("INSERT INTO admin.adm005_user_permission (user_id, pattern, effect) VALUES ($1, 'goals.*', 'deny')", userId);
-        _factory.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await _factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
 
         Assert.Equal(HttpStatusCode.Forbidden, (await key.GetAsync(GoalsUrl)).StatusCode);
     }
@@ -64,7 +64,7 @@ public sealed class ApiKeysTests : IAsyncLifetime
     {
         var userId = Guid.Parse((await MeAsync(_user)).Id);
         await ExecuteAsync("INSERT INTO admin.adm005_user_permission (user_id, pattern, effect) VALUES ($1, 'goals.*', 'deny')", userId);
-        _factory.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await _factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
 
         var response = await _user.PostAsJsonAsync(KeysUrl, NewKey(permissions: ["goals.goals.read"]));
 

@@ -10,7 +10,7 @@ const position = (overrides: Partial<PositionDto>): PositionDto => ({
   id: 'p1', accountId: 'a1', assetId: 's1', assetName: 'CDB', assetCode: null, assetClassId: 'c1', behavior: 'application',
   status: 'open', currency: 'BRL', quantity: null, averageCost: null, investedAmount: 1000, appliedOn: '2026-01-01',
   index: null, indexPercent: null, spreadRate: null, maturityOn: null, costBasis: 1000, currentValue: 1000, valuedOn: null,
-  closedAt: null, ...overrides,
+  closedAt: null, valuationSource: null, ...overrides,
 })
 
 describe('investments', () => {
@@ -27,6 +27,9 @@ describe('investments', () => {
     expect(isValueStale(position({ valuedOn: null }), today)).toBe(true)
     expect(isValueStale(position({ valuedOn: '2026-10-24' }), today)).toBe(false)
     expect(isValueStale(position({ valuedOn: '2026-10-23' }), today)).toBe(true)
+    // A quote or the curve is refreshed every business day: stale after 5 days.
+    expect(isValueStale(position({ valuedOn: '2026-11-17', valuationSource: 'curve' }), today)).toBe(true)
+    expect(isValueStale(position({ valuedOn: '2026-11-18', valuationSource: 'quote' }), today)).toBe(false)
   })
 
   it('offers the movements of each behavior', () => {

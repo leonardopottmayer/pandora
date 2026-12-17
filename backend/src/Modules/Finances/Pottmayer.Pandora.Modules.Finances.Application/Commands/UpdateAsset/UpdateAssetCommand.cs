@@ -5,7 +5,10 @@ using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateAsset;
 
-public sealed record UpdateAssetInput(Guid UserId, Guid AssetId, string Name, string? Code, string? Isin, string? Issuer, Guid? AssetClassId = null);
+/// <param name="QuoteSource"><c>brapi</c>, <c>coingecko</c>, <c>ptax</c> with <paramref name="QuoteSymbol"/>, or <c>none</c>; null keeps it.</param>
+public sealed record UpdateAssetInput(
+    Guid UserId, Guid AssetId, string Name, string? Code, string? Isin, string? Issuer, Guid? AssetClassId = null,
+    string? QuoteSource = null, string? QuoteSymbol = null);
 
 /// <summary>Edits an asset; it can move to a class with the same behavior, and its currency is fixed.</summary>
 [RequiresPermission(FinancesPermissions.Investments.Update)]

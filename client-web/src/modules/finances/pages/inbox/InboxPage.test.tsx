@@ -34,7 +34,7 @@ function pending(overrides: Partial<PendingTransactionDto> = {}): PendingTransac
     transactionId: null,
     importRowId: null,
     dedupStatus: null,
-    duplicateOfTransactionId: null,
+    duplicateOfTransactionId: null, duplicateOfPendingId: null,
     attachmentCount: 0,
     createdAt: '2026-06-13T00:00:00Z',
     updatedAt: null,
@@ -87,6 +87,24 @@ describe('InboxPage', () => {
     await screen.findByText('Netflix')
     await user.click(screen.getByRole('button', { name: 'Approve Netflix' }))
     await waitFor(() => expect(approved).toBe(true))
+  })
+
+  it('holds a receipt with no account or card until one is picked', async () => {
+    server.use(
+      http.get(`${FINANCES_BASE}/pending-transactions`, () =>
+        HttpResponse.json({
+          success: true,
+          data: [pending({ source: 'manual', recurringTransactionId: null, accountId: null, description: 'Padaria', duplicateOfPendingId: 'p9' })],
+        }),
+      ),
+      ...auxHandlers(),
+    )
+    renderWithProviders(<InboxPage />)
+
+    await screen.findByText('Padaria')
+    expect(screen.getByRole('button', { name: 'Approve Padaria' })).toBeDisabled()
+    expect(screen.getByText('No account')).toBeInTheDocument()
+    expect(screen.getByText('Possible duplicate')).toBeInTheDocument()
   })
 
   it('groups by source, imports first, and sums what would come in and go out', async () => {

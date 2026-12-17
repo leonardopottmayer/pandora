@@ -37,13 +37,15 @@ public sealed class AssetsController(
     [ProducesEnvelope<AssetDto>]
     public async Task<IActionResult> CreateAsync(CreateAssetRequest request, CancellationToken ct)
         => (await sender.Send(new CreateAssetCommand(new CreateAssetInput(
-            UserId, request.AssetClassId, request.Name, request.Code, request.Isin, request.Issuer, request.Currency)), ct))
+            UserId, request.AssetClassId, request.Name, request.Code, request.Isin, request.Issuer, request.Currency,
+            request.QuoteSource, request.QuoteSymbol)), ct))
             .ToActionResult(errorMapper);
 
     [HttpPut("{id:guid}")]
     [ProducesEnvelope<AssetDto>]
     public async Task<IActionResult> UpdateAsync(Guid id, UpdateAssetRequest request, CancellationToken ct)
-        => (await sender.Send(new UpdateAssetCommand(new UpdateAssetInput(UserId, id, request.Name, request.Code, request.Isin, request.Issuer, request.AssetClassId)), ct))
+        => (await sender.Send(new UpdateAssetCommand(new UpdateAssetInput(
+            UserId, id, request.Name, request.Code, request.Isin, request.Issuer, request.AssetClassId, request.QuoteSource, request.QuoteSymbol)), ct))
             .ToActionResult(errorMapper);
 
     [HttpDelete("{id:guid}")]

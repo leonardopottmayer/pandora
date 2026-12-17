@@ -132,7 +132,13 @@ nothing from the chat beyond `record_expense`.
 **File queues.** `IAssistantFileQueue` (name, keywords, `EnqueueAsync(SharedFile)`) is the other
 contribution point. Finances registers `FinancesFileQueue` (keywords such as `comprovante`, `boleto`,
 `financeiro`, `fatura`); a matching file lands unassigned in `fin017_attachment` with the caption as
-its note.
+its note. `EnqueueAsync` returns `EnqueueResult(Kept, ReadSummary)`: when Finances read the receipt
+with AI on arrival, the bot replies with that summary instead of "queued".
+
+**Reading files for other modules.** `IFileReading` (`Assistant.Abstractions/Text`) sends a file
+(image or PDF) with an instruction through the same `CompleteTextCommand`, which carries it as a chat
+attachment. Same profile, key, permission and failures as `ITextCompletion`. Finances uses it to read
+receipts.
 
 ## 4. Confirmation
 

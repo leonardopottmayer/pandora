@@ -68,7 +68,7 @@ public sealed class ChangeUserRolesCommandHandler(
         }, cancellationToken: ct);
 
         foreach (var id in changed)
-            checker.Invalidate(id.ToString());
+            await checker.InvalidateAsync(id.ToString(), ct);
         return Ok(changed.Count);
     }
 }

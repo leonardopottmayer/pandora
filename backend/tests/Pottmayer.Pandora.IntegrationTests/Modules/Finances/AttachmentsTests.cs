@@ -193,7 +193,7 @@ public sealed class AttachmentsTests : IAsyncLifetime
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var queue = scope.ServiceProvider.GetServices<IAssistantFileQueue>().Single();
-            Assert.True(await queue.EnqueueAsync(
+            Assert.Equal(new EnqueueResult(true), await queue.EnqueueAsync(
                 new SharedFile(userId, "pix.pdf", "application/pdf", Pdf, "Comprovante luz setembro")));
         }
 

@@ -23,6 +23,8 @@ public sealed class UpdateAssetCommandHandler(IUnitOfWorkFactory factory, TimePr
         var input = request.Input;
         if (string.IsNullOrWhiteSpace(input.Name)) return Fail(AssetErrors.InvalidName);
 
+        if (!AssetQuoteChoice.TryParse(input.QuoteSource, input.QuoteSymbol, out var quoteSource)) return Fail(AssetErrors.InvalidQuote);
+
         var result = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
         {
             var assets = ctx.AcquireRepository<IAssetRepository>();
@@ -52,9 +54,12 @@ public sealed class UpdateAssetCommandHandler(IUnitOfWorkFactory factory, TimePr
                 code = new { old = asset.Code, @new = Asset.NormalizeCode(input.Code) },
                 isin = new { old = asset.Isin, @new = Asset.NormalizeCode(input.Isin) },
                 issuer = new { old = asset.Issuer, @new = input.Issuer },
-                assetClassId = new { old = previousClassId, @new = targetClassId }
+                assetClassId = new { old = previousClassId, @new = targetClassId },
+                quoteSource = new { old = asset.QuoteSource?.Value, @new = input.QuoteSource is null ? asset.QuoteSource?.Value : quoteSource?.Value },
+                quoteSymbol = new { old = asset.QuoteSymbol, @new = input.QuoteSource is null ? asset.QuoteSymbol : quoteSource is null ? null : input.QuoteSymbol }
             };
             asset.Update(input.Name, input.Code, input.Isin, input.Issuer);
+            if (input.QuoteSource is not null) asset.SetQuote(quoteSource, input.QuoteSymbol);
             await assets.UpdateAsync(asset, token);
             await ctx.RecordAsync(input.UserId, input.UserId, AssetEvents.EntityType, asset.Id, AssetEvents.Updated, timeProvider.GetUtcNow(), diff, ct: token);
             return Result<Asset>.Success(asset);

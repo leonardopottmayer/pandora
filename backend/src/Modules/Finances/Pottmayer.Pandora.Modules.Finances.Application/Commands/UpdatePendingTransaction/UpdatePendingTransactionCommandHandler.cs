@@ -24,6 +24,8 @@ public sealed class UpdatePendingTransactionCommandHandler(
             return Fail(TransactionErrors.InvalidKind(input.Kind));
         if (string.IsNullOrWhiteSpace(input.Description))
             return Fail(TransactionErrors.InvalidDescription);
+        if (input.AccountId is not null && input.CardId is not null)
+            return Fail(PendingTransactionErrors.SingleTargetRequired);
 
         var now = timeProvider.GetUtcNow();
 
@@ -45,8 +47,34 @@ public sealed class UpdatePendingTransactionCommandHandler(
                 pending.Notes,
                 pending.SystemCategoryId,
                 pending.UserCategoryId,
-                pending.SuggestedStatementId
+                pending.SuggestedStatementId,
+                pending.AccountId,
+                pending.CardId
             };
+
+            if (input.AccountId is not null || input.CardId is not null)
+            {
+                if (!pending.IsManualSource && (input.AccountId != pending.AccountId || input.CardId != pending.CardId))
+                    return Result<Domain.Aggregates.PendingTransaction>.Failure([PendingTransactionErrors.TargetFixed]);
+
+                string currency;
+                if (input.AccountId is { } accountId)
+                {
+                    var account = await ctx.AcquireRepository<IAccountRepository>().FindByIdForUserAsync(accountId, input.UserId, token);
+                    if (account is null) return Result<Domain.Aggregates.PendingTransaction>.Failure([AccountErrors.NotFound]);
+                    if (account.IsArchived) return Result<Domain.Aggregates.PendingTransaction>.Failure([AccountErrors.Archived]);
+                    currency = account.Currency.Value;
+                }
+                else
+                {
+                    var card = await ctx.AcquireRepository<ICardRepository>().FindByIdForUserAsync(input.CardId!.Value, input.UserId, token);
+                    if (card is null) return Result<Domain.Aggregates.PendingTransaction>.Failure([CardErrors.NotFound]);
+                    if (card.IsArchived) return Result<Domain.Aggregates.PendingTransaction>.Failure([CardErrors.Archived]);
+                    currency = card.Currency.Value;
+                }
+
+                pending.Retarget(input.AccountId, input.CardId, currency);
+            }
 
             pending.UpdatePayload(
                 input.Kind,
@@ -71,7 +99,9 @@ public sealed class UpdatePendingTransactionCommandHandler(
                     pending.Notes,
                     pending.SystemCategoryId,
                     pending.UserCategoryId,
-                    pending.SuggestedStatementId
+                    pending.SuggestedStatementId,
+                pending.AccountId,
+                pending.CardId
                 } }, ct: token);
 
             return Result<Domain.Aggregates.PendingTransaction>.Success(pending);

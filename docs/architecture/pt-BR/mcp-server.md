@@ -51,7 +51,7 @@ Fora da P4:
 | Transporte | Streamable HTTP, **sem estado**: cada requisição é independente, nenhuma sessão MCP fica no servidor |
 | Pacotes | `ModelContextProtocol.AspNetCore` e `Pottmayer.Tars.Ai.Mcp` no Host; as Presentations dos módulos referenciam `Pottmayer.Tars.Ai.Mcp` (que traz o `ModelContextProtocol` e seus atributos) |
 | Autenticação | Só chave de API (`X-Api-Key`, esquema `ApiKey`). Requisição sem chave válida recebe 401 |
-| Limite de requisições | O limitador das chaves (`Pandora:RateLimiting:ApiKey`), como qualquer requisição com chave |
+| Limite de requisições | A política própria `mcp`, 600 requisições por minuto por chave (`Pandora:RateLimiting:Policies:mcp`) |
 | Log de uso | Uma linha por requisição. A *operação* é `mcp <tool>` no `tools/call` e `mcp <método>` no resto (`mcp tools/list`, `mcp initialize`) |
 
 Sem estado significa uma requisição HTTP por mensagem JSON-RPC, então o nome da tool é conhecido dentro

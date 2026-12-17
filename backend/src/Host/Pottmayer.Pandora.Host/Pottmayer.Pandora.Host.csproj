@@ -80,31 +80,34 @@
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Persistence/Pottmayer.Pandora.Modules.Admin.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Admin/Pottmayer.Pandora.Modules.Admin.Presentation/Pottmayer.Pandora.Modules.Admin.Presentation.csproj" />
     <!-- Tars: Core -->
-    <PackageReference Include="Pottmayer.Tars.Core.Localization" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Localization" Version="0.18.0" />
     <!-- Tars: Web -->
-    <PackageReference Include="Pottmayer.Tars.Web.Http" Version="0.11.0" />
-    <PackageReference Include="Pottmayer.Tars.Web.Http.AspNetCore" Version="0.11.0" />
-    <PackageReference Include="Pottmayer.Tars.Web.Http.OpenApi" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.AspNetCore" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.OpenApi" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.Health.AspNetCore" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Web.Http.Idempotency.AspNetCore" Version="0.18.0" />
     <!-- Tars: UserContext -->
-    <PackageReference Include="Pottmayer.Tars.UserContext.AspNetCore" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.UserContext.AspNetCore" Version="0.18.0" />
     <!-- Tars: Observability â€” DI wiring lives in Shared.Infrastructure; the host only needs the
          correlation-id middleware. -->
-    <PackageReference Include="Pottmayer.Tars.Observability.AspNetCore" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Observability.AspNetCore" Version="0.18.0" />
     <!-- Tars: in-process transactional outbox â€” the monolith's messaging transport, wired in the host. -->
-    <PackageReference Include="Pottmayer.Tars.Messaging.EntityFrameworkCore" Version="0.11.0" />
-    <PackageReference Include="Pottmayer.Tars.Messaging.Broker" Version="0.11.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.EntityFrameworkCore" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Messaging.Broker" Version="0.18.0" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Mvc" Version="8.1.1" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.1" />
     <!-- API docs (docs/architecture/en/api-docs.md): the document, and the two screens reading it. -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
     <!-- MCP server (docs/architecture/en/mcp-server.md): the HTTP transport, and the Tars permission filter. -->
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
-    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.11.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageReference Include="Pottmayer.Tars.Ai.Mcp" Version="0.18.0" />
   </ItemGroup>
 
   <ItemGroup>

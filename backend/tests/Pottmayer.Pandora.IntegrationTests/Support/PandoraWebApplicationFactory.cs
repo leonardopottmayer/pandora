@@ -94,8 +94,11 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 ["Tars:Data:Connections:communications:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:admin:ConnectionString"] = ConnectionString,
                 // The master admin bootstrap promotes this account (see AdminAuthorizationTests).
-                // Tests sign in many times from one address; RateLimitingTests turns it back on.
-                ["Pandora:RateLimiting:Enabled"] = "false",
+                // Tests sign in many times from one address: quotas nobody reaches. RateLimitingTests lowers them.
+                ["Pandora:RateLimiting:Policies:api:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:mcp:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:auth:Quota"] = "1000000",
+                ["Pandora:RateLimiting:Policies:assistant:Quota"] = "1000000",
                 // Pinned off whatever appsettings.json says; AdminPanelTests sets the waiting state itself.
                 ["Pandora:Identity:AccountApproval:Required"] = "false",
                 ["Pandora:Admin:BootstrapEmails:0"] = "boss@pandora.test",
@@ -105,8 +108,6 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 // matches the tests' DateTime.UtcNow dates instead of the host's America/Sao_Paulo, which put the
                 // server a day behind between 21:00 and midnight there.
                 ["Pandora:DefaultTimeZone"] = "UTC",
-                // Fixed AES-256 key (Base64 of 32 bytes) so MFA secrets can be encrypted in tests.
-                ["Pandora:Identity:Mfa:EncryptionKey"] = "7Mzi45PyKOyGH1hWmXvnDKCVOY9qKeEB8P8NTuZe3T4=",
                 ["Pandora:Identity:Passkeys:RpId"] = "localhost",
                 ["Pandora:Identity:Passkeys:RpName"] = "Pandora",
                 ["Pandora:Identity:Passkeys:Origins:0"] = "http://localhost:5173"
@@ -116,7 +117,10 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         builder.ConfigureServices(services =>
         {
             // Drop the periodic dispatcher: tests drive dispatch explicitly so timing is deterministic.
-            services.RemoveAll<IHostedService>();
+            // OpenFeature's lifecycle stays: it sets the flag provider at start, or every flag reads as off.
+            foreach (var hosted in services.Where(d => d.ServiceType == typeof(IHostedService)
+                         && d.ImplementationType?.Namespace?.StartsWith("OpenFeature", StringComparison.Ordinal) != true).ToList())
+                services.Remove(hosted);
 
             // Force the logging e-mail sender. The module picks its provider at registration time
             // from configuration (appsettings says "mailkit"), which runs before the test's in-memory

@@ -106,6 +106,7 @@ export const router = createBrowserRouter([
       { path: 'finances/audit', lazy: page(() => import('@/modules/finances/pages/audit/AuditPage'), 'AuditPage') },
       { path: 'finances/imports', lazy: page(() => import('@/modules/finances/pages/imports/ImportsListPage'), 'ImportsListPage') },
       { path: 'finances/imports/:id', lazy: page(() => import('@/modules/finances/pages/imports/ImportDetailPage'), 'ImportDetailPage') },
+      { path: 'finances/settings', lazy: page(() => import('@/modules/finances/pages/settings/FinancesSettingsPage'), 'FinancesSettingsPage') },
       { path: 'finances/import-layouts', lazy: page(() => import('@/modules/finances/pages/imports/ImportLayoutsPage'), 'ImportLayoutsPage') },
 
       // Notes

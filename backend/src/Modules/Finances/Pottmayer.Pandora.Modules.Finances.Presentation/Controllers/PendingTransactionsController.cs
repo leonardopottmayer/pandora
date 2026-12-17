@@ -63,7 +63,9 @@ public sealed class PendingTransactionsController(
             request.Notes,
             request.SystemCategoryId,
             request.UserCategoryId,
-            request.SuggestedStatementId));
+            request.SuggestedStatementId,
+            request.AccountId,
+            request.CardId));
 
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);

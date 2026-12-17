@@ -13,6 +13,7 @@ Três `BackgroundService`s hospedados dirigem o comportamento automático do mó
 | Job | Intervalo | Responsabilidade |
 |---|---|---|
 | `RecurrenceGenerationBackgroundService` | a cada hora (+ sob demanda) | Para cada recorrência ativa com ocorrências dentro do horizonte (default 30 dias), gera uma `PendingTransaction` — ou posta direto quando `auto_post`. Também posta transações `pending` agendadas cuja data chegou. Idempotente via índice único `(recurring_transaction_id, occurred_on)`. |
+| `MarketQuotesBackgroundService` | confere a cada hora, roda uma vez por dia a partir das 19h de Brasília | Busca os preços (brapi, CoinGecko, PTAX) e as taxas de CDI/Selic (SGS) que as posições abertas usam para a `fin026` e grava o valor gerado de cada posição (`quote` ou `curve`). Fonte que falha vai para o log e o último valor fica. Idempotente. |
 | `StatementLifecycleBackgroundService` | a cada hora | Cria faturas próximas, fecha faturas com `closing_date <= hoje` (o dia de fechamento já é do ciclo seguinte) e marca `overdue` após o vencimento com saldo em aberto. Idempotente (rodar duas vezes não duplica nem re-fecha). |
 | `ImportParsingBackgroundService` | a cada 30s (polling de fila) | Pega arquivos de importação `received` e faz o parsing de forma assíncrona. A falha de uma linha não aborta o arquivo. |
 

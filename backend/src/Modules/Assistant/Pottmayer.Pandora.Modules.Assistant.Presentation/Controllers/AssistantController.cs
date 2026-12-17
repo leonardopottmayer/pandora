@@ -3,7 +3,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.CancelInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.ConfirmInvocation;
 using Pottmayer.Pandora.Modules.Assistant.Application.Commands.Interpret;
@@ -91,7 +91,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("interpret")]
-    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [TarsRateLimit(RateLimitPolicies.Assistant)]
     [ProducesEnvelope<InterpretResultDto>]
     public async Task<IActionResult> InterpretAsync([FromBody] InterpretRequest body, CancellationToken ct)
     {
@@ -107,7 +107,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("interpret/stream")]
-    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [TarsRateLimit(RateLimitPolicies.Assistant)]
     [ProducesResponseType<string>(StatusCodes.Status200OK, "text/event-stream")]
     public async Task InterpretStreamAsync([FromBody] InterpretRequest body, CancellationToken ct)
     {
@@ -135,7 +135,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("interpret/audio")]
-    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [TarsRateLimit(RateLimitPolicies.Assistant)]
     [Consumes("multipart/form-data")]
     // A little above the pipeline's own cap, so a slightly long note gets its readable refusal, not a 413.
     [RequestSizeLimit(InterpretCommandHandler.MaxAudioBytes + 1024 * 1024)]
@@ -188,7 +188,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("speech")]
-    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [TarsRateLimit(RateLimitPolicies.Assistant)]
     [ProducesEnvelope<SpeechDto>]
     public async Task<IActionResult> SpeakAsync([FromBody] SpeakRequest body, CancellationToken ct)
     {
@@ -203,7 +203,7 @@ public sealed class AssistantController(
     /// </summary>
     [Authorize]
     [HttpPost("speech/stream")]
-    [EnableRateLimiting(RateLimitPolicies.Assistant)]
+    [TarsRateLimit(RateLimitPolicies.Assistant)]
     [ProducesResponseType<string>(StatusCodes.Status200OK, "text/event-stream")]
     public async Task SpeakStreamAsync([FromBody] SpeakRequest body, CancellationToken ct)
     {

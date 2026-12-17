@@ -17,7 +17,7 @@ Um retrato do que está construído no código versus o que está desenhado mas 
 | **Login** | Verificação Argon2id; falha uniforme; JWT access token + refresh rotativo (`idt002`), via Tars. |
 | **Refresh + logout** | `refresh` rotaciona tokens de uso único (`consumed_at`); `signout` consome; `RefreshTokenPurgeBackgroundService` limpa. |
 | **Reset/troca de senha** | `forgot` (uniforme) → `PasswordResetRequested`; `reset` consome `idt005`; `change` autenticado; `PasswordChanged`. |
-| **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; segredo encriptado (`idt006`, `ISecretProtector`); códigos de recuperação hasheados de uso único (`idt007`); challenge de login (`idt008`); `MfaEnabled`/`MfaDisabled`. |
+| **MFA (TOTP)** | `setup`/`enable`/`disable`/`status`; biblioteca TOTP do Tars; segredo encriptado (`idt006`, `ISecretProtector` do Tars), nenhum código aceito duas vezes; códigos de recuperação hasheados de uso único (`idt007`); challenge de login (`idt008`); `MfaEnabled`/`MfaDisabled`. |
 | **Preferências** | `idt003` — tema, idioma, **fuso, início da semana**; `GET`/`PUT` com validação. |
 | **Contratos** | Seis eventos de segurança consumidos pelos subscribers do Channels. |
 | **Passkeys** | `idt012`; adicionar (senha, depois o aparelho) / listar / renomear / remover (senha) em `/identity/passkeys`; login por `/auth/passkey`, que pula o MFA; e-mails `PasskeyAdded`/`PasskeyRemoved`. Checagens do WebAuthn no tars (`Security.Passkeys.Fido2`). Tela: seção Passkeys na Segurança, e botão mais sugestão no campo de usuário no login. Ver [Passkeys](passkeys.md). |

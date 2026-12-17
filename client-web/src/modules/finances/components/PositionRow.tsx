@@ -3,7 +3,7 @@ import { Typography, theme } from 'antd'
 import type { Dayjs } from 'dayjs'
 import type { AssetClassDto, PositionDto } from '../models'
 import { formatDate, formatMoney, formatSignedPercent } from '../lib/format'
-import { assetClassLabel, isValueStale, positionGain, rateLabel } from '../lib/investments'
+import { assetClassLabel, isValueStale, positionGain, rateLabel, valueLabel } from '../lib/investments'
 
 interface PositionRowProps {
   position: PositionDto
@@ -59,9 +59,7 @@ export function PositionRow({ position: p, assetClass, today, first, onOpen }: P
               {`${formatSignedPercent(gain.ratio)} · `}
             </span>
           )}
-          {p.valuedOn
-            ? t(stale ? 'finances.investments.valueStale' : 'finances.investments.valueOn', { date: formatDate(p.valuedOn) })
-            : t('finances.investments.noValue')}
+          {valueLabel(p, stale, t)}
         </span>
       </span>
     </button>

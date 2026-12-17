@@ -16,11 +16,14 @@ public sealed record UpdatePendingTransactionInput(
     string? Notes,
     Guid? SystemCategoryId,
     Guid? UserCategoryId,
-    Guid? SuggestedStatementId);
+    Guid? SuggestedStatementId,
+    Guid? AccountId = null,
+    Guid? CardId = null);
 
 /// <summary>
 /// Edits a pending suggestion's details before deciding it (e.g. correcting the kind or category an
-/// importer guessed wrong). Fails once the suggestion has been approved, rejected, or linked.
+/// importer guessed wrong). Fails once the suggestion has been approved, rejected, or linked. A typed or receipt
+/// suggestion also takes a new account or card (at most one of <c>AccountId</c>/<c>CardId</c>; neither keeps it).
 /// </summary>
 [RequiresPermission(FinancesPermissions.Pending.Update)]
 public sealed class UpdatePendingTransactionCommand(UpdatePendingTransactionInput input)

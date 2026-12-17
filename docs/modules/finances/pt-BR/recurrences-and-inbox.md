@@ -58,7 +58,8 @@ desfecho é terminal.
   editável fica nas colunas normais; o diff entre os dois está sempre disponível.
 - Source é `recurrence` (⇒ `recurring_transaction_id`), `import` (⇒ `import_row_id`) ou `manual`
   (digitada pelo usuário via `record_expense` do assistente: uma despesa em exatamente uma conta ou
-  cartão, na moeda dele; aprovar cria uma transação de origem `manual` ligada a ela).
+  cartão, na moeda dele; ou um recibo lido pela IA, que pode ficar sem destino até o usuário escolher;
+  aprovar cria uma transação de origem `manual` ligada a ela).
 - Status `pending → approved | rejected` é terminal (`Approve`/`Reject` retornam `false` se já
   decidido).
 
@@ -68,7 +69,7 @@ desfecho é terminal.
 |---|---|
 | **Editar** (`PUT {id}`) | Substitui o payload editável (`UpdatePayload`); `original_payload` intacto. Cada edição audita um diff. |
 | **Aprovar** (`POST {id}/approve`) | Cria a `Transaction` real a partir do payload atual e a liga de volta (`transaction_id`). Terminal. |
-| **Rejeitar** (`POST {id}/reject`) | Encerra a sugestão com motivo opcional. Terminal. |
+| **Rejeitar** (`POST {id}/reject`) | Encerra a sugestão com motivo opcional. Terminal. Os anexos dela voltam para a fila. |
 | **Vincular a existente** (`POST {id}/link`) | Só sugestões de importação ou de recorrência. Numa de recorrência, a transação também fica ligada à recorrência. Resolve a sugestão apontando-a para uma transação existente que o usuário identificou como o mesmo movimento — sem criar transação nova. Marcada `rejected` + `dedup_status = matched`, motivo `linked-to-existing-transaction`, registra a transação casada para a relação ser auditável. |
 | **Aprovar em lote** (`POST /approve-batch`) | Aprova várias de uma vez. |
 | **Editar em massa** (`POST /bulk-update`) | Aplica a mesma descrição, favorecido, notas e/ou categoria a várias sugestões; campos não enviados ficam como estão. Tudo ou nada: se algum id sumiu ou já foi decidido, nada muda (409). MCP `finances_bulk_update_pending_transactions`. |
@@ -94,6 +95,27 @@ Auditoria: `transaction.linked-to-recurrence`, `recurring.occurrence-linked`.
 
 Sugestões vindas de importação carregam badges de dedup/conciliação (duplicata/suspeita/casada) e
 links para a transação relacionada; ver [Importação](imports.md).
+
+### Recibos lidos pela IA
+
+Uma foto ou PDF de recibo pode virar uma sugestão `manual` lida pela IA do usuário (a chave Gemini do
+Assistente, via `IFileReading`). O modelo devolve valor, moeda, data, estabelecimento e os quatro últimos
+dígitos do cartão; a resposta é validada (valor positivo, data até dois dias à frente) ou o arquivo
+continua na fila.
+
+- **Quando**: sempre sob demanda (`POST /attachments/{id}/read`, MCP `finances_read_receipt`, o botão
+  "Ler com IA" na fila). Automaticamente quando uma imagem/PDF de recibo ou nota fiscal chega na fila
+  (Telegram ou envio) **só** se o usuário ligou `read_receipts_with_ai` (`fin029`, desligado por padrão,
+  porque o arquivo vai ao provedor de IA). O bot do Telegram responde com o que leu.
+- **Destino**: o cartão cujo número ativo (`fin019`) termina nos dígitos lidos, quando exatamente um
+  cartão bate; senão, sem destino. Sugestão sem destino não pode ser aprovada (`TargetRequired`) até o
+  usuário escolher conta ou cartão ao editar (`accountId`/`cardId` no `PUT {id}`, só origem manual; a
+  moeda segue o destino).
+- **Duplicatas**: uma despesa de mesmo valor em ±3 dias marca `suspected` com
+  `duplicate_of_transaction_id`, ou `duplicate_of_pending_id` para outra sugestão aberta. Uma importação
+  que depois traz a mesma compra marca a linha importada contra a sugestão do recibo.
+- **O arquivo**: sai da fila para a sugestão e, na aprovação, para a transação. Rejeitar a sugestão
+  devolve o arquivo à fila.
 
 ### Confirmação de transferência
 

@@ -36,7 +36,7 @@ public sealed class AdminPanelTests : IAsyncLifetime
     {
         await ExecuteAsync("DELETE FROM admin.adm002_role WHERE NOT is_system AND NOT is_default");
         _factory.Services.GetRequiredService<IFeatureFlags>().Invalidate();
-        _factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAll();
+        await _factory.Services.GetRequiredService<IPermissionChecker>().InvalidateAllAsync();
     }
 
     [Fact]

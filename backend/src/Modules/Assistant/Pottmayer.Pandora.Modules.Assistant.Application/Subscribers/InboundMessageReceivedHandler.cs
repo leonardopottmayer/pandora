@@ -218,10 +218,15 @@ public sealed class InboundMessageReceivedHandler(
             return tooLarge;
 
         var file = new SharedFile(@event.UserId, @event.MediaFileName ?? DefaultFileName(contentType), contentType, content, caption);
-        return await queue.EnqueueAsync(file, ct)
-            ? context.Text($"📎 Na fila do {queue.Name}: {file.FileName}. Atribua pelo app.",
-                $"📎 Queued in {queue.Name}: {file.FileName}. File it from the app.")
-            : context.Text("📎 Não consegui guardar o arquivo.", "📎 I couldn't keep that file.");
+        var result = await queue.EnqueueAsync(file, ct);
+        return result switch
+        {
+            { Kept: false } => context.Text("📎 Não consegui guardar o arquivo.", "📎 I couldn't keep that file."),
+            { ReadSummary: { } read } => context.Text($"📎 Lido: {read} — está na Caixa de entrada.",
+                $"📎 Read: {read} — it's in the inbox."),
+            _ => context.Text($"📎 Na fila do {queue.Name}: {file.FileName}. Atribua pelo app.",
+                $"📎 Queued in {queue.Name}: {file.FileName}. File it from the app."),
+        };
     }
 
     /// <summary>A photo comes without a name: <c>telegram-20261003-143000.jpg</c>.</summary>

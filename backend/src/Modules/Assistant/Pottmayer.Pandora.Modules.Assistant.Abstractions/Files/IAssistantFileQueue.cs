@@ -3,8 +3,8 @@ namespace Pottmayer.Pandora.Modules.Assistant.Abstractions.Files;
 /// <summary>
 /// A module's queue for files the user shares with the assistant bot (a bank receipt, a boleto): the file
 /// is parked there, unassigned, and the user files it under one of the module's items later, in the app.
-/// Nothing is interpreted — the caption picks the queue by one of its <see cref="Keywords"/>, and no file
-/// is sent to the model.
+/// The caption picks the queue by one of its <see cref="Keywords"/>. The assistant's model never sees the
+/// file; a module may read it with the user's AI provider when the user turned that on (Finances receipts).
 /// </summary>
 public interface IAssistantFileQueue
 {
@@ -17,6 +17,6 @@ public interface IAssistantFileQueue
     /// </summary>
     IReadOnlyList<string> Keywords { get; }
 
-    /// <summary>Parks the file; <c>false</c> when the module refused it.</summary>
-    Task<bool> EnqueueAsync(SharedFile file, CancellationToken ct = default);
+    /// <summary>Parks the file, or says why the module refused it or what it read from it.</summary>
+    Task<EnqueueResult> EnqueueAsync(SharedFile file, CancellationToken ct = default);
 }

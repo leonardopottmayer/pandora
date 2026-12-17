@@ -67,6 +67,12 @@ using Pottmayer.Tars.Observability.AspNetCore.DI;
 using Pottmayer.Tars.UserContext.AspNetCore;
 using Pottmayer.Tars.Web.Http.AspNetCore.DI;
 using Pottmayer.Tars.Web.Http.DI;
+using Pottmayer.Tars.Web.Http.Idempotency.AspNetCore.DI;
+using Pottmayer.Pandora.Host.Idempotency;
+using Pottmayer.Tars.Web.Http.Health.AspNetCore.DI;
+using Pottmayer.Tars.Data.Relational.HealthChecks;
+using Pottmayer.Pandora.Modules.Identity.Abstractions;
+using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -147,8 +153,16 @@ builder.Services.AddTarsResponseWrapperMvcOptionsSetup();
 // Decimals and longs as strings, enums in kebab-case (Tars spec/json.md).
 builder.Services.AddTarsJsonConventions();
 
-// Rate limiting: every /api request, the auth endpoints and the Assistant (see RateLimitingRegistration).
-builder.Services.AddPandoraRateLimiting();
+// Idempotency-Key on signed-in writes, kept 24 h in the Tars cache (see IdempotencyRegistration).
+builder.AddTarsIdempotencyOptions();
+
+// Health checks for Docker and the homelab: /health/live answers while the process runs, /health/ready also needs
+// the database. Every module shares one database, so Identity's connection stands for all of them.
+builder.Services.AddTarsHealthChecks()
+    .AddTarsRelationalDataCheck(IdentityModule.DatabaseKey);
+
+// Rate limiting: every /api request, the auth endpoints, the Assistant and MCP (see RateLimitingRegistration).
+builder.AddPandoraRateLimiting();
 
 // Presentation
 builder.Services.AddControllers()
@@ -256,14 +270,17 @@ app.UseCors("PandoraClient");
 app.UseAuthentication();
 app.UseIdentityApiKeyUsageLog();
 // After authentication, so the per-user limits know the user.
-app.UseRateLimiter();
+app.UseTarsRateLimiting();
+// After authentication, so a kept answer belongs to its user.
+app.UseTarsIdempotency();
 app.UseAuthorization();
 app.UseTarsUserContext();
 
 // Controllers
-app.MapControllers();
+app.MapControllers().WithPandoraRateLimit().WithPandoraIdempotency();
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
+app.MapTarsHealthChecks();
 
 app.Run();
 

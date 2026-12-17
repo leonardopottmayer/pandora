@@ -21,4 +21,8 @@ public sealed class MfaRecoveryCodeRepository(IDataContextAccessor accessor)
         if (existing.Count > 0)
             await RemoveRangeAsync(existing, ct);
     }
+
+    public async Task<bool> TryConsumeAsync(Guid userId, string codeHash, DateTimeOffset usedAt, CancellationToken ct = default)
+        => await Queryable().Where(c => c.UserId == userId && c.CodeHash == codeHash && c.ConsumedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.ConsumedAt, usedAt), ct) == 1;
 }

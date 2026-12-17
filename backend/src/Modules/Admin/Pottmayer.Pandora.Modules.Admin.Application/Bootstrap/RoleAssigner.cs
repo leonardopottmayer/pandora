@@ -43,6 +43,6 @@ public sealed class RoleAssigner(IUnitOfWorkFactory factory, IPermissionChecker 
         }, cancellationToken: ct);
 
         if (assigned)
-            checker.Invalidate(userId.ToString());
+            await checker.InvalidateAsync(userId.ToString(), ct);
     }
 }

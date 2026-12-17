@@ -1,6 +1,7 @@
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
 using Pottmayer.Pandora.Modules.Finances.Application.Auditing;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
+using Pottmayer.Pandora.Modules.Finances.Application.Services;
 using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Tars.Core.Cqrs.Commands;
@@ -29,6 +30,8 @@ public sealed class RejectPendingTransactionCommandHandler(
 
             pending.Reject(input.Reason, input.UserId, timeProvider);
             await repo.UpdateAsync(pending, token);
+            await PendingAttachments.ReturnToQueueAsync(
+                ctx.AcquireRepository<IAttachmentRepository>(), input.UserId, pending.Id, token);
 
             await ctx.RecordAsync(input.UserId, input.UserId, PendingTransactionEvents.EntityType, pending.Id,
                 PendingTransactionEvents.Rejected, now, new { input.Reason }, ct: token);

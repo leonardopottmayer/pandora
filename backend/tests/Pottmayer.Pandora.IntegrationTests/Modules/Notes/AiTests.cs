@@ -127,7 +127,7 @@ public sealed class AiTests : IAsyncLifetime
         command.Parameters.AddWithValue(userId);
         command.Parameters.AddWithValue(permission);
         await command.ExecuteNonQueryAsync();
-        _host.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await _host.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
         Assert.Equal(HttpStatusCode.Forbidden, (await TransformAsync()).StatusCode);
         Assert.Equal(0, _chat.Calls);
     }
@@ -316,7 +316,7 @@ public sealed class AiTests : IAsyncLifetime
         command.Parameters.AddWithValue(userId);
         command.Parameters.AddWithValue(permission);
         await command.ExecuteNonQueryAsync();
-        _host.Services.GetRequiredService<IPermissionChecker>().Invalidate(userId.ToString());
+        await _host.Services.GetRequiredService<IPermissionChecker>().InvalidateAsync(userId.ToString());
         Assert.Equal(HttpStatusCode.Forbidden, (await _client.PostAsJsonAsync("/api/v1/notes/ai/ask", new { question = "Apollo deadline" })).StatusCode);
         Assert.Equal(0, _chat.Calls);
     }

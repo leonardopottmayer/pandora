@@ -153,6 +153,14 @@ public static class FinancesPermissions
         public const string Run = Module + "." + Resource + "." + Actions.Run;
     }
 
+    public static class Preferences
+    {
+        public const string Resource = "preferences";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+    }
+
     public static class Audit
     {
         public const string Resource = "audit";

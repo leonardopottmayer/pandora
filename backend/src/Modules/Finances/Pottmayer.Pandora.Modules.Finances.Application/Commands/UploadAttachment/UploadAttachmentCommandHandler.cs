@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Logging;
 using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReadReceipt;
 using Pottmayer.Pandora.Modules.Finances.Application.Services;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
@@ -7,6 +9,7 @@ using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
 using Pottmayer.Tars.Core.Cqrs.Commands;
+using Pottmayer.Tars.Core.Mediator.Abstractions;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
@@ -15,6 +18,8 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.UploadAttachme
 public sealed class UploadAttachmentCommandHandler(
     IUnitOfWorkFactory factory,
     ILibrary library,
+    ISender sender,
+    ILogger<UploadAttachmentCommandHandler> logger,
     TimeProvider timeProvider)
     : CommandHandlerBase<UploadAttachmentCommand, AttachmentDto>
 {
@@ -63,8 +68,27 @@ public sealed class UploadAttachmentCommandHandler(
             return entity;
         }, cancellationToken: ct);
 
-        return Ok(AttachmentDto.From(attachment, file));
+        var dto = AttachmentDto.From(attachment, file);
+        if (!attachment.IsQueued || !IsImageOrPdf(contentType)
+            || (attachment.Kind != AttachmentKind.Receipt && attachment.Kind != AttachmentKind.Invoice)
+            || !await ReadsReceiptsAsync(input.UserId, ct))
+            return Ok(dto);
+
+        var read = await sender.Send(new ReadReceiptCommand(new ReadReceiptInput(input.UserId, attachment.Id)), ct);
+        if (!read.IsSuccess)
+        {
+            logger.LogInformation("Receipt {AttachmentId} stays queued: {Errors}",
+                attachment.Id, string.Join(", ", read.Errors.Select(e => e.Code)));
+            return Ok(dto);
+        }
+
+        return Ok(dto with { PendingTransactionId = read.Value!.Id, ReadAs = read.Value });
     }
+
+    private Task<bool> ReadsReceiptsAsync(Guid userId, CancellationToken ct) =>
+        factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
+            (await ctx.AcquireRepository<IFinancesPreferencesRepository>().GetByIdAsync(userId, token))?.ReadReceiptsWithAi == true,
+            cancellationToken: ct);
 
     private static readonly Dictionary<string, string> DocumentTypes = new(StringComparer.OrdinalIgnoreCase)
     {

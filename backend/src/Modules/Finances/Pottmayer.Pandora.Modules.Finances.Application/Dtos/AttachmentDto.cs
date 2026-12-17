@@ -5,7 +5,8 @@ namespace Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 
 /// <summary>
 /// An attachment with its library file's name, type and size; no owner id set means it is queued.
-/// <see cref="Url"/> is the authenticated path that serves its bytes.
+/// <see cref="Url"/> is the authenticated path that serves its bytes. <see cref="ReadAs"/> is set only by an
+/// upload whose receipt was read by AI on arrival: the inbox suggestion it became (the attachment is now on it).
 /// </summary>
 public sealed record AttachmentDto(
     Guid Id,
@@ -19,7 +20,8 @@ public sealed record AttachmentDto(
     long SizeBytes,
     string? Note,
     string Url,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    PendingTransactionDto? ReadAs = null)
 {
     public static AttachmentDto From(Attachment a, LibraryFileInfo? file) =>
         new(a.Id, a.TransactionId, a.PendingTransactionId, a.CardStatementId, a.Kind.Value, a.LibraryFileId,
