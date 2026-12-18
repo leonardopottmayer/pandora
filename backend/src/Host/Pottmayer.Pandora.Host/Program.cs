@@ -76,6 +76,10 @@ using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Every registered service must be buildable in every environment, not only in Development: a missing
+// registration (a TimeProvider, a store) stops the app here instead of failing on the first request.
+builder.Host.UseDefaultServiceProvider(o => { o.ValidateOnBuild = true; o.ValidateScopes = true; });
+
 // Shared (registers observability too — see AddPandoraSharedInfrastructure)
 builder.AddPandoraSharedInfrastructure();
 builder.AddPandoraSharedPersistence();
