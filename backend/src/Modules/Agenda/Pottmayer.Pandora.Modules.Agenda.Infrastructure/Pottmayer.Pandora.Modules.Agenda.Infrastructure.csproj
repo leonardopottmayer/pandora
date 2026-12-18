@@ -14,7 +14,7 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <!-- Tars: Core (mediator ISender for the sweep command) -->
-    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.19.1" />
     <!-- Google Calendar over HTTP, with the Google account's token from Integrations -->
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <ProjectReference Include="../../Integrations/Pottmayer.Pandora.Modules.Integrations.Abstractions/Pottmayer.Pandora.Modules.Integrations.Abstractions.csproj" />
