@@ -1,0 +1,37 @@
+using Pottmayer.Pandora.Modules.Career.Domain.Aggregates;
+
+namespace Pottmayer.Pandora.Modules.Career.Presentation.Requests;
+
+public sealed record UpdateProfileRequest(
+    string? FullName, string? Headline, string? Email, string? Phone, string? Location, IReadOnlyList<ProfileLink>? Links);
+
+public sealed record CompanyRequest(string Name, string? Website, string? Location, Guid? NotesPageId);
+
+public sealed record PositionRequest(
+    Guid CompanyId, string Title, string EmploymentType, string? WorkMode, DateOnly StartDate, DateOnly? EndDate,
+    string? Summary, Guid? NotesPageId, IReadOnlyList<Guid>? TechnologyIds);
+
+public sealed record CreateSalaryRequest(
+    Guid PositionId, DateOnly EffectiveFrom, decimal Amount, string Currency, string Period, string? Benefits, string? Note);
+
+public sealed record UpdateSalaryRequest(
+    DateOnly EffectiveFrom, decimal Amount, string Currency, string Period, string? Benefits, string? Note);
+
+public sealed record ProjectRequest(
+    Guid? PositionId, string Name, string? Context, string? Role, string? Summary, string? Impact, DateOnly? StartDate,
+    DateOnly? EndDate, string? Url, string? RepositoryUrl, Guid? NotesPageId, IReadOnlyList<Guid>? TechnologyIds);
+
+public sealed record CreateTechnologyRequest(string Name, string? Category);
+
+public sealed record UpdateTechnologyRequest(string Name, string Category);
+
+/// <param name="OccurredOn">Null for the user's today.</param>
+public sealed record CreateLogEntryRequest(
+    DateOnly? OccurredOn, string Kind, string Text, Guid? PositionId, Guid? ProjectId, IReadOnlyList<Guid>? TechnologyIds);
+
+public sealed record UpdateLogEntryRequest(
+    DateOnly OccurredOn, string Kind, string Text, Guid? PositionId, Guid? ProjectId, IReadOnlyList<Guid>? TechnologyIds);
+
+public sealed record CredentialRequest(
+    string Kind, string Title, string? Institution, string? Level, DateOnly? StartDate, DateOnly? EndDate, string? Url,
+    string? Details);

@@ -1,0 +1,41 @@
+# Career
+
+## The model
+
+Three layers: **facts** (what happened) → achievements → outputs (resumes, LinkedIn, GitHub). Only the
+facts exist today:
+
+- **profile**: the resume header (`career_get_profile`, `career_update_profile`).
+- **company** → **positions** (a job title for a period; a promotion is a new position; `endDate` null is
+  the current one) → **salaries** and **projects**. A project without `positionId` is personal.
+- **technologies**: one list per user, names unique ignoring case. `career_create_technology` returns the
+  existing one when the name is taken, so call it freely before linking. Positions, projects and log
+  entries take `technologyIds`.
+- **log entries**: short notes of the day's work, of kind `decision`, `delivery`, `learning`, `problem` or
+  `note`. When the user dictates what they did today, use `career_create_log_entry`; the date defaults to
+  their today, and with a `projectId` the position comes from the project.
+- **credentials**: education, certifications, courses, languages and awards.
+
+## Before creating
+
+Check the list tools first (`career_list_companies`, `career_list_positions`, `career_list_projects`): the
+same company, position or project must not be created twice. Updates replace every field: read the
+record, change what the user asked, send the rest as it was.
+
+## Technology time
+
+`career_list_technologies` gives `months` per technology: the union of the periods of the positions and
+projects linked to it, overlaps counted once, an open end running to today. A project without dates
+counts its position's. Log entries add no time.
+
+## Notes pages
+
+Companies, positions and projects keep short fields; the long text goes in a Notes page linked by
+`notesPageId`. Create it with `notes_create_page` (a "Carreira" folder is a good place, never required)
+and pass its id. A page deleted later stays as a dangling link.
+
+## Salaries are private
+
+Salaries are history to remember and compare, not payroll. Read them only when the user asks about
+them, never quote them in anything written for others (a resume, a LinkedIn text, a message), and never
+send them to another tool. A key may be denied `career.salaries.*` while keeping the rest.

@@ -490,4 +490,64 @@
   <data name="Dashboards.InvalidWidget" xml:space="preserve">
     <value>O widget {0} é inválido: confira a configuração dele.</value>
   </data>
+  <data name="Career.InvalidProfile" xml:space="preserve">
+    <value>O nome tem até 120 caracteres, o título até 200, o e-mail até 200, o telefone até 40 e a localização até 120; cada link precisa de um rótulo e de um endereço http(s).</value>
+  </data>
+  <data name="Career.CompanyNotFound" xml:space="preserve">
+    <value>A empresa não foi encontrada.</value>
+  </data>
+  <data name="Career.InvalidCompany" xml:space="preserve">
+    <value>O nome deve ter de 1 a 120 caracteres, a localização até 120, e o site deve ser um endereço http(s).</value>
+  </data>
+  <data name="Career.CompanyHasPositions" xml:space="preserve">
+    <value>A empresa tem cargos. Exclua-os primeiro.</value>
+  </data>
+  <data name="Career.PositionNotFound" xml:space="preserve">
+    <value>O cargo não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidPosition" xml:space="preserve">
+    <value>O título deve ter de 1 a 120 caracteres, o regime e o modelo de trabalho devem ser valores conhecidos, o fim não pode ser antes do início, e o resumo tem até 2.000 caracteres.</value>
+  </data>
+  <data name="Career.PositionHasProjects" xml:space="preserve">
+    <value>O cargo tem projetos. Exclua-os ou mova-os para outro cargo primeiro.</value>
+  </data>
+  <data name="Career.SalaryNotFound" xml:space="preserve">
+    <value>O salário não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidSalary" xml:space="preserve">
+    <value>O valor não pode ser negativo, a moeda é um código de três letras, o período é mensal, anual ou por hora, e os benefícios e a observação têm até 1.000 caracteres.</value>
+  </data>
+  <data name="Career.ProjectNotFound" xml:space="preserve">
+    <value>O projeto não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidProject" xml:space="preserve">
+    <value>O nome deve ter de 1 a 120 caracteres, o papel até 120, os textos até 2.000, os links devem ser endereços http(s), e o fim não pode ser antes do início.</value>
+  </data>
+  <data name="Career.TechnologyNotFound" xml:space="preserve">
+    <value>Uma das tecnologias não foi encontrada.</value>
+  </data>
+  <data name="Career.InvalidTechnology" xml:space="preserve">
+    <value>O nome deve ter de 1 a 60 caracteres e a categoria deve ser uma das conhecidas.</value>
+  </data>
+  <data name="Career.TechnologyExists" xml:space="preserve">
+    <value>Outra tecnologia já tem esse nome.</value>
+  </data>
+  <data name="Career.LogEntryNotFound" xml:space="preserve">
+    <value>O registro não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidLogEntry" xml:space="preserve">
+    <value>Escreva o registro (até 4.000 caracteres) e escolha um tipo conhecido.</value>
+  </data>
+  <data name="Career.ProjectOutsidePosition" xml:space="preserve">
+    <value>O projeto pertence a outro cargo.</value>
+  </data>
+  <data name="Career.CredentialNotFound" xml:space="preserve">
+    <value>A formação não foi encontrada.</value>
+  </data>
+  <data name="Career.InvalidCredential" xml:space="preserve">
+    <value>O título deve ter de 1 a 200 caracteres, o tipo deve ser um dos conhecidos, o link um endereço http(s), e o fim não pode ser antes do início.</value>
+  </data>
+  <data name="Career.NotesPageNotFound" xml:space="preserve">
+    <value>A página do Notes não existe ou não pode ser lida.</value>
+  </data>
 </root>

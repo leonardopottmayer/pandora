@@ -18,6 +18,7 @@ public sealed class GuideTools
         ("notes-blocks", "The block document of a Notes page: every block type, its props and inlines."),
         ("finances-investments", "Asset classes, positions and movements, which movements move cash, and how to record yield."),
         ("study", "Study topics, their Notes sources, the card kinds and their content, and how to run a review with the user."),
+        ("career", "The career layers, technology time, Notes links and why salaries stay private."),
         ("whiteboards", "A whiteboard's document, its item types, how the item tools change it, and how to lay items out neatly."),
     ];
 

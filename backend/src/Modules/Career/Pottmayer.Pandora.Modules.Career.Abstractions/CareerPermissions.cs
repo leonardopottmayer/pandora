@@ -1,0 +1,93 @@
+using Pottmayer.Tars.Security.Authorization.Abstractions;
+
+namespace Pottmayer.Pandora.Modules.Career.Abstractions;
+
+/// <summary>
+/// Permission keys of the Career module (<c>career.resource.action</c>). The module declares them in its
+/// <c>ApplicationDI</c>; requests and checks reference these constants instead of strings.
+/// </summary>
+public static class CareerPermissions
+{
+    /// <summary>Module segment of every key.</summary>
+    public const string Module = CareerModule.Name;
+
+    /// <summary>The resume header: one per user, read and saved.</summary>
+    public static class Profile
+    {
+        public const string Resource = "profile";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+    }
+
+    public static class Companies
+    {
+        public const string Resource = "companies";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    public static class Positions
+    {
+        public const string Resource = "positions";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    /// <summary>Its own resource, so a key can be denied salaries and keep the rest.</summary>
+    public static class Salaries
+    {
+        public const string Resource = "salaries";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    public static class Projects
+    {
+        public const string Resource = "projects";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    public static class Technologies
+    {
+        public const string Resource = "technologies";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    public static class Log
+    {
+        public const string Resource = "log";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    public static class Credentials
+    {
+        public const string Resource = "credentials";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+}
