@@ -81,6 +81,17 @@ public static class CareerPermissions
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
 
+    /// <summary>Deliveries written well (STAR, XYZ or free), including "Write with AI", which counts as create.</summary>
+    public static class Achievements
+    {
+        public const string Resource = "achievements";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
     public static class Credentials
     {
         public const string Resource = "credentials";

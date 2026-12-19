@@ -18,6 +18,7 @@ internal sealed class TechnologyLinkEntityConfiguration : IEntityTypeConfigurati
         builder.Property(x => x.PositionId).HasColumnName("position_id");
         builder.Property(x => x.ProjectId).HasColumnName("project_id");
         builder.Property(x => x.LogEntryId).HasColumnName("log_entry_id");
+        builder.Property(x => x.AchievementId).HasColumnName("achievement_id");
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
 
         // Declared so EF orders the inserts and deletes; the database cascades (no navigation is needed).
@@ -29,5 +30,7 @@ internal sealed class TechnologyLinkEntityConfiguration : IEntityTypeConfigurati
             .HasConstraintName("fk_car007_project_id").OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<LogEntry>().WithMany().HasForeignKey(x => x.LogEntryId)
             .HasConstraintName("fk_car007_log_entry_id").OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Achievement>().WithMany().HasForeignKey(x => x.AchievementId)
+            .HasConstraintName("fk_car007_achievement_id").OnDelete(DeleteBehavior.Cascade);
     }
 }

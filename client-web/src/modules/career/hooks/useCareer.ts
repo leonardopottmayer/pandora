@@ -10,6 +10,7 @@ export const usePositions = () => useQuery({ queryKey: careerKeys.positions(), q
 export const useSalaries = () => useQuery({ queryKey: careerKeys.salaries(), queryFn: () => service.salaries.list() })
 export const useProjects = () => useQuery({ queryKey: careerKeys.projects(), queryFn: () => service.projects.list() })
 export const useTechnologies = () => useQuery({ queryKey: careerKeys.technologies(), queryFn: () => service.technologies.list() })
+export const useAchievements = () => useQuery({ queryKey: careerKeys.achievements(), queryFn: () => service.achievements.list() })
 export const useCredentials = () => useQuery({ queryKey: careerKeys.credentials(), queryFn: () => service.credentials.list() })
 /** While an import is queued or being read, ask again every few seconds (the bell shows the steps). */
 export const useImports = () => useQuery({
@@ -44,6 +45,8 @@ export function useCareerWrites<C, U>(api: Crud<C, U>) {
 export const useUpdateProfile = () => useCareerMutation((body: ProfileRequest) => service.updateProfile(body))
 export const useCreateTechnology = () => useCareerMutation((name: string) => service.technologies.create({ name }))
 
+/** Only asks; the form shows the proposal and the user saves it. */
+export const useWriteAchievement = () => useMutation({ mutationFn: service.writeAchievement })
 export const useImportText = () => useCareerMutation((text: string) => service.imports.fromText(text))
 export const useImportFile = () => useCareerMutation((file: File) => service.imports.fromFile(file))
 

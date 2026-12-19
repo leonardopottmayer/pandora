@@ -93,4 +93,16 @@ public static class CareerErrors
 
     public static Error DraftCannotMerge =>
         Error.Validation("Career.DraftCannotMerge", "A log entry draft cannot be merged; approve or reject it.");
+
+    public static Error AchievementNotFound =>
+        Error.NotFound("Career.AchievementNotFound", "The achievement was not found.");
+
+    public static Error InvalidAchievement =>
+        Error.Validation("Career.InvalidAchievement", "Write a title (up to 200 characters) and the finished text (up to 2,000), with a known format and language.");
+
+    public static Error AchievementWriteFailed =>
+        Error.Business("Career.AchievementWriteFailed", "The AI did not answer with an achievement. Try again or write it yourself.");
+
+    public static Error AchievementNeedsSource =>
+        Error.Validation("Career.AchievementNeedsSource", "Pick log entries, a project or write some notes for the AI to start from.");
 }

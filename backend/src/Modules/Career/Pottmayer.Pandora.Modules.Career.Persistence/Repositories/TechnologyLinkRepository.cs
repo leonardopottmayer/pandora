@@ -13,7 +13,8 @@ public sealed class TechnologyLinkRepository(IDataContextAccessor accessor)
         await Queryable()
             .Where(x => (x.PositionId != null && ownerIds.Contains(x.PositionId.Value))
                      || (x.ProjectId != null && ownerIds.Contains(x.ProjectId.Value))
-                     || (x.LogEntryId != null && ownerIds.Contains(x.LogEntryId.Value)))
+                     || (x.LogEntryId != null && ownerIds.Contains(x.LogEntryId.Value))
+                     || (x.AchievementId != null && ownerIds.Contains(x.AchievementId.Value)))
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<TechnologyLink>> ListForUserAsync(Guid userId, CancellationToken ct = default)

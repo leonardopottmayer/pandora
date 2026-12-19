@@ -94,7 +94,7 @@ public static class ImportReading
         }
     }
 
-    private static string StripFence(string answer)
+    internal static string StripFence(string answer)
     {
         var text = answer.Trim();
         if (!text.StartsWith("```", StringComparison.Ordinal)) return text;

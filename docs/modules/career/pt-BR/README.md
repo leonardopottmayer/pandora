@@ -3,11 +3,12 @@
 > A vida profissional do usuário como fatos, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: C1 e C2 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
+> **Status: C1, C2 e C3 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
 > seu tempo, registro do dia a dia, formação, vínculo com páginas do Notes, modo privacidade nos salários,
 > MCP. C2: a caixa de entrada de rascunhos, a importação de currículo ou perfil (arquivo ou texto, app ou
-> MCP) lida pela IA e os rascunhos de registro do Assistente. C3–C6 (conquistas, currículos, geração por
-> IA, LinkedIn e GitHub) estão planejadas — veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
+> MCP) lida pela IA e os rascunhos de registro do Assistente. C3: conquistas (STAR, XYZ ou livre) a partir dos
+> registros, com "Escrever com IA" e guia de escrita. C4–C6 (currículos, geração por IA, LinkedIn e GitHub)
+> estão planejadas — veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
 > [spec](../../../projects/2026-12-18-career-module/spec.md).
 
 Três camadas: **fatos** (o que aconteceu) → conquistas → saídas (currículos, LinkedIn, GitHub). A C1
@@ -20,16 +21,17 @@ cabeçalho do currículo.
 ## Resumo
 
 - **Backend:** `Pottmayer.Pandora.Modules.Career.*` (Abstractions, Domain, Application, Persistence,
-  Presentation, Infrastructure), schema `career`, tabelas `car001`–`car008` e `car011`–`car013`. Sem
+  Presentation, Infrastructure), schema `career`, tabelas `car001`–`car013`. Sem
   outbox e sem eventos; o Infrastructure tem o `CareerImportBackgroundService`, que lê as importações na
   fila.
 - **Frontend:** `client-web/src/modules/career` — Visão geral (`/carreira`), Caixa de entrada (`/carreira/caixa`, com
-  o botão Importar; `?import={id}` mostra todos os rascunhos de uma importação), Registro
+  o botão Importar; `?import={id}` mostra todos os rascunhos de uma importação), Conquistas
+  (`/carreira/conquistas`; `?fromLog={id}` abre uma nova a partir daquele registro), Registro
   (`/carreira/registro`), Empresas e cargos (`/carreira/empresas`; o cargo abre numa gaveta com salários e
   projetos), Projetos (`/carreira/projetos`), Tecnologias (`/carreira/tecnologias`), Formação e
   certificações (`/carreira/formacao`) e Perfil (`/carreira/perfil`).
 - **Permissões:** `career.profile.read|update` e CRUD em `career.companies`, `career.positions`,
-  `career.salaries`, `career.projects`, `career.technologies`, `career.log` e `career.credentials`, mais
+  `career.salaries`, `career.projects`, `career.technologies`, `career.log`, `career.achievements` e `career.credentials`, mais
   `career.imports.read|create` e `career.inbox.read|update`, sob a
   feature flag `career`. Membros recebem `career.*`. Salário é um recurso à parte, então uma chave pode
   ser negada a ele e manter o resto.
@@ -37,7 +39,7 @@ cabeçalho do currículo.
   páginas que o usuário pode ler, por id). A Carreira só usa isso para conferir um vínculo; as telas
   escolhem e criam páginas com os hooks do Notes. A Carreira nunca lê tabelas do Notes.
 - **Fronteira com a IA:** `ITextCompletion` e `IFileReading` em `Assistant.Abstractions` (Gemini, com a
-  chave do próprio usuário). Só o conteúdo da importação vai para o modelo; salário nunca vai.
+  chave do próprio usuário). Só o conteúdo da importação, ou o trabalho de que uma conquista fala, vai para o modelo; salário nunca vai.
 - **Fronteira com o Files:** `ILibrary` guarda o currículo enviado na pasta "Carreira" da biblioteca
   (`LibraryModules.Career`); uma importação também pode apontar para um arquivo que já está lá.
 - **Sino:** `IProcessNotifier` (Channels) mostra a importação como processo, categoria `career.import`.
@@ -54,21 +56,22 @@ cabeçalho do currículo.
 | `car004_salary` | Cargo (some com ele), vigência, valor (numeric 14,2), moeda (ISO 4217), período (`monthly`, `yearly`, `hourly`), benefícios, observação |
 | `car005_project` | Cargo (opcional, sem cascata), nome, contexto, papel, resumo, impacto, início, fim, link, repositório, página do Notes |
 | `car006_technology` | Nome (único por usuário, sem diferenciar maiúsculas), categoria (`language`, `framework`, `database`, `cloud`, `tool`, `practice`, `other`) |
-| `car007_technology_link` | Uma tecnologia em exatamente um dono: cargo, projeto ou registro (um CHECK); some com qualquer dos lados. A C3 amplia o CHECK para conquistas |
+| `car007_technology_link` | Uma tecnologia em exatamente um dono: cargo, projeto, registro ou conquista (um CHECK); some com qualquer dos lados |
 | `car008_log_entry` | Data, tipo (`decision`, `delivery`, `learning`, `problem`, `note`), texto (até 4.000), cargo e projeto (ambos opcionais; viram nulo quando excluídos) |
+| `car009_achievement` | Cargo e projeto (ambos opcionais; viram nulo quando excluídos), título (até 200), formato (`star`, `xyz`, `free`), situação, tarefa, ação, resultado (até 2.000 cada), número (até 200), texto final (até 2.000), idioma (`pt-BR`, `en`) |
+| `car010_achievement_source` | Os registros de que a conquista foi escrita (some com qualquer dos lados) |
 | `car011_credential` | Tipo (`education`, `certification`, `course`, `language`, `award`), título, instituição, nível, início, fim, link, detalhes |
 | `car012_import` | Fonte (`file` com um arquivo da biblioteca, ou `text` até 100.000 caracteres, um CHECK), origem (`app`, `mcp`), status (`queued`, `reading`, `read`, `failed`), erro, início da leitura |
 | `car013_draft` | Tipo (`company`, `position`, `project`, `credential`, `log-entry`), payload (jsonb, os campos do registro a criar), ref (a chave dentro da importação), importação (some com ela) ou nenhuma para o Assistente, correspondência sugerida, status (`pending`, `approved`, `rejected`, `merged`), o registro em que virou |
 
-Os números `car009`/`car010` e `car014`+ ficam para as próximas etapas (conquistas, documentos, perfis de
-regras).
+Os números `car014`+ ficam para as próximas etapas (perfis de regras, documentos).
 
 ## Regras
 
 - **Tempo de tecnologia** é a união dos períodos dos cargos e projetos ligados à tecnologia,
   sobreposições contadas uma vez e dias encostados unidos; um fim em aberto vai até o hoje do usuário e o
   futuro não conta. Projeto sem datas pega cada data que falta do seu cargo; projeto pessoal sem início
-  não tem período. Meses = dias / (365,25 / 12), arredondado. Registros não somam tempo; contam como uso.
+  não tem período. Meses = dias / (365,25 / 12), arredondado. Registros não somam tempo; contam como uso. Conquistas também não somam tempo.
 - **Tecnologias são criadas na hora.** `POST /technologies` com um nome que já existe (sem diferenciar
   maiúsculas) devolve a existente, então o seletor de qualquer formulário pode criar à vontade. Renomear
   para o nome de outra é conflito.
@@ -85,6 +88,14 @@ regras).
   Finances, agora compartilhado em `src/components/privacy.tsx`, lembrado no navegador com a mesma chave)
   mascara todo valor. A gaveta do cargo mostra a variação de cada valor em relação ao anterior, em
   percentual, quando moeda e período são os mesmos.
+- **Conquistas:** STAR guarda situação, tarefa, ação e resultado; XYZ guarda resultado (X), número (Y) e
+  ação (Z); livre guarda só o texto. Título e texto final são obrigatórios. Cargo e projeto seguem a regra
+  do registro (o cargo vem do projeto). As fontes precisam ser registros do usuário; excluir um registro o
+  tira das fontes, excluir a conquista mantém os registros.
+- **Escrever com IA** manda o cargo e a empresa, os campos do projeto, os registros escolhidos e as notas
+  do usuário (nunca salário) e recebe os campos, o texto final e perguntas sobre o que falta ("qual número
+  mostra o resultado?"). Não grava nada: o formulário mostra a proposta e o usuário salva. Precisa de
+  registros, um projeto ou notas. O guia de escrita ao lado do formulário é texto fixo.
 - **Importação:** criar só põe na fila (arquivo: PDF ou imagem). A cada 5 s o job pega a importação mais
   antiga na fila, marca como lendo, pede à IA um JSON (empresas, cargos com `companyRef`, projetos com
   `positionRef`, formação; tecnologias como nomes; sem salários nem conquistas) e grava um rascunho por
@@ -122,6 +133,7 @@ Tudo em `/api/v1/career`, com o envelope e os erros do resto da API:
 | `technologies` | `GET` (cada uma com `months`, `positionIds`, `projectIds`, `logEntries`), `POST`, `PUT {id}`, `DELETE {id}` |
 | `log-entries` | `GET ?from=&to=&projectId=&kind=`, `POST` (`occurredOn` opcional), `PUT {id}`, `DELETE {id}` |
 | `credentials` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
+| `achievements` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` — cada uma com `technologyIds` e `logEntryIds`; `POST write` (`{format, language, logEntryIds, projectId, positionId, notes}`) devolve uma proposta |
 | `imports` | `GET` (as últimas 30), `POST text` (`{text}`), `POST file` (multipart), `POST library-file` (`{libraryFileId}`) |
 | `drafts` | `GET ?importId=` (os pendentes, ou todos de uma importação), `PUT {id}` (o payload), `POST {id}/approve`, `POST {id}/merge` (`{targetId}`, por padrão a correspondência), `POST {id}/reject`, `POST approve-import/{importId}` |
 
@@ -136,7 +148,9 @@ Ferramentas `career_*` em duas classes: `CareerEmploymentTools` (perfil, empresa
 cada um, mais `career_get_profile` / `career_update_profile` — e `CareerInboxTools`:
 `career_import_text`, `career_import_file` (um arquivo da biblioteca), `career_list_imports`,
 `career_list_drafts`, `career_update_draft`, `career_approve_draft`, `career_approve_import`,
-`career_merge_draft`, `career_reject_draft` e `career_create_log_draft`. As ferramentas de salário dizem na descrição
+`career_merge_draft`, `career_reject_draft` e `career_create_log_draft` — e `CareerAchievementTools`:
+`career_list_achievements`, `career_create_achievement`, `career_update_achievement`,
+`career_delete_achievement` e `career_write_achievement` (uma proposta, não grava). As ferramentas de salário dizem na descrição
 que os valores são privados. `pandora_guide("career")` explica o modelo, o tempo de tecnologia, os
 vínculos com o Notes e por que salário fica privado.
 
@@ -145,13 +159,16 @@ vínculos com o Notes e por que salário fica privado.
 - Unidade (`Pottmayer.Pandora.Modules.Career.Tests`): tempo de tecnologia (sobreposições, lacunas, fins
   em aberto, futuro, projetos sem datas) e as regras que cada registro confere;
   chaves de correspondência e períodos, leitura da resposta da IA (cerca de código, datas parciais, valores
-  desconhecidos) e conferência do payload.
+  desconhecidos) e conferência do payload; regras da conquista e leitura da
+  resposta do "Escrever com IA".
 - Integração (`Modules/Career/CareerTests.cs`): perfil substituído, tempo de tecnologia pela API, travas e
   cascatas de exclusão, cargo e filtros do registro, conferência do vínculo com o Notes e vínculos
   soltos, isolamento por dono. `Modules/Career/CareerInboxTests.cs` (IA falsa): importação de texto em
   rascunhos com correspondências e o processo no sino, mesclar preenchendo só os vazios, aprovar tudo em
   ordem com tecnologias, pai rejeitado, leitura que falha, importação de arquivo na biblioteca, rascunho
-  de registro do Assistente. `McpCoverageTests` e `ApiDocsTests` cobrem o módulo.
+  de registro do Assistente. `Modules/Career/CareerAchievementTests.cs`: fontes e tecnologias sem tempo,
+  isolamento por dono, o que sobrevive a uma exclusão, "Escrever com IA" (modelo falso) sem salário no
+  prompt e sem gravar nada. `McpCoverageTests` e `ApiDocsTests` cobrem o módulo.
 - Frontend: a lib da carreira (união de meses, ordem por recência, variação salarial), a gaveta do cargo
   (variação em % e modo privacidade) o formulário rápido do registro e a caixa de entrada (grupos, sugestão de
-  mesclar, aprovar tudo).
+  mesclar, aprovar tudo) e o formulário de conquista ("Escrever com IA" preenche, só Salvar grava).

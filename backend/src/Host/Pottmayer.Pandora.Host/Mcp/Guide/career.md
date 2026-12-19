@@ -2,8 +2,8 @@
 
 ## The model
 
-Three layers: **facts** (what happened) → achievements → outputs (resumes, LinkedIn, GitHub). Only the
-facts exist today:
+Three layers: **facts** (what happened) → **achievements** → outputs (resumes, LinkedIn, GitHub). The facts
+and the achievements exist today:
 
 - **profile**: the resume header (`career_get_profile`, `career_update_profile`).
 - **company** → **positions** (a job title for a period; a promotion is a new position; `endDate` null is
@@ -15,6 +15,16 @@ facts exist today:
   `note`. When the user dictates what they did today, use `career_create_log_entry`; the date defaults to
   their today, and with a `projectId` the position comes from the project.
 - **credentials**: education, certifications, courses, languages and awards.
+
+## Achievements
+
+An achievement is one delivery written well, the unit a resume is made of: `format` star (situation, task,
+action, result), xyz (result = X, metric = Y, action = Z) or free; `metric` is the number that shows the
+result; `text` is the finished bullet. It points at the log entries it was written from (`logEntryIds`).
+
+To help the user write one, call `career_write_achievement` with the log entries (and the project or their
+notes): it returns a proposal and questions about what is missing. Show both, ask the questions, and save
+with `career_create_achievement` only when the user agrees. Never invent a number the user did not give.
 
 ## Before creating
 

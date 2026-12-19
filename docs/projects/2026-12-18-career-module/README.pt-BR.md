@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** C1 e C2 construídas (C2 ainda não conferida no navegador). Iniciado em 2026-12-18. Docs do módulo: [docs/modules/career](../../modules/career/pt-BR/README.md).
+> **Status:** C1, C2 e C3 construídas (C3 ainda não conferida no navegador). Iniciado em 2026-12-18. Docs do módulo: [docs/modules/career](../../modules/career/pt-BR/README.md).
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ ou gerados pela IA sob regras de escrita reutilizáveis, e salvos como documento
 |---|---|---|
 | C1 | Fatos: perfil, empresas, cargos, salários, projetos, tecnologias, registro, formação | construída |
 | C2 | Caixa de entrada e importação (arquivo/texto, app/MCP), rascunhos do Assistente | construída |
-| C3 | Conquistas com STAR/XYZ e "Escrever com IA" | planejada |
+| C3 | Conquistas com STAR/XYZ e "Escrever com IA" | construída |
 | C4 | Perfis de regras, editor de currículo, templates, verificações, PDF | planejada |
 | C5 | Geração e refino de currículos pela IA | planejada |
 | C6 | Documentos de LinkedIn e GitHub | planejada |

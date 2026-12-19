@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import type { Dayjs } from 'dayjs'
 import { App, Button, DatePicker, Dropdown, Form, Select, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -32,6 +33,7 @@ const toBody = (v: Values) => ({
 
 /** The log of the day's work: a quick form on top, the entries below by period, project and kind. */
 export function CareerLogPage() {
+  const navigate = useNavigate()
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const confirmDelete = useConfirmDelete()
@@ -89,6 +91,7 @@ export function CareerLogPage() {
             placement="bottomRight"
             menu={{ items: [
               { key: 'edit', label: t('common.edit'), onClick: () => setEditing(e) },
+              { key: 'achievement', label: t('career.achievements.fromLog'), onClick: () => navigate(`/carreira/conquistas?fromLog=${e.id}`) },
               { type: 'divider' as const },
               { key: 'delete', danger: true, label: t('common.delete'), onClick: () => confirmDelete(t('career.log.deleteConfirm'), e.text.slice(0, 120), () => remove.mutateAsync(e.id)) },
             ] }}

@@ -550,4 +550,46 @@
   <data name="Career.NotesPageNotFound" xml:space="preserve">
     <value>The Notes page does not exist or cannot be read.</value>
   </data>
+  <data name="Career.InvalidImport" xml:space="preserve">
+    <value>Send a PDF or an image, or a text of up to 100,000 characters.</value>
+  </data>
+  <data name="Career.ImportNotFound" xml:space="preserve">
+    <value>The import was not found.</value>
+  </data>
+  <data name="Career.ImportFileNotFound" xml:space="preserve">
+    <value>The library file was not found.</value>
+  </data>
+  <data name="Career.ImportUnsupportedFile" xml:space="preserve">
+    <value>Only PDF files and images can be imported.</value>
+  </data>
+  <data name="Career.DraftNotFound" xml:space="preserve">
+    <value>The draft was not found.</value>
+  </data>
+  <data name="Career.DraftNotPending" xml:space="preserve">
+    <value>The draft was already approved, merged or rejected.</value>
+  </data>
+  <data name="Career.InvalidDraft" xml:space="preserve">
+    <value>The draft's fields are not valid for its kind.</value>
+  </data>
+  <data name="Career.DraftParentMissing" xml:space="preserve">
+    <value>The draft's company or position was rejected or is missing. Edit the draft and pick an existing one.</value>
+  </data>
+  <data name="Career.MergeTargetNotFound" xml:space="preserve">
+    <value>Pick an existing record of the same kind to merge into.</value>
+  </data>
+  <data name="Career.DraftCannotMerge" xml:space="preserve">
+    <value>A log entry draft cannot be merged; approve or reject it.</value>
+  </data>
+  <data name="Career.AchievementNotFound" xml:space="preserve">
+    <value>The achievement was not found.</value>
+  </data>
+  <data name="Career.InvalidAchievement" xml:space="preserve">
+    <value>Write a title (up to 200 characters) and the finished text (up to 2,000), with a known format and language.</value>
+  </data>
+  <data name="Career.AchievementWriteFailed" xml:space="preserve">
+    <value>The AI did not answer with an achievement. Try again or write it yourself.</value>
+  </data>
+  <data name="Career.AchievementNeedsSource" xml:space="preserve">
+    <value>Pick log entries, a project or write some notes for the AI to start from.</value>
+  </data>
 </root>

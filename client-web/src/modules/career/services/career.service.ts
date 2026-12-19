@@ -3,7 +3,8 @@ import { withNumbers } from '@/lib/api/numbers'
 import {
   NUMBER_FIELDS, type CompanyDto, type CompanyRequest, type CredentialDto, type CredentialRequest, type LogEntryDto, type LogEntryFilter,
   type LogEntryRequest, type PositionDto, type PositionRequest, type ProfileDto, type ProfileRequest, type ProjectDto, type ProjectRequest,
-  type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto, type DraftDto, type ImportDto,
+  type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto, type DraftDto, type ImportDto, type AchievementDto, type AchievementRequest,
+  type AchievementProposalDto, type WriteAchievementRequest,
 } from '../models'
 
 const BASE = '/api/v1.0/career'
@@ -35,6 +36,12 @@ export const projects = crud<ProjectDto, ProjectRequest>('projects')
 export const technologies = crud<TechnologyDto, { name: string; category: TechnologyCategory }, { name: string; category?: TechnologyCategory }>('technologies')
 export const logEntries = crud<LogEntryDto, LogEntryRequest & { occurredOn: string }, LogEntryRequest>('log-entries')
 export const credentials = crud<CredentialDto, CredentialRequest>('credentials')
+export const achievements = crud<AchievementDto, AchievementRequest>('achievements')
+
+/** "Write with AI": a proposal from log entries, a project and notes; nothing is saved. */
+export async function writeAchievement(body: WriteAchievementRequest): Promise<AchievementProposalDto> {
+  return (await apiClient.post<AchievementProposalDto>(`${BASE}/achievements/write`, body)).data
+}
 
 export const listLogEntries = (filter: LogEntryFilter) => logEntries.list(filter)
 

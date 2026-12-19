@@ -42,3 +42,10 @@ public sealed record ImportLibraryFileRequest(Guid LibraryFileId);
 
 /// <param name="TargetId">The record to merge into; the draft's suggested match when null.</param>
 public sealed record MergeDraftRequest(Guid? TargetId);
+
+public sealed record AchievementRequest(
+    Guid? PositionId, Guid? ProjectId, string Title, string Format, string? Situation, string? Task, string? Action, string? Result,
+    string? Metric, string Text, string Language, IReadOnlyList<Guid>? TechnologyIds, IReadOnlyList<Guid>? LogEntryIds);
+
+public sealed record WriteAchievementRequest(
+    string Format, string Language, IReadOnlyList<Guid>? LogEntryIds, Guid? ProjectId, Guid? PositionId, string? Notes);

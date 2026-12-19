@@ -62,6 +62,7 @@ export const router = createBrowserRouter([
 
       { path: 'carreira', lazy: page(() => import('@/modules/career/pages/CareerOverviewPage'), 'CareerOverviewPage') },
       { path: 'carreira/caixa', lazy: page(() => import('@/modules/career/pages/CareerInboxPage'), 'CareerInboxPage') },
+      { path: 'carreira/conquistas', lazy: page(() => import('@/modules/career/pages/CareerAchievementsPage'), 'CareerAchievementsPage') },
       { path: 'carreira/registro', lazy: page(() => import('@/modules/career/pages/CareerLogPage'), 'CareerLogPage') },
       { path: 'carreira/empresas', lazy: page(() => import('@/modules/career/pages/CareerCompaniesPage'), 'CareerCompaniesPage') },
       { path: 'carreira/projetos', lazy: page(() => import('@/modules/career/pages/CareerProjectsPage'), 'CareerProjectsPage') },

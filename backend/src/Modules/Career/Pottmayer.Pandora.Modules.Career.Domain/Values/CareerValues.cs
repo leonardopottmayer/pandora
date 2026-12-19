@@ -98,3 +98,19 @@ public static class DraftStatuses
     public const string Rejected = "rejected";
     public const string Merged = "merged";
 }
+
+/// <summary>How an achievement is written (car009.format): STAR, XYZ or free text.</summary>
+public static class AchievementFormats
+{
+    public const string Star = "star";
+    public const string Xyz = "xyz";
+    public const string Free = "free";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Star, Xyz, Free };
+}
+
+/// <summary>The languages an achievement is written in (car009.language).</summary>
+public static class AchievementLanguages
+{
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { "pt-BR", "en" };
+}

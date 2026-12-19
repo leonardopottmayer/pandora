@@ -233,3 +233,54 @@ export type DraftDto =
   | DraftBase<'project', ProjectDraft>
   | DraftBase<'credential', CredentialDraft>
   | DraftBase<'log-entry', LogEntryDraft>
+
+// Achievements (C3): one delivery written well.
+
+export const ACHIEVEMENT_FORMATS = ['star', 'xyz', 'free'] as const
+export const ACHIEVEMENT_LANGUAGES = ['pt-BR', 'en'] as const
+export type AchievementFormat = (typeof ACHIEVEMENT_FORMATS)[number]
+export type AchievementLanguage = (typeof ACHIEVEMENT_LANGUAGES)[number]
+
+/** STAR uses situation, task, action and result; XYZ uses result (X), metric (Y) and action (Z); free only the text. */
+export interface AchievementDto {
+  id: string
+  positionId: string | null
+  projectId: string | null
+  title: string
+  format: AchievementFormat
+  situation: string | null
+  task: string | null
+  action: string | null
+  result: string | null
+  metric: string | null
+  /** The finished resume bullet. */
+  text: string
+  language: AchievementLanguage
+  technologyIds: string[]
+  /** The log entries it was written from. */
+  logEntryIds: string[]
+  createdAt: string
+}
+
+export type AchievementRequest = Omit<AchievementDto, 'id' | 'createdAt'>
+
+export interface WriteAchievementRequest {
+  format: AchievementFormat
+  language: AchievementLanguage
+  logEntryIds: string[]
+  projectId: string | null
+  positionId: string | null
+  notes: string | null
+}
+
+/** What "Write with AI" proposes; nothing is saved. `missing` are questions for the user. */
+export interface AchievementProposalDto {
+  title: string
+  situation: string | null
+  task: string | null
+  action: string | null
+  result: string | null
+  metric: string | null
+  text: string
+  missing: string[]
+}

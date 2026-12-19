@@ -550,4 +550,46 @@
   <data name="Career.NotesPageNotFound" xml:space="preserve">
     <value>A página do Notes não existe ou não pode ser lida.</value>
   </data>
+  <data name="Career.InvalidImport" xml:space="preserve">
+    <value>Envie um PDF ou uma imagem, ou um texto de até 100.000 caracteres.</value>
+  </data>
+  <data name="Career.ImportNotFound" xml:space="preserve">
+    <value>A importação não foi encontrada.</value>
+  </data>
+  <data name="Career.ImportFileNotFound" xml:space="preserve">
+    <value>O arquivo da biblioteca não foi encontrado.</value>
+  </data>
+  <data name="Career.ImportUnsupportedFile" xml:space="preserve">
+    <value>Só dá para importar PDF e imagens.</value>
+  </data>
+  <data name="Career.DraftNotFound" xml:space="preserve">
+    <value>O rascunho não foi encontrado.</value>
+  </data>
+  <data name="Career.DraftNotPending" xml:space="preserve">
+    <value>O rascunho já foi aprovado, mesclado ou rejeitado.</value>
+  </data>
+  <data name="Career.InvalidDraft" xml:space="preserve">
+    <value>Os campos do rascunho não valem para o tipo dele.</value>
+  </data>
+  <data name="Career.DraftParentMissing" xml:space="preserve">
+    <value>A empresa ou o cargo do rascunho foi rejeitado ou não existe. Edite o rascunho e escolha um existente.</value>
+  </data>
+  <data name="Career.MergeTargetNotFound" xml:space="preserve">
+    <value>Escolha um registro existente do mesmo tipo para mesclar.</value>
+  </data>
+  <data name="Career.DraftCannotMerge" xml:space="preserve">
+    <value>Rascunho de registro não pode ser mesclado; aprove ou rejeite.</value>
+  </data>
+  <data name="Career.AchievementNotFound" xml:space="preserve">
+    <value>A conquista não foi encontrada.</value>
+  </data>
+  <data name="Career.InvalidAchievement" xml:space="preserve">
+    <value>Escreva um título (até 200 caracteres) e o texto final (até 2.000), com formato e idioma conhecidos.</value>
+  </data>
+  <data name="Career.AchievementWriteFailed" xml:space="preserve">
+    <value>A IA não respondeu com uma conquista. Tente de novo ou escreva você mesmo.</value>
+  </data>
+  <data name="Career.AchievementNeedsSource" xml:space="preserve">
+    <value>Escolha registros, um projeto ou escreva notas para a IA partir delas.</value>
+  </data>
 </root>

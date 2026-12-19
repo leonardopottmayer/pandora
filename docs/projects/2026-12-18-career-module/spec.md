@@ -91,7 +91,7 @@ Enum values use hyphens.
 | `car010_achievement_source` | PK (`achievement_id`, `log_entry_id`) |
 | `car011_credential` | `kind` (`education`, `certification`, `course`, `language`, `award`), `title`, `institution`, `level`, `start_date`, `end_date`, `url`, `details` |
 | `car012_import` | `source` (`file`, `text`), `origin` (`app`, `mcp`), `library_file_id`, `text`, `status` (`queued`, `reading`, `read`, `failed`), `error`, `started_at` |
-| `car013_draft` | `kind` (`company`, `position`, `project`, `credential`, `log-entry`; C3 adds `achievement`), `payload` jsonb, `ref` (local key inside its import), `import_id` (null when it came from the Assistant), `origin` (`import`, `assistant`), `match_id` (existing record suggested as the same), `status` (`pending`, `approved`, `rejected`, `merged`), `result_id` |
+| `car013_draft` | `kind` (`company`, `position`, `project`, `credential`, `log-entry`; "Write with AI" proposes into the form instead of a draft, so C3 adds no kind), `payload` jsonb, `ref` (local key inside its import), `import_id` (null when it came from the Assistant), `origin` (`import`, `assistant`), `match_id` (existing record suggested as the same), `status` (`pending`, `approved`, `rejected`, `merged`), `result_id` |
 | `car014_rule_profile` | `name`, `language` (`pt-BR`, `en`), `max_pages`, `achievements_per_position` (min/max), `achievement_format` (`star`, `xyz`, `any`), `require_metric` bool, `highlight_technology_ids` jsonb, `instructions` text |
 | `car015_document` | `kind` (`resume`, `linkedin`, `github`), `title`, `note`, `target` (job title or posting text), `template_key`, `language`, `rules` jsonb (copy of the profile), `rule_profile_id`, `content` jsonb, `origin` (`manual`, `ai`), `copied_from_id` |
 
