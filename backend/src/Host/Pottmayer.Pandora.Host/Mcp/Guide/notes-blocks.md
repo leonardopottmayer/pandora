@@ -84,6 +84,12 @@ new file, `files_create_upload_link` gives a one-time URL to `POST` it to (`curl
 and the answer's `id` is the `mediaId`; without a shell, use `src`/`url` with a public address, or ask the
 user to drop the file in the editor.
 
+The library's folders are the Files module's, not Notes': `files_list_library_folders`,
+`files_create_library_folder` (`parentId` null for the top), `files_rename_library_folder`,
+`files_move_library_folder`, `files_delete_library_folder` (what it holds moves up a level). Put a file in a
+folder with `files_update_library_file` (`folderId`, or `toRoot`), or upload straight into one with
+`files_create_upload_link` (`folderId`).
+
 ## Around the content
 
 `notes_add_comment` (on a block id), `notes_favorite_page`, `notes_set_page_verification`,

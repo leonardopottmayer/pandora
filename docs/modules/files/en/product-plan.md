@@ -517,7 +517,11 @@ links: `folder_id`, the token's SHA-256 in `token_hash`, `expires_at`, `used_at`
 | GET | `/{id}/content` · `/{id}/thumbnail` | the bytes (`download=true` to save) / the small image |
 | GET · POST · PUT · DELETE | `/tags[/{id}]` | the user's tags |
 
-**MCP:** `files_*` tools cover the library (list, get, update and delete files; folders; tags). A tool
+**MCP:** `files_*` tools cover the library: files (`files_list_library_files`, `files_get_library_file`,
+`files_update_library_file` to rename, move with `folderId`/`toRoot` and tag, `files_delete_library_file`), folders
+(`files_list_library_folders`, `files_create_library_folder`, `files_rename_library_folder`,
+`files_move_library_folder`, `files_delete_library_folder`) and tags (`files_list_tags`, `files_save_tag`,
+`files_delete_tag`). A tool
 argument can't carry a file without the model writing its bytes out, so `files_create_upload_link`
 (optional `folderId`) answers a one-time URL, valid 15 minutes, that takes one `POST` with the file
 (`curl -F "file=@receipt.pdf" <url>`); the answer is the new library file, which the modules' attach
