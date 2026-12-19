@@ -230,6 +230,9 @@ When a list has states the user thinks of separately, group the rows in one pane
 - Test every screen at 375px wide. Nothing scrolls sideways.
 - `Grid.useBreakpoint()` decides layout changes JS has to make: the email screen shows one pane at a time below `lg` (`narrow = !screens.lg`, with a back button in the reader) and moves the folders into a `Drawer` below `xl`.
 - Filters take the full width below `sm` (`w-full sm:w-56`).
+- Below 768px the sidebar gives way to a bottom bar (`layouts/MobileTabBar.tsx`): the user's shortcuts (up to four, picked in Settings, `idt003.mobile_shortcuts`) and "More", which opens the whole menu from the bottom. The header there is 56px; the content keeps the bar's height free at its bottom.
+- Fields are 16px on touch screens (`index.css`), or iOS zooms into them. Don't set a smaller `font-size` on an input inline.
+- The page runs to the screen's edges (`viewport-fit=cover`): what touches an edge pads with `env(safe-area-inset-*)`, as the header, the content and the bottom bar do.
 
 ## Words
 

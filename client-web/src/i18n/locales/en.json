@@ -187,6 +187,11 @@
       }
     }
   },
+  "app": {
+    "updateTitle": "A new version of Pandora",
+    "updateDescription": "Reload to use it. What you have not saved here is lost.",
+    "updateReload": "Reload"
+  },
   "common": {
     "appName": "Pandora",
     "save": "Save",
@@ -212,6 +217,8 @@
     }
   },
   "nav": {
+    "more": "More",
+    "mobileBar": "Main navigation",
     "goals": "Goals",
     "goalsToday": "Today",
     "projects": "Projects",
@@ -416,6 +423,9 @@
     "required": "Enter a password."
   },
   "settings": {
+    "groupPhone": "Phone",
+    "mobileShortcutsLabel": "Bottom bar",
+    "mobileShortcutsDesc": "The screens at the bottom of the phone, in the order picked, up to {{count}}. \"More\" opens the rest.",
     "title": "Preferences",
     "subtitle": "Preferences that apply across Pandora: appearance, language and the time zone used by the modules.",
     "groupAppearance": "Appearance",

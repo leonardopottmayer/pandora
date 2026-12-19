@@ -100,6 +100,21 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
   abrir, as últimas visitadas e ações rápidas. Uma ação "novo …" abre a tela com `{ state: { create } }`;
   a tela abre o formulário com `useCreateFromLink` (`lib/useCreateFromLink.ts`).
 
+## App instalado (PWA)
+
+O cliente web se instala como app (iPhone: Compartilhar → Adicionar à Tela de Início; Android:
+Instalar), pelo endereço HTTPS do Tailscale.
+
+- `public/manifest.webmanifest` e as meta tags do `index.html` fazem dele um app standalone. O
+  `theme-color` segue o tema: o `providers.tsx` põe nele o `colorBgContainer`.
+- `public/sw.js` é o service worker do casco do app, registrado em produção pelo
+  `app/UpdatePrompt.tsx`: a página vai primeiro à rede, os `/assets/` com hash ficam em cache no
+  primeiro uso, e `/api` nunca passa por ele. O build grava seu id no worker, então cada release
+  instala um novo; o app então oferece recarregar, e procura release de novo ao voltar para a frente.
+- Uma tela aberta depois de uma release pede um arquivo antigo que sumiu; o `main.tsx` recarrega no
+  `vite:preloadError`, no máximo uma vez por minuto.
+- Não há dados offline: sem rede, as telas mostram os erros de sempre.
+
 ## Idioma
 
 - Todo texto que o usuário vê é uma key em **ambos** `en.json` e `pt-BR.json`, no namespace do módulo

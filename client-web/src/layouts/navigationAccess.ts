@@ -33,3 +33,21 @@ export function routeAccess(modules: NavModule[], pathname: string, access: Acce
   if (match.screen.permission && !allows(access, { permission: match.screen.permission })) return 'forbidden'
   return 'allowed'
 }
+
+/** The phone's bottom bar until the user picks their own. */
+export const DEFAULT_MOBILE_SHORTCUTS = ['home', 'fin-transactions', 'agenda-today', 'notes-spaces']
+export const MAX_MOBILE_SHORTCUTS = 4
+
+/**
+ * The bottom bar's screens: the chosen ones the user can open, in order; a key that is gone is skipped.
+ * A module's first screen is named after the module ("Agenda", not "Today").
+ */
+export function mobileShortcuts(modules: NavModule[], keys: string[] | null): NavScreen[] {
+  const screens = modules.flatMap((mod) =>
+    mod.screens.map((screen, i) => (i === 0 ? { ...screen, labelKey: mod.labelKey } : screen)),
+  )
+  return (keys ?? DEFAULT_MOBILE_SHORTCUTS)
+    .map((key) => screens.find((screen) => screen.key === key))
+    .filter((screen): screen is NavScreen => !!screen)
+    .slice(0, MAX_MOBILE_SHORTCUTS)
+}

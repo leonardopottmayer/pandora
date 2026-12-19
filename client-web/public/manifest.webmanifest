@@ -1,7 +1,9 @@
 {
   "name": "Pandora",
   "short_name": "Pandora",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1677ff",

@@ -46,7 +46,7 @@ and MFA management require a valid access token. **user** = a session or an [API
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/preferences` | user | Read the user's preferences. |
-| PUT | `/preferences` | user | Upsert theme / language / time zone / week start / palette / accent color. |
+| PUT | `/preferences` | user | Upsert theme / language / time zone / week start / palette / accent color / mobile shortcuts. |
 
 ## Devices — `/identity/devices`
 

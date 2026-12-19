@@ -78,6 +78,9 @@ internal sealed class UserPreferencesEntityConfiguration : IEntityTypeConfigurat
                .HasColumnName("accent_color")
                .HasMaxLength(7);
 
+        builder.Property(p => p.MobileShortcuts)
+               .HasColumnName("mobile_shortcuts");
+
         builder.Property(p => p.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(p => p.CreatedBy).HasColumnName("created_by");
         builder.Property(p => p.UpdatedAt).HasColumnName("updated_at");

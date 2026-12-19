@@ -33,6 +33,7 @@ public sealed class GetPreferencesQueryHandler(IUnitOfWorkFactory factory)
             prefs.TimeZone,
             prefs.WeekStartsOn.ToString().ToLowerInvariant(),
             prefs.Palette.Value,
-            prefs.AccentColor));
+            prefs.AccentColor,
+            prefs.MobileShortcuts));
     }
 }

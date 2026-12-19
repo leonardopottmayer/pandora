@@ -13,6 +13,7 @@ import { AuthProvider } from '@/modules/identity/context/AuthProvider'
 import { PreferencesProvider } from '@/modules/identity/context/PreferencesProvider'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 import { appTheme } from './theme'
+import { UpdatePrompt } from './UpdatePrompt'
 
 dayjs.extend(updateLocale)
 
@@ -34,6 +35,12 @@ function ThemedApp({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
   }, [isDark])
 
+  // The phone's status bar and the installed app's title bar take the header's color.
+  const barColor = theme.token?.colorBgContainer
+  useEffect(() => {
+    if (barColor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor)
+  }, [barColor])
+
   return (
     <ConfigProvider
       locale={language === 'en' ? enUS : ptBR}
@@ -42,6 +49,7 @@ function ThemedApp({ children }: { children: ReactNode }) {
       {/* App: context for message/notification/modal with the theme applied */}
       <AntdApp className="h-full">
         {children}
+        <UpdatePrompt />
         <ReactQueryDevtools initialIsOpen={false} />
       </AntdApp>
     </ConfigProvider>

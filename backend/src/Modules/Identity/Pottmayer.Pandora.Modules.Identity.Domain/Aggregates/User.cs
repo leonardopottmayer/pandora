@@ -105,11 +105,11 @@ public sealed class User : AggregateRoot<Guid>, IAuditable
     public void UpdatePreferences(
         AppTheme theme, AppLanguage language,
         string timeZone, DayOfWeek weekStartsOn,
-        AppPalette palette, string? accentColor)
+        AppPalette palette, string? accentColor, string[]? mobileShortcuts)
     {
         if (Preferences is null)
-            Preferences = UserPreferences.Create(theme, language, timeZone, weekStartsOn, palette, accentColor);
+            Preferences = UserPreferences.Create(theme, language, timeZone, weekStartsOn, palette, accentColor, mobileShortcuts);
         else
-            Preferences.Update(theme, language, timeZone, weekStartsOn, palette, accentColor);
+            Preferences.Update(theme, language, timeZone, weekStartsOn, palette, accentColor, mobileShortcuts);
     }
 }

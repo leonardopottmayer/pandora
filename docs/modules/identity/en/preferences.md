@@ -13,6 +13,7 @@ other modules read.
 | `language` | `pt-BR` \| `en` | The web client; the locale carried into notifications. |
 | `palette` | `default` \| `claude` \| `reddit` | The web client's colors, in either mode. See `client-web/DESIGN.md`. |
 | `accent_color` | `#rrggbb`, or null for the palette's own | The web client. |
+| `mobile_shortcuts` | Up to 4 distinct screen keys of the web client, in order, or null for the defaults | The phone's bottom bar. A key the client does not know, or a screen the user may not open, is skipped. |
 | `time_zone` | IANA (default `America/Sao_Paulo`) | The **user-level default** time zone. |
 | `week_starts_on` | `sunday`…`saturday` | Calendar week rendering. |
 
@@ -23,7 +24,9 @@ other modules read.
 - `PUT /identity/preferences` — upsert (`UpsertPreferences`): creates the `idt003` row on the first
   call, updates it afterwards. Requires all five fields in the request body (no partial updates).
   Validates the theme and language against the supported sets, the week start against `DayOfWeek`
-  names, and the time zone with `TimeZoneInfo.TryFindSystemTimeZoneById`.
+  names, the time zone with `TimeZoneInfo.TryFindSystemTimeZoneById`, and the mobile shortcuts (at most
+  4, distinct, non-empty, up to 64 characters each; `Users.InvalidMobileShortcuts`). A body without
+  `mobileShortcuts` sets them back to null.
 
 Note: the column defaults in the `idt003` migration (`en`, `America/Sao_Paulo`, `sunday`, `-15`) only
 apply if a row were inserted without those columns — in practice the application always supplies every

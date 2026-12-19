@@ -21,6 +21,9 @@ public sealed class UserPreferences : Entity<Guid>, IAuditable
     /// <summary>#rrggbb, or null for the palette's own.</summary>
     public string? AccentColor { get; private set; }
 
+    /// <summary>Screen keys of the phone's bottom bar, in order; null for the defaults.</summary>
+    public string[]? MobileShortcuts { get; private set; }
+
     public Guid? CreatedBy { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? UpdatedBy { get; set; }
@@ -31,7 +34,7 @@ public sealed class UserPreferences : Entity<Guid>, IAuditable
     internal static UserPreferences Create(
         AppTheme theme, AppLanguage language,
         string timeZone, DayOfWeek weekStartsOn,
-        AppPalette palette, string? accentColor) =>
+        AppPalette palette, string? accentColor, string[]? mobileShortcuts) =>
         new()
         {
             Id = Guid.CreateVersion7(),
@@ -41,12 +44,13 @@ public sealed class UserPreferences : Entity<Guid>, IAuditable
             WeekStartsOn = weekStartsOn,
             Palette = palette,
             AccentColor = accentColor,
+            MobileShortcuts = mobileShortcuts,
         };
 
     public void Update(
         AppTheme theme, AppLanguage language,
         string timeZone, DayOfWeek weekStartsOn,
-        AppPalette palette, string? accentColor)
+        AppPalette palette, string? accentColor, string[]? mobileShortcuts)
     {
         Theme = theme;
         Language = language;
@@ -54,5 +58,6 @@ public sealed class UserPreferences : Entity<Guid>, IAuditable
         WeekStartsOn = weekStartsOn;
         Palette = palette;
         AccentColor = accentColor;
+        MobileShortcuts = mobileShortcuts;
     }
 }
