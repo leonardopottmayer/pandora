@@ -115,6 +115,7 @@
     <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Abstractions/Pottmayer.Pandora.Modules.Career.Abstractions.csproj" />
     <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Domain/Pottmayer.Pandora.Modules.Career.Domain.csproj" />
     <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Application/Pottmayer.Pandora.Modules.Career.Application.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Infrastructure/Pottmayer.Pandora.Modules.Career.Infrastructure.csproj" />
     <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Persistence/Pottmayer.Pandora.Modules.Career.Persistence.csproj" />
     <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Presentation/Pottmayer.Pandora.Modules.Career.Presentation.csproj" />
   </Folder>

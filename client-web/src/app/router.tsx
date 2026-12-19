@@ -61,6 +61,7 @@ export const router = createBrowserRouter([
       { path: 'study/topics/:id/drafts', lazy: page(() => import('@/modules/study/pages/StudyDraftsPage'), 'StudyDraftsPage') },
 
       { path: 'carreira', lazy: page(() => import('@/modules/career/pages/CareerOverviewPage'), 'CareerOverviewPage') },
+      { path: 'carreira/caixa', lazy: page(() => import('@/modules/career/pages/CareerInboxPage'), 'CareerInboxPage') },
       { path: 'carreira/registro', lazy: page(() => import('@/modules/career/pages/CareerLogPage'), 'CareerLogPage') },
       { path: 'carreira/empresas', lazy: page(() => import('@/modules/career/pages/CareerCompaniesPage'), 'CareerCompaniesPage') },
       { path: 'carreira/projetos', lazy: page(() => import('@/modules/career/pages/CareerProjectsPage'), 'CareerProjectsPage') },

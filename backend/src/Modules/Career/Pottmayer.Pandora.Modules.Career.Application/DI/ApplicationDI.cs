@@ -1,3 +1,5 @@
+using Pottmayer.Pandora.Modules.Assistant.Abstractions.Commands;
+using Pottmayer.Pandora.Modules.Career.Application.Assistant;
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Career.Abstractions;
 using Pottmayer.Pandora.Modules.Career.Application.Services;
@@ -12,6 +14,7 @@ public static class ApplicationDI
     public static IServiceCollection AddCareerApplication(this IServiceCollection services)
     {
         services.AddScoped<NotesPages>();
+        services.AddScoped<IAssistantTool, NoteCareerLogTool>();
 
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
@@ -28,7 +31,9 @@ public static class ApplicationDI
                 .Resource(CareerPermissions.Projects.Resource).Crud()
                 .Resource(CareerPermissions.Technologies.Resource).Crud()
                 .Resource(CareerPermissions.Log.Resource).Crud()
-                .Resource(CareerPermissions.Credentials.Resource).Crud());
+                .Resource(CareerPermissions.Credentials.Resource).Crud()
+                .Resource(CareerPermissions.Imports.Resource).Read().Create()
+                .Resource(CareerPermissions.Inbox.Resource).Read().Update());
 
         return services;
     }

@@ -56,6 +56,7 @@ public static class LibraryModules
     public const string Notes = "notes";
     public const string Projects = "projects";
     public const string Whiteboards = "whiteboards";
+    public const string Career = "career";
 
-    public static readonly IReadOnlyList<string> All = [Finances, Notes, Projects, Whiteboards];
+    public static readonly IReadOnlyList<string> All = [Finances, Notes, Projects, Whiteboards, Career];
 }

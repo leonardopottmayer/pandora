@@ -35,3 +35,10 @@ public sealed record UpdateLogEntryRequest(
 public sealed record CredentialRequest(
     string Kind, string Title, string? Institution, string? Level, DateOnly? StartDate, DateOnly? EndDate, string? Url,
     string? Details);
+
+public sealed record ImportTextRequest(string Text);
+
+public sealed record ImportLibraryFileRequest(Guid LibraryFileId);
+
+/// <param name="TargetId">The record to merge into; the draft's suggested match when null.</param>
+public sealed record MergeDraftRequest(Guid? TargetId);

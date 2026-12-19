@@ -10,4 +10,6 @@ export const careerKeys = {
   technologies: () => [...careerKeys.all, 'technologies'] as const,
   logEntries: (filter: LogEntryFilter) => [...careerKeys.all, 'log-entries', filter] as const,
   credentials: () => [...careerKeys.all, 'credentials'] as const,
+  imports: () => [...careerKeys.all, 'imports'] as const,
+  drafts: (importId?: string) => [...careerKeys.all, 'drafts', importId ?? null] as const,
 }

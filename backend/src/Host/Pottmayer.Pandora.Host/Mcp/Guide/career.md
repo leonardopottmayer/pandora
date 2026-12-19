@@ -39,3 +39,20 @@ and pass its id. A page deleted later stays as a dangling link.
 Salaries are history to remember and compare, not payroll. Read them only when the user asks about
 them, never quote them in anything written for others (a resume, a LinkedIn text, a message), and never
 send them to another tool. A key may be denied `career.salaries.*` while keeping the rest.
+
+## Inbox and import
+
+Nothing the AI proposes enters the career directly: it becomes a **draft** in the inbox
+(`career_list_drafts`), which the user approves, edits, merges into an existing record or rejects.
+
+- **Import a resume or profile** with `career_import_text` (pasted text, e.g. a LinkedIn profile) or
+  `career_import_file` (a PDF or image already in the library). The import is queued and read in the
+  background; follow it with `career_list_imports` (`queued` → `reading` → `read` or `failed`). Each draft
+  may carry a `matchId`: an existing record that looks like the same thing.
+- **Review** only when the user asks: `career_approve_draft`, `career_approve_import` (everything pending of
+  one import, parents first), `career_merge_draft` (fills only the empty fields of the match or of
+  `targetId`), `career_update_draft` (the whole payload), `career_reject_draft`.
+- **What the user dictates about the day** goes as `career_create_log_draft` when they want to review it
+  first; `career_create_log_entry` writes it directly.
+
+Imports never extract salaries.

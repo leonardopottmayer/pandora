@@ -35,6 +35,10 @@ internal static class TemplateCatalog
             ["study.reminder.due"] = [Channel.Email, Channel.Telegram, Channel.App],
             ["integrations.account-revoked"] = [Channel.Email, Channel.Telegram, Channel.App],
             ["communications.mailbox-auth-failed"] = [Channel.Email, Channel.Telegram, Channel.App],
+            ["career.import.reading"] = [Channel.App],
+            ["career.import.drafting"] = [Channel.App],
+            ["career.import.done"] = [Channel.Email, Channel.Telegram, Channel.App],
+            ["career.import.failed"] = [Channel.Email, Channel.Telegram, Channel.App],
         };
 
     /// <summary>Every variant that has to be present, for the startup check to walk.</summary>

@@ -3,7 +3,7 @@ import { withNumbers } from '@/lib/api/numbers'
 import {
   NUMBER_FIELDS, type CompanyDto, type CompanyRequest, type CredentialDto, type CredentialRequest, type LogEntryDto, type LogEntryFilter,
   type LogEntryRequest, type PositionDto, type PositionRequest, type ProfileDto, type ProfileRequest, type ProjectDto, type ProjectRequest,
-  type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto,
+  type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto, type DraftDto, type ImportDto,
 } from '../models'
 
 const BASE = '/api/v1.0/career'
@@ -37,3 +37,23 @@ export const logEntries = crud<LogEntryDto, LogEntryRequest & { occurredOn: stri
 export const credentials = crud<CredentialDto, CredentialRequest>('credentials')
 
 export const listLogEntries = (filter: LogEntryFilter) => logEntries.list(filter)
+
+export const imports = {
+  list: async () => (await apiClient.get<ImportDto[]>(`${BASE}/imports`)).data,
+  fromText: async (text: string) => (await apiClient.post<ImportDto>(`${BASE}/imports/text`, { text })).data,
+  fromFile: async (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return (await apiClient.post<ImportDto>(`${BASE}/imports/file`, form)).data
+  },
+}
+
+export const drafts = {
+  /** The pending drafts, or every draft of one import. */
+  list: async (importId?: string) => (await apiClient.get<DraftDto[]>(`${BASE}/drafts`, { params: { importId } })).data,
+  update: async (id: string, payload: DraftDto['payload']) => (await apiClient.put<DraftDto>(`${BASE}/drafts/${id}`, payload)).data,
+  approve: async (id: string) => (await apiClient.post<DraftDto>(`${BASE}/drafts/${id}/approve`)).data,
+  merge: async (id: string, targetId: string | null) => (await apiClient.post<DraftDto>(`${BASE}/drafts/${id}/merge`, { targetId })).data,
+  reject: async (id: string) => (await apiClient.post<DraftDto>(`${BASE}/drafts/${id}/reject`)).data,
+  approveImport: async (importId: string) => (await apiClient.post<DraftDto[]>(`${BASE}/drafts/approve-import/${importId}`)).data,
+}

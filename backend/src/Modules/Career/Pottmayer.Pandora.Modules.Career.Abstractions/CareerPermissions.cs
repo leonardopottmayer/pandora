@@ -90,4 +90,22 @@ public static class CareerPermissions
         public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
+
+    /// <summary>Reading resumes and profile texts with AI into drafts.</summary>
+    public static class Imports
+    {
+        public const string Resource = "imports";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+    }
+
+    /// <summary>The drafts waiting for review: reading them, and approving, merging, editing or rejecting them.</summary>
+    public static class Inbox
+    {
+        public const string Resource = "inbox";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+    }
 }

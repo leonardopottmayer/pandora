@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { careerKeys } from './queryKeys'
-import type { LogEntryFilter, ProfileRequest } from '../models'
+import type { DraftDto, LogEntryFilter, ProfileRequest } from '../models'
 import * as service from '../services/career.service'
 
 // The lists are small (one person's career), so each screen loads them whole and filters on the client.
@@ -11,6 +11,13 @@ export const useSalaries = () => useQuery({ queryKey: careerKeys.salaries(), que
 export const useProjects = () => useQuery({ queryKey: careerKeys.projects(), queryFn: () => service.projects.list() })
 export const useTechnologies = () => useQuery({ queryKey: careerKeys.technologies(), queryFn: () => service.technologies.list() })
 export const useCredentials = () => useQuery({ queryKey: careerKeys.credentials(), queryFn: () => service.credentials.list() })
+/** While an import is queued or being read, ask again every few seconds (the bell shows the steps). */
+export const useImports = () => useQuery({
+  queryKey: careerKeys.imports(),
+  queryFn: service.imports.list,
+  refetchInterval: (q) => (q.state.data?.some((i) => i.status === 'queued' || i.status === 'reading') ? 3000 : false),
+})
+export const useDrafts = (importId?: string) => useQuery({ queryKey: careerKeys.drafts(importId), queryFn: () => service.drafts.list(importId) })
 export const useLogEntries = (filter: LogEntryFilter) =>
   useQuery({ queryKey: careerKeys.logEntries(filter), queryFn: () => service.listLogEntries(filter), placeholderData: keepPreviousData })
 
@@ -36,3 +43,17 @@ export function useCareerWrites<C, U>(api: Crud<C, U>) {
 
 export const useUpdateProfile = () => useCareerMutation((body: ProfileRequest) => service.updateProfile(body))
 export const useCreateTechnology = () => useCareerMutation((name: string) => service.technologies.create({ name }))
+
+export const useImportText = () => useCareerMutation((text: string) => service.imports.fromText(text))
+export const useImportFile = () => useCareerMutation((file: File) => service.imports.fromFile(file))
+
+/** The inbox's actions; each refreshes the module, since approving and merging write the records. */
+export function useDraftActions() {
+  return {
+    update: useCareerMutation(({ id, payload }: { id: string; payload: DraftDto['payload'] }) => service.drafts.update(id, payload)),
+    approve: useCareerMutation((id: string) => service.drafts.approve(id)),
+    merge: useCareerMutation(({ id, targetId }: { id: string; targetId: string | null }) => service.drafts.merge(id, targetId)),
+    reject: useCareerMutation((id: string) => service.drafts.reject(id)),
+    approveImport: useCareerMutation((importId: string) => service.drafts.approveImport(importId)),
+  }
+}

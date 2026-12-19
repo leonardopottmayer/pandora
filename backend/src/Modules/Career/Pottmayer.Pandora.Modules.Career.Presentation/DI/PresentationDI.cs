@@ -16,5 +16,6 @@ public static class PresentationDI
     /// <summary>The module's MCP tools (docs/architecture/en/mcp-server.md).</summary>
     public static IMcpServerBuilder AddCareerMcpTools(this IMcpServerBuilder builder) =>
         builder.WithTools<CareerEmploymentTools>(TarsMcpJson.SerializerOptions)
-               .WithTools<CareerWorkTools>(TarsMcpJson.SerializerOptions);
+               .WithTools<CareerWorkTools>(TarsMcpJson.SerializerOptions)
+               .WithTools<CareerInboxTools>(TarsMcpJson.SerializerOptions);
 }

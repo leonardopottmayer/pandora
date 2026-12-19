@@ -16,4 +16,7 @@ public enum AssistantDomain
 
     /// <summary>Projects work items (J7). Not shared with the model: its results go only to the user.</summary>
     Projects,
+
+    /// <summary>Career log drafts (C2). Not shared with the model: its results go only to the user.</summary>
+    Career,
 }

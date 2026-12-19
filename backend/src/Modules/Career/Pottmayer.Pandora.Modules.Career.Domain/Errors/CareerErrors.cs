@@ -63,4 +63,34 @@ public static class CareerErrors
 
     public static Error NotesPageNotFound =>
         Error.Validation("Career.NotesPageNotFound", "The Notes page does not exist or cannot be read.");
+
+    public static Error InvalidImport =>
+        Error.Validation("Career.InvalidImport", "Send a PDF or an image, or a text of up to 100,000 characters.");
+
+    public static Error ImportNotFound =>
+        Error.NotFound("Career.ImportNotFound", "The import was not found.");
+
+    public static Error ImportFileNotFound =>
+        Error.NotFound("Career.ImportFileNotFound", "The library file was not found.");
+
+    public static Error ImportUnsupportedFile =>
+        Error.Validation("Career.ImportUnsupportedFile", "Only PDF files and images can be imported.");
+
+    public static Error DraftNotFound =>
+        Error.NotFound("Career.DraftNotFound", "The draft was not found.");
+
+    public static Error DraftNotPending =>
+        Error.Conflict("Career.DraftNotPending", "The draft was already approved, merged or rejected.");
+
+    public static Error InvalidDraft =>
+        Error.Validation("Career.InvalidDraft", "The draft's fields are not valid for its kind.");
+
+    public static Error DraftParentMissing =>
+        Error.Validation("Career.DraftParentMissing", "The draft's company or position was rejected or is missing. Edit the draft and pick an existing one.");
+
+    public static Error MergeTargetNotFound =>
+        Error.NotFound("Career.MergeTargetNotFound", "Pick an existing record of the same kind to merge into.");
+
+    public static Error DraftCannotMerge =>
+        Error.Validation("Career.DraftCannotMerge", "A log entry draft cannot be merged; approve or reject it.");
 }

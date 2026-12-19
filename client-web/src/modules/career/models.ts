@@ -138,3 +138,98 @@ export type CredentialRequest = Omit<CredentialDto, 'id'>
 
 /** The decimal fields of this module's responses, written as strings by the backend (`withNumbers`). */
 export const NUMBER_FIELDS: ReadonlySet<string> = new Set(['amount'])
+
+// Inbox and import (C2): drafts proposed by AI, waiting for the user.
+
+export const DRAFT_KINDS = ['company', 'position', 'project', 'credential', 'log-entry'] as const
+export type DraftKind = (typeof DRAFT_KINDS)[number]
+export type DraftStatus = 'pending' | 'approved' | 'rejected' | 'merged'
+export type ImportStatus = 'queued' | 'reading' | 'read' | 'failed'
+
+export interface ImportDto {
+  id: string
+  source: 'file' | 'text'
+  origin: 'app' | 'mcp'
+  libraryFileId: string | null
+  /** The start of a text import, to name it. */
+  textPreview: string | null
+  status: ImportStatus
+  error: string | null
+  createdAt: string
+}
+
+export interface CompanyDraft {
+  name: string | null
+  website: string | null
+  location: string | null
+}
+
+/** The company is a draft of the same import (`companyRef`) or an existing one (`companyId`). */
+export interface PositionDraft {
+  companyRef: string | null
+  companyId: string | null
+  title: string | null
+  employmentType: EmploymentType | null
+  workMode: WorkMode | null
+  startDate: string | null
+  endDate: string | null
+  summary: string | null
+  technologies: string[] | null
+}
+
+/** A personal project has neither `positionRef` nor `positionId`. */
+export interface ProjectDraft {
+  positionRef: string | null
+  positionId: string | null
+  name: string | null
+  context: string | null
+  role: string | null
+  summary: string | null
+  impact: string | null
+  startDate: string | null
+  endDate: string | null
+  url: string | null
+  repositoryUrl: string | null
+  technologies: string[] | null
+}
+
+export interface CredentialDraft {
+  kind: CredentialKind | null
+  title: string | null
+  institution: string | null
+  level: string | null
+  startDate: string | null
+  endDate: string | null
+  url: string | null
+  details: string | null
+}
+
+export interface LogEntryDraft {
+  occurredOn: string | null
+  kind: LogEntryKind | null
+  text: string | null
+  projectId: string | null
+  technologies: string[] | null
+}
+
+interface DraftBase<K extends DraftKind, P> {
+  id: string
+  kind: K
+  payload: P
+  /** Its key inside the import, which children point at. */
+  ref: string | null
+  importId: string | null
+  origin: 'import' | 'assistant'
+  /** An existing record that looks like the same thing. */
+  matchId: string | null
+  status: DraftStatus
+  resultId: string | null
+  createdAt: string
+}
+
+export type DraftDto =
+  | DraftBase<'company', CompanyDraft>
+  | DraftBase<'position', PositionDraft>
+  | DraftBase<'project', ProjectDraft>
+  | DraftBase<'credential', CredentialDraft>
+  | DraftBase<'log-entry', LogEntryDraft>

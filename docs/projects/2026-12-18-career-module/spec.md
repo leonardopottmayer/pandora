@@ -90,8 +90,8 @@ Enum values use hyphens.
 | `car009_achievement` | `position_id`, `project_id`, `title`, `format` (`star`, `xyz`, `free`), `situation`, `task`, `action`, `result`, `metric`, `text` (the finished bullet), `language` |
 | `car010_achievement_source` | PK (`achievement_id`, `log_entry_id`) |
 | `car011_credential` | `kind` (`education`, `certification`, `course`, `language`, `award`), `title`, `institution`, `level`, `start_date`, `end_date`, `url`, `details` |
-| `car012_import` | `source` (`file`, `text`), `origin` (`app`, `mcp`), `library_file_id`, `text`, `status` (`read`, `failed`), `error` |
-| `car013_draft` | `kind` (`company`, `position`, `salary`, `project`, `technology`, `log-entry`, `achievement`, `credential`), `payload` jsonb, `ref` (local key inside its import), `import_id` (null when it came from the Assistant), `origin` (`import`, `assistant`), `match_id` (existing record suggested as the same), `status` (`pending`, `approved`, `rejected`, `merged`), `result_id` |
+| `car012_import` | `source` (`file`, `text`), `origin` (`app`, `mcp`), `library_file_id`, `text`, `status` (`queued`, `reading`, `read`, `failed`), `error`, `started_at` |
+| `car013_draft` | `kind` (`company`, `position`, `project`, `credential`, `log-entry`; C3 adds `achievement`), `payload` jsonb, `ref` (local key inside its import), `import_id` (null when it came from the Assistant), `origin` (`import`, `assistant`), `match_id` (existing record suggested as the same), `status` (`pending`, `approved`, `rejected`, `merged`), `result_id` |
 | `car014_rule_profile` | `name`, `language` (`pt-BR`, `en`), `max_pages`, `achievements_per_position` (min/max), `achievement_format` (`star`, `xyz`, `any`), `require_metric` bool, `highlight_technology_ids` jsonb, `instructions` text |
 | `car015_document` | `kind` (`resume`, `linkedin`, `github`), `title`, `note`, `target` (job title or posting text), `template_key`, `language`, `rules` jsonb (copy of the profile), `rule_profile_id`, `content` jsonb, `origin` (`manual`, `ai`), `copied_from_id` |
 
@@ -150,34 +150,50 @@ where a line came from. LinkedIn and GitHub documents use the same shape with th
 One screen listing pending drafts, grouped by import (with its source and date) or under "Assistant".
 Per draft: approve, edit then approve, reject, or **merge** into the suggested existing record
 (`match_id`) or one the user picks. "Approve all" on an import approves its drafts in dependency order
-(company → position → salary/project → others).
+(company → position → project → credential).
 
-A draft referencing another draft (a position whose company is a draft) uses `ref`. Approving a child
-whose parent draft is still pending approves the parent first; a child whose parent was rejected asks
-the user to pick an existing parent.
+Draft kinds in C2: `company`, `position`, `project`, `credential`, `log-entry`. Technologies are not
+drafts of their own: a position, project or log entry draft carries `technologies` (names), resolved on
+approval to the user's technology with that name (or a known alias) or created. Salaries and
+achievements are not extracted (a resume rarely has a salary; achievements arrive in C3).
 
-**Matching** (suggestions only, never automatic):
+A draft referencing another draft (a position whose company is a draft) uses `companyRef` /
+`positionRef` (the parent's `ref`). Approving a child whose parent draft is still pending approves the
+parent first; a child whose parent was rejected needs an existing parent picked by editing it
+(`companyId` / `positionId` in the payload). A parent that was approved or merged gives its `result_id`.
+
+**Merge** fills only the fields that are empty on the existing record and adds the draft's
+technologies; it never overwrites what the user typed.
+
+**Matching** (suggestions only, never automatic), against the user's records:
 
 - company: same name ignoring case, accents and suffixes (`Ltda`, `S.A.`, `Inc`);
-- position: same company and overlapping period;
-- project: same name in the same position;
+- position: same company (an existing one, or the company draft's match) and overlapping period;
+- project: same name in the same position (likewise);
+- credential: same title and institution, ignoring case and accents;
 - technology: same name or a known alias (`.NET`/`dotnet`, `Postgres`/`PostgreSQL`, a small list in
-  code).
+  code), used when approving.
 
 ### 7.2 Import
 
 `CreateImportCommand`: input either a library file id (PDF or image) or text (up to 100,000
-characters). Steps:
+characters). It stores `car012_import` as `queued` and returns at once. A job (`CareerImportBackgroundService`,
+every 5 seconds) takes the oldest queued import:
 
-1. Store `car012_import` with the source.
+1. Mark it `reading` and start the process in the bell (`IProcessNotifier`, category `career.import`,
+   key `career.import:{id}`, 2 steps, link to the inbox filtered by the import).
 2. Read with AI: files through `IFileReading`, text through `ITextCompletion` (both from the Assistant,
-   as the receipt reader does). Temperature 0. The instruction asks for JSON only: arrays of companies,
-   positions (with `companyRef`), salaries, projects, technologies, achievements and credentials, each
-   with a `ref`. Unknown fields are `null`.
+   as the receipt reader does). The instruction asks for JSON only: arrays of companies, positions
+   (with `companyRef`), projects (with `positionRef`) and credentials, each with a `ref`; unknown fields
+   are `null`.
 3. Validate and turn each item into a `car013_draft` with `match_id` filled when §7.1 finds a match.
-   Invalid items are dropped; a parse failure marks the import `failed` with the error and creates
-   nothing.
-4. Return the import with its drafts.
+   Invalid items are dropped. A parse or AI failure marks the import `failed` with the error and
+   creates nothing.
+4. Mark it `read` and finish the process: "N drafts to review", also on email/Telegram per the user's
+   preferences for `career.import`.
+
+An import left `reading` for more than 10 minutes (a restart in the middle) is marked `failed` and its
+process finished as failed.
 
 Import is always started by the user, so there is no setting to turn it on; the import screen says the
 content is sent to the user's AI provider (Gemini). Re-running an import creates a new one; the old
@@ -186,7 +202,7 @@ drafts stay as they were.
 Entry points:
 
 - **App**: an import screen with a file drop (PDF, image) and a text box. Files go to the library
-  first, under a "Carreira" folder.
+  first, in its "Career" folder.
 - **MCP**: `career_import_text` (text) and, for files, the existing `files_create_upload_link` followed
   by `career_import_file` with the library file id. An agent reading Notion or the LinkedIn page sends
   what it read as text.
