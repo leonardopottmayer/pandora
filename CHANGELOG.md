@@ -1,3 +1,19 @@
+## [1.24.0](https://github.com/leonardopottmayer/pandora/compare/v1.23.0...v1.24.0) (2026-12-19)
+
+### Features
+
+* **career:** C1 backend for the Career module ([16eb5ed](https://github.com/leonardopottmayer/pandora/commit/16eb5edeccb44b2a3d3bd0b3d3f50cdce2c72886))
+* **career:** C1 screens and docs for the Career module ([f0f2aca](https://github.com/leonardopottmayer/pandora/commit/f0f2aca8497fe56c811ca5f604839df57e75c385))
+* **career:** C2 inbox and import ([81b64bb](https://github.com/leonardopottmayer/pandora/commit/81b64bbfcd870e41c436b2cd33603ed614bcc8b9))
+* **career:** C3 achievements ([f5bfd29](https://github.com/leonardopottmayer/pandora/commit/f5bfd2998b46f33af4cf1ddb668f93b383d6fefb))
+* **career:** C4 rule profiles and resumes ([1069997](https://github.com/leonardopottmayer/pandora/commit/10699973f08a1a6cdd894197a79f7eacda9ca953))
+* **career:** C5 resumes written and refined by AI ([b93cb5f](https://github.com/leonardopottmayer/pandora/commit/b93cb5f3b7562cc8d3c4d1c073998d662d8e3263))
+* **career:** C6 LinkedIn and GitHub documents ([e25e5ac](https://github.com/leonardopottmayer/pandora/commit/e25e5ac962efd37a4b2a4ccaf85eff4861a9c33a))
+* **channels:** N1 notification center backend ([3f8900b](https://github.com/leonardopottmayer/pandora/commit/3f8900b1bd2ac5269e1cfbe6659152ae9ab31116))
+* **channels:** N2 notification center frontend ([3776bf6](https://github.com/leonardopottmayer/pandora/commit/3776bf68202998a6e45ba94b8310c57c508aa70b))
+* feature flags on OpenFeature in the web client (OFREP) ([#164](https://github.com/leonardopottmayer/pandora/issues/164)) ([a1b5b16](https://github.com/leonardopottmayer/pandora/commit/a1b5b16ea3a55d1ccf9f26ff4bc511ec3ea50466))
+* **web:** installable app on the phone (PWA) ([#168](https://github.com/leonardopottmayer/pandora/issues/168)) ([e7ccece](https://github.com/leonardopottmayer/pandora/commit/e7ccece123ee1cdab3508e138b4655c8f12ac9ea))
+
 ## [1.23.0](https://github.com/leonardopottmayer/pandora/compare/v1.22.0...v1.23.0) (2026-12-17)
 
 ### Features
