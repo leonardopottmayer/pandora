@@ -1,0 +1,2 @@
+Pandora can no longer read {{mailbox}}
+The mail server refused the password for {{mailbox}}. Update it under Settings → Integrations to resume syncing.

@@ -25,6 +25,8 @@
     <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.19.1" />
     <!-- Tars: Data -->
     <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.19.1" />
+    <!-- Tars: pushes the bell's changes to the user's open tabs -->
+    <PackageReference Include="Pottmayer.Tars.Web.Realtime.Abstractions" Version="0.19.1" />
     <!-- Tars: Feature flags and authorization -->
     <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.19.1" />
     <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.19.1" />

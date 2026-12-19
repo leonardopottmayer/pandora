@@ -21,6 +21,14 @@ long-polling, não por um endpoint HTTP. Erros vêm de falhas tipadas `Result`.
 | PUT | `/preferences/{category}` | Define os canais em que uma categoria sai (lista vazia silencia; canais desconhecidos são rejeitados). |
 | GET | `/notification-settings` | Os ajustes do usuário entre categorias (quiet hours). |
 | PUT | `/notification-settings` | Define quiet hours (ligar/desligar, janela, comportamento). |
+| GET | `/app-notifications?before=&take=` | O sino, mais recentes primeiro (20 por padrão, no máximo 100), com a contagem de não lidas. |
+| POST | `/app-notifications/read` | Marca os `ids` dados como lidos; responde quantas não lidas sobraram. |
+| POST | `/app-notifications/read-all` | Marca todas como lidas. |
+| DELETE | `/app-notifications/{id}` | Exclui uma notificação; responde quantas não lidas sobraram. |
+
+As mudanças do sino também chegam em `GET /api/v1/events` (Server-Sent Events, só autenticado); veja
+[Saída e Templates §7](outbound-and-templates.md#7-o-sino-app). Permissões: a lista pede
+`channels.notifications.read`; ler e excluir pedem `channels.notifications.update`.
 
 ### GET `/`
 
@@ -40,7 +48,7 @@ Remove o endereço `chn001` do canal.
 ### POST `/{channel}/test`
 
 Enfileira uma notificação de teste ao próprio endereço verificado do usuário no canal — o teste "o
-vínculo funcionou?".
+vínculo funcionou?". Para `app`, grava uma linha de teste no sino.
 
 ### GET `/notifications?status=&channel=&category=&from=&to=&skip=&take=`
 

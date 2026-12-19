@@ -1,0 +1,2 @@
+O Pandora não consegue mais ler {{mailbox}}
+O servidor de email recusou a senha de {{mailbox}}. Atualize em Configurações → Integrações para voltar a sincronizar.

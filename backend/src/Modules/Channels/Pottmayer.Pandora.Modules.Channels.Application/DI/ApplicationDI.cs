@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Pottmayer.Pandora.Modules.Channels.Application.AppNotifications;
 using Pottmayer.Pandora.Modules.Channels.Application.Enqueue;
 using Pottmayer.Tars.Core.Mediator.DI;
 using Pottmayer.Tars.Messaging.DI;
@@ -16,6 +17,10 @@ public static class ApplicationDI
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));
 
         services.AddScoped<NotificationEnqueuer>();
+        services.AddScoped<DeliveryTargets>();
+        services.AddScoped<AppNotificationPush>();
+        services.AddScoped<AppNotificationWriter>();
+        services.AddScoped<IProcessNotifier, ProcessNotifier>();
 
         // Integration-event subscribers (dispatched by the in-process IIntegrationEventBus).
         services.AddIntegrationEventHandlersFromAssembly(typeof(ApplicationDI).Assembly);

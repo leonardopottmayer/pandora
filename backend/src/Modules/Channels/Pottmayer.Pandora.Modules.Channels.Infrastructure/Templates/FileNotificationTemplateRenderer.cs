@@ -10,8 +10,8 @@ namespace Pottmayer.Pandora.Modules.Channels.Infrastructure.Templates;
 /// a table: the text is reviewed with the code that fills it, and a change to it shows up in a diff.
 /// </summary>
 /// <remarks>
-/// An e-mail file puts the subject on the first line and the body on the rest. A channel with no
-/// subject is the whole file, body only. Substitution is literal: <c>{{name}}</c> is replaced by
+/// An e-mail file puts the subject on the first line and the body on the rest, and so does an app file
+/// with its title. A channel with no subject is the whole file, body only. Substitution is literal: <c>{{name}}</c> is replaced by
 /// <c>payload["name"]</c>, and nothing else is interpreted.
 /// </remarks>
 public sealed class FileNotificationTemplateRenderer : INotificationTemplateRenderer
@@ -29,8 +29,8 @@ public sealed class FileNotificationTemplateRenderer : INotificationTemplateRend
     {
         var text = Substitute(Load(templateKey.Value, channel, locale), payload);
 
-        // Only e-mail carries a subject, and it is the first line of the file.
-        if (channel != Channel.Email)
+        // E-mail carries a subject and the app a title, each the first line of the file.
+        if (channel != Channel.Email && channel != Channel.App)
             return new NotificationContent(Subject: string.Empty, Body: text.Trim(), IsHtml: false);
 
         var split = text.Split('\n', 2);

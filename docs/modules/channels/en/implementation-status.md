@@ -31,6 +31,7 @@ in [product-plan.md](product-plan.md).
 | **C5 — test send** | `POST /channels/{channel}/test` (delivered in C2). |
 | **C5 — quiet hours** | `chn007_user_notification_setting`; a global daily "do not disturb" window in the user's own IANA zone (resolved from Identity via `IUserPreferencesReader`); `suppress`/`deliver-anyway`; gated in `NotifyUserRequestedHandler` before fan-out; `GET`/`PUT /channels/notification-settings`; settings UI. Security notifications never reach this path. |
 | **C5 — metrics** | `ChannelsMetrics` meter (`Pottmayer.Pandora.Modules.Channels`): `dispatched{channel,outcome}`, `dispatch.duration{channel}`, `queue.depth` gauge, `inbound.updates.discarded`. Subscribed by a `Pottmayer.Pandora.*` `AddMeter` wildcard in the shared observability wiring, exported over OTLP. |
+| **Notification center — backend** | The `app` channel (the bell): `chn008_app_notification`, `IProcessNotifier` for processes with steps, `GET /api/v1/events` (SSE), `/channels/app-notifications` (list, read, read-all, delete), MCP `channels_list_app_notifications` and `channels_mark_app_notifications_read`. Project: [notification center](../../../projects/2026-12-19-notification-center/README.md). The bell's screens come in N2. |
 | **Frontend** | Notifications settings section (channels, test, preferences, **quiet hours**, delivery history) in `client-web/src/modules/channels`. |
 
 ### Notable deviations from the original plan

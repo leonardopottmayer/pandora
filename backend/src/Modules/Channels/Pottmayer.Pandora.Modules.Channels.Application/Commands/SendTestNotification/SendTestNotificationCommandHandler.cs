@@ -1,4 +1,5 @@
 using Pottmayer.Pandora.Modules.Channels.Abstractions;
+using Pottmayer.Pandora.Modules.Channels.Application.AppNotifications;
 using Pottmayer.Pandora.Modules.Channels.Application.Enqueue;
 using Pottmayer.Pandora.Modules.Channels.Domain.Errors;
 using Pottmayer.Pandora.Modules.Channels.Domain.Ports.Repositories;
@@ -15,9 +16,11 @@ namespace Pottmayer.Pandora.Modules.Channels.Application.Commands.SendTestNotifi
 /// </summary>
 public sealed class SendTestNotificationCommandHandler(
     IUnitOfWorkFactory factory,
-    NotificationEnqueuer enqueuer)
+    NotificationEnqueuer enqueuer,
+    AppNotificationWriter appNotifications)
     : CommandHandlerBase<SendTestNotificationCommand, bool>
 {
+    private const string TestCategory = "channels.test";
     private static readonly TemplateKey Template = TemplateKey.Create("channel-test");
 
     protected override async Task<Result<bool>> HandleAsync(SendTestNotificationCommand request, CancellationToken ct)
@@ -26,6 +29,14 @@ public sealed class SendTestNotificationCommandHandler(
 
         if (!Channel.TryFromValue(input.Channel, out var channel))
             return Fail(ChannelErrors.UnsupportedChannel(input.Channel));
+
+        // The bell has no address to link: the test is a row in it, pushed to the open tabs.
+        if (channel == Channel.App)
+        {
+            await appNotifications.WriteMessageAsync(
+                input.UserId, TestCategory, Template.Value, null, new Dictionary<string, string>(), Guid.CreateVersion7(), ct);
+            return Ok(true);
+        }
 
         var link = await factory.ExecuteAsync(ChannelsModule.DatabaseKey, async (context, token) =>
         {
@@ -49,7 +60,7 @@ public sealed class SendTestNotificationCommandHandler(
             new Dictionary<string, string>(),
             Guid.CreateVersion7(),
             userId: input.UserId,
-            category: "channels.test",
+            category: TestCategory,
             ct: ct);
 
         return Ok(true);

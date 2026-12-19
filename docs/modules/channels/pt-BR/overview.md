@@ -59,7 +59,8 @@ notificações (`chn003` tem FK para a linha da fila). A costura é real, mas in
 
 | Termo | Significado |
 |---|---|
-| **Canal** | Um meio de entrega: `email` ou `telegram`. |
+| **Canal** | Um meio de entrega: `email`, `telegram` ou `app` (o sino dentro do Pandora). |
+| **Notificação no app** (`chn008`) | Uma linha no sino, guardada como histórico. Um **processo** (uma importação) é uma linha atualizada no lugar: em andamento, depois concluído ou com falha. |
 | **Canal do usuário** (`chn001`) | Onde um usuário pode ser alcançado num canal — um endereço utilizável só quando **verificado** e **habilitado**. |
 | **Token de vínculo** (`chn002`) | O handshake de uso único e curta duração que liga um chat do Telegram a uma conta. Um chat id *nunca* é aceito do cliente. |
 | **Notificação** (`chn006`) | Uma linha durável da fila: uma mensagem endereçada e já renderizada, com seu próprio retry/status. |
