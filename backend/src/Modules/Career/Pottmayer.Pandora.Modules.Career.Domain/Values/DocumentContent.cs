@@ -38,13 +38,17 @@ public sealed record DocumentHeader(string? FullName, string? Headline, IReadOnl
 
 public sealed record DocumentContact(string? Label, string? Value);
 
-/// <summary><c>experience</c> and <c>education</c> use items, <c>skills</c> groups, <c>text</c> a title and body.</summary>
+/// <summary>
+/// Resume: <c>experience</c> and <c>education</c> use items, <c>skills</c> groups, <c>text</c> a title and body.
+/// LinkedIn: <c>headline</c> and <c>about</c> a body, <c>experience</c> items whose bullets are the description's lines.
+/// GitHub: <c>readme</c> a Markdown body, <c>repositories</c> items with a title (the repository) and a description.
+/// </summary>
 public sealed record DocumentSection(
     string Kind, string? Title, string? Body, IReadOnlyList<DocumentItem>? Items, IReadOnlyList<DocumentGroup>? Groups);
 
 public sealed record DocumentItem(
     Guid? PositionId, Guid? CredentialId, string? Title, string? Company, string? Institution, string? Period,
-    IReadOnlyList<DocumentBullet>? Bullets);
+    IReadOnlyList<DocumentBullet>? Bullets, string? Description = null);
 
 /// <summary>A line; <c>AchievementId</c> is null when the user typed it.</summary>
 public sealed record DocumentBullet(Guid? AchievementId, string? Text);

@@ -127,8 +127,10 @@ public static class RuleAchievementFormats
 public static class DocumentKinds
 {
     public const string Resume = "resume";
+    public const string LinkedIn = "linkedin";
+    public const string GitHub = "github";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string> { Resume, "linkedin", "github" };
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Resume, LinkedIn, GitHub };
 }
 
 /// <summary>The resume templates the frontend renders (car015.template_key).</summary>

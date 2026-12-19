@@ -289,6 +289,8 @@ export interface AchievementProposalDto {
 
 export const RULE_FORMATS = ['any', 'star', 'xyz'] as const
 export type RuleFormat = (typeof RULE_FORMATS)[number]
+export const DOCUMENT_KINDS = ['resume', 'linkedin', 'github'] as const
+export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
 export const RESUME_TEMPLATES = ['classic', 'compact', 'two-column'] as const
 export type ResumeTemplate = (typeof RESUME_TEMPLATES)[number]
 
@@ -323,9 +325,13 @@ export interface DocumentItem {
   institution?: string | null
   period?: string | null
   bullets?: DocumentBullet[]
+  /** A GitHub repository's description. */
+  description?: string | null
 }
 
-export type DocumentSectionKind = 'experience' | 'skills' | 'education' | 'text'
+export type ResumeSectionKind = 'experience' | 'skills' | 'education' | 'text'
+/** LinkedIn: headline, about, experience (bullets are the description's lines). GitHub: readme, repositories. */
+export type DocumentSectionKind = ResumeSectionKind | 'headline' | 'about' | 'readme' | 'repositories'
 
 export interface DocumentSection {
   kind: DocumentSectionKind
@@ -344,7 +350,7 @@ export interface DocumentContent {
 
 export interface DocumentDto {
   id: string
-  kind: 'resume' | 'linkedin' | 'github'
+  kind: DocumentKind
   title: string
   note: string | null
   /** The job title or posting it targets. */
@@ -367,6 +373,7 @@ export type DocumentRequest = Pick<DocumentDto, 'kind' | 'title' | 'note' | 'tar
 }
 
 export interface GenerateDocumentRequest {
+  kind: DocumentKind
   ruleProfileId: string | null
   language: AchievementLanguage
   target: string | null

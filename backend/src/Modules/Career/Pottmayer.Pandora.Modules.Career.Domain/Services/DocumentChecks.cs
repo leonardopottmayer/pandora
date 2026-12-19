@@ -40,7 +40,9 @@ public static partial class DocumentChecks
                 .Select(b => new DocumentWarning(AchievementFormat, b.Text!, null)));
 
         var written = string.Join('\n', content.Sections.SelectMany(s => s.Groups ?? []).SelectMany(g => g.Items ?? [])
-            .Concat(bullets.Select(b => b.Text!)));
+            .Concat(bullets.Select(b => b.Text!))
+            .Concat(content.Sections.Select(s => s.Body).OfType<string>())
+            .Concat(content.Sections.SelectMany(s => s.Items ?? []).Select(i => i.Description).OfType<string>()));
         foreach (var id in rules.HighlightTechnologyIds ?? [])
             if (technologyNames.TryGetValue(id, out var name) && !written.Contains(name, StringComparison.OrdinalIgnoreCase))
                 warnings.Add(new(HighlightTechnology, name, null));

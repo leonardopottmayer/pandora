@@ -61,7 +61,8 @@ public sealed record DocumentRequest(
 
 public sealed record CheckDocumentRequest(System.Text.Json.JsonElement Content, Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet Rules);
 
-public sealed record GenerateDocumentRequest(Guid? RuleProfileId, string Language, string? Target, string? Instructions, bool IncludeNotesPages);
+public sealed record GenerateDocumentRequest(
+    Guid? RuleProfileId, string Language, string? Target, string? Instructions, bool IncludeNotesPages, string Kind = "resume");
 
 public sealed record RefineDocumentRequest(
     System.Text.Json.JsonElement Content, string Instruction, string Language, Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet? Rules);

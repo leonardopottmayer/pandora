@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import type { AchievementLanguage, DocumentContent, DocumentSection, ResumeTemplate } from '../models'
+import type { AchievementLanguage, DocumentContent, DocumentSection, ResumeSectionKind, ResumeTemplate } from '../models'
 import { RESUME_WORDS } from '../lib/resume'
 import './resume.css'
 
@@ -7,7 +7,7 @@ import './resume.css'
 export const ResumePreview = forwardRef<HTMLDivElement, { content: DocumentContent; template: ResumeTemplate; language: AchievementLanguage }>(
   function ResumePreview({ content, template, language }, ref) {
     const words = RESUME_WORDS[language]
-    const title = (s: DocumentSection) => s.title || words[s.kind]
+    const title = (s: DocumentSection) => s.title || words[s.kind as ResumeSectionKind]
     const header = (
       <header>
         <h1>{content.header?.fullName}</h1>

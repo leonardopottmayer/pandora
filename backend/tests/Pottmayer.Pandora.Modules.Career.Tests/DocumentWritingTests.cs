@@ -33,7 +33,7 @@ public sealed class DocumentWritingTests
     {
         var rules = new RuleSet("Backend EN", "en", 1, 2, 4, "xyz", true, [], "No buzzwords.");
 
-        var instruction = DocumentWriting.GenerateInstruction("en", rules, ["Kafka"], "Senior backend at Acme", "Keep it short");
+        var instruction = DocumentWriting.GenerateInstruction("resume", "en", rules, ["Kafka"], "Senior backend at Acme", "Keep it short");
 
         Assert.Contains("At most 1 printed A4 page", instruction);
         Assert.Contains("2 to 4 bullets", instruction);
@@ -43,6 +43,21 @@ public sealed class DocumentWritingTests
         Assert.Contains("Kafka", instruction);
         Assert.Contains("Senior backend at Acme", instruction);
         Assert.Contains("Keep it short", instruction);
-        Assert.DoesNotContain("Target", DocumentWriting.GenerateInstruction("pt-BR", null, [], null, null));
+        Assert.DoesNotContain("Target", DocumentWriting.GenerateInstruction("resume", "pt-BR", null, [], null, null));
+    }
+
+    [Fact]
+    public void LinkedIn_and_GitHub_ask_for_their_own_sections_and_limits()
+    {
+        var linkedin = DocumentWriting.GenerateInstruction("linkedin", "en", null, [], null, null);
+        var github = DocumentWriting.GenerateInstruction("github", "en", null, [], null, null);
+
+        Assert.Contains("\"kind\": \"headline\"", linkedin);
+        Assert.Contains("220 characters", linkedin);
+        Assert.Contains("2,600 characters", linkedin);
+        Assert.DoesNotContain("\"kind\": \"skills\"", linkedin);
+        Assert.Contains("\"kind\": \"readme\"", github);
+        Assert.Contains("\"kind\": \"repositories\"", github);
+        Assert.Contains("No invented badges", github);
     }
 }

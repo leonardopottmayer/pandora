@@ -21,7 +21,7 @@ public static class DocumentWriting
     public const int PageMaxLength = 4_000;
     public const int InstructionsMaxLength = 2_000;
 
-    private const string Shape = """
+    private const string ResumeShape = """
         Answer with JSON only, no prose and no code fence, in this shape:
         { "header": { "fullName": "...", "headline": "...", "contacts": [{ "label": "Email", "value": "..." }] },
           "summary": "...",
@@ -32,6 +32,49 @@ public static class DocumentWriting
             { "kind": "education", "items": [{ "credentialId": "<id>", "title": "...", "institution": "...", "period": "..." }] },
             { "kind": "text", "title": "...", "body": "..." } ] }
         """;
+
+    private const string LinkedInShape = """
+        Answer with JSON only, no prose and no code fence, in this shape:
+        { "sections": [
+            { "kind": "headline", "body": "..." },
+            { "kind": "about", "body": "..." },
+            { "kind": "experience", "items": [{ "positionId": "<id>", "title": "...", "company": "...", "period": "MM/YYYY – MM/YYYY",
+                "bullets": [{ "achievementId": "<id or null>", "text": "..." }] }] } ] }
+        """;
+
+    private const string GitHubShape = """
+        Answer with JSON only, no prose and no code fence, in this shape:
+        { "sections": [
+            { "kind": "readme", "body": "<Markdown>" },
+            { "kind": "repositories", "items": [{ "title": "<repository name>", "description": "..." }] } ] }
+        """;
+
+    private static string Platform(string kind) => kind switch
+    {
+        DocumentKinds.LinkedIn => $"""
+            You write a professional's LinkedIn profile texts from their career records.
+            {LinkedInShape}
+            - headline: up to 220 characters, the role and what the person is known for.
+            - about: up to 2,600 characters, first person, a few short paragraphs; the first two lines must hook the reader.
+            - experience: one item per position, newest first, with its positionId; the bullets are the description's lines
+              (up to 2,000 characters together), from the achievements under the position, keeping their achievementId.
+            """,
+        DocumentKinds.GitHub => $"""
+            You write a developer's GitHub profile README and the descriptions of their pinned repositories from their career records.
+            {GitHubShape}
+            - readme: Markdown, short: who the person is, what they work with (the longest used technologies), what they build,
+              and how to reach them (the profile's links). No invented badges, stats or links.
+            - repositories: one item per project that has a repository, named after the repository (the last part of its URL),
+              with a description of up to 350 characters.
+            """,
+        _ => $"""
+            You write a professional's resume from their career records.
+            {ResumeShape}
+            - The header comes from the profile. Positions are experience items, newest first, with their positionId.
+            - Skills group the technologies by kind, the longest used first. Education lists the credentials with their credentialId.
+            - The summary is two or three lines about who the person is professionally.
+            """,
+    };
 
     private static string LanguageName(string language) => language == "en" ? "English" : "Brazilian Portuguese";
 
@@ -48,30 +91,28 @@ public static class DocumentWriting
         return text.ToString();
     }
 
-    public static string GenerateInstruction(string language, RuleSet? rules, IReadOnlyList<string> highlight, string? target, string? instructions) => $"""
-        You write a professional's resume from their career records.
+    public static string GenerateInstruction(
+        string kind, string language, RuleSet? rules, IReadOnlyList<string> highlight, string? target, string? instructions) => $"""
+        {Platform(kind)}
         Write in {LanguageName(language)}.
-        {Shape}
         Rules:
-        - The header comes from the profile. Positions are experience items, newest first, with their positionId.
         - Bullets come from the achievements listed under each position: keep the achievementId and use its text, shortened
           or reworded for the target if useful, but never add a fact, a number or a result that is not in the records.
         - A bullet that does not come from an achievement has achievementId null and uses only facts from the records.
-        - Skills group the technologies by kind, the longest used first. Education lists the credentials with their credentialId.
-        - The summary is two or three lines about who the person is professionally{(target is null ? "" : ", aimed at the target")}.
         - Leave out what is weak or unrelated rather than padding.
-        {(highlight.Count == 0 ? "" : $"- These technologies must appear in the skills or in a bullet: {string.Join(", ", highlight)}.")}
+        {(target is null ? "" : "- Aim the texts at the target below.")}
+        {(highlight.Count == 0 ? "" : $"- These technologies must appear in the text: {string.Join(", ", highlight)}.")}
         {Rules(rules)}
         {(target is null ? "" : $"Target (the job or posting this resume is for):\n{target}")}
         {(instructions is null ? "" : $"Extra instructions for this resume: {instructions}")}
         """;
 
     public static string RefineInstruction(string language, RuleSet? rules) => $"""
-        You edit a resume. Apply the user's request to the resume JSON and answer the whole resume.
+        You edit a resume or a LinkedIn or GitHub profile. Apply the user's request to the document JSON and answer the whole
+        document, as JSON only, no prose and no code fence, with the same shape and section kinds.
         Write in {LanguageName(language)}.
-        {Shape}
         Keep every achievementId, positionId and credentialId of the lines you keep. Never add a fact, a number or a result
-        that is not already in the resume.
+        that is not already in the document.
         {Rules(rules)}
         """;
 
@@ -93,7 +134,8 @@ public static class DocumentWriting
             foreach (var pr in projects)
             {
                 text.AppendLine($"{indent}- Project {pr.Name}{Period(pr.StartDate, pr.EndDate)}");
-                foreach (var (label, value) in new[] { ("Business problem", pr.Context), ("Role", pr.Role), ("Summary", pr.Summary), ("Impact", pr.Impact) })
+                foreach (var (label, value) in new[] { ("Business problem", pr.Context), ("Role", pr.Role), ("Summary", pr.Summary), ("Impact", pr.Impact),
+                    ("Repository", pr.RepositoryUrl), ("Site", pr.Url) })
                     if (value is not null) text.AppendLine($"{indent}  {label}: {value}");
             }
         }

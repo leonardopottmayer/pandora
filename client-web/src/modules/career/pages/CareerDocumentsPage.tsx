@@ -1,17 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { App, Button, Dropdown, Empty, Spin, Tag, Typography } from 'antd'
-import { EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
+import { DownOutlined, EllipsisOutlined, PlusOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { formatDate } from '@/modules/finances/lib/format'
-import type { DocumentDto } from '../models'
+import { DOCUMENT_KINDS, type DocumentDto } from '../models'
 import * as service from '../services/career.service'
 import { useConfirmDelete } from '../components/useConfirmDelete'
 import { useCareerWrites, useDocuments } from '../hooks/useCareer'
 
-/** Saved documents (spec §9.2): title, date, target, template and note; open, duplicate, delete. */
+/** Saved documents (spec §9.2, §9.4): resumes, LinkedIn texts and GitHub profiles; open, duplicate, delete. */
 export function CareerDocumentsPage() {
   const { t } = useTranslation()
   const { message } = App.useApp()
@@ -41,6 +41,7 @@ export function CareerDocumentsPage() {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="truncate font-medium">{d.title}</span>
+          {d.kind !== 'resume' && <Tag className="m-0" color="purple">{t(`career.documents.kinds.${d.kind}`)}</Tag>}
           {d.templateKey && <Tag className="m-0">{t(`career.documents.templates.${d.templateKey}`)}</Tag>}
           <Tag className="m-0">{t(`career.achievements.languages.${d.language}`)}</Tag>
           {d.rules && <Tag className="m-0" color="blue">{d.rules.name}</Tag>}
@@ -67,7 +68,12 @@ export function CareerDocumentsPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={t('nav.careerDocuments')} description={t('career.documents.subtitle')} />
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/carreira/documentos/novo')}>{t('career.documents.newResume')}</Button>
+        <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: DOCUMENT_KINDS.map((k) => ({
+          key: k, label: t(`career.documents.new.${k}`),
+          onClick: () => navigate(k === 'resume' ? '/carreira/documentos/novo' : `/carreira/documentos/novo?tipo=${k}`),
+        })) }}>
+          <Button type="primary" icon={<PlusOutlined />}>{t('career.documents.newButton')} <DownOutlined /></Button>
+        </Dropdown>
       </div>
       {documents.isLoading ? <Spin /> : (
         <SettingsSection>

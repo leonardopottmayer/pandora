@@ -277,7 +277,9 @@ generation instruction, not checked. Results are **warnings**; nothing blocks sa
 - Same documents with `kind` `linkedin` or `github`, same rule profiles and the same generation.
 - No template: a text view per field, each with a **copy** button and the platform limit shown
   (LinkedIn: headline 220, About 2,600, experience description 2,000 characters), warning above it.
-- GitHub: profile README in Markdown (rendered preview) and a short description per pinned repository.
+- GitHub: profile README in Markdown (rendered preview) and a short description per pinned repository (GitHub's 350).
+- C6: a LinkedIn experience's description is its bullets, one per line, so the bullet rules apply; a repository is an
+  item with a `description`.
 
 ## 10. API and MCP
 

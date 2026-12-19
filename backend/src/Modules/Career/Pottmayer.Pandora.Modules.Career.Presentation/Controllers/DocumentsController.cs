@@ -60,11 +60,11 @@ public sealed class DocumentsController(
     public async Task<IActionResult> CheckAsync(CheckDocumentRequest r, CancellationToken ct)
         => (await sender.Send(new CheckDocumentQuery(new CheckDocumentInput(UserId, r.Content.GetRawText(), r.Rules)), ct)).ToActionResult(errorMapper);
 
-    /// <summary>"Generate with AI": a resume from the records, a rule profile and a target. Saves nothing.</summary>
+    /// <summary>"Generate with AI": a resume, LinkedIn texts or a GitHub profile from the records, a rule profile and a target. Saves nothing.</summary>
     [HttpPost("generate")]
     [ProducesEnvelope<GeneratedDocumentDto>]
     public async Task<IActionResult> GenerateAsync(GenerateDocumentRequest r, CancellationToken ct)
-        => (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, r.RuleProfileId, r.Language, r.Target, r.Instructions,
+        => (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, r.Kind, r.RuleProfileId, r.Language, r.Target, r.Instructions,
             r.IncludeNotesPages)), ct)).ToActionResult(errorMapper);
 
     /// <summary>"Refine": applies an instruction to content, saved or not. Saves nothing.</summary>

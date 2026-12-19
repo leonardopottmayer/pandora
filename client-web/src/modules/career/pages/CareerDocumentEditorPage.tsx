@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Alert, App, Button, Checkbox, Form, Input, Modal, Popconfirm, Result, Select, Spin } from 'antd'
 import { BulbOutlined, PrinterOutlined, ReloadOutlined, SaveOutlined, UndoOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import {
-  ACHIEVEMENT_LANGUAGES, RESUME_TEMPLATES, type AchievementLanguage, type DocumentContent, type DocumentDto, type DocumentWarning, type ResumeTemplate,
+  ACHIEVEMENT_LANGUAGES, DOCUMENT_KINDS, RESUME_TEMPLATES, type AchievementLanguage, type DocumentContent, type DocumentDto, type DocumentKind,
+  type DocumentWarning, type ResumeTemplate,
   type RuleProfileDto, type RuleSet,
 } from '../models'
 import * as service from '../services/career.service'
 import {
   useAchievements, useCareerWrites, useCompanies, useCredentials, useDocumentCheck, useDocuments, useGenerateDocument, usePositions, useProfile,
-  useRefineDocument, useRuleProfiles, useTechnologies,
+  useProjects, useRefineDocument, useRuleProfiles, useTechnologies,
 } from '../hooks/useCareer'
 import { assembleResume, pagesFor, type ResumeSources } from '../lib/resume'
 import { optional } from '../lib/forms'
 import { ResumePreview } from '../components/ResumePreview'
 import { DocumentSectionsEditor } from '../components/DocumentSectionsEditor'
+import { ProfileTextsEditor } from '../components/ProfileTextsEditor'
+import { assembleGitHub, assembleLinkedIn } from '../lib/profiles'
 
 const PREVIEW_SCALE = 0.62
 
@@ -33,13 +36,22 @@ interface Meta {
 /** The rules a profile gives a document: the profile less its id (JSON drops the undefined). */
 const toRules = (p: RuleProfileDto): RuleSet => ({ ...p, id: undefined }) as RuleSet
 
+/** A first document of a kind, assembled from the records. */
+function assemble(kind: DocumentKind, sources: ResumeSources, rules: RuleSet | null, language: AchievementLanguage): DocumentContent {
+  if (kind === 'linkedin') return assembleLinkedIn(sources, rules, language)
+  if (kind === 'github') return assembleGitHub(sources)
+  return assembleResume(sources, rules, language)
+}
+
 /**
- * The resume editor (spec §9.2) at `/carreira/documentos/:id` (`novo` for a new one): waits for the data, then hands a
+ * The document editor (spec §9.2, §9.4) at `/carreira/documentos/:id` (`novo?tipo=linkedin|github` for a new one; a resume
+ * without `tipo`): waits for the data, then hands a
  * starting point to the editor, keyed by document so switching documents starts fresh.
  */
 export function CareerDocumentEditorPage() {
   const { t, i18n } = useTranslation()
   const { id = 'novo' } = useParams()
+  const [search] = useSearchParams()
   const documents = useDocuments()
   const profiles = useRuleProfiles()
   const profile = useProfile()
@@ -48,34 +60,38 @@ export function CareerDocumentEditorPage() {
   const achievements = useAchievements()
   const technologies = useTechnologies()
   const credentials = useCredentials()
-  const loading = [documents, profiles, profile, positions, companies, achievements, technologies, credentials].some((q) => q.isLoading)
+  const projects = useProjects()
+  const loading = [documents, profiles, profile, positions, companies, achievements, technologies, credentials, projects].some((q) => q.isLoading)
   if (loading) return <Spin />
 
   const sources: ResumeSources = {
     profile: profile.data, positions: positions.data ?? [], companies: companies.data ?? [], achievements: achievements.data ?? [],
-    technologies: technologies.data ?? [], credentials: credentials.data ?? [],
+    technologies: technologies.data ?? [], credentials: credentials.data ?? [], projects: projects.data ?? [],
   }
   const document = id === 'novo' ? null : documents.data?.find((d) => d.id === id)
   if (id !== 'novo' && !document) return <Result status="404" title={t('career.documents.notFound')} />
 
   const language: AchievementLanguage = document?.language ?? (i18n.language.startsWith('pt') ? 'pt-BR' : 'en')
+  const asked = search.get('tipo') as DocumentKind | null
+  const kind: DocumentKind = document?.kind ?? (asked && DOCUMENT_KINDS.includes(asked) ? asked : 'resume')
   return (
     <DocumentEditor
-      key={id}
+      key={`${id}-${kind}`}
+      kind={kind}
       document={document ?? null}
       profiles={profiles.data ?? []}
       sources={sources}
       initialMeta={document
         ? { title: document.title, ruleProfileId: document.ruleProfileId ?? undefined, templateKey: document.templateKey ?? 'classic', language: document.language,
             target: document.target ?? undefined, note: document.note ?? undefined }
-        : { title: t('career.documents.defaultTitle'), templateKey: 'classic', language }}
-      initialContent={document?.content ?? assembleResume(sources, null, language)}
+        : { title: t(`career.documents.defaultTitles.${kind}`), templateKey: 'classic', language }}
+      initialContent={document?.content ?? assemble(kind, sources, null, language)}
     />
   )
 }
 
-function DocumentEditor({ document, profiles, sources, initialMeta, initialContent }: {
-  document: DocumentDto | null; profiles: RuleProfileDto[]; sources: ResumeSources; initialMeta: Meta; initialContent: DocumentContent
+function DocumentEditor({ kind, document, profiles, sources, initialMeta, initialContent }: {
+  kind: DocumentKind; document: DocumentDto | null; profiles: RuleProfileDto[]; sources: ResumeSources; initialMeta: Meta; initialContent: DocumentContent
 }) {
   const { t } = useTranslation()
   const { message } = App.useApp()
@@ -128,7 +144,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
 
   const warnings: DocumentWarning[] = [
     ...(check.data ?? []),
-    ...(rules?.maxPages && pages > rules.maxPages ? [{ rule: 'max-pages' as const, subject: String(rules.maxPages), count: pages }] : []),
+    ...(kind === 'resume' && rules?.maxPages && pages > rules.maxPages ? [{ rule: 'max-pages' as const, subject: String(rules.maxPages), count: pages }] : []),
   ]
 
   /** Replaces the content with the AI's, keeping one level of undo. */
@@ -142,7 +158,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
     const meta = form.getFieldsValue()
     try {
       const result = await generate.mutateAsync({
-        ruleProfileId: meta.ruleProfileId ?? null, language: meta.language, target: optional(meta.target), instructions: optional(extra),
+        kind, ruleProfileId: meta.ruleProfileId ?? null, language: meta.language, target: optional(meta.target), instructions: optional(extra),
         includeNotesPages: includePages,
       })
       replace(result.content)
@@ -167,7 +183,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
       const saved = await save.mutateAsync({
         id: document?.id,
         body: {
-          kind: 'resume', title: meta.title.trim(), note: optional(meta.note), target: optional(meta.target), templateKey: meta.templateKey,
+          kind, title: meta.title.trim(), note: optional(meta.note), target: optional(meta.target), templateKey: kind === 'resume' ? meta.templateKey : null,
           language: meta.language, ruleProfileId: meta.ruleProfileId ?? null, content, origin,
         },
       })
@@ -181,14 +197,14 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageHeading title={document ? document.title : t('career.documents.newResume')} description={t('career.documents.editorSubtitle')} />
+        <PageHeading title={document ? document.title : t(`career.documents.new.${kind}`)} description={t(`career.documents.editorSubtitles.${kind}`)} />
         <div className="flex flex-wrap gap-2">
           <Button icon={<BulbOutlined />} onClick={() => setGenerating(true)}>{t('career.documents.generate')}</Button>
-          <Popconfirm title={t('career.documents.reassembleConfirm')} onConfirm={() => setContent(assembleResume(sources, rules, language))}
+          <Popconfirm title={t('career.documents.reassembleConfirm')} onConfirm={() => setContent(assemble(kind, sources, rules, language))}
             okText={t('career.documents.reassemble')} cancelText={t('common.cancel')}>
             <Button icon={<ReloadOutlined />}>{t('career.documents.reassemble')}</Button>
           </Popconfirm>
-          <Button icon={<PrinterOutlined />} onClick={() => window.print()}>{t('career.documents.exportPdf')}</Button>
+          {kind === 'resume' && <Button icon={<PrinterOutlined />} onClick={() => window.print()}>{t('career.documents.exportPdf')}</Button>}
           <Button type="primary" icon={<SaveOutlined />} loading={save.isPending} onClick={() => form.submit()}>{t('common.save')}</Button>
         </div>
       </div>
@@ -202,7 +218,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
           <Select allowClear placeholder={t('career.documents.noRules')} options={profiles.map((p) => ({ value: p.id, label: p.name }))} />
         </Form.Item>
         <div className="grid grid-cols-2 gap-x-3">
-          <Form.Item name="templateKey" label={t('career.documents.template')}>
+          <Form.Item name="templateKey" label={t('career.documents.template')} hidden={kind !== 'resume'}>
             <Select options={RESUME_TEMPLATES.map((k) => ({ value: k, label: t(`career.documents.templates.${k}`) }))} />
           </Form.Item>
           <Form.Item name="language" label={t('career.achievements.language')}>
@@ -242,6 +258,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
         <Checkbox className="mt-3" checked={includePages} onChange={(e) => setIncludePages(e.target.checked)}>{t('career.documents.includePages')}</Checkbox>
       </Modal>
 
+      {kind !== 'resume' ? <ProfileTextsEditor content={content} edit={edit} /> : (
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
         <DocumentSectionsEditor content={content} edit={edit} achievements={sources.achievements} />
         <div className="xl:sticky xl:top-4">
@@ -255,6 +272,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
           </div>
         </div>
       </div>
+      )}
     </div>
   )
 }

@@ -39,6 +39,7 @@ describe('resume', () => {
       ],
       technologies: [technology('C#', 'language', 60), technology('Go', 'language', 80), technology('Unused', 'tool', 0, false)],
       credentials: [],
+      projects: [],
     }, rules, 'en')
 
     expect(content.header?.contacts).toEqual([{ label: 'Email', value: 'ana@example.com' }])

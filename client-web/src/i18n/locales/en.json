@@ -2247,7 +2247,12 @@
       "undo": "Undo",
       "aiError": "The AI could not write it.",
       "subtitle": "Your saved resumes, each with the rules it followed, the job it targets and a note.",
-      "newResume": "New resume",
+      "new": { "resume": "New resume", "linkedin": "New LinkedIn texts", "github": "New GitHub profile" },
+      "newButton": "New",
+      "kinds": { "resume": "Resume", "linkedin": "LinkedIn", "github": "GitHub" },
+      "copy": "Copy {{name}}",
+      "copied": "Copied.",
+      "overLimit": "Over the platform limit of {{limit}} characters.",
       "empty": "No documents yet.",
       "deleteConfirm": "Delete this document?",
       "open": "Open",
@@ -2257,8 +2262,12 @@
         "two-column": "Two columns"
       },
       "notFound": "Document not found.",
-      "defaultTitle": "Resume",
-      "editorSubtitle": "Edit on the left; the right shows it as it prints. Texts are copies: editing here never changes an achievement.",
+      "defaultTitles": { "resume": "Resume", "linkedin": "LinkedIn", "github": "GitHub profile" },
+      "editorSubtitles": {
+        "resume": "Edit on the left; the right shows it as it prints. Texts are copies: editing here never changes an achievement.",
+        "linkedin": "One text per LinkedIn field, with its limit and a copy button. Texts are copies: editing here never changes an achievement.",
+        "github": "The profile README (Markdown, rendered beside it) and a description per pinned repository, ready to copy."
+      },
       "reassemble": "Assemble again",
       "reassembleConfirm": "Replace the content with a fresh one from your records and the chosen rules?",
       "exportPdf": "Export PDF",
@@ -2296,7 +2305,11 @@
         "experience": "Experience",
         "skills": "Skills",
         "education": "Education",
-        "text": "Text"
+        "text": "Text",
+        "headline": "Headline",
+        "about": "About",
+        "readme": "Profile README",
+        "repositories": "Pinned repositories"
       },
       "sectionTitle": "Section title",
       "sectionBody": "Text",

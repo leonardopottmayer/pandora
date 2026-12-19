@@ -3,13 +3,14 @@
 > A vida profissional do usuário como fatos, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: C1 a C5 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
+> **Status: C1 a C6 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
 > seu tempo, registro do dia a dia, formação, vínculo com páginas do Notes, modo privacidade nos salários,
 > MCP. C2: a caixa de entrada de rascunhos, a importação de currículo ou perfil (arquivo ou texto, app ou
 > MCP) lida pela IA e os rascunhos de registro do Assistente. C3: conquistas (STAR, XYZ ou livre) a partir dos
 > registros, com "Escrever com IA" e guia de escrita. C4: perfis de regras, currículos salvos com três
 > modelos, verificação das regras e PDF pela impressão. C5: currículos gerados por IA a partir de um
-> perfil de regras e um alvo, e refinados por instrução. A C6 (LinkedIn e GitHub) está planejada — veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
+> perfil de regras e um alvo, e refinados por instrução. C6: textos do LinkedIn e perfil do GitHub,
+> com limites e cópia. Veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
 > [spec](../../../projects/2026-12-18-career-module/spec.md).
 
 Três camadas: **fatos** (o que aconteceu) → conquistas → saídas (currículos, LinkedIn, GitHub). A C1
@@ -28,7 +29,7 @@ cabeçalho do currículo.
 - **Frontend:** `client-web/src/modules/career` — Visão geral (`/carreira`), Caixa de entrada (`/carreira/caixa`, com
   o botão Importar; `?import={id}` mostra todos os rascunhos de uma importação), Conquistas
   (`/carreira/conquistas`; `?fromLog={id}` abre uma nova a partir daquele registro), Documentos
-  (`/carreira/documentos`; o editor em `/carreira/documentos/{id}`, `novo` para um currículo novo), Regras
+  (`/carreira/documentos`; o editor em `/carreira/documentos/{id}`, `novo` para um currículo novo, `novo?tipo=linkedin|github` para os outros), Regras
   (`/carreira/regras`), Registro
   (`/carreira/registro`), Empresas e cargos (`/carreira/empresas`; o cargo abre numa gaveta com salários e
   projetos), Projetos (`/carreira/projetos`), Tecnologias (`/carreira/tecnologias`), Formação e
@@ -127,6 +128,16 @@ cabeçalho do currículo.
 - **Refinar** (`POST documents/refine`): o conteúdo atual (salvo ou não), uma instrução e as regras; a IA
   vê só o currículo e o pedido e responde o currículo inteiro, que substitui o conteúdo com um nível de
   desfazer no editor.
+- **LinkedIn e GitHub** (C6): documentos de tipo `linkedin` e `github`, com os mesmos perfis de regras,
+  verificações, geração e refino, e sem modelo. Seções do LinkedIn: `headline` e `about` (um corpo) e
+  `experience` (itens cujas linhas são as da descrição, então as regras de linhas valem). GitHub: `readme`
+  (corpo em Markdown) e `repositories` (itens com título, o repositório, e `description`). O editor mostra
+  um texto por campo com o limite (título 220, Sobre 2.600, descrição de experiência 2.000, descrição de
+  repositório 350; aviso acima quando passa, nunca bloqueia) e um botão de copiar; o README aparece
+  renderizado ao lado (sanitizado). "Novo" monta, no navegador, o título do perfil e os cargos com as
+  melhores conquistas (LinkedIn), ou um README curto (nome, título, as tecnologias mais usadas, os links do
+  perfil) e uma descrição por projeto com repositório (GitHub). A verificação de tecnologias também lê os
+  corpos e as descrições.
 - **Importação:** criar só põe na fila (arquivo: PDF ou imagem). A cada 5 s o job pega a importação mais
   antiga na fila, marca como lendo, pede à IA um JSON (empresas, cargos com `companyRef`, projetos com
   `positionRef`, formação; tecnologias como nomes; sem salários nem conquistas) e grava um rascunho por
@@ -207,9 +218,10 @@ vínculos com o Notes e por que salário fica privado.
   prompt e sem gravar nada. `Modules/Career/CareerDocumentTests.cs`: a cópia das regras mantida através de
   edição e exclusão do perfil e de cópias, o endpoint de verificação, conteúdo inválido, isolamento por dono.
   `Modules/Career/CareerDocumentAiTests.cs` (modelo falso): nenhum salário no prompt, ids de outros
-  descartados, avisos, nada gravado, resposta ruim, refinar.
+  descartados, avisos, nada gravado, resposta ruim, refinar, textos do LinkedIn salvos sem modelo.
   `McpCoverageTests` e `ApiDocsTests` cobrem o módulo.
 - Frontend: a lib da carreira (união de meses, ordem por recência, variação salarial), a gaveta do cargo
   (variação em % e modo privacidade) o formulário rápido do registro e a caixa de entrada (grupos, sugestão de
   mesclar, aprovar tudo) e o formulário de conquista ("Escrever com IA" preenche, só Salvar grava), a montagem do currículo e a contagem de páginas, e o
-  editor (montado, verificado contra o perfil escolhido, salvo; gerado, refinado, desfeito, salvo como `ai`).
+  editor (montado, verificado contra o perfil escolhido, salvo; gerado, refinado, desfeito, salvo como `ai`; textos do LinkedIn com
+  os limites; perfil do GitHub com o README renderizado).

@@ -38,7 +38,11 @@ are copies of achievement texts and keep the `achievementId` they came from.
 
 To write a resume with Pandora's AI, call `career_generate_document` (a rule profile, the language, the target posting):
 it returns content and warnings and saves nothing. Show it, refine with `career_refine_document` if asked, and save
-with `career_create_document` (origin `ai`) only when the user agrees. Follow the
+with `career_create_document` (origin `ai`) only when the user agrees.
+
+The same tools write the LinkedIn texts (`kind` `linkedin`: headline up to 220, About up to 2,600, an experience
+description up to 2,000 as bullets) and the GitHub profile (`kind` `github`: a Markdown README and a description per
+pinned repository, up to 350). They have no template; pass `kind` to generate and to create. Follow the
 profile's instructions when writing with it, and never invent a number the user did not give.
 
 ## Before creating

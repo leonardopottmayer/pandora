@@ -26,7 +26,7 @@ public sealed class GenerateDocumentCommandHandler(
         var input = request.Input;
         var target = Text.Optional(input.Target);
         var instructions = Text.Optional(input.Instructions);
-        if (!AchievementLanguages.All.Contains(input.Language) || target?.Length > 8_000 || instructions?.Length > DocumentWriting.InstructionsMaxLength)
+        if (!DocumentKinds.All.Contains(input.Kind) || !AchievementLanguages.All.Contains(input.Language) || target?.Length > 8_000 || instructions?.Length > DocumentWriting.InstructionsMaxLength)
             return Fail([CareerErrors.InvalidDocument]);
         var today = await timeZones.ResolveTodayAsync(input.UserId, timeProvider.GetUtcNow(), ct);
 
@@ -75,7 +75,7 @@ public sealed class GenerateDocumentCommandHandler(
         var names = resume.Technologies.ToDictionary(t => t.Id, t => t.Name);
         var highlight = (rules?.HighlightTechnologyIds ?? []).Select(id => names.GetValueOrDefault(id)).OfType<string>().ToList();
         var answer = await textCompletion.CompleteAsync(input.UserId,
-            DocumentWriting.GenerateInstruction(input.Language, rules, highlight, target, instructions), DocumentWriting.Context(resume), ct);
+            DocumentWriting.GenerateInstruction(input.Kind, input.Language, rules, highlight, target, instructions), DocumentWriting.Context(resume), ct);
         if (answer.IsFailure) return Fail([.. answer.Errors]);
 
         var known = resume.Achievements.Select(a => a.Id).Concat(resume.Positions.Select(p => p.Id)).Concat(resume.Credentials.Select(c => c.Id)).ToHashSet();

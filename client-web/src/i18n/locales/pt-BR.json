@@ -2247,7 +2247,12 @@
       "undo": "Desfazer",
       "aiError": "A IA não conseguiu escrever.",
       "subtitle": "Seus currículos salvos, cada um com as regras que seguiu, a vaga que mira e uma nota.",
-      "newResume": "Novo currículo",
+      "new": { "resume": "Novo currículo", "linkedin": "Novos textos do LinkedIn", "github": "Novo perfil do GitHub" },
+      "newButton": "Novo",
+      "kinds": { "resume": "Currículo", "linkedin": "LinkedIn", "github": "GitHub" },
+      "copy": "Copiar {{name}}",
+      "copied": "Copiado.",
+      "overLimit": "Passa do limite da plataforma, de {{limit}} caracteres.",
       "empty": "Nenhum documento ainda.",
       "deleteConfirm": "Excluir este documento?",
       "open": "Abrir",
@@ -2257,8 +2262,12 @@
         "two-column": "Duas colunas"
       },
       "notFound": "Documento não encontrado.",
-      "defaultTitle": "Currículo",
-      "editorSubtitle": "Edite à esquerda; à direita ele aparece como será impresso. Os textos são cópias: editar aqui nunca muda uma conquista.",
+      "defaultTitles": { "resume": "Currículo", "linkedin": "LinkedIn", "github": "Perfil do GitHub" },
+      "editorSubtitles": {
+        "resume": "Edite à esquerda; à direita ele aparece como será impresso. Os textos são cópias: editar aqui nunca muda uma conquista.",
+        "linkedin": "Um texto por campo do LinkedIn, com o limite e um botão de copiar. Os textos são cópias: editar aqui nunca muda uma conquista.",
+        "github": "O README do perfil (Markdown, renderizado ao lado) e uma descrição por repositório fixado, prontos para copiar."
+      },
       "reassemble": "Montar de novo",
       "reassembleConfirm": "Trocar o conteúdo por um novo, montado dos seus registros e das regras escolhidas?",
       "exportPdf": "Exportar PDF",
@@ -2296,7 +2305,11 @@
         "experience": "Experiência",
         "skills": "Competências",
         "education": "Formação",
-        "text": "Texto"
+        "text": "Texto",
+        "headline": "Título",
+        "about": "Sobre",
+        "readme": "README do perfil",
+        "repositories": "Repositórios fixados"
       },
       "sectionTitle": "Título da seção",
       "sectionBody": "Texto",

@@ -93,6 +93,27 @@ public sealed class CareerDocumentAiTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.BadRequest, empty.StatusCode);
     }
 
+    [Fact]
+    public async Task Generate_writes_the_LinkedIn_texts_which_save_without_a_template()
+    {
+        await AuthAsync("gen3");
+        var linkedin = """{"sections":[{"kind":"headline","body":"Backend engineer"},{"kind":"about","body":"I build systems."}]}""";
+        _ai.Reply = Result<string>.Success(linkedin);
+
+        var generated = await PostAsync<GeneratedNode>($"{Url}/documents/generate", new { kind = "linkedin", language = "en" });
+
+        Assert.Contains("\"kind\": \"headline\"", _ai.LastInstruction);
+        Assert.Equal(["headline", "about"], generated.Content.Sections.Select(s => s.Kind));
+        var saved = await PostAsync<IdNode>($"{Url}/documents", new
+        {
+            kind = "linkedin", title = "LinkedIn", templateKey = "classic", language = "en", content = generated.Content, origin = "ai",
+        });
+        var document = Assert.Single(await GetAsync<List<KindNode>>($"{Url}/documents"));
+        Assert.Equal((saved.Id, "linkedin", (string?)null, "ai"), (document.Id, document.Kind, document.TemplateKey, document.Origin));
+        var unknown = await _client.PostAsJsonAsync($"{Url}/documents/generate", new { kind = "twitter", language = "en" });
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+    }
+
     private async Task AuthAsync(string username) =>
         await IdentityHelper.AuthenticateAsync(_client, _factory.ConnectionString, $"{username}@example.com", username);
 
@@ -107,6 +128,7 @@ public sealed class CareerDocumentAiTests : IAsyncLifetime
 
     private sealed record Envelope<T>(T Data);
     private sealed record IdNode(Guid Id);
+    private sealed record KindNode(Guid Id, string Kind, string? TemplateKey, string Origin);
     private sealed record BulletNode(Guid? AchievementId, string Text);
     private sealed record ItemNode(List<BulletNode>? Bullets);
     private sealed record SectionNode(string Kind, List<ItemNode>? Items);

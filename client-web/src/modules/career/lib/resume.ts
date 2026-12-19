@@ -1,5 +1,5 @@
 import type {
-  AchievementDto, AchievementLanguage, CompanyDto, CredentialDto, DocumentContent, DocumentSectionKind, PositionDto, ProfileDto, RuleSet,
+  AchievementDto, AchievementLanguage, CompanyDto, CredentialDto, DocumentContent, PositionDto, ProfileDto, ProjectDto, ResumeSectionKind, RuleSet,
   TechnologyCategory, TechnologyDto,
 } from '../models'
 import { byRecency } from './career'
@@ -8,7 +8,7 @@ import { byRecency } from './career'
  * The words a resume prints, in the document's language (not the app's): a resume in English stays in English for a
  * user who reads Pandora in Portuguese.
  */
-export const RESUME_WORDS: Record<AchievementLanguage, Record<DocumentSectionKind | 'summary' | 'present' | TechnologyCategory, string>> = {
+export const RESUME_WORDS: Record<AchievementLanguage, Record<ResumeSectionKind | 'summary' | 'present' | TechnologyCategory, string>> = {
   'pt-BR': {
     summary: 'Resumo', experience: 'Experiência', skills: 'Competências', education: 'Formação', text: '', present: 'atual',
     language: 'Linguagens', framework: 'Frameworks', database: 'Bancos de dados', cloud: 'Nuvem', tool: 'Ferramentas', practice: 'Práticas', other: 'Outros',
@@ -38,6 +38,7 @@ export interface ResumeSources {
   achievements: AchievementDto[]
   technologies: TechnologyDto[]
   credentials: CredentialDto[]
+  projects: ProjectDto[]
 }
 
 /** The achievements a position offers, best first for the rules: the right format, then with a number, then newest. */

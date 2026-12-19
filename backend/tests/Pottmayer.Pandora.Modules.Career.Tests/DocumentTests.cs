@@ -90,4 +90,21 @@ public sealed class DocumentTests
              (DocumentChecks.AchievementFormat, "Led the migration"), (DocumentChecks.HighlightTechnology, "Kafka")],
             warnings.Select(w => (w.Rule, w.Subject)));
     }
+
+    [Fact]
+    public void A_highlighted_technology_counts_in_a_readme_or_a_repository_description()
+    {
+        var kafka = Guid.NewGuid();
+        var dotnet = Guid.NewGuid();
+        var github = DocumentContent.Parse("""
+            {"sections":[{"kind":"readme","body":"I build event-driven systems with **Kafka**."},
+             {"kind":"repositories","items":[{"title":"pandora","description":"A modular monolith in .NET"}]}]}
+            """)!;
+
+        var warnings = DocumentChecks.Check(github, Rules(highlight: [kafka, dotnet]), new Dictionary<Guid, string>(),
+            new Dictionary<Guid, string> { [kafka] = "Kafka", [dotnet] = ".NET" });
+
+        Assert.Empty(warnings);
+        Assert.Equal("A modular monolith in .NET", Assert.Single(github.Sections[1].Items!).Description);
+    }
 }

@@ -29,8 +29,8 @@ public sealed class CareerDocumentTools(ISender sender, IUserContextAccessor<Use
 {
     private const string Language = "pt-BR or en.";
     private const string Format = "star, xyz or any: the format bullets must come from.";
-    private const string Content = "The document JSON: {header:{fullName,headline,contacts:[{label,value}]}, summary, sections:[{kind:'experience', items:[{positionId,title,company,period,bullets:[{achievementId,text}]}]}, {kind:'skills', groups:[{label,items:[...]}]}, {kind:'education', items:[{credentialId,title,institution,period}]}, {kind:'text', title, body}]}. See pandora_guide(\"career\").";
-    private const string Template = "classic, compact or two-column (resumes).";
+    private const string Content = "The document JSON: {header:{fullName,headline,contacts:[{label,value}]}, summary, sections:[{kind:'experience', items:[{positionId,title,company,period,bullets:[{achievementId,text}]}]}, {kind:'skills', groups:[{label,items:[...]}]}, {kind:'education', items:[{credentialId,title,institution,period}]}, {kind:'text', title, body}]}. LinkedIn: sections headline and about {kind, body} and experience (items with bullets as the description's lines). GitHub: readme {kind, body (Markdown)} and repositories (items {title, description}). See pandora_guide(\"career\").";
+    private const string Template = "classic, compact or two-column; resumes only, null for LinkedIn and GitHub.";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
@@ -74,16 +74,16 @@ public sealed class CareerDocumentTools(ISender sender, IUserContextAccessor<Use
         (await sender.Send(new GetDocumentsQuery(new GetDocumentsInput(UserId)), ct)).Unwrap();
 
     [McpServerTool(Name = "career_create_document", OpenWorld = false, UseStructuredContent = true)]
-    [Description("Saves a resume. It keeps a copy of the rule profile's rules (or of the copied document's).")]
+    [Description("Saves a resume, LinkedIn texts or a GitHub profile. It keeps a copy of the rule profile's rules (or of the copied document's).")]
     [RequiresPermission(CareerPermissions.Documents.Create)]
     public async Task<DocumentDto> CreateDocumentAsync(
-        string title, [Description(Content)] JsonElement content, [Description(Template)] string templateKey, [Description(Language)] string language,
+        string title, [Description(Content)] JsonElement content, [Description(Template)] string? templateKey, [Description(Language)] string language,
         Guid? ruleProfileId = null, [Description("Why or for whom it was made.")] string? note = null,
         [Description("The job title or the posting it targets.")] string? target = null,
         [Description("The document it copies.")] Guid? copiedFromId = null,
         [Description("manual, or ai when the content came from career_generate_document or career_refine_document.")] string origin = "manual",
-        CancellationToken ct = default) =>
-        (await sender.Send(new CreateDocumentCommand(new CreateDocumentInput(UserId, "resume", title, note, target, templateKey, language, ruleProfileId,
+        [Description("resume, linkedin or github; it never changes.")] string kind = "resume", CancellationToken ct = default) =>
+        (await sender.Send(new CreateDocumentCommand(new CreateDocumentInput(UserId, kind, title, note, target, templateKey, language, ruleProfileId,
             content.GetRawText(), copiedFromId, origin)), ct)).Unwrap();
 
     [McpServerTool(Name = "career_update_document", OpenWorld = false, UseStructuredContent = true)]
@@ -113,15 +113,16 @@ public sealed class CareerDocumentTools(ISender sender, IUserContextAccessor<Use
     }
 
     [McpServerTool(Name = "career_generate_document", ReadOnly = true, OpenWorld = true, UseStructuredContent = true)]
-    [Description("Asks Pandora's AI (Gemini, the user's key) to write a resume from the user's career records (never salaries) under a rule profile, aimed at a target. Returns the content and the rules it breaks; saves nothing: show it, then save with career_create_document (origin ai).")]
+    [Description("Asks Pandora's AI (Gemini, the user's key) to write a resume, the LinkedIn texts or the GitHub profile from the user's career records (never salaries) under a rule profile, aimed at a target. Returns the content and the rules it breaks; saves nothing: show it, then save with career_create_document (origin ai).")]
     [RequiresPermission(CareerPermissions.Documents.Create)]
     public async Task<GeneratedDocumentDto> GenerateDocumentAsync(
         [Description(Language)] string language, Guid? ruleProfileId = null,
         [Description("The job title or the pasted job posting.")] string? target = null,
         [Description("Extra instructions for this resume.")] string? instructions = null,
         [Description("Also send the Notes pages linked from companies, positions and projects.")] bool includeNotesPages = false,
+        [Description("resume, linkedin (headline, about, experience) or github (profile README, pinned repository descriptions).")] string kind = "resume",
         CancellationToken ct = default) =>
-        (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, ruleProfileId, language, target, instructions, includeNotesPages)), ct)).Unwrap();
+        (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, kind, ruleProfileId, language, target, instructions, includeNotesPages)), ct)).Unwrap();
 
     [McpServerTool(Name = "career_refine_document", ReadOnly = true, OpenWorld = true, UseStructuredContent = true)]
     [Description("Asks Pandora's AI to apply an instruction (\"shorter\", \"focus on leadership\") to resume content and returns the new content and warnings. Saves nothing.")]

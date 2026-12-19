@@ -3,13 +3,13 @@
 > The user's working life as facts, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: C1 to C5 built.** C1: profile, companies, positions, salaries, projects, technologies with
+> **Status: C1 to C6 built.** C1: profile, companies, positions, salaries, projects, technologies with
 > their time, the daily log, credentials, Notes page links, privacy mode for salaries, MCP. C2: the inbox of
 > drafts, the import of a resume or profile (file or text, app or MCP) read by AI, and the Assistant's log
 > drafts. C3: achievements (STAR, XYZ or free) from log entries, with "Write with AI" and a writing guide.
 > C4: rule profiles, saved resumes with three templates, rule checks and PDF by print. C5: resumes generated
-> with AI from a rule profile and a target, and refined by instruction. C6 (LinkedIn and GitHub) is planned — see the
-> [project](../../projects/2026-12-18-career-module/README.md) and its [spec](../../projects/2026-12-18-career-module/spec.md).
+> with AI from a rule profile and a target, and refined by instruction. C6: LinkedIn texts and the GitHub profile, with
+> limits and copy. See the [project](../../projects/2026-12-18-career-module/README.md) and its [spec](../../projects/2026-12-18-career-module/spec.md).
 
 Three layers: **facts** (what happened) → achievements → outputs (resumes, LinkedIn, GitHub). C1 builds
 the facts. A **company** has **positions** (a title for a period; a promotion is a new position); a
@@ -27,7 +27,7 @@ The **profile** is the resume header.
 - **Frontend:** `client-web/src/modules/career` — Overview (`/carreira`), Inbox (`/carreira/caixa`, with
   the Import button; `?import={id}` shows every draft of one import), Achievements (`/carreira/conquistas`;
   `?fromLog={id}` opens a new one from that log entry), Documents (`/carreira/documentos`; the editor at
-  `/carreira/documentos/{id}`, `novo` for a new resume), Rules (`/carreira/regras`), Log (`/carreira/registro`),
+  `/carreira/documentos/{id}`, `novo` for a new resume, `novo?tipo=linkedin|github` for the others), Rules (`/carreira/regras`), Log (`/carreira/registro`),
   Companies and positions (`/carreira/empresas`, a position opens in a drawer with its salaries and
   projects), Projects (`/carreira/projetos`), Technologies (`/carreira/tecnologias`), Education and
   certifications (`/carreira/formacao`) and Profile (`/carreira/perfil`).
@@ -125,6 +125,16 @@ The **profile** is the resume header.
 - **Refine** (`POST documents/refine`): the current content (saved or not), an instruction and the rules;
   the AI sees only the resume and the request and answers the whole resume, which replaces the content
   with one level of undo in the editor.
+- **LinkedIn and GitHub** (C6): documents of kind `linkedin` and `github`, with the same rule profiles,
+  checks, generation and refine, and no template. LinkedIn sections: `headline` and `about` (a body) and
+  `experience` (items whose bullets are the description's lines, so the bullet rules apply). GitHub:
+  `readme` (a Markdown body) and `repositories` (items with a title, the repository, and a `description`).
+  The editor shows one text per field with its limit (headline 220, About 2,600, experience description
+  2,000, repository description 350; a warning above it when over, never a block) and a copy button; the
+  README is rendered beside it (sanitized). "New" assembles, in the browser, the profile headline and the
+  positions with their best achievements (LinkedIn), or a short README (name, headline, the longest used
+  technologies, the profile's links) and one description per project with a repository (GitHub). The
+  technology check also reads bodies and descriptions.
 - **Import:** creating one only queues it (file: PDF or image). Every 5 s the job takes the oldest queued
   import, marks it reading, asks the AI for JSON (companies, positions with `companyRef`, projects with
   `positionRef`, credentials; technologies as names; no salaries or achievements), and writes one draft
@@ -202,8 +212,9 @@ links and why salaries stay private.
   survives a delete, "Write with AI" (fake model) with no salary in the prompt and nothing saved.
   `Modules/Career/CareerDocumentTests.cs`: the rules copy kept through profile edits, deletes and copies,
   the check endpoint, bad content, owner scoping. `Modules/Career/CareerDocumentAiTests.cs` (fake model):
-  no salary in the prompt, foreign ids dropped, warnings, nothing saved, a bad answer, refine. `McpCoverageTests` and `ApiDocsTests` cover the module.
+  no salary in the prompt, foreign ids dropped, warnings, nothing saved, a bad answer, refine, LinkedIn texts saved without a template. `McpCoverageTests` and `ApiDocsTests` cover the module.
 - Frontend: the career lib (union of months, recency, salary changes), the position drawer (change in
   percent, privacy mode), the log's quick form, the inbox (groups, merge suggestion, approve all) and the
   achievement form ("Write with AI" fills it, only Save saves), the resume assembly and page count, and
-  the editor (assembled, checked against the chosen profile, saved; generated, refined, undone, saved as `ai`).
+  the editor (assembled, checked against the chosen profile, saved; generated, refined, undone, saved as `ai`; LinkedIn texts with their
+  limits; a GitHub profile with the README rendered).

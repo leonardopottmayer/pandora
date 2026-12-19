@@ -107,4 +107,55 @@ describe('CareerDocumentEditorPage', () => {
     await waitFor(() => expect(saved).not.toBeNull())
     expect(saved).toMatchObject({ origin: 'ai', content: { summary: 'Written by AI' } })
   })
+
+  it('writes LinkedIn texts with their limits and saves them without a template', async () => {
+    let saved: Record<string, unknown> | null = null
+    server.use(
+      http.get(`${BASE}/documents`, () => ok([])),
+      http.get(`${BASE}/rule-profiles`, () => ok([])),
+      http.get(`${BASE}/profile`, () => ok({ fullName: 'Ana Lima', headline: 'Backend engineer', email: null, phone: null, location: null, links: [], updatedAt: null })),
+      http.get(`${BASE}/positions`, () => ok([{ id: 'p1', companyId: 'c1', title: 'Engineer', employmentType: 'clt', workMode: null, startDate: '2022-01-01', endDate: null, summary: null, notesPageId: null, technologyIds: [] }])),
+      http.get(`${BASE}/companies`, () => ok([{ id: 'c1', name: 'Acme', website: null, location: null, notesPageId: null }])),
+      http.get(`${BASE}/achievements`, () => ok([{ id: 'a1', positionId: 'p1', projectId: null, title: 'Queue', format: 'free', text: 'Cut 40% of the latency', language: 'en', createdAt: '2026-01-01T00:00:00Z' }])),
+      ...['technologies', 'credentials', 'projects'].map((r) => http.get(`${BASE}/${r}`, () => ok([]))),
+      http.post(`${BASE}/documents`, async ({ request }) => {
+        saved = (await request.json()) as Record<string, unknown>
+        return ok({ id: 'd3', ...saved, rules: null, copiedFromId: null, createdAt: '2026-12-19T00:00:00Z', updatedAt: null })
+      }),
+    )
+    renderWithProviders(
+      <Routes><Route path="/carreira/documentos/:id" element={<CareerDocumentEditorPage />} /></Routes>,
+      { route: '/carreira/documentos/novo?tipo=linkedin' },
+    )
+
+    const headline = await screen.findByLabelText('Headline')
+    expect(headline).toHaveValue('Backend engineer')
+    expect(screen.getByLabelText('Engineer · Acme')).toHaveValue('• Cut 40% of the latency')
+    expect(screen.queryByRole('button', { name: /Export PDF/ })).toBeNull()
+    await userEvent.type(headline, 'x'.repeat(210))
+    expect(screen.getByText('Over the platform limit of 220 characters.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(saved).not.toBeNull())
+    expect(saved).toMatchObject({ kind: 'linkedin', templateKey: null, title: 'LinkedIn' })
+    expect((saved!.content as { sections: { kind: string; items?: { bullets: { achievementId: string }[] }[] }[] }).sections[2].items![0].bullets[0].achievementId).toBe('a1')
+  })
+
+  it('starts a GitHub profile with the README rendered and one description per repository', async () => {
+    server.use(
+      http.get(`${BASE}/documents`, () => ok([])),
+      http.get(`${BASE}/rule-profiles`, () => ok([])),
+      http.get(`${BASE}/profile`, () => ok({ fullName: 'Ana Lima', headline: 'Backend engineer', email: null, phone: null, location: null, links: [], updatedAt: null })),
+      http.get(`${BASE}/projects`, () => ok([{ id: 'pr1', positionId: null, name: 'Pandora', context: null, role: null, summary: 'Personal system', impact: null, startDate: null, endDate: null, url: null, repositoryUrl: 'https://github.com/ana/pandora', notesPageId: null, technologyIds: [] }])),
+      ...['positions', 'companies', 'achievements', 'technologies', 'credentials'].map((r) => http.get(`${BASE}/${r}`, () => ok([]))),
+    )
+    renderWithProviders(
+      <Routes><Route path="/carreira/documentos/:id" element={<CareerDocumentEditorPage />} /></Routes>,
+      { route: '/carreira/documentos/novo?tipo=github' },
+    )
+
+    expect(await screen.findByRole('heading', { name: 'Ana Lima' })).toBeInTheDocument()
+    expect(screen.getByLabelText('pandora')).toHaveValue('Personal system')
+    expect(screen.getByText('15/350')).toBeInTheDocument()
+  })
 })
