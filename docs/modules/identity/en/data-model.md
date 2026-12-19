@@ -69,6 +69,7 @@ Backs the Tars `IRefreshTokenService`. The token is stored **hashed** and is sin
 | `time_zone` | varchar(64) DEFAULT 'America/Sao_Paulo' | IANA |
 | `palette` | varchar(20) DEFAULT 'default' | `default \| claude \| reddit` (`chk_idt003_palette`) |
 | `accent_color` | varchar(7) NULL | `#rrggbb`; null is the palette's own |
+| `mobile_shortcuts` | text[] NULL | The phone's bottom bar: screen keys of the web client, in order; null is the defaults |
 | `week_starts_on` | varchar(10) DEFAULT 'sunday' | `sunday…saturday` (`chk_idt003_week_starts_on`) |
 
 ## idt004_account_activation_token / idt005_password_reset_token

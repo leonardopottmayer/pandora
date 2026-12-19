@@ -187,6 +187,11 @@
       }
     }
   },
+  "app": {
+    "updateTitle": "Nova versão do Pandora",
+    "updateDescription": "Recarregue para usar. O que não foi salvo aqui se perde.",
+    "updateReload": "Recarregar"
+  },
   "common": {
     "appName": "Pandora",
     "save": "Salvar",
@@ -212,6 +217,8 @@
     }
   },
   "nav": {
+    "more": "Mais",
+    "mobileBar": "Navegação principal",
     "goals": "Metas",
     "goalsToday": "Hoje",
     "projects": "Projetos",
@@ -416,6 +423,9 @@
     "required": "Informe uma senha."
   },
   "settings": {
+    "groupPhone": "Celular",
+    "mobileShortcutsLabel": "Barra inferior",
+    "mobileShortcutsDesc": "As telas no rodapé do celular, na ordem escolhida, até {{count}}. \"Mais\" abre o resto.",
     "title": "Preferencias",
     "subtitle": "Preferencias que valem para todo o Pandora: aparencia, idioma e o fuso usado pelos modulos.",
     "groupAppearance": "Aparencia",

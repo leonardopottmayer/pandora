@@ -3,11 +3,23 @@ import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    // Every release gets its own service worker (public/sw.js), so the browser installs it and the
+    // app offers to reload.
+    {
+      name: 'service-worker-build-id',
+      apply: 'build',
+      writeBundle(options) {
+        const file = resolve(options.dir ?? 'dist', 'sw.js')
+        writeFileSync(file, readFileSync(file, 'utf8').replace('__BUILD_ID__', Date.now().toString(36)))
+      },
+    },
     tailwindcss(),
     // The hands-free voice detector (Silero VAD) loads its model, worklet and ONNX runtime from /vad/,
     // served by the app itself rather than a CDN.

@@ -100,6 +100,21 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
   last screens visited and quick actions. A "new …" action opens the screen with
   `{ state: { create } }`; the screen opens its form with `useCreateFromLink` (`lib/useCreateFromLink.ts`).
 
+## Installed app (PWA)
+
+The web client installs as an app (iPhone: Share → Add to Home Screen; Android: Install), over the
+HTTPS Tailscale address.
+
+- `public/manifest.webmanifest` and the meta tags in `index.html` make it a standalone app. The
+  `theme-color` follows the theme: `providers.tsx` sets it to `colorBgContainer`.
+- `public/sw.js` is the app shell's service worker, registered in production by `app/UpdatePrompt.tsx`:
+  the page is network first, the hashed `/assets/` are cached on first use, and `/api` never goes
+  through it. The build writes its id into the worker, so every release installs a new one; the app
+  then offers to reload, and looks for a release again when it comes back to the foreground.
+- A screen opened after a release asks for an old file that is gone; `main.tsx` reloads on
+  `vite:preloadError`, at most once a minute.
+- There is no offline data: without the network, screens show their usual errors.
+
 ## Language
 
 - Every string the user sees is a key in **both** `en.json` and `pt-BR.json`, under the module's

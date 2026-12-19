@@ -10,7 +10,8 @@ public sealed record UpsertPreferencesInput(
     string TimeZone,
     string WeekStartsOn,
     string Palette,
-    string? AccentColor);
+    string? AccentColor,
+    IReadOnlyList<string>? MobileShortcuts);
 
 public sealed class UpsertPreferencesCommand(UpsertPreferencesInput input)
     : CommandBase<UpsertPreferencesInput, UserPreferencesDto>(input);

@@ -55,6 +55,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>(getStoredLanguage)
   const [timeZone, setTimeZoneState] = useState<string>(browserTimeZone)
   const [weekStartsOn, setWeekStartsOnState] = useState<WeekStartsOn>('sunday')
+  const [mobileShortcuts, setMobileShortcutsState] = useState<string[] | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Mirrors the latest values so the debounced persist always sends a complete,
@@ -66,6 +67,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     weekStartsOn,
     palette,
     accentColor,
+    mobileShortcuts,
   })
 
   const rememberAppearance = useCallback(() => {
@@ -108,6 +110,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         if (prefs.accentColor !== undefined) {
           setAccentColorState(prefs.accentColor)
           latest.current.accentColor = prefs.accentColor
+        }
+        if (prefs.mobileShortcuts !== undefined) {
+          setMobileShortcutsState(prefs.mobileShortcuts)
+          latest.current.mobileShortcuts = prefs.mobileShortcuts
         }
         rememberAppearance()
       })
@@ -196,6 +202,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     [persist],
   )
 
+  const setMobileShortcuts = useCallback(
+    (next: string[] | null) => {
+      setMobileShortcutsState(next)
+      latest.current.mobileShortcuts = next
+      persist()
+    },
+    [persist],
+  )
+
   const isDark = theme === 'dark' || (theme === 'system' && prefersDark())
 
   return (
@@ -214,6 +229,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         setPalette,
         accentColor,
         setAccentColor,
+        mobileShortcuts,
+        setMobileShortcuts,
       }}
     >
       {children}

@@ -40,7 +40,7 @@ public sealed class PreferencesController(
         var userId = userContextAccessor.Context.User!.Id;
         var command = new UpsertPreferencesCommand(new UpsertPreferencesInput(
             userId, request.Theme, request.Language,
-            request.TimeZone, request.WeekStartsOn, request.Palette, request.AccentColor));
+            request.TimeZone, request.WeekStartsOn, request.Palette, request.AccentColor, request.MobileShortcuts));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
