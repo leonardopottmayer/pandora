@@ -592,4 +592,16 @@
   <data name="Career.AchievementNeedsSource" xml:space="preserve">
     <value>Escolha registros, um projeto ou escreva notas para a IA partir delas.</value>
   </data>
+  <data name="Career.RuleProfileNotFound" xml:space="preserve">
+    <value>O perfil de regras não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidRuleProfile" xml:space="preserve">
+    <value>Dê um nome ao perfil (até 100 caracteres), um idioma e formato conhecidos, páginas de 1 a 10 e um mínimo de itens que não passe do máximo (0 a 20).</value>
+  </data>
+  <data name="Career.DocumentNotFound" xml:space="preserve">
+    <value>O documento não foi encontrado.</value>
+  </data>
+  <data name="Career.InvalidDocument" xml:space="preserve">
+    <value>Dê ao documento um título (até 200 caracteres), um tipo, modelo e idioma conhecidos, e conteúdo no formato de documento.</value>
+  </data>
 </root>

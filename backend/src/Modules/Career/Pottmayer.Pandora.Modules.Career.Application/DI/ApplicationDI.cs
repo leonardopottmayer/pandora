@@ -32,6 +32,8 @@ public static class ApplicationDI
                 .Resource(CareerPermissions.Technologies.Resource).Crud()
                 .Resource(CareerPermissions.Log.Resource).Crud()
                 .Resource(CareerPermissions.Achievements.Resource).Crud()
+                .Resource(CareerPermissions.Rules.Resource).Crud()
+                .Resource(CareerPermissions.Documents.Resource).Crud()
                 .Resource(CareerPermissions.Credentials.Resource).Crud()
                 .Resource(CareerPermissions.Imports.Resource).Read().Create()
                 .Resource(CareerPermissions.Inbox.Resource).Read().Update());

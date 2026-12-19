@@ -92,6 +92,28 @@ public static class CareerPermissions
         public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
     }
 
+    /// <summary>Named writing rules documents follow.</summary>
+    public static class Rules
+    {
+        public const string Resource = "rules";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
+    /// <summary>Saved outputs (resumes, LinkedIn, GitHub) and checking them against rules.</summary>
+    public static class Documents
+    {
+        public const string Resource = "documents";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+    }
+
     public static class Credentials
     {
         public const string Resource = "credentials";

@@ -1,0 +1,67 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { Route, Routes } from 'react-router-dom'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import i18n from '@/i18n'
+import { server } from '@/test/msw/server'
+import { TEST_API_BASE } from '@/test/constants'
+import { renderWithProviders } from '@/test/utils'
+import { CareerDocumentEditorPage } from './CareerDocumentEditorPage'
+
+const BASE = `${TEST_API_BASE}/api/v1.0/career`
+const ok = (data: unknown) => HttpResponse.json({ success: true, data })
+
+beforeAll(async () => {
+  await i18n.changeLanguage('en')
+})
+
+describe('CareerDocumentEditorPage', () => {
+  it('assembles a new resume, checks it against the chosen profile and saves the edited content', async () => {
+    let checked: { rules: { name: string } } | null = null
+    let saved: Record<string, unknown> | null = null
+    server.use(
+      http.get(`${BASE}/documents`, () => ok([])),
+      http.get(`${BASE}/rule-profiles`, () => ok([{
+        id: 'r1', name: 'Backend EN', language: 'en', maxPages: 2, minAchievementsPerPosition: 1, maxAchievementsPerPosition: 3,
+        achievementFormat: 'any', requireMetric: true, highlightTechnologyIds: [], instructions: null,
+      }])),
+      http.get(`${BASE}/profile`, () => ok({ fullName: 'Ana Lima', headline: 'Backend', email: 'ana@example.com', phone: null, location: null, links: [], updatedAt: null })),
+      http.get(`${BASE}/positions`, () => ok([{ id: 'p1', companyId: 'c1', title: 'Engineer', employmentType: 'clt', workMode: null, startDate: '2022-01-01', endDate: null, summary: null, notesPageId: null, technologyIds: [] }])),
+      http.get(`${BASE}/companies`, () => ok([{ id: 'c1', name: 'Acme', website: null, location: null, notesPageId: null }])),
+      http.get(`${BASE}/achievements`, () => ok([{ id: 'a1', positionId: 'p1', projectId: null, title: 'Queue', format: 'xyz', situation: null, task: null, action: null, result: null, metric: null, text: 'Moved billing to a queue', language: 'en', technologyIds: [], logEntryIds: [], createdAt: '2026-01-01T00:00:00Z' }])),
+      http.get(`${BASE}/technologies`, () => ok([])),
+      http.get(`${BASE}/credentials`, () => ok([])),
+      http.post(`${BASE}/documents/check`, async ({ request }) => {
+        checked = (await request.json()) as typeof checked
+        return ok([{ rule: 'require-metric', subject: 'Moved billing to a queue', count: null }])
+      }),
+      http.post(`${BASE}/documents`, async ({ request }) => {
+        saved = (await request.json()) as Record<string, unknown>
+        return ok({ id: 'd1', ...saved, rules: null, origin: 'manual', copiedFromId: null, createdAt: '2026-12-19T00:00:00Z', updatedAt: null })
+      }),
+    )
+    renderWithProviders(
+      <Routes><Route path="/carreira/documentos/:id" element={<CareerDocumentEditorPage />} /></Routes>,
+      { route: '/carreira/documentos/novo' },
+    )
+
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Ana Lima')
+    const bullet = screen.getByLabelText('Bullet')
+    expect(bullet).toHaveValue('Moved billing to a queue')
+    expect(checked).toBeNull()
+
+    await userEvent.click(screen.getByLabelText('Rule profile'))
+    await userEvent.click(await screen.findByTitle('Backend EN'))
+    expect(await screen.findByText('No number: "Moved billing to a queue".', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(checked!.rules.name).toBe('Backend EN')
+
+    await userEvent.clear(bullet)
+    await userEvent.type(bullet, 'Cut billing time by 40%')
+    await userEvent.click(screen.getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(saved).not.toBeNull())
+    expect(saved).toMatchObject({ kind: 'resume', title: 'Resume', templateKey: 'classic', language: 'en', ruleProfileId: 'r1' })
+    const experience = (saved!.content as { sections: { items?: { bullets: { achievementId: string; text: string }[] }[] }[] }).sections[0]
+    expect(experience.items![0].bullets).toEqual([{ achievementId: 'a1', text: 'Cut billing time by 40%' }])
+  })
+})

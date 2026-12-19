@@ -49,3 +49,14 @@ public sealed record AchievementRequest(
 
 public sealed record WriteAchievementRequest(
     string Format, string Language, IReadOnlyList<Guid>? LogEntryIds, Guid? ProjectId, Guid? PositionId, string? Notes);
+
+public sealed record RuleProfileRequest(
+    string Name, string Language, int? MaxPages, int? MinAchievementsPerPosition, int? MaxAchievementsPerPosition, string AchievementFormat,
+    bool RequireMetric, IReadOnlyList<Guid>? HighlightTechnologyIds, string? Instructions);
+
+/// <summary><c>Content</c> is the §5.1 document JSON. <c>Kind</c> and <c>CopiedFromId</c> only count on create.</summary>
+public sealed record DocumentRequest(
+    string Kind, string Title, string? Note, string? Target, string? TemplateKey, string Language, Guid? RuleProfileId,
+    System.Text.Json.JsonElement Content, Guid? CopiedFromId);
+
+public sealed record CheckDocumentRequest(System.Text.Json.JsonElement Content, Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet Rules);

@@ -283,7 +283,8 @@ generation instruction, not checked. Results are **warnings**; nothing blocks sa
 REST under `/api/v1/career`: CRUD for profile, companies, positions, salaries, projects, technologies,
 log entries, achievements, credentials, rule profiles and documents; `imports` (create, get, list);
 `drafts` (list, approve, approve-all by import, reject, merge, update); `achievements/write`,
-`documents/generate`, `documents/{id}/refine`, `documents/{id}/check`.
+`documents/generate`, `documents/{id}/refine`, `documents/check` (C4 checks any content against given rules,
+saved or not; the MCP tool checks a saved document).
 
 MCP: one tool per command and list query, as the other modules, plus `pandora_guide("career")`
 explaining the layers, the inbox and that salaries are private. Salary tools exist but are marked

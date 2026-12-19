@@ -114,3 +114,33 @@ public static class AchievementLanguages
 {
     public static readonly IReadOnlySet<string> All = new HashSet<string> { "pt-BR", "en" };
 }
+
+/// <summary>The format a rule profile asks bullets to come from (car014.achievement_format).</summary>
+public static class RuleAchievementFormats
+{
+    public const string Any = "any";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { AchievementFormats.Star, AchievementFormats.Xyz, Any };
+}
+
+/// <summary>What a document is (car015.kind). C4 builds resumes; LinkedIn and GitHub come in C6.</summary>
+public static class DocumentKinds
+{
+    public const string Resume = "resume";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Resume, "linkedin", "github" };
+}
+
+/// <summary>The resume templates the frontend renders (car015.template_key).</summary>
+public static class DocumentTemplates
+{
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { "classic", "compact", "two-column" };
+}
+
+/// <summary>Who wrote a document's content (car015.origin).</summary>
+public static class DocumentOrigins
+{
+    public const string Manual = "manual";
+
+    public static readonly IReadOnlySet<string> All = new HashSet<string> { Manual, "ai" };
+}

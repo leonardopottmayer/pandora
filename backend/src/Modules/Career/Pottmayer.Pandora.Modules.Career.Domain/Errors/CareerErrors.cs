@@ -105,4 +105,16 @@ public static class CareerErrors
 
     public static Error AchievementNeedsSource =>
         Error.Validation("Career.AchievementNeedsSource", "Pick log entries, a project or write some notes for the AI to start from.");
+
+    public static Error RuleProfileNotFound =>
+        Error.NotFound("Career.RuleProfileNotFound", "The rule profile was not found.");
+
+    public static Error InvalidRuleProfile =>
+        Error.Validation("Career.InvalidRuleProfile", "Give the profile a name (up to 100 characters), a known language and format, pages from 1 to 10, and a minimum of bullets not above the maximum (0 to 20).");
+
+    public static Error DocumentNotFound =>
+        Error.NotFound("Career.DocumentNotFound", "The document was not found.");
+
+    public static Error InvalidDocument =>
+        Error.Validation("Career.InvalidDocument", "Give the document a title (up to 200 characters), a known kind, template and language, and content in the document format.");
 }

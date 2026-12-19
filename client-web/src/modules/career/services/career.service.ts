@@ -4,7 +4,8 @@ import {
   NUMBER_FIELDS, type CompanyDto, type CompanyRequest, type CredentialDto, type CredentialRequest, type LogEntryDto, type LogEntryFilter,
   type LogEntryRequest, type PositionDto, type PositionRequest, type ProfileDto, type ProfileRequest, type ProjectDto, type ProjectRequest,
   type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto, type DraftDto, type ImportDto, type AchievementDto, type AchievementRequest,
-  type AchievementProposalDto, type WriteAchievementRequest,
+  type AchievementProposalDto, type WriteAchievementRequest, type RuleProfileDto, type RuleProfileRequest, type DocumentDto,
+  type DocumentRequest, type DocumentContent, type DocumentWarning, type RuleSet,
 } from '../models'
 
 const BASE = '/api/v1.0/career'
@@ -37,6 +38,13 @@ export const technologies = crud<TechnologyDto, { name: string; category: Techno
 export const logEntries = crud<LogEntryDto, LogEntryRequest & { occurredOn: string }, LogEntryRequest>('log-entries')
 export const credentials = crud<CredentialDto, CredentialRequest>('credentials')
 export const achievements = crud<AchievementDto, AchievementRequest>('achievements')
+export const ruleProfiles = crud<RuleProfileDto, RuleProfileRequest>('rule-profiles')
+export const documents = crud<DocumentDto, DocumentRequest>('documents')
+
+/** The rule checks Pandora runs on content; the page count is checked here, after rendering. */
+export async function checkDocument(content: DocumentContent, rules: RuleSet): Promise<DocumentWarning[]> {
+  return (await apiClient.post<DocumentWarning[]>(`${BASE}/documents/check`, { content, rules })).data
+}
 
 /** "Write with AI": a proposal from log entries, a project and notes; nothing is saved. */
 export async function writeAchievement(body: WriteAchievementRequest): Promise<AchievementProposalDto> {

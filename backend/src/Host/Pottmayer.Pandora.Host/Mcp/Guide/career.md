@@ -26,6 +26,17 @@ To help the user write one, call `career_write_achievement` with the log entries
 notes): it returns a proposal and questions about what is missing. Show both, ask the questions, and save
 with `career_create_achievement` only when the user agrees. Never invent a number the user did not give.
 
+## Rule profiles and documents
+
+A rule profile is a set of writing rules (language, max pages, bullets per position, the format bullets come
+from, a number in every bullet, technologies to show, free instructions). A document (a resume) keeps a copy
+of the rules it was saved with, its template (`classic`, `compact`, `two-column`) and its content: a header,
+a summary and sections (`experience` items with bullets, `skills` groups, `education` items, `text`). Bullets
+are copies of achievement texts and keep the `achievementId` they came from.
+
+`career_check_document` lists the rules a saved document breaks; they are warnings, never a block. Follow the
+profile's instructions when writing with it, and never invent a number the user did not give.
+
 ## Before creating
 
 Check the list tools first (`career_list_companies`, `career_list_positions`, `career_list_projects`): the

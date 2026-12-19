@@ -284,3 +284,91 @@ export interface AchievementProposalDto {
   text: string
   missing: string[]
 }
+
+// Rule profiles and documents (C4).
+
+export const RULE_FORMATS = ['any', 'star', 'xyz'] as const
+export type RuleFormat = (typeof RULE_FORMATS)[number]
+export const RESUME_TEMPLATES = ['classic', 'compact', 'two-column'] as const
+export type ResumeTemplate = (typeof RESUME_TEMPLATES)[number]
+
+/** Named writing rules; a document keeps a copy (`RuleSet`) of the ones it was saved with. */
+export interface RuleProfileDto {
+  id: string
+  name: string
+  language: AchievementLanguage
+  maxPages: number | null
+  minAchievementsPerPosition: number | null
+  maxAchievementsPerPosition: number | null
+  achievementFormat: RuleFormat
+  requireMetric: boolean
+  highlightTechnologyIds: string[]
+  instructions: string | null
+}
+
+export type RuleProfileRequest = Omit<RuleProfileDto, 'id'>
+export type RuleSet = Omit<RuleProfileDto, 'id'>
+
+export interface DocumentBullet {
+  /** Null when the user typed the line. */
+  achievementId?: string | null
+  text: string
+}
+
+export interface DocumentItem {
+  positionId?: string | null
+  credentialId?: string | null
+  title?: string | null
+  company?: string | null
+  institution?: string | null
+  period?: string | null
+  bullets?: DocumentBullet[]
+}
+
+export type DocumentSectionKind = 'experience' | 'skills' | 'education' | 'text'
+
+export interface DocumentSection {
+  kind: DocumentSectionKind
+  title?: string | null
+  body?: string | null
+  items?: DocumentItem[]
+  groups?: { label: string; items: string[] }[]
+}
+
+/** The structured document the templates render (spec §5.1). Texts are copies of where they came from. */
+export interface DocumentContent {
+  header?: { fullName?: string | null; headline?: string | null; contacts?: { label: string; value: string }[] } | null
+  summary?: string | null
+  sections: DocumentSection[]
+}
+
+export interface DocumentDto {
+  id: string
+  kind: 'resume' | 'linkedin' | 'github'
+  title: string
+  note: string | null
+  /** The job title or posting it targets. */
+  target: string | null
+  templateKey: ResumeTemplate | null
+  language: AchievementLanguage
+  rules: RuleSet | null
+  ruleProfileId: string | null
+  content: DocumentContent
+  origin: 'manual' | 'ai'
+  copiedFromId: string | null
+  createdAt: string
+  updatedAt: string | null
+}
+
+export type DocumentRequest = Pick<DocumentDto, 'kind' | 'title' | 'note' | 'target' | 'templateKey' | 'language' | 'ruleProfileId' | 'content'> & {
+  copiedFromId?: string | null
+}
+
+export type DocumentWarningRule = 'achievements-per-position' | 'require-metric' | 'achievement-format' | 'highlight-technology' | 'max-pages'
+
+/** A broken rule: what it is about (an item, a bullet, a technology) and a count when it has one. Warnings never block. */
+export interface DocumentWarning {
+  rule: DocumentWarningRule
+  subject: string
+  count: number | null
+}

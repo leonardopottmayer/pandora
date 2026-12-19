@@ -18,5 +18,6 @@ public static class PresentationDI
         builder.WithTools<CareerEmploymentTools>(TarsMcpJson.SerializerOptions)
                .WithTools<CareerWorkTools>(TarsMcpJson.SerializerOptions)
                .WithTools<CareerInboxTools>(TarsMcpJson.SerializerOptions)
-               .WithTools<CareerAchievementTools>(TarsMcpJson.SerializerOptions);
+               .WithTools<CareerAchievementTools>(TarsMcpJson.SerializerOptions)
+               .WithTools<CareerDocumentTools>(TarsMcpJson.SerializerOptions);
 }

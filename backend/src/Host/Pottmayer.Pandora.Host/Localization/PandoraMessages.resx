@@ -592,4 +592,16 @@
   <data name="Career.AchievementNeedsSource" xml:space="preserve">
     <value>Pick log entries, a project or write some notes for the AI to start from.</value>
   </data>
+  <data name="Career.RuleProfileNotFound" xml:space="preserve">
+    <value>The rule profile was not found.</value>
+  </data>
+  <data name="Career.InvalidRuleProfile" xml:space="preserve">
+    <value>Give the profile a name (up to 100 characters), a known language and format, pages from 1 to 10, and a minimum of bullets not above the maximum (0 to 20).</value>
+  </data>
+  <data name="Career.DocumentNotFound" xml:space="preserve">
+    <value>The document was not found.</value>
+  </data>
+  <data name="Career.InvalidDocument" xml:space="preserve">
+    <value>Give the document a title (up to 200 characters), a known kind, template and language, and content in the document format.</value>
+  </data>
 </root>

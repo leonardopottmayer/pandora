@@ -150,6 +150,8 @@ export const navigationModules: NavModule[] = [
       { key: 'career-log', section: 'nav.sectionDaily', labelKey: 'nav.careerLog', path: '/carreira/registro', icon: <EditOutlined />, permission: 'career.log.read' },
       { key: 'career-inbox', section: 'nav.sectionDaily', labelKey: 'nav.careerInbox', path: '/carreira/caixa', icon: <InboxOutlined />, permission: 'career.inbox.read' },
       { key: 'career-achievements', section: 'nav.sectionDaily', labelKey: 'nav.careerAchievements', path: '/carreira/conquistas', icon: <StarOutlined />, permission: 'career.achievements.read' },
+      { key: 'career-documents', section: 'nav.sectionDaily', labelKey: 'nav.careerDocuments', path: '/carreira/documentos', icon: <FileTextOutlined />, permission: 'career.documents.read' },
+      { key: 'career-rules', section: 'nav.sectionDaily', labelKey: 'nav.careerRules', path: '/carreira/regras', icon: <ControlOutlined />, permission: 'career.rules.read' },
       { key: 'career-companies', section: 'nav.sectionRecords', labelKey: 'nav.careerCompanies', path: '/carreira/empresas', icon: <BankOutlined />, permission: 'career.companies.read' },
       { key: 'career-projects', section: 'nav.sectionRecords', labelKey: 'nav.careerProjects', path: '/carreira/projetos', icon: <ProjectOutlined />, permission: 'career.projects.read' },
       { key: 'career-technologies', section: 'nav.sectionRecords', labelKey: 'nav.careerTechnologies', path: '/carreira/tecnologias', icon: <CodeOutlined />, permission: 'career.technologies.read' },

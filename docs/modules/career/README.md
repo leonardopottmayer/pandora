@@ -3,11 +3,12 @@
 > The user's working life as facts, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: C1, C2 and C3 built.** C1: profile, companies, positions, salaries, projects, technologies with
+> **Status: C1 to C4 built.** C1: profile, companies, positions, salaries, projects, technologies with
 > their time, the daily log, credentials, Notes page links, privacy mode for salaries, MCP. C2: the inbox of
 > drafts, the import of a resume or profile (file or text, app or MCP) read by AI, and the Assistant's log
 > drafts. C3: achievements (STAR, XYZ or free) from log entries, with "Write with AI" and a writing guide.
-> C4–C6 (resumes, AI generation, LinkedIn and GitHub) are planned — see the
+> C4: rule profiles, saved resumes with three templates, rule checks and PDF by print.
+> C5–C6 (AI generation, LinkedIn and GitHub) are planned — see the
 > [project](../../projects/2026-12-18-career-module/README.md) and its [spec](../../projects/2026-12-18-career-module/spec.md).
 
 Three layers: **facts** (what happened) → achievements → outputs (resumes, LinkedIn, GitHub). C1 builds
@@ -20,18 +21,19 @@ The **profile** is the resume header.
 ## Quick facts
 
 - **Backend:** `Pottmayer.Pandora.Modules.Career.*` (Abstractions, Domain, Application, Persistence,
-  Presentation, Infrastructure), schema `career`, tables `car001`–`car013`. No
+  Presentation, Infrastructure), schema `career`, tables `car001`–`car015`. No
   outbox and no events; Infrastructure holds `CareerImportBackgroundService`, which reads the queued
   imports.
 - **Frontend:** `client-web/src/modules/career` — Overview (`/carreira`), Inbox (`/carreira/caixa`, with
   the Import button; `?import={id}` shows every draft of one import), Achievements (`/carreira/conquistas`;
-  `?fromLog={id}` opens a new one from that log entry), Log (`/carreira/registro`),
+  `?fromLog={id}` opens a new one from that log entry), Documents (`/carreira/documentos`; the editor at
+  `/carreira/documentos/{id}`, `novo` for a new resume), Rules (`/carreira/regras`), Log (`/carreira/registro`),
   Companies and positions (`/carreira/empresas`, a position opens in a drawer with its salaries and
   projects), Projects (`/carreira/projetos`), Technologies (`/carreira/tecnologias`), Education and
   certifications (`/carreira/formacao`) and Profile (`/carreira/perfil`).
 - **Permissions:** `career.profile.read|update` and CRUD on `career.companies`, `career.positions`,
-  `career.salaries`, `career.projects`, `career.technologies`, `career.log`, `career.achievements` and
-  `career.credentials`, plus
+  `career.salaries`, `career.projects`, `career.technologies`, `career.log`, `career.achievements`,
+  `career.rules`, `career.documents` and `career.credentials`, plus
   `career.imports.read|create` and `career.inbox.read|update`, under the `career` feature flag. Members get `career.*`. Salaries are a resource of their own, so a key
   can be denied them and keep the rest.
 - **Notes boundary:** `INotePageLookup` in `Notes.Abstractions` (`GetTitlesAsync`: the titles of the
@@ -59,11 +61,11 @@ The **profile** is the resume header.
 | `car008_log_entry` | Date, kind (`decision`, `delivery`, `learning`, `problem`, `note`), text (up to 4,000), position and project (both optional; set to null when they are deleted) |
 | `car009_achievement` | Position and project (both optional; set to null when they are deleted), title (up to 200), format (`star`, `xyz`, `free`), situation, task, action, result (up to 2,000 each), metric (up to 200), the finished text (up to 2,000), language (`pt-BR`, `en`) |
 | `car010_achievement_source` | The log entries an achievement was written from (deleted with either side) |
+| `car014_rule_profile` | Name, language, max pages, min and max bullets per position, the format bullets come from (`star`, `xyz`, `any`), every bullet with a number, technologies to show (jsonb ids), instructions |
+| `car015_document` | Kind (`resume`, `linkedin`, `github`), title, note, target (job or posting), template, language, rules (jsonb copy of the profile), rule profile and copied-from document (both set to null when deleted), content (jsonb, spec §5.1), origin (`manual`, `ai`) |
 | `car011_credential` | Kind (`education`, `certification`, `course`, `language`, `award`), title, institution, level, start, end, link, details |
 | `car012_import` | Source (`file` with a library file, or `text` up to 100,000 chars, a CHECK), origin (`app`, `mcp`), status (`queued`, `reading`, `read`, `failed`), error, started at |
 | `car013_draft` | Kind (`company`, `position`, `project`, `credential`, `log-entry`), payload (jsonb, the fields of the record to create), ref (its key inside the import), import (deleted with it) or none for the Assistant, suggested match, status (`pending`, `approved`, `rejected`, `merged`), the record it became |
-
-Numbers `car014`+ are kept for the later steps (rule profiles, documents).
 
 ## Rules
 
@@ -96,6 +98,22 @@ Numbers `car014`+ are kept for the later steps (rule profiles, documents).
   user's notes (never a salary) and gets back the fields, the finished text and questions about what is
   missing ("which number shows the result?"). It saves nothing: the form shows the proposal and the user
   saves. It needs log entries, a project or notes. The writing guide beside the form is static text.
+- **Rule profiles:** name (up to 100), language, max pages (1–10), min and max bullets per position
+  (0–20, min not above max), the format bullets come from (`star`, `xyz`, `any`), "every bullet with a
+  number", technologies to show, free instructions (up to 4,000). A document keeps a **copy** of its
+  profile's rules: editing or deleting the profile never changes it; picking another profile copies that
+  one; a copy of a document keeps its original's copy.
+- **Checks** (`POST documents/check`, pure function in the domain): each experience item between min and
+  max bullets; each bullet with a digit, `%` or a currency (`R$`, `US$`, `$`, `€`, `£`); each bullet that
+  came from an achievement in the profile's format (typed bullets are skipped); each highlighted
+  technology in the skills or a bullet. The page count is checked in the browser from the rendered A4
+  sheet. They are warnings: nothing blocks saving or exporting.
+- **Documents:** a resume needs a title (up to 200), a template (`classic`, `compact`, `two-column`), a
+  language and content in the §5.1 shape (up to 200,000 chars of JSON). Texts are copies: editing a
+  bullet never changes its achievement. "New resume" assembles, in the browser, the profile header, the
+  positions newest first with their best achievements (the profile's format first, then with a number,
+  then newest; up to the profile's max, 4 without one), the used technologies grouped by category and
+  the credentials. "Export PDF" is the browser's print of the sheet alone.
 - **Import:** creating one only queues it (file: PDF or image). Every 5 s the job takes the oldest queued
   import, marks it reading, asks the AI for JSON (companies, positions with `companyRef`, projects with
   `positionRef`, credentials; technologies as names; no salaries or achievements), and writes one draft
@@ -133,6 +151,8 @@ All under `/api/v1/career`, with the envelope and errors of the rest of the API:
 | `log-entries` | `GET ?from=&to=&projectId=&kind=`, `POST` (`occurredOn` optional), `PUT {id}`, `DELETE {id}` |
 | `credentials` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
 | `achievements` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` — each with `technologyIds` and `logEntryIds`; `POST write` (`{format, language, logEntryIds, projectId, positionId, notes}`) returns a proposal |
+| `rule-profiles` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
+| `documents` | `GET` (with content), `POST` (`kind`, `title`, `note`, `target`, `templateKey`, `language`, `ruleProfileId`, `content`, `copiedFromId`), `PUT {id}`, `DELETE {id}`; `POST check` (`{content, rules}`) returns the warnings |
 | `imports` | `GET` (the last 30), `POST text` (`{text}`), `POST file` (multipart), `POST library-file` (`{libraryFileId}`) |
 | `drafts` | `GET ?importId=` (pending ones, or every draft of an import), `PUT {id}` (the payload), `POST {id}/approve`, `POST {id}/merge` (`{targetId}`, default the match), `POST {id}/reject`, `POST approve-import/{importId}` |
 
@@ -149,7 +169,8 @@ for each, plus `career_get_profile` / `career_update_profile` — and `CareerInb
 `career_update_draft`, `career_approve_draft`, `career_approve_import`, `career_merge_draft`,
 `career_reject_draft` and `career_create_log_draft` — and `CareerAchievementTools`: `career_list_achievements`,
 `career_create_achievement`, `career_update_achievement`, `career_delete_achievement` and
-`career_write_achievement` (a proposal, saves nothing). The salary tools say in their description
+`career_write_achievement` (a proposal, saves nothing) — and `CareerDocumentTools`: list, create, update and
+delete for rule profiles and documents, plus `career_check_document` (a saved document against its rules). The salary tools say in their description
 that the amounts are private. `pandora_guide("career")` explains the model, technology time, Notes
 links and why salaries stay private.
 
@@ -158,7 +179,8 @@ links and why salaries stay private.
 - Unit (`Pottmayer.Pandora.Modules.Career.Tests`): technology time (overlaps, gaps, open ends, the
   future, projects without dates) and the rules each record checks;
   matching keys and periods, reading the AI answer (fence, partial dates, unknown values) and payload
-  checks; achievement rules and reading the "Write with AI" answer.
+  checks; achievement rules and reading the "Write with AI" answer; rule profiles, document content and
+  the rule checks.
 - Integration (`Modules/Career/CareerTests.cs`): profile replace, technology time through the API, the
   delete guards and cascades, log entry position and filters, Notes link checks and dangling links, owner
   scoping. `Modules/Career/CareerInboxTests.cs` (fake AI): a text import to drafts with matches and the
@@ -166,7 +188,9 @@ links and why salaries stay private.
   parent, a failed read, a file import into the library, the Assistant's log draft.
   `Modules/Career/CareerAchievementTests.cs`: sources and technologies without time, owner scoping, what
   survives a delete, "Write with AI" (fake model) with no salary in the prompt and nothing saved.
-  `McpCoverageTests` and `ApiDocsTests` cover the module.
+  `Modules/Career/CareerDocumentTests.cs`: the rules copy kept through profile edits, deletes and copies,
+  the check endpoint, bad content, owner scoping. `McpCoverageTests` and `ApiDocsTests` cover the module.
 - Frontend: the career lib (union of months, recency, salary changes), the position drawer (change in
   percent, privacy mode), the log's quick form, the inbox (groups, merge suggestion, approve all) and the
-  achievement form ("Write with AI" fills it, only Save saves).
+  achievement form ("Write with AI" fills it, only Save saves), the resume assembly and page count, and
+  the editor (assembled, checked against the chosen profile, saved).
