@@ -12,13 +12,13 @@
     <ProjectReference Include="../../Files/Pottmayer.Pandora.Modules.Files.Abstractions/Pottmayer.Pandora.Modules.Files.Abstractions.csproj" />
     <ProjectReference Include="../Pottmayer.Pandora.Modules.Whiteboards.Domain/Pottmayer.Pandora.Modules.Whiteboards.Domain.csproj" />
     <!-- Tars: Core -->
-    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.18.0" />
-    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.19.1" />
     <!-- Tars: Data -->
-    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.19.1" />
     <!-- Tars: Feature flags and authorization -->
-    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.18.0" />
-    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.18.0" />
+    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.19.1" />
   </ItemGroup>
 
   <ItemGroup>
