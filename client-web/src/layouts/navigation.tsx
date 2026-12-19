@@ -42,6 +42,11 @@ import {
   ProjectOutlined,
   BlockOutlined,
   ReadOutlined,
+  SolutionOutlined,
+  EditOutlined,
+  CodeOutlined,
+  TrophyOutlined,
+  IdcardOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 
@@ -132,6 +137,21 @@ export const navigationModules: NavModule[] = [
       { key: 'study-today', labelKey: 'nav.studyToday', path: '/study', icon: <ReadOutlined />, permission: 'study.topics.read' },
       { key: 'study-topics', labelKey: 'nav.studyTopics', path: '/study/topics', icon: <UnorderedListOutlined />, permission: 'study.topics.read' },
       { key: 'study-settings', labelKey: 'nav.studySettings', path: '/study/settings', icon: <SettingOutlined />, permission: 'study.topics.read' },
+    ],
+  },
+  {
+    key: 'career',
+    feature: 'career',
+    labelKey: 'nav.career',
+    icon: <SolutionOutlined />,
+    screens: [
+      { key: 'career-overview', section: 'nav.sectionDaily', labelKey: 'nav.careerOverview', path: '/carreira', icon: <DashboardOutlined />, permission: 'career.positions.read' },
+      { key: 'career-log', section: 'nav.sectionDaily', labelKey: 'nav.careerLog', path: '/carreira/registro', icon: <EditOutlined />, permission: 'career.log.read' },
+      { key: 'career-companies', section: 'nav.sectionRecords', labelKey: 'nav.careerCompanies', path: '/carreira/empresas', icon: <BankOutlined />, permission: 'career.companies.read' },
+      { key: 'career-projects', section: 'nav.sectionRecords', labelKey: 'nav.careerProjects', path: '/carreira/projetos', icon: <ProjectOutlined />, permission: 'career.projects.read' },
+      { key: 'career-technologies', section: 'nav.sectionRecords', labelKey: 'nav.careerTechnologies', path: '/carreira/tecnologias', icon: <CodeOutlined />, permission: 'career.technologies.read' },
+      { key: 'career-credentials', section: 'nav.sectionRecords', labelKey: 'nav.careerCredentials', path: '/carreira/formacao', icon: <TrophyOutlined />, permission: 'career.credentials.read' },
+      { key: 'career-profile', section: 'nav.sectionRecords', labelKey: 'nav.careerProfile', path: '/carreira/perfil', icon: <IdcardOutlined />, permission: 'career.profile.read' },
     ],
   },
   {

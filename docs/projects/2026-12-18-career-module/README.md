@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** planned. Started 2026-12-18.
+> **Status:** C1 built (not yet checked in the browser). Started 2026-12-18. Module docs: [docs/modules/career](../../modules/career/README.md).
 
 ## Goal
 
@@ -25,7 +25,7 @@ reusable writing rules and saved as dated documents.
 
 | Step | What | State |
 |---|---|---|
-| C1 | Facts: profile, companies, positions, salaries, projects, technologies, log, credentials | planned |
+| C1 | Facts: profile, companies, positions, salaries, projects, technologies, log, credentials | built |
 | C2 | Inbox and import (file/text, app/MCP), Assistant log drafts | planned |
 | C3 | Achievements with STAR/XYZ and "Write with AI" | planned |
 | C4 | Rule profiles, resume editor, templates, checks, PDF | planned |

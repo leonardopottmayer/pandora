@@ -1,0 +1,13 @@
+import type { LogEntryFilter } from '../models'
+
+export const careerKeys = {
+  all: ['career'] as const,
+  profile: () => [...careerKeys.all, 'profile'] as const,
+  companies: () => [...careerKeys.all, 'companies'] as const,
+  positions: () => [...careerKeys.all, 'positions'] as const,
+  salaries: () => [...careerKeys.all, 'salaries'] as const,
+  projects: () => [...careerKeys.all, 'projects'] as const,
+  technologies: () => [...careerKeys.all, 'technologies'] as const,
+  logEntries: (filter: LogEntryFilter) => [...careerKeys.all, 'log-entries', filter] as const,
+  credentials: () => [...careerKeys.all, 'credentials'] as const,
+}

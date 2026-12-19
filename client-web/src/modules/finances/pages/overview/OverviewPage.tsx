@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { useNavigate } from 'react-router-dom'
 import { theme } from 'antd'
 import type { Dayjs } from 'dayjs'

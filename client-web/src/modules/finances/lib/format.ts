@@ -1,5 +1,5 @@
 import i18n from '@/i18n'
-import { amountsHidden } from './privacy'
+import { amountsHidden } from '@/components/privacy'
 
 /** Maps the app language to a BCP-47 locale for Intl. */
 function currentLocale(): string {

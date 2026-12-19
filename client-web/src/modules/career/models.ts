@@ -1,0 +1,140 @@
+// Career (docs/modules/career): the facts of a working life.
+
+export const EMPLOYMENT_TYPES = ['clt', 'pj', 'intern', 'freelance', 'other'] as const
+export const WORK_MODES = ['onsite', 'hybrid', 'remote'] as const
+export const SALARY_PERIODS = ['monthly', 'yearly', 'hourly'] as const
+export const TECHNOLOGY_CATEGORIES = ['language', 'framework', 'database', 'cloud', 'tool', 'practice', 'other'] as const
+export const LOG_ENTRY_KINDS = ['decision', 'delivery', 'learning', 'problem', 'note'] as const
+export const CREDENTIAL_KINDS = ['education', 'certification', 'course', 'language', 'award'] as const
+
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number]
+export type WorkMode = (typeof WORK_MODES)[number]
+export type SalaryPeriod = (typeof SALARY_PERIODS)[number]
+export type TechnologyCategory = (typeof TECHNOLOGY_CATEGORIES)[number]
+export type LogEntryKind = (typeof LOG_ENTRY_KINDS)[number]
+export type CredentialKind = (typeof CREDENTIAL_KINDS)[number]
+
+export interface ProfileLink {
+  label: string
+  url: string
+}
+
+export interface ProfileDto {
+  fullName: string | null
+  headline: string | null
+  email: string | null
+  phone: string | null
+  location: string | null
+  links: ProfileLink[]
+  updatedAt: string | null
+}
+
+export type ProfileRequest = Omit<ProfileDto, 'updatedAt'>
+
+export interface CompanyDto {
+  id: string
+  name: string
+  website: string | null
+  location: string | null
+  notesPageId: string | null
+  createdAt: string
+}
+
+export type CompanyRequest = Omit<CompanyDto, 'id' | 'createdAt'>
+
+export interface PositionDto {
+  id: string
+  companyId: string
+  title: string
+  employmentType: EmploymentType
+  workMode: WorkMode | null
+  startDate: string
+  /** Null while it is the current position. */
+  endDate: string | null
+  summary: string | null
+  notesPageId: string | null
+  technologyIds: string[]
+}
+
+export type PositionRequest = Omit<PositionDto, 'id'>
+
+export interface SalaryDto {
+  id: string
+  positionId: string
+  effectiveFrom: string
+  amount: number
+  currency: string
+  period: SalaryPeriod
+  benefits: string | null
+  note: string | null
+}
+
+export type SalaryRequest = Omit<SalaryDto, 'id'>
+
+export interface ProjectDto {
+  id: string
+  /** Null for a personal project. */
+  positionId: string | null
+  name: string
+  context: string | null
+  role: string | null
+  summary: string | null
+  impact: string | null
+  startDate: string | null
+  endDate: string | null
+  url: string | null
+  repositoryUrl: string | null
+  notesPageId: string | null
+  technologyIds: string[]
+}
+
+export type ProjectRequest = Omit<ProjectDto, 'id'>
+
+export interface TechnologyDto {
+  id: string
+  name: string
+  category: TechnologyCategory
+  /** The union of the linked positions' and projects' periods; log entries add no time. */
+  months: number
+  positionIds: string[]
+  projectIds: string[]
+  logEntries: number
+}
+
+export interface LogEntryDto {
+  id: string
+  occurredOn: string
+  kind: LogEntryKind
+  text: string
+  positionId: string | null
+  projectId: string | null
+  technologyIds: string[]
+  createdAt: string
+}
+
+/** `occurredOn` null is the user's today. */
+export type LogEntryRequest = Omit<LogEntryDto, 'id' | 'createdAt' | 'occurredOn'> & { occurredOn: string | null }
+
+export interface LogEntryFilter {
+  from?: string
+  to?: string
+  projectId?: string
+  kind?: LogEntryKind
+}
+
+export interface CredentialDto {
+  id: string
+  kind: CredentialKind
+  title: string
+  institution: string | null
+  level: string | null
+  startDate: string | null
+  endDate: string | null
+  url: string | null
+  details: string | null
+}
+
+export type CredentialRequest = Omit<CredentialDto, 'id'>
+
+/** The decimal fields of this module's responses, written as strings by the backend (`withNumbers`). */
+export const NUMBER_FIELDS: ReadonlySet<string> = new Set(['amount'])
