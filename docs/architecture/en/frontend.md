@@ -53,6 +53,11 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
     return data
   }
   ```
+- **Server push.** `lib/eventStream.ts` reads `GET /api/v1/events` (Server-Sent Events) with `fetch`, so
+  the bearer token goes in a header, never in the URL. `subscribeEvents(listener, onReconnect)` opens the
+  connection with the first listener and closes it with the last; it reconnects with backoff, refreshes an
+  expired token, and calls `onReconnect` after a drop so the listener refetches what it shows. The bell
+  (`modules/channels`) is the listener today; a screen follows a process with `useProcess(key)`.
 - **Errors** reach the user through `toErrorMessage(err, fallback)`: the backend's localized message
   when there is one, the screen's fallback text otherwise.
 - **Fetching everything.** List endpoints cap `take` (Finances: 200; a larger value falls back to the
@@ -94,6 +99,21 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
 - The header search (`layouts/CommandSearch.tsx`, Ctrl/⌘ K) lists every screen the user can open, the
   last screens visited and quick actions. A "new …" action opens the screen with
   `{ state: { create } }`; the screen opens its form with `useCreateFromLink` (`lib/useCreateFromLink.ts`).
+
+## Installed app (PWA)
+
+The web client installs as an app (iPhone: Share → Add to Home Screen; Android: Install), over the
+HTTPS Tailscale address.
+
+- `public/manifest.webmanifest` and the meta tags in `index.html` make it a standalone app. The
+  `theme-color` follows the theme: `providers.tsx` sets it to `colorBgContainer`.
+- `public/sw.js` is the app shell's service worker, registered in production by `app/UpdatePrompt.tsx`:
+  the page is network first, the hashed `/assets/` are cached on first use, and `/api` never goes
+  through it. The build writes its id into the worker, so every release installs a new one; the app
+  then offers to reload, and looks for a release again when it comes back to the foreground.
+- A screen opened after a release asks for an old file that is gone; `main.tsx` reloads on
+  `vite:preloadError`, at most once a minute.
+- There is no offline data: without the network, screens show their usual errors.
 
 ## Language
 

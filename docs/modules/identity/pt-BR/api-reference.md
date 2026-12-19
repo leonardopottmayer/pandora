@@ -46,7 +46,7 @@ mensagens **uniformes** onde a existência da conta não pode vazar. **usuário*
 | Método | Caminho | Auth | Propósito |
 |---|---|---|---|
 | GET | `/preferences` | usuário | Lê as preferências do usuário. |
-| PUT | `/preferences` | usuário | Upsert de tema / idioma / fuso / início da semana / tema de cores / cor de destaque. |
+| PUT | `/preferences` | usuário | Upsert de tema / idioma / fuso / início da semana / tema de cores / cor de destaque / atalhos do celular. |
 
 ## Dispositivos — `/identity/devices`
 

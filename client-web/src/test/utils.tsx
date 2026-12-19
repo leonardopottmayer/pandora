@@ -22,6 +22,8 @@ const testPreferences: PreferencesContextValue = {
   setPalette: () => {},
   accentColor: null,
   setAccentColor: () => {},
+  mobileShortcuts: null,
+  setMobileShortcuts: () => {},
 }
 
 /** Fresh client per test: no retries, no caching across tests. */

@@ -17,6 +17,7 @@ A regra de qual ponto de entrada um produtor usa é simples: **quem é dono dos 
   (um e-mail por aprovador), `AccountApprovedHandler`.
 - **Com botões (`agenda.*`, `assistant.*`).** Quem chama publica **`NotifyUserRequested`** diretamente,
   porque a ação e o payload de cada botão são seu domínio. Tratado por `NotifyUserRequestedHandler`.
+- **Um processo com passos (uma importação).** O módulo dono chama `IProcessNotifier` no processo (§7).
 - **Ad-hoc.** `SendNotificationRequested` é a saída de emergência — um envio endereçado simples, não
   atribuído a um usuário. Tratado por `SendNotificationRequestedHandler`.
 
@@ -40,8 +41,10 @@ guardado e o retry reenvia bytes idênticos.
 
 1. Lê a **preferência** do usuário para a categoria (`chn005`) — a lista ordenada de canais; vazia ⇒
    silenciada (exceto `identity.*`, obrigatória, que pula isto).
-2. Interseca com os canais **utilizáveis** do usuário (`chn001`, verificados **e** habilitados).
-3. Renderiza e enfileira **uma linha por canal sobrevivente**, todas com um `group_id`.
+2. Interseca com os canais **utilizáveis** do usuário (`chn001`, verificados **e** habilitados). `app`
+   é sempre utilizável: não precisa de endereço.
+3. Renderiza e enfileira **uma linha por canal sobrevivente**, todas com um `group_id`. O alvo `app` não
+   entra na fila: grava uma linha em `chn008` (§7). Quiet hours só derrubam os outros canais.
 4. Dedup é por canal via `uq_chn006_correlation_channel (correlation_id, channel)` — a mesma requisição
    chegando a e-mail e Telegram são duas linhas, não uma engolida como duplicata.
 
@@ -91,3 +94,21 @@ canal (`EmailChannelTransport` / `TelegramChannelTransport`) e avança o agregad
   `next_attempt_at`), até `max_attempts` → `Dead`.
 - **Falha permanente de transporte num canal** (ex. o usuário bloqueou o bot) → desabilita o
   `UserChannel` (`disabled_reason`) e publica `UserChannelDisabled`.
+
+## 7. O sino (`app`)
+
+O canal `app` é o sino da barra superior. Não tem fila nem transporte: uma notificação para ele é uma linha
+em `chn008`, gravada na hora, e um push para as abas abertas do usuário.
+
+- **Templates.** Cada chave tem uma variante `app` por locale (`<key>.app.<locale>.txt`): primeira linha o
+  título, o resto o corpo. O catálogo falha a subida quando falta uma.
+- **Notificações simples** chegam pelo `NotifyUserRequested` como qualquer canal (§3).
+- **Processos.** `IProcessNotifier` (em `Channels.Abstractions`) mantém uma linha por processo:
+  `StartAsync` cria ou reinicia como `running`, `StepAsync` atualiza texto e contagem, `FinishAsync` marca
+  `done`/`failed`, deixa como não lida e enfileira o mesmo template para os outros canais da categoria com
+  `link` no payload como URL absoluta (`Pandora:Channels:AppBaseUrl` + o caminho da linha). Os passos ficam
+  no app. A linha do processo aparece no sino mesmo com a categoria desligada para `app`.
+- **O stream.** `GET /api/v1/events` (Server-Sent Events, Tars `Web.Realtime`, backplane e replay store em
+  memória) leva, para o usuário da conexão: `notifications.changed` (`{ notification, unread }`, para uma
+  linha nova e cada mudança de processo), `notifications.read` (`{ ids, unread }`, `ids` nulo = todas) e
+  `notifications.deleted` (`{ id, unread }`). Uma reconexão com `Last-Event-ID` repete os últimos cinco minutos.

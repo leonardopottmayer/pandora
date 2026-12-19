@@ -19,6 +19,7 @@ Migrations live in `migrations/migrations/channels/`.
 | chn005 | `notification_preference` | Delivery policy per category |
 | chn006 | `notification` | The durable outbound queue |
 | chn007 | `user_notification_setting` | Cross-category settings (quiet hours) |
+| chn008 | `app_notification` | The bell: notifications shown inside Pandora, kept as history |
 
 ---
 
@@ -98,7 +99,7 @@ notifications are mandatory.
 |---|---|---|
 | `id` | uuid PK | |
 | `user_id`, `category` | uuid, varchar(100) | e.g. `agenda.reminder`, `finances.statement` |
-| `channels` | text[] NOT NULL DEFAULT '{}' | ordered; empty ⇒ muted |
+| `channels` | text[] NOT NULL DEFAULT '{}' | ordered; empty ⇒ muted. Accepts `app` (the bell) |
 
 Constraint: `uq_chn005_user_category (user_id, category)`.
 
@@ -152,3 +153,29 @@ are mandatory.
 All three `quiet_hours_*` columns are null together when quiet hours are off. Constraint:
 `uq_chn007_user (user_id)`. Suppression is applied in `NotifyUserRequestedHandler` before fan-out;
 `deliver-anyway` keeps the window on record while still sending.
+
+---
+
+## chn008_app_notification
+
+One row per notification shown in the bell. Kept forever as the user's history; the user can delete one.
+A plain notification is written once; a **process** (an import) is one row updated in place, keyed by
+`process_key`, and holds only its latest state, not its steps.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid PK | a plain notification takes the request's correlation id, so a redelivery writes it once |
+| `user_id`, `category` | uuid, varchar(100) | the delivery category (`agenda.reminder`, `career.import`…) |
+| `process_key` | varchar(200) NULL | null for a plain notification |
+| `state` | varchar(20) NULL | `running` \| `done` \| `failed`; null exactly when `process_key` is null (`chk_chn008_state`) |
+| `step`, `steps` | int NULL | progress, when the process has a count |
+| `title`, `body` | varchar(300), text | rendered in the user's language |
+| `link` | varchar(500) NULL | a path inside the app |
+| `read_at` | timestamptz NULL | null = unread; a process that ends is unread again |
+
+Indexes: `ix_chn008_user_created_at (user_id, created_at desc)` for the list, partial
+`ix_chn008_user_unread` on `read_at is null` for the count, unique partial
+`uq_chn008_user_process_key (user_id, process_key)`.
+
+The migration also adds `app` to every `chn005` row that is not muted, so a category already chosen keeps
+reaching the bell.

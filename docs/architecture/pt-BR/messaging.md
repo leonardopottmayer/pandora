@@ -69,6 +69,7 @@ O formato está em todo módulo que tem trabalho para fazer depois:
 | Goals | `goa001_goal` (`reminder_times`, `last_reminded_at`) | `GoalReminderSweepBackgroundService` envia os lembretes de metas que venceram |
 | Communications | `com001_mailbox` e as tabelas de email | `MailboxSyncBackgroundService` sincroniza cada caixa e depois apara o cache de conteúdo |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborta varreduras cujo agente sumiu |
+| Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` lê com IA as importações na fila em rascunhos, marcando como falha as travadas |
 
 (O `TelegramLongPollingService` do Channels também é um hosted service, mas é o transporte de
 entrada, não um job sobre uma tabela.)

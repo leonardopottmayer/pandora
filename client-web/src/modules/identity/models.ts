@@ -29,8 +29,6 @@ export interface CurrentUser {
   name: string
   email: string
   username: string
-  /** Feature flags switched on in the system. */
-  features: string[]
   /** The user's effective permission keys (wildcards already expanded). */
   permissions: string[]
 }
@@ -63,6 +61,8 @@ export interface UserPreferences {
   palette: AppPalette
   /** #rrggbb, or null for the palette's own. */
   accentColor: string | null
+  /** Screen keys of the phone's bottom bar, in order; null for the defaults. */
+  mobileShortcuts: string[] | null
 }
 
 /** A paired device (Pandora Desktop, a headless agent, a phone) — calls the API with its own key. */

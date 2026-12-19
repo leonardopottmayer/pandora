@@ -69,6 +69,7 @@ The shape is in every module that has work to do later:
 | Goals | `goa001_goal` (`reminder_times`, `last_reminded_at`) | `GoalReminderSweepBackgroundService` sends the goal reminders that are due |
 | Communications | `com001_mailbox` and the mail tables | `MailboxSyncBackgroundService` syncs each mailbox, then trims the content cache |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborts scans whose agent went quiet |
+| Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` reads queued imports with AI into drafts, failing the stuck ones |
 
 (Channels' `TelegramLongPollingService` is also a hosted service, but it is the inbound transport, not
 a job over a table.)

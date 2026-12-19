@@ -12,8 +12,27 @@ body,
   height: 100%;
 }
 
+html {
+  /* No double-tap zoom, so a tap answers at once; pinch zoom still works. */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  /* The page stops at its edges instead of bouncing past them. */
+  overscroll-behavior-y: none;
   /* Amounts line up in columns. */
   font-variant-numeric: tabular-nums;
+}
+
+/* iOS zooms into a field whose text is under 16px. On touch screens fields get 16px; unlayered, this
+   wins over antd's layer. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    font-size: 16px;
+  }
 }

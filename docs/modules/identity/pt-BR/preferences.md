@@ -13,6 +13,7 @@ de agendamento que outros módulos leem.
 | `language` | `pt-BR` \| `en` | O cliente web; o locale carregado nas notificações. |
 | `palette` | `default` \| `claude` \| `reddit` | As cores do cliente web, em qualquer modo. Ver `client-web/DESIGN.md`. |
 | `accent_color` | `#rrggbb`, ou nulo para a do próprio tema | O cliente web. |
+| `mobile_shortcuts` | Até 4 chaves de tela distintas do cliente web, em ordem, ou nulo para o padrão | A barra inferior do celular. Uma chave que o cliente não conhece, ou uma tela que o usuário não pode abrir, é pulada. |
 | `time_zone` | IANA (padrão `America/Sao_Paulo`) | O fuso **padrão a nível de usuário**. |
 | `week_starts_on` | `sunday`…`saturday` | Renderização da semana no calendário. |
 
@@ -23,7 +24,9 @@ de agendamento que outros módulos leem.
 - `PUT /identity/preferences` — upsert (`UpsertPreferences`): cria a linha `idt003` na primeira chamada,
   atualiza depois. Exige os cinco campos no corpo da requisição (sem atualização parcial). Valida tema e
   idioma contra os conjuntos suportados, o início da semana contra os nomes de `DayOfWeek`, e o fuso com
-  `TimeZoneInfo.TryFindSystemTimeZoneById`.
+  `TimeZoneInfo.TryFindSystemTimeZoneById`, e os atalhos do celular (no máximo 4, distintos, não vazios,
+  até 64 caracteres cada; `Users.InvalidMobileShortcuts`). Um corpo sem `mobileShortcuts` volta eles para
+  nulo.
 
 Nota: os valores padrão de coluna na migration do `idt003` (`en`, `America/Sao_Paulo`, `sunday`, `-15`)
 só se aplicariam a uma linha inserida sem essas colunas — na prática a aplicação sempre informa todos os

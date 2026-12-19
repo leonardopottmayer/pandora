@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Channels.Application.AppNotifications;
 using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Modules.Channels.Abstractions;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.ConsumeTelegramLink;
@@ -213,7 +214,7 @@ public sealed class ChannelLinkingTests
             .Register<INotificationRepository>(_notifications);
         var factory = new FakeUnitOfWorkFactory(ctx);
         var enqueuer = new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time);
-        var handler = new SendTestNotificationCommandHandler(factory, enqueuer);
+        var handler = new SendTestNotificationCommandHandler(factory, enqueuer, AppWriter(factory));
 
         var result = await handler.Handle(
             new SendTestNotificationCommand(new SendTestNotificationInput(userId, "telegram")),
@@ -239,7 +240,7 @@ public sealed class ChannelLinkingTests
             .Register<INotificationRepository>(_notifications);
         var factory = new FakeUnitOfWorkFactory(ctx);
         var handler = new SendTestNotificationCommandHandler(
-            factory, new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time));
+            factory, new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time), AppWriter(factory));
 
         var result = await handler.Handle(
             new SendTestNotificationCommand(new SendTestNotificationInput(userId, "telegram")),
@@ -254,13 +255,35 @@ public sealed class ChannelLinkingTests
     {
         var factory = Factory();
         var handler = new SendTestNotificationCommandHandler(
-            factory, new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time));
+            factory, new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time), AppWriter(factory));
 
         var result = await handler.Handle(
             new SendTestNotificationCommand(new SendTestNotificationInput(Guid.NewGuid(), "telegram")),
             CancellationToken.None);
 
         Assert.True(result.IsFailure);
+        Assert.Empty(_notifications.Added);
+    }
+
+    private AppNotificationWriter AppWriter(FakeUnitOfWorkFactory factory) =>
+        new(factory, new FakeTemplateRenderer(), new FakeUserPreferencesReader(null),
+            new AppNotificationPush(new FakeRealtimePublisher()), _time);
+
+    [Fact]
+    public async Task Test_send_to_the_app_writes_a_row_in_the_bell_without_a_link()
+    {
+        var app = new FakeAppNotificationRepository();
+        var factory = new FakeUnitOfWorkFactory(new FakeDataContext()
+            .Register<IAppNotificationRepository>(app)
+            .Register<INotificationRepository>(_notifications));
+        var handler = new SendTestNotificationCommandHandler(
+            factory, new NotificationEnqueuer(factory, new FakeTemplateRenderer(), _time), AppWriter(factory));
+
+        var result = await handler.Handle(
+            new SendTestNotificationCommand(new SendTestNotificationInput(Guid.NewGuid(), "app")), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("channels.test", Assert.Single(app.Items).Category);
         Assert.Empty(_notifications.Added);
     }
 }

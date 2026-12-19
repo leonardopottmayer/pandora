@@ -490,4 +490,124 @@
   <data name="Dashboards.InvalidWidget" xml:space="preserve">
     <value>The widget {0} is invalid: {1}.</value>
   </data>
+  <data name="Career.InvalidProfile" xml:space="preserve">
+    <value>The name has up to 120 characters, the headline up to 200, the e-mail up to 200, the phone up to 40 and the location up to 120; each link needs a label and an http(s) address.</value>
+  </data>
+  <data name="Career.CompanyNotFound" xml:space="preserve">
+    <value>The company was not found.</value>
+  </data>
+  <data name="Career.InvalidCompany" xml:space="preserve">
+    <value>The name must have 1 to 120 characters, the location up to 120, and the website must be an http(s) address.</value>
+  </data>
+  <data name="Career.CompanyHasPositions" xml:space="preserve">
+    <value>The company has positions. Delete them first.</value>
+  </data>
+  <data name="Career.PositionNotFound" xml:space="preserve">
+    <value>The position was not found.</value>
+  </data>
+  <data name="Career.InvalidPosition" xml:space="preserve">
+    <value>The title must have 1 to 120 characters, the employment type and work mode must be known values, the end cannot come before the start, and the summary has up to 2,000 characters.</value>
+  </data>
+  <data name="Career.PositionHasProjects" xml:space="preserve">
+    <value>The position has projects. Delete them or move them to another position first.</value>
+  </data>
+  <data name="Career.SalaryNotFound" xml:space="preserve">
+    <value>The salary was not found.</value>
+  </data>
+  <data name="Career.InvalidSalary" xml:space="preserve">
+    <value>The amount cannot be negative, the currency is a three-letter code, the period is monthly, yearly or hourly, and the benefits and note have up to 1,000 characters.</value>
+  </data>
+  <data name="Career.ProjectNotFound" xml:space="preserve">
+    <value>The project was not found.</value>
+  </data>
+  <data name="Career.InvalidProject" xml:space="preserve">
+    <value>The name must have 1 to 120 characters, the role up to 120, the texts up to 2,000, the links must be http(s) addresses, and the end cannot come before the start.</value>
+  </data>
+  <data name="Career.TechnologyNotFound" xml:space="preserve">
+    <value>One of the technologies was not found.</value>
+  </data>
+  <data name="Career.InvalidTechnology" xml:space="preserve">
+    <value>The name must have 1 to 60 characters and the category must be a known one.</value>
+  </data>
+  <data name="Career.TechnologyExists" xml:space="preserve">
+    <value>Another technology already has this name.</value>
+  </data>
+  <data name="Career.LogEntryNotFound" xml:space="preserve">
+    <value>The log entry was not found.</value>
+  </data>
+  <data name="Career.InvalidLogEntry" xml:space="preserve">
+    <value>Write the entry (up to 4,000 characters) and pick a known kind.</value>
+  </data>
+  <data name="Career.ProjectOutsidePosition" xml:space="preserve">
+    <value>The project belongs to another position.</value>
+  </data>
+  <data name="Career.CredentialNotFound" xml:space="preserve">
+    <value>The credential was not found.</value>
+  </data>
+  <data name="Career.InvalidCredential" xml:space="preserve">
+    <value>The title must have 1 to 200 characters, the kind must be a known one, the link an http(s) address, and the end cannot come before the start.</value>
+  </data>
+  <data name="Career.NotesPageNotFound" xml:space="preserve">
+    <value>The Notes page does not exist or cannot be read.</value>
+  </data>
+  <data name="Career.InvalidImport" xml:space="preserve">
+    <value>Send a PDF or an image, or a text of up to 100,000 characters.</value>
+  </data>
+  <data name="Career.ImportNotFound" xml:space="preserve">
+    <value>The import was not found.</value>
+  </data>
+  <data name="Career.ImportFileNotFound" xml:space="preserve">
+    <value>The library file was not found.</value>
+  </data>
+  <data name="Career.ImportUnsupportedFile" xml:space="preserve">
+    <value>Only PDF files and images can be imported.</value>
+  </data>
+  <data name="Career.DraftNotFound" xml:space="preserve">
+    <value>The draft was not found.</value>
+  </data>
+  <data name="Career.DraftNotPending" xml:space="preserve">
+    <value>The draft was already approved, merged or rejected.</value>
+  </data>
+  <data name="Career.InvalidDraft" xml:space="preserve">
+    <value>The draft's fields are not valid for its kind.</value>
+  </data>
+  <data name="Career.DraftParentMissing" xml:space="preserve">
+    <value>The draft's company or position was rejected or is missing. Edit the draft and pick an existing one.</value>
+  </data>
+  <data name="Career.MergeTargetNotFound" xml:space="preserve">
+    <value>Pick an existing record of the same kind to merge into.</value>
+  </data>
+  <data name="Career.DraftCannotMerge" xml:space="preserve">
+    <value>A log entry draft cannot be merged; approve or reject it.</value>
+  </data>
+  <data name="Career.AchievementNotFound" xml:space="preserve">
+    <value>The achievement was not found.</value>
+  </data>
+  <data name="Career.InvalidAchievement" xml:space="preserve">
+    <value>Write a title (up to 200 characters) and the finished text (up to 2,000), with a known format and language.</value>
+  </data>
+  <data name="Career.AchievementWriteFailed" xml:space="preserve">
+    <value>The AI did not answer with an achievement. Try again or write it yourself.</value>
+  </data>
+  <data name="Career.AchievementNeedsSource" xml:space="preserve">
+    <value>Pick log entries, a project or write some notes for the AI to start from.</value>
+  </data>
+  <data name="Career.RuleProfileNotFound" xml:space="preserve">
+    <value>The rule profile was not found.</value>
+  </data>
+  <data name="Career.InvalidRuleProfile" xml:space="preserve">
+    <value>Give the profile a name (up to 100 characters), a known language and format, pages from 1 to 10, and a minimum of bullets not above the maximum (0 to 20).</value>
+  </data>
+  <data name="Career.DocumentNotFound" xml:space="preserve">
+    <value>The document was not found.</value>
+  </data>
+  <data name="Career.InvalidDocument" xml:space="preserve">
+    <value>Give the document a title (up to 200 characters), a known kind, template and language, and content in the document format.</value>
+  </data>
+  <data name="Career.DocumentWriteFailed" xml:space="preserve">
+    <value>The AI did not answer with a resume. Try again or assemble it yourself.</value>
+  </data>
+  <data name="Career.InvalidRefine" xml:space="preserve">
+    <value>Say what to change (up to 2,000 characters) on a resume in the document format.</value>
+  </data>
 </root>

@@ -15,7 +15,7 @@ const KEYS = `${TEST_API_BASE}/api/v1/identity/api-keys`
 const DEVICES = `${TEST_API_BASE}/api/v1/identity/devices`
 
 const user: CurrentUser = {
-  id: 'u1', name: 'Ana', email: 'ana@mail.test', username: 'ana', features: [],
+  id: 'u1', name: 'Ana', email: 'ana@mail.test', username: 'ana',
   permissions: ['notes.pages.read', 'notes.pages.create', 'goals.goals.read'],
 }
 

@@ -1,0 +1,2 @@
+💼 Career import read: {{count}} draft(s) in the inbox.
+{{link}}

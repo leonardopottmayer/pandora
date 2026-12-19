@@ -3,11 +3,13 @@ using System.Globalization;
 using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Channels.Abstractions;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.CreateChannelLink;
+using Pottmayer.Pandora.Modules.Channels.Application.Commands.MarkAppNotificationsRead;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.SendTestNotification;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.SetNotificationPreference;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.SetNotificationSettings;
 using Pottmayer.Pandora.Modules.Channels.Application.Commands.UnlinkChannel;
 using Pottmayer.Pandora.Modules.Channels.Application.Dtos;
+using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetAppNotifications;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetDeliveryHistory;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetNotificationPreferences;
 using Pottmayer.Pandora.Modules.Channels.Application.Queries.GetNotificationSettings;
@@ -20,11 +22,11 @@ using Pottmayer.Tars.UserContext.Abstractions.Context;
 
 namespace Pottmayer.Pandora.Modules.Channels.Presentation.Mcp;
 
-/// <summary>Where the user's notifications go (Telegram, email) and what went out, as MCP tools (docs/architecture/en/mcp-server.md).</summary>
+/// <summary>Where the user's notifications go (Telegram, email, the bell) and what went out, as MCP tools (docs/architecture/en/mcp-server.md).</summary>
 [McpServerToolType]
 public sealed class ChannelTools(ISender sender, IUserContextAccessor<UserData> userContextAccessor)
 {
-    private const string Channel = "telegram or email.";
+    private const string Channel = "telegram, email or app (the bell inside Pandora).";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
@@ -92,4 +94,19 @@ public sealed class ChannelTools(ISender sender, IUserContextAccessor<UserData> 
         CancellationToken ct = default) =>
         (await sender.Send(new SetNotificationSettingsCommand(
             new SetNotificationSettingsInput(UserId, enabled, start, end, behaviour)), ct)).Unwrap();
+
+    [McpServerTool(Name = "channels_list_app_notifications", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("The notifications in the user's bell inside Pandora, newest first, with the unread count. A process (an import) is one notification with a state: running, done or failed.")]
+    [RequiresPermission(ChannelsPermissions.Notifications.Read)]
+    public async Task<AppNotificationPageDto> AppNotificationsAsync(
+        [Description("Only notifications created before this instant: the last one's createdAt, for the next page.")] DateTimeOffset? before = null,
+        int take = 20,
+        CancellationToken ct = default) =>
+        (await sender.Send(new GetAppNotificationsQuery(new GetAppNotificationsInput(UserId, before, take)), ct)).Unwrap();
+
+    [McpServerTool(Name = "channels_mark_app_notifications_read", Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Marks notifications of the user's bell as read; without ids, all of them. Answers the unread count left.")]
+    [RequiresPermission(ChannelsPermissions.Notifications.Update)]
+    public async Task<int> MarkAppNotificationsReadAsync(IReadOnlyList<Guid>? ids = null, CancellationToken ct = default) =>
+        (await sender.Send(new MarkAppNotificationsReadCommand(new MarkAppNotificationsReadInput(UserId, ids)), ct)).Unwrap();
 }

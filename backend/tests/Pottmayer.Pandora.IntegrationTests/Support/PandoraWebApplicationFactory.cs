@@ -58,7 +58,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres,
-            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals", "projects", "whiteboards", "study"],
+            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals", "projects", "whiteboards", "study", "career"],
             TablesToIgnore =
             [
                 new Respawn.Graph.Table("finances", "fin002_system_category"),
@@ -89,6 +89,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 ["Tars:Data:Connections:projects:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:whiteboards:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:study:ConnectionString"] = ConnectionString,
+                ["Tars:Data:Connections:career:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:assistant:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:files:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:communications:ConnectionString"] = ConnectionString,
@@ -117,9 +118,11 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         builder.ConfigureServices(services =>
         {
             // Drop the periodic dispatcher: tests drive dispatch explicitly so timing is deterministic.
-            // OpenFeature's lifecycle stays: it sets the flag provider at start, or every flag reads as off.
+            // OpenFeature's lifecycle stays: it sets the flag provider at start, or every flag reads as off. So does the
+            // realtime subscription: without it nothing published reaches the event stream.
             foreach (var hosted in services.Where(d => d.ServiceType == typeof(IHostedService)
-                         && d.ImplementationType?.Namespace?.StartsWith("OpenFeature", StringComparison.Ordinal) != true).ToList())
+                         && d.ImplementationType?.Namespace?.StartsWith("OpenFeature", StringComparison.Ordinal) != true
+                         && d.ImplementationType?.Namespace?.StartsWith("Pottmayer.Tars.Web.Realtime", StringComparison.Ordinal) != true).ToList())
                 services.Remove(hosted);
 
             // Force the logging e-mail sender. The module picks its provider at registration time

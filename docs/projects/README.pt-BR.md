@@ -35,6 +35,9 @@ Do mais antigo ao mais novo.
 | 2026-12-15 | [Passkeys](2026-12-15-passkeys/README.pt-BR.md) | planejado | Entrar com passkey (Face ID, Windows Hello, Bitwarden), sugerida pelo navegador; WebAuthn no tars para .NET e Node, abstrações mais adaptadores por biblioteca; dispensa o TOTP. |
 | 2026-12-15 | [Biblioteca](2026-12-15-library/README.pt-BR.md) | em andamento | Uma biblioteca no Files para todo arquivo que o Pandora guarda: pastas, tags, busca; Notes, Finances, Projects e Quadros referenciam arquivos da biblioteca em vez de guardá-los; depois uma cópia para um disco pelo Desktop. |
 | 2026-12-16 | [Leitor de recibos](2026-12-16-receipt-reader/README.pt-BR.md) | em revisão | A foto ou PDF de um recibo vira despesa na Caixa de entrada lida por IA, com o recibo anexado; leitura automática desligada por padrão, cartão pelo final, possíveis duplicados marcados. |
+| 2026-12-18 | [Módulo Carreira](2026-12-18-career-module/README.pt-BR.md) | planejado | A vida profissional num lugar só (cargos, salários, projetos, tecnologias, registro diário) alimentada por importação com IA e rascunhos; conquistas STAR/XYZ; currículos e textos de LinkedIn e GitHub sob perfis de regras, salvos como documentos. |
+| 2026-12-19 | [Central de notificações](2026-12-19-notification-center/README.pt-BR.md) | N1 e N2 construídas | Um sino com notificações ao vivo por SSE; processos longos como uma notificação atualizada no lugar, com as fases ao vivo na tela que os iniciou; o fim também por e-mail/Telegram. |
+| 2026-12-19 | [App instalado (PWA)](2026-12-19-pwa/README.pt-BR.md) | P1 construída | O Pandora no celular como app: instalável, sem zoom nos campos, barra inferior com atalhos escolhidos pelo usuário, service worker do casco com aviso para recarregar; web push pelo Channels depois. |
 
 ## Convenções
 

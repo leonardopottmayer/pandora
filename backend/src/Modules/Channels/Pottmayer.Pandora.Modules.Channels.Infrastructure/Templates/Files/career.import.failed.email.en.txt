@@ -1,0 +1,4 @@
+Career import failed
+Pandora could not read your Career import. See why and send it again:
+
+{{link}}

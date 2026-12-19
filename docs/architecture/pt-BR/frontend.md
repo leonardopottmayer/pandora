@@ -53,6 +53,11 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
     return data
   }
   ```
+- **Push do servidor.** `lib/eventStream.ts` lê `GET /api/v1/events` (Server-Sent Events) com `fetch`, então
+  o token vai num header, nunca na URL. `subscribeEvents(listener, onReconnect)` abre a conexão com o primeiro
+  listener e fecha com o último; reconecta com backoff, renova um token vencido e chama `onReconnect` depois
+  de uma queda, para o listener buscar de novo o que mostra. Hoje quem escuta é o sino (`modules/channels`);
+  uma tela acompanha um processo com `useProcess(key)`.
 - **Erros** chegam ao usuário por `toErrorMessage(err, fallback)`: a mensagem localizada do backend
   quando houver, o texto padrão da tela senão.
 - **Buscar tudo.** Endpoints de listagem limitam o `take` (Finances: 200; um valor maior cai no padrão
@@ -94,6 +99,21 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
 - A busca do cabeçalho (`layouts/CommandSearch.tsx`, Ctrl/⌘ K) lista todas as telas que o usuário pode
   abrir, as últimas visitadas e ações rápidas. Uma ação "novo …" abre a tela com `{ state: { create } }`;
   a tela abre o formulário com `useCreateFromLink` (`lib/useCreateFromLink.ts`).
+
+## App instalado (PWA)
+
+O cliente web se instala como app (iPhone: Compartilhar → Adicionar à Tela de Início; Android:
+Instalar), pelo endereço HTTPS do Tailscale.
+
+- `public/manifest.webmanifest` e as meta tags do `index.html` fazem dele um app standalone. O
+  `theme-color` segue o tema: o `providers.tsx` põe nele o `colorBgContainer`.
+- `public/sw.js` é o service worker do casco do app, registrado em produção pelo
+  `app/UpdatePrompt.tsx`: a página vai primeiro à rede, os `/assets/` com hash ficam em cache no
+  primeiro uso, e `/api` nunca passa por ele. O build grava seu id no worker, então cada release
+  instala um novo; o app então oferece recarregar, e procura release de novo ao voltar para a frente.
+- Uma tela aberta depois de uma release pede um arquivo antigo que sumiu; o `main.tsx` recarrega no
+  `vite:preloadError`, no máximo uma vez por minuto.
+- Não há dados offline: sem rede, as telas mostram os erros de sempre.
 
 ## Idioma
 

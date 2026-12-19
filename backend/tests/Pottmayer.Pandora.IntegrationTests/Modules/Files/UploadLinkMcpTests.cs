@@ -8,7 +8,10 @@ using Xunit;
 
 namespace Pottmayer.Pandora.IntegrationTests.Modules.Files;
 
-/// <summary>files_create_upload_link: an agent sends a file to the library over plain HTTP, once.</summary>
+/// <summary>
+/// files_create_upload_link: an agent sends a file to the library over plain HTTP, once. Also the folder tools
+/// (files_*_library_folder) and placing a file with files_update_library_file.
+/// </summary>
 [Collection("Integration")]
 public sealed class UploadLinkMcpTests(PandoraWebApplicationFactory factory) : IAsyncLifetime
 {
@@ -55,6 +58,38 @@ public sealed class UploadLinkMcpTests(PandoraWebApplicationFactory factory) : I
 
         var listed = (await _user.GetFromJsonAsync<JsonElement>($"{Library}?folderId={folderId}")).GetProperty("data").GetProperty("items");
         Assert.Single(listed.EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Folder_tools_build_the_tree_and_place_files_like_the_library_screen()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync());
+        async Task<JsonElement> Call(string tool, Dictionary<string, object?> args)
+        {
+            var result = await client.CallToolAsync(tool, args);
+            Assert.NotEqual(true, result.IsError);
+            return result.StructuredContent!.Value;
+        }
+
+        var documents = (await Call("files_create_library_folder", new() { ["name"] = "Documentos" })).GetProperty("id").GetGuid();
+        var id = (await Call("files_create_library_folder", new() { ["name"] = "RG", ["parentId"] = documents })).GetProperty("id").GetGuid();
+        Assert.Equal("Identidade", (await Call("files_rename_library_folder", new() { ["id"] = id, ["name"] = "Identidade" })).GetProperty("name").GetString());
+        var moved = await Call("files_move_library_folder", new() { ["id"] = id, ["parentId"] = null });
+        Assert.Equal(JsonValueKind.Null, moved.GetProperty("parentId").ValueKind);
+
+        var upload = await _user.PostAsync(Library, Form("rg.pdf", "%PDF-1.4 rg"));
+        var fileId = (await upload.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetProperty("id").GetGuid();
+        var placed = await Call("files_update_library_file", new() { ["id"] = fileId, ["folderId"] = documents });
+        Assert.Equal(documents, placed.GetProperty("folderId").GetGuid());
+
+        var tree = await Call("files_list_library_folders", new());
+        Assert.Equal(1, tree.GetProperty("folders").EnumerateArray().Single(f => f.GetProperty("id").GetGuid() == documents)
+            .GetProperty("fileCount").GetInt32());
+
+        // Deleting a folder moves what it holds up a level: the file lands in the root.
+        await Call("files_delete_library_folder", new() { ["id"] = documents });
+        var inRoot = await Call("files_list_library_files", new() { ["root"] = true });
+        Assert.Equal(fileId, Assert.Single(inRoot.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
     }
 
     private static MultipartFormDataContent Form(string name, string text)

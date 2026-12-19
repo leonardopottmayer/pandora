@@ -18,9 +18,12 @@ import { useAccess } from '@/modules/identity/hooks/useAccess'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { navigationModules, type NavModule, type NavScreen } from './navigation'
-import { routeAccess, screenAt, visibleModules } from './navigationAccess'
+import { mobileShortcuts, routeAccess, screenAt, visibleModules } from './navigationAccess'
+import { MobileTabBar, TAB_BAR_HEIGHT } from './MobileTabBar'
 import { loadCollapsed, saveCollapsed } from './sidebarState'
 import { CommandSearch } from './CommandSearch'
+import { Can } from '@/modules/identity/components/Can'
+import { NotificationBell } from '@/modules/channels/components/NotificationBell'
 import { useProjectMenu } from '@/modules/projects/hooks/useProjectMenu'
 
 const { Header, Sider, Content } = Layout
@@ -34,7 +37,7 @@ const HEADER_HEIGHT = 64
 export function AppLayout() {
   const { t } = useTranslation()
   const { user, loginLabel, logout } = useAuth()
-  const { isDark, setTheme } = usePreferences()
+  const { isDark, setTheme, mobileShortcuts: shortcutKeys } = usePreferences()
   const navigate = useNavigate()
   const location = useLocation()
   // Uma tela aberta pela primeira vez baixa o próprio pedaço do app; a tela atual fica enquanto isso.
@@ -110,6 +113,10 @@ export function AppLayout() {
   const openModules = opened.in === currentModule ? opened.keys : currentModule ? [currentModule] : []
 
   const isCollapsed = !isMobile && siderCollapsed
+  const pad = isMobile ? 12 : 24
+  // A phone has less room above the page, and its bottom bar under it.
+  const headerHeight = isMobile ? 56 : HEADER_HEIGHT
+  const bottomPad = isMobile ? `calc(${pad + TAB_BAR_HEIGHT}px + env(safe-area-inset-bottom))` : `max(${pad}px, env(safe-area-inset-bottom))`
 
   // Collapsed, an open key is a hover popup, not the user's choice of what stays open: they are kept apart.
   function handleOpenChange(openKeys: string[]) {
@@ -161,9 +168,10 @@ export function AppLayout() {
           position: 'sticky',
           top: 0,
           zIndex: 1000,
-          height: HEADER_HEIGHT,
-          lineHeight: `${HEADER_HEIGHT}px`,
-          padding: '0 16px',
+          height: headerHeight,
+          lineHeight: `${headerHeight}px`,
+          // viewport-fit=cover: a phone on its side puts the notch over the page's edges.
+          padding: '0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left))',
           background: token.colorBgContainer,
           borderBottom: `1px solid ${token.colorBorderSecondary}`,
           display: 'flex',
@@ -172,12 +180,14 @@ export function AppLayout() {
         }}
       >
         <div className="flex items-center gap-2">
-          <Button
-            type="text"
-            icon={!isMobile && !siderCollapsed ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
-            onClick={() => (isMobile ? setMobileDrawerOpen(true) : toggleCollapsed())}
-            style={{ fontSize: 16 }}
-          />
+          {!isMobile && (
+            <Button
+              type="text"
+              icon={siderCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={toggleCollapsed}
+              style={{ fontSize: 16 }}
+            />
+          )}
           <div className="flex items-center gap-2 select-none">
             <div
               className="flex items-center justify-center rounded-lg font-bold text-sm"
@@ -210,6 +220,9 @@ export function AppLayout() {
         </div>
 
         <div className="flex items-center gap-1">
+          <Can permission="channels.notifications.read">
+            <NotificationBell />
+          </Can>
           <Tooltip title={isDark ? t('theme.toLight') : t('theme.toDark')}>
             <Button
               type="text"
@@ -262,11 +275,11 @@ export function AppLayout() {
 
         {isMobile && (
           <Drawer
-            placement="left"
+            placement="bottom"
             open={mobileDrawerOpen}
             onClose={() => setMobileDrawerOpen(false)}
-            width={SIDER_WIDTH}
-            styles={{ body: { padding: 0 } }}
+            size="85dvh"
+            styles={{ body: { padding: '0 0 env(safe-area-inset-bottom)' } }}
             title={
               <div className="flex items-center gap-2">
                 <div
@@ -290,9 +303,9 @@ export function AppLayout() {
 
         <Content
           style={{
-            padding: isMobile ? 12 : 24,
+            padding: `${pad}px max(${pad}px, env(safe-area-inset-right)) ${bottomPad} max(${pad}px, env(safe-area-inset-left))`,
             background: token.colorBgLayout,
-            minHeight: `calc(100dvh - ${HEADER_HEIGHT}px)`,
+            minHeight: `calc(100dvh - ${headerHeight}px)`,
             overflow: 'auto',
           }}
         >
@@ -308,6 +321,15 @@ export function AppLayout() {
           {currentAccess === 'forbidden' && <ForbiddenPage />}
         </Content>
       </Layout>
+
+      {isMobile && (
+        <MobileTabBar
+          screens={mobileShortcuts(modules, shortcutKeys)}
+          currentKey={here?.screen.key}
+          onOpen={goTo}
+          onMore={() => setMobileDrawerOpen(true)}
+        />
+      )}
     </Layout>
   )
 }

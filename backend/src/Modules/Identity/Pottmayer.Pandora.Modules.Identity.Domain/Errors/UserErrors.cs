@@ -28,6 +28,9 @@ public static class UserErrors
     public static Error InvalidAccentColor(string accentColor) =>
         Error.Validation("Users.InvalidAccentColor", $"Accent color '{accentColor}' is not a #rrggbb color.");
 
+    public static readonly Error InvalidMobileShortcuts =
+        Error.Validation("Users.InvalidMobileShortcuts", "Mobile shortcuts are at most 4 distinct screen keys.");
+
     public static Error InvalidTimeZone(string timeZone) =>
         Error.Validation("Users.InvalidTimeZone", $"Time zone '{timeZone}' is not a valid IANA time zone.");
 

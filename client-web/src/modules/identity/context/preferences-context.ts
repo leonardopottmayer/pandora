@@ -16,6 +16,8 @@ export interface PreferencesContextValue {
   setPalette: (palette: AppPalette) => void
   accentColor: string | null
   setAccentColor: (accentColor: string | null) => void
+  mobileShortcuts: string[] | null
+  setMobileShortcuts: (mobileShortcuts: string[] | null) => void
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(null)

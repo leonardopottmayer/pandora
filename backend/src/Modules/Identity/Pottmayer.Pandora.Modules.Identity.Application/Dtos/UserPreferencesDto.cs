@@ -6,4 +6,5 @@ public sealed record UserPreferencesDto(
     string TimeZone,
     string WeekStartsOn,
     string Palette,
-    string? AccentColor);
+    string? AccentColor,
+    IReadOnlyList<string>? MobileShortcuts);

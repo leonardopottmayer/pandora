@@ -1,3 +1,4 @@
+using Pottmayer.Pandora.Modules.Channels.Application.AppNotifications;
 using Pottmayer.Pandora.Modules.Channels.Application.Enqueue;
 using Pottmayer.Pandora.Modules.Channels.Application.Subscribers;
 using Pottmayer.Pandora.Modules.Channels.Contracts;
@@ -28,9 +29,21 @@ public sealed class NotifyUserRequestedHandlerTests
         UserNotificationSetting? setting = null,
         string timeZone = "UTC")
     {
+        var (handler, notifications, _) = BuildWithApp(channels, preferences, setting, timeZone);
+        return (handler, notifications);
+    }
+
+    private static (NotifyUserRequestedHandler Handler, FakeNotificationRepository Notifications, FakeAppNotificationRepository App) BuildWithApp(
+        IEnumerable<UserChannel> channels,
+        IEnumerable<NotificationPreference> preferences,
+        UserNotificationSetting? setting = null,
+        string timeZone = "UTC")
+    {
         var notifications = new FakeNotificationRepository();
+        var app = new FakeAppNotificationRepository();
         var ctx = new FakeDataContext()
             .Register<INotificationRepository>(notifications)
+            .Register<IAppNotificationRepository>(app)
             .Register<IUserChannelRepository>(new FakeUserChannelRepository([.. channels]))
             .Register<INotificationPreferenceRepository>(new FakeNotificationPreferenceRepository([.. preferences]))
             .Register<IUserNotificationSettingRepository>(
@@ -40,7 +53,11 @@ public sealed class NotifyUserRequestedHandlerTests
         var time = new FixedTimeProvider(Now);
         var enqueuer = new NotificationEnqueuer(factory, new FakeTemplateRenderer(), time);
         var timeZones = new FakeEffectiveTimeZoneResolver(timeZone);
-        return (new NotifyUserRequestedHandler(factory, enqueuer, timeZones, time), notifications);
+        var renderer = new FakeTemplateRenderer();
+        var writer = new AppNotificationWriter(
+            factory, renderer, new FakeUserPreferencesReader("pt-BR"), new AppNotificationPush(new FakeRealtimePublisher()), time);
+        var targets = new DeliveryTargets(factory, timeZones, time);
+        return (new NotifyUserRequestedHandler(targets, enqueuer, writer), notifications, app);
     }
 
     private static UserNotificationSetting QuietHours(TimeOnly start, TimeOnly end, QuietHoursBehaviour behaviour)
@@ -201,5 +218,55 @@ public sealed class NotifyUserRequestedHandlerTests
         await handler.HandleAsync(Event());
 
         Assert.Empty(notifications.Added);
+    }
+
+    [Fact]
+    public async Task Without_a_preference_the_bell_gets_it_too()
+    {
+        var (handler, notifications, app) = BuildWithApp([Linked(Channel.Email, "alice@example.com")], []);
+
+        await handler.HandleAsync(Event());
+
+        Assert.Single(notifications.Added);
+        var row = Assert.Single(app.Items);
+        Assert.Equal(Category, row.Category);
+        Assert.Equal("subject", row.Title);
+        Assert.False(row.IsRead);
+    }
+
+    [Fact]
+    public async Task A_preference_without_the_app_keeps_it_out_of_the_bell()
+    {
+        var (handler, _, app) = BuildWithApp([Linked(Channel.Email, "alice@example.com")], [Preference(Channel.Email)]);
+
+        await handler.HandleAsync(Event());
+
+        Assert.Empty(app.Items);
+    }
+
+    [Fact]
+    public async Task Quiet_hours_never_silence_the_bell()
+    {
+        var (handler, notifications, app) = BuildWithApp(
+            [Linked(Channel.Email, "alice@example.com")],
+            [Preference(Channel.Email, Channel.App)],
+            setting: QuietHours(new TimeOnly(8, 0), new TimeOnly(18, 0), QuietHoursBehaviour.Suppress));
+
+        await handler.HandleAsync(Event());
+
+        Assert.Empty(notifications.Added);
+        Assert.Single(app.Items);
+    }
+
+    [Fact]
+    public async Task A_redelivered_event_writes_the_bell_once()
+    {
+        var (handler, _, app) = BuildWithApp([], []);
+        var @event = Event();
+
+        await handler.HandleAsync(@event);
+        await handler.HandleAsync(@event);
+
+        Assert.Single(app.Items);
     }
 }

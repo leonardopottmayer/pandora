@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Checkbox, Popconfirm, Select, Space, Spin, Switch, Table, Tag, TimePicker, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { MailOutlined, SendOutlined } from '@ant-design/icons'
+import { MailOutlined, SendOutlined, BellOutlined } from '@ant-design/icons'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { SettingRow } from '@/components/settings/SettingRow'
 import { toErrorMessage } from '@/lib/api/envelope'
@@ -62,7 +62,7 @@ function ChannelsSection() {
   async function sendTest(channel: ChannelId) {
     try {
       await test.mutateAsync(channel)
-      message.success(t('notifications.testSent'))
+      message.success(t(channel === 'app' ? 'notifications.app.testSent' : 'notifications.testSent'))
     } catch (err) {
       message.error(toErrorMessage(err, t('notifications.testError')))
     }
@@ -86,6 +86,16 @@ function ChannelsSection() {
 
   return (
     <SettingsSection title={t('notifications.channelsTitle')}>
+      <SettingRow
+        label={
+          <Space size={8}>
+            <BellOutlined aria-hidden />
+            {t('notifications.app.channel')}
+          </Space>
+        }
+        description={t('notifications.app.channelDesc')}
+        control={testButton('app')}
+      />
       <SettingRow
         label={
           <Space size={8}>

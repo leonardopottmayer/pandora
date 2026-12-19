@@ -539,8 +539,11 @@ usuário, sem diferenciar maiúsculas), `fil011_library_file_tag`, `fil012_file_
 | GET | `/{id}/content` · `/{id}/thumbnail` | os bytes (`download=true` para salvar) / a imagem pequena |
 | GET · POST · PUT · DELETE | `/tags[/{id}]` | as tags do usuário |
 
-**MCP:** as tools `files_*` cobrem a biblioteca (listar, ver, alterar e excluir arquivos; pastas;
-tags). Um argumento de tool não carrega arquivo sem o modelo escrever os bytes, então
+**MCP:** as tools `files_*` cobrem a biblioteca: arquivos (`files_list_library_files`,
+`files_get_library_file`, `files_update_library_file` para renomear, mover com `folderId`/`toRoot` e
+marcar tags, `files_delete_library_file`), pastas (`files_list_library_folders`,
+`files_create_library_folder`, `files_rename_library_folder`, `files_move_library_folder`,
+`files_delete_library_folder`) e tags (`files_list_tags`, `files_save_tag`, `files_delete_tag`). Um argumento de tool não carrega arquivo sem o modelo escrever os bytes, então
 `files_create_upload_link` (`folderId` opcional) devolve uma URL de uso único, válida por 15 minutos, que
 recebe um `POST` com o arquivo (`curl -F "file=@recibo.pdf" <url>`); a resposta é o novo arquivo da
 biblioteca, que as tools de anexar dos módulos (`finances_attach_library_file`,

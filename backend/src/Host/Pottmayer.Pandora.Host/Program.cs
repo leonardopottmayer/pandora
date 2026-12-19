@@ -33,6 +33,10 @@ using Pottmayer.Pandora.Modules.Study.Application.DI;
 using Pottmayer.Pandora.Modules.Study.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Study.Persistence.DI;
 using Pottmayer.Pandora.Modules.Study.Presentation.DI;
+using Pottmayer.Pandora.Modules.Career.Application.DI;
+using Pottmayer.Pandora.Modules.Career.Infrastructure.DI;
+using Pottmayer.Pandora.Modules.Career.Persistence.DI;
+using Pottmayer.Pandora.Modules.Career.Presentation.DI;
 using Pottmayer.Pandora.Modules.Projects.Application.DI;
 using Pottmayer.Pandora.Modules.Projects.Persistence.DI;
 using Pottmayer.Pandora.Modules.Projects.Presentation.DI;
@@ -73,8 +77,14 @@ using Pottmayer.Tars.Web.Http.Health.AspNetCore.DI;
 using Pottmayer.Tars.Data.Relational.HealthChecks;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
+using Pottmayer.Tars.Web.Realtime.AspNetCore.DI;
+using Pottmayer.Tars.Web.Realtime.DI;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Every registered service must be buildable in every environment, not only in Development: a missing
+// registration (a TimeProvider, a store) stops the app here instead of failing on the first request.
+builder.Host.UseDefaultServiceProvider(o => { o.ValidateOnBuild = true; o.ValidateScopes = true; });
 
 // Shared (registers observability too — see AddPandoraSharedInfrastructure)
 builder.AddPandoraSharedInfrastructure();
@@ -128,6 +138,10 @@ builder.Services.AddStudyPersistence();
 builder.AddStudyInfrastructure();
 builder.Services.AddStudyApplication();
 
+builder.Services.AddCareerPersistence();
+builder.AddCareerInfrastructure();
+builder.Services.AddCareerApplication();
+
 builder.Services.AddProjectsPersistence();
 builder.Services.AddProjectsApplication();
 
@@ -178,6 +192,7 @@ builder.Services.AddControllers()
                 .AddAdminPresentationPart()
                 .AddGoalsPresentationPart()
                 .AddStudyPresentationPart()
+                .AddCareerPresentationPart()
                 .AddProjectsPresentationPart()
                 .AddWhiteboardsPresentationPart();
 
@@ -202,6 +217,13 @@ builder.Services.AddPandoraOpenApi();
 
 // MCP server: the modules' tools for agents, under /api/mcp with an API key.
 builder.Services.AddPandoraMcp();
+
+// Server push to the signed-in tabs (the bell): one instance, so the in-memory backplane and replay store.
+builder.AddTarsRealtimeOptions();
+builder.Services.AddTarsRealtimeHub();
+builder.Services.AddTarsRealtimeBackplaneSubscription();
+builder.Services.AddTarsInMemoryRealtimeBackplane();
+builder.Services.AddTarsMemoryRealtimeReplayStore();
 
 // Forwarded headers (running behind a reverse proxy: nginx now, Cloudflare in phase 2).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -278,6 +300,8 @@ app.UseTarsUserContext();
 
 // Controllers
 app.MapControllers().WithPandoraRateLimit().WithPandoraIdempotency();
+// The event stream every signed-in tab keeps open (docs/modules/channels: the bell).
+app.MapTarsServerSentEvents("/api/v1/events");
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
 app.MapTarsHealthChecks();

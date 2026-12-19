@@ -47,6 +47,7 @@ describe('preferences.service', () => {
       weekStartsOn: 'sunday',
       palette: 'reddit',
       accentColor: '#2dcd88',
+      mobileShortcuts: ['fin-transactions', 'agenda-today'],
     })
     expect(body).toEqual({
       theme: 'light',
@@ -55,6 +56,7 @@ describe('preferences.service', () => {
       weekStartsOn: 'sunday',
       palette: 'reddit',
       accentColor: '#2dcd88',
+      mobileShortcuts: ['fin-transactions', 'agenda-today'],
     })
   })
 })

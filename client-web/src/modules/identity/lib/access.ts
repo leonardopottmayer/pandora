@@ -7,21 +7,21 @@ export interface AccessRule {
 }
 
 export interface Access {
-  features: ReadonlySet<string>
+  featureOn: (feature: string) => boolean
   permissions: ReadonlySet<string>
 }
 
 /**
- * The user's access, or `null` while it is unknown (not loaded, or `/me` failed). Unknown access hides
+ * The user's access (flags from OpenFeature, permissions from `/me`), or `null` while it is unknown (not loaded, or `/me` failed). Unknown access hides
  * nothing: hiding is only comfort, the backend still refuses what is not allowed.
  */
-export function accessOf(user: CurrentUser | null): Access | null {
-  if (!user?.features || !user.permissions) return null
-  return { features: new Set(user.features), permissions: new Set(user.permissions) }
+export function accessOf(user: CurrentUser | null, featureOn: (feature: string) => boolean): Access | null {
+  if (!user?.permissions) return null
+  return { featureOn, permissions: new Set(user.permissions) }
 }
 
 export function isFeatureOn(access: Access | null, feature: string): boolean {
-  return access === null || access.features.has(feature)
+  return access === null || access.featureOn(feature)
 }
 
 export function holds(access: Access | null, permission: string): boolean {

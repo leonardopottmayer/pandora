@@ -33,6 +33,7 @@ public sealed class LibraryStore(
         ["notes"] = "Notes",
         ["projects"] = "Projects",
         ["whiteboards"] = "Whiteboards",
+        ["career"] = "Career",
     };
 
     public async Task<Result<LibraryFile>> AddAsync(

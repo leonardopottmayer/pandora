@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { accessOf } from '@/modules/identity/lib/access'
 import { navigationModules } from './navigation'
-import { routeAccess, visibleModules } from './navigationAccess'
+import { mobileShortcuts, routeAccess, visibleModules } from './navigationAccess'
 
 const member = accessOf({
   id: 'u1',
   name: 'Leo',
   email: 'leo@x.com',
   username: 'leo',
-  features: ['finances', 'notes'],
   permissions: ['finances.accounts.read', 'notes.spaces.read'],
-})
+}, (feature) => ['finances', 'notes'].includes(feature))
 
 describe('visibleModules', () => {
   it('keeps the screens the user may open and drops empty or switched-off modules', () => {
@@ -36,5 +35,22 @@ describe('routeAccess', () => {
     expect(routeAccess(navigationModules, '/admin/users', member)).toBe('forbidden')
     expect(routeAccess(navigationModules, '/account/password', member)).toBe('allowed')
     expect(routeAccess(navigationModules, '/', member)).toBe('allowed')
+  })
+})
+
+describe('mobileShortcuts', () => {
+  const visible = visibleModules(navigationModules, member)
+
+  it('uses the defaults the user may open when nothing was picked', () => {
+    expect(mobileShortcuts(visible, null).map((s) => s.key)).toEqual(['home', 'notes-spaces'])
+  })
+
+  it('keeps the picked order, skips what is gone and stops at four', () => {
+    const keys = ['notes-spaces', 'gone', 'fin-accounts', 'home', 'profile', 'settings']
+    expect(mobileShortcuts(visible, keys).map((s) => s.key)).toEqual(['notes-spaces', 'fin-accounts', 'home', 'profile'])
+  })
+
+  it("names a module's first screen after the module", () => {
+    expect(mobileShortcuts(visible, ['notes-spaces']).map((s) => s.labelKey)).toEqual(['nav.notes'])
   })
 })

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Button, Tooltip } from 'antd'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 
-// Privacy mode: the Finances money formatters print a mask instead of the amount. Remembered in this browser.
+// Privacy mode: money formatters (Finances, Career salaries) print a mask instead of the amount. Remembered in this browser.
+// The key keeps its Finances name so the choice saved before the move survives.
 const KEY = 'finances.hideAmounts'
 const listeners = new Set<() => void>()
 
@@ -37,13 +38,13 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * The eye button for a Finances screen's heading. Calling it subscribes the screen, so the whole screen
+ * The eye button for a screen heading that shows money. Calling it subscribes the screen, so the whole screen
  * redraws its amounts when the mode changes.
  */
 export function usePrivacyToggle() {
   const { t } = useTranslation()
   const isHidden = useSyncExternalStore(subscribe, amountsHidden)
-  const label = t(isHidden ? 'finances.privacy.show' : 'finances.privacy.hide')
+  const label = t(isHidden ? 'common.privacy.show' : 'common.privacy.hide')
   return (
     <Tooltip title={label}>
       <Button

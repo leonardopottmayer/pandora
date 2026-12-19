@@ -123,8 +123,13 @@ e `app.UseTarsUserContext()`.
   `AddTarsAuthorizationActorResolver<InputUserIdActorResolver>`, `AddTarsAuthorizationBehavior`.
 - O behavior é o único pipeline behavior do mediator que o Pandora registra, então vale para as
   requisições de todos os módulos. Nenhum módulo referencia o Admin: só marcam as requisições com
-  `[RequiresPermission]`. O Identity lê `IFeatureFlags` e `IPermissionChecker` para o `/me`, e o
-  Assistant usa o `AuthorizationGate` para oferecer só as tools que o usuário pode usar. Ver
+  `[RequiresPermission]`. O Identity lê o `IPermissionChecker` para o `/me`, e o Assistant usa o
+  `AuthorizationGate` para oferecer só as tools que o usuário pode usar.
+- **Flags no cliente web:** OpenFeature de ponta a ponta. O `OfrepController` do Admin serve o endpoint
+  em lote do OpenFeature Remote Evaluation Protocol, `POST /api/ofrep/v1/evaluate/flags` (qualquer usuário
+  logado; caminho e corpo do próprio protocolo, sem envelope), avaliando cada flag declarada pelo
+  `IFeatureClient`. O `@openfeature/ofrep-web-provider` do cliente chama ele
+  (`modules/identity/lib/featureFlags.ts`). Ver
   [Admin](../../modules/admin/pt-BR/README.md).
 
 ### Web / HTTP
@@ -143,6 +148,16 @@ e `app.UseTarsUserContext()`.
   convenção no `MapControllers`); ações anônimas e Server-Sent Events ficam de fora. Uma nova tentativa com a mesma
   chave recebe a primeira resposta (`Idempotent-Replayed: true`) por 24 h; a mesma chave com outro corpo é `422`.
   Guardado no `ICacheStore`, depois da autenticação (`UseTarsIdempotency()`), então a resposta pertence ao usuário.
+
+### Web / Realtime
+
+- **Arquivo:** `Program.cs`. `AddTarsRealtimeOptions()` (seção `Tars:Web:Realtime`, padrões mantidos), o hub, a
+  inscrição dele no backplane, o backplane e o replay store em memória (uma instância) e
+  `MapTarsServerSentEvents("/api/v1/events")` depois da autenticação. Só Server-Sent Events: o navegador não manda
+  nada de volta, então sem WebSocket.
+- O Channels publica nele (`IRealtimePublisher`, `RealtimeTarget.ForUser`) para o sino; veja
+  [Channels: saída §7](../../modules/channels/pt-BR/outbound-and-templates.md#7-o-sino-app). O nginx serve o caminho
+  sem buffer e com timeout de leitura de uma hora.
 
 ### Caching, Multitenancy
 

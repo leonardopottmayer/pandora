@@ -122,8 +122,12 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   `AddTarsAuthorizationActorResolver<InputUserIdActorResolver>`, `AddTarsAuthorizationBehavior`.
 - The behavior is the only mediator pipeline behavior Pandora registers, so it applies to every
   module's requests. Modules never reference Admin: they only mark requests with
-  `[RequiresPermission]`. Identity reads `IFeatureFlags` and `IPermissionChecker` for `/me`, and the
-  Assistant uses `AuthorizationGate` to offer only the tools a user may use. See
+  `[RequiresPermission]`. Identity reads `IPermissionChecker` for `/me`, and the Assistant uses
+  `AuthorizationGate` to offer only the tools a user may use.
+- **Flags for the web client:** OpenFeature end to end. Admin's `OfrepController` serves the OpenFeature
+  Remote Evaluation Protocol bulk endpoint, `POST /api/ofrep/v1/evaluate/flags` (any signed-in user; the
+  protocol's own path and body, no envelope), evaluating every declared flag through `IFeatureClient`.
+  The client's `@openfeature/ofrep-web-provider` calls it (`modules/identity/lib/featureFlags.ts`). See
   [Admin](../../modules/admin/README.md).
 
 ### Web / HTTP
@@ -142,6 +146,16 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   on `MapControllers`); anonymous actions and Server-Sent Events stay out. A retry with the same key gets the first
   answer (`Idempotent-Replayed: true`) for 24 h; the same key on another body is `422`. Kept in the `ICacheStore`,
   after authentication (`UseTarsIdempotency()`), so an answer belongs to its user.
+
+### Web / Realtime
+
+- **File:** `Program.cs`. `AddTarsRealtimeOptions()` (section `Tars:Web:Realtime`, defaults kept), the hub, its
+  backplane subscription, the in-memory backplane and replay store (one instance), and
+  `MapTarsServerSentEvents("/api/v1/events")` after authentication. Only Server-Sent Events: the browser sends
+  nothing back, so no WebSocket.
+- Channels publishes on it (`IRealtimePublisher`, `RealtimeTarget.ForUser`) for the bell; see
+  [Channels: outbound §7](../../modules/channels/en/outbound-and-templates.md#7-the-bell-app). nginx serves the path
+  unbuffered with a one-hour read timeout.
 
 ### Caching, Multitenancy
 

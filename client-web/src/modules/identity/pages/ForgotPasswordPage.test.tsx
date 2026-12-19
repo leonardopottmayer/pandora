@@ -25,6 +25,8 @@ const prefs: PreferencesContextValue = {
   setPalette: () => {},
   accentColor: null,
   setAccentColor: () => {},
+  mobileShortcuts: null,
+  setMobileShortcuts: () => {},
 }
 
 function renderPage() {

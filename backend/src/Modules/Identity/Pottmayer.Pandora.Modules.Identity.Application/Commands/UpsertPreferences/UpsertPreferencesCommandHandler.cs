@@ -37,6 +37,13 @@ public sealed class UpsertPreferencesCommandHandler(IUnitOfWorkFactory factory)
         if (input.AccentColor is not null && !Regex.IsMatch(input.AccentColor, "^#[0-9a-fA-F]{6}$"))
             return Fail(UserErrors.InvalidAccentColor(input.AccentColor));
 
+        // The keys are the web app's screens: it ignores one it does not know or the user may not open.
+        var shortcuts = input.MobileShortcuts?.ToArray();
+        if (shortcuts is not null && (shortcuts.Length > 4
+            || shortcuts.Distinct().Count() != shortcuts.Length
+            || shortcuts.Any(k => string.IsNullOrWhiteSpace(k) || k.Length > 64)))
+            return Fail(UserErrors.InvalidMobileShortcuts);
+
         var theme = AppTheme.FromValue(input.Theme);
         var palette = AppPalette.FromValue(input.Palette);
         var accentColor = input.AccentColor?.ToLowerInvariant();
@@ -50,7 +57,7 @@ public sealed class UpsertPreferencesCommandHandler(IUnitOfWorkFactory factory)
             if (user is null)
                 return null;
 
-            user.UpdatePreferences(theme, language, input.TimeZone, weekStartsOn, palette, accentColor);
+            user.UpdatePreferences(theme, language, input.TimeZone, weekStartsOn, palette, accentColor, shortcuts);
             await repo.UpdateAsync(user, token);
             return user;
         }, cancellationToken: ct);
@@ -65,6 +72,7 @@ public sealed class UpsertPreferencesCommandHandler(IUnitOfWorkFactory factory)
             prefs.TimeZone,
             prefs.WeekStartsOn.ToString().ToLowerInvariant(),
             prefs.Palette.Value,
-            prefs.AccentColor));
+            prefs.AccentColor,
+            prefs.MobileShortcuts));
     }
 }

@@ -27,4 +27,7 @@ public static class ChannelErrors
 
     public static Error InvalidQuietHoursWindow =>
         Error.Validation("Channels.InvalidQuietHoursWindow", "Quiet hours must have a start and end time, and they cannot be equal.");
+
+    public static Error AppNotificationNotFound =>
+        Error.NotFound("Channels.AppNotificationNotFound", "This notification does not exist.");
 }
