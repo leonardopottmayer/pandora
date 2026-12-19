@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** N1 construída. Iniciado em 2026-12-19.
+> **Status:** N1 e N2 construídas. Iniciado em 2026-12-19.
 
 ## Objetivo
 
@@ -23,4 +23,4 @@ enquanto a tela que os iniciou mostra cada fase. E-mail e Telegram recebem o fim
 | Etapa | O quê | Estado |
 |---|---|---|
 | N1 | Backend: canal `app`, `chn008`, `IProcessNotifier`, SSE, API, MCP, testes | construída |
-| N2 | Frontend: sino, histórico, coluna nas preferências, `useProcess`; docs estáveis | planejada |
+| N2 | Frontend: sino, histórico, coluna nas preferências, `useProcess`; docs estáveis | construída |

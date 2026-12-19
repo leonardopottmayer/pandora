@@ -7,4 +7,8 @@ export const channelsKeys = {
   preferences: () => [...channelsKeys.all, 'preferences'] as const,
   settings: () => [...channelsKeys.all, 'settings'] as const,
   history: (filters: DeliveryHistoryFilters) => [...channelsKeys.all, 'history', filters] as const,
+  appNotifications: () => [...channelsKeys.all, 'app-notifications'] as const,
+  /** The bell: the latest page, kept current by the event stream. */
+  appNotificationsLatest: () => [...channelsKeys.appNotifications(), 'latest'] as const,
+  appNotificationsHistory: () => [...channelsKeys.appNotifications(), 'history'] as const,
 }

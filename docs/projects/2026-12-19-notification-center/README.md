@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** N1 built. Started 2026-12-19.
+> **Status:** N1 and N2 built. Started 2026-12-19.
 
 ## Goal
 
@@ -23,4 +23,4 @@ started them shows each step. Email and Telegram get the end of a process, with 
 | Step | What | State |
 |---|---|---|
 | N1 | Backend: `app` channel, `chn008`, `IProcessNotifier`, SSE, API, MCP, tests | built |
-| N2 | Frontend: bell, history, preferences column, `useProcess`; stable docs | planned |
+| N2 | Frontend: bell, history, preferences column, `useProcess`; stable docs | built |

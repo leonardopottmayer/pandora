@@ -105,8 +105,8 @@ Every call renders the template's `app` variant in the user's language and pushe
     a screen following a process filters by `processKey`;
   - `notifications.read` — `{ ids, unread }` (`ids` null = all), so other tabs follow;
   - `notifications.deleted` — `{ id, unread }`.
-- Replay: a reconnect with `Last-Event-ID` gets what it missed while the store still has it (5 minutes);
-  otherwise the client refetches the list.
+- After a dropped connection the client refetches the bell's list rather than replaying with
+  `Last-Event-ID`: one request, and nothing depends on how long the server keeps old messages.
 - The token's expiry closes the stream; the client refreshes the token with the existing refresh flow
   and reconnects with backoff (1 s, 2 s, 5 s, then every 15 s).
 - nginx: `location = /api/v1/events` gets `proxy_buffering off` and a one-hour read timeout.
@@ -128,12 +128,15 @@ their descriptions explain the bell, so no guide topic is needed.
 - **Bell** in the top bar, left of the theme button: badge with the unread count (99+). The dropdown
   (360 px) lists the latest 20: icon by state (spinner while running, check, error), title, body in two
   lines, relative time, and a link. Clicking marks it read and opens the link. "Mark all as read" at the
-  top; "See all" at the bottom opens the history.
+  top; "See all" at the bottom opens the history. Below `sm` the panel would not fit beside the bell, so
+  the bell opens the history instead.
 - **History**: the existing Notifications settings page gets an "In the app" tab with the full list,
   paged.
-- **Preferences**: the per-category table gets the "App" column.
-- **`useProcess(key)`** for screens: the latest `notifications.changed` for that key while the screen is
-  mounted, starting from `GET` of the row so a reload resumes. Leaving the screen just stops listening.
+- **Preferences**: the per-category table gets the "App" column, and the channels list an "In the app"
+  row with a test send.
+- **`useProcess(key)`** for screens: the process's row from the bell's latest page, which the stream keeps
+  current, so a reload resumes. A process older than the latest 20 reads as null; the screen still has
+  its own record.
 
 ## 7. Steps
 

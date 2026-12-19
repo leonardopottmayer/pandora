@@ -78,7 +78,7 @@ describe('NotificationsPage', () => {
     await user.click(await screen.findByRole('checkbox', { name: 'Mailboxes: Telegram' }))
 
     await waitFor(() =>
-      expect(saved).toEqual([{ category: 'communications.mailbox', body: { channels: ['email'] } }]),
+      expect(saved).toEqual([{ category: 'communications.mailbox', body: { channels: ['app', 'email'] } }]),
     )
   })
 
