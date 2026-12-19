@@ -57,6 +57,11 @@ public sealed record RuleProfileRequest(
 /// <summary><c>Content</c> is the §5.1 document JSON. <c>Kind</c> and <c>CopiedFromId</c> only count on create.</summary>
 public sealed record DocumentRequest(
     string Kind, string Title, string? Note, string? Target, string? TemplateKey, string Language, Guid? RuleProfileId,
-    System.Text.Json.JsonElement Content, Guid? CopiedFromId);
+    System.Text.Json.JsonElement Content, Guid? CopiedFromId, string? Origin = null);
 
 public sealed record CheckDocumentRequest(System.Text.Json.JsonElement Content, Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet Rules);
+
+public sealed record GenerateDocumentRequest(Guid? RuleProfileId, string Language, string? Target, string? Instructions, bool IncludeNotesPages);
+
+public sealed record RefineDocumentRequest(
+    System.Text.Json.JsonElement Content, string Instruction, string Language, Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet? Rules);

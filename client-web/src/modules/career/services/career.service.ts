@@ -5,7 +5,8 @@ import {
   type LogEntryRequest, type PositionDto, type PositionRequest, type ProfileDto, type ProfileRequest, type ProjectDto, type ProjectRequest,
   type SalaryDto, type SalaryRequest, type TechnologyCategory, type TechnologyDto, type DraftDto, type ImportDto, type AchievementDto, type AchievementRequest,
   type AchievementProposalDto, type WriteAchievementRequest, type RuleProfileDto, type RuleProfileRequest, type DocumentDto,
-  type DocumentRequest, type DocumentContent, type DocumentWarning, type RuleSet,
+  type DocumentRequest, type DocumentContent, type DocumentWarning, type RuleSet, type GenerateDocumentRequest, type RefineDocumentRequest,
+  type GeneratedDocumentDto,
 } from '../models'
 
 const BASE = '/api/v1.0/career'
@@ -42,6 +43,16 @@ export const ruleProfiles = crud<RuleProfileDto, RuleProfileRequest>('rule-profi
 export const documents = crud<DocumentDto, DocumentRequest>('documents')
 
 /** The rule checks Pandora runs on content; the page count is checked here, after rendering. */
+/** "Generate with AI": a resume from the records; nothing is saved. */
+export async function generateDocument(body: GenerateDocumentRequest): Promise<GeneratedDocumentDto> {
+  return (await apiClient.post<GeneratedDocumentDto>(`${BASE}/documents/generate`, body)).data
+}
+
+/** "Refine": the AI applies an instruction to the content; nothing is saved. */
+export async function refineDocument(body: RefineDocumentRequest): Promise<GeneratedDocumentDto> {
+  return (await apiClient.post<GeneratedDocumentDto>(`${BASE}/documents/refine`, body)).data
+}
+
 export async function checkDocument(content: DocumentContent, rules: RuleSet): Promise<DocumentWarning[]> {
   return (await apiClient.post<DocumentWarning[]>(`${BASE}/documents/check`, { content, rules })).data
 }

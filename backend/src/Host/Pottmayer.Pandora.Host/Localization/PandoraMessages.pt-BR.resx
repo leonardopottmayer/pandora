@@ -604,4 +604,10 @@
   <data name="Career.InvalidDocument" xml:space="preserve">
     <value>Dê ao documento um título (até 200 caracteres), um tipo, modelo e idioma conhecidos, e conteúdo no formato de documento.</value>
   </data>
+  <data name="Career.DocumentWriteFailed" xml:space="preserve">
+    <value>A IA não respondeu com um currículo. Tente de novo ou monte você mesmo.</value>
+  </data>
+  <data name="Career.InvalidRefine" xml:space="preserve">
+    <value>Diga o que mudar (até 2.000 caracteres) num currículo no formato de documento.</value>
+  </data>
 </root>

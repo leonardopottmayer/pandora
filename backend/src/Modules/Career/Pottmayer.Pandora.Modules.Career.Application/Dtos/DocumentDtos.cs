@@ -25,3 +25,13 @@ public sealed record DocumentDto(
             content.RootElement.Clone(), d.Origin, d.CopiedFromId, d.CreatedAt, d.UpdatedAt);
     }
 }
+
+/// <summary>What "Generate with AI" and "Refine" return: content not saved yet, and the rules it breaks.</summary>
+public sealed record GeneratedDocumentDto(JsonElement Content, IReadOnlyList<Pottmayer.Pandora.Modules.Career.Domain.Services.DocumentWarning> Warnings)
+{
+    public static GeneratedDocumentDto From(DocumentContent content, IReadOnlyList<Pottmayer.Pandora.Modules.Career.Domain.Services.DocumentWarning> warnings)
+    {
+        using var json = JsonDocument.Parse(content.ToJson());
+        return new(json.RootElement.Clone(), warnings);
+    }
+}

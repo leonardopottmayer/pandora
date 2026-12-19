@@ -3,13 +3,13 @@
 > A vida profissional do usuário como fatos, dentro do monolito modular do Pandora.
 > **Idioma:** a documentação principal é em inglês. 🇺🇸 [English version](../README.md).
 >
-> **Status: C1 a C4 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
+> **Status: C1 a C5 construídas.** C1: perfil, empresas, cargos, salários, projetos, tecnologias com o
 > seu tempo, registro do dia a dia, formação, vínculo com páginas do Notes, modo privacidade nos salários,
 > MCP. C2: a caixa de entrada de rascunhos, a importação de currículo ou perfil (arquivo ou texto, app ou
 > MCP) lida pela IA e os rascunhos de registro do Assistente. C3: conquistas (STAR, XYZ ou livre) a partir dos
 > registros, com "Escrever com IA" e guia de escrita. C4: perfis de regras, currículos salvos com três
-> modelos, verificação das regras e PDF pela impressão. C5–C6 (geração por IA, LinkedIn e GitHub)
-> estão planejadas — veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
+> modelos, verificação das regras e PDF pela impressão. C5: currículos gerados por IA a partir de um
+> perfil de regras e um alvo, e refinados por instrução. A C6 (LinkedIn e GitHub) está planejada — veja o [projeto](../../../projects/2026-12-18-career-module/README.pt-BR.md) e a
 > [spec](../../../projects/2026-12-18-career-module/spec.md).
 
 Três camadas: **fatos** (o que aconteceu) → conquistas → saídas (currículos, LinkedIn, GitHub). A C1
@@ -116,6 +116,17 @@ cabeçalho do currículo.
   mais recente ao mais antigo com as melhores conquistas (primeiro as do formato do perfil, depois as com
   número, depois as mais novas; até o máximo do perfil, 4 sem ele), as tecnologias usadas por categoria e
   a formação. "Exportar PDF" é a impressão do navegador só da folha.
+- **Gerar com IA** (`POST documents/generate`): o perfil de regras, o idioma, um alvo opcional (cargo ou
+  vaga colada, até 8.000) e instruções extras (até 2.000). O contexto é o cabeçalho do perfil, os cargos
+  com seus projetos e conquistas (com ids), as tecnologias com os meses e a formação. **Salários nunca
+  são lidos** para montá-lo (um teste garante que nenhum valor chega ao prompt), e páginas do Notes só
+  quando "incluir as páginas do Notes vinculadas" está marcado (até 10 páginas, 4.000 caracteres cada,
+  pela porta de texto de páginas do Notes). A resposta é o JSON do §5.1; ids que não são do usuário são
+  descartados, então uma linha só pode dizer que vem dos registros dele. Devolve o conteúdo e os avisos e
+  não grava nada: o editor mostra e o usuário salva (`origin` `ai`).
+- **Refinar** (`POST documents/refine`): o conteúdo atual (salvo ou não), uma instrução e as regras; a IA
+  vê só o currículo e o pedido e responde o currículo inteiro, que substitui o conteúdo com um nível de
+  desfazer no editor.
 - **Importação:** criar só põe na fila (arquivo: PDF ou imagem). A cada 5 s o job pega a importação mais
   antiga na fila, marca como lendo, pede à IA um JSON (empresas, cargos com `companyRef`, projetos com
   `positionRef`, formação; tecnologias como nomes; sem salários nem conquistas) e grava um rascunho por
@@ -155,7 +166,7 @@ Tudo em `/api/v1/career`, com o envelope e os erros do resto da API:
 | `credentials` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
 | `achievements` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` — cada uma com `technologyIds` e `logEntryIds`; `POST write` (`{format, language, logEntryIds, projectId, positionId, notes}`) devolve uma proposta |
 | `rule-profiles` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
-| `documents` | `GET` (com o conteúdo), `POST` (`kind`, `title`, `note`, `target`, `templateKey`, `language`, `ruleProfileId`, `content`, `copiedFromId`), `PUT {id}`, `DELETE {id}`; `POST check` (`{content, rules}`) devolve os avisos |
+| `documents` | `GET` (com o conteúdo), `POST` (`kind`, `title`, `note`, `target`, `templateKey`, `language`, `ruleProfileId`, `content`, `copiedFromId`), `PUT {id}`, `DELETE {id}`; `POST check` (`{content, rules}`) devolve os avisos; `POST generate` (`{ruleProfileId, language, target, instructions, includeNotesPages}`) e `POST refine` (`{content, instruction, language, rules}`) devolvem `{content, warnings}` |
 | `imports` | `GET` (as últimas 30), `POST text` (`{text}`), `POST file` (multipart), `POST library-file` (`{libraryFileId}`) |
 | `drafts` | `GET ?importId=` (os pendentes, ou todos de uma importação), `PUT {id}` (o payload), `POST {id}/approve`, `POST {id}/merge` (`{targetId}`, por padrão a correspondência), `POST {id}/reject`, `POST approve-import/{importId}` |
 
@@ -173,7 +184,8 @@ cada um, mais `career_get_profile` / `career_update_profile` — e `CareerInboxT
 `career_merge_draft`, `career_reject_draft` e `career_create_log_draft` — e `CareerAchievementTools`:
 `career_list_achievements`, `career_create_achievement`, `career_update_achievement`,
 `career_delete_achievement` e `career_write_achievement` (uma proposta, não grava) — e `CareerDocumentTools`: listar, criar, atualizar e
-excluir perfis de regras e documentos, mais `career_check_document` (um documento salvo contra as regras dele). As ferramentas de salário dizem na descrição
+excluir perfis de regras e documentos, mais `career_check_document` (um documento salvo contra as regras dele), `career_generate_document` e
+`career_refine_document` (conteúdo e avisos, salvos com `career_create_document`, origem `ai`). As ferramentas de salário dizem na descrição
 que os valores são privados. `pandora_guide("career")` explica o modelo, o tempo de tecnologia, os
 vínculos com o Notes e por que salário fica privado.
 
@@ -183,7 +195,8 @@ vínculos com o Notes e por que salário fica privado.
   em aberto, futuro, projetos sem datas) e as regras que cada registro confere;
   chaves de correspondência e períodos, leitura da resposta da IA (cerca de código, datas parciais, valores
   desconhecidos) e conferência do payload; regras da conquista e leitura da
-  resposta do "Escrever com IA"; perfis de regras, conteúdo do documento e as verificações.
+  resposta do "Escrever com IA"; perfis de regras, conteúdo do documento e as verificações; leitura do currículo da IA (ids de outros
+  descartados) e o prompt da geração.
 - Integração (`Modules/Career/CareerTests.cs`): perfil substituído, tempo de tecnologia pela API, travas e
   cascatas de exclusão, cargo e filtros do registro, conferência do vínculo com o Notes e vínculos
   soltos, isolamento por dono. `Modules/Career/CareerInboxTests.cs` (IA falsa): importação de texto em
@@ -193,8 +206,10 @@ vínculos com o Notes e por que salário fica privado.
   isolamento por dono, o que sobrevive a uma exclusão, "Escrever com IA" (modelo falso) sem salário no
   prompt e sem gravar nada. `Modules/Career/CareerDocumentTests.cs`: a cópia das regras mantida através de
   edição e exclusão do perfil e de cópias, o endpoint de verificação, conteúdo inválido, isolamento por dono.
+  `Modules/Career/CareerDocumentAiTests.cs` (modelo falso): nenhum salário no prompt, ids de outros
+  descartados, avisos, nada gravado, resposta ruim, refinar.
   `McpCoverageTests` e `ApiDocsTests` cobrem o módulo.
 - Frontend: a lib da carreira (união de meses, ordem por recência, variação salarial), a gaveta do cargo
   (variação em % e modo privacidade) o formulário rápido do registro e a caixa de entrada (grupos, sugestão de
   mesclar, aprovar tudo) e o formulário de conquista ("Escrever com IA" preenche, só Salvar grava), a montagem do currículo e a contagem de páginas, e o
-  editor (montado, verificado contra o perfil escolhido, salvo).
+  editor (montado, verificado contra o perfil escolhido, salvo; gerado, refinado, desfeito, salvo como `ai`).

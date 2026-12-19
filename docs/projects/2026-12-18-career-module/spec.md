@@ -269,7 +269,8 @@ generation instruction, not checked. Results are **warnings**; nothing blocks sa
   result opens in the editor as an unsaved document; checks run; the user edits and saves.
 - **"Refine"**: an instruction on the open document ("mais curto", "focar em liderança") sends the
   current content and the instruction back and replaces the content; one level of undo.
-- MCP: `career_generate_document` returns the content and warnings; `career_save_document` saves it.
+- MCP: `career_generate_document` returns the content and warnings; `career_create_document` (origin `ai`) saves it;
+  `career_refine_document` refines content.
 
 ### 9.4 LinkedIn and GitHub (C6)
 
@@ -283,7 +284,7 @@ generation instruction, not checked. Results are **warnings**; nothing blocks sa
 REST under `/api/v1/career`: CRUD for profile, companies, positions, salaries, projects, technologies,
 log entries, achievements, credentials, rule profiles and documents; `imports` (create, get, list);
 `drafts` (list, approve, approve-all by import, reject, merge, update); `achievements/write`,
-`documents/generate`, `documents/{id}/refine`, `documents/check` (C4 checks any content against given rules,
+`documents/generate`, `documents/refine` (C5: on any content, saved or not), `documents/check` (C4 checks any content against given rules,
 saved or not; the MCP tool checks a saved document).
 
 MCP: one tool per command and list query, as the other modules, plus `pandora_guide("career")`

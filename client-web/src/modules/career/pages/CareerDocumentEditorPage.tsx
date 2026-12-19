@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Alert, App, Button, Form, Input, Popconfirm, Result, Select, Spin } from 'antd'
-import { PrinterOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Checkbox, Form, Input, Modal, Popconfirm, Result, Select, Spin } from 'antd'
+import { BulbOutlined, PrinterOutlined, ReloadOutlined, SaveOutlined, UndoOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import {
@@ -11,8 +11,8 @@ import {
 } from '../models'
 import * as service from '../services/career.service'
 import {
-  useAchievements, useCareerWrites, useCompanies, useCredentials, useDocumentCheck, useDocuments, usePositions, useProfile, useRuleProfiles,
-  useTechnologies,
+  useAchievements, useCareerWrites, useCompanies, useCredentials, useDocumentCheck, useDocuments, useGenerateDocument, usePositions, useProfile,
+  useRefineDocument, useRuleProfiles, useTechnologies,
 } from '../hooks/useCareer'
 import { assembleResume, pagesFor, type ResumeSources } from '../lib/resume'
 import { optional } from '../lib/forms'
@@ -86,6 +86,14 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
   const [height, setHeight] = useState(0)
   const sheet = useRef<HTMLDivElement>(null)
   const { save } = useCareerWrites(service.documents)
+  const generate = useGenerateDocument()
+  const refine = useRefineDocument()
+  const [origin, setOrigin] = useState<'manual' | 'ai'>(document?.origin ?? 'manual')
+  const [previous, setPrevious] = useState<DocumentContent | null>(null)
+  const [instruction, setInstruction] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [extra, setExtra] = useState('')
+  const [includePages, setIncludePages] = useState(false)
   const profileId = Form.useWatch('ruleProfileId', form) ?? initialMeta.ruleProfileId
   const template = Form.useWatch('templateKey', form) ?? initialMeta.templateKey
   const language = Form.useWatch('language', form) ?? initialMeta.language
@@ -123,13 +131,44 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
     ...(rules?.maxPages && pages > rules.maxPages ? [{ rule: 'max-pages' as const, subject: String(rules.maxPages), count: pages }] : []),
   ]
 
+  /** Replaces the content with the AI's, keeping one level of undo. */
+  function replace(next: DocumentContent) {
+    setPrevious(content)
+    setContent(next)
+    setOrigin('ai')
+  }
+
+  async function runGenerate() {
+    const meta = form.getFieldsValue()
+    try {
+      const result = await generate.mutateAsync({
+        ruleProfileId: meta.ruleProfileId ?? null, language: meta.language, target: optional(meta.target), instructions: optional(extra),
+        includeNotesPages: includePages,
+      })
+      replace(result.content)
+      setGenerating(false)
+    } catch (err) {
+      message.error(toErrorMessage(err, t('career.documents.aiError')))
+    }
+  }
+
+  async function runRefine() {
+    try {
+      const result = await refine.mutateAsync({ content, instruction: instruction.trim(), language, rules })
+      replace(result.content)
+      setInstruction('')
+    } catch (err) {
+      message.error(toErrorMessage(err, t('career.documents.aiError')))
+    }
+  }
+
   async function submit(meta: Meta) {
     try {
       const saved = await save.mutateAsync({
         id: document?.id,
         body: {
           kind: 'resume', title: meta.title.trim(), note: optional(meta.note), target: optional(meta.target), templateKey: meta.templateKey,
-          language: meta.language, ruleProfileId: meta.ruleProfileId ?? null, content,
+          language: meta.language, ruleProfileId: meta.ruleProfileId ?? null, content, origin,
         },
       })
       message.success(t('career.saved'))
@@ -144,6 +183,7 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeading title={document ? document.title : t('career.documents.newResume')} description={t('career.documents.editorSubtitle')} />
         <div className="flex flex-wrap gap-2">
+          <Button icon={<BulbOutlined />} onClick={() => setGenerating(true)}>{t('career.documents.generate')}</Button>
           <Popconfirm title={t('career.documents.reassembleConfirm')} onConfirm={() => setContent(assembleResume(sources, rules, language))}
             okText={t('career.documents.reassemble')} cancelText={t('common.cancel')}>
             <Button icon={<ReloadOutlined />}>{t('career.documents.reassemble')}</Button>
@@ -183,6 +223,24 @@ function DocumentEditor({ document, profiles, sources, initialMeta, initialConte
       ) : (
         <Alert type="success" showIcon title={t('career.documents.rulesMet', { name: rules.name })} />
       ))}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Input className="min-w-64 flex-1" value={instruction} maxLength={2000} onChange={(e) => setInstruction(e.target.value)}
+          placeholder={t('career.documents.refinePlaceholder')} aria-label={t('career.documents.refine')}
+          onPressEnter={() => instruction.trim() && runRefine()} />
+        <Button icon={<BulbOutlined />} loading={refine.isPending} disabled={!instruction.trim()} onClick={runRefine}>{t('career.documents.refine')}</Button>
+        {previous && (
+          <Button icon={<UndoOutlined />} onClick={() => { setContent(previous); setPrevious(null) }}>{t('career.documents.undo')}</Button>
+        )}
+      </div>
+
+      <Modal open={generating} title={t('career.documents.generate')} onCancel={() => setGenerating(false)} onOk={runGenerate}
+        okText={t('career.documents.generateOk')} cancelText={t('common.cancel')} okButtonProps={{ loading: generate.isPending }} destroyOnHidden>
+        <p>{t('career.documents.generateHelp')}</p>
+        <Input.TextArea value={extra} maxLength={2000} autoSize={{ minRows: 2, maxRows: 6 }} onChange={(e) => setExtra(e.target.value)}
+          placeholder={t('career.documents.generateInstructions')} aria-label={t('career.documents.generateInstructions')} />
+        <Checkbox className="mt-3" checked={includePages} onChange={(e) => setIncludePages(e.target.checked)}>{t('career.documents.includePages')}</Checkbox>
+      </Modal>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
         <DocumentSectionsEditor content={content} edit={edit} achievements={sources.achievements} />

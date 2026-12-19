@@ -2237,6 +2237,15 @@
       "perPosition": "{{min}}–{{max}} por cargo"
     },
     "documents": {
+      "generate": "Gerar com IA",
+      "generateOk": "Gerar",
+      "generateHelp": "A IA escreve o currículo a partir dos seus registros, seguindo o perfil de regras escolhido e mirando o alvo acima. Salários nunca são enviados. Ela substitui o conteúdo daqui; nada é salvo até você salvar.",
+      "generateInstructions": "Instruções extras para este currículo (opcional)",
+      "includePages": "Incluir as páginas do Notes vinculadas",
+      "refine": "Refinar",
+      "refinePlaceholder": "Peça uma mudança à IA: \"mais curto\", \"focar em liderança\"…",
+      "undo": "Desfazer",
+      "aiError": "A IA não conseguiu escrever.",
       "subtitle": "Seus currículos salvos, cada um com as regras que seguiu, a vaga que mira e uma nota.",
       "newResume": "Novo currículo",
       "empty": "Nenhum documento ainda.",

@@ -604,4 +604,10 @@
   <data name="Career.InvalidDocument" xml:space="preserve">
     <value>Give the document a title (up to 200 characters), a known kind, template and language, and content in the document format.</value>
   </data>
+  <data name="Career.DocumentWriteFailed" xml:space="preserve">
+    <value>The AI did not answer with a resume. Try again or assemble it yourself.</value>
+  </data>
+  <data name="Career.InvalidRefine" xml:space="preserve">
+    <value>Say what to change (up to 2,000 characters) on a resume in the document format.</value>
+  </data>
 </root>

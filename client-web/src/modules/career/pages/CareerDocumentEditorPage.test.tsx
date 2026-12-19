@@ -64,4 +64,47 @@ describe('CareerDocumentEditorPage', () => {
     const experience = (saved!.content as { sections: { items?: { bullets: { achievementId: string; text: string }[] }[] }[] }).sections[0]
     expect(experience.items![0].bullets).toEqual([{ achievementId: 'a1', text: 'Cut billing time by 40%' }])
   })
+
+  it('generates with AI, refines with one undo and saves as written by AI', async () => {
+    let generated: Record<string, unknown> | null = null
+    let saved: Record<string, unknown> | null = null
+    const content = (summary: string) => ({ header: { fullName: 'Ana Lima' }, summary, sections: [] })
+    server.use(
+      http.get(`${BASE}/documents`, () => ok([])),
+      http.get(`${BASE}/rule-profiles`, () => ok([])),
+      http.get(`${BASE}/profile`, () => ok({ fullName: 'Ana Lima', headline: null, email: null, phone: null, location: null, links: [], updatedAt: null })),
+      ...['positions', 'companies', 'achievements', 'technologies', 'credentials'].map((r) => http.get(`${BASE}/${r}`, () => ok([]))),
+      http.post(`${BASE}/documents/generate`, async ({ request }) => {
+        generated = (await request.json()) as Record<string, unknown>
+        return ok({ content: content('Written by AI'), warnings: [] })
+      }),
+      http.post(`${BASE}/documents/refine`, () => ok({ content: content('Shorter'), warnings: [] })),
+      http.post(`${BASE}/documents`, async ({ request }) => {
+        saved = (await request.json()) as Record<string, unknown>
+        return ok({ id: 'd2', ...saved, rules: null, copiedFromId: null, createdAt: '2026-12-19T00:00:00Z', updatedAt: null })
+      }),
+    )
+    renderWithProviders(
+      <Routes><Route path="/carreira/documentos/:id" element={<CareerDocumentEditorPage />} /></Routes>,
+      { route: '/carreira/documentos/novo' },
+    )
+
+    await userEvent.click(await screen.findByRole('button', { name: /Generate with AI/ }))
+    await userEvent.type(await screen.findByLabelText('Extra instructions for this resume (optional)'), 'One page')
+    await userEvent.click(screen.getByLabelText('Include the linked Notes pages'))
+    await userEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    const summary = screen.getByLabelText('Summary', { selector: 'textarea' })
+    await waitFor(() => expect(summary).toHaveValue('Written by AI'))
+    expect(generated).toMatchObject({ language: 'en', instructions: 'One page', includeNotesPages: true, ruleProfileId: null })
+
+    await userEvent.type(screen.getByLabelText('Refine'), 'shorter{Enter}')
+    await waitFor(() => expect(summary).toHaveValue('Shorter'))
+    await userEvent.click(screen.getByRole('button', { name: /Undo/ }))
+    expect(summary).toHaveValue('Written by AI')
+    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: /Save/ }))
+    await waitFor(() => expect(saved).not.toBeNull())
+    expect(saved).toMatchObject({ origin: 'ai', content: { summary: 'Written by AI' } })
+  })
 })

@@ -3,12 +3,12 @@
 > The user's working life as facts, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: C1 to C4 built.** C1: profile, companies, positions, salaries, projects, technologies with
+> **Status: C1 to C5 built.** C1: profile, companies, positions, salaries, projects, technologies with
 > their time, the daily log, credentials, Notes page links, privacy mode for salaries, MCP. C2: the inbox of
 > drafts, the import of a resume or profile (file or text, app or MCP) read by AI, and the Assistant's log
 > drafts. C3: achievements (STAR, XYZ or free) from log entries, with "Write with AI" and a writing guide.
-> C4: rule profiles, saved resumes with three templates, rule checks and PDF by print.
-> C5–C6 (AI generation, LinkedIn and GitHub) are planned — see the
+> C4: rule profiles, saved resumes with three templates, rule checks and PDF by print. C5: resumes generated
+> with AI from a rule profile and a target, and refined by instruction. C6 (LinkedIn and GitHub) is planned — see the
 > [project](../../projects/2026-12-18-career-module/README.md) and its [spec](../../projects/2026-12-18-career-module/spec.md).
 
 Three layers: **facts** (what happened) → achievements → outputs (resumes, LinkedIn, GitHub). C1 builds
@@ -114,6 +114,17 @@ The **profile** is the resume header.
   positions newest first with their best achievements (the profile's format first, then with a number,
   then newest; up to the profile's max, 4 without one), the used technologies grouped by category and
   the credentials. "Export PDF" is the browser's print of the sheet alone.
+- **Generate with AI** (`POST documents/generate`): the rule profile, the language, an optional target
+  (job title or pasted posting, up to 8,000) and extra instructions (up to 2,000). The context is the
+  profile header, positions with their projects and achievements (with ids), technologies with their
+  months and credentials. **Salaries are never read** to build it (a test asserts no amount reaches the
+  prompt), and Notes pages only when "include the linked Notes pages" is ticked (up to 10 pages, 4,000
+  characters each, through Notes' page-text port). The answer is the §5.1 JSON; ids the user does not own
+  are dropped, so a line can only claim to come from the user's records. It returns the content and the
+  warnings and saves nothing: the editor shows it and the user saves (`origin` `ai`).
+- **Refine** (`POST documents/refine`): the current content (saved or not), an instruction and the rules;
+  the AI sees only the resume and the request and answers the whole resume, which replaces the content
+  with one level of undo in the editor.
 - **Import:** creating one only queues it (file: PDF or image). Every 5 s the job takes the oldest queued
   import, marks it reading, asks the AI for JSON (companies, positions with `companyRef`, projects with
   `positionRef`, credentials; technologies as names; no salaries or achievements), and writes one draft
@@ -152,7 +163,7 @@ All under `/api/v1/career`, with the envelope and errors of the rest of the API:
 | `credentials` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
 | `achievements` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` — each with `technologyIds` and `logEntryIds`; `POST write` (`{format, language, logEntryIds, projectId, positionId, notes}`) returns a proposal |
 | `rule-profiles` | `GET`, `POST`, `PUT {id}`, `DELETE {id}` |
-| `documents` | `GET` (with content), `POST` (`kind`, `title`, `note`, `target`, `templateKey`, `language`, `ruleProfileId`, `content`, `copiedFromId`), `PUT {id}`, `DELETE {id}`; `POST check` (`{content, rules}`) returns the warnings |
+| `documents` | `GET` (with content), `POST` (`kind`, `title`, `note`, `target`, `templateKey`, `language`, `ruleProfileId`, `content`, `copiedFromId`), `PUT {id}`, `DELETE {id}`; `POST check` (`{content, rules}`) returns the warnings; `POST generate` (`{ruleProfileId, language, target, instructions, includeNotesPages}`) and `POST refine` (`{content, instruction, language, rules}`) return `{content, warnings}` |
 | `imports` | `GET` (the last 30), `POST text` (`{text}`), `POST file` (multipart), `POST library-file` (`{libraryFileId}`) |
 | `drafts` | `GET ?importId=` (pending ones, or every draft of an import), `PUT {id}` (the payload), `POST {id}/approve`, `POST {id}/merge` (`{targetId}`, default the match), `POST {id}/reject`, `POST approve-import/{importId}` |
 
@@ -170,7 +181,8 @@ for each, plus `career_get_profile` / `career_update_profile` — and `CareerInb
 `career_reject_draft` and `career_create_log_draft` — and `CareerAchievementTools`: `career_list_achievements`,
 `career_create_achievement`, `career_update_achievement`, `career_delete_achievement` and
 `career_write_achievement` (a proposal, saves nothing) — and `CareerDocumentTools`: list, create, update and
-delete for rule profiles and documents, plus `career_check_document` (a saved document against its rules). The salary tools say in their description
+delete for rule profiles and documents, plus `career_check_document` (a saved document against its rules), `career_generate_document` and
+`career_refine_document` (content and warnings, saved with `career_create_document`, origin `ai`). The salary tools say in their description
 that the amounts are private. `pandora_guide("career")` explains the model, technology time, Notes
 links and why salaries stay private.
 
@@ -180,7 +192,7 @@ links and why salaries stay private.
   future, projects without dates) and the rules each record checks;
   matching keys and periods, reading the AI answer (fence, partial dates, unknown values) and payload
   checks; achievement rules and reading the "Write with AI" answer; rule profiles, document content and
-  the rule checks.
+  the rule checks; reading the AI's resume (ids the user does not own dropped) and the generation prompt.
 - Integration (`Modules/Career/CareerTests.cs`): profile replace, technology time through the API, the
   delete guards and cascades, log entry position and filters, Notes link checks and dangling links, owner
   scoping. `Modules/Career/CareerInboxTests.cs` (fake AI): a text import to drafts with matches and the
@@ -189,8 +201,9 @@ links and why salaries stay private.
   `Modules/Career/CareerAchievementTests.cs`: sources and technologies without time, owner scoping, what
   survives a delete, "Write with AI" (fake model) with no salary in the prompt and nothing saved.
   `Modules/Career/CareerDocumentTests.cs`: the rules copy kept through profile edits, deletes and copies,
-  the check endpoint, bad content, owner scoping. `McpCoverageTests` and `ApiDocsTests` cover the module.
+  the check endpoint, bad content, owner scoping. `Modules/Career/CareerDocumentAiTests.cs` (fake model):
+  no salary in the prompt, foreign ids dropped, warnings, nothing saved, a bad answer, refine. `McpCoverageTests` and `ApiDocsTests` cover the module.
 - Frontend: the career lib (union of months, recency, salary changes), the position drawer (change in
   percent, privacy mode), the log's quick form, the inbox (groups, merge suggestion, approve all) and the
   achievement form ("Write with AI" fills it, only Save saves), the resume assembly and page count, and
-  the editor (assembled, checked against the chosen profile, saved).
+  the editor (assembled, checked against the chosen profile, saved; generated, refined, undone, saved as `ai`).

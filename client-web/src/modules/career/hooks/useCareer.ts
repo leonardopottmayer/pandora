@@ -57,6 +57,9 @@ export const useCreateTechnology = () => useCareerMutation((name: string) => ser
 
 /** Only asks; the form shows the proposal and the user saves it. */
 export const useWriteAchievement = () => useMutation({ mutationFn: service.writeAchievement })
+/** Only ask: the editor shows the result and the user saves it. */
+export const useGenerateDocument = () => useMutation({ mutationFn: service.generateDocument })
+export const useRefineDocument = () => useMutation({ mutationFn: service.refineDocument })
 export const useImportText = () => useCareerMutation((text: string) => service.imports.fromText(text))
 export const useImportFile = () => useCareerMutation((file: File) => service.imports.fromFile(file))
 

@@ -34,7 +34,7 @@ public sealed class CreateDocumentCommandHandler(IUnitOfWorkFactory factory, Tim
             }
 
             var document = Document.Create(i.UserId, new DocumentFields(i.Kind, i.Title, i.Note, i.Target, i.TemplateKey, i.Language, i.RuleProfileId,
-                rules, i.Content), DocumentOrigins.Manual, i.CopiedFromId, timeProvider);
+                rules, i.Content), i.Origin ?? DocumentOrigins.Manual, i.CopiedFromId, timeProvider);
             if (document.IsFailure) return Fail([.. document.Errors]);
             await ctx.AcquireRepository<IDocumentRepository>().AddAsync(document.Value!, token);
             return Ok(DocumentDto.From(document.Value!));

@@ -6,6 +6,8 @@ using Pottmayer.Pandora.Modules.Career.Application.Commands.CreateDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.CreateRuleProfile;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.DeleteDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.DeleteRuleProfile;
+using Pottmayer.Pandora.Modules.Career.Application.Commands.GenerateDocument;
+using Pottmayer.Pandora.Modules.Career.Application.Commands.RefineDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.UpdateDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.UpdateRuleProfile;
 using Pottmayer.Pandora.Modules.Career.Application.Dtos;
@@ -78,9 +80,11 @@ public sealed class CareerDocumentTools(ISender sender, IUserContextAccessor<Use
         string title, [Description(Content)] JsonElement content, [Description(Template)] string templateKey, [Description(Language)] string language,
         Guid? ruleProfileId = null, [Description("Why or for whom it was made.")] string? note = null,
         [Description("The job title or the posting it targets.")] string? target = null,
-        [Description("The document it copies.")] Guid? copiedFromId = null, CancellationToken ct = default) =>
+        [Description("The document it copies.")] Guid? copiedFromId = null,
+        [Description("manual, or ai when the content came from career_generate_document or career_refine_document.")] string origin = "manual",
+        CancellationToken ct = default) =>
         (await sender.Send(new CreateDocumentCommand(new CreateDocumentInput(UserId, "resume", title, note, target, templateKey, language, ruleProfileId,
-            content.GetRawText(), copiedFromId)), ct)).Unwrap();
+            content.GetRawText(), copiedFromId, origin)), ct)).Unwrap();
 
     [McpServerTool(Name = "career_update_document", OpenWorld = false, UseStructuredContent = true)]
     [Description("Replaces a document's fields and content: send the current values of the ones that do not change.")]
@@ -106,5 +110,31 @@ public sealed class CareerDocumentTools(ISender sender, IUserContextAccessor<Use
         var document = documents.FirstOrDefault(d => d.Id == documentId);
         if (document?.Rules is null) return [];
         return (await sender.Send(new CheckDocumentQuery(new CheckDocumentInput(UserId, document.Content.GetRawText(), document.Rules)), ct)).Unwrap();
+    }
+
+    [McpServerTool(Name = "career_generate_document", ReadOnly = true, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Asks Pandora's AI (Gemini, the user's key) to write a resume from the user's career records (never salaries) under a rule profile, aimed at a target. Returns the content and the rules it breaks; saves nothing: show it, then save with career_create_document (origin ai).")]
+    [RequiresPermission(CareerPermissions.Documents.Create)]
+    public async Task<GeneratedDocumentDto> GenerateDocumentAsync(
+        [Description(Language)] string language, Guid? ruleProfileId = null,
+        [Description("The job title or the pasted job posting.")] string? target = null,
+        [Description("Extra instructions for this resume.")] string? instructions = null,
+        [Description("Also send the Notes pages linked from companies, positions and projects.")] bool includeNotesPages = false,
+        CancellationToken ct = default) =>
+        (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, ruleProfileId, language, target, instructions, includeNotesPages)), ct)).Unwrap();
+
+    [McpServerTool(Name = "career_refine_document", ReadOnly = true, OpenWorld = true, UseStructuredContent = true)]
+    [Description("Asks Pandora's AI to apply an instruction (\"shorter\", \"focus on leadership\") to resume content and returns the new content and warnings. Saves nothing.")]
+    [RequiresPermission(CareerPermissions.Documents.Create)]
+    public async Task<GeneratedDocumentDto> RefineDocumentAsync(
+        [Description(Content)] JsonElement content, string instruction, [Description(Language)] string language,
+        [Description("A rule profile whose rules the result is checked against.")] Guid? ruleProfileId = null, CancellationToken ct = default)
+    {
+        var rules = ruleProfileId is null ? null
+            : (await sender.Send(new GetRuleProfilesQuery(new GetRuleProfilesInput(UserId)), ct)).Unwrap().FirstOrDefault(p => p.Id == ruleProfileId);
+        var set = rules is null ? null : new Pottmayer.Pandora.Modules.Career.Domain.Values.RuleSet(rules.Name, rules.Language, rules.MaxPages,
+            rules.MinAchievementsPerPosition, rules.MaxAchievementsPerPosition, rules.AchievementFormat, rules.RequireMetric, rules.HighlightTechnologyIds,
+            rules.Instructions);
+        return (await sender.Send(new RefineDocumentCommand(new RefineDocumentInput(UserId, content.GetRawText(), instruction, language, set)), ct)).Unwrap();
     }
 }

@@ -34,7 +34,11 @@ of the rules it was saved with, its template (`classic`, `compact`, `two-column`
 a summary and sections (`experience` items with bullets, `skills` groups, `education` items, `text`). Bullets
 are copies of achievement texts and keep the `achievementId` they came from.
 
-`career_check_document` lists the rules a saved document breaks; they are warnings, never a block. Follow the
+`career_check_document` lists the rules a saved document breaks; they are warnings, never a block.
+
+To write a resume with Pandora's AI, call `career_generate_document` (a rule profile, the language, the target posting):
+it returns content and warnings and saves nothing. Show it, refine with `career_refine_document` if asked, and save
+with `career_create_document` (origin `ai`) only when the user agrees. Follow the
 profile's instructions when writing with it, and never invent a number the user did not give.
 
 ## Before creating

@@ -362,6 +362,29 @@ export interface DocumentDto {
 
 export type DocumentRequest = Pick<DocumentDto, 'kind' | 'title' | 'note' | 'target' | 'templateKey' | 'language' | 'ruleProfileId' | 'content'> & {
   copiedFromId?: string | null
+  /** Only counts on create: `ai` when the content came from "Generate with AI" or "Refine". */
+  origin?: 'manual' | 'ai'
+}
+
+export interface GenerateDocumentRequest {
+  ruleProfileId: string | null
+  language: AchievementLanguage
+  target: string | null
+  instructions: string | null
+  includeNotesPages: boolean
+}
+
+export interface RefineDocumentRequest {
+  content: DocumentContent
+  instruction: string
+  language: AchievementLanguage
+  rules: RuleSet | null
+}
+
+/** Content the AI wrote, not saved yet, and the rules it breaks. */
+export interface GeneratedDocumentDto {
+  content: DocumentContent
+  warnings: DocumentWarning[]
 }
 
 export type DocumentWarningRule = 'achievements-per-position' | 'require-metric' | 'achievement-format' | 'highlight-technology' | 'max-pages'

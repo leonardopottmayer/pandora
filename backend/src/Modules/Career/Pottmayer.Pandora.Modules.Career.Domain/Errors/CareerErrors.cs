@@ -117,4 +117,10 @@ public static class CareerErrors
 
     public static Error InvalidDocument =>
         Error.Validation("Career.InvalidDocument", "Give the document a title (up to 200 characters), a known kind, template and language, and content in the document format.");
+
+    public static Error DocumentWriteFailed =>
+        Error.Business("Career.DocumentWriteFailed", "The AI did not answer with a resume. Try again or assemble it yourself.");
+
+    public static Error InvalidRefine =>
+        Error.Validation("Career.InvalidRefine", "Say what to change (up to 2,000 characters) on a resume in the document format.");
 }

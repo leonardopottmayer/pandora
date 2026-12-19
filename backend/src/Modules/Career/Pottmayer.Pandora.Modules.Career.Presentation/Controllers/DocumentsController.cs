@@ -11,6 +11,8 @@ using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.CreateDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.DeleteDocument;
+using Pottmayer.Pandora.Modules.Career.Application.Commands.GenerateDocument;
+using Pottmayer.Pandora.Modules.Career.Application.Commands.RefineDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Commands.UpdateDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Queries.CheckDocument;
 using Pottmayer.Pandora.Modules.Career.Application.Queries.GetDocuments;
@@ -39,7 +41,7 @@ public sealed class DocumentsController(
     [ProducesEnvelope<DocumentDto>]
     public async Task<IActionResult> CreateAsync(DocumentRequest r, CancellationToken ct)
         => (await sender.Send(new CreateDocumentCommand(new CreateDocumentInput(UserId, r.Kind, r.Title, r.Note, r.Target, r.TemplateKey, r.Language,
-            r.RuleProfileId, r.Content.GetRawText(), r.CopiedFromId)), ct)).ToActionResult(errorMapper);
+            r.RuleProfileId, r.Content.GetRawText(), r.CopiedFromId, r.Origin)), ct)).ToActionResult(errorMapper);
 
     [HttpPut("{id:guid}")]
     [ProducesEnvelope<DocumentDto>]
@@ -57,4 +59,18 @@ public sealed class DocumentsController(
     [ProducesEnvelope<IReadOnlyList<DocumentWarning>>]
     public async Task<IActionResult> CheckAsync(CheckDocumentRequest r, CancellationToken ct)
         => (await sender.Send(new CheckDocumentQuery(new CheckDocumentInput(UserId, r.Content.GetRawText(), r.Rules)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>"Generate with AI": a resume from the records, a rule profile and a target. Saves nothing.</summary>
+    [HttpPost("generate")]
+    [ProducesEnvelope<GeneratedDocumentDto>]
+    public async Task<IActionResult> GenerateAsync(GenerateDocumentRequest r, CancellationToken ct)
+        => (await sender.Send(new GenerateDocumentCommand(new GenerateDocumentInput(UserId, r.RuleProfileId, r.Language, r.Target, r.Instructions,
+            r.IncludeNotesPages)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>"Refine": applies an instruction to content, saved or not. Saves nothing.</summary>
+    [HttpPost("refine")]
+    [ProducesEnvelope<GeneratedDocumentDto>]
+    public async Task<IActionResult> RefineAsync(RefineDocumentRequest r, CancellationToken ct)
+        => (await sender.Send(new RefineDocumentCommand(new RefineDocumentInput(UserId, r.Content.GetRawText(), r.Instruction, r.Language, r.Rules)), ct))
+            .ToActionResult(errorMapper);
 }

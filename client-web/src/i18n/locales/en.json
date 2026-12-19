@@ -2237,6 +2237,15 @@
       "perPosition": "{{min}}–{{max}} per position"
     },
     "documents": {
+      "generate": "Generate with AI",
+      "generateOk": "Generate",
+      "generateHelp": "The AI writes the resume from your records under the chosen rule profile, aimed at the target above. Salaries are never sent. It replaces the content here; nothing is saved until you save.",
+      "generateInstructions": "Extra instructions for this resume (optional)",
+      "includePages": "Include the linked Notes pages",
+      "refine": "Refine",
+      "refinePlaceholder": "Ask the AI for a change: \"shorter\", \"focus on leadership\"…",
+      "undo": "Undo",
+      "aiError": "The AI could not write it.",
       "subtitle": "Your saved resumes, each with the rules it followed, the job it targets and a note.",
       "newResume": "New resume",
       "empty": "No documents yet.",
