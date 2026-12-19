@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** C1 a C6 construídas (C6 ainda não conferida no navegador). Iniciado em 2026-12-18. Docs do módulo: [docs/modules/career](../../modules/career/pt-BR/README.md).
+> **Status:** C1 a C6 construídas e conferidas no navegador; todas as etapas prontas. Iniciado em 2026-12-18. Docs do módulo: [docs/modules/career](../../modules/career/pt-BR/README.md).
 
 ## Objetivo
 

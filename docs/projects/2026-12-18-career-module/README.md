@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** C1 to C6 built (C6 not yet checked in the browser). Started 2026-12-18. Module docs: [docs/modules/career](../../modules/career/README.md).
+> **Status:** C1 to C6 built and checked in the browser; all steps done. Started 2026-12-18. Module docs: [docs/modules/career](../../modules/career/README.md).
 
 ## Goal
 
