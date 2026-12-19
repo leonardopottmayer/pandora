@@ -53,6 +53,11 @@ módulo quando uma segunda tela precisa dele, e para `src/components/` quando um
     return data
   }
   ```
+- **Push do servidor.** `lib/eventStream.ts` lê `GET /api/v1/events` (Server-Sent Events) com `fetch`, então
+  o token vai num header, nunca na URL. `subscribeEvents(listener, onReconnect)` abre a conexão com o primeiro
+  listener e fecha com o último; reconecta com backoff, renova um token vencido e chama `onReconnect` depois
+  de uma queda, para o listener buscar de novo o que mostra. Hoje quem escuta é o sino (`modules/channels`);
+  uma tela acompanha um processo com `useProcess(key)`.
 - **Erros** chegam ao usuário por `toErrorMessage(err, fallback)`: a mensagem localizada do backend
   quando houver, o texto padrão da tela senão.
 - **Buscar tudo.** Endpoints de listagem limitam o `take` (Finances: 200; um valor maior cai no padrão

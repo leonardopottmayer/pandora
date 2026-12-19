@@ -21,6 +21,14 @@ background service, not an HTTP endpoint. Errors are mapped from typed `Result` 
 | PUT | `/preferences/{category}` | Set the channels a category goes out on (empty list mutes; unknown channels rejected). |
 | GET | `/notification-settings` | The user's cross-category settings (quiet hours). |
 | PUT | `/notification-settings` | Set quiet hours (enable/disable, window, behaviour). |
+| GET | `/app-notifications?before=&take=` | The bell, newest first (20 by default, 100 at most), with the unread count. |
+| POST | `/app-notifications/read` | Mark the given `ids` as read; answers the unread count left. |
+| POST | `/app-notifications/read-all` | Mark every notification as read. |
+| DELETE | `/app-notifications/{id}` | Delete one notification; answers the unread count left. |
+
+The bell's changes also arrive on `GET /api/v1/events` (Server-Sent Events, signed-in only); see
+[Outbound & Templates §7](outbound-and-templates.md#7-the-bell-app). Permissions: the list needs
+`channels.notifications.read`; reading and deleting need `channels.notifications.update`.
 
 ### GET `/`
 
@@ -40,7 +48,7 @@ Removes the `chn001` address for the channel.
 ### POST `/{channel}/test`
 
 Enqueues a test notification to the user's own verified address on the channel — the "did linking
-work?" check.
+work?" check. For `app` it writes a test row in the bell.
 
 ### GET `/notifications?status=&channel=&category=&from=&to=&skip=&take=`
 

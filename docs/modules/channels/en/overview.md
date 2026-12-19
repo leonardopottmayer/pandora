@@ -58,7 +58,8 @@ namespaces (`Delivery` / `Ingress` / `Addressing`), not in separate `.csproj` fi
 
 | Term | Meaning |
 |---|---|
-| **Channel** | A delivery medium: `email` or `telegram`. |
+| **Channel** | A delivery medium: `email`, `telegram` or `app` (the bell inside Pandora). |
+| **App notification** (`chn008`) | A row in the bell, kept as history. A **process** (an import) is one row updated in place: running, then done or failed. |
 | **User channel** (`chn001`) | Where a user can be reached on a channel — an address that is usable only when both **verified** and **enabled**. |
 | **Link token** (`chn002`) | The single-use, short-lived handshake that ties a Telegram chat to an account. A chat id is *never* accepted from the client. |
 | **Notification** (`chn006`) | One durable queue row: an addressed, already-rendered message with its own retry/status. |

@@ -10,7 +10,8 @@ function getBaseURL(): string {
   return ''
 }
 
-const baseURL = getBaseURL()
+/** The API's origin ('' when served from the same one): the event stream, read with fetch, needs it too. */
+export const baseURL = getBaseURL()
 
 export const apiClient = axios.create({
   baseURL,
@@ -92,6 +93,16 @@ async function doRefresh(): Promise<string | null> {
   }
 }
 
+/** Refreshes the access token once for every caller waiting on it; null when the session is over. */
+export function refreshAccessToken(): Promise<string | null> {
+  if (!activeRefreshPromise) {
+    activeRefreshPromise = doRefresh().finally(() => {
+      activeRefreshPromise = null
+    })
+  }
+  return activeRefreshPromise
+}
+
 apiClient.interceptors.response.use(
   (response) => {
     unwrapResponse(response)
@@ -113,13 +124,7 @@ apiClient.interceptors.response.use(
       !isAuthRoute &&
       getRefreshToken()
     ) {
-      if (!activeRefreshPromise) {
-        activeRefreshPromise = doRefresh().finally(() => {
-          activeRefreshPromise = null
-        })
-      }
-
-      const newAccess = await activeRefreshPromise
+      const newAccess = await refreshAccessToken()
       if (newAccess) {
         originalRequest.headers.Authorization = `Bearer ${newAccess}`
         originalRequest._retry = true

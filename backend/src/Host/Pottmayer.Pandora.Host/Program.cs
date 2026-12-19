@@ -73,6 +73,8 @@ using Pottmayer.Tars.Web.Http.Health.AspNetCore.DI;
 using Pottmayer.Tars.Data.Relational.HealthChecks;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore.DI;
+using Pottmayer.Tars.Web.Realtime.AspNetCore.DI;
+using Pottmayer.Tars.Web.Realtime.DI;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -207,6 +209,13 @@ builder.Services.AddPandoraOpenApi();
 // MCP server: the modules' tools for agents, under /api/mcp with an API key.
 builder.Services.AddPandoraMcp();
 
+// Server push to the signed-in tabs (the bell): one instance, so the in-memory backplane and replay store.
+builder.AddTarsRealtimeOptions();
+builder.Services.AddTarsRealtimeHub();
+builder.Services.AddTarsRealtimeBackplaneSubscription();
+builder.Services.AddTarsInMemoryRealtimeBackplane();
+builder.Services.AddTarsMemoryRealtimeReplayStore();
+
 // Forwarded headers (running behind a reverse proxy: nginx now, Cloudflare in phase 2).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -282,6 +291,8 @@ app.UseTarsUserContext();
 
 // Controllers
 app.MapControllers().WithPandoraRateLimit().WithPandoraIdempotency();
+// The event stream every signed-in tab keeps open (docs/modules/channels: the bell).
+app.MapTarsServerSentEvents("/api/v1/events");
 app.MapPandoraApiDocs();
 app.MapPandoraMcp();
 app.MapTarsHealthChecks();

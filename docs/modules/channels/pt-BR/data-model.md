@@ -19,6 +19,7 @@ As migrations ficam em `migrations/migrations/channels/`.
 | chn005 | `notification_preference` | Política de entrega por categoria |
 | chn006 | `notification` | A fila de saída durável |
 | chn007 | `user_notification_setting` | Ajustes entre categorias (quiet hours) |
+| chn008 | `app_notification` | O sino: notificações mostradas dentro do Pandora, guardadas como histórico |
 
 ---
 
@@ -98,7 +99,7 @@ notificações de segurança são obrigatórias.
 |---|---|---|
 | `id` | uuid PK | |
 | `user_id`, `category` | uuid, varchar(100) | ex. `agenda.reminder`, `finances.statement` |
-| `channels` | text[] NOT NULL DEFAULT '{}' | ordenado; vazio ⇒ silenciada |
+| `channels` | text[] NOT NULL DEFAULT '{}' | ordenado; vazio ⇒ silenciada. Aceita `app` (o sino) |
 
 Constraint: `uq_chn005_user_category (user_id, category)`.
 
@@ -152,3 +153,29 @@ consulta isso — notificações de segurança são obrigatórias.
 As três colunas `quiet_hours_*` ficam nulas juntas quando quiet hours estão desligadas. Constraint:
 `uq_chn007_user (user_id)`. A supressão é aplicada no `NotifyUserRequestedHandler` antes do fan-out;
 `deliver-anyway` mantém a janela registrada mas ainda envia.
+
+---
+
+## chn008_app_notification
+
+Uma linha por notificação mostrada no sino. Guardada para sempre como histórico do usuário; ele pode
+excluir uma. Uma notificação simples é gravada uma vez; um **processo** (uma importação) é uma linha
+atualizada no lugar, pela `process_key`, e guarda só o estado mais recente, não os passos.
+
+| Coluna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | a notificação simples usa o correlation id do pedido, então uma reentrega grava uma vez só |
+| `user_id`, `category` | uuid, varchar(100) | a categoria de entrega (`agenda.reminder`, `career.import`…) |
+| `process_key` | varchar(200) NULL | nula numa notificação simples |
+| `state` | varchar(20) NULL | `running` \| `done` \| `failed`; nulo exatamente quando `process_key` é nula (`chk_chn008_state`) |
+| `step`, `steps` | int NULL | o progresso, quando o processo tem contagem |
+| `title`, `body` | varchar(300), text | renderizados no idioma do usuário |
+| `link` | varchar(500) NULL | um caminho dentro do app |
+| `read_at` | timestamptz NULL | nulo = não lida; um processo que termina volta a não lido |
+
+Índices: `ix_chn008_user_created_at (user_id, created_at desc)` para a lista, parcial
+`ix_chn008_user_unread` em `read_at is null` para a contagem, único parcial
+`uq_chn008_user_process_key (user_id, process_key)`.
+
+A migration também acrescenta `app` em toda linha de `chn005` que não está silenciada, para uma categoria já
+escolhida continuar chegando ao sino.

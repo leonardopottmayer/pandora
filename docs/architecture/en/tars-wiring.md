@@ -147,6 +147,16 @@ Two middleware calls (not shown above, in the pipeline build): `app.UseTarsCorre
   answer (`Idempotent-Replayed: true`) for 24 h; the same key on another body is `422`. Kept in the `ICacheStore`,
   after authentication (`UseTarsIdempotency()`), so an answer belongs to its user.
 
+### Web / Realtime
+
+- **File:** `Program.cs`. `AddTarsRealtimeOptions()` (section `Tars:Web:Realtime`, defaults kept), the hub, its
+  backplane subscription, the in-memory backplane and replay store (one instance), and
+  `MapTarsServerSentEvents("/api/v1/events")` after authentication. Only Server-Sent Events: the browser sends
+  nothing back, so no WebSocket.
+- Channels publishes on it (`IRealtimePublisher`, `RealtimeTarget.ForUser`) for the bell; see
+  [Channels: outbound §7](../../modules/channels/en/outbound-and-templates.md#7-the-bell-app). nginx serves the path
+  unbuffered with a one-hour read timeout.
+
 ### Caching, Multitenancy
 
 - **Not used.** No `AddTarsMemoryCache*`/`AddTarsRedis*`/`AddTarsTenant*` call exists anywhere in the backend. Pandora is intentionally single-tenant (see [messaging.md §2](messaging.md#2-the-decision-in-process-one-process) for the same "one user, one deploy" reasoning applied to messaging).

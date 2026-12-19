@@ -53,6 +53,11 @@ A component used by one screen stays next to it in `pages/<area>/`. It moves to 
     return data
   }
   ```
+- **Server push.** `lib/eventStream.ts` reads `GET /api/v1/events` (Server-Sent Events) with `fetch`, so
+  the bearer token goes in a header, never in the URL. `subscribeEvents(listener, onReconnect)` opens the
+  connection with the first listener and closes it with the last; it reconnects with backoff, refreshes an
+  expired token, and calls `onReconnect` after a drop so the listener refetches what it shows. The bell
+  (`modules/channels`) is the listener today; a screen follows a process with `useProcess(key)`.
 - **Errors** reach the user through `toErrorMessage(err, fallback)`: the backend's localized message
   when there is one, the screen's fallback text otherwise.
 - **Fetching everything.** List endpoints cap `take` (Finances: 200; a larger value falls back to the

@@ -13,6 +13,12 @@ public sealed class ChannelsOptions
     /// <summary>URL template for password reset links; <c>{token}</c> is replaced at render time.</summary>
     public string PasswordResetUrlTemplate { get; set; } = "https://localhost/reset-password?token={token}";
 
+    /// <summary>
+    /// Where the web app is reached (<c>APP_BASE_URL</c>), to turn a link inside the app into one an email or a
+    /// Telegram message can open.
+    /// </summary>
+    public string AppBaseUrl { get; set; } = "https://localhost";
+
     /// <summary>How often the dispatcher worker drains the queue.</summary>
     public int DispatchIntervalSeconds { get; set; } = 15;
 

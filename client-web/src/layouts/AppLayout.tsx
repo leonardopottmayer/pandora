@@ -21,6 +21,8 @@ import { navigationModules, type NavModule, type NavScreen } from './navigation'
 import { routeAccess, screenAt, visibleModules } from './navigationAccess'
 import { loadCollapsed, saveCollapsed } from './sidebarState'
 import { CommandSearch } from './CommandSearch'
+import { Can } from '@/modules/identity/components/Can'
+import { NotificationBell } from '@/modules/channels/components/NotificationBell'
 import { useProjectMenu } from '@/modules/projects/hooks/useProjectMenu'
 
 const { Header, Sider, Content } = Layout
@@ -210,6 +212,9 @@ export function AppLayout() {
         </div>
 
         <div className="flex items-center gap-1">
+          <Can permission="channels.notifications.read">
+            <NotificationBell />
+          </Can>
           <Tooltip title={isDark ? t('theme.toLight') : t('theme.toDark')}>
             <Button
               type="text"

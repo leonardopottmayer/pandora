@@ -1,0 +1,2 @@
+Reconecte sua conta {{provider}}
+O Pandora perdeu acesso à sua conta {{provider}}. Reconecte em Configurações → Integrações para retomar.

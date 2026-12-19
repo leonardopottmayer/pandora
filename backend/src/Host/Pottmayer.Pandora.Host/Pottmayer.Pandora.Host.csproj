@@ -88,6 +88,8 @@
     <PackageReference Include="Pottmayer.Tars.Web.Http.Health.AspNetCore" Version="0.19.1" />
     <PackageReference Include="Pottmayer.Tars.Web.Http.RateLimiting.AspNetCore" Version="0.19.1" />
     <PackageReference Include="Pottmayer.Tars.Web.Http.Idempotency.AspNetCore" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Web.Realtime" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Web.Realtime.AspNetCore" Version="0.19.1" />
     <!-- Tars: UserContext -->
     <PackageReference Include="Pottmayer.Tars.UserContext.AspNetCore" Version="0.19.1" />
     <!-- Tars: Observability â€” DI wiring lives in Shared.Infrastructure; the host only needs the

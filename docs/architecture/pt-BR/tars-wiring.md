@@ -149,6 +149,16 @@ e `app.UseTarsUserContext()`.
   chave recebe a primeira resposta (`Idempotent-Replayed: true`) por 24 h; a mesma chave com outro corpo é `422`.
   Guardado no `ICacheStore`, depois da autenticação (`UseTarsIdempotency()`), então a resposta pertence ao usuário.
 
+### Web / Realtime
+
+- **Arquivo:** `Program.cs`. `AddTarsRealtimeOptions()` (seção `Tars:Web:Realtime`, padrões mantidos), o hub, a
+  inscrição dele no backplane, o backplane e o replay store em memória (uma instância) e
+  `MapTarsServerSentEvents("/api/v1/events")` depois da autenticação. Só Server-Sent Events: o navegador não manda
+  nada de volta, então sem WebSocket.
+- O Channels publica nele (`IRealtimePublisher`, `RealtimeTarget.ForUser`) para o sino; veja
+  [Channels: saída §7](../../modules/channels/pt-BR/outbound-and-templates.md#7-o-sino-app). O nginx serve o caminho
+  sem buffer e com timeout de leitura de uma hora.
+
 ### Caching, Multitenancy
 
 - **Não usados.** Não existe nenhuma chamada `AddTarsMemoryCache*`/`AddTarsRedis*`/`AddTarsTenant*` em lugar nenhum do backend. O Pandora é intencionalmente single-tenant (ver [messaging.md §2](messaging.md#2-a-decisão-in-process-um-processo-só) para o mesmo raciocínio "um usuário, um deploy" aplicado à mensageria).

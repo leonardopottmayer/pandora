@@ -1,10 +1,13 @@
-export type ChannelId = 'email' | 'telegram'
+/** `app` is the bell inside Pandora: always usable, it needs no address. */
+export type ChannelId = 'email' | 'telegram' | 'app'
 
 /** All channels the settings screen can present, in display order. */
-export const ALL_CHANNELS: ChannelId[] = ['email', 'telegram']
+export const ALL_CHANNELS: ChannelId[] = ['app', 'email', 'telegram']
+
+const CHANNEL_LABELS: Record<ChannelId, string> = { app: 'App', email: 'E-mail', telegram: 'Telegram' }
 
 export function channelLabel(channel: ChannelId): string {
-  return channel === 'email' ? 'E-mail' : 'Telegram'
+  return CHANNEL_LABELS[channel]
 }
 
 /** Categories the user can configure. Security categories are mandatory and not shown. */
@@ -79,4 +82,29 @@ export interface DeliveryHistoryFilters {
   status?: NotificationStatus
   channel?: ChannelId
   category?: string
+}
+
+/** A process's state; null on a plain notification. */
+export type AppNotificationState = 'running' | 'done' | 'failed'
+
+/** One notification in the bell. A process (an import) is one of these, updated in place. */
+export interface AppNotification {
+  id: string
+  category: string
+  processKey: string | null
+  state: AppNotificationState | null
+  step: number | null
+  steps: number | null
+  title: string
+  body: string
+  /** A path inside the app. */
+  link: string | null
+  read: boolean
+  createdAt: string
+  updatedAt: string | null
+}
+
+export interface AppNotificationPage {
+  items: AppNotification[]
+  unread: number
 }
