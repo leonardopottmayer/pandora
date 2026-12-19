@@ -525,7 +525,26 @@
       "deliver-anyway": "Deliver anyway"
     },
     "quietHoursZoneHint": "Times are in your own time zone.",
-    "quietHoursInvalid": "Set a start and end time — they cannot be the same."
+    "quietHoursInvalid": "Set a start and end time — they cannot be the same.",
+    "bell": {
+      "title": "Notifications",
+      "label_one": "Notifications, {{count}} unread",
+      "label_other": "Notifications, {{count}} unread",
+      "markAllRead": "Mark all as read",
+      "empty": "No notifications yet.",
+      "seeAll": "See all"
+    },
+    "app": {
+      "tab": "In the app",
+      "channel": "In the app",
+      "channelDesc": "The bell at the top. Always on: it needs nothing to connect.",
+      "markRead": "Mark as read",
+      "moreActions": "More actions for {{name}}",
+      "deleteConfirm": "Delete this notification?",
+      "loadMore": "Load more",
+      "loadError": "Could not load the notifications.",
+      "testSent": "Test notification sent to the bell."
+    }
   },
   "connections": {
     "title": "Connected accounts",

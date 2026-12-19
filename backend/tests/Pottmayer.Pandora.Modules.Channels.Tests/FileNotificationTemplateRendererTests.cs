@@ -33,6 +33,16 @@ public sealed class FileNotificationTemplateRendererTests
     }
 
     [Fact]
+    public void App_takes_its_title_from_the_first_line()
+    {
+        var content = Renderer.Render(
+            TemplateKey.Create("channel-test"), Channel.App, "pt-BR", new Dictionary<string, string>());
+
+        Assert.Equal("Notificação de teste", content.Subject);
+        Assert.StartsWith("Esta é uma notificação de teste", content.Body);
+    }
+
+    [Fact]
     public void Telegram_has_no_subject_and_keeps_the_whole_file_as_body()
     {
         var content = Renderer.Render(

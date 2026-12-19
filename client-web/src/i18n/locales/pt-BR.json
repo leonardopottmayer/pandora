@@ -525,7 +525,26 @@
       "deliver-anyway": "Enviar mesmo assim"
     },
     "quietHoursZoneHint": "Os horarios sao no seu proprio fuso.",
-    "quietHoursInvalid": "Defina inicio e fim — nao podem ser iguais."
+    "quietHoursInvalid": "Defina inicio e fim — nao podem ser iguais.",
+    "bell": {
+      "title": "Notificações",
+      "label_one": "Notificações, {{count}} não lida",
+      "label_other": "Notificações, {{count}} não lidas",
+      "markAllRead": "Marcar todas como lidas",
+      "empty": "Nenhuma notificação ainda.",
+      "seeAll": "Ver todas"
+    },
+    "app": {
+      "tab": "No app",
+      "channel": "No app",
+      "channelDesc": "O sino lá em cima. Sempre ligado: não precisa conectar nada.",
+      "markRead": "Marcar como lida",
+      "moreActions": "Mais ações para {{name}}",
+      "deleteConfirm": "Excluir esta notificação?",
+      "loadMore": "Carregar mais",
+      "loadError": "Não foi possível carregar as notificações.",
+      "testSent": "Notificação de teste enviada ao sino."
+    }
   },
   "connections": {
     "title": "Contas conectadas",
