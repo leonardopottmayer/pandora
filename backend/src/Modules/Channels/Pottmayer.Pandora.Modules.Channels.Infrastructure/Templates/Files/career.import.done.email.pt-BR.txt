@@ -1,0 +1,4 @@
+Importação da Carreira lida
+O Pandora leu sua importação e deixou {{count}} rascunho(s) na caixa de entrada da Carreira. Aprove, mescle ou rejeite lá:
+
+{{link}}

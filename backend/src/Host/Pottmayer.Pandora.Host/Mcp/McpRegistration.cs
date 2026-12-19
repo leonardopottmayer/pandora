@@ -9,6 +9,7 @@ using Pottmayer.Pandora.Modules.Files.Presentation.DI;
 using Pottmayer.Pandora.Modules.Finances.Presentation.DI;
 using Pottmayer.Pandora.Modules.Goals.Presentation.DI;
 using Pottmayer.Pandora.Modules.Study.Presentation.DI;
+using Pottmayer.Pandora.Modules.Career.Presentation.DI;
 using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Integrations.Presentation.DI;
 using Pottmayer.Pandora.Modules.Notes.Presentation.DI;
@@ -30,7 +31,7 @@ internal static class McpRegistration
 
     // Sent with initialize, so every client starts with it; the details live in pandora_guide (GuideTools).
     private const string Instructions =
-        "Pandora is the user's personal system: finances, agenda, notes, goals, study, email, notifications. "
+        "Pandora is the user's personal system: finances, agenda, notes, goals, study, career, email, notifications. "
         + "Tools take ids, found with the list tools, never names. Before the first call read pandora_guide(\"overview\"); "
         + "before writing Notes page content read pandora_guide(\"notes-blocks\"), and before investment positions "
         + "pandora_guide(\"finances-investments\"). pandora_guide() lists every topic.";
@@ -62,6 +63,7 @@ internal static class McpRegistration
             .AddNotesMcpTools()
             .AddProjectsMcpTools()
             .AddStudyMcpTools()
+            .AddCareerMcpTools()
             .AddWhiteboardsMcpTools();
         return services;
     }

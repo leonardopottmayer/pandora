@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { App, Badge, Button, DatePicker, Dropdown, Input, InputNumber, Select, Space, Table, Tag, Typography, theme } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EllipsisOutlined, FilterOutlined, PaperClipOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'

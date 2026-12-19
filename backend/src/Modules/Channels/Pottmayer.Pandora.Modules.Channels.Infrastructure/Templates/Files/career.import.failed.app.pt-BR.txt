@@ -1,0 +1,2 @@
+A importação da Carreira falhou
+Não deu para ler o arquivo ou o texto. Abra para ver o motivo.

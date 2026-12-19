@@ -1,0 +1,4 @@
+Career import read
+Pandora read your import and left {{count}} draft(s) in the Career inbox. Approve, merge or reject them there:
+
+{{link}}

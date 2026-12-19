@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { Link, useParams } from 'react-router-dom'
 import { Breadcrumb, Button, Empty, Skeleton, Tabs, Tag, theme, Space } from 'antd'
 import { EditOutlined } from '@ant-design/icons'

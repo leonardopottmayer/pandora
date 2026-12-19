@@ -111,6 +111,14 @@
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Persistence/Pottmayer.Pandora.Modules.Study.Persistence.csproj" />
     <Project Path="src/Modules/Study/Pottmayer.Pandora.Modules.Study.Presentation/Pottmayer.Pandora.Modules.Study.Presentation.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Career/">
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Abstractions/Pottmayer.Pandora.Modules.Career.Abstractions.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Domain/Pottmayer.Pandora.Modules.Career.Domain.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Application/Pottmayer.Pandora.Modules.Career.Application.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Infrastructure/Pottmayer.Pandora.Modules.Career.Infrastructure.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Persistence/Pottmayer.Pandora.Modules.Career.Persistence.csproj" />
+    <Project Path="src/Modules/Career/Pottmayer.Pandora.Modules.Career.Presentation/Pottmayer.Pandora.Modules.Career.Presentation.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Projects/">
     <Project Path="src/Modules/Projects/Pottmayer.Pandora.Modules.Projects.Abstractions/Pottmayer.Pandora.Modules.Projects.Abstractions.csproj" />
     <Project Path="src/Modules/Projects/Pottmayer.Pandora.Modules.Projects.Domain/Pottmayer.Pandora.Modules.Projects.Domain.csproj" />
@@ -138,6 +146,7 @@
     <Project Path="tests/Pottmayer.Pandora.Modules.Files.Tests/Pottmayer.Pandora.Modules.Files.Tests.csproj" />
     <Project Path="tests/Pottmayer.Pandora.Modules.Goals.Tests/Pottmayer.Pandora.Modules.Goals.Tests.csproj" />
     <Project Path="tests/Pottmayer.Pandora.Modules.Study.Tests/Pottmayer.Pandora.Modules.Study.Tests.csproj" />
+    <Project Path="tests/Pottmayer.Pandora.Modules.Career.Tests/Pottmayer.Pandora.Modules.Career.Tests.csproj" />
     <Project Path="tests/Pottmayer.Pandora.Modules.Projects.Tests/Pottmayer.Pandora.Modules.Projects.Tests.csproj" />
     <Project Path="tests/Pottmayer.Pandora.Modules.Whiteboards.Tests/Pottmayer.Pandora.Modules.Whiteboards.Tests.csproj" />
     <Project Path="tests/Pottmayer.Pandora.IntegrationTests/Pottmayer.Pandora.IntegrationTests.csproj" Id="b0000006-0000-0000-0000-000000000003" />

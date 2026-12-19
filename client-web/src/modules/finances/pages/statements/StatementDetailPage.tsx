@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { Link, useParams } from 'react-router-dom'
 import {
   Alert, App, Breadcrumb, Button, Drawer, Dropdown, Empty, Popconfirm, Skeleton, Space, Table, Typography, theme,

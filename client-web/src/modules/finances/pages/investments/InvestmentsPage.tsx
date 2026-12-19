@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { useNavigate } from 'react-router-dom'
 import { App, Button, Empty, Skeleton, Space, Tooltip, Typography, theme } from 'antd'
 import { CloudDownloadOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons'

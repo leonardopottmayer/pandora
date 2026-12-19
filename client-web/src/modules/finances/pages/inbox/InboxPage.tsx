@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePrivacyToggle } from '../../lib/privacy'
+import { usePrivacyToggle } from '@/components/privacy'
 import { App, Button, Checkbox, Dropdown, Empty, Input, Modal, Popconfirm, Skeleton, Space, Tag, Tooltip, Typography, theme } from 'antd'
 import { CheckOutlined, EditOutlined, EllipsisOutlined, PaperClipOutlined, SwapOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'

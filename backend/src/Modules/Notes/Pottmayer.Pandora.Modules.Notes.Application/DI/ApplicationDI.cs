@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Pottmayer.Pandora.Modules.Files.Abstractions.Library;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Capture;
+using Pottmayer.Pandora.Modules.Notes.Abstractions.Pages;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Study;
 using Pottmayer.Pandora.Modules.Notes.Abstractions.Import;
 using Pottmayer.Pandora.Modules.Notes.Application.Services;
@@ -28,6 +29,7 @@ public static class ApplicationDI
         services.AddScoped<INoteCapture, NoteCaptureService>();
         services.AddScoped<INoteImporter, NoteImporter>();
         services.AddScoped<INoteStudySource, NoteStudySourceService>();
+        services.AddScoped<INotePageLookup, NotePageLookupService>();
         services.AddScoped<ILibraryUsageSource, NotesLibraryUsageSource>();
 
         // What an administrator can switch off and grant in this module (see the Admin module).

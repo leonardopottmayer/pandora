@@ -1,0 +1,4 @@
+A importação da Carreira falhou
+O Pandora não conseguiu ler sua importação da Carreira. Veja o motivo e envie de novo:
+
+{{link}}
