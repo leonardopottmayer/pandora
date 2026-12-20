@@ -15,6 +15,7 @@ public static class ApplicationDI
         services.AddScoped<RadarPlugins>();
         services.AddScoped<SourceResolver>();
         services.AddScoped<SourceFetcher>();
+        services.AddScoped<Scoring.ItemScorer>();
 
         services.AddTarsMediator(opts =>
             opts.RegisterHandlersFromAssembly(typeof(ApplicationDI).Assembly));

@@ -71,6 +71,7 @@ O formato está em todo módulo que tem trabalho para fazer depois:
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborta varreduras cujo agente sumiu |
 | Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` lê com IA as importações na fila em rascunhos, marcando como falha as travadas |
 | Radar | `rdr002_source` → `rdr004_item` + `rdr005_radar_item` | `RadarFetchBackgroundService` busca as fontes vencidas, deduplica e filtra o que veio |
+| Radar | `rdr005_radar_item` (`new`, depois `scored`) | `RadarScoreBackgroundService` dá nota de relevância em lotes e de qualidade aos itens relevantes com IA, dentro das cotas diárias |
 
 (O `TelegramLongPollingService` do Channels também é um hosted service, mas é o transporte de
 entrada, não um job sobre uma tabela.)

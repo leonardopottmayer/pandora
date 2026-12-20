@@ -33,6 +33,12 @@ public sealed class RadarItem : AggregateRoot<Guid>
     public DateTimeOffset? NotifiedAt { get; private set; }
     public DateTimeOffset? DigestedAt { get; private set; }
     public int Attempts { get; private set; }
+
+    /// <summary>When the relevance step ran; counts against the user's daily limit (§4.5).</summary>
+    public DateTimeOffset? ScoredAt { get; private set; }
+
+    /// <summary>When the quality step ran.</summary>
+    public DateTimeOffset? QualityAt { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? UpdatedAt { get; private set; }
 
@@ -58,5 +64,31 @@ public sealed class RadarItem : AggregateRoot<Guid>
         if (read is { } r) ReadAt = r ? ReadAt ?? now : null;
         UpdatedAt = now;
         return Result<RadarItem>.Success(this);
+    }
+
+    /// <summary>Failed AI calls on one step before the item leaves its queue.</summary>
+    public const int MaxAttempts = 2;
+
+    /// <summary>The relevance step's answer (§4.2); the quality step starts with a clean count of attempts.</summary>
+    public void ApplyRelevance(int relevance, string? summary, string? reason, IReadOnlyList<string> tags, DateTimeOffset now)
+    {
+        Status = RadarItemStatus.Scored;
+        (Relevance, Summary, Reason, Tags) = (Math.Clamp(relevance, 0, 100), summary, reason, [.. tags]);
+        (Attempts, ScoredAt, UpdatedAt) = (0, now, now);
+    }
+
+    /// <summary>The quality step's answer (§4.3).</summary>
+    public void ApplyQuality(int quality, string? reason, DateTimeOffset now)
+    {
+        (Quality, QualityReason) = (Math.Clamp(quality, 0, 100), reason);
+        (Attempts, QualityAt, UpdatedAt) = (0, now, now);
+    }
+
+    /// <summary>A failed AI call: retried in the next run, then given up. A new item gives up as <c>failed</c> and shows unscored.</summary>
+    public void FailAttempt(DateTimeOffset now)
+    {
+        Attempts++;
+        if (Attempts >= MaxAttempts && Status == RadarItemStatus.New) Status = RadarItemStatus.Failed;
+        UpdatedAt = now;
     }
 }

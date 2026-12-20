@@ -6566,7 +6566,16 @@
       "mustHave": "Must-have words",
       "mustHaveHint": "An item with one of these is always shown and marked.",
       "blocked": "Blocked words",
-      "blockedHint": "An item with one of these is hidden."
-    }
+      "blockedHint": "An item with one of these is hidden.",
+      "interestProfile": "Interest profile",
+      "interestProfileHint": "In your words: what you want here and what you don't. The AI scores each item against it and against your 👍 and 👎.",
+      "minRelevance": "Minimum relevance",
+      "minRelevanceHint": "0–100. Below it an item is hidden and not read in full.",
+      "minQuality": "Minimum quality",
+      "minQualityHint": "0–100. Below it (clickbait, filler, AI slop, paywall) an item is hidden."
+    },
+    "relevanceBadge": "Relevance {{value}}",
+    "qualityBadge": "Quality {{value}}",
+    "settingsAi": "What the AI looks for"
   }
 }

@@ -98,7 +98,7 @@ export function RadarFeedPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {items.map((item) => (
-            <FeedCard key={item.id} item={item} />
+            <FeedCard key={item.id} item={item} radar={radars?.find((r) => r.id === item.radarId)} />
           ))}
           {items.length >= take && (
             <Button className="self-center" loading={isFetching} onClick={() => setTake(take + PAGE)}>

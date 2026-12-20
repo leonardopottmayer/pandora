@@ -71,6 +71,7 @@ The shape is in every module that has work to do later:
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborts scans whose agent went quiet |
 | Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` reads queued imports with AI into drafts, failing the stuck ones |
 | Radar | `rdr002_source` → `rdr004_item` + `rdr005_radar_item` | `RadarFetchBackgroundService` fetches the sources that are due, dedupes and filters what came |
+| Radar | `rdr005_radar_item` (`new`, then `scored`) | `RadarScoreBackgroundService` scores relevance in batches and quality for the relevant items with AI, within daily limits |
 
 (Channels' `TelegramLongPollingService` is also a hosted service, but it is the inbound transport, not
 a job over a table.)

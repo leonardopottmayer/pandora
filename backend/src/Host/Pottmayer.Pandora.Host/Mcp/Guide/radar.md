@@ -19,6 +19,14 @@ one plugin: `youtube`, `medium`, `github-releases`, `reddit` or `rss` (any site 
 - `radar_set_feedback` (`up`, `down`, `none`) teaches the radar what the user likes; `radar_save_item`
   keeps an item for later. The same article followed in two radars is one item with two entries.
 
+## Scores
+
+With AI on, each item gets `relevance` (0–100, against the radar's `interestProfile` and the user's 👍/👎),
+a `summary`, a `reason` and `tags`; relevant ones also get `quality` (0–100) and `qualityReason`
+(clickbait, filler, AI slop, paywall score low). The feed hides items under the radar's `minRelevance` or
+`minQuality`; `showHidden` brings them. To tune a radar, change its `interestProfile` and thresholds with
+`radar_update_radar`, and give feedback on items.
+
 ## Failures
 
 A source that fails five times in a row is paused with `lastError` set. Fix the address with

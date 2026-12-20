@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Modules/Radar/Pottmayer.Pandora.Modules.Radar.Application/Pottmayer.Pandora.Modules.Radar.Application.csproj" />
     <ProjectReference Include="../../src/Modules/Radar/Pottmayer.Pandora.Modules.Radar.Domain/Pottmayer.Pandora.Modules.Radar.Domain.csproj" />
     <ProjectReference Include="../../src/Modules/Radar/Pottmayer.Pandora.Modules.Radar.Infrastructure/Pottmayer.Pandora.Modules.Radar.Infrastructure.csproj" />
   </ItemGroup>

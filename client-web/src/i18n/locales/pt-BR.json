@@ -6566,7 +6566,16 @@
       "mustHave": "Palavras obrigatórias",
       "mustHaveHint": "Um item com uma delas sempre aparece, marcado.",
       "blocked": "Palavras bloqueadas",
-      "blockedHint": "Um item com uma delas fica escondido."
-    }
+      "blockedHint": "Um item com uma delas fica escondido.",
+      "interestProfile": "Perfil de interesse",
+      "interestProfileHint": "Com suas palavras: o que você quer aqui e o que não quer. A IA dá nota a cada item com base nele e nos seus 👍 e 👎.",
+      "minRelevance": "Relevância mínima",
+      "minRelevanceHint": "0–100. Abaixo dela o item fica escondido e não é lido por inteiro.",
+      "minQuality": "Qualidade mínima",
+      "minQualityHint": "0–100. Abaixo dela (caça-clique, enrolação, texto de IA, paywall) o item fica escondido."
+    },
+    "relevanceBadge": "Relevância {{value}}",
+    "qualityBadge": "Qualidade {{value}}",
+    "settingsAi": "O que a IA procura"
   }
 }

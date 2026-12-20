@@ -20,7 +20,10 @@ public static class InfrastructureDI
         builder.Services.AddHttpClient<IRadarPlugin, GitHubReleasesPlugin>(FeedHttp.Configure);
         builder.Services.AddHttpClient<IRadarPlugin, RedditPlugin>(FeedHttp.Configure);
 
+        builder.Services.AddHttpClient<IContentReader, ContentReader>(FeedHttp.Configure);
+
         builder.Services.AddHostedService<RadarFetchBackgroundService>();
+        builder.Services.AddHostedService<RadarScoreBackgroundService>();
         return builder;
     }
 }

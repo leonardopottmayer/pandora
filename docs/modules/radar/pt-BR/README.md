@@ -3,9 +3,10 @@
 > Notícias e posts das fontes que o usuário segue, em feeds por tema, dentro do monolito modular do Pandora.
 > **Idioma:** o inglês é a documentação primária. 🇺🇸 [English version](../README.md).
 >
-> **Status: R1 construída.** R1: radares, os plugins de seguir (`rss`, `youtube`, `medium`,
+> **Status: R1 e R2 construídas.** R1: radares, os plugins de seguir (`rss`, `youtube`, `medium`,
 > `github-releases`, `reddit`), resolver endereço, o job de busca, deduplicação, o filtro barato, as telas
-> de feed, fontes e configurações, MCP. Veja o [projeto](../../../projects/2026-12-20-radar-module/README.pt-BR.md) e o [spec](../../../projects/2026-12-20-radar-module/spec.md).
+> de feed, fontes e configurações, MCP. R2: relevância por IA em lotes, texto completo e qualidade
+> (anti caça-clique), resumos, motivos e tags, 👍/👎 como exemplos, perfil de interesse e limites, cotas diárias. Veja o [projeto](../../../projects/2026-12-20-radar-module/README.pt-BR.md) e o [spec](../../../projects/2026-12-20-radar-module/spec.md).
 
 Um **radar** é um feed por tema (Tech, Notícias...). Um radar segue **fontes**; cada fonte pertence a um
 **plugin** que sabe transformar um endereço num feed e ler esse feed. O que uma busca traz é um **item**
@@ -17,13 +18,17 @@ idioma, palavras bloqueadas) e palavras obrigatórias os marcam.
 
 - **Backend:** `Pottmayer.Pandora.Modules.Radar.*` (Abstractions, Domain, Application, Persistence,
   Infrastructure, Presentation), schema `radar`, tabelas `rdr001`, `rdr002`, `rdr004`, `rdr005`. Ainda sem
-  outbox e sem eventos. A Infrastructure tem os plugins e o `RadarFetchBackgroundService`.
+  outbox e sem eventos. A Infrastructure tem os plugins, o leitor de páginas e os jobs (`RadarFetchBackgroundService`,
+  `RadarScoreBackgroundService`, ambos sobre `RadarTickService`).
+- **Fronteira de IA:** `ITextCompletion` (`Assistant.Abstractions`, o perfil do Assistant do próprio usuário). Só
+  títulos, trechos, o perfil do radar, os títulos dos itens com 👍/👎 e o texto de um item (cortado em
+  `MaxContentChars`) vão para o modelo.
 - **Frontend:** `client-web/src/modules/radar` — Feed (`/radar`, `/radar/{radarId}`), Fontes
   (`/radar/{radarId}/sources`, com o diálogo de seguir) e Configurações (`/radar/{radarId}/settings`).
 - **Permissões:** CRUD em `radar.radars` e `radar.sources`, mais `radar.items.read|update`, sob a flag
   `radar` (com `radar.ai` e `radar.digest` já definidas para as próximas etapas). Membros recebem `radar.*`.
 - **Configuração:** `Pandora:Radar` (`RadarOptions`): dias de retenção, a chave da API do YouTube (usada a
-  partir da R4) e os limites de IA (a partir da R2) e o app opcional do Reddit. Nada é obrigatório na R1.
+  partir da R4), as cotas de IA (`Ai`) e o app opcional do Reddit. Nada é obrigatório na R1.
 - **MCP:** `radar_list_radars`, `radar_create_radar`, `radar_update_radar`, `radar_delete_radar`,
   `radar_list_plugins`, `radar_list_sources`, `radar_follow` (recebe um endereço e adivinha o plugin),
   `radar_update_source`, `radar_unfollow`, `radar_fetch_source`, `radar_list_items`, `radar_set_feedback`,
@@ -46,7 +51,7 @@ o último estado → itens e o novo estado). Um plugin novo é uma classe regist
 Toda busca manda GET condicional (ETag, Last-Modified), para em 5 MB e espera no máximo 20 s. Os testes
 automáticos nunca chamam sites reais: leem fixtures gravadas.
 
-## Pipeline (R1)
+## Pipeline
 
 1. **Busca.** A cada minuto o job pega até 30 fontes vencidas (`last_fetched_at + intervalo`), não
    pausadas, e busca cada uma fora de transação.
@@ -60,6 +65,21 @@ automáticos nunca chamam sites reais: leem fixtures gravadas.
    "mostrar filtrados" esteja ligado. Uma palavra obrigatória o marca.
 5. **Falhas.** Uma busca que falha guarda o erro; depois de 5 seguidas a fonte é pausada. Retomar limpa.
 
+6. **Relevância (R2).** A cada 2 minutos, itens `new` dos últimos 3 dias (fontes com entrega `now` primeiro)
+   vão para a IA em lotes de até `BatchSize` (20) por radar, com o perfil de interesse do radar e os títulos
+   dos últimos 20 👍 e 20 👎. Cada um volta com relevância 0–100, resumo de 2–3 frases no idioma do usuário,
+   um motivo de uma linha e até 5 tags; o status vira `scored`.
+7. **Qualidade (R2).** Itens na relevância mínima do radar ou acima recebem o texto: o corpo do feed quando
+   tem 500+ caracteres, senão a página pelo leitor (`<article>`, `<main>` ou o body sem navegação; guardado em
+   `content`), nunca no YouTube (vale a descrição). A IA devolve qualidade 0–100 e um motivo (conteúdo versus
+   enrolação, caça-clique, texto de IA, repetição, paywall).
+8. **Esconder.** O feed esconde itens abaixo da relevância ou da qualidade mínima do radar, salvo os
+   obrigatórios; "mostrar filtrados" os traz de volta.
+9. **Cotas e falhas.** Por usuário por dia UTC: `MaxRelevanceItemsPerDay` (400) e `MaxQualityItemsPerDay`
+   (120); acima disso os itens esperam. Uma chamada que falha (sem perfil do Assistant, resposta ilegível) é
+   tentada de novo uma vez; um item novo então vira `failed` e aparece sem nota. Com a flag `radar.ai`
+   desligada nada recebe nota.
+
 ## Dados
 
 | Tabela | Guarda |
@@ -67,7 +87,7 @@ automáticos nunca chamam sites reais: leem fixtures gravadas.
 | `rdr001_radar` | Nome, ícone, cor, posição, perfil de interesse, palavras obrigatórias e bloqueadas (≤30 cada), limites de IA, configuração do digest, histórias, briefing, fatia de descoberta, arquivado em |
 | `rdr002_source` | Radar (apagada com ele), plugin, nome, ícone, config (jsonb), filtros (jsonb), entrega (`now`, `digest`, `feed`), intervalo (15–1440 min), status (`active`, `paused`, `failing`), estado da busca, última busca, último erro, falhas, primeira busca |
 | `rdr004_item` | Por usuário e hash da URL canônica (único): plugin, URL, título, autor, publicado em, trecho, conteúdo, miniatura, extra (duração, short, live, pontos, comentários, idioma) |
-| `rdr005_radar_item` | Radar e item (par único), fonte (vira nula ao deixar de seguir), status (`new`, `filtered`, `scored`, `failed`), motivo do filtro, obrigatório, notas e motivos (R2), tags, feedback (`up`, `down`), salvo, lido em |
+| `rdr005_radar_item` | Radar e item (par único), fonte (vira nula ao deixar de seguir), status (`new`, `filtered`, `scored`, `failed`), motivo do filtro, obrigatório, relevância, qualidade, resumo, motivos, tags, feedback (`up`, `down`), salvo, lido em, tentativas, nota em, qualidade em |
 
 Excluir um radar o arquiva e pausa as fontes. Deixar de seguir apaga a fonte; os itens ficam.
 

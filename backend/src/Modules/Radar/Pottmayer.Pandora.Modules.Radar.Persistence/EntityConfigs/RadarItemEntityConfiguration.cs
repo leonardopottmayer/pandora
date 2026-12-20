@@ -36,6 +36,8 @@ internal sealed class RadarItemEntityConfiguration : IEntityTypeConfiguration<Ra
         builder.Property(r => r.NotifiedAt).HasColumnName("notified_at");
         builder.Property(r => r.DigestedAt).HasColumnName("digested_at");
         builder.Property(r => r.Attempts).HasColumnName("attempts").IsRequired();
+        builder.Property(r => r.ScoredAt).HasColumnName("scored_at");
+        builder.Property(r => r.QualityAt).HasColumnName("quality_at");
         builder.Property(r => r.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(r => r.UpdatedAt).HasColumnName("updated_at");
     }

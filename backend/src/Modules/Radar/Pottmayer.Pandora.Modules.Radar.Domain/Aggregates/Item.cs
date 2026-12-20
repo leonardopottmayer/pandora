@@ -46,4 +46,7 @@ public sealed class Item : AggregateRoot<Guid>
 
     private static string? Cut(string? value, int max) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim() is var v && v.Length > max ? v[..max] : value.Trim();
+
+    /// <summary>The page's text, read for the quality step when the feed brought only an excerpt.</summary>
+    public void SetContent(string content, DateTimeOffset now) => (Content, ContentFetchedAt, UpdatedAt) = (content, now, now);
 }

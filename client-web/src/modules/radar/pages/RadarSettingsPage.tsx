@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { App, Button, Form, Input, Select, Skeleton } from 'antd'
+import { App, Button, Form, Input, InputNumber, Select, Skeleton } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
@@ -10,9 +10,9 @@ import { useDeleteRadar, useRadars, useUpdateRadar } from '../hooks/useRadar'
 import { cleanWords } from '../lib/radar'
 import type { RadarDto } from '../models'
 
-type SettingsValues = Pick<RadarDto, 'name' | 'mustHave' | 'blocked'>
+type SettingsValues = Pick<RadarDto, 'name' | 'mustHave' | 'blocked' | 'interestProfile' | 'minRelevance' | 'minQuality'>
 
-/** A radar's settings (`/radar/:radarId/settings`): name and words; AI, digest and briefing come in later steps. */
+/** A radar's settings (`/radar/:radarId/settings`): name, words, what the AI looks for and the thresholds. */
 export function RadarSettingsPage() {
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
@@ -25,7 +25,11 @@ export function RadarSettingsPage() {
   const radar = radars?.find((r) => r.id === radarId)
 
   useEffect(() => {
-    if (radar) form.setFieldsValue({ name: radar.name, mustHave: radar.mustHave, blocked: radar.blocked })
+    if (radar)
+      form.setFieldsValue({
+        name: radar.name, mustHave: radar.mustHave, blocked: radar.blocked, interestProfile: radar.interestProfile,
+        minRelevance: radar.minRelevance, minQuality: radar.minQuality,
+      })
   }, [radar, form])
 
   async function save(v: SettingsValues) {
@@ -33,7 +37,10 @@ export function RadarSettingsPage() {
     try {
       await update.mutateAsync({
         id: radar.id,
-        body: { ...radar, name: v.name.trim(), mustHave: cleanWords(v.mustHave), blocked: cleanWords(v.blocked) },
+        body: {
+          ...radar, name: v.name.trim(), mustHave: cleanWords(v.mustHave), blocked: cleanWords(v.blocked),
+          interestProfile: v.interestProfile?.trim() || null, minRelevance: v.minRelevance, minQuality: v.minQuality,
+        },
       })
       message.success(t('radar.saved'))
     } catch (err) {
@@ -73,7 +80,7 @@ export function RadarSettingsPage() {
         <PageHeading title={t('radar.settingsOf', { name: radar?.name ?? '' })} description={t('radar.settingsSubtitle')} />
       </div>
 
-      <Form form={form} layout="vertical" requiredMark={false} onFinish={save}>
+      <Form form={form} layout="vertical" requiredMark={false} onFinish={save} className="flex flex-col gap-6">
         <SettingsSection title={t('radar.settingsGeneral')}>
           <Form.Item name="name" label={t('radar.form.name')} rules={[{ required: true, whitespace: true, max: 60 }]}>
             <Input maxLength={60} />
@@ -84,6 +91,19 @@ export function RadarSettingsPage() {
           <Form.Item name="blocked" label={t('radar.form.blocked')} extra={t('radar.form.blockedHint')}>
             <Select mode="tags" open={false} suffix={null} tokenSeparators={[',']} maxCount={30} />
           </Form.Item>
+        </SettingsSection>
+        <SettingsSection title={t('radar.settingsAi')}>
+          <Form.Item name="interestProfile" label={t('radar.form.interestProfile')} extra={t('radar.form.interestProfileHint')} rules={[{ max: 2000 }]}>
+            <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} maxLength={2000} />
+          </Form.Item>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <Form.Item name="minRelevance" label={t('radar.form.minRelevance')} extra={t('radar.form.minRelevanceHint')}>
+              <InputNumber className="w-full" min={0} max={100} />
+            </Form.Item>
+            <Form.Item name="minQuality" label={t('radar.form.minQuality')} extra={t('radar.form.minQualityHint')}>
+              <InputNumber className="w-full" min={0} max={100} />
+            </Form.Item>
+          </div>
           <div className="flex justify-between">
             <Button danger onClick={confirmDelete}>
               {t('radar.delete')}

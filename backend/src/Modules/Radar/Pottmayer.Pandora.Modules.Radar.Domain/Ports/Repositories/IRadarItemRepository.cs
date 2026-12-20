@@ -12,6 +12,18 @@ public interface IRadarItemRepository : IStandardRepository<RadarItem, Guid>
 
     /// <summary>The feed: newest first, with the item and its source's name.</summary>
     Task<IReadOnlyList<FeedRow>> ListFeedAsync(Guid userId, FeedFilter filter, CancellationToken ct = default);
+
+    /// <summary>New items created since <paramref name="since"/> in radars not archived, oldest first; sources delivered <c>now</c> go first.</summary>
+    Task<IReadOnlyList<FeedRow>> ListRelevanceQueueAsync(DateTimeOffset since, int take, CancellationToken ct = default);
+
+    /// <summary>Scored items at or above their radar's minimum relevance that have no quality yet, best first.</summary>
+    Task<IReadOnlyList<FeedRow>> ListQualityQueueAsync(DateTimeOffset since, int take, CancellationToken ct = default);
+
+    /// <summary>The titles of the radar's latest items with this feedback, for the relevance prompt.</summary>
+    Task<IReadOnlyList<string>> FeedbackTitlesAsync(Guid radarId, string feedback, int take, CancellationToken ct = default);
+
+    /// <summary>How many of the user's items had the relevance (or the quality) step since then.</summary>
+    Task<int> CountScoredSinceAsync(Guid userId, DateTimeOffset since, bool quality, CancellationToken ct = default);
 }
 
 /// <param name="ShowHidden">Also the items the cheap filter stopped and those under the radar's thresholds.</param>

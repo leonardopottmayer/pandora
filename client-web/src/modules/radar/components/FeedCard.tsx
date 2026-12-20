@@ -5,10 +5,10 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { timeAgo } from '@/lib/timeAgo'
 import { useMarkItem } from '../hooks/useRadar'
 import { filterReason, formatDuration } from '../lib/radar'
-import type { FeedItemDto, MarkItemRequest } from '../models'
+import type { FeedItemDto, MarkItemRequest, RadarDto } from '../models'
 
 /** One item of the feed: where it came from, what it is, and the marks that teach the radar. */
-export function FeedCard({ item }: { item: FeedItemDto }) {
+export function FeedCard({ item, radar }: { item: FeedItemDto; radar?: RadarDto }) {
   const { t, i18n } = useTranslation()
   const { token } = theme.useToken()
   const { message } = App.useApp()
@@ -16,6 +16,8 @@ export function FeedCard({ item }: { item: FeedItemDto }) {
   const duration = formatDuration(item.extra.durationSeconds)
   const hidden = item.filterReason ? filterReason(item.filterReason) : null
   const when = item.publishedAt ?? item.createdAt
+  const lowRelevance = !!radar && item.relevance != null && item.relevance < radar.minRelevance
+  const lowQuality = !!radar && item.quality != null && item.quality < radar.minQuality
 
   function send(body: MarkItemRequest) {
     mark.mutate({ id: item.id, body }, { onError: (err) => message.error(toErrorMessage(err, t('radar.saveError'))) })
@@ -27,7 +29,7 @@ export function FeedCard({ item }: { item: FeedItemDto }) {
       style={{
         border: `1px solid ${token.colorBorderSecondary}`,
         background: token.colorBgContainer,
-        opacity: hidden || item.readAt ? 0.7 : 1,
+        opacity: hidden || lowRelevance || lowQuality || item.readAt ? 0.7 : 1,
       }}
     >
       {item.thumbnailUrl && (
@@ -57,13 +59,28 @@ export function FeedCard({ item }: { item: FeedItemDto }) {
         >
           {item.title}
         </a>
-        {item.excerpt && (
-          <Typography.Paragraph type="secondary" ellipsis={{ rows: 2 }} className="!mb-0 text-sm">
-            {item.excerpt}
+        {(item.summary ?? item.excerpt) && (
+          <Typography.Paragraph type="secondary" ellipsis={{ rows: item.summary ? 3 : 2 }} className="!mb-0 text-sm">
+            {item.summary ?? item.excerpt}
           </Typography.Paragraph>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-1">
           {item.mustHave && <Tag color="gold">{t('radar.mustHaveTag')}</Tag>}
+          {item.relevance != null && (
+            <Tooltip title={item.reason}>
+              <Tag color={lowRelevance ? 'default' : 'blue'}>{t('radar.relevanceBadge', { value: item.relevance })}</Tag>
+            </Tooltip>
+          )}
+          {item.quality != null && (
+            <Tooltip title={item.qualityReason}>
+              <Tag color={lowQuality ? 'default' : item.quality >= 70 ? 'green' : 'orange'}>{t('radar.qualityBadge', { value: item.quality })}</Tag>
+            </Tooltip>
+          )}
+          {item.tags.map((tag) => (
+            <Tag key={tag} variant="filled">
+              {tag}
+            </Tag>
+          ))}
           {item.extra.isShort && <Tag>{t('radar.shortTag')}</Tag>}
           {item.extra.isLive && <Tag>{t('radar.liveTag')}</Tag>}
           {item.extra.points != null && <Tag>{t('radar.points', { count: item.extra.points })}</Tag>}

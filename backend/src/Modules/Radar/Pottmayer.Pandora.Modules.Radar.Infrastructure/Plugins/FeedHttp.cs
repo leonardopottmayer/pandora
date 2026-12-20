@@ -55,7 +55,7 @@ internal static class FeedHttp
         http.DefaultRequestHeaders.AcceptLanguage.ParseAdd("pt-BR,pt;q=0.9,en;q=0.8");
     }
 
-    private static async Task<string> ReadCappedAsync(HttpResponseMessage response, CancellationToken ct)
+    public static async Task<string> ReadCappedAsync(HttpResponseMessage response, CancellationToken ct)
     {
         if (response.Content.Headers.ContentLength > MaxBytes) throw new HttpRequestException("The response is too large.");
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
