@@ -6,6 +6,7 @@ using Pottmayer.Pandora.Modules.Radar.Application.Commands.DeleteRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.UpdateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Dtos;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetRadars;
+using Pottmayer.Pandora.Modules.Radar.Application.Queries.PreviewDigest;
 using Pottmayer.Pandora.Shared.Domain;
 using Pottmayer.Tars.Ai.Mcp.Extensions;
 using Pottmayer.Tars.Core.Mediator.Abstractions;
@@ -58,4 +59,10 @@ public sealed class RadarTools(ISender sender, IUserContextAccessor<UserData> us
     [RequiresPermission(RadarPermissions.Radars.Delete)]
     public async Task<bool> DeleteAsync(Guid radarId, CancellationToken ct = default) =>
         (await sender.Send(new DeleteRadarCommand(new DeleteRadarInput(UserId, radarId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "radar_preview_digest", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("The items a radar's digest would send now, best first, without sending anything: to check its settings.")]
+    [RequiresPermission(RadarPermissions.Items.Read)]
+    public async Task<IReadOnlyList<FeedItemDto>> PreviewDigestAsync(Guid radarId, CancellationToken ct = default) =>
+        (await sender.Send(new PreviewDigestQuery(new PreviewDigestInput(UserId, radarId)), ct)).Unwrap();
 }

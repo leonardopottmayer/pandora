@@ -19,6 +19,9 @@ public sealed class FakeRadarPlugin : IRadarPlugin
 
     public bool CanFollow => true;
 
+    /// <summary>A search for a query reads <see cref="Feeds"/> at <c>search:query</c>.</summary>
+    public bool CanSearch => true;
+
     public IReadOnlyList<PluginField> Fields { get; } = [new("url", "radar.fields.feedUrl", "text", true)];
 
     public bool Recognizes(string input) => input.StartsWith("test:", StringComparison.Ordinal);
@@ -30,6 +33,11 @@ public sealed class FakeRadarPlugin : IRadarPlugin
 
     public Task<FetchResult> FetchAsync(IReadOnlyDictionary<string, string> config, string? state, CancellationToken ct = default) =>
         Feeds.TryGetValue(config["url"], out var items) && items is not null
+            ? Task.FromResult(new FetchResult(items, null))
+            : throw new HttpRequestException("503 Service Unavailable");
+
+    public Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default) =>
+        Feeds.TryGetValue("search:" + query, out var items) && items is not null
             ? Task.FromResult(new FetchResult(items, null))
             : throw new HttpRequestException("503 Service Unavailable");
 

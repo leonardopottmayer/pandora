@@ -10,5 +10,8 @@ public sealed class RadarPlugins(IEnumerable<IRadarPlugin> plugins)
 
     public IRadarPlugin? Find(string? key) => All.FirstOrDefault(p => p.Key == key);
 
+    /// <summary>Whether every key names a plugin that can search (a topic's plugins).</summary>
+    public bool CanSearchAll(IReadOnlyCollection<string> keys) => keys.Count > 0 && keys.All(k => Find(k) is { CanSearch: true });
+
     public IRadarPlugin? Guess(string input) => All.FirstOrDefault(p => p.CanFollow && p.Recognizes(input.Trim()));
 }

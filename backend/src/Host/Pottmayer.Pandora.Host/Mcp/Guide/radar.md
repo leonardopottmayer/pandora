@@ -1,7 +1,8 @@
 # Radar: feeds the user follows
 
 A **radar** is a themed feed (Tech, News...). Each radar follows **sources**, and every source belongs to
-one plugin: `youtube`, `medium`, `github-releases`, `reddit` or `rss` (any site with a feed).
+one plugin: `youtube`, `medium`, `github-releases`, `reddit`, `hacker-news` or `rss` (any site with a feed).
+A radar can also run **topics**: searches on `google-news`, `hacker-news`, `reddit` or `youtube`.
 
 ## Following
 
@@ -11,6 +12,14 @@ one plugin: `youtube`, `medium`, `github-releases`, `reddit` or `rss` (any site 
   items show up right away. Only items from the last day come in on the first fetch: the archive is skipped.
 - `delivery`: `now` (a notification per item), `digest` (in the radar's summary) or `feed` (only on the screen).
 - `intervalMinutes` is between 15 and 1440. `noShorts` and `noLives` only matter for YouTube.
+
+## Topics
+
+- `radar_create_topic` takes a `query` (as typed in the site's search), `plugins` (only those whose
+  `canSearch` is true in `radar_list_plugins`), an optional `language` (`pt` reads Google News Brazil),
+  `delivery` and `intervalMinutes` (60–1440, default 180). Use a topic for news on a subject; follow a source
+  for a site or channel. `youtube` needs the server's YouTube API key and is limited to about 100 searches a day.
+- Items found by a topic carry `topicId`, and the topic's query as `sourceName`.
 
 ## Reading
 
@@ -26,6 +35,16 @@ a `summary`, a `reason` and `tags`; relevant ones also get `quality` (0–100) a
 (clickbait, filler, AI slop, paywall score low). The feed hides items under the radar's `minRelevance` or
 `minQuality`; `showHidden` brings them. To tune a radar, change its `interestProfile` and thresholds with
 `radar_update_radar`, and give feedback on items.
+With `groupStories`, the same news from several sources gets one `storyId`; show it once. With `briefing`,
+the radar also sends a daily briefing (5–10 points) at `digestTime` on `radar.briefing`.
+
+## Delivery
+
+A source's `delivery` decides how its items reach the user: `now` (a notification each, once it passes the
+thresholds), `digest` (in the radar's digest: `digestFrequency`, `digestTime`, `digestWeekday`,
+`digestMaxItems`) or `feed` (no notification). `radar_preview_digest` shows what the digest would send now.
+A story counts once. The user picks the channels of `radar.now`, `radar.digest` and `radar.briefing` in the
+notification preferences.
 
 ## Failures
 

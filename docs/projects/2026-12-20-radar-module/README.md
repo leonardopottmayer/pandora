@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress: R1 and R2 built. Replaces the 2026-11-07 product plan (removed; in git history). The stable description is the [module README](../../modules/radar/README.md).
+> **Status:** in progress: R1 to R4 built. Replaces the 2026-11-07 product plan (removed; in git history). The stable description is the [module README](../../modules/radar/README.md).
 
 ## Goal
 
@@ -25,8 +25,8 @@ in the feed.
 |---|---|---|
 | R1 | Radars, follow plugins, fetch, dedupe, cheap filter, feed and sources screens | done |
 | R2 | Relevance, full text, quality, feedback, limits | done |
-| R3 | Delivery modes, instant notices, digest per radar, Telegram buttons | planned |
-| R4 | Topics and search plugins, news sites, stories, daily briefing | planned |
+| R3 | Delivery modes, instant notices, digest per radar, Telegram buttons | done |
+| R4 | Topics and search plugins, news sites, stories, daily briefing | done |
 | R5 | Discovery, suggested sources, Releases view, Notes/Study links, newsletters, YouTube subscriptions | planned |
 
 ## Outcome

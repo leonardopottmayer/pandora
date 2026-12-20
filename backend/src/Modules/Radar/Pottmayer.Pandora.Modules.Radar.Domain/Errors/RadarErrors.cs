@@ -25,6 +25,12 @@ public static class RadarErrors
     public static Error AlreadyFollowed =>
         Error.Conflict("Radar.AlreadyFollowed", "This radar already follows this source.");
 
+    public static Error TopicNotFound =>
+        Error.NotFound("Radar.TopicNotFound", "The topic was not found.");
+
+    public static Error InvalidTopic =>
+        Error.Validation("Radar.InvalidTopic", "The search, language, plugins, delivery or interval (60 minutes at least) are not valid.");
+
     public static Error ItemNotFound =>
         Error.NotFound("Radar.ItemNotFound", "The item was not found.");
 

@@ -7,7 +7,9 @@ namespace Pottmayer.Pandora.Modules.Radar.Application.Scoring;
 /// <summary>A relevance answer for one item of the batch, by its number in the prompt.</summary>
 public sealed record RelevanceScore(int N, int Relevance, string? Summary, string? Reason, IReadOnlyList<string> Tags);
 
-public sealed record QualityScore(int Quality, string? Reason);
+/// <param name="Story">The number of a listed story this item joins, if any.</param>
+/// <param name="NewStory">The title of a new story this item starts, if it is news not listed.</param>
+public sealed record QualityScore(int Quality, string? Reason, int? Story = null, string? NewStory = null);
 
 /// <summary>
 /// The two AI calls of §4.2 and §4.3: the prompts and the parsing of their JSON answers. Answers are checked, not
@@ -54,8 +56,21 @@ public static class ScoringPrompts
         Answer only with JSON: {"quality": 0-100, "reason": "one line saying why"}. Write the reason in the language of the instruction that follows.
         """;
 
-    public static string QualityText(Item item, string? source, string content, string language) =>
-        $"Language for the reason: {language}\nTitle: {item.Title}\nSource: {source ?? item.Plugin}\nURL: {item.Url}\n\n{content}";
+    /// <summary>Added to <see cref="QualityInstruction"/> in radars that group stories (§4.4).</summary>
+    public const string StoryInstruction = """
+
+        The text also lists the radar's recent news stories as S1, S2... If this item reports the same news as one of
+        them, add "story": its number (1 for S1). If it is news not in the list, add "story": "a short neutral title for
+        the news", in the item's language. If it is not news (a tutorial, an opinion piece, a review), leave story out.
+        """;
+
+    public static string QualityText(Item item, string? source, string content, string language, IReadOnlyList<string>? stories = null)
+    {
+        var text = $"Language for the reason: {language}\nTitle: {item.Title}\nSource: {source ?? item.Plugin}\nURL: {item.Url}\n";
+        if (stories is not null)
+            text += "\nRecent stories:\n" + (stories.Count == 0 ? "(none)\n" : string.Concat(stories.Select((s, i) => $"S{i + 1}: {s}\n")));
+        return $"{text}\n{content}";
+    }
 
     public static IReadOnlyList<RelevanceScore>? ParseRelevance(string answer, int count)
     {
@@ -88,7 +103,13 @@ public static class ScoringPrompts
         try
         {
             using var doc = JsonDocument.Parse(StripFence(answer));
-            return Int(doc.RootElement, "quality") is { } q ? new QualityScore(Math.Clamp(q, 0, 100), Cut(Str(doc.RootElement, "reason"), 300)) : null;
+            var root = doc.RootElement;
+            if (Int(root, "quality") is not { } q) return null;
+            var story = root.TryGetProperty("story", out var s) ? s : default;
+            return new QualityScore(
+                Math.Clamp(q, 0, 100), Cut(Str(root, "reason"), 300),
+                story.ValueKind == JsonValueKind.Number && story.TryGetInt32(out var n) ? n : null,
+                story.ValueKind == JsonValueKind.String && story.GetString()?.Trim() is { Length: > 0 } title ? Cut(title, Story.TitleMaxLength) : null);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {

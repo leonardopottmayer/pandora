@@ -137,6 +137,35 @@ export interface FeedItemDto {
   saved: boolean
   readAt: string | null
   createdAt: string
+  topicId: string | null
+  /** Items of the same news share it (R4): the feed shows them as one card. */
+  storyId: string | null
+}
+
+export interface TopicDto {
+  id: string
+  radarId: string
+  query: string
+  language: string | null
+  plugins: string[]
+  filters: SourceFilters
+  delivery: Delivery
+  intervalMinutes: number
+  status: SourceStatus
+  lastFetchedAt: string | null
+  lastError: string | null
+  failureCount: number
+  createdAt: string
+}
+
+export interface TopicRequest {
+  radarId: string
+  query: string
+  language: string | null
+  plugins: string[]
+  delivery: Delivery
+  intervalMinutes: number
+  paused?: boolean
 }
 
 export interface FeedQuery {

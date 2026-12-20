@@ -622,6 +622,12 @@
   <data name="Radar.InvalidSource" xml:space="preserve">
     <value>The source settings are not valid: check the delivery, the interval and the filters.</value>
   </data>
+  <data name="Radar.TopicNotFound" xml:space="preserve">
+    <value>The topic was not found.</value>
+  </data>
+  <data name="Radar.InvalidTopic" xml:space="preserve">
+    <value>The topic is not valid: check the search, the plugins, the delivery and the interval (60 minutes at least).</value>
+  </data>
   <data name="Radar.PluginNotFound" xml:space="preserve">
     <value>There is no source type with that name.</value>
   </data>

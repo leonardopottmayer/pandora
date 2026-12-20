@@ -1,0 +1,10 @@
+{
+  "hits": [
+    { "objectID": "41000001", "title": "Show HN: A tiny Postgres queue", "url": "https://example.org/pg-queue", "author": "alice",
+      "created_at_i": 1766190000, "points": 312, "num_comments": 88, "story_text": null },
+    { "objectID": "41000002", "title": "Ask HN: How do you keep up with .NET?", "url": null, "author": "bob",
+      "created_at_i": 1766191000, "points": 45, "num_comments": 12, "story_text": "<p>I follow a few blogs.</p><p>What else?</p>" },
+    { "objectID": "41000003", "title": null, "url": "https://example.org/comment", "author": "carol",
+      "created_at_i": 1766192000, "points": null, "num_comments": 0 }
+  ]
+}

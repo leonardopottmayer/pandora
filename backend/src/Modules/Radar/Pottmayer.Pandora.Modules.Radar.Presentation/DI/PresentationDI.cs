@@ -17,5 +17,6 @@ public static class PresentationDI
     public static IMcpServerBuilder AddRadarMcpTools(this IMcpServerBuilder builder) =>
         builder.WithTools<RadarTools>(TarsMcpJson.SerializerOptions)
             .WithTools<RadarSourceTools>(TarsMcpJson.SerializerOptions)
-            .WithTools<RadarItemTools>(TarsMcpJson.SerializerOptions);
+            .WithTools<RadarItemTools>(TarsMcpJson.SerializerOptions)
+            .WithTools<RadarTopicTools>(TarsMcpJson.SerializerOptions);
 }

@@ -17,6 +17,8 @@ const item: FeedItemDto = {
   status: 'scored', filterReason: null, relevance: 92, quality: 85, summary: 'What is new in .NET 11.', reason: 'Core topic',
   qualityReason: 'Dense', tags: ['dotnet'], mustHave: false, discovery: false, feedback: null, saved: false, readAt: null,
   createdAt: '2026-12-20T10:01:00Z',
+  topicId: null,
+  storyId: null,
 }
 
 beforeAll(async () => {

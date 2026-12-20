@@ -51,7 +51,10 @@ public sealed class TelegramChannelTransport(ITelegramClientFactory telegram) : 
         }
     }
 
-    // One button per row: the readable default for the two or three actions a notification carries.
+    // One button per row: the readable default for the few actions a notification carries. Past
+    // StackedMax (a digest with feedback per item) they go four to a row, so the message stays short.
+    private const int StackedMax = 5;
+
     private static InlineKeyboard? ToKeyboard(TelegramRenderedPayload? rendered)
     {
         if (rendered is null || rendered.Buttons.Count == 0)
@@ -61,6 +64,6 @@ public sealed class TelegramChannelTransport(ITelegramClientFactory telegram) : 
             .Select(b => InlineButton.Callback(b.Label, b.InteractionId))
             .ToArray();
 
-        return InlineKeyboard.Stacked(buttons);
+        return buttons.Length <= StackedMax ? InlineKeyboard.Stacked(buttons) : new InlineKeyboard([.. buttons.Chunk(4)]);
     }
 }

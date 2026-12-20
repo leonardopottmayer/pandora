@@ -66,6 +66,12 @@ public sealed class RadarItem : AggregateRoot<Guid>
         return Result<RadarItem>.Success(this);
     }
 
+    public void JoinStory(Guid storyId, DateTimeOffset now) => (StoryId, UpdatedAt) = (storyId, now);
+
+    public void MarkNotified(DateTimeOffset now) => (NotifiedAt, UpdatedAt) = (now, now);
+
+    public void MarkDigested(DateTimeOffset now) => (DigestedAt, UpdatedAt) = (now, now);
+
     /// <summary>Failed AI calls on one step before the item leaves its queue.</summary>
     public const int MaxAttempts = 2;
 

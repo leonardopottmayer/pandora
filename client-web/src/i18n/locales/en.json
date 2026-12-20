@@ -504,7 +504,10 @@
       "goals.reminder": "Goals",
       "study.reminder": "Study",
       "communications.mailbox": "Mailboxes",
-      "career.import": "Career imports"
+      "career.import": "Career imports",
+      "radar.now": "Radar: right away",
+      "radar.digest": "Radar digest",
+      "radar.briefing": "Radar: daily briefing"
     },
     "tabSettings": "Settings",
     "today": "Today {{time}}",
@@ -6531,7 +6534,9 @@
       "youtube": "YouTube channel",
       "medium": "Medium",
       "github-releases": "GitHub releases",
-      "reddit": "Reddit"
+      "reddit": "Reddit",
+      "google-news": "Google News",
+      "hacker-news": "Hacker News"
     },
     "filterReasons": {
       "short": "Short",
@@ -6548,7 +6553,8 @@
       "channel": "Channel link or @handle",
       "repo": "Repository (owner/name)",
       "subreddit": "Subreddit",
-      "minScore": "Minimum score"
+      "minScore": "Minimum score",
+      "minPoints": "Minimum points"
     },
     "form": {
       "name": "Name",
@@ -6558,7 +6564,7 @@
       "addressHint": "A channel link, @handle, owner/repo, r/subreddit or a site address.",
       "find": "Find",
       "delivery": "Delivery",
-      "deliveryHint": "Right away and digest start working in a later step; for now every item goes to the feed.",
+      "deliveryHint": "Right away: a notification per item, once it passes the thresholds. Digest: in the radar's digest. Feed only: no notification.",
       "interval": "Check",
       "noShorts": "Skip Shorts",
       "noLives": "Skip lives",
@@ -6572,10 +6578,59 @@
       "minRelevance": "Minimum relevance",
       "minRelevanceHint": "0–100. Below it an item is hidden and not read in full.",
       "minQuality": "Minimum quality",
-      "minQualityHint": "0–100. Below it (clickbait, filler, AI slop, paywall) an item is hidden."
+      "minQualityHint": "0–100. Below it (clickbait, filler, AI slop, paywall) an item is hidden.",
+      "digestFrequency": "Frequency",
+      "digestTime": "Time",
+      "digestWeekday": "Weekday",
+      "digestMaxItems": "Items per digest",
+      "query": "Search",
+      "queryHint": "Words as you would type them in the site's search.",
+      "searchIn": "Search in",
+      "language": "Language",
+      "groupStories": "Group stories",
+      "groupStoriesHint": "The same news from several sources becomes one card and one digest entry.",
+      "briefing": "Daily briefing",
+      "briefingHint": "Every day at the digest time, the AI writes the 5 to 10 points that mattered, with links.",
+      "newsPreset": "Known news site",
+      "newsPresetHint": "Fills in the feed of a known site.",
+      "newsPresetPlaceholder": "Pick a site (optional)"
     },
     "relevanceBadge": "Relevance {{value}}",
     "qualityBadge": "Quality {{value}}",
-    "settingsAi": "What the AI looks for"
+    "settingsAi": "What the AI looks for",
+    "settingsDigest": "Digest",
+    "settingsDigestHint": "The best items of digest sources not sent yet, through the channels you picked for \"Radar digest\" in notifications.",
+    "previewDigest": "Preview digest",
+    "previewTitle": "The digest that would go out now",
+    "previewEmpty": "Nothing to send yet: no item above the thresholds.",
+    "frequencies": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "off": "Off"
+    },
+    "weekdays": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "topics": "Topics",
+    "topicsSubtitle": "Searches the radar runs, like \"lançamento .NET\" on Google News.",
+    "addTopic": "Add topic",
+    "addTopicTitle": "Add a topic",
+    "editTopicTitle": "Edit topic",
+    "topicSaved": "Topic saved",
+    "emptyTopics": "No topics yet",
+    "deleteTopicConfirm": "Delete this topic?",
+    "deleteTopicHint": "The search \"{{query}}\" stops. What it already found stays in the feed.",
+    "alsoIn": "Also in:",
+    "languages": {
+      "pt": "Portuguese",
+      "en": "English",
+      "es": "Spanish"
+    }
   }
 }

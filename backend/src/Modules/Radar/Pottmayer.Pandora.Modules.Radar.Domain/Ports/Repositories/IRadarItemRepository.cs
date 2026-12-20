@@ -24,6 +24,18 @@ public interface IRadarItemRepository : IStandardRepository<RadarItem, Guid>
 
     /// <summary>How many of the user's items had the relevance (or the quality) step since then.</summary>
     Task<int> CountScoredSinceAsync(Guid userId, DateTimeOffset since, bool quality, CancellationToken ct = default);
+
+    /// <summary>Items of sources delivered <c>now</c>, created since then, not notified yet and ready to go (§5.1).</summary>
+    Task<IReadOnlyList<FeedRow>> ListNowQueueAsync(DateTimeOffset since, bool aiOn, int take, CancellationToken ct = default);
+
+    /// <summary>A radar's digest (§5.2): items of digest sources not sent yet, ready to go, must-have first, then best scores.</summary>
+    Task<IReadOnlyList<FeedRow>> ListDigestAsync(Guid radarId, DateTimeOffset since, bool aiOn, int take, CancellationToken ct = default);
+
+    /// <summary>A radar's ready items created since then, whatever their delivery, best first: what a briefing reads (§5.3).</summary>
+    Task<IReadOnlyList<FeedRow>> ListReadyAsync(Guid radarId, DateTimeOffset since, int take, CancellationToken ct = default);
+
+    /// <summary>Retention (§6): deletes items of a radar created before then that are neither saved nor marked.</summary>
+    Task<int> DeleteExpiredAsync(DateTimeOffset before, CancellationToken ct = default);
 }
 
 /// <param name="ShowHidden">Also the items the cheap filter stopped and those under the radar's thresholds.</param>

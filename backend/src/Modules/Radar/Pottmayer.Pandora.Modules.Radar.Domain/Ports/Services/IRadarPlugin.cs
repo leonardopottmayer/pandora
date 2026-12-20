@@ -29,6 +29,10 @@ public interface IRadarPlugin
 
     /// <summary>The items in the source now, with the state for the next conditional request. Throws when the source cannot be read.</summary>
     Task<FetchResult> FetchAsync(IReadOnlyDictionary<string, string> config, string? state, CancellationToken ct = default);
+
+    /// <summary>Search plugins (§3.2, R4): the newest items for a topic's query. Throws when the search cannot run.</summary>
+    Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default) =>
+        throw new NotSupportedException($"{Key} cannot search.");
 }
 
 /// <summary>What a plugin produces (§3.4). A future kind (numbers from an API) gets its own storage.</summary>

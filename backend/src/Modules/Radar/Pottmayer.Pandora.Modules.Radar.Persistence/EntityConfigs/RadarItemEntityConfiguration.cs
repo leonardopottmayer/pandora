@@ -20,6 +20,8 @@ internal sealed class RadarItemEntityConfiguration : IEntityTypeConfiguration<Ra
         builder.Property(r => r.SourceId).HasColumnName("source_id");
         builder.Property(r => r.TopicId).HasColumnName("topic_id");
         builder.Property(r => r.StoryId).HasColumnName("story_id");
+        // Declared so EF inserts a new story before the item that joins it in the same save.
+        builder.HasOne<Story>().WithMany().HasForeignKey(r => r.StoryId).OnDelete(DeleteBehavior.SetNull);
         builder.Property(r => r.Status).HasColumnName("status").HasMaxLength(10).IsRequired();
         builder.Property(r => r.FilterReason).HasColumnName("filter_reason").HasMaxLength(60);
         builder.Property(r => r.Relevance).HasColumnName("relevance");

@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Radar.Application.Scoring;
+using Pottmayer.Pandora.Modules.Radar.Application.Services;
 using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
-using Pottmayer.Tars.FeatureFlags.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Radar.Application.Commands.ScoreItems;
 
-public sealed class ScoreItemsCommandHandler(ItemScorer scorer, IFeatureFlags flags, IOptions<RadarOptions> options)
+public sealed class ScoreItemsCommandHandler(ItemScorer scorer, RadarFlags flags, IOptions<RadarOptions> options)
     : CommandHandlerBase<ScoreItemsCommand, int>
 {
     /// <summary>Quality calls per tick: one item each, so a tick stays short.</summary>
@@ -15,8 +15,7 @@ public sealed class ScoreItemsCommandHandler(ItemScorer scorer, IFeatureFlags fl
 
     protected override async Task<Result<int>> HandleAsync(ScoreItemsCommand request, CancellationToken ct)
     {
-        var states = await flags.GetAllAsync(ct);
-        if (states.FirstOrDefault(s => s.Definition.Key == RadarFeatures.Ai) is not { Enabled: true }) return Ok(0);
+        if (!await flags.IsOnAsync(RadarFeatures.Ai, ct)) return Ok(0);
 
         var calls = await scorer.ScoreRelevanceAsync(options.Value.Ai.BatchSize, ct);
         calls += await scorer.ScoreQualityAsync(QualityPerTick, ct);

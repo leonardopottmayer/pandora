@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Radar.Application.Services;
@@ -5,13 +6,14 @@ using Pottmayer.Pandora.Modules.Radar.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Services;
 using Pottmayer.Pandora.Modules.Radar.Domain.Services;
+using Pottmayer.Pandora.Modules.Radar.Domain.Values;
 using Pottmayer.Tars.Data.Abstractions.DataContext;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Radar.Application.Fetching;
 
 /// <summary>
-/// Fetches one source (§3.3): the plugin call runs outside any transaction, then one unit of work stores the new
+/// Fetches one source or topic (§3.3): the plugin call runs outside any transaction, then one unit of work stores the new
 /// items, links them to the radar through the cheap filter (§4.1) and records the outcome on the source.
 /// </summary>
 public sealed class SourceFetcher(IUnitOfWorkFactory factory, RadarPlugins plugins, TimeProvider timeProvider, ILogger<SourceFetcher> logger)
@@ -59,7 +61,7 @@ public sealed class SourceFetcher(IUnitOfWorkFactory factory, RadarPlugins plugi
             var cutoff = (tracked.FirstFetchedAt ?? now) - FirstFetchGrace;
             var firstFetch = tracked.FirstFetchedAt is null;
             var fresh = result.Items.Where(i => i.PublishedAt is { } at ? at >= cutoff : !firstFetch).ToList();
-            var added = fresh.Count == 0 ? 0 : await LinkAsync(ctx, tracked, fresh, now, token);
+            var added = fresh.Count == 0 ? 0 : await LinkAsync(ctx, tracked.UserId, tracked.RadarId, tracked.Plugin, tracked.Id, null, tracked.Filters, fresh, token);
 
             tracked.RecordSuccess(result.State, now);
             await sources.UpdateAsync(tracked, token);
@@ -67,9 +69,82 @@ public sealed class SourceFetcher(IUnitOfWorkFactory factory, RadarPlugins plugi
         }, cancellationToken: ct);
     }
 
-    private async Task<int> LinkAsync(IDataContext ctx, Source source, IReadOnlyList<FetchedItem> fetched, DateTimeOffset now, CancellationToken ct)
+    /// <summary>
+    /// Runs a topic's search in each of its plugins (R4) and returns how many items it added. One plugin failing does
+    /// not fail the topic; all of them failing does.
+    /// </summary>
+    // ponytail: a partial failure is only logged; show it per plugin if users need to see which search broke.
+    public async Task<int> FetchAsync(Topic topic, CancellationToken ct)
     {
-        var radar = await ctx.AcquireRepository<IRadarRepository>().GetByIdAsync(source.RadarId, ct);
+        var states = ReadStates(topic.FetchState);
+        var found = new List<(string Plugin, IReadOnlyList<FetchedItem> Items)>();
+        var errors = new List<string>();
+        foreach (var key in topic.Plugins)
+        {
+            if (plugins.Find(key) is not { CanSearch: true } plugin)
+            {
+                errors.Add($"{key}: cannot search.");
+                continue;
+            }
+            try
+            {
+                var result = await plugin.SearchAsync(topic.Query, topic.Language, states.GetValueOrDefault(key), ct);
+                states[key] = result.State;
+                found.Add((key, result.Items));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                logger.LogInformation(ex, "Radar topic {TopicId} failed to search {Plugin}.", topic.Id, key);
+                errors.Add($"{key}: {ex.Message}");
+            }
+        }
+
+        return await factory.ExecuteAsync(RadarModule.DatabaseKey, async (ctx, token) =>
+        {
+            var topics = ctx.AcquireRepository<ITopicRepository>();
+            var tracked = await topics.GetByIdAsync(topic.Id, token);
+            if (tracked is null) return 0;
+
+            var now = timeProvider.GetUtcNow();
+            if (found.Count == 0)
+            {
+                tracked.RecordFailure(string.Join(" ", errors), now);
+                await topics.UpdateAsync(tracked, token);
+                return 0;
+            }
+
+            var cutoff = (tracked.FirstFetchedAt ?? now) - FirstFetchGrace;
+            var firstFetch = tracked.FirstFetchedAt is null;
+            var added = 0;
+            foreach (var (plugin, items) in found)
+            {
+                var fresh = items.Where(i => i.PublishedAt is { } at ? at >= cutoff : !firstFetch).ToList();
+                if (fresh.Count > 0) added += await LinkAsync(ctx, tracked.UserId, tracked.RadarId, plugin, null, tracked.Id, tracked.Filters, fresh, token);
+            }
+            tracked.RecordSuccess(JsonSerializer.Serialize(states), now);
+            await topics.UpdateAsync(tracked, token);
+            return added;
+        }, cancellationToken: ct);
+    }
+
+    private static Dictionary<string, string?> ReadStates(string? json)
+    {
+        if (string.IsNullOrEmpty(json)) return [];
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private async Task<int> LinkAsync(
+        IDataContext ctx, Guid userId, Guid radarId, string plugin, Guid? sourceId, Guid? topicId, SourceFilters filters,
+        IReadOnlyList<FetchedItem> fetched, CancellationToken ct)
+    {
+        var radar = await ctx.AcquireRepository<IRadarRepository>().GetByIdAsync(radarId, ct);
         if (radar is null || radar.ArchivedAt is not null) return 0;
 
         var items = ctx.AcquireRepository<IItemRepository>();
@@ -79,7 +154,7 @@ public sealed class SourceFetcher(IUnitOfWorkFactory factory, RadarPlugins plugi
             .Select(f => (Fetched: f, Url: CanonicalUrl.Normalize(f.Url)))
             .GroupBy(x => CanonicalUrl.Hash(x.Url))
             .ToDictionary(g => g.Key, g => g.First());
-        var known = (await items.ListByHashesAsync(source.UserId, byHash.Keys, ct)).ToDictionary(i => i.UrlHash);
+        var known = (await items.ListByHashesAsync(userId, byHash.Keys, ct)).ToDictionary(i => i.UrlHash);
         var inRadar = await radarItems.ItemIdsInRadarAsync(radar.Id, [.. known.Values.Select(i => i.Id)], ct);
 
         var added = 0;
@@ -87,14 +162,14 @@ public sealed class SourceFetcher(IUnitOfWorkFactory factory, RadarPlugins plugi
         {
             if (!known.TryGetValue(hash, out var item))
             {
-                item = Item.Create(source.UserId, source.Plugin, url, hash, f, timeProvider);
+                item = Item.Create(userId, plugin, url, hash, f, timeProvider);
                 await items.AddAsync(item, ct);
             }
             else if (inRadar.Contains(item.Id)) continue;
 
-            var reason = CheapFilter.Reason(item.Extra, item.SearchText, source.Filters, radar.Blocked);
+            var reason = CheapFilter.Reason(item.Extra, item.SearchText, filters, radar.Blocked);
             var mustHave = UserRadar.FindWord(radar.MustHave, item.SearchText) is not null;
-            await radarItems.AddAsync(RadarItem.Create(source.UserId, radar.Id, item.Id, source.Id, null, reason, mustHave, timeProvider), ct);
+            await radarItems.AddAsync(RadarItem.Create(userId, radar.Id, item.Id, sourceId, topicId, reason, mustHave, timeProvider), ct);
             added++;
         }
         return added;

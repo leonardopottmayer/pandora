@@ -71,12 +71,53 @@ public sealed class RadarItemRepository(IDataContextAccessor accessor) : Standar
             ? Queryable().CountAsync(r => r.UserId == userId && r.QualityAt >= since, ct)
             : Queryable().CountAsync(r => r.UserId == userId && r.ScoredAt >= since, ct);
 
+    public async Task<IReadOnlyList<FeedRow>> ListNowQueueAsync(DateTimeOffset since, bool aiOn, int take, CancellationToken ct = default) =>
+        await Rows(Ready(aiOn).Where(r => r.NotifiedAt == null && r.CreatedAt >= since
+                && (DbContext.Set<Source>().Any(s => s.Id == r.SourceId && s.Delivery == SourceDelivery.Now)
+                    || DbContext.Set<Topic>().Any(t => t.Id == r.TopicId && t.Delivery == SourceDelivery.Now))))
+            .OrderBy(x => x.R.CreatedAt).Take(take).ToFeedRowsAsync(ct); // tracked: the job marks them
+
+    public async Task<IReadOnlyList<FeedRow>> ListDigestAsync(Guid radarId, DateTimeOffset since, bool aiOn, int take, CancellationToken ct = default) =>
+        await Rows(Ready(aiOn).Where(r => r.RadarId == radarId && r.DigestedAt == null && r.CreatedAt >= since
+                && ((r.SourceId == null && r.TopicId == null)
+                    || DbContext.Set<Source>().Any(s => s.Id == r.SourceId && s.Delivery == SourceDelivery.Digest)
+                    || DbContext.Set<Topic>().Any(t => t.Id == r.TopicId && t.Delivery == SourceDelivery.Digest))))
+            .OrderByDescending(x => x.R.MustHave)
+            .ThenByDescending(x => (x.R.Relevance ?? 0) + (x.R.Quality ?? 0))
+            .ThenByDescending(x => x.R.CreatedAt)
+            .Take(take).ToFeedRowsAsync(ct); // tracked: the deliver job marks them
+
+    public async Task<IReadOnlyList<FeedRow>> ListReadyAsync(Guid radarId, DateTimeOffset since, int take, CancellationToken ct = default) =>
+        await Rows(Ready(true).Where(r => r.RadarId == radarId && r.CreatedAt >= since))
+            .OrderByDescending(x => x.R.MustHave)
+            .ThenByDescending(x => (x.R.Relevance ?? 0) + (x.R.Quality ?? 0))
+            .AsNoTracking().Take(take).ToFeedRowsAsync(ct);
+
+    public Task<int> DeleteExpiredAsync(DateTimeOffset before, CancellationToken ct = default) =>
+        Queryable().Where(r => r.CreatedAt < before && !r.Saved && r.Feedback == null).ExecuteDeleteAsync(ct);
+
+    /// <summary>
+    /// Items ready to be delivered: never the filtered ones; a must-have always; without AI anything else; with AI the
+    /// failed ones (shown unscored) and the scored ones at or above both thresholds, or whose quality step gave up.
+    /// </summary>
+    private IQueryable<RadarItem> Ready(bool aiOn) =>
+        from r in Queryable()
+        join radar in DbContext.Set<UserRadar>() on r.RadarId equals radar.Id
+        where radar.ArchivedAt == null && r.Status != RadarItemStatus.Filtered
+            && (r.MustHave || !aiOn || r.Status == RadarItemStatus.Failed
+                || (r.Status == RadarItemStatus.Scored && r.Relevance >= radar.MinRelevance
+                    && (r.Quality == null ? r.Attempts >= RadarItem.MaxAttempts : r.Quality >= radar.MinQuality)))
+        select r;
+
     private IQueryable<Row> Rows(IQueryable<RadarItem> rows) =>
         from r in rows
         join i in DbContext.Set<Item>() on r.ItemId equals i.Id
         join s in DbContext.Set<Source>() on r.SourceId equals s.Id into sources
         from s in sources.DefaultIfEmpty()
-        select new Row { R = r, I = i, SourceName = s == null ? null : s.Name, SourceIconUrl = s == null ? null : s.IconUrl };
+        join t in DbContext.Set<Topic>() on r.TopicId equals t.Id into topics
+        from t in topics.DefaultIfEmpty()
+        // A topic's item shows the search that found it as its source.
+        select new Row { R = r, I = i, SourceName = s != null ? s.Name : t != null ? t.Query : null, SourceIconUrl = s == null ? null : s.IconUrl };
 }
 
 /// <summary>A feed row while still a query: EF orders on member-initialised types, not on records built by constructor.</summary>

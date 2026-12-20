@@ -15,6 +15,7 @@ namespace Pottmayer.Pandora.Modules.Radar.Infrastructure.Plugins;
 /// minimum filters on. A post under the minimum is left out and comes in on a later fetch once it climbs.
 /// Reddit refuses anonymous reads from many hosts (403): with an app's client id and secret in
 /// <c>Pandora:Radar:Reddit</c> the reads go through the official API (<c>oauth.reddit.com</c>) with an app-only token.
+/// Searches (R4) read <c>search.json</c>, newest first over the last week.
 /// </summary>
 internal sealed partial class RedditPlugin(HttpClient http, IOptions<RadarOptions>? options = null) : IRadarPlugin
 {
@@ -29,6 +30,8 @@ internal sealed partial class RedditPlugin(HttpClient http, IOptions<RadarOption
     public string Key => "reddit";
 
     public bool CanFollow => true;
+
+    public bool CanSearch => true;
 
     public IReadOnlyList<PluginField> Fields { get; } =
     [
@@ -53,6 +56,12 @@ internal sealed partial class RedditPlugin(HttpClient http, IOptions<RadarOption
         var minScore = int.TryParse(config.GetValueOrDefault(MinScoreKey), out var score) ? score : 0;
         var body = await GetAsync($"/r/{config[SubredditKey]}/hot.json?limit=50&raw_json=1", ct);
         return new FetchResult(Parse(body, minScore), null);
+    }
+
+    public async Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default)
+    {
+        var body = await GetAsync($"/search.json?q={Uri.EscapeDataString(query)}&sort=new&t=week&limit=50&raw_json=1&type=link", ct);
+        return new FetchResult(Parse(body, 0), null);
     }
 
     private async Task<string> GetAsync(string path, CancellationToken ct)

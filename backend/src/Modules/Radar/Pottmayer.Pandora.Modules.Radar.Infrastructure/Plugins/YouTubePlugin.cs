@@ -1,5 +1,9 @@
+using System.Globalization;
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Options;
+using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Radar.Domain.Errors;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Services;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
@@ -10,9 +14,16 @@ namespace Pottmayer.Pandora.Modules.Radar.Infrastructure.Plugins;
 /// A YouTube channel, through its public feed (<c>feeds/videos.xml?channel_id=</c>). The channel id is read once
 /// from the channel page. The feed says nothing of Shorts or lives, so the fetch also reads the channel's Shorts
 /// (<c>UUSH…</c>) and lives (<c>UULV…</c>) playlists and marks the videos found there.
+/// Searches (R4, D5) use the Data API's <c>search.list</c> with the Pandora key (<c>Pandora:Radar:YouTube:ApiKey</c>);
+/// a search costs 100 of the ~10,000 daily units, so the process stops at <c>DailySearchLimit</c> searches a day.
 /// </summary>
-internal sealed partial class YouTubePlugin(HttpClient http) : FeedPlugin(http)
+internal sealed partial class YouTubePlugin(HttpClient http, IOptions<RadarOptions>? options = null) : FeedPlugin(http)
 {
+    private static readonly Lock QuotaLock = new();
+    private static (DateOnly Day, int Count) _searches;
+
+    private readonly RadarYouTubeOptions _youTube = options?.Value.YouTube ?? new();
+
     public const string ChannelIdKey = "channelId";
 
     public override string Key => "youtube";
@@ -60,6 +71,62 @@ internal sealed partial class YouTubePlugin(HttpClient http) : FeedPlugin(http)
                 Extra = i.Extra with { IsShort = shorts.Contains(i.ExternalId), IsLive = lives.Contains(i.ExternalId) },
             })],
         };
+    }
+
+    public bool CanSearch => true;
+
+    /// <summary>The state is the time of the last search: the next one asks only for videos published after it.</summary>
+    public async Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(_youTube.ApiKey))
+            throw new InvalidOperationException("YouTube search needs Pandora:Radar:YouTube:ApiKey.");
+        // ponytail: in-memory count per process and UTC day; a restart forgets it, the API's own quota is the hard stop.
+        lock (QuotaLock)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            if (_searches.Day != today) _searches = (today, 0);
+            if (_searches.Count >= _youTube.DailySearchLimit)
+                throw new InvalidOperationException("The daily YouTube search limit was reached; it resets at midnight UTC.");
+            _searches.Count++;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=date&maxResults=25"
+            + $"&q={Uri.EscapeDataString(query)}&key={Uri.EscapeDataString(_youTube.ApiKey)}";
+        if (!string.IsNullOrEmpty(language)) url += $"&relevanceLanguage={Uri.EscapeDataString(language.Split('-')[0])}";
+        if (DateTimeOffset.TryParse(state, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var since))
+            url += $"&publishedAfter={Uri.EscapeDataString(since.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))}";
+        var body = await FeedHttp.GetStringAsync(Http, url, ct);
+        return new FetchResult(ParseSearch(body), now.ToString("O", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// A <c>search.list</c> answer → items. Its snippets carry no duration, so a Short is not known here.
+    /// </summary>
+    // ponytail: no Shorts mark on searched videos; videos.list (1 unit per 50 ids) would give durations if needed.
+    internal static IReadOnlyList<FetchedItem> ParseSearch(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var items = new List<FetchedItem>();
+        foreach (var e in doc.RootElement.GetProperty("items").EnumerateArray())
+        {
+            if (!e.GetProperty("id").TryGetProperty("videoId", out var idElement) || idElement.GetString() is not { } id) continue;
+            var snippet = e.GetProperty("snippet");
+            var description = WebUtility.HtmlDecode(snippet.TryGetProperty("description", out var d) ? d.GetString() : null);
+            var thumbnail = snippet.TryGetProperty("thumbnails", out var th) && th.TryGetProperty("medium", out var m) ? m.GetProperty("url").GetString() : null;
+            var live = snippet.TryGetProperty("liveBroadcastContent", out var l) ? l.GetString() : null;
+            items.Add(new FetchedItem(
+                id,
+                $"https://www.youtube.com/watch?v={id}",
+                WebUtility.HtmlDecode(snippet.GetProperty("title").GetString()) ?? id,
+                snippet.TryGetProperty("channelTitle", out var c) ? c.GetString() : null,
+                snippet.TryGetProperty("publishedAt", out var p) && p.TryGetDateTimeOffset(out var at) ? at : null,
+                HtmlText.Cut(string.IsNullOrWhiteSpace(description) ? null : description, FeedParser.ExcerptLength),
+                null,
+                thumbnail,
+                new ItemExtra(IsLive: live is "live" or "upcoming")));
+        }
+        return items;
     }
 
     internal static string FeedUrl(string channelId) => $"https://www.youtube.com/feeds/videos.xml?channel_id={channelId}";

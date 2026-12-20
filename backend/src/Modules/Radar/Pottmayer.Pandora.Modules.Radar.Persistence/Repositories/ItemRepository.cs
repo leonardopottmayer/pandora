@@ -10,4 +10,10 @@ public sealed class ItemRepository(IDataContextAccessor accessor) : StandardRepo
 {
     public async Task<IReadOnlyList<Item>> ListByHashesAsync(Guid userId, IReadOnlyCollection<string> urlHashes, CancellationToken ct = default) =>
         await Queryable().Where(i => i.UserId == userId && urlHashes.Contains(i.UrlHash)).ToListAsync(ct);
+
+    public Task<int> ClearContentAsync(DateTimeOffset before, CancellationToken ct = default) =>
+        Queryable().Where(i => i.CreatedAt < before && i.Content != null).ExecuteUpdateAsync(u => u.SetProperty(i => i.Content, (string?)null), ct);
+
+    public Task<int> DeleteOrphansAsync(DateTimeOffset before, CancellationToken ct = default) =>
+        Queryable().Where(i => i.CreatedAt < before && !DbContext.Set<RadarItem>().Any(r => r.ItemId == i.Id)).ExecuteDeleteAsync(ct);
 }

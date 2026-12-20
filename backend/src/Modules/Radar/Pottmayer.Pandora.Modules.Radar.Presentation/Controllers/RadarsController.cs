@@ -14,6 +14,7 @@ using Pottmayer.Pandora.Modules.Radar.Application.Commands.DeleteRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.UpdateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetPlugins;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetRadars;
+using Pottmayer.Pandora.Modules.Radar.Application.Queries.PreviewDigest;
 
 namespace Pottmayer.Pandora.Modules.Radar.Presentation.Controllers;
 
@@ -54,6 +55,12 @@ public sealed class RadarsController(
     [ProducesEnvelope<bool>]
     public async Task<IActionResult> DeleteAsync(Guid id, CancellationToken ct)
         => (await sender.Send(new DeleteRadarCommand(new DeleteRadarInput(UserId, id)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>The digest this radar would send now, without sending it.</summary>
+    [HttpPost("radars/{id:guid}/digest/preview")]
+    [ProducesEnvelope<IReadOnlyList<FeedItemDto>>]
+    public async Task<IActionResult> PreviewDigestAsync(Guid id, CancellationToken ct)
+        => (await sender.Send(new PreviewDigestQuery(new PreviewDigestInput(UserId, id)), ct)).ToActionResult(errorMapper);
 
     private static RadarSettingsInput ToInput(RadarRequest r) => new(
         r.Name, r.Icon, r.Color, r.InterestProfile, r.MustHave, r.Blocked, r.MinRelevance, r.MinQuality, r.GroupStories, r.Briefing,

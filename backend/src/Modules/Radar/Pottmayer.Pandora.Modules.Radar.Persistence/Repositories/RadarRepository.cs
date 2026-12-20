@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pottmayer.Pandora.Modules.Radar.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Repositories;
+using Pottmayer.Pandora.Modules.Radar.Domain.Values;
 using Pottmayer.Tars.Data.Abstractions.DataContext;
 using Pottmayer.Tars.Data.Relational.Repositories;
 
@@ -16,4 +17,7 @@ public sealed class RadarRepository(IDataContextAccessor accessor) : StandardRep
 
     public async Task<IReadOnlyList<UserRadar>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
         await Queryable().Where(r => ids.Contains(r.Id)).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<UserRadar>> ListDeliveringAsync(CancellationToken ct = default) =>
+        await Queryable().Where(r => r.ArchivedAt == null && (r.DigestFrequency != DigestFrequency.Off || r.Briefing)).ToListAsync(ct);
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Form, Input, InputNumber, Modal, Segmented, Select, Switch, Typography, theme } from 'antd'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { useFollowSource, usePlugins, useResolveSource, useUpdateSource } from '../hooks/useRadar'
-import { NO_FILTERS } from '../lib/radar'
+import { NEWS_PRESETS, NO_FILTERS } from '../lib/radar'
 import { DELIVERIES, type Delivery, type ResolvedSourceDto, type SourceDto } from '../models'
 
 const AUTO = 'auto'
@@ -131,6 +131,19 @@ export function SourceFormModal({ open, radarId, source, onClose }: { open: bool
           </Form.Item>
         ) : (
           <>
+            <Form.Item label={t('radar.form.newsPreset')} extra={t('radar.form.newsPresetHint')}>
+              <Select
+                allowClear
+                showSearch={{ optionFilterProp: 'label' }}
+                placeholder={t('radar.form.newsPresetPlaceholder')}
+                options={NEWS_PRESETS.map((p) => ({ value: p.url, label: p.name }))}
+                onChange={(url?: string) => {
+                  if (!url) return
+                  form.setFieldsValue({ plugin: 'rss', values: { url } })
+                  setResolved(null)
+                }}
+              />
+            </Form.Item>
             <Form.Item name="plugin" label={t('radar.form.plugin')}>
               <Select
                 options={[

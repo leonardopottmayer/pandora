@@ -8,7 +8,8 @@ import { filterReason, formatDuration } from '../lib/radar'
 import type { FeedItemDto, MarkItemRequest, RadarDto } from '../models'
 
 /** One item of the feed: where it came from, what it is, and the marks that teach the radar. */
-export function FeedCard({ item, radar }: { item: FeedItemDto; radar?: RadarDto }) {
+/** `others`: the rest of the same story (R4), shown as links under the card. */
+export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; radar?: RadarDto; others?: FeedItemDto[] }) {
   const { t, i18n } = useTranslation()
   const { token } = theme.useToken()
   const { message } = App.useApp()
@@ -117,6 +118,19 @@ export function FeedCard({ item, radar }: { item: FeedItemDto; radar?: RadarDto 
             </Tooltip>
           </span>
         </div>
+        {others.length > 0 && (
+          <Typography.Text type="secondary" className="text-xs">
+            {t('radar.alsoIn')}{' '}
+            {others.map((o, i) => (
+              <span key={o.id}>
+                {i > 0 && ', '}
+                <a href={o.url} target="_blank" rel="noreferrer">
+                  {o.sourceName ?? t(`radar.plugins.${o.plugin}`, o.plugin)}
+                </a>
+              </span>
+            ))}
+          </Typography.Text>
+        )}
       </div>
     </article>
   )

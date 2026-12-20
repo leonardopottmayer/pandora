@@ -19,11 +19,15 @@ public static class InfrastructureDI
         builder.Services.AddHttpClient<IRadarPlugin, MediumPlugin>(FeedHttp.Configure);
         builder.Services.AddHttpClient<IRadarPlugin, GitHubReleasesPlugin>(FeedHttp.Configure);
         builder.Services.AddHttpClient<IRadarPlugin, RedditPlugin>(FeedHttp.Configure);
+        builder.Services.AddHttpClient<IRadarPlugin, GoogleNewsPlugin>(FeedHttp.Configure);
+        builder.Services.AddHttpClient<IRadarPlugin, HackerNewsPlugin>(FeedHttp.Configure);
 
         builder.Services.AddHttpClient<IContentReader, ContentReader>(FeedHttp.Configure);
 
         builder.Services.AddHostedService<RadarFetchBackgroundService>();
         builder.Services.AddHostedService<RadarScoreBackgroundService>();
+        builder.Services.AddHostedService<RadarDeliverBackgroundService>();
+        builder.Services.AddHostedService<RadarCleanupBackgroundService>();
         return builder;
     }
 }

@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   FeedItemDto, FeedQuery, FollowSourceRequest, MarkItemRequest, PluginDto, RadarDto, RadarRequest, ResolvedSourceDto, SourceDto,
-  UpdateSourceRequest,
+  TopicDto, TopicRequest, UpdateSourceRequest,
 } from '../models'
 
 const BASE = '/api/v1.0/radar'
@@ -24,6 +24,11 @@ export async function updateRadar(id: string, body: RadarRequest): Promise<Radar
 
 export async function deleteRadar(id: string): Promise<void> {
   await apiClient.delete(`${BASE}/radars/${id}`)
+}
+
+/** The digest the radar would send now, without sending it. */
+export async function previewDigest(id: string): Promise<FeedItemDto[]> {
+  return (await apiClient.post<FeedItemDto[]>(`${BASE}/radars/${id}/digest/preview`)).data
 }
 
 export async function listSources(radarId?: string): Promise<SourceDto[]> {
@@ -58,4 +63,20 @@ export async function listItems(query: FeedQuery): Promise<FeedItemDto[]> {
 
 export async function markItem(id: string, body: MarkItemRequest): Promise<FeedItemDto> {
   return (await apiClient.patch<FeedItemDto>(`${BASE}/items/${id}`, body)).data
+}
+
+export async function listTopics(radarId?: string): Promise<TopicDto[]> {
+  return (await apiClient.get<TopicDto[]>(`${BASE}/topics`, { params: { radarId } })).data
+}
+
+export async function createTopic(body: TopicRequest): Promise<TopicDto> {
+  return (await apiClient.post<TopicDto>(`${BASE}/topics`, body)).data
+}
+
+export async function updateTopic(id: string, body: TopicRequest): Promise<TopicDto> {
+  return (await apiClient.put<TopicDto>(`${BASE}/topics/${id}`, body)).data
+}
+
+export async function deleteTopic(id: string): Promise<void> {
+  await apiClient.delete(`${BASE}/topics/${id}`)
 }

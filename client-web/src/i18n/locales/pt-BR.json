@@ -504,7 +504,10 @@
       "goals.reminder": "Metas",
       "study.reminder": "Estudos",
       "communications.mailbox": "Caixas de email",
-      "career.import": "Importações da Carreira"
+      "career.import": "Importações da Carreira",
+      "radar.now": "Radar: na hora",
+      "radar.digest": "Resumo do radar",
+      "radar.briefing": "Radar: resumo do dia"
     },
     "tabSettings": "Configurar",
     "today": "Hoje {{time}}",
@@ -6531,7 +6534,9 @@
       "youtube": "Canal do YouTube",
       "medium": "Medium",
       "github-releases": "Releases do GitHub",
-      "reddit": "Reddit"
+      "reddit": "Reddit",
+      "google-news": "Google Notícias",
+      "hacker-news": "Hacker News"
     },
     "filterReasons": {
       "short": "Short",
@@ -6548,7 +6553,8 @@
       "channel": "Link do canal ou @handle",
       "repo": "Repositório (dono/nome)",
       "subreddit": "Subreddit",
-      "minScore": "Pontuação mínima"
+      "minScore": "Pontuação mínima",
+      "minPoints": "Pontos mínimos"
     },
     "form": {
       "name": "Nome",
@@ -6558,7 +6564,7 @@
       "addressHint": "Um link de canal, @handle, dono/repo, r/subreddit ou o endereço de um site.",
       "find": "Buscar",
       "delivery": "Entrega",
-      "deliveryHint": "Na hora e resumo começam a funcionar numa próxima etapa; por enquanto tudo vai para o feed.",
+      "deliveryHint": "Na hora: uma notificação por item, assim que passa dos limites. Resumo: no resumo do radar. Só no feed: sem notificação.",
       "interval": "Verificar",
       "noShorts": "Pular Shorts",
       "noLives": "Pular lives",
@@ -6572,10 +6578,59 @@
       "minRelevance": "Relevância mínima",
       "minRelevanceHint": "0–100. Abaixo dela o item fica escondido e não é lido por inteiro.",
       "minQuality": "Qualidade mínima",
-      "minQualityHint": "0–100. Abaixo dela (caça-clique, enrolação, texto de IA, paywall) o item fica escondido."
+      "minQualityHint": "0–100. Abaixo dela (caça-clique, enrolação, texto de IA, paywall) o item fica escondido.",
+      "digestFrequency": "Frequência",
+      "digestTime": "Horário",
+      "digestWeekday": "Dia da semana",
+      "digestMaxItems": "Itens por resumo",
+      "query": "Busca",
+      "queryHint": "As palavras como você digitaria na busca do site.",
+      "searchIn": "Buscar em",
+      "language": "Idioma",
+      "groupStories": "Agrupar notícias",
+      "groupStoriesHint": "A mesma notícia de várias fontes vira um card e uma entrada do resumo.",
+      "briefing": "Resumo do dia",
+      "briefingHint": "Todo dia no horário do resumo, a IA escreve os 5 a 10 pontos que importaram, com links.",
+      "newsPreset": "Site de notícias conhecido",
+      "newsPresetHint": "Preenche o feed de um site conhecido.",
+      "newsPresetPlaceholder": "Escolha um site (opcional)"
     },
     "relevanceBadge": "Relevância {{value}}",
     "qualityBadge": "Qualidade {{value}}",
-    "settingsAi": "O que a IA procura"
+    "settingsAi": "O que a IA procura",
+    "settingsDigest": "Resumo",
+    "settingsDigestHint": "Os melhores itens das fontes de resumo ainda não enviados, pelos canais escolhidos para \"Resumo do radar\" nas notificações.",
+    "previewDigest": "Prévia do resumo",
+    "previewTitle": "O resumo que sairia agora",
+    "previewEmpty": "Nada para enviar ainda: nenhum item acima dos limites.",
+    "frequencies": {
+      "daily": "Diário",
+      "weekly": "Semanal",
+      "off": "Desligado"
+    },
+    "weekdays": {
+      "0": "Domingo",
+      "1": "Segunda",
+      "2": "Terça",
+      "3": "Quarta",
+      "4": "Quinta",
+      "5": "Sexta",
+      "6": "Sábado"
+    },
+    "topics": "Tópicos",
+    "topicsSubtitle": "Buscas que o radar faz, como \"lançamento .NET\" no Google Notícias.",
+    "addTopic": "Adicionar tópico",
+    "addTopicTitle": "Adicionar tópico",
+    "editTopicTitle": "Editar tópico",
+    "topicSaved": "Tópico salvo",
+    "emptyTopics": "Nenhum tópico ainda",
+    "deleteTopicConfirm": "Excluir este tópico?",
+    "deleteTopicHint": "A busca \"{{query}}\" para. O que ela já encontrou fica no feed.",
+    "alsoIn": "Também em:",
+    "languages": {
+      "pt": "Português",
+      "en": "Inglês",
+      "es": "Espanhol"
+    }
   }
 }

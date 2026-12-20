@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Modules.Assistant.Abstractions.Text;
 using Pottmayer.Pandora.Modules.Identity.Abstractions.Ports;
 using Pottmayer.Pandora.Modules.Radar.Abstractions;
+using Pottmayer.Pandora.Modules.Radar.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Services;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
@@ -24,8 +25,11 @@ public sealed class ItemScorer(
     /// <summary>Feedback examples sent with each relevance call, per side.</summary>
     public const int Examples = 20;
 
-    /// <summary>Radars scored per tick, one AI call each.</summary>
     private const int RadarsPerTick = 5;
+
+    /// <summary>§4.4: an item may join a story seen in the last 48 hours; the call lists at most this many.</summary>
+    private static readonly TimeSpan StoryWindow = TimeSpan.FromHours(48);
+    private const int StoriesShown = 30;
 
     private RadarAiOptions Limits => options.Value.Ai;
 
@@ -101,7 +105,11 @@ public sealed class ItemScorer(
             if (content.Length > Limits.MaxContentChars) content = content[..Limits.MaxContentChars];
 
             var language = (await preferences.GetAsync(radarItem.UserId, ct))?.Language ?? "en";
-            var answer = await ai.CompleteAsync(radarItem.UserId, ScoringPrompts.QualityInstruction, ScoringPrompts.QualityText(item, row.SourceName, content, language), ct);
+            // §4.4: in a news radar the call also places the item in one of the radar's recent stories, or starts one.
+            var stories = await StoriesAsync(radarItem.RadarId, ct);
+            var instruction = stories is null ? ScoringPrompts.QualityInstruction : ScoringPrompts.QualityInstruction + ScoringPrompts.StoryInstruction;
+            var answer = await ai.CompleteAsync(
+                radarItem.UserId, instruction, ScoringPrompts.QualityText(item, row.SourceName, content, language, stories?.Select(s => s.Title).ToList()), ct);
             calls++;
             var score = answer.IsSuccess ? ScoringPrompts.ParseQuality(answer.Value!) : null;
 
@@ -113,6 +121,7 @@ public sealed class ItemScorer(
                 {
                     if (score is not null) tracked.ApplyQuality(score.Quality, score.Reason, at);
                     else tracked.FailAttempt(at);
+                    if (stories is not null && score is not null) await PlaceInStoryAsync(ctx.AcquireRepository<IStoryRepository>(), tracked, stories, score, at, token);
                     await radarItems.UpdateAsync(tracked, token);
                 }
                 if (fetched is not null && await ctx.AcquireRepository<IItemRepository>().GetByIdAsync(item.Id, token) is { } stored)
@@ -123,6 +132,33 @@ public sealed class ItemScorer(
             }, cancellationToken: ct);
         }
         return calls;
+    }
+
+    /// <summary>The radar's stories of the last <see cref="StoryWindow"/>, or null when the radar does not group stories.</summary>
+    private Task<IReadOnlyList<Story>?> StoriesAsync(Guid radarId, CancellationToken ct) =>
+        factory.ExecuteAsync(RadarModule.DatabaseKey, async (ctx, token) =>
+        {
+            var radar = await ctx.AcquireRepository<IRadarRepository>().GetByIdAsync(radarId, token);
+            if (radar is not { GroupStories: true }) return null;
+            return (IReadOnlyList<Story>?)await ctx.AcquireRepository<IStoryRepository>()
+                .ListRecentAsync(radarId, timeProvider.GetUtcNow() - StoryWindow, StoriesShown, token);
+        }, cancellationToken: ct);
+
+    private static async Task PlaceInStoryAsync(
+        IStoryRepository repository, RadarItem item, IReadOnlyList<Story> stories, QualityScore score, DateTimeOffset now, CancellationToken ct)
+    {
+        if (score.Story is { } n && n >= 1 && n <= stories.Count && await repository.GetByIdAsync(stories[n - 1].Id, ct) is { } story)
+        {
+            story.Join(now);
+            await repository.UpdateAsync(story, ct);
+            item.JoinStory(story.Id, now);
+        }
+        else if (score.NewStory is { } title)
+        {
+            var started = Story.Start(item.UserId, item.RadarId, title, now);
+            await repository.AddAsync(started, ct);
+            item.JoinStory(started.Id, now);
+        }
     }
 
     // ponytail: the day is UTC, not the user's; a user near midnight may get a few more or fewer calls.

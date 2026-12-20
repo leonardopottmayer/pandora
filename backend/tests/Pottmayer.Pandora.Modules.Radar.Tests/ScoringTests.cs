@@ -58,4 +58,14 @@ public sealed class ScoringTests
         Assert.DoesNotContain("Home Blog", text);
         Assert.Null(ContentReader.Extract("<html><body><main>Subscribe to read.</main></body></html>"));
     }
+
+    [Fact]
+    public void Quality_answers_place_the_item_in_a_story()
+    {
+        Assert.Equal(2, ScoringPrompts.ParseQuality("""{"quality": 80, "reason": "News", "story": 2}""")!.Story);
+        var started = ScoringPrompts.ParseQuality("""{"quality": 80, "story": " .NET 11 released "}""")!;
+        Assert.Equal((null, ".NET 11 released"), (started.Story, started.NewStory));
+        var none = ScoringPrompts.ParseQuality("""{"quality": 80}""")!;
+        Assert.Equal((null, null), (none.Story, none.NewStory));
+    }
 }

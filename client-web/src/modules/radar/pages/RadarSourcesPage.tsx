@@ -8,8 +8,9 @@ import { PageHeading } from '@/components/settings/PageHeading'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { timeAgo } from '@/lib/timeAgo'
 import { SourceFormModal } from '../components/SourceFormModal'
-import { useFetchSource, useRadars, useSources, useUnfollowSource, useUpdateSource } from '../hooks/useRadar'
-import type { SourceDto, SourceStatus } from '../models'
+import { TopicFormModal } from '../components/TopicFormModal'
+import { useDeleteTopic, useFetchSource, useRadars, useSources, useTopics, useUnfollowSource, useUpdateSource } from '../hooks/useRadar'
+import type { SourceDto, SourceStatus, TopicDto } from '../models'
 
 const STATUS_COLOR: Record<SourceStatus, string> = { active: 'green', paused: 'default', failing: 'red' }
 
@@ -26,6 +27,10 @@ export function RadarSourcesPage() {
   const unfollow = useUnfollowSource()
   const [editing, setEditing] = useState<SourceDto | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const { data: topics = [], isLoading: topicsLoading } = useTopics(radarId)
+  const deleteTopic = useDeleteTopic()
+  const [editingTopic, setEditingTopic] = useState<TopicDto | null>(null)
+  const [topicFormOpen, setTopicFormOpen] = useState(false)
   const radar = radars?.find((r) => r.id === radarId)
 
   function openForm(source: SourceDto | null) {
@@ -70,6 +75,79 @@ export function RadarSourcesPage() {
       },
     })
   }
+
+  function openTopicForm(topic: TopicDto | null) {
+    setEditingTopic(topic)
+    setTopicFormOpen(true)
+  }
+
+  function confirmDeleteTopic(topic: TopicDto) {
+    modal.confirm({
+      title: t('radar.deleteTopicConfirm'),
+      content: t('radar.deleteTopicHint', { query: topic.query }),
+      okText: t('common.delete'),
+      okButtonProps: { danger: true },
+      cancelText: t('common.cancel'),
+      onOk: async () => {
+        try {
+          await deleteTopic.mutateAsync(topic.id)
+        } catch (err) {
+          message.error(toErrorMessage(err, t('radar.saveError')))
+          throw err
+        }
+      },
+    })
+  }
+
+  const topicColumns: ColumnsType<TopicDto> = [
+    {
+      title: t('radar.form.query'),
+      key: 'query',
+      render: (_, topic) => (
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate">{topic.query}</span>
+          <Typography.Text type="secondary" className="truncate text-xs">
+            {`${topic.plugins.map((p) => t(`radar.plugins.${p}`, p)).join(', ')} · ${t(`radar.deliveries.${topic.delivery}`)} · ${t('radar.everyMinutes', { count: topic.intervalMinutes })}`}
+          </Typography.Text>
+        </div>
+      ),
+    },
+    {
+      title: t('radar.status'),
+      key: 'status',
+      width: 200,
+      render: (_, topic) => (
+        <div className="flex flex-col items-start gap-0.5">
+          <Tooltip title={topic.lastError}>
+            <Tag color={STATUS_COLOR[topic.status]}>{t(`radar.statuses.${topic.status}`)}</Tag>
+          </Tooltip>
+          <Typography.Text type="secondary" className="text-xs">
+            {topic.lastFetchedAt ? t('radar.lastFetch', { when: timeAgo(topic.lastFetchedAt, i18n.language) }) : t('radar.neverFetched')}
+          </Typography.Text>
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      width: 48,
+      align: 'right',
+      render: (_, topic) => (
+        <Dropdown
+          trigger={['click']}
+          placement="bottomRight"
+          menu={{
+            items: [
+              { key: 'edit', label: t('common.edit'), onClick: () => openTopicForm(topic) },
+              { type: 'divider' },
+              { key: 'delete', danger: true, label: t('common.delete'), onClick: () => confirmDeleteTopic(topic) },
+            ],
+          }}
+        >
+          <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={t('radar.moreActions', { name: topic.query })} />
+        </Dropdown>
+      ),
+    },
+  ]
 
   const columns: ColumnsType<SourceDto> = [
     {
@@ -153,7 +231,32 @@ export function RadarSourcesPage() {
         />
       </div>
 
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <Typography.Title level={5} className="!m-0">
+            {t('radar.topics')}
+          </Typography.Title>
+          <Typography.Text type="secondary">{t('radar.topicsSubtitle')}</Typography.Text>
+        </div>
+        <Button icon={<PlusOutlined />} onClick={() => openTopicForm(null)}>
+          {t('radar.addTopic')}
+        </Button>
+      </div>
+      <div className="overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
+        <Table
+          rowKey="id"
+          loading={topicsLoading}
+          dataSource={topics}
+          columns={topicColumns}
+          tableLayout="fixed"
+          size="middle"
+          pagination={false}
+          locale={{ emptyText: t('radar.emptyTopics') }}
+        />
+      </div>
+
       <SourceFormModal open={formOpen} radarId={radarId} source={editing} onClose={() => setFormOpen(false)} />
+      <TopicFormModal open={topicFormOpen} radarId={radarId} topic={editingTopic} onClose={() => setTopicFormOpen(false)} />
     </div>
   )
 }

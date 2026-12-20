@@ -1,18 +1,24 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { App, Button, Form, Input, InputNumber, Select, Skeleton } from 'antd'
+import { App, Button, Form, Input, InputNumber, Modal, Select, Skeleton, Switch, Typography } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { SettingsSection } from '@/components/settings/SettingsSection'
 import { toErrorMessage } from '@/lib/api/envelope'
-import { useDeleteRadar, useRadars, useUpdateRadar } from '../hooks/useRadar'
+import { useDeleteRadar, usePreviewDigest, useRadars, useUpdateRadar } from '../hooks/useRadar'
 import { cleanWords } from '../lib/radar'
-import type { RadarDto } from '../models'
+import type { FeedItemDto, RadarDto } from '../models'
 
-type SettingsValues = Pick<RadarDto, 'name' | 'mustHave' | 'blocked' | 'interestProfile' | 'minRelevance' | 'minQuality'>
+type SettingsValues = Pick<
+  RadarDto,
+  | 'name' | 'mustHave' | 'blocked' | 'interestProfile' | 'minRelevance' | 'minQuality' | 'groupStories' | 'briefing'
+  | 'digestFrequency' | 'digestTime' | 'digestWeekday' | 'digestMaxItems'
+>
 
-/** A radar's settings (`/radar/:radarId/settings`): name, words, what the AI looks for and the thresholds. */
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
+
+/** A radar's settings (`/radar/:radarId/settings`): name, words, what the AI looks for, the thresholds and the digest. */
 export function RadarSettingsPage() {
   const { t } = useTranslation()
   const { message, modal } = App.useApp()
@@ -21,14 +27,20 @@ export function RadarSettingsPage() {
   const { data: radars, isLoading } = useRadars()
   const update = useUpdateRadar()
   const remove = useDeleteRadar()
+  const preview = usePreviewDigest()
+  const [previewItems, setPreviewItems] = useState<FeedItemDto[] | null>(null)
   const [form] = Form.useForm<SettingsValues>()
+  const frequency = Form.useWatch('digestFrequency', form)
+  const briefing = Form.useWatch('briefing', form)
   const radar = radars?.find((r) => r.id === radarId)
 
   useEffect(() => {
     if (radar)
       form.setFieldsValue({
         name: radar.name, mustHave: radar.mustHave, blocked: radar.blocked, interestProfile: radar.interestProfile,
-        minRelevance: radar.minRelevance, minQuality: radar.minQuality,
+        minRelevance: radar.minRelevance, minQuality: radar.minQuality, groupStories: radar.groupStories, briefing: radar.briefing,
+        digestFrequency: radar.digestFrequency,
+        digestTime: radar.digestTime.slice(0, 5), digestWeekday: radar.digestWeekday, digestMaxItems: radar.digestMaxItems,
       })
   }, [radar, form])
 
@@ -40,9 +52,19 @@ export function RadarSettingsPage() {
         body: {
           ...radar, name: v.name.trim(), mustHave: cleanWords(v.mustHave), blocked: cleanWords(v.blocked),
           interestProfile: v.interestProfile?.trim() || null, minRelevance: v.minRelevance, minQuality: v.minQuality,
+          groupStories: v.groupStories, briefing: v.briefing,
+          digestFrequency: v.digestFrequency, digestTime: v.digestTime, digestWeekday: v.digestWeekday, digestMaxItems: v.digestMaxItems,
         },
       })
       message.success(t('radar.saved'))
+    } catch (err) {
+      message.error(toErrorMessage(err, t('radar.saveError')))
+    }
+  }
+
+  async function showPreview() {
+    try {
+      setPreviewItems(await preview.mutateAsync(radarId))
     } catch (err) {
       message.error(toErrorMessage(err, t('radar.saveError')))
     }
@@ -103,6 +125,36 @@ export function RadarSettingsPage() {
             <Form.Item name="minQuality" label={t('radar.form.minQuality')} extra={t('radar.form.minQualityHint')}>
               <InputNumber className="w-full" min={0} max={100} />
             </Form.Item>
+            <Form.Item name="groupStories" label={t('radar.form.groupStories')} extra={t('radar.form.groupStoriesHint')} valuePropName="checked">
+              <Switch />
+            </Form.Item>
+            <Form.Item name="briefing" label={t('radar.form.briefing')} extra={t('radar.form.briefingHint')} valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          </div>
+        </SettingsSection>
+        <SettingsSection title={t('radar.settingsDigest')}>
+          <Typography.Paragraph type="secondary">{t('radar.settingsDigestHint')}</Typography.Paragraph>
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <Form.Item name="digestFrequency" label={t('radar.form.digestFrequency')}>
+              <Select options={(['daily', 'weekly', 'off'] as const).map((f) => ({ value: f, label: t(`radar.frequencies.${f}`) }))} />
+            </Form.Item>
+            <Form.Item name="digestTime" label={t('radar.form.digestTime')} rules={[{ required: true }]}>
+              <Input type="time" disabled={frequency === 'off' && !briefing} />
+            </Form.Item>
+            {frequency === 'weekly' && (
+              <Form.Item name="digestWeekday" label={t('radar.form.digestWeekday')}>
+                <Select options={WEEKDAYS.map((d) => ({ value: d, label: t(`radar.weekdays.${d}`) }))} />
+              </Form.Item>
+            )}
+            <Form.Item name="digestMaxItems" label={t('radar.form.digestMaxItems')}>
+              <InputNumber className="w-full" min={1} max={50} disabled={frequency === 'off'} />
+            </Form.Item>
+          </div>
+          <div>
+            <Button onClick={showPreview} loading={preview.isPending}>
+              {t('radar.previewDigest')}
+            </Button>
           </div>
           <div className="flex justify-between">
             <Button danger onClick={confirmDelete}>
@@ -114,6 +166,23 @@ export function RadarSettingsPage() {
           </div>
         </SettingsSection>
       </Form>
+
+      <Modal open={previewItems !== null} title={t('radar.previewTitle')} footer={null} onCancel={() => setPreviewItems(null)}>
+        {previewItems?.length ? (
+          <ol className="m-0 flex list-none flex-col gap-3 p-0">
+            {previewItems.map((item, i) => (
+              <li key={item.id} className="flex min-w-0 flex-col">
+                <Typography.Link href={item.url} target="_blank" rel="noreferrer">
+                  {i + 1}. {item.title}
+                </Typography.Link>
+                <Typography.Text type="secondary">{item.sourceName}</Typography.Text>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Typography.Text type="secondary">{t('radar.previewEmpty')}</Typography.Text>
+        )}
+      </Modal>
     </div>
   )
 }
