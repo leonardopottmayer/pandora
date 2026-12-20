@@ -65,7 +65,9 @@ public static class RadarMessages
         {
             var row = groups[i][0];
             if (i > 0) text.Append("\n\n");
-            text.Append(i + 1).Append(". ").Append(row.Item.Title);
+            text.Append(i + 1).Append(". ");
+            if (row.RadarItem.Discovery) text.Append("🔭 "); // R5: a discovery, under the usual bar
+            text.Append(row.Item.Title);
             var sources = groups[i].Select(r => r.SourceName).OfType<string>().Where(s => s.Length > 0).Distinct().ToList();
             if (sources.Count > 0) text.Append(" (").Append(string.Join(", ", sources)).Append(')');
             if (Summary(row) is { Length: > 0 } summary) text.Append('\n').Append(summary);

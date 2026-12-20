@@ -15,7 +15,7 @@ public sealed class GetItemsQueryHandler(IUnitOfWorkFactory factory) : QueryHand
     {
         var i = request.Input;
         var filter = new FeedFilter(
-            i.RadarId, i.SourceId, i.Tag, i.UnreadOnly, i.SavedOnly, i.ShowHidden, Math.Max(0, i.Skip), i.Take is > 0 and <= MaxTake ? i.Take : 50);
+            i.RadarId, i.SourceId, i.Tag, i.UnreadOnly, i.SavedOnly, i.ShowHidden, Math.Max(0, i.Skip), i.Take is > 0 and <= MaxTake ? i.Take : 50, i.ReleasesOnly);
         return Ok(await factory.ExecuteAsync(RadarModule.DatabaseKey, async (ctx, token) =>
             (IReadOnlyList<FeedItemDto>)[.. (await ctx.AcquireRepository<IRadarItemRepository>().ListFeedAsync(i.UserId, filter, token)).Select(FeedItemDto.From)],
             cancellationToken: ct));

@@ -11,6 +11,7 @@ using Pottmayer.Tars.Web.Http.AspNetCore.Attributes;
 using Pottmayer.Tars.Web.Http.AspNetCore.Extensions;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.CreateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.DeleteRadar;
+using Pottmayer.Pandora.Modules.Radar.Application.Commands.ImportYouTubeSubscriptions;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.UpdateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetPlugins;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetRadars;
@@ -61,6 +62,13 @@ public sealed class RadarsController(
     [ProducesEnvelope<IReadOnlyList<FeedItemDto>>]
     public async Task<IActionResult> PreviewDigestAsync(Guid id, CancellationToken ct)
         => (await sender.Send(new PreviewDigestQuery(new PreviewDigestInput(UserId, id)), ct)).ToActionResult(errorMapper);
+
+    /// <summary>R5: follows the YouTube channels a Google account (with <c>youtube.readonly</c>) subscribes to.</summary>
+    [HttpPost("radars/{id:guid}/import/youtube")]
+    [ProducesEnvelope<ImportResultDto>]
+    public async Task<IActionResult> ImportYouTubeAsync(Guid id, ImportYouTubeRequest r, CancellationToken ct)
+        => (await sender.Send(new ImportYouTubeSubscriptionsCommand(new ImportYouTubeSubscriptionsInput(
+            UserId, id, r.AccountId, r.Delivery ?? "digest", r.IntervalMinutes ?? 60)), ct)).ToActionResult(errorMapper);
 
     private static RadarSettingsInput ToInput(RadarRequest r) => new(
         r.Name, r.Icon, r.Color, r.InterestProfile, r.MustHave, r.Blocked, r.MinRelevance, r.MinQuality, r.GroupStories, r.Briefing,

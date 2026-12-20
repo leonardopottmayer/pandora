@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { radarKeys } from './queryKeys'
-import type { FeedItemDto, FeedQuery, FollowSourceRequest, MarkItemRequest, RadarRequest, TopicRequest, UpdateSourceRequest } from '../models'
+import type { Delivery, FeedItemDto, FeedQuery, FollowSourceRequest, MarkItemRequest, RadarRequest, TopicRequest, UpdateSourceRequest } from '../models'
 import * as service from '../services/radar.service'
 
 export const usePlugins = () => useQuery({ queryKey: radarKeys.plugins(), queryFn: service.listPlugins, staleTime: Infinity })
@@ -24,6 +24,10 @@ function useRadarMutation<V, R>(fn: (vars: V) => Promise<R>) {
 export const useCreateRadar = () => useRadarMutation((body: RadarRequest) => service.createRadar(body))
 export const useUpdateRadar = () => useRadarMutation(({ id, body }: { id: string; body: RadarRequest }) => service.updateRadar(id, body))
 export const useDeleteRadar = () => useRadarMutation((id: string) => service.deleteRadar(id))
+export const useSaveToNotes = () => useRadarMutation((id: string) => service.saveToNotes(id))
+export const useImportYouTube = () =>
+  useRadarMutation(({ radarId, accountId, delivery }: { radarId: string; accountId: string; delivery: Delivery }) =>
+    service.importYouTube(radarId, accountId, delivery))
 export const useCreateTopic = () => useRadarMutation((body: TopicRequest) => service.createTopic(body))
 export const useUpdateTopic = () => useRadarMutation(({ id, body }: { id: string; body: TopicRequest }) => service.updateTopic(id, body))
 export const useDeleteTopic = () => useRadarMutation((id: string) => service.deleteTopic(id))

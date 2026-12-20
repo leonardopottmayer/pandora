@@ -13,7 +13,7 @@ import type { FeedItemDto, RadarDto } from '../models'
 type SettingsValues = Pick<
   RadarDto,
   | 'name' | 'mustHave' | 'blocked' | 'interestProfile' | 'minRelevance' | 'minQuality' | 'groupStories' | 'briefing'
-  | 'digestFrequency' | 'digestTime' | 'digestWeekday' | 'digestMaxItems'
+  | 'digestFrequency' | 'digestTime' | 'digestWeekday' | 'digestMaxItems' | 'discoveryShare'
 >
 
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
@@ -41,6 +41,7 @@ export function RadarSettingsPage() {
         minRelevance: radar.minRelevance, minQuality: radar.minQuality, groupStories: radar.groupStories, briefing: radar.briefing,
         digestFrequency: radar.digestFrequency,
         digestTime: radar.digestTime.slice(0, 5), digestWeekday: radar.digestWeekday, digestMaxItems: radar.digestMaxItems,
+        discoveryShare: radar.discoveryShare,
       })
   }, [radar, form])
 
@@ -54,6 +55,7 @@ export function RadarSettingsPage() {
           interestProfile: v.interestProfile?.trim() || null, minRelevance: v.minRelevance, minQuality: v.minQuality,
           groupStories: v.groupStories, briefing: v.briefing,
           digestFrequency: v.digestFrequency, digestTime: v.digestTime, digestWeekday: v.digestWeekday, digestMaxItems: v.digestMaxItems,
+          discoveryShare: v.discoveryShare,
         },
       })
       message.success(t('radar.saved'))
@@ -149,6 +151,9 @@ export function RadarSettingsPage() {
             )}
             <Form.Item name="digestMaxItems" label={t('radar.form.digestMaxItems')}>
               <InputNumber className="w-full" min={1} max={50} disabled={frequency === 'off'} />
+            </Form.Item>
+            <Form.Item name="discoveryShare" label={t('radar.form.discoveryShare')} extra={t('radar.form.discoveryShareHint')}>
+              <InputNumber className="w-full" min={0} max={50} suffix="%" disabled={frequency === 'off'} />
             </Form.Item>
           </div>
           <div>

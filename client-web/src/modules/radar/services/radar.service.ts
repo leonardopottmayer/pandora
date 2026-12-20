@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api/client'
 import type {
   FeedItemDto, FeedQuery, FollowSourceRequest, MarkItemRequest, PluginDto, RadarDto, RadarRequest, ResolvedSourceDto, SourceDto,
-  TopicDto, TopicRequest, UpdateSourceRequest,
+  Delivery, ImportResultDto, TopicDto, TopicRequest, UpdateSourceRequest,
 } from '../models'
 
 const BASE = '/api/v1.0/radar'
@@ -79,4 +79,12 @@ export async function updateTopic(id: string, body: TopicRequest): Promise<Topic
 
 export async function deleteTopic(id: string): Promise<void> {
   await apiClient.delete(`${BASE}/topics/${id}`)
+}
+
+export async function saveToNotes(id: string): Promise<{ pageId: string; title: string }> {
+  return (await apiClient.post<{ pageId: string; title: string }>(`${BASE}/items/${id}/notes`)).data
+}
+
+export async function importYouTube(radarId: string, accountId: string, delivery: Delivery): Promise<ImportResultDto> {
+  return (await apiClient.post<ImportResultDto>(`${BASE}/radars/${radarId}/import/youtube`, { accountId, delivery })).data
 }

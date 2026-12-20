@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { App, Button, Tag, Tooltip, Typography, theme } from 'antd'
-import { DislikeFilled, DislikeOutlined, LikeFilled, LikeOutlined, StarFilled, StarOutlined } from '@ant-design/icons'
+import { DislikeFilled, DislikeOutlined, FileAddOutlined, LikeFilled, LikeOutlined, StarFilled, StarOutlined } from '@ant-design/icons'
 import { toErrorMessage } from '@/lib/api/envelope'
 import { timeAgo } from '@/lib/timeAgo'
-import { useMarkItem } from '../hooks/useRadar'
+import { useMarkItem, useSaveToNotes } from '../hooks/useRadar'
 import { filterReason, formatDuration } from '../lib/radar'
 import type { FeedItemDto, MarkItemRequest, RadarDto } from '../models'
 
@@ -14,6 +14,7 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
   const { token } = theme.useToken()
   const { message } = App.useApp()
   const mark = useMarkItem()
+  const toNotes = useSaveToNotes()
   const duration = formatDuration(item.extra.durationSeconds)
   const hidden = item.filterReason ? filterReason(item.filterReason) : null
   const when = item.publishedAt ?? item.createdAt
@@ -67,6 +68,11 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
         )}
         <div className="mt-1 flex flex-wrap items-center gap-1">
           {item.mustHave && <Tag color="gold">{t('radar.mustHaveTag')}</Tag>}
+          {item.discovery && (
+            <Tooltip title={t('radar.discoveryHint')}>
+              <Tag color="purple">{t('radar.discoveryTag')}</Tag>
+            </Tooltip>
+          )}
           {item.relevance != null && (
             <Tooltip title={item.reason}>
               <Tag color={lowRelevance ? 'default' : 'blue'}>{t('radar.relevanceBadge', { value: item.relevance })}</Tag>
@@ -105,6 +111,23 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
                 aria-pressed={item.feedback === 'down'}
                 icon={item.feedback === 'down' ? <DislikeFilled /> : <DislikeOutlined />}
                 onClick={() => send({ feedback: item.feedback === 'down' ? 'none' : 'down' })}
+              />
+            </Tooltip>
+            <Tooltip title={t('radar.saveToNotes')}>
+              <Button
+                type="text"
+                size="small"
+                aria-label={t('radar.saveToNotes')}
+                loading={toNotes.isPending}
+                icon={<FileAddOutlined />}
+                onClick={async () => {
+                  try {
+                    const page = await toNotes.mutateAsync(item.id)
+                    message.success(t('radar.savedToNotes', { title: page.title }))
+                  } catch (err) {
+                    message.error(toErrorMessage(err, t('radar.saveError')))
+                  }
+                }}
               />
             </Tooltip>
             <Tooltip title={t(item.saved ? 'radar.unsave' : 'radar.save')}>

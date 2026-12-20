@@ -6593,7 +6593,10 @@
       "briefingHint": "Every day at the digest time, the AI writes the 5 to 10 points that mattered, with links.",
       "newsPreset": "Known news site",
       "newsPresetHint": "Fills in the feed of a known site.",
-      "newsPresetPlaceholder": "Pick a site (optional)"
+      "newsPresetPlaceholder": "Pick a site (optional)",
+      "googleAccount": "Google account",
+      "discoveryShare": "Discovery share",
+      "discoveryShareHint": "Part of the digest kept for items just under the relevance bar, so the radar does not only echo your profile."
     },
     "relevanceBadge": "Relevance {{value}}",
     "qualityBadge": "Quality {{value}}",
@@ -6631,6 +6634,15 @@
       "pt": "Portuguese",
       "en": "English",
       "es": "Spanish"
-    }
+    },
+    "viewReleases": "Releases",
+    "saveToNotes": "Save to Notes",
+    "savedToNotes": "Saved to Notes: {{title}}",
+    "discoveryTag": "🔭 Discovery",
+    "discoveryHint": "Sent in the digest's discovery share: just under this radar's relevance bar.",
+    "importYouTube": "Import YouTube",
+    "importYouTubeTitle": "Import YouTube subscriptions",
+    "importYouTubeHint": "Follows here every channel the Google account subscribes to. The account needs read access to YouTube; grant it below if asked.",
+    "imported": "{{followed}} channels followed, {{already}} already here"
   }
 }

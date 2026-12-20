@@ -10,7 +10,7 @@ import { RadarFormModal } from '../components/RadarFormModal'
 import { useFeed, useRadars } from '../hooks/useRadar'
 
 const PAGE = 50
-type View = 'all' | 'unread' | 'saved'
+type View = 'all' | 'unread' | 'saved' | 'releases'
 
 /** The feed (`/radar`, `/radar/:radarId`): every radar or one, newest first, with what the filter hid on demand. */
 export function RadarFeedPage() {
@@ -26,6 +26,7 @@ export function RadarFeedPage() {
     radarId,
     unread: view === 'unread' || undefined,
     saved: view === 'saved' || undefined,
+    releases: view === 'releases' || undefined,
     showHidden: showHidden || undefined,
     take,
   })
@@ -78,6 +79,7 @@ export function RadarFeedPage() {
             { value: 'all', label: t('radar.viewAll') },
             { value: 'unread', label: t('radar.viewUnread') },
             { value: 'saved', label: t('radar.viewSaved') },
+            { value: 'releases', label: t('radar.viewReleases') },
           ]}
         />
         <label className="flex items-center gap-2 text-sm">

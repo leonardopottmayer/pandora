@@ -174,6 +174,8 @@ export interface FeedQuery {
   unread?: boolean
   saved?: boolean
   showHidden?: boolean
+  /** R5: only `github-releases` items and items tagged `release`. */
+  releases?: boolean
   skip?: number
   take?: number
 }
@@ -183,3 +185,10 @@ export interface MarkItemRequest {
   saved?: boolean
   read?: boolean
 }
+
+export interface ImportResultDto {
+  followed: number
+  alreadyFollowed: number
+}
+
+export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly'

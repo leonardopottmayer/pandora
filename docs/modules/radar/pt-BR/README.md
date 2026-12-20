@@ -3,13 +3,16 @@
 > Notícias e posts das fontes que o usuário segue, em feeds por tema, dentro do monolito modular do Pandora.
 > **Idioma:** o inglês é a documentação primária. 🇺🇸 [English version](../README.md).
 >
-> **Status: R1 a R4 construídas.** R1: radares, os plugins de seguir (`rss`, `youtube`, `medium`,
+> **Status: R1 a R5 construídas** (a R5 em parte; veja abaixo). R1: radares, os plugins de seguir (`rss`, `youtube`, `medium`,
 > `github-releases`, `reddit`), resolver endereço, o job de busca, deduplicação, o filtro barato, as telas
 > de feed, fontes e configurações, MCP. R2: relevância por IA em lotes, texto completo e qualidade
 > (anti caça-clique), resumos, motivos e tags, 👍/👎 como exemplos, perfil de interesse e limites, cotas diárias.
 > R3: entrega na hora e resumos pelo Channels, botões 👍/👎 no Telegram, prévia do resumo, retenção. R4: tópicos
 > (buscas) em `google-news`, `hacker-news`, `reddit` e `youtube`, a capa do Hacker News, feeds de notícia
-> conhecidos, histórias e o resumo do dia. Veja o [projeto](../../../projects/2026-12-20-radar-module/README.pt-BR.md) e o [spec](../../../projects/2026-12-20-radar-module/spec.md).
+> conhecidos, histórias e o resumo do dia. R5: fatia de descoberta no resumo, aba Lançamentos, salvar no Notes e
+> importar as inscrições do YouTube. Não construídos: fontes sugeridas (`rdr008`), cards no Estudos (vão pela página
+> salva no Notes) e newsletters do Communications (o Communications ainda não tem porta de leitura para outros
+> módulos). Veja o [projeto](../../../projects/2026-12-20-radar-module/README.pt-BR.md) e o [spec](../../../projects/2026-12-20-radar-module/spec.md).
 
 Um **radar** é um feed por tema (Tech, Notícias...). Um radar segue **fontes**; cada fonte pertence a um
 **plugin** que sabe transformar um endereço num feed e ler esse feed. O que uma busca traz é um **item**
@@ -36,12 +39,13 @@ idioma, palavras bloqueadas) e palavras obrigatórias os marcam.
 - **Permissões:** CRUD em `radar.radars` e `radar.sources` (tópicos usam as permissões de fontes), mais `radar.items.read|update`, sob a flag
   `radar`; `radar.ai` controla as notas, histórias e o resumo do dia, `radar.digest` os resumos. Membros recebem `radar.*`.
 - **Configuração:** `Pandora:Radar` (`RadarOptions`): `RetentionDays` (90), `ContentRetentionDays` (14), a
-  chave da Data API do YouTube (`YouTube:ApiKey`, só para tópicos no YouTube, 100 buscas por dia), as cotas de IA (`Ai`) e o app opcional do Reddit. Nada é obrigatório.
+  chave da Data API do YouTube (`YouTube:ApiKey`, só para tópicos no YouTube, até `YouTube:DailySearchLimit` buscas por dia, 80 por padrão), as cotas de IA (`Ai`) e o app opcional do Reddit. Nada é obrigatório.
 - **MCP:** `radar_list_radars`, `radar_create_radar`, `radar_update_radar`, `radar_delete_radar`,
   `radar_list_plugins`, `radar_list_sources`, `radar_follow` (recebe um endereço e adivinha o plugin),
   `radar_update_source`, `radar_unfollow`, `radar_fetch_source`, `radar_list_items`, `radar_set_feedback`,
   `radar_save_item`, `radar_preview_digest`, `radar_list_topics`, `radar_create_topic`, `radar_update_topic`,
-  `radar_delete_topic`; tópico do guia `radar`.
+  `radar_delete_topic`, `radar_save_to_notes`, `radar_import_youtube_subscriptions` (`radar_list_items` aceita
+  `releasesOnly`); tópico do guia `radar`.
 
 ## Plugins
 
@@ -121,12 +125,28 @@ radar (ou é obrigatório, ou a IA desistiu dele); com `radar.ai` desligada todo
   semanal ou desligado) a IA lê as melhores entradas do dia (até 30, por história) e escreve de 5 a 10 pontos com
   referências `[n]`, enviados como `radar.briefing` com os links numerados. Fica em `rdr007` como `briefing`; uma
   chamada de IA que falha gasta o resumo do dia. Precisa de `radar.ai` e `radar.digest`.
+- **Descoberta (R5).** Com `discoveryShare` (0–50 %) e a IA ligada, essa fatia das vagas do resumo vai para itens
+  com nota até 20 pontos abaixo da relevância mínima do radar, melhores primeiro; ficam marcados `discovery` e
+  aparecem com 🔭.
 - **Botões.** O toque volta como `InboundInteractionReceived`; o handler grava o feedback do item, que a próxima
   chamada de relevância aprende.
 - **Prévia.** `POST radars/{id}/digest/preview` devolve o que o resumo enviaria agora, sem marcar nada.
 - **Retenção.** Uma vez por dia: itens de radar mais velhos que `RetentionDays` saem, salvo os salvos ou com
   feedback, os itens que nenhum radar guarda vão junto, e textos completos mais velhos que `ContentRetentionDays`
   são apagados.
+
+## Ligações (R5)
+
+- **Lançamentos.** `GET items?releases=true` (a aba Lançamentos do feed) mantém os itens de `github-releases` e os
+  que a IA marcou com a tag `release`, em todos os radares.
+- **Salvar no Notes.** `POST items/{id}/notes` manda título, link e resumo para a captura do Notes (`INoteCapture`, a
+  mesma caixa de entrada em que o Assistant escreve) e salva o item. O id do item do radar é o id da captura, então
+  salvar de novo não escreve nada. Dessa página o Estudos pode gerar cards.
+- **Inscrições do YouTube.** `POST radars/{id}/import/youtube` (`accountId`, `delivery`) lê `subscriptions?mine=true`
+  com uma conta Google do Integrations que tenha `youtube.readonly` e segue cada canal ainda não seguido; o job de busca
+  os lê na próxima rodada. A tela de Fontes pede o escopo pelo "conceder acesso" de sempre do seletor de contas.
+  Configuração: a YouTube Data API ativada no projeto do Google Cloud e `youtube.readonly` liberado na tela de
+  consentimento OAuth.
 
 ## Dados
 
@@ -148,4 +168,4 @@ Base `/api/v1/radar`: `GET plugins`; `GET|POST radars`, `PUT|DELETE radars/{id}`
 `POST sources/resolve`, `POST sources`, `PUT|DELETE sources/{id}`, `POST sources/{id}/fetch`;
 `GET items` (`radarId`, `sourceId`, `unread`, `saved`, `showHidden`, `skip`, `take` ≤ 100) e
 `PATCH items/{id}` (`feedback` `up|down|none`, `saved`, `read`); `POST radars/{id}/digest/preview`;
-`GET topics?radarId`, `POST topics`, `PUT|DELETE topics/{id}`. Os itens do feed trazem `topicId` e `storyId`.
+`GET topics?radarId`, `POST topics`, `PUT|DELETE topics/{id}`; `POST items/{id}/notes`; `POST radars/{id}/import/youtube`. Os itens do feed trazem `topicId` e `storyId`.

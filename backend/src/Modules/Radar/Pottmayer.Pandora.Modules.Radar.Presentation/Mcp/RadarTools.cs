@@ -3,6 +3,7 @@ using ModelContextProtocol.Server;
 using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.CreateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.DeleteRadar;
+using Pottmayer.Pandora.Modules.Radar.Application.Commands.ImportYouTubeSubscriptions;
 using Pottmayer.Pandora.Modules.Radar.Application.Commands.UpdateRadar;
 using Pottmayer.Pandora.Modules.Radar.Application.Dtos;
 using Pottmayer.Pandora.Modules.Radar.Application.Queries.GetRadars;
@@ -59,6 +60,14 @@ public sealed class RadarTools(ISender sender, IUserContextAccessor<UserData> us
     [RequiresPermission(RadarPermissions.Radars.Delete)]
     public async Task<bool> DeleteAsync(Guid radarId, CancellationToken ct = default) =>
         (await sender.Send(new DeleteRadarCommand(new DeleteRadarInput(UserId, radarId)), ct)).Unwrap();
+
+    [McpServerTool(Name = "radar_import_youtube_subscriptions", OpenWorld = true, UseStructuredContent = true)]
+    [Description("Follows in a radar every YouTube channel a Google account subscribes to. accountId is a Google account from "
+        + "integrations_list_accounts with the youtube.readonly scope; the user grants it in the radar's Sources screen.")]
+    [RequiresPermission(RadarPermissions.Sources.Create)]
+    public async Task<ImportResultDto> ImportYouTubeAsync(
+        Guid radarId, Guid accountId, [Description("now, digest or feed.")] string delivery = "digest", CancellationToken ct = default) =>
+        (await sender.Send(new ImportYouTubeSubscriptionsCommand(new ImportYouTubeSubscriptionsInput(UserId, radarId, accountId, delivery)), ct)).Unwrap();
 
     [McpServerTool(Name = "radar_preview_digest", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("The items a radar's digest would send now, best first, without sending anything: to check its settings.")]

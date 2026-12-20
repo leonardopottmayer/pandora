@@ -9,6 +9,7 @@ import { toErrorMessage } from '@/lib/api/envelope'
 import { timeAgo } from '@/lib/timeAgo'
 import { SourceFormModal } from '../components/SourceFormModal'
 import { TopicFormModal } from '../components/TopicFormModal'
+import { ImportYouTubeModal } from '../components/ImportYouTubeModal'
 import { useDeleteTopic, useFetchSource, useRadars, useSources, useTopics, useUnfollowSource, useUpdateSource } from '../hooks/useRadar'
 import type { SourceDto, SourceStatus, TopicDto } from '../models'
 
@@ -31,6 +32,7 @@ export function RadarSourcesPage() {
   const deleteTopic = useDeleteTopic()
   const [editingTopic, setEditingTopic] = useState<TopicDto | null>(null)
   const [topicFormOpen, setTopicFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const radar = radars?.find((r) => r.id === radarId)
 
   function openForm(source: SourceDto | null) {
@@ -213,9 +215,12 @@ export function RadarSourcesPage() {
           </Link>
           <PageHeading title={t('radar.sourcesOf', { name: radar?.name ?? '' })} description={t('radar.sourcesSubtitle')} />
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
-          {t('radar.follow')}
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setImportOpen(true)}>{t('radar.importYouTube')}</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openForm(null)}>
+            {t('radar.follow')}
+          </Button>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-xl" style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}>
@@ -256,6 +261,7 @@ export function RadarSourcesPage() {
       </div>
 
       <SourceFormModal open={formOpen} radarId={radarId} source={editing} onClose={() => setFormOpen(false)} />
+      <ImportYouTubeModal open={importOpen} radarId={radarId} onClose={() => setImportOpen(false)} />
       <TopicFormModal open={topicFormOpen} radarId={radarId} topic={editingTopic} onClose={() => setTopicFormOpen(false)} />
     </div>
   )

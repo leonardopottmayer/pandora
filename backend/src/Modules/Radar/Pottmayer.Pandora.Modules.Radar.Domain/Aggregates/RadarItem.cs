@@ -72,6 +72,9 @@ public sealed class RadarItem : AggregateRoot<Guid>
 
     public void MarkDigested(DateTimeOffset now) => (DigestedAt, UpdatedAt) = (now, now);
 
+    /// <summary>Sent in a digest's discovery share (R5): just under the radar's relevance bar.</summary>
+    public void MarkDiscovery(DateTimeOffset now) => (Discovery, DigestedAt, UpdatedAt) = (true, now, now);
+
     /// <summary>Failed AI calls on one step before the item leaves its queue.</summary>
     public const int MaxAttempts = 2;
 

@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** em andamento: R1 a R4 construídas. Substitui o plano de produto de 2026-11-07 (removido; está no histórico do git). A descrição estável é o [README do módulo](../../modules/radar/pt-BR/README.md).
+> **Status:** R1 a R5 construídas (R5 em parte: fontes sugeridas, cards no Estudos e newsletters não construídos). Substitui o plano de produto de 2026-11-07 (removido; está no histórico do git). A descrição estável é o [README do módulo](../../modules/radar/pt-BR/README.md).
 
 ## Objetivo
 
@@ -27,7 +27,7 @@ ou só no feed.
 | R2 | Relevância, texto completo, qualidade, feedback, limites | feita |
 | R3 | Modos de entrega, aviso na hora, digest por radar, botões no Telegram | feita |
 | R4 | Temas e plugins de busca, sites de notícia, histórias, briefing do dia | feita |
-| R5 | Descoberta, fontes sugeridas, aba Lançamentos, ligação com Notes/Estudos, newsletters, inscrições do YouTube | planejada |
+| R5 | Descoberta, fontes sugeridas, aba Lançamentos, ligação com Notes/Estudos, newsletters, inscrições do YouTube | feita em parte: descoberta, Lançamentos, salvar no Notes, importar do YouTube; não construídos: fontes sugeridas, cards no Estudos (pela página do Notes), newsletters |
 
 ## Resultado
 

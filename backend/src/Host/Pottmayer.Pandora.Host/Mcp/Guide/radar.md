@@ -18,7 +18,7 @@ A radar can also run **topics**: searches on `google-news`, `hacker-news`, `redd
 - `radar_create_topic` takes a `query` (as typed in the site's search), `plugins` (only those whose
   `canSearch` is true in `radar_list_plugins`), an optional `language` (`pt` reads Google News Brazil),
   `delivery` and `intervalMinutes` (60–1440, default 180). Use a topic for news on a subject; follow a source
-  for a site or channel. `youtube` needs the server's YouTube API key and is limited to about 100 searches a day.
+  for a site or channel. `youtube` needs the server's YouTube API key and is limited to a daily number of searches (80 by default).
 - Items found by a topic carry `topicId`, and the topic's query as `sourceName`.
 
 ## Reading
@@ -45,6 +45,15 @@ thresholds), `digest` (in the radar's digest: `digestFrequency`, `digestTime`, `
 `digestMaxItems`) or `feed` (no notification). `radar_preview_digest` shows what the digest would send now.
 A story counts once. The user picks the channels of `radar.now`, `radar.digest` and `radar.briefing` in the
 notification preferences.
+
+## Links
+
+- `radar_list_items` with `releasesOnly` lists releases (GitHub releases and items tagged `release`).
+- `radar_save_to_notes` puts an item in the Notes inbox and saves it; from there Study can make cards.
+- `radar_import_youtube_subscriptions` follows the channels a Google account subscribes to. The account
+  (`integrations_list_accounts`) needs the `youtube.readonly` scope; if it lacks it, send the user to the radar's
+  Sources screen, "Import YouTube", which asks for it.
+- With `discoveryShare` above 0, part of the digest goes to items just under the relevance bar (`discovery`).
 
 ## Failures
 

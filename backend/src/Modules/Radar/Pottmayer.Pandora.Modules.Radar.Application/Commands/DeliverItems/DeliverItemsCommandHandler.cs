@@ -32,6 +32,9 @@ public sealed class DeliverItemsCommandHandler(
     private static readonly TimeSpan NowWindow = TimeSpan.FromDays(1);
     private const int NowPerTick = 50;
 
+    /// <summary>How far under the relevance bar a discovery may be.</summary>
+    private const int DiscoveryMargin = 20;
+
     /// <summary>The briefing reads the last day's best entries, at most this many.</summary>
     private const int BriefingEntries = 30;
 
@@ -80,15 +83,22 @@ public sealed class DeliverItemsCommandHandler(
             var radarItems = ctx.AcquireRepository<IRadarItemRepository>();
             // Extra rows, so stories folding several items still fill the digest.
             var rows = await radarItems.ListDigestAsync(radar.Id, now - DigestSchedule.Window(radar), aiOn, radar.DigestMaxItems * 3, token);
-            var groups = DigestSchedule.Group(rows, radar.DigestMaxItems);
+            // R5: a share of the slots goes to items just under the relevance bar, so the radar does not only echo the profile.
+            var discoverySlots = aiOn ? radar.DigestMaxItems * radar.DiscoveryShare / 100 : 0;
+            var groups = DigestSchedule.Group(rows, radar.DigestMaxItems - discoverySlots).ToList();
+            var discovery = discoverySlots == 0 ? []
+                : DigestSchedule.Group(await radarItems.ListDiscoveryAsync(radar.Id, now - DigestSchedule.Window(radar), DiscoveryMargin, discoverySlots * 3, token), discoverySlots);
+            groups.AddRange(discovery);
             // An empty run is recorded too, so the slot is spent and nothing goes out (§5.2).
             var correlationId = Guid.CreateVersion7();
             var sentRows = groups.SelectMany(g => g).ToList();
             await deliveries.AddAsync(DeliveryRecord.Digest(radar.UserId, radar.Id, [.. sentRows.Select(r => r.RadarItem.Id)], correlationId, now), token);
             if (groups.Count == 0) return 0;
+            var discovered = discovery.SelectMany(g => g).Select(r => r.RadarItem.Id).ToHashSet();
             foreach (var row in sentRows)
             {
-                row.RadarItem.MarkDigested(now);
+                if (discovered.Contains(row.RadarItem.Id)) row.RadarItem.MarkDiscovery(now);
+                else row.RadarItem.MarkDigested(now);
                 await radarItems.UpdateAsync(row.RadarItem, token);
             }
             await bus.PublishAsync(RadarMessages.Digest(radar, groups, correlationId, now), token);

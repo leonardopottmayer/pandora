@@ -23,6 +23,9 @@ public sealed class RadarItemRepository(IDataContextAccessor accessor) : Standar
         if (f.Tag is { Length: > 0 } tag) rows = rows.Where(r => r.Tags.Contains(tag));
         if (f.UnreadOnly) rows = rows.Where(r => r.ReadAt == null);
         if (f.SavedOnly) rows = rows.Where(r => r.Saved);
+        if (f.ReleasesOnly)
+            rows = rows.Where(r => r.Tags.Contains("release")
+                || DbContext.Set<Item>().Any(i => i.Id == r.ItemId && i.Plugin == "github-releases"));
         if (!f.ShowHidden)
         {
             // Filtered, or scored under the radar's thresholds; a must-have item always shows.
@@ -86,6 +89,18 @@ public sealed class RadarItemRepository(IDataContextAccessor accessor) : Standar
             .ThenByDescending(x => (x.R.Relevance ?? 0) + (x.R.Quality ?? 0))
             .ThenByDescending(x => x.R.CreatedAt)
             .Take(take).ToFeedRowsAsync(ct); // tracked: the deliver job marks them
+
+    public async Task<IReadOnlyList<FeedRow>> ListDiscoveryAsync(Guid radarId, DateTimeOffset since, int margin, int take, CancellationToken ct = default) =>
+        await Rows(from r in Queryable()
+                   join radar in DbContext.Set<UserRadar>() on r.RadarId equals radar.Id
+                   where r.RadarId == radarId && r.DigestedAt == null && r.CreatedAt >= since && !r.MustHave
+                       && r.Status == RadarItemStatus.Scored && r.Relevance < radar.MinRelevance && r.Relevance >= radar.MinRelevance - margin
+                       && ((r.SourceId == null && r.TopicId == null)
+                           || DbContext.Set<Source>().Any(s => s.Id == r.SourceId && s.Delivery == SourceDelivery.Digest)
+                           || DbContext.Set<Topic>().Any(t => t.Id == r.TopicId && t.Delivery == SourceDelivery.Digest))
+                   select r)
+            .OrderByDescending(x => x.R.Relevance).ThenByDescending(x => x.R.CreatedAt)
+            .Take(take).ToFeedRowsAsync(ct);
 
     public async Task<IReadOnlyList<FeedRow>> ListReadyAsync(Guid radarId, DateTimeOffset since, int take, CancellationToken ct = default) =>
         await Rows(Ready(true).Where(r => r.RadarId == radarId && r.CreatedAt >= since))

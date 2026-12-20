@@ -70,4 +70,16 @@ public sealed class SearchPluginTests
         Assert.Equal(["Microsoft lança o .NET 11 - Tecnoblog", ".NET 11 chega com novidades em IA - G1"], result.Items.Select(i => i.Title));
         Assert.All(result.Items, i => Assert.StartsWith("https://news.google.com/rss/articles/", i.Url));
     }
+
+    [Fact]
+    public void YouTube_subscriptions_become_channel_sources_and_give_the_next_page()
+    {
+        var (channels, next) = YouTubeSubscriptions.Parse(Fixture.Read("youtube-subscriptions.json"));
+
+        Assert.Equal("CDIQAA", next);
+        Assert.Equal(["Mano Deyvin", "Lucas Montano"], channels.Select(c => c.Name));
+        Assert.Equal(YouTubePlugin.FeedUrl("UCabcdefghijklmnopqrstuv"), channels[0].Config[FeedPlugin.FeedUrlKey]);
+        Assert.Equal("UCzyxwvutsrqponmlkjihgfe", channels[1].Config[YouTubePlugin.ChannelIdKey]);
+        Assert.Null(channels[1].IconUrl);
+    }
 }

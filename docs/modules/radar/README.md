@@ -3,12 +3,15 @@
 > News and posts from the sources the user follows, in themed feeds, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: R1 to R4 built.** R1: radars, the follow plugins (`rss`, `youtube`, `medium`, `github-releases`,
+> **Status: R1 to R5 built** (R5 partly; see below). R1: radars, the follow plugins (`rss`, `youtube`, `medium`, `github-releases`,
 > `reddit`), resolve, the fetch job, dedupe, the cheap filter, the feed, sources and settings screens, MCP.
 > R2: AI relevance in batches, full text and quality (anti-clickbait), summaries, reasons and tags, 👍/👎 as
 > examples, interest profile and thresholds, daily limits. R3: delivery right away and digests through
 > Channels, 👍/👎 buttons on Telegram, digest preview, retention. R4: topics (searches) on `google-news`,
 > `hacker-news`, `reddit` and `youtube`, the Hacker News front page, known news feeds, stories and the daily briefing.
+> R5: the digest's discovery share, the Releases view, save to Notes and the YouTube subscriptions import. Not built:
+> suggested sources (`rdr008`), cards in Study (go through the saved Notes page) and newsletters from Communications
+> (Communications has no read port for other modules yet).
 > See the [project](../../projects/2026-12-20-radar-module/README.md) and its [spec](../../projects/2026-12-20-radar-module/spec.md).
 
 A **radar** is a themed feed (Tech, News...). A radar follows **sources**; each source belongs to a
@@ -35,12 +38,13 @@ blocked words) and must-have words mark them.
 - **Permissions:** CRUD on `radar.radars` and `radar.sources` (topics use the sources' permissions), plus `radar.items.read|update`, under the
   `radar` feature flag; `radar.ai` gates the scores, stories and the briefing, `radar.digest` the digests and briefings. Members get `radar.*`.
 - **Config:** `Pandora:Radar` (`RadarOptions`): `RetentionDays` (90), `ContentRetentionDays` (14), the YouTube
-  Data API key (`YouTube:ApiKey`, only for YouTube topics, 100 searches a day), the AI limits (`Ai`) and the optional Reddit app. Nothing is required.
+  Data API key (`YouTube:ApiKey`, only for YouTube topics, up to `YouTube:DailySearchLimit` searches a day, 80 by default), the AI limits (`Ai`) and the optional Reddit app. Nothing is required.
 - **MCP:** `radar_list_radars`, `radar_create_radar`, `radar_update_radar`, `radar_delete_radar`,
   `radar_list_plugins`, `radar_list_sources`, `radar_follow` (takes an address and guesses the plugin),
   `radar_update_source`, `radar_unfollow`, `radar_fetch_source`, `radar_list_items`, `radar_set_feedback`,
   `radar_save_item`, `radar_preview_digest`, `radar_list_topics`, `radar_create_topic`, `radar_update_topic`,
-  `radar_delete_topic`; guide topic `radar`.
+  `radar_delete_topic`, `radar_save_to_notes`, `radar_import_youtube_subscriptions` (`radar_list_items` takes
+  `releasesOnly`); guide topic `radar`.
 
 ## Plugins
 
@@ -118,11 +122,26 @@ thresholds (or is must-have, or the AI gave up on it); with `radar.ai` off every
   off) the AI reads the day's best entries (up to 30, by story) and writes 5 to 10 points with `[n]` references,
   sent as `radar.briefing` with the numbered links. It is recorded in `rdr007` as `briefing`; a failed AI call
   spends the day's briefing. Needs both `radar.ai` and `radar.digest`.
+- **Discovery (R5).** With `discoveryShare` (0–50 %) and the AI on, that share of the digest's slots goes to items
+  scored up to 20 points under the radar's minimum relevance, best first; they are marked `discovery` and shown with 🔭.
 - **Buttons.** A tap comes back as `InboundInteractionReceived`; the handler sets the item's feedback, which the
   next relevance call learns from.
 - **Preview.** `POST radars/{id}/digest/preview` returns what the digest would send now, marking nothing.
 - **Retention.** Once a day: radar items older than `RetentionDays` leave unless saved or with feedback, items no
   radar holds go with them, and full texts older than `ContentRetentionDays` are dropped.
+
+## Links (R5)
+
+- **Releases.** `GET items?releases=true` (the feed's Releases view) keeps `github-releases` items and items the AI
+  tagged `release`, across radars.
+- **Save to Notes.** `POST items/{id}/notes` sends title, link and summary to Notes' capture (`INoteCapture`, the same
+  inbox the Assistant writes to) and saves the item. The radar item id is the capture id, so a second save writes
+  nothing new. From that page, Study can turn it into cards.
+- **YouTube subscriptions.** `POST radars/{id}/import/youtube` (`accountId`, `delivery`) reads
+  `subscriptions?mine=true` with a Google account of Integrations that has `youtube.readonly`, and follows each channel
+  not followed yet; the fetch job reads them on its next tick. The Sources screen asks for the scope through the usual
+  "grant access" of the account picker. Setup: the YouTube Data API enabled in the Google Cloud project, and
+  `youtube.readonly` allowed on its OAuth consent screen.
 
 ## Data
 
@@ -144,4 +163,4 @@ Base `/api/v1/radar`: `GET plugins`; `GET|POST radars`, `PUT|DELETE radars/{id}`
 `POST sources/resolve`, `POST sources`, `PUT|DELETE sources/{id}`, `POST sources/{id}/fetch`;
 `GET items` (`radarId`, `sourceId`, `unread`, `saved`, `showHidden`, `skip`, `take` ≤ 100) and
 `PATCH items/{id}` (`feedback` `up|down|none`, `saved`, `read`); `POST radars/{id}/digest/preview`;
-`GET topics?radarId`, `POST topics`, `PUT|DELETE topics/{id}`. Feed items carry `topicId` and `storyId`.
+`GET topics?radarId`, `POST topics`, `PUT|DELETE topics/{id}`; `POST items/{id}/notes`; `POST radars/{id}/import/youtube`. Feed items carry `topicId` and `storyId`.

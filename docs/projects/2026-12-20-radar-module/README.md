@@ -2,7 +2,7 @@
 
 [Projects](../README.md) · [Português](README.pt-BR.md) · [Spec](spec.md)
 
-> **Status:** in progress: R1 to R4 built. Replaces the 2026-11-07 product plan (removed; in git history). The stable description is the [module README](../../modules/radar/README.md).
+> **Status:** R1 to R5 built (R5 partly: suggested sources, Study cards and newsletters not built). Replaces the 2026-11-07 product plan (removed; in git history). The stable description is the [module README](../../modules/radar/README.md).
 
 ## Goal
 
@@ -27,7 +27,7 @@ in the feed.
 | R2 | Relevance, full text, quality, feedback, limits | done |
 | R3 | Delivery modes, instant notices, digest per radar, Telegram buttons | done |
 | R4 | Topics and search plugins, news sites, stories, daily briefing | done |
-| R5 | Discovery, suggested sources, Releases view, Notes/Study links, newsletters, YouTube subscriptions | planned |
+| R5 | Discovery, suggested sources, Releases view, Notes/Study links, newsletters, YouTube subscriptions | done in part: discovery, Releases, save to Notes, YouTube import; not built: suggested sources, Study cards (through the Notes page), newsletters |
 
 ## Outcome
 

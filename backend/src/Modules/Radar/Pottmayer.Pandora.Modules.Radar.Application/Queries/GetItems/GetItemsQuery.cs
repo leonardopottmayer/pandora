@@ -5,7 +5,7 @@ using Pottmayer.Tars.Core.Cqrs.Queries;
 
 namespace Pottmayer.Pandora.Modules.Radar.Application.Queries.GetItems;
 
-public sealed record GetItemsInput(Guid UserId, Guid? RadarId, Guid? SourceId, string? Tag, bool UnreadOnly, bool SavedOnly, bool ShowHidden, int Skip, int Take);
+public sealed record GetItemsInput(Guid UserId, Guid? RadarId, Guid? SourceId, string? Tag, bool UnreadOnly, bool SavedOnly, bool ShowHidden, int Skip, int Take, bool ReleasesOnly = false);
 
 /// <summary>The feed, newest first; filtered items only when ShowHidden.</summary>
 [RequiresPermission(RadarPermissions.Items.Read)]

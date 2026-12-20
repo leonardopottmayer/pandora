@@ -19,3 +19,5 @@ public sealed record UpdateSourceRequest(
 
 /// <param name="Feedback"><c>up</c>, <c>down</c> or <c>none</c> to clear; null leaves it.</param>
 public sealed record MarkItemRequest(string? Feedback = null, bool? Saved = null, bool? Read = null);
+
+public sealed record ImportYouTubeRequest(Guid AccountId, string? Delivery = null, int? IntervalMinutes = null);

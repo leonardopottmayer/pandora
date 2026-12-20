@@ -6593,7 +6593,10 @@
       "briefingHint": "Todo dia no horário do resumo, a IA escreve os 5 a 10 pontos que importaram, com links.",
       "newsPreset": "Site de notícias conhecido",
       "newsPresetHint": "Preenche o feed de um site conhecido.",
-      "newsPresetPlaceholder": "Escolha um site (opcional)"
+      "newsPresetPlaceholder": "Escolha um site (opcional)",
+      "googleAccount": "Conta Google",
+      "discoveryShare": "Fatia de descoberta",
+      "discoveryShareHint": "Parte do resumo reservada a itens logo abaixo da relevância mínima, para o radar não só repetir o seu perfil."
     },
     "relevanceBadge": "Relevância {{value}}",
     "qualityBadge": "Qualidade {{value}}",
@@ -6631,6 +6634,15 @@
       "pt": "Português",
       "en": "Inglês",
       "es": "Espanhol"
-    }
+    },
+    "viewReleases": "Lançamentos",
+    "saveToNotes": "Salvar no Notes",
+    "savedToNotes": "Salvo no Notes: {{title}}",
+    "discoveryTag": "🔭 Descoberta",
+    "discoveryHint": "Veio na fatia de descoberta do resumo: logo abaixo da relevância mínima deste radar.",
+    "importYouTube": "Importar do YouTube",
+    "importYouTubeTitle": "Importar inscrições do YouTube",
+    "importYouTubeHint": "Segue aqui todo canal em que a conta Google está inscrita. A conta precisa de acesso de leitura ao YouTube; conceda abaixo se for pedido.",
+    "imported": "{{followed}} canais seguidos, {{already}} já estavam aqui"
   }
 }
