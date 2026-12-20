@@ -11,13 +11,13 @@
     <ProjectReference Include="../../Assistant/Pottmayer.Pandora.Modules.Assistant.Abstractions/Pottmayer.Pandora.Modules.Assistant.Abstractions.csproj" />
     <ProjectReference Include="../../Identity/Pottmayer.Pandora.Modules.Identity.Abstractions/Pottmayer.Pandora.Modules.Identity.Abstractions.csproj" />
     <!-- Tars: Core -->
-    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.19.1" />
-    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.19.1" />
-    <PackageReference Include="Pottmayer.Tars.Core.Localization.Abstractions" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Core.Cqrs" Version="0.20.1" />
+    <PackageReference Include="Pottmayer.Tars.Core.Mediator" Version="0.20.1" />
+    <PackageReference Include="Pottmayer.Tars.Core.Localization.Abstractions" Version="0.20.1" />
     <!-- Tars: Data -->
-    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.Data.Abstractions" Version="0.20.1" />
     <!-- Tars: Feature flags and authorization -->
-    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.19.1" />
-    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.19.1" />
+    <PackageReference Include="Pottmayer.Tars.FeatureFlags" Version="0.20.1" />
+    <PackageReference Include="Pottmayer.Tars.Security.Authorization" Version="0.20.1" />
   </ItemGroup>
 </Project>
