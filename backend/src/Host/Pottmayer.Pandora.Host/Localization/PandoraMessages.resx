@@ -610,4 +610,31 @@
   <data name="Career.InvalidRefine" xml:space="preserve">
     <value>Say what to change (up to 2,000 characters) on a resume in the document format.</value>
   </data>
+  <data name="Radar.NotFound" xml:space="preserve">
+    <value>The radar was not found.</value>
+  </data>
+  <data name="Radar.InvalidRadar" xml:space="preserve">
+    <value>The radar settings are not valid: check the name, the words and the limits.</value>
+  </data>
+  <data name="Radar.SourceNotFound" xml:space="preserve">
+    <value>The source was not found.</value>
+  </data>
+  <data name="Radar.InvalidSource" xml:space="preserve">
+    <value>The source settings are not valid: check the delivery, the interval and the filters.</value>
+  </data>
+  <data name="Radar.PluginNotFound" xml:space="preserve">
+    <value>There is no source type with that name.</value>
+  </data>
+  <data name="Radar.CannotResolve" xml:space="preserve">
+    <value>Could not find a feed at that address.</value>
+  </data>
+  <data name="Radar.AlreadyFollowed" xml:space="preserve">
+    <value>This radar already follows that source.</value>
+  </data>
+  <data name="Radar.ItemNotFound" xml:space="preserve">
+    <value>The item was not found.</value>
+  </data>
+  <data name="Radar.InvalidFeedback" xml:space="preserve">
+    <value>The feedback must be up, down or none.</value>
+  </data>
 </root>

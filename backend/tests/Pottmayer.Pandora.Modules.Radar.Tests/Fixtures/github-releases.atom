@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/dotnet/runtime/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/dotnet/runtime/releases"/>
+  <link type="application/atom+xml" rel="self" href="https://github.com/dotnet/runtime/releases.atom"/>
+  <title>Release notes from runtime</title>
+  <updated>2026-12-10T17:00:00Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/210716005/v10.0.2</id>
+    <updated>2026-12-10T17:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/dotnet/runtime/releases/tag/v10.0.2"/>
+    <title>.NET 10.0.2</title>
+    <content type="html">&lt;p&gt;Fixes in the &lt;strong&gt;GC&lt;/strong&gt;.&lt;/p&gt;</content>
+    <author><name>dotnet-bot</name></author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/2410337?s=60&amp;v=4"/>
+  </entry>
+</feed>

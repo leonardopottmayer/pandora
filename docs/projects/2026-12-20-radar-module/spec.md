@@ -2,7 +2,7 @@
 
 [Summary](README.md) · [Resumo](README.pt-BR.md)
 
-> Replaces the 2026-11-07 [product plan](../../modules/radar/en/product-plan.md) as the design to build.
+> Replaces the 2026-11-07 product plan (removed; in git history) as the design to build.
 > The module docs in `docs/modules/radar` are rewritten from this spec as the steps land.
 
 ## 1. What it does

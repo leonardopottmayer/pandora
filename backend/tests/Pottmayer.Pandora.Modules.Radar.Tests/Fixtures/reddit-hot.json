@@ -1,0 +1,6 @@
+{"kind":"Listing","data":{"children":[
+{"kind":"t3","data":{"name":"t3_pinned","stickied":true,"score":900,"title":"Weekly thread","permalink":"/r/dotnet/comments/pinned/weekly/","url":"https://www.reddit.com/r/dotnet/comments/pinned/weekly/","is_self":true,"selftext":"","author":"mod","created_utc":1766180000.0,"num_comments":10,"thumbnail":"self"}},
+{"kind":"t3","data":{"name":"t3_link","stickied":false,"score":420,"title":".NET 10 is out","permalink":"/r/dotnet/comments/link/net_10_is_out/","url":"https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/","is_self":false,"selftext":"","author":"alice","created_utc":1766180100.0,"num_comments":88,"thumbnail":"https://b.thumbs.redditmedia.com/x.jpg"}},
+{"kind":"t3","data":{"name":"t3_self","stickied":false,"score":75,"title":"How do you structure modules?","permalink":"/r/dotnet/comments/self/how_do_you/","url":"https://www.reddit.com/r/dotnet/comments/self/how_do_you/","is_self":true,"selftext":"I keep going back and forth.","author":"bob","created_utc":1766180200.0,"num_comments":12,"thumbnail":"self"}},
+{"kind":"t3","data":{"name":"t3_low","stickied":false,"score":3,"title":"Help pls","permalink":"/r/dotnet/comments/low/help/","url":"https://www.reddit.com/r/dotnet/comments/low/help/","is_self":true,"selftext":"?","author":"carl","created_utc":1766180300.0,"num_comments":1,"thumbnail":"self"}}
+]}}

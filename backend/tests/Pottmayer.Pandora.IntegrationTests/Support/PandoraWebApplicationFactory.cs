@@ -58,7 +58,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
         _respawner = await Respawner.CreateAsync(_connection, new RespawnerOptions
         {
             DbAdapter = DbAdapter.Postgres,
-            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals", "projects", "whiteboards", "study", "career"],
+            SchemasToInclude = ["identity", "channels", "finances", "notes", "agenda", "integrations", "assistant", "files", "communications", "admin", "goals", "projects", "whiteboards", "study", "career", "radar"],
             TablesToIgnore =
             [
                 new Respawn.Graph.Table("finances", "fin002_system_category"),
@@ -86,6 +86,7 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
                 ["Tars:Data:Connections:agenda:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:integrations:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:goals:ConnectionString"] = ConnectionString,
+                ["Tars:Data:Connections:radar:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:projects:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:whiteboards:ConnectionString"] = ConnectionString,
                 ["Tars:Data:Connections:study:ConnectionString"] = ConnectionString,
@@ -136,6 +137,9 @@ public sealed class PandoraWebApplicationFactory : WebApplicationFactory<Program
             // The WebAuthn cryptography needs a device: a fake engine stands in, under the real Tars rules.
             services.RemoveAll<IPasskeyEngine>();
             services.AddSingleton<IPasskeyEngine, FakePasskeyEngine>();
+
+            // Radar reads fake feeds in-process; the real plugins stay registered but are never called.
+            services.AddSingleton<Pottmayer.Pandora.Modules.Radar.Domain.Ports.Services.IRadarPlugin, FakeRadarPlugin>();
 
             // A module that uses the library files a test marks, until the real modules reference the library.
             services.AddSingleton<ILibraryUsageSource, FakeLibraryUsageSource>();

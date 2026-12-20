@@ -70,6 +70,7 @@ O formato está em todo módulo que tem trabalho para fazer depois:
 | Communications | `com001_mailbox` e as tabelas de email | `MailboxSyncBackgroundService` sincroniza cada caixa e depois apara o cache de conteúdo |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborta varreduras cujo agente sumiu |
 | Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` lê com IA as importações na fila em rascunhos, marcando como falha as travadas |
+| Radar | `rdr002_source` → `rdr004_item` + `rdr005_radar_item` | `RadarFetchBackgroundService` busca as fontes vencidas, deduplica e filtra o que veio |
 
 (O `TelegramLongPollingService` do Channels também é um hosted service, mas é o transporte de
 entrada, não um job sobre uma tabela.)

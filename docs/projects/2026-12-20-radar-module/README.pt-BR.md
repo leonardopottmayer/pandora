@@ -2,7 +2,7 @@
 
 [Projetos](../README.pt-BR.md) · [English](README.md) · [Spec](spec.md)
 
-> **Status:** planejado (2026-12-20); nada construído. Substitui o [plano de produto](../../modules/radar/pt-BR/product-plan.md) de 2026-11-07.
+> **Status:** em andamento: R1 construída. Substitui o plano de produto de 2026-11-07 (removido; está no histórico do git). A descrição estável é o [README do módulo](../../modules/radar/pt-BR/README.md).
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ ou só no feed.
 
 | Etapa | O quê | Estado |
 |---|---|---|
-| R1 | Radares, plugins de seguir, busca, deduplicação, filtro barato, telas de feed e fontes | planejada |
+| R1 | Radares, plugins de seguir, busca, deduplicação, filtro barato, telas de feed e fontes | feita |
 | R2 | Relevância, texto completo, qualidade, feedback, limites | planejada |
 | R3 | Modos de entrega, aviso na hora, digest por radar, botões no Telegram | planejada |
 | R4 | Temas e plugins de busca, sites de notícia, histórias, briefing do dia | planejada |
