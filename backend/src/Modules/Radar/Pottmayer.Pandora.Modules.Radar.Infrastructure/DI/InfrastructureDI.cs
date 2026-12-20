@@ -14,16 +14,16 @@ public static class InfrastructureDI
         builder.Services.Configure<RadarOptions>(builder.Configuration.GetSection(RadarOptions.SectionName));
 
         // One class per plugin (spec §3.1); RadarPlugins finds them by key.
-        builder.Services.AddHttpClient<IRadarPlugin, RssPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, YouTubePlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, MediumPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, GitHubReleasesPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, RedditPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, GoogleNewsPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IRadarPlugin, HackerNewsPlugin>(FeedHttp.Configure);
-        builder.Services.AddHttpClient<IYouTubeSubscriptions, YouTubeSubscriptions>(FeedHttp.Configure);
+        builder.Services.AddHttpClient<IRadarPlugin, RssPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, YouTubePlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, MediumPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, GitHubReleasesPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, RedditPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, GoogleNewsPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IRadarPlugin, HackerNewsPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
+        builder.Services.AddHttpClient<IYouTubeSubscriptions, YouTubeSubscriptions>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
 
-        builder.Services.AddHttpClient<IContentReader, ContentReader>(FeedHttp.Configure);
+        builder.Services.AddHttpClient<IContentReader, ContentReader>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
 
         builder.Services.AddHostedService<RadarFetchBackgroundService>();
         builder.Services.AddHostedService<RadarScoreBackgroundService>();
