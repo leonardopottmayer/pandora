@@ -33,7 +33,7 @@ organized by module plus a few cross-cutting concerns.
   | [Study](modules/study/README.md) | E5 built (topics in a tree with mastery, Notes sources, manual and AI-drafted cards, FSRS, review session with AI grading, changed pages, daily reminder, settings, AI-suggested next topics with a starter page, MCP) | Spaced repetition over Notes pages: topics, four card kinds, swappable review method (FSRS first) |
   | [Career](modules/career/README.md) | C1 built (profile, companies, positions, salaries, projects, technologies with their time, daily log, credentials, Notes links, MCP); C2–C6 planned | Working life as facts, later achievements and resumes, LinkedIn and GitHub texts |
   | [Databases](modules/databases/README.md) | Designed (T1–T6), nothing built | User-built bases: tables, typed fields, relations, views, CSV/Excel import and export |
-  | [Radar](modules/radar/README.md) | Designed (R1–R5), nothing built | Curated tech digest: followed sources, AI relevance scores, digest through Channels |
+  | [Radar](modules/radar/README.md) | R1 built (R2–R5 designed) | Themed feeds of followed sources (YouTube, Medium, GitHub, Reddit, RSS); AI scoring and digest next |
   | [Projects](modules/projects/README.md) | Built (items, workflows, boards, sprints, queries, reports and dashboards, Assistant, MCP) | Work tracking: custom item types and workflows, backlogs, sprints, boards with nested columns |
   | [Whiteboards](modules/whiteboards/README.md) | Built (rebuild: boards, 13 item types, packs, history, picture, MCP); board settings not drawn yet | Our own whiteboard: stickies, shapes, connectors, frames, code, tables, swimlanes, mind maps; edited in the browser and through MCP |
 

@@ -1,0 +1,7 @@
+Radar {{radar}}: today's briefing
+What happened in your radar {{radar}}:
+
+{{briefing}}
+
+Sources:
+{{links}}

@@ -70,6 +70,10 @@ The shape is in every module that has work to do later:
 | Communications | `com001_mailbox` and the mail tables | `MailboxSyncBackgroundService` syncs each mailbox, then trims the content cache |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborts scans whose agent went quiet |
 | Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` reads queued imports with AI into drafts, failing the stuck ones |
+| Radar | `rdr002_source`, `rdr003_topic` → `rdr004_item` + `rdr005_radar_item` | `RadarFetchBackgroundService` fetches the sources and searches the topics that are due, dedupes and filters what came |
+| Radar | `rdr005_radar_item` (`new`, then `scored`) | `RadarScoreBackgroundService` scores relevance in batches and quality for the relevant items with AI, within daily limits; quality also places news in stories (`rdr006_story`) |
+| Radar | `rdr005_radar_item` (`notified_at`, `digested_at`), `rdr007_delivery` | `RadarDeliverBackgroundService` sends `now` items and the digests and daily briefings whose time came, through the outbox |
+| Radar | `rdr005_radar_item`, `rdr004_item` | `RadarCleanupBackgroundService` applies retention once a day |
 
 (Channels' `TelegramLongPollingService` is also a hosted service, but it is the inbound transport, not
 a job over a table.)

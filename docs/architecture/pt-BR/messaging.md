@@ -70,6 +70,10 @@ O formato está em todo módulo que tem trabalho para fazer depois:
 | Communications | `com001_mailbox` e as tabelas de email | `MailboxSyncBackgroundService` sincroniza cada caixa e depois apara o cache de conteúdo |
 | Files | `fil003_scan` | `ScanExpiryBackgroundService` aborta varreduras cujo agente sumiu |
 | Career | `car012_import` → `car013_draft` | `CareerImportBackgroundService` lê com IA as importações na fila em rascunhos, marcando como falha as travadas |
+| Radar | `rdr002_source`, `rdr003_topic` → `rdr004_item` + `rdr005_radar_item` | `RadarFetchBackgroundService` busca as fontes e os tópicos vencidos, deduplica e filtra o que veio |
+| Radar | `rdr005_radar_item` (`new`, depois `scored`) | `RadarScoreBackgroundService` dá nota de relevância em lotes e de qualidade aos itens relevantes com IA, dentro das cotas diárias; a qualidade também põe notícias em histórias (`rdr006_story`) |
+| Radar | `rdr005_radar_item` (`notified_at`, `digested_at`), `rdr007_delivery` | `RadarDeliverBackgroundService` envia os itens `now`, os resumos e os resumos do dia cuja hora chegou, pelo outbox |
+| Radar | `rdr005_radar_item`, `rdr004_item` | `RadarCleanupBackgroundService` aplica a retenção uma vez por dia |
 
 (O `TelegramLongPollingService` do Channels também é um hosted service, mas é o transporte de
 entrada, não um job sobre uma tabela.)

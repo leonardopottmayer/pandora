@@ -11,7 +11,7 @@ export function channelLabel(channel: ChannelId): string {
 }
 
 /** Categories the user can configure. Security categories are mandatory and not shown. */
-export const NOTIFICATION_CATEGORIES = ['agenda.reminder', 'agenda.task', 'agenda.event', 'goals.reminder', 'study.reminder', 'communications.mailbox', 'career.import'] as const
+export const NOTIFICATION_CATEGORIES = ['agenda.reminder', 'agenda.task', 'agenda.event', 'goals.reminder', 'study.reminder', 'communications.mailbox', 'career.import', 'radar.now', 'radar.digest', 'radar.briefing'] as const
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number]
 
 export interface UserChannel {

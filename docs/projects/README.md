@@ -38,6 +38,7 @@ Oldest first.
 | 2026-12-18 | [Career module](2026-12-18-career-module/README.md) | C1 built | Working life in one place (positions, salaries, projects, technologies, daily log) fed by AI imports and drafts; STAR/XYZ achievements; resumes, LinkedIn and GitHub texts under rule profiles, saved as documents. |
 | 2026-12-19 | [Notification center](2026-12-19-notification-center/README.md) | N1 and N2 built | A bell with live notifications over SSE; long processes as one notification updated in place, with live steps on the screen that started them; the end also by email/Telegram. |
 | 2026-12-19 | [Installed app (PWA)](2026-12-19-pwa/README.md) | P1 built | Pandora on the phone as an app: installable, no field zoom, a bottom bar with shortcuts the user picks, an app-shell service worker with a reload prompt; web push via Channels later. |
+| 2026-12-20 | [Radar module](2026-12-20-radar-module/README.md) | planned | Radars with followed sources (YouTube, Medium, blogs, GitHub releases, news sites) and search topics; AI relevance and anti-slop quality scores; delivery right away, in a digest or only in the feed; extensible plugins. |
 
 ## Conventions
 

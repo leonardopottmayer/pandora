@@ -65,6 +65,11 @@
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Infrastructure/Pottmayer.Pandora.Modules.Study.Infrastructure.csproj" />
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Persistence/Pottmayer.Pandora.Modules.Study.Persistence.csproj" />
     <ProjectReference Include="../../Modules/Study/Pottmayer.Pandora.Modules.Study.Presentation/Pottmayer.Pandora.Modules.Study.Presentation.csproj" />
+    <!-- Radar module -->
+    <ProjectReference Include="../../Modules/Radar/Pottmayer.Pandora.Modules.Radar.Application/Pottmayer.Pandora.Modules.Radar.Application.csproj" />
+    <ProjectReference Include="../../Modules/Radar/Pottmayer.Pandora.Modules.Radar.Infrastructure/Pottmayer.Pandora.Modules.Radar.Infrastructure.csproj" />
+    <ProjectReference Include="../../Modules/Radar/Pottmayer.Pandora.Modules.Radar.Persistence/Pottmayer.Pandora.Modules.Radar.Persistence.csproj" />
+    <ProjectReference Include="../../Modules/Radar/Pottmayer.Pandora.Modules.Radar.Presentation/Pottmayer.Pandora.Modules.Radar.Presentation.csproj" />
     <!-- Career module -->
     <ProjectReference Include="../../Modules/Career/Pottmayer.Pandora.Modules.Career.Application/Pottmayer.Pandora.Modules.Career.Application.csproj" />
     <ProjectReference Include="../../Modules/Career/Pottmayer.Pandora.Modules.Career.Infrastructure/Pottmayer.Pandora.Modules.Career.Infrastructure.csproj" />

@@ -1,0 +1,4 @@
+Radar {{radar}}: {{count}} novidades
+O melhor do seu radar {{radar}}:
+
+{{items}}

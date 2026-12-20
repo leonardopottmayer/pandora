@@ -1,0 +1,11 @@
+{
+  "kind": "youtube#subscriptionListResponse",
+  "nextPageToken": "CDIQAA",
+  "items": [
+    { "kind": "youtube#subscription", "snippet": { "title": "Mano Deyvin",
+        "resourceId": { "kind": "youtube#channel", "channelId": "UCabcdefghijklmnopqrstuv" },
+        "thumbnails": { "default": { "url": "https://yt3.ggpht.com/mano.jpg" } } } },
+    { "kind": "youtube#subscription", "snippet": { "title": "Lucas Montano",
+        "resourceId": { "kind": "youtube#channel", "channelId": "UCzyxwvutsrqponmlkjihgfe" }, "thumbnails": {} } }
+  ]
+}

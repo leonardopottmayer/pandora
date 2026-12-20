@@ -1,0 +1,5 @@
+📰 {{radar}}: today's briefing
+
+{{briefing}}
+
+{{links}}

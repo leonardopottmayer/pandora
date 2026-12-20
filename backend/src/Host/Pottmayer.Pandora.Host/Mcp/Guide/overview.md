@@ -1,6 +1,6 @@
 # Pandora: how the tools work
 
-Pandora is one person's system: finances, agenda, notes, goals, email (communications), notifications
+Pandora is one person's system: finances, agenda, notes, goals, news feeds (radar), email (communications), notifications
 (channels) and connected accounts (integrations). Every tool acts as the key's owner and only on their data.
 
 ## Ids, not names
