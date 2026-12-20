@@ -48,6 +48,9 @@ internal static class FeedHttp
         return XDocument.Load(reader);
     }
 
+    /// <summary>Some sites (g1) answer gzip even when not asked; without decompression the body reads as binary, not a feed.</summary>
+    public static HttpMessageHandler Handler() => new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All };
+
     public static void Configure(HttpClient http)
     {
         http.Timeout = TimeSpan.FromSeconds(20);
