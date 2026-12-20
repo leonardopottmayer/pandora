@@ -157,7 +157,7 @@ export function RadarSourcesPage() {
       key: 'name',
       render: (_, s) => (
         <div className="flex min-w-0 items-center gap-2">
-          {s.iconUrl && <img src={s.iconUrl} alt="" className="h-5 w-5 shrink-0 rounded-sm" />}
+          {s.iconUrl && <img src={s.iconUrl} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} className="h-5 w-5 shrink-0 rounded-sm" />}
           <div className="flex min-w-0 flex-col">
             <span className="truncate">{s.name}</span>
             <Typography.Text type="secondary" className="truncate text-xs">

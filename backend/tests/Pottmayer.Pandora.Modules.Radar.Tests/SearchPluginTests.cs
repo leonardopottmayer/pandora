@@ -37,7 +37,7 @@ public sealed class SearchPluginTests
         var plugin = new HackerNewsPlugin(new HttpClient(new FakeHttpHandler(new()
         {
             ["https://hn.algolia.com/api/v1/search_by_date?tags=front_page&hitsPerPage=50"] = "hacker-news.json",
-            ["https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=.NET"] = "hacker-news.json",
+            [new Uri("https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=%22.NET%22").ToString()] = "hacker-news.json",
         })));
 
         var front = await plugin.FetchAsync(new Dictionary<string, string> { [HackerNewsPlugin.MinPointsKey] = "100" }, null);
@@ -56,6 +56,13 @@ public sealed class SearchPluginTests
     [InlineData(null, "hl=en-US&gl=US&ceid=US:en")]
     public void Google_news_reads_the_edition_of_the_language(string? language, string edition) =>
         Assert.EndsWith(edition, GoogleNewsPlugin.SearchUrl(".NET", language));
+
+    [Theory]
+    [InlineData(".NET 10", "\".NET 10\"")]
+    [InlineData(" rust ", "\"rust\"")]
+    [InlineData("\"rust\" async", "\"rust\" async")]
+    public void Hacker_news_searches_the_topic_as_a_phrase(string query, string expected) =>
+        Assert.Equal(expected, HackerNewsPlugin.Phrase(query));
 
     [Fact]
     public async Task Google_news_search_reads_its_rss()

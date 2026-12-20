@@ -37,7 +37,14 @@ internal sealed class HackerNewsPlugin(HttpClient http) : IRadarPlugin
     }
 
     public async Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default) =>
-        new(Parse(await FeedHttp.GetStringAsync(http, $"{Api}?tags=story&hitsPerPage=50&query={Uri.EscapeDataString(query)}", ct), 0), null);
+        new(Parse(await FeedHttp.GetStringAsync(http, $"{Api}?tags=story&hitsPerPage=50&query={Uri.EscapeDataString(Phrase(query))}", ct), 0), null);
+
+    /// <summary>
+    /// Algolia matches loose words by prefix and typo, so ".NET 10" finds "network" and "10^20"; a
+    /// quoted phrase keeps the topic's words together. A query that already has quotes is left as typed.
+    /// </summary>
+    internal static string Phrase(string query) =>
+        query.Contains('"') ? query : $"\"{query.Trim()}\"";
 
     internal static IReadOnlyList<FetchedItem> Parse(string json, int minPoints)
     {

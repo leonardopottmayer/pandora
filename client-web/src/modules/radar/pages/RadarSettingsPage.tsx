@@ -105,7 +105,7 @@ export function RadarSettingsPage() {
       </div>
 
       <Form form={form} layout="vertical" requiredMark={false} onFinish={save} className="flex flex-col gap-6">
-        <SettingsSection title={t('radar.settingsGeneral')}>
+        <SettingsSection title={t('radar.settingsGeneral')} bodyClassName="p-4 sm:p-6">
           <Form.Item name="name" label={t('radar.form.name')} rules={[{ required: true, whitespace: true, max: 60 }]}>
             <Input maxLength={60} />
           </Form.Item>
@@ -116,7 +116,7 @@ export function RadarSettingsPage() {
             <Select mode="tags" open={false} suffix={null} tokenSeparators={[',']} maxCount={30} />
           </Form.Item>
         </SettingsSection>
-        <SettingsSection title={t('radar.settingsAi')}>
+        <SettingsSection title={t('radar.settingsAi')} bodyClassName="p-4 sm:p-6">
           <Form.Item name="interestProfile" label={t('radar.form.interestProfile')} extra={t('radar.form.interestProfileHint')} rules={[{ max: 2000 }]}>
             <Input.TextArea autoSize={{ minRows: 3, maxRows: 8 }} maxLength={2000} />
           </Form.Item>
@@ -135,7 +135,7 @@ export function RadarSettingsPage() {
             </Form.Item>
           </div>
         </SettingsSection>
-        <SettingsSection title={t('radar.settingsDigest')}>
+        <SettingsSection title={t('radar.settingsDigest')} bodyClassName="p-4 sm:p-6">
           <Typography.Paragraph type="secondary">{t('radar.settingsDigestHint')}</Typography.Paragraph>
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <Form.Item name="digestFrequency" label={t('radar.form.digestFrequency')}>

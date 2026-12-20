@@ -170,7 +170,7 @@ export function SourceFormModal({ open, radarId, source, onClose }: { open: bool
               </Button>
               {resolved && (
                 <div className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1" style={{ background: token.colorFillTertiary }}>
-                  {resolved.iconUrl && <img src={resolved.iconUrl} alt="" className="h-5 w-5 rounded-sm" />}
+                  {resolved.iconUrl && <img src={resolved.iconUrl} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} className="h-5 w-5 rounded-sm" />}
                   <span className="truncate">{resolved.name}</span>
                   <Typography.Text type="secondary" className="shrink-0 text-xs">
                     {t(`radar.plugins.${resolved.plugin}`, resolved.plugin)}

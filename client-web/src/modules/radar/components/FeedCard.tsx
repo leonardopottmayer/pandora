@@ -27,7 +27,7 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
 
   return (
     <article
-      className="flex gap-3 rounded-xl p-3"
+      className="flex flex-col gap-3 rounded-xl p-3 sm:flex-row"
       style={{
         border: `1px solid ${token.colorBorderSecondary}`,
         background: token.colorBgContainer,
@@ -36,7 +36,7 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
     >
       {item.thumbnailUrl && (
         <a href={item.url} target="_blank" rel="noreferrer" onClick={() => !item.readAt && send({ read: true })} className="relative shrink-0">
-          <img src={item.thumbnailUrl} alt="" loading="lazy" className="h-20 w-36 rounded-lg object-cover" />
+          <img src={item.thumbnailUrl} alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover sm:aspect-auto sm:h-20 sm:w-36" />
           {duration && (
             <span className="absolute bottom-1 right-1 rounded px-1 text-xs tabular-nums" style={{ background: token.colorBgMask, color: token.colorWhite }}>
               {duration}
@@ -46,7 +46,7 @@ export function FeedCard({ item, radar, others = [] }: { item: FeedItemDto; rada
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-2 text-xs" style={{ color: token.colorTextSecondary }}>
-          {item.sourceIconUrl && <img src={item.sourceIconUrl} alt="" className="h-4 w-4 shrink-0 rounded-sm" />}
+          {item.sourceIconUrl && <img src={item.sourceIconUrl} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} className="h-4 w-4 shrink-0 rounded-sm" />}
           <span className="truncate">{item.sourceName ?? t(`radar.plugins.${item.plugin}`, item.plugin)}</span>
           {item.author && item.author !== item.sourceName && <span className="truncate">· {item.author}</span>}
           <span className="shrink-0">· {timeAgo(when, i18n.language)}</span>

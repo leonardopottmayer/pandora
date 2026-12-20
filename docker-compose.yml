@@ -56,6 +56,10 @@ services:
       Pandora__Integrations__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Pandora__Integrations__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
       Pandora__Integrations__Google__RedirectUri: "${APP_BASE_URL:-http://localhost:${HTTP_PORT:-80}}/api/v1/integrations/google/callback"
+      # Radar: YouTube Data API key for YouTube topics, Reddit app for hosts Reddit answers 403. Empty leaves them off.
+      Pandora__Radar__YouTube__ApiKey: ${RADAR_YOUTUBE_API_KEY:-}
+      Pandora__Radar__Reddit__ClientId: ${RADAR_REDDIT_CLIENT_ID:-}
+      Pandora__Radar__Reddit__ClientSecret: ${RADAR_REDDIT_CLIENT_SECRET:-}
       # SMTP target. Staging -> mailhog (capture); prod -> a real provider.
       Tars__Communication__Email__Smtp__Host: ${SMTP_HOST:-mailhog}
       Tars__Communication__Email__Smtp__Port: ${SMTP_PORT:-1025}

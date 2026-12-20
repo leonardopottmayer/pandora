@@ -103,11 +103,13 @@ one owner for both is simpler to keep).
 | Environment | Owner account | Project | App name (consent screen) | Redirect URI |
 |---|---|---|---|---|
 | Staging | the environments' account | `pandora-staging` | `Pandora Staging` | `http://localhost:8731/api/v1/integrations/google/callback` |
-| Prod | the environments' account | `pandora-prod` | `Pandora` | `http://localhost:8730/api/v1/integrations/google/callback` |
+| Prod | the environments' account | `pandora-production` (id `pandora-production-515518`, client `Pandora`) | `Pandora` | `http://localhost:8730/api/v1/integrations/google/callback` and, since prod is reached through Tailscale, `https://<host>.<tailnet>.ts.net/api/v1/integrations/google/callback` |
 
 The redirect URI is `${APP_BASE_URL}/api/v1/integrations/google/callback`; with no `APP_BASE_URL`
 the compose file uses `http://localhost:${HTTP_PORT}`. When an environment moves to a LAN IP or a
-domain, add that URI to its client too.
+domain, add that URI to its client too. Google compares it byte for byte with the one Pandora sends,
+so a client that only lists `localhost` fails with `redirect_uri_mismatch` once `APP_BASE_URL` is the
+Tailscale address: add the Tailscale callback (keep the `localhost` one, it does no harm).
 
 For each environment:
 
@@ -145,6 +147,24 @@ app stays in **Testing**, with the 7-day refresh token limit described above.
    screen → allow. This button asks for every scope at once.
 3. Back on Pandora the modal reopens on Gmail with the account selected → **Connect**. The progress
    bar starts moving within a cycle.
+
+### 1.4 YouTube (Radar)
+
+Two separate things, both in the same Google Cloud project as the OAuth client:
+
+1. **Enable the API.** *APIs & Services → Library*: enable **YouTube Data API v3**. Both uses below
+   need it.
+2. **Importing subscriptions** (OAuth, per user). *Data access* → add the scope
+   `https://www.googleapis.com/auth/youtube.readonly` and save. Nothing else changes: on Radar's
+   *Import YouTube*, picking the account asks Google for that scope on top of the ones it has.
+3. **YouTube in topics** (an API key, for the whole server). *APIs & Services → Credentials →
+   Create credentials → API key* (*Credenciais → Criar credenciais → Chave de API*), then *Edit* →
+   *API restrictions* → only **YouTube Data API v3**. Put it in the environment's `.env` as
+   `RADAR_YOUTUBE_API_KEY` (in development, `Pandora:Radar:YouTube:ApiKey` in `appsettings.json`,
+   never committed) and restart the backend. Each search costs 100 of the 10,000 daily units, so
+   Pandora stops at `DailySearchLimit` (80) searches a day.
+
+Following a channel needs neither: it reads the channel's public feed.
 
 ---
 
