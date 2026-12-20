@@ -9,7 +9,7 @@ new item against the user's interest profile and 👍/👎 feedback, and the bes
 through Channels and show up in a feed screen. Source connectors, the scorer and the digest are
 extension points.
 
-**Status:** design recorded (2026-11-07); nothing built yet. Delivery runs in steps R1–R5.
+**Status:** nothing built yet. The design to build is the [2026-12-20 spec](../../projects/2026-12-20-radar-module/spec.md), which replaces the product plan below.
 
 | # | Document | What it covers |
 |---|---|---|

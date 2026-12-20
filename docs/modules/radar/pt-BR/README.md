@@ -9,7 +9,7 @@ resume cada item novo de acordo com o perfil de interesse e o feedback 👍/👎
 itens saem como um digest pelo Channels e aparecem numa tela de feed. Os conectores de fonte, o avaliador
 e o digest são pontos de extensão.
 
-**Status:** design registrado (2026-11-07); nada construído ainda. A entrega segue as etapas R1–R5.
+**Status:** nada construído ainda. O desenho a construir é o [spec de 2026-12-20](../../../projects/2026-12-20-radar-module/spec.md), que substitui o plano de produto abaixo.
 
 | # | Documento | O que cobre |
 |---|---|---|

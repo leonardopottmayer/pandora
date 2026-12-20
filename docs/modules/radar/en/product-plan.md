@@ -1,6 +1,6 @@
 # Radar Module — Product Plan
 
-> **Status:** design recorded (2026-11-07); nothing built yet. Delivery runs in steps R1–R5 (§9).
+> **Status:** superseded by the [2026-12-20 spec](../../../projects/2026-12-20-radar-module/spec.md); kept for history.
 > 🇧🇷 [Versão em português](../pt-BR/product-plan.md)
 >
 > Related: [Communications](../../communications/README.md) (newsletters) · [Channels](../../channels/README.md)

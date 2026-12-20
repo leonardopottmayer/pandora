@@ -1,6 +1,6 @@
 # Módulo Radar — Plano de Produto
 
-> **Status:** design registrado (2026-11-07); nada construído ainda. A entrega segue as etapas R1–R5 (§9).
+> **Status:** substituído pelo [spec de 2026-12-20](../../../projects/2026-12-20-radar-module/spec.md); mantido como histórico.
 > 🇺🇸 [English version](../en/product-plan.md)
 >
 > Relacionados: [Communications](../../communications/pt-BR/README.md) (newsletters) ·
