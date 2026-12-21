@@ -1,3 +1,13 @@
+## [1.26.0](https://github.com/leonardopottmayer/pandora/compare/v1.25.0...v1.26.0) (2026-12-21)
+
+### Features
+
+* **radar:** "For you" and "Everything" tabs on the feed ([#181](https://github.com/leonardopottmayer/pandora/issues/181)) ([8f29009](https://github.com/leonardopottmayer/pandora/commit/8f29009998b43bac385f3c165458c76fa4ea8304))
+
+### Bug Fixes
+
+* **mcp:** drop "format": "time" from the tool schemas ([#180](https://github.com/leonardopottmayer/pandora/issues/180)) ([4d5214f](https://github.com/leonardopottmayer/pandora/commit/4d5214f4f7e18920e52e37699c6bcf808296c38e))
+
 ## [1.25.0](https://github.com/leonardopottmayer/pandora/compare/v1.24.0...v1.25.0) (2026-12-21)
 
 ### Features
