@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, Empty, Segmented, Skeleton, Switch, Tabs } from 'antd'
+import { Button, Empty, Segmented, Skeleton, Tabs } from 'antd'
 import { PlusOutlined, SettingOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { PageHeading } from '@/components/settings/PageHeading'
 import { FeedCard } from '../components/FeedCard'
@@ -11,14 +11,16 @@ import { useFeed, useRadars } from '../hooks/useRadar'
 
 const PAGE = 50
 type View = 'all' | 'unread' | 'saved' | 'releases'
+/** For you: what passed the radar's thresholds. Everything: also what they hid, to teach the radar with 👍/👎. */
+type Scope = 'for-you' | 'everything'
 
-/** The feed (`/radar`, `/radar/:radarId`): every radar or one, newest first, with what the filter hid on demand. */
+/** The feed (`/radar`, `/radar/:radarId`): every radar or one, newest first; "Everything" adds what the filter hid. */
 export function RadarFeedPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { radarId } = useParams()
   const [view, setView] = useState<View>('all')
-  const [showHidden, setShowHidden] = useState(false)
+  const [scope, setScope] = useState<Scope>('for-you')
   const [take, setTake] = useState(PAGE)
   const [creating, setCreating] = useState(false)
   const { data: radars, isLoading: radarsLoading } = useRadars()
@@ -27,7 +29,7 @@ export function RadarFeedPage() {
     unread: view === 'unread' || undefined,
     saved: view === 'saved' || undefined,
     releases: view === 'releases' || undefined,
-    showHidden: showHidden || undefined,
+    showHidden: scope === 'everything' || undefined,
     take,
   })
 
@@ -82,10 +84,14 @@ export function RadarFeedPage() {
             { value: 'releases', label: t('radar.viewReleases') },
           ]}
         />
-        <label className="flex items-center gap-2 text-sm">
-          <Switch size="small" checked={showHidden} onChange={setShowHidden} />
-          {t('radar.showHidden')}
-        </label>
+        <Segmented<Scope>
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: 'for-you', label: t('radar.scopeForYou') },
+            { value: 'everything', label: t('radar.scopeEverything') },
+          ]}
+        />
       </div>
 
       {isLoading ? (
