@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -52,6 +54,7 @@ internal static class McpRegistration
             // One HTTP request per message: nothing to keep between requests, any instance answers.
             .WithHttpTransport(options => options.Stateless = true)
             .WithMessageFilters(filters => filters.AddIncomingFilter(NameTheOperation))
+            .WithRequestFilters(filters => filters.AddListToolsFilter(DropTimeFormat))
             .AddTarsMcpPermissions()
             .WithTools<GuideTools>()
             .AddAgendaMcpTools()
@@ -93,4 +96,48 @@ internal static class McpRegistration
             http.Items[ApiKeyUsageLog.OperationItem] = operation;
         return next(context, ct);
     };
+
+    /// <summary>
+    /// A TimeOnly is described as <c>"format": "time"</c>, which JSON Schema reads as RFC 3339 time with an offset
+    /// (<c>08:00:00Z</c>); the value is <c>08:00:00</c>, so clients that validate results (Claude Code) refuse it.
+    /// The format goes; the type stays string.
+    /// </summary>
+    private static McpRequestHandler<ListToolsRequestParams, ListToolsResult> DropTimeFormat(
+        McpRequestHandler<ListToolsRequestParams, ListToolsResult> next) => async (context, ct) =>
+    {
+        var result = await next(context, ct);
+        foreach (var tool in result.Tools)
+        {
+            tool.InputSchema = WithoutTimeFormat(tool.InputSchema);
+            if (tool.OutputSchema is { } output)
+                tool.OutputSchema = WithoutTimeFormat(output);
+        }
+        return result;
+    };
+
+    private static JsonElement WithoutTimeFormat(JsonElement schema)
+    {
+        if (!schema.GetRawText().Contains("\"time\"", StringComparison.Ordinal))
+            return schema;
+        var node = JsonNode.Parse(schema.GetRawText())!;
+        Strip(node);
+        return JsonSerializer.SerializeToElement(node);
+
+        static void Strip(JsonNode? node)
+        {
+            switch (node)
+            {
+                case JsonObject obj:
+                    if (obj["format"] is JsonValue format && format.TryGetValue<string>(out var value) && value == "time")
+                        obj.Remove("format");
+                    foreach (var (_, child) in obj.ToList())
+                        Strip(child);
+                    break;
+                case JsonArray array:
+                    foreach (var child in array)
+                        Strip(child);
+                    break;
+            }
+        }
+    }
 }
