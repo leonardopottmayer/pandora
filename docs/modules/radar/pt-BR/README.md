@@ -83,8 +83,8 @@ automáticos nunca chamam sites reais: leem fixtures gravadas.
    `www.`, `youtu.be` → `youtube.com/watch`) e vira hash; um item com o mesmo hash do usuário é
    reaproveitado e só é ligado ao radar se ainda não estiver nele.
 4. **Filtro barato.** Shorts ou lives quando a fonte os pula, curto ou longo demais, outro idioma, palavra
-   bloqueada: o item do radar é gravado com status `filtered` e o motivo, e o feed o esconde a menos que
-   "mostrar filtrados" esteja ligado. Uma palavra obrigatória o marca.
+   bloqueada: o item do radar é gravado com status `filtered` e o motivo, e o feed o esconde na aba
+   "Para você"; a aba "Tudo" o mostra. Uma palavra obrigatória o marca.
 5. **Falhas.** Uma busca que falha guarda o erro; depois de 5 seguidas a fonte é pausada. Retomar limpa.
    **Tópicos (R4)** rodam no mesmo job, até 5 por rodada: cada tópico vencido (intervalo 60–1440 min, padrão 180)
    busca em cada um dos seus plugins, com um estado por plugin; os itens passam pelos mesmos passos e levam o
@@ -99,7 +99,8 @@ automáticos nunca chamam sites reais: leem fixtures gravadas.
    `content`), nunca no YouTube (vale a descrição). A IA devolve qualidade 0–100 e um motivo (conteúdo versus
    enrolação, caça-clique, texto de IA, repetição, paywall).
 8. **Esconder.** O feed esconde itens abaixo da relevância ou da qualidade mínima do radar, salvo os
-   obrigatórios; "mostrar filtrados" os traz de volta.
+   obrigatórios; a aba "Tudo" os traz de volta, para o usuário
+   ensinar o radar com 👍/👎.
 8b. **Histórias (R4).** Num radar com histórias ligadas, a chamada de qualidade também recebe as histórias do
    radar das últimas 48 h (até 30) e responde se o item entra numa ou começa outra (com título dado pela IA);
    opinião e tutorial não entram em nenhuma. O feed e o resumo mostram uma história uma vez, puxada pelo melhor
