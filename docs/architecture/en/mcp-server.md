@@ -85,6 +85,8 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
 - **Arguments are ids.** The agent finds ids through the read tools; no name matching as in the
   Assistant. Dates are ISO-8601; money keeps the DTO's representation.
 - **Result:** the use case's DTO, serialized by the SDK as structured content plus text JSON.
+  A `TimeOnly` goes out as `08:00:00`; the `tools/list` filter drops its `"format": "time"` from the
+  schemas, since JSON Schema reads that format as a time with an offset and Claude Code would refuse the result.
 - **Errors:** `Unwrap()` (Tars) returns the value of a successful `Result` and turns a failed
   one into a tool error (`isError: true`) whose text is the Tars error code
   and message (`Agenda.TaskNotFound: …`). A refused permission is a tool error too, not an HTTP 403.

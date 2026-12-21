@@ -83,7 +83,7 @@ never run in automated tests against real sites: the tests read recorded fixture
    reused, and linked to the radar only if it is not there yet.
 4. **Cheap filter.** Shorts or lives when the source skips them, too short or too long, another
    language, a blocked word: the radar item is stored with status `filtered` and the reason, and the feed
-   hides it unless "show filtered" is on. A must-have word marks it.
+   hides it on the "For you" tab; the "Everything" tab shows it. A must-have word marks it.
 5. **Failures.** A failing fetch keeps the error; after 5 in a row the source is paused. Resuming clears it.
    **Topics (R4)** run in the same job, up to 5 per tick: each due topic (interval 60–1440 min, default 180)
    searches each of its plugins, keeping a state per plugin; their items go through the same steps and carry the
@@ -98,7 +98,7 @@ never run in automated tests against real sites: the tests read recorded fixture
    navigation; kept in `content`), never for YouTube (the description stands). The AI returns quality 0–100
    and a reason (substance versus filler, clickbait, AI slop, repeats, paywall).
 8. **Hiding.** The feed hides items under the radar's minimum relevance or quality, unless they are
-   must-have; "show filtered" brings them back.
+   must-have; the "Everything" tab brings them back, so the user can teach the radar with 👍/👎.
 8b. **Stories (R4).** In a radar with stories on, the quality call also gets the radar's stories of the last
    48 h (up to 30) and answers whether the item joins one or starts one (titled by the AI); opinion pieces and
    tutorials join none. The feed and the digest show a story once, led by its best item, with the other sources.

@@ -84,7 +84,8 @@ public sealed class TaskTools(ISender sender, ICurrentUser user)
 - **Argumentos são ids.** O agente acha os ids pelas tools de leitura; não há busca por nome como no
   Assistente. Datas em ISO-8601; dinheiro mantém a representação do DTO.
 - **Resultado:** o DTO do caso de uso, serializado pelo SDK como conteúdo estruturado mais o JSON em
-  texto.
+  texto. Um `TimeOnly` sai como `08:00:00`; o filtro do `tools/list` tira o `"format": "time"` dos
+  esquemas, porque o JSON Schema lê esse formato como hora com fuso e o Claude Code recusaria o resultado.
 - **Erros:** o `Unwrap()` (Tars) devolve o valor de um `Result` com sucesso e transforma uma
   falha em erro de tool (`isError: true`) cujo texto é o código e a
   mensagem do erro do Tars (`Agenda.TaskNotFound: …`). Permissão recusada também é erro de tool, não um

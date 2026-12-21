@@ -138,6 +138,23 @@ public sealed class McpServerTests(PandoraWebApplicationFactory factory) : IAsyn
     }
 
     [Fact]
+    public async Task No_schema_promises_a_time_with_an_offset()
+    {
+        var client = await ConnectAsync(await CreateKeyAsync("full"));
+
+        var tools = await client.ListToolsAsync();
+
+        // A TimeOnly goes out as 08:00:00; "format": "time" would make Claude Code refuse it (radar_list_radars).
+        var radar = tools.Single(t => t.Name == "radar_list_radars").ProtocolTool;
+        Assert.Contains("digestTime", radar.OutputSchema!.Value.GetRawText());
+        Assert.All(tools, t =>
+        {
+            Assert.DoesNotContain("\"time\"", t.ProtocolTool.InputSchema.GetRawText());
+            Assert.DoesNotContain("\"time\"", t.ProtocolTool.OutputSchema?.GetRawText() ?? "");
+        });
+    }
+
+    [Fact]
     public async Task Finances_tools_record_an_expense_and_list_it()
     {
         var client = await ConnectAsync(await CreateKeyAsync("full"));
