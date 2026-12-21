@@ -26,7 +26,7 @@ public sealed class RadarSourceTools(ISender sender, IUserContextAccessor<UserDa
     private Guid UserId => userContextAccessor.Context.User!.Id;
 
     [McpServerTool(Name = "radar_list_plugins", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("The plugins a source can use (rss, youtube, medium, github-releases, reddit, ...) with their form fields.")]
+    [Description("The plugins a source can use (rss, youtube, medium, github-releases, ...) with their form fields.")]
     [RequiresPermission(RadarPermissions.Sources.Read)]
     public async Task<IReadOnlyList<PluginDto>> ListPluginsAsync(CancellationToken ct = default) =>
         (await sender.Send(new GetPluginsQuery(new GetPluginsInput(UserId)), ct)).Unwrap();
@@ -39,7 +39,7 @@ public sealed class RadarSourceTools(ISender sender, IUserContextAccessor<UserDa
 
     [McpServerTool(Name = "radar_follow", OpenWorld = true, UseStructuredContent = true)]
     [Description("Follows a source in a radar and fetches it once. address: a feed or site URL, a YouTube channel URL or @handle, a Medium "
-        + "profile, publication or tag URL, owner/repo for GitHub releases, or r/name for Reddit. plugin: null to guess from the address. " + Delivery)]
+        + "profile, publication or tag URL, or owner/repo for GitHub releases. plugin: null to guess from the address. " + Delivery)]
     [RequiresPermission(RadarPermissions.Sources.Create)]
     public async Task<SourceDto> FollowAsync(
         Guid radarId, string address, string? plugin = null, string delivery = "digest",

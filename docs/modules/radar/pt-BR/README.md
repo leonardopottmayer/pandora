@@ -4,11 +4,11 @@
 > **Idioma:** o inglês é a documentação primária. 🇺🇸 [English version](../README.md).
 >
 > **Status: R1 a R5 construídas** (a R5 em parte; veja abaixo). R1: radares, os plugins de seguir (`rss`, `youtube`, `medium`,
-> `github-releases`, `reddit`), resolver endereço, o job de busca, deduplicação, o filtro barato, as telas
+> `github-releases`), resolver endereço, o job de busca, deduplicação, o filtro barato, as telas
 > de feed, fontes e configurações, MCP. R2: relevância por IA em lotes, texto completo e qualidade
 > (anti caça-clique), resumos, motivos e tags, 👍/👎 como exemplos, perfil de interesse e limites, cotas diárias.
 > R3: entrega na hora e resumos pelo Channels, botões 👍/👎 no Telegram, prévia do resumo, retenção. R4: tópicos
-> (buscas) em `google-news`, `hacker-news`, `reddit` e `youtube`, a capa do Hacker News, feeds de notícia
+> (buscas) em `google-news`, `hacker-news` e `youtube`, a capa do Hacker News, feeds de notícia
 > conhecidos, histórias e o resumo do dia. R5: fatia de descoberta no resumo, aba Lançamentos, salvar no Notes e
 > importar as inscrições do YouTube. Não construídos: fontes sugeridas (`rdr008`), cards no Estudos (vão pela página
 > salva no Notes) e newsletters do Communications (o Communications ainda não tem porta de leitura para outros
@@ -39,7 +39,7 @@ idioma, palavras bloqueadas) e palavras obrigatórias os marcam.
 - **Permissões:** CRUD em `radar.radars` e `radar.sources` (tópicos usam as permissões de fontes), mais `radar.items.read|update`, sob a flag
   `radar`; `radar.ai` controla as notas, histórias e o resumo do dia, `radar.digest` os resumos. Membros recebem `radar.*`.
 - **Configuração:** `Pandora:Radar` (`RadarOptions`): `RetentionDays` (90), `ContentRetentionDays` (14), a
-  chave da Data API do YouTube (`YouTube:ApiKey`, só para tópicos no YouTube, até `YouTube:DailySearchLimit` buscas por dia, 80 por padrão), as cotas de IA (`Ai`) e o app opcional do Reddit. Nada é obrigatório.
+  chave da Data API do YouTube (`YouTube:ApiKey`, só para tópicos no YouTube, até `YouTube:DailySearchLimit` buscas por dia, 80 por padrão) e as cotas de IA (`Ai`). Nada é obrigatório.
 - **MCP:** `radar_list_radars`, `radar_create_radar`, `radar_update_radar`, `radar_delete_radar`,
   `radar_list_plugins`, `radar_list_sources`, `radar_follow` (recebe um endereço e adivinha o plugin),
   `radar_update_source`, `radar_unfollow`, `radar_fetch_source`, `radar_list_items`, `radar_set_feedback`,
@@ -62,7 +62,10 @@ estado → itens) para os tópicos. Um plugin novo é uma classe registrada com 
 | `github-releases` | `dono/repo` | `releases.atom` | Nome `dono/repo`, avatar do dono como ícone |
 | `hacker-news` | Pontos mínimos (100) | `front_page` do Algolia | Busca: stories do Algolia por termo. Post sem link (Ask HN) aponta para a discussão |
 | `google-news` | — (só busca) | `news.google.com/rss/search` | Edição pelo idioma (`pt` → Brasil, senão EUA), últimos 7 dias. Os links são redirecionamentos do Google, então o mesmo artigo de outro plugin vira história, não duplicata |
-| `reddit` | `r/nome` e pontuação mínima | `hot.json` | JSON e não RSS, porque só ele tem a pontuação; posts fixados são pulados. O Reddit bloqueia leitura anônima de muitos hosts (403): configure `Pandora:Radar:Reddit:ClientId` e `ClientSecret` (um app em reddit.com/prefs/apps) para ler por `oauth.reddit.com`. Busca: `search.json`, mais novos da semana |
+
+Sem plugin do Reddit: o Reddit responde 403 a requisições simples vindas de servidor (`hot.json` e `.rss`), e desde a
+Responsible Builder Policy um app novo de API precisa de aprovação do Reddit (reddit.com/prefs/apps responde "Max clients
+have been reached"). Removido em 2026-12-20, em vez de ficar como uma fonte que sempre falha.
 
 O diálogo de seguir também oferece feeds de notícia conhecidos (BBC, CNN, G1, Folha, The Guardian, NYT, The
 Verge, Ars Technica, Tecnoblog...) como atalhos sobre `rss`.

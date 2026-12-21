@@ -14,8 +14,6 @@ public sealed class RadarOptions
     public RadarYouTubeOptions YouTube { get; set; } = new();
 
     public RadarAiOptions Ai { get; set; } = new();
-
-    public RadarRedditOptions Reddit { get; set; } = new();
 }
 
 /// <summary><c>Pandora:Radar:YouTube</c>: the one Pandora key for YouTube search (D5).</summary>
@@ -39,12 +37,4 @@ public sealed class RadarAiOptions
 
     /// <summary>The full text is cut to this before it goes to the AI.</summary>
     public int MaxContentChars { get; set; } = 12_000;
-}
-
-/// <summary>A Reddit "script" or "web" app (reddit.com/prefs/apps); empty reads anonymously, which Reddit often blocks.</summary>
-public sealed class RadarRedditOptions
-{
-    public string? ClientId { get; set; }
-
-    public string? ClientSecret { get; set; }
 }

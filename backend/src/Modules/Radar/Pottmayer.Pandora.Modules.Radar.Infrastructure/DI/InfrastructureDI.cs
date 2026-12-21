@@ -18,7 +18,6 @@ public static class InfrastructureDI
         builder.Services.AddHttpClient<IRadarPlugin, YouTubePlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
         builder.Services.AddHttpClient<IRadarPlugin, MediumPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
         builder.Services.AddHttpClient<IRadarPlugin, GitHubReleasesPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
-        builder.Services.AddHttpClient<IRadarPlugin, RedditPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
         builder.Services.AddHttpClient<IRadarPlugin, GoogleNewsPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
         builder.Services.AddHttpClient<IRadarPlugin, HackerNewsPlugin>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);
         builder.Services.AddHttpClient<IYouTubeSubscriptions, YouTubeSubscriptions>(FeedHttp.Configure).ConfigurePrimaryHttpMessageHandler(FeedHttp.Handler);

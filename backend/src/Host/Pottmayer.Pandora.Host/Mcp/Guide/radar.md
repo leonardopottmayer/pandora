@@ -1,8 +1,8 @@
 # Radar: feeds the user follows
 
 A **radar** is a themed feed (Tech, News...). Each radar follows **sources**, and every source belongs to
-one plugin: `youtube`, `medium`, `github-releases`, `reddit`, `hacker-news` or `rss` (any site with a feed).
-A radar can also run **topics**: searches on `google-news`, `hacker-news`, `reddit` or `youtube`.
+one plugin: `youtube`, `medium`, `github-releases`, `hacker-news` or `rss` (any site with a feed).
+A radar can also run **topics**: searches on `google-news`, `hacker-news` or `youtube`.
 
 ## Following
 

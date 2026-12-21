@@ -133,7 +133,6 @@ files it uses:
 | `DATA_PROTECTION_KEY` | Overrides `Tars:Security:DataProtection:Keys:v1`, which encrypts the credentials users connect (Google tokens, API keys, mailbox passwords) and the two-factor secrets. **Required**: compose refuses to start without it, since the default in `appsettings.json` is public. Never change it once set. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | The Google OAuth client ([Google and Gemini setup](google-and-gemini-setup.md)). Empty leaves Google off. The redirect URI is `${APP_BASE_URL}/api/v1/integrations/google/callback`. |
 | `RADAR_YOUTUBE_API_KEY` | YouTube Data API v3 key for Radar topics ([Google and Gemini setup](google-and-gemini-setup.md#14-youtube-radar)). Empty hides YouTube from topics. |
-| `RADAR_REDDIT_CLIENT_ID` / `RADAR_REDDIT_CLIENT_SECRET` | A Reddit script app, only when Reddit answers 403 to the server. Empty uses plain requests. |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` / `TELEGRAM_ASSISTANT_BOT_TOKEN` | The notifications bot (token and @username) and the Assistant bot. One pair of bots per environment. Empty leaves Telegram off. |
 | `ADMIN_EMAIL` | Overrides `Pandora:Admin:BootstrapEmails:0`: the account promoted to the `admin` role at startup and when it is activated. |
 | `REVERSE_PROXY_FORWARD_LIMIT` | Overrides `Pandora:ReverseProxy:ForwardLimit` (default `1`): proxies in front of the backend that append to `X-Forwarded-For`. See [Reverse proxy readiness](#reverse-proxy-readiness). |
