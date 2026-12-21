@@ -17,7 +17,7 @@ namespace Pottmayer.Pandora.Modules.Radar.Infrastructure.Plugins;
 /// Searches (R4, D5) use the Data API's <c>search.list</c> with the Pandora key (<c>Pandora:Radar:YouTube:ApiKey</c>);
 /// a search costs 100 of the ~10,000 daily units, so the process stops at <c>DailySearchLimit</c> searches a day.
 /// </summary>
-internal sealed partial class YouTubePlugin(HttpClient http, IOptions<RadarOptions>? options = null) : FeedPlugin(http)
+internal sealed partial class YouTubePlugin(HttpClient http, IOptions<RadarOptions>? options = null) : FeedPlugin(http), IRadarPlugin // re-implemented: FeedPlugin's mapping would keep the interface's CanSearch and SearchAsync
 {
     private static readonly Lock QuotaLock = new();
     private static (DateOnly Day, int Count) _searches;
@@ -73,7 +73,8 @@ internal sealed partial class YouTubePlugin(HttpClient http, IOptions<RadarOptio
         };
     }
 
-    public bool CanSearch => true;
+    /// <summary>Only with the API key; without it YouTube is left out of topics.</summary>
+    public bool CanSearch => !string.IsNullOrWhiteSpace(_youTube.ApiKey);
 
     /// <summary>The state is the time of the last search: the next one asks only for videos published after it.</summary>
     public async Task<FetchResult> SearchAsync(string query, string? language, string? state, CancellationToken ct = default)

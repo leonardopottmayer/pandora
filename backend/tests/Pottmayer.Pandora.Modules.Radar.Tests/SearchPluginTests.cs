@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Radar.Infrastructure.Plugins;
 using Pottmayer.Pandora.Modules.Radar.Tests.Fakes;
+using Pottmayer.Pandora.Modules.Radar.Domain.Ports.Services;
 using Xunit;
 
 namespace Pottmayer.Pandora.Modules.Radar.Tests;
@@ -27,8 +28,19 @@ public sealed class SearchPluginTests
     [Fact]
     public async Task YouTube_search_needs_the_api_key()
     {
-        var plugin = new YouTubePlugin(new HttpClient(new FakeHttpHandler([])), Options.Create(new RadarOptions()));
+        // Through the interface, as the fetch job sees it: its defaults (false, NotSupported) must not win.
+        IRadarPlugin plugin = new YouTubePlugin(new HttpClient(new FakeHttpHandler([])), Options.Create(new RadarOptions()));
+        Assert.False(plugin.CanSearch);
         await Assert.ThrowsAsync<InvalidOperationException>(() => plugin.SearchAsync(".NET", null, null));
+    }
+
+    [Fact]
+    public void YouTube_can_search_with_the_api_key()
+    {
+        var options = new RadarOptions();
+        options.YouTube.ApiKey = "key";
+        IRadarPlugin plugin = new YouTubePlugin(new HttpClient(new FakeHttpHandler([])), Options.Create(options));
+        Assert.True(plugin.CanSearch);
     }
 
     [Fact]
