@@ -21,7 +21,7 @@ public sealed class RadarTopicTools(ISender sender, IUserContextAccessor<UserDat
 {
     private const string Settings =
         "query: what to search, as typed in a search box. plugins: search plugins from radar_list_plugins with canSearch "
-        + "(youtube, reddit, google-news, hacker-news). language: optional, e.g. pt or en. delivery: now, digest (default) or feed. "
+        + "(youtube, google-news, hacker-news). language: optional, e.g. pt or en. delivery: now, digest (default) or feed. "
         + "intervalMinutes: 60 to 1440 (default 180).";
 
     private Guid UserId => userContextAccessor.Context.User!.Id;

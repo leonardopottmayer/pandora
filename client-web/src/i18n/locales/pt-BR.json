@@ -6489,7 +6489,7 @@
     "settingsOf": "Configurações de {{name}}",
     "settingsSubtitle": "O nome e as palavras que decidem o que aparece.",
     "settingsGeneral": "Geral",
-    "emptySources": "Nenhuma fonte ainda. Siga um canal, um blog, um repositório ou um subreddit.",
+    "emptySources": "Nenhuma fonte ainda. Siga um canal, um blog ou um repositório.",
     "follow": "Seguir",
     "followTitle": "Seguir uma fonte",
     "editSourceTitle": "Editar fonte",
@@ -6534,7 +6534,6 @@
       "youtube": "Canal do YouTube",
       "medium": "Medium",
       "github-releases": "Releases do GitHub",
-      "reddit": "Reddit",
       "google-news": "Google Notícias",
       "hacker-news": "Hacker News"
     },
@@ -6552,8 +6551,6 @@
       "mediumUrl": "Perfil, tag ou publicação",
       "channel": "Link do canal ou @handle",
       "repo": "Repositório (dono/nome)",
-      "subreddit": "Subreddit",
-      "minScore": "Pontuação mínima",
       "minPoints": "Pontos mínimos"
     },
     "form": {
@@ -6561,7 +6558,7 @@
       "nameHint": "Um tema, como Tech ou Notícias.",
       "plugin": "Tipo",
       "pluginAuto": "Adivinhar pelo endereço",
-      "addressHint": "Um link de canal, @handle, dono/repo, r/subreddit ou o endereço de um site.",
+      "addressHint": "Um link de canal, @handle, dono/repo ou o endereço de um site.",
       "find": "Buscar",
       "delivery": "Entrega",
       "deliveryHint": "Na hora: uma notificação por item, assim que passa dos limites. Resumo: no resumo do radar. Só no feed: sem notificação.",

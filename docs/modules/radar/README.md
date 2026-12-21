@@ -3,12 +3,12 @@
 > News and posts from the sources the user follows, in themed feeds, inside the Pandora modular monolith.
 > **Language:** English is the primary documentation. 🇧🇷 [Versão em português](pt-BR/README.md).
 >
-> **Status: R1 to R5 built** (R5 partly; see below). R1: radars, the follow plugins (`rss`, `youtube`, `medium`, `github-releases`,
-> `reddit`), resolve, the fetch job, dedupe, the cheap filter, the feed, sources and settings screens, MCP.
+> **Status: R1 to R5 built** (R5 partly; see below). R1: radars, the follow plugins (`rss`, `youtube`, `medium`, `github-releases`),
+> resolve, the fetch job, dedupe, the cheap filter, the feed, sources and settings screens, MCP.
 > R2: AI relevance in batches, full text and quality (anti-clickbait), summaries, reasons and tags, 👍/👎 as
 > examples, interest profile and thresholds, daily limits. R3: delivery right away and digests through
 > Channels, 👍/👎 buttons on Telegram, digest preview, retention. R4: topics (searches) on `google-news`,
-> `hacker-news`, `reddit` and `youtube`, the Hacker News front page, known news feeds, stories and the daily briefing.
+> `hacker-news` and `youtube`, the Hacker News front page, known news feeds, stories and the daily briefing.
 > R5: the digest's discovery share, the Releases view, save to Notes and the YouTube subscriptions import. Not built:
 > suggested sources (`rdr008`), cards in Study (go through the saved Notes page) and newsletters from Communications
 > (Communications has no read port for other modules yet).
@@ -38,7 +38,7 @@ blocked words) and must-have words mark them.
 - **Permissions:** CRUD on `radar.radars` and `radar.sources` (topics use the sources' permissions), plus `radar.items.read|update`, under the
   `radar` feature flag; `radar.ai` gates the scores, stories and the briefing, `radar.digest` the digests and briefings. Members get `radar.*`.
 - **Config:** `Pandora:Radar` (`RadarOptions`): `RetentionDays` (90), `ContentRetentionDays` (14), the YouTube
-  Data API key (`YouTube:ApiKey`, only for YouTube topics, up to `YouTube:DailySearchLimit` searches a day, 80 by default), the AI limits (`Ai`) and the optional Reddit app. Nothing is required.
+  Data API key (`YouTube:ApiKey`, only for YouTube topics, up to `YouTube:DailySearchLimit` searches a day, 80 by default) and the AI limits (`Ai`). Nothing is required.
 - **MCP:** `radar_list_radars`, `radar_create_radar`, `radar_update_radar`, `radar_delete_radar`,
   `radar_list_plugins`, `radar_list_sources`, `radar_follow` (takes an address and guesses the plugin),
   `radar_update_source`, `radar_unfollow`, `radar_fetch_source`, `radar_list_items`, `radar_set_feedback`,
@@ -61,7 +61,10 @@ state → items) for topics. A new plugin is one class registered with `AddHttpC
 | `github-releases` | `owner/repo` | `releases.atom` | Name `owner/repo`, owner avatar as icon |
 | `hacker-news` | Minimum points (100) | Algolia's `front_page` | Search: Algolia stories by term. A link-less post (Ask HN) points to the discussion |
 | `google-news` | — (search only) | `news.google.com/rss/search` | Edition by language (`pt` → Brazil, else US), last 7 days. Links are Google's redirects, so the same article from another plugin is grouped as a story, not deduped |
-| `reddit` | `r/name` and minimum score | `hot.json` | JSON, not RSS, because only it has the score; stickied posts are skipped. Reddit blocks anonymous reads from many hosts (403): set `Pandora:Radar:Reddit:ClientId` and `ClientSecret` (an app from reddit.com/prefs/apps) to read through `oauth.reddit.com`. Search: `search.json`, newest of the week |
+
+No Reddit plugin: Reddit answers 403 to plain requests from a server (`hot.json` and `.rss` alike), and since its
+Responsible Builder Policy a new API app needs Reddit's approval first (reddit.com/prefs/apps answers "Max clients
+have been reached"). Removed on 2026-12-20 rather than left as a source that always fails.
 
 The follow dialog also offers known news feeds (BBC, CNN, G1, Folha, The Guardian, NYT, The Verge, Ars
 Technica, Tecnoblog...) as presets over `rss`.

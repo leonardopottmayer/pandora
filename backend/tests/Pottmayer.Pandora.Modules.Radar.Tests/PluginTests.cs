@@ -57,27 +57,6 @@ public sealed class PluginTests
     public void GitHub_reads_owner_and_repo(string input, string? expected) =>
         Assert.Equal(expected, GitHubReleasesPlugin.Repo(input));
 
-    [Theory]
-    [InlineData("r/dotnet", "dotnet")]
-    [InlineData("https://www.reddit.com/r/csharp/top/", "csharp")]
-    [InlineData("dotnet", "dotnet")]
-    public void Reddit_reads_the_subreddit(string input, string expected) =>
-        Assert.Equal(expected, RedditPlugin.Subreddit(input));
-
-    [Fact]
-    public void Reddit_skips_pinned_and_low_score_posts_and_keeps_the_score()
-    {
-        var items = RedditPlugin.Parse(Fixture.Read("reddit-hot.json"), minScore: 50);
-
-        Assert.Equal(["t3_link", "t3_self"], items.Select(i => i.ExternalId));
-        var link = items[0];
-        Assert.Equal("https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/", link.Url);
-        Assert.Equal(420, link.Extra.Points);
-        Assert.Equal(88, link.Extra.Comments);
-        Assert.Equal("https://www.reddit.com/r/dotnet/comments/self/how_do_you/", items[1].Url);
-        Assert.Equal("I keep going back and forth.", items[1].Content);
-    }
-
     [Fact]
     public async Task A_page_without_a_feed_link_is_tried_at_the_usual_feed_paths()
     {

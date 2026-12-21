@@ -6489,7 +6489,7 @@
     "settingsOf": "{{name}} settings",
     "settingsSubtitle": "The name and the words that decide what shows up.",
     "settingsGeneral": "General",
-    "emptySources": "No sources yet. Follow a channel, a blog, a repository or a subreddit.",
+    "emptySources": "No sources yet. Follow a channel, a blog, or a repository.",
     "follow": "Follow",
     "followTitle": "Follow a source",
     "editSourceTitle": "Edit source",
@@ -6534,7 +6534,6 @@
       "youtube": "YouTube channel",
       "medium": "Medium",
       "github-releases": "GitHub releases",
-      "reddit": "Reddit",
       "google-news": "Google News",
       "hacker-news": "Hacker News"
     },
@@ -6552,8 +6551,6 @@
       "mediumUrl": "Profile, tag or publication",
       "channel": "Channel link or @handle",
       "repo": "Repository (owner/name)",
-      "subreddit": "Subreddit",
-      "minScore": "Minimum score",
       "minPoints": "Minimum points"
     },
     "form": {
@@ -6561,7 +6558,7 @@
       "nameHint": "A theme, like Tech or News.",
       "plugin": "Type",
       "pluginAuto": "Guess from the address",
-      "addressHint": "A channel link, @handle, owner/repo, r/subreddit or a site address.",
+      "addressHint": "A channel link, @handle, owner/repo or a site address.",
       "find": "Find",
       "delivery": "Delivery",
       "deliveryHint": "Right away: a notification per item, once it passes the thresholds. Digest: in the radar's digest. Feed only: no notification.",
