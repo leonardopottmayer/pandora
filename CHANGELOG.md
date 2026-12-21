@@ -1,3 +1,9 @@
+## [1.26.1](https://github.com/leonardopottmayer/pandora/compare/v1.26.0...v1.26.1) (2026-12-21)
+
+### Bug Fixes
+
+* **radar:** let YouTube search through the plugin interface ([#184](https://github.com/leonardopottmayer/pandora/issues/184)) ([a8a407d](https://github.com/leonardopottmayer/pandora/commit/a8a407dc155abb1a931fb2743d0354768256651b))
+
 ## [1.26.0](https://github.com/leonardopottmayer/pandora/compare/v1.25.0...v1.26.0) (2026-12-21)
 
 ### Features
