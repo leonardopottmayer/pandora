@@ -1,0 +1,2 @@
+📰 {{radar}}: o resumo do dia
+{{briefing}}

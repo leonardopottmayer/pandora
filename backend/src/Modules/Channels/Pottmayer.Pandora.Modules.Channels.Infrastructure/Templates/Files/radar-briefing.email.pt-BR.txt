@@ -1,0 +1,7 @@
+Radar {{radar}}: o resumo do dia
+O que aconteceu no seu radar {{radar}}:
+
+{{briefing}}
+
+Fontes:
+{{links}}

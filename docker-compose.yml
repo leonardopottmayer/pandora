@@ -30,6 +30,7 @@ services:
       Tars__Data__Connections__projects__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Tars__Data__Connections__whiteboards__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Tars__Data__Connections__career__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Tars__Data__Connections__radar__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Tars__Data__Connections__study__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Tars__Data__Connections__assistant__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Tars__Data__Connections__files__ConnectionString: "Host=${DB_HOST};Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
@@ -55,6 +56,8 @@ services:
       Pandora__Integrations__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Pandora__Integrations__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
       Pandora__Integrations__Google__RedirectUri: "${APP_BASE_URL:-http://localhost:${HTTP_PORT:-80}}/api/v1/integrations/google/callback"
+      # Radar: YouTube Data API key for YouTube topics. Empty leaves them off.
+      Pandora__Radar__YouTube__ApiKey: ${RADAR_YOUTUBE_API_KEY:-}
       # SMTP target. Staging -> mailhog (capture); prod -> a real provider.
       Tars__Communication__Email__Smtp__Host: ${SMTP_HOST:-mailhog}
       Tars__Communication__Email__Smtp__Port: ${SMTP_PORT:-1025}

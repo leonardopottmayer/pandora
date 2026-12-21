@@ -1,0 +1,35 @@
+{
+  "kind": "youtube#searchListResponse",
+  "items": [
+    {
+      "kind": "youtube#searchResult",
+      "id": { "kind": "youtube#video", "videoId": "vid0000001a" },
+      "snippet": {
+        "publishedAt": "2026-12-19T14:00:05Z",
+        "channelId": "UCabcdefghijklmnopqrstuv",
+        "title": "Lan&ccedil;amento do .NET 11 &amp; C# 15",
+        "description": "O que mudou no .NET 11.",
+        "thumbnails": { "medium": { "url": "https://i.ytimg.com/vi/vid0000001a/mqdefault.jpg" } },
+        "channelTitle": "Canal Dev",
+        "liveBroadcastContent": "none"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "id": { "kind": "youtube#video", "videoId": "vid0000002b" },
+      "snippet": {
+        "publishedAt": "2026-12-19T20:00:00Z",
+        "title": "Live: .NET Conf recap",
+        "description": "",
+        "thumbnails": {},
+        "channelTitle": "dotnet",
+        "liveBroadcastContent": "upcoming"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "id": { "kind": "youtube#channel", "channelId": "UCzzzzzzzzzzzzzzzzzzzzzz" },
+      "snippet": { "title": "A channel, not a video" }
+    }
+  ]
+}

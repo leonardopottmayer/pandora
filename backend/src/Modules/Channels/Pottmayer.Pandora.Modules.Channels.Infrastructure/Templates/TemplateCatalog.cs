@@ -39,6 +39,9 @@ internal static class TemplateCatalog
             ["career.import.drafting"] = [Channel.App],
             ["career.import.done"] = [Channel.Email, Channel.Telegram, Channel.App],
             ["career.import.failed"] = [Channel.Email, Channel.Telegram, Channel.App],
+            ["radar-now"] = [Channel.Email, Channel.Telegram, Channel.App],
+            ["radar-digest"] = [Channel.Email, Channel.Telegram, Channel.App],
+            ["radar-briefing"] = [Channel.Email, Channel.Telegram, Channel.App],
         };
 
     /// <summary>Every variant that has to be present, for the startup check to walk.</summary>

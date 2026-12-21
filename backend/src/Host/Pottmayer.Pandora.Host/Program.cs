@@ -60,6 +60,10 @@ using Pottmayer.Pandora.Modules.Files.Application.DI;
 using Pottmayer.Pandora.Modules.Files.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Files.Persistence.DI;
 using Pottmayer.Pandora.Modules.Files.Presentation.DI;
+using Pottmayer.Pandora.Modules.Radar.Application.DI;
+using Pottmayer.Pandora.Modules.Radar.Infrastructure.DI;
+using Pottmayer.Pandora.Modules.Radar.Persistence.DI;
+using Pottmayer.Pandora.Modules.Radar.Presentation.DI;
 using Pottmayer.Pandora.Modules.Admin.Application.DI;
 using Pottmayer.Pandora.Modules.Admin.Infrastructure.DI;
 using Pottmayer.Pandora.Modules.Admin.Persistence.DI;
@@ -142,6 +146,10 @@ builder.Services.AddCareerPersistence();
 builder.AddCareerInfrastructure();
 builder.Services.AddCareerApplication();
 
+builder.Services.AddRadarPersistence();
+builder.AddRadarInfrastructure();
+builder.Services.AddRadarApplication();
+
 builder.Services.AddProjectsPersistence();
 builder.Services.AddProjectsApplication();
 
@@ -193,6 +201,7 @@ builder.Services.AddControllers()
                 .AddGoalsPresentationPart()
                 .AddStudyPresentationPart()
                 .AddCareerPresentationPart()
+                .AddRadarPresentationPart()
                 .AddProjectsPresentationPart()
                 .AddWhiteboardsPresentationPart();
 

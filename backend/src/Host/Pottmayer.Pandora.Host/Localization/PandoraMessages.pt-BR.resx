@@ -610,4 +610,37 @@
   <data name="Career.InvalidRefine" xml:space="preserve">
     <value>Diga o que mudar (até 2.000 caracteres) num currículo no formato de documento.</value>
   </data>
+  <data name="Radar.NotFound" xml:space="preserve">
+    <value>O radar não foi encontrado.</value>
+  </data>
+  <data name="Radar.InvalidRadar" xml:space="preserve">
+    <value>As configurações do radar não são válidas: confira o nome, as palavras e os limites.</value>
+  </data>
+  <data name="Radar.SourceNotFound" xml:space="preserve">
+    <value>A fonte não foi encontrada.</value>
+  </data>
+  <data name="Radar.InvalidSource" xml:space="preserve">
+    <value>As configurações da fonte não são válidas: confira a entrega, o intervalo e os filtros.</value>
+  </data>
+  <data name="Radar.TopicNotFound" xml:space="preserve">
+    <value>O tópico não foi encontrado.</value>
+  </data>
+  <data name="Radar.InvalidTopic" xml:space="preserve">
+    <value>O tópico não é válido: confira a busca, os plugins, a entrega e o intervalo (60 minutos no mínimo).</value>
+  </data>
+  <data name="Radar.PluginNotFound" xml:space="preserve">
+    <value>Não existe tipo de fonte com esse nome.</value>
+  </data>
+  <data name="Radar.CannotResolve" xml:space="preserve">
+    <value>Não foi possível achar um feed nesse endereço.</value>
+  </data>
+  <data name="Radar.AlreadyFollowed" xml:space="preserve">
+    <value>Este radar já segue essa fonte.</value>
+  </data>
+  <data name="Radar.ItemNotFound" xml:space="preserve">
+    <value>O item não foi encontrado.</value>
+  </data>
+  <data name="Radar.InvalidFeedback" xml:space="preserve">
+    <value>O feedback deve ser up, down ou none.</value>
+  </data>
 </root>

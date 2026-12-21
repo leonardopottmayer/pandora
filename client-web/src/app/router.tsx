@@ -50,6 +50,10 @@ export const router = createBrowserRouter([
       { path: 'channels/notifications', lazy: page(() => import('@/modules/channels/pages/NotificationsPage'), 'NotificationsPage') },
 
       // Goals
+      { path: 'radar', lazy: page(() => import('@/modules/radar/pages/RadarFeedPage'), 'RadarFeedPage') },
+      { path: 'radar/:radarId', lazy: page(() => import('@/modules/radar/pages/RadarFeedPage'), 'RadarFeedPage') },
+      { path: 'radar/:radarId/sources', lazy: page(() => import('@/modules/radar/pages/RadarSourcesPage'), 'RadarSourcesPage') },
+      { path: 'radar/:radarId/settings', lazy: page(() => import('@/modules/radar/pages/RadarSettingsPage'), 'RadarSettingsPage') },
       { path: 'goals', lazy: page(() => import('@/modules/goals/pages/GoalsTodayPage'), 'GoalsTodayPage') },
       { path: 'goals/all', lazy: page(() => import('@/modules/goals/pages/GoalsAllPage'), 'GoalsAllPage') },
       { path: 'goals/:id', lazy: page(() => import('@/modules/goals/pages/GoalDetailPage'), 'GoalDetailPage') },

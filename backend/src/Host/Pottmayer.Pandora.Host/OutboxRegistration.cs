@@ -10,6 +10,7 @@ using Pottmayer.Pandora.Modules.Identity.Abstractions;
 using Pottmayer.Pandora.Modules.Identity.Contracts.IntegrationEvents;
 using Pottmayer.Pandora.Modules.Integrations.Abstractions;
 using Pottmayer.Pandora.Modules.Integrations.Contracts;
+using Pottmayer.Pandora.Modules.Radar.Abstractions;
 using Pottmayer.Pandora.Modules.Study.Abstractions;
 using Pottmayer.Tars.Messaging.Broker.DI;
 using Pottmayer.Tars.Messaging.EntityFrameworkCore.DI;
@@ -65,6 +66,7 @@ internal static class OutboxRegistration
         services.AddTarsOutboxRelay(CommunicationsModule.DatabaseKey);
         services.AddTarsOutboxRelay(GoalsModule.DatabaseKey);
         services.AddTarsOutboxRelay(StudyModule.DatabaseKey);
+        services.AddTarsOutboxRelay(RadarModule.DatabaseKey);
 
         return builder;
     }

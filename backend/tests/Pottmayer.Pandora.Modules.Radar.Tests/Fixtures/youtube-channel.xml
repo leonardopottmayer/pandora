@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv"/>
+ <id>yt:channel:abcdefghijklmnopqrstuv</id>
+ <yt:channelId>abcdefghijklmnopqrstuv</yt:channelId>
+ <title>Canal de Teste</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv"/>
+ <author><name>Canal de Teste</name><uri>https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv</uri></author>
+ <published>2019-03-01T12:00:00+00:00</published>
+ <entry>
+  <id>yt:video:video000001</id>
+  <yt:videoId>video000001</yt:videoId>
+  <yt:channelId>UCabcdefghijklmnopqrstuv</yt:channelId>
+  <title>O que mudou no .NET 10</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=video000001"/>
+  <author><name>Canal de Teste</name><uri>https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv</uri></author>
+  <published>2026-12-19T20:00:00+00:00</published>
+  <updated>2026-12-19T21:00:00+00:00</updated>
+  <media:group>
+   <media:title>O que mudou no .NET 10</media:title>
+   <media:content url="https://www.youtube.com/v/video000001?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/video000001/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Neste vídeo eu mostro as novidades &amp; o que quebra.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:short000002</id>
+  <yt:videoId>short000002</yt:videoId>
+  <title>Dica rápida #shorts</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=short000002"/>
+  <author><name>Canal de Teste</name></author>
+  <published>2026-12-19T18:00:00+00:00</published>
+  <media:group>
+   <media:thumbnail url="https://i1.ytimg.com/vi/short000002/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Uma dica.</media:description>
+  </media:group>
+ </entry>
+</feed>

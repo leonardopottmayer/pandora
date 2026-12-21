@@ -42,6 +42,7 @@ import {
   UnorderedListOutlined,
   ProjectOutlined,
   BlockOutlined,
+  RadarChartOutlined,
   ReadOutlined,
   SolutionOutlined,
   EditOutlined,
@@ -127,6 +128,15 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'goals-today', labelKey: 'nav.goalsToday', path: '/goals', icon: <AimOutlined />, permission: 'goals.goals.read' },
       { key: 'goals-all', labelKey: 'nav.goalsAll', path: '/goals/all', icon: <UnorderedListOutlined />, permission: 'goals.goals.read' },
+    ],
+  },
+  {
+    key: 'radar',
+    feature: 'radar',
+    labelKey: 'nav.radar',
+    icon: <RadarChartOutlined />,
+    screens: [
+      { key: 'radar-feed', labelKey: 'nav.radarFeed', path: '/radar', icon: <RadarChartOutlined />, permission: 'radar.items.read' },
     ],
   },
   {
