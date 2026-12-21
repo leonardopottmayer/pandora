@@ -1,3 +1,17 @@
+## [1.25.0](https://github.com/leonardopottmayer/pandora/compare/v1.24.0...v1.25.0) (2026-12-21)
+
+### Features
+
+* **radar:** R1 radars, follow plugins and the feed ([78aadc4](https://github.com/leonardopottmayer/pandora/commit/78aadc463adc2cd1c7fc8ceaeddc7004e095b2f5))
+* **radar:** R2 AI relevance, full text and quality ([7c32a3c](https://github.com/leonardopottmayer/pandora/commit/7c32a3c0bcb99e3e676934d9a5fbfce3c9b5281c))
+* **radar:** R3 delivery and R4 topics and news ([ba94f62](https://github.com/leonardopottmayer/pandora/commit/ba94f62d8e1afa5f9dfeca8da757c5b700ba30b6))
+* **radar:** R5 discovery, releases, save to Notes and YouTube import ([c1b028b](https://github.com/leonardopottmayer/pandora/commit/c1b028b3b73b9599a33cd3b9fd6be6531964d30f))
+
+### Bug Fixes
+
+* **radar:** fixes from the browser test and the YouTube setup ([756be49](https://github.com/leonardopottmayer/pandora/commit/756be49d7ee7c26a3e060cd873bae6fd2233dd4a))
+* **radar:** read feeds that arrive gzipped without being asked ([#176](https://github.com/leonardopottmayer/pandora/issues/176)) ([c03dca2](https://github.com/leonardopottmayer/pandora/commit/c03dca23c82a5a6c1c09b34b33d87ee25f286d35))
+
 ## [1.24.0](https://github.com/leonardopottmayer/pandora/compare/v1.23.0...v1.24.0) (2026-12-19)
 
 ### Features
