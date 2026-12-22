@@ -291,47 +291,37 @@ export function NotesSidebar({
 
   function renderTitle(node: PageSummaryDto): DataNode['title'] {
     return (
-      <Flex align="center" gap={6} className="group" style={{ width: '100%' }}>
+      <Flex align="center" gap={6}>
         <span style={{ flexShrink: 0 }}>
           <NotesIcon icon={node.icon} fallback={<FileTextOutlined />} />
         </span>
-        <span
-          style={{
-            flex: 1,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            opacity: node.isArchived ? 0.5 : 1,
-          }}
-        >
+        <span className="notes-tree-name" title={node.title || t('notes.untitled')} style={{ opacity: node.isArchived ? 0.5 : 1 }}>
           {node.title || t('notes.untitled')}
         </span>
         {node.isFavorite && <StarFilled style={{ color: '#fadb14', flexShrink: 0 }} />}
         {/* Shown on hover; a touch screen has no hover, so there they stay visible. */}
-        <Button
-          type="text"
-          size="small"
-          icon={<PlusOutlined />}
-          title={t('notes.newChild')}
-          aria-label={t('notes.newChildOf', { title: node.title || t('notes.untitled') })}
-          onClick={(e) => {
-            e.stopPropagation()
-            void handleCreate(node.id)
-          }}
-          className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-          style={{ flexShrink: 0 }}
-        />
-        <Dropdown menu={{ items: nodeMenu(node) }} trigger={['click']}>
+        <span className="notes-tree-actions">
           <Button
             type="text"
             size="small"
-            icon={<EllipsisOutlined />}
-            aria-label={t('notes.pageActions', { title: node.title || t('notes.untitled') })}
-            onClick={(e) => e.stopPropagation()}
-            className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-            style={{ flexShrink: 0 }}
+            icon={<PlusOutlined />}
+            title={t('notes.newChild')}
+            aria-label={t('notes.newChildOf', { title: node.title || t('notes.untitled') })}
+            onClick={(e) => {
+              e.stopPropagation()
+              void handleCreate(node.id)
+            }}
           />
-        </Dropdown>
+          <Dropdown menu={{ items: nodeMenu(node) }} trigger={['click']}>
+            <Button
+              type="text"
+              size="small"
+              icon={<EllipsisOutlined />}
+              aria-label={t('notes.pageActions', { title: node.title || t('notes.untitled') })}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Dropdown>
+        </span>
       </Flex>
     )
   }
@@ -339,35 +329,33 @@ export function NotesSidebar({
   function renderFolderTitle(node: SpaceNode & { kind: 'folder' }): DataNode['title'] {
     const name = node.folder.name
     return (
-      <Flex align="center" gap={6} className="group" style={{ width: '100%' }}>
+      <Flex align="center" gap={6}>
         <span style={{ flexShrink: 0 }}><NotesIcon icon={node.folder.icon} fallback={<FolderOutlined />} /></span>
-        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+        <span className="notes-tree-name" title={name}>{name}</span>
         {node.children.length > 0 && (
-          <Typography.Text type="secondary" className="text-xs tabular-nums group-hover:hidden">{node.children.length}</Typography.Text>
+          <Typography.Text type="secondary" className="text-xs tabular-nums notes-tree-count">{node.children.length}</Typography.Text>
         )}
-        <Dropdown menu={{ items: createMenu(node.id) }} trigger={['click']}>
-          <Button
-            type="text"
-            size="small"
-            icon={<PlusOutlined />}
-            title={t('notes.folders.create')}
-            aria-label={t('notes.folders.createIn', { name })}
-            onClick={(e) => e.stopPropagation()}
-            className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-            style={{ flexShrink: 0 }}
-          />
-        </Dropdown>
-        <Dropdown menu={{ items: folderMenu(node) }} trigger={['click']}>
-          <Button
-            type="text"
-            size="small"
-            icon={<EllipsisOutlined />}
-            aria-label={t('notes.folders.actions', { name })}
-            onClick={(e) => e.stopPropagation()}
-            className="opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-            style={{ flexShrink: 0 }}
-          />
-        </Dropdown>
+        <span className="notes-tree-actions">
+          <Dropdown menu={{ items: createMenu(node.id) }} trigger={['click']}>
+            <Button
+              type="text"
+              size="small"
+              icon={<PlusOutlined />}
+              title={t('notes.folders.create')}
+              aria-label={t('notes.folders.createIn', { name })}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Dropdown>
+          <Dropdown menu={{ items: folderMenu(node) }} trigger={['click']}>
+            <Button
+              type="text"
+              size="small"
+              icon={<EllipsisOutlined />}
+              aria-label={t('notes.folders.actions', { name })}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Dropdown>
+        </span>
       </Flex>
     )
   }
@@ -505,11 +493,13 @@ export function NotesSidebar({
         <TagFilter value={tagIds} onChange={onTagIdsChange} />
       </div>
 
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div className="notes-tree" style={{ flex: 1, overflowX: 'hidden', overflowY: 'auto' }}>
         <Tree
           blockNode
           // A filtered/all-spaces view is not one complete hierarchy to reorder.
           draggable={!!spaceId && !isFiltered && !moveTree.isPending && {
+            // The whole row drags; a handle would only take room from the name.
+            icon: false,
             nodeDraggable: (node) => findNode(sections.pages, String(node.key))?.kind === 'folder' ? canMoveFolders : canMovePages,
           }}
           allowDrop={({ dragNode, dropNode, dropPosition }) => {
