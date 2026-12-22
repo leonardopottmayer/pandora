@@ -30,6 +30,11 @@ From top to bottom (`components/NotesSidebar.tsx`):
 3. **The tree:** folders and pages together. A folder's `+` creates a page or a folder in it.
 4. **Templates**, in their own section.
 
+The tree never scrolls sideways: a long name ends in "…" (the full one shows on hover), and the row's
+`+` and `…` buttons take room only while the pointer or the keyboard is on the row. On a desktop the
+panel's edge drags from 220 to 480px (`components/ResizableSidebar.tsx`, shared with the graph);
+arrow keys work on it too, a double click goes back to 272px, and the width is remembered per device.
+
 **Drag and drop** goes through one atomic request, `POST /notes/tree/move`: dropping on a folder puts
 the item inside it, on a page makes a sub-page, and gaps reorder siblings. The backend checks owner,
 space, destination and cycles for the whole batch before moving anything, so a failed drop moves

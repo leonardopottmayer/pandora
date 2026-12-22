@@ -4528,6 +4528,7 @@
     "openSidebar": "Abrir as páginas",
     "showSidebar": "Mostrar a barra lateral (Ctrl+\\)",
     "hideSidebar": "Esconder a barra lateral (Ctrl+\\)",
+    "resizeSidebar": "Ajustar a largura da barra lateral",
     "edit": "Editar",
     "doneEditing": "Concluir",
     "pagePicker": {
