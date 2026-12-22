@@ -1,3 +1,9 @@
+## [1.27.0](https://github.com/leonardopottmayer/pandora/compare/v1.26.2...v1.27.0) (2026-12-22)
+
+### Features
+
+* **notes-web:** page tree that fits its panel, with a resizable sidebar ([#190](https://github.com/leonardopottmayer/pandora/issues/190)) ([a5d0ebc](https://github.com/leonardopottmayer/pandora/commit/a5d0ebc05443da4f7c6844f487eabefb64ef9ad9))
+
 ## [1.26.2](https://github.com/leonardopottmayer/pandora/compare/v1.26.1...v1.26.2) (2026-12-22)
 
 ### Bug Fixes
