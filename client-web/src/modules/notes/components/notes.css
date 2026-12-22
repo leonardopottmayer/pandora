@@ -320,6 +320,8 @@
 .notes-preview .notes-figure img { display: block; max-width: 100%; height: auto; }
 /* A library image has been swapped for its object URL by the time it shows; those open full screen. */
 .notes-preview img[src^="blob:"] { cursor: zoom-in; }
+/* An image from the web is often a diagram drawn black on transparent: a white card keeps it readable in dark mode. */
+.notes-preview .notes-figure img[src^="http"] { background: #fff; padding: 6px; }
 /* Still loading, or an id the library does not have: a grey box where it goes, not nothing. */
 .notes-preview img[data-media-src] {
   display: inline-block;
