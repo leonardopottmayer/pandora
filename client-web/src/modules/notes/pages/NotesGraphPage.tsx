@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, Empty, Flex, Grid, Select, Spin, Switch, Typography } from 'antd'
 import { useAuth } from '@/modules/identity/context/auth-context'
 import { NotesSidebar } from '../components/NotesSidebar'
+import { ResizableSidebar } from '../components/ResizableSidebar'
 import { GraphView } from '../components/GraphView'
 import { SearchPalette } from '../components/SearchPalette'
 import { useGraph } from '../hooks/usePages'
@@ -16,8 +17,7 @@ import { TagFilter } from '../components/TagFilter'
 import { nodeLabel } from '../lib/graphData'
 import { familyForNode } from '../lib/graphGroups'
 import { graphVisibility } from '../lib/graphVisibility'
-
-const SIDEBAR_WIDTH = 280
+import '../components/notes.css'
 
 /** The whole wiki graph, with in-place inspection before opening a page. */
 export function NotesGraphPage() {
@@ -101,10 +101,7 @@ export function NotesGraphPage() {
       )}
 
       {screens.lg && (
-        <Card
-          styles={{ body: { padding: 12, height: '100%', overflow: 'hidden' } }}
-          style={{ width: SIDEBAR_WIDTH, flexShrink: 0, height: '100%' }}
-        >
+        <ResizableSidebar>
           <NotesSidebar
             spaceId={spaceId}
             onSpaceChange={changeSpace}
@@ -119,7 +116,7 @@ export function NotesGraphPage() {
             onTagIdsChange={changeTags}
             onSearch={() => setSearchOpen(true)}
           />
-        </Card>
+        </ResizableSidebar>
       )}
 
       <Card

@@ -763,3 +763,30 @@ button.notes-comment-quote:not(:disabled):hover { opacity: 1; }
 .notes-shortcut-row:hover .notes-shortcut-extra,
 .notes-shortcut-row:focus-within .notes-shortcut-extra { opacity: 1; }
 @media (hover: none) { .notes-shortcut-row .notes-shortcut-extra { opacity: 1; } }
+
+/* The page tree fits its panel: long names end in "…", levels indent little, and the row buttons
+   take room only when they show. */
+.notes-tree .ant-tree-node-content-wrapper { min-width: 0; padding-inline: 4px; }
+.notes-tree .ant-tree-title { display: block; min-width: 0; }
+.notes-tree .ant-tree-switcher { width: 20px; margin-inline-end: 0; }
+.notes-tree .ant-tree-switcher::before { width: 20px; }
+.notes-tree .ant-tree-indent-unit { position: relative; width: 12px; height: 100%; }
+.notes-tree .ant-tree-indent-unit::before {
+  content: ''; position: absolute; top: 0; bottom: -4px; inset-inline-start: 10px;
+  border-inline-start: 1px solid var(--ant-color-border-secondary);
+}
+.notes-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Folded to no width rather than hidden, so the keyboard still reaches the buttons. */
+.notes-tree-actions { display: flex; flex-shrink: 0; width: 0; overflow: hidden; opacity: 0; }
+.notes-tree .ant-tree-treenode:hover .notes-tree-actions,
+.notes-tree-actions:has(:focus-visible),
+.notes-tree-actions:has(.ant-dropdown-open) { width: auto; opacity: 1; }
+.notes-tree .ant-tree-treenode:hover .notes-tree-count { display: none; }
+@media (hover: none) { .notes-tree-actions { width: auto; opacity: 1; } }
+
+.notes-sidebar-edge { position: relative; flex: none; width: 16px; margin-inline: -16px; cursor: col-resize; touch-action: none; outline: none; }
+.notes-sidebar-edge::after {
+  content: ''; position: absolute; inset-block: 12px; inset-inline-start: 7px; width: 2px; border-radius: 2px;
+  background: var(--ant-color-primary); opacity: 0; transition: opacity 0.15s;
+}
+.notes-sidebar-edge:hover::after, .notes-sidebar-edge:active::after, .notes-sidebar-edge:focus-visible::after { opacity: 1; }

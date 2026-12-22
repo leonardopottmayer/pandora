@@ -4528,6 +4528,7 @@
     "openSidebar": "Open pages",
     "showSidebar": "Show the sidebar (Ctrl+\\)",
     "hideSidebar": "Hide the sidebar (Ctrl+\\)",
+    "resizeSidebar": "Resize the sidebar",
     "edit": "Edit",
     "doneEditing": "Done",
     "pagePicker": {

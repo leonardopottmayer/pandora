@@ -32,6 +32,7 @@ import * as pagesService from '../services/pages.service'
 import type { PageAppearance } from '../models'
 import { LocalGraphPanel } from '../components/LocalGraphPanel'
 import { NotesSidebar } from '../components/NotesSidebar'
+import { ResizableSidebar } from '../components/ResizableSidebar'
 import { FolderView } from '../components/FolderView'
 import { PageBreadcrumb } from '../components/PageBreadcrumb'
 import { PageFooter } from '../components/PageFooter'
@@ -53,7 +54,6 @@ import { getPage } from '../services/pages.service'
 import { buildSpaceTree, findNode, pathTo, type SpaceNode } from '../lib/spaceTree'
 import '../components/notes.css'
 
-const SIDEBAR_WIDTH = 272
 const SIDEBAR_KEY = 'pandora.notes_sidebar_closed'
 
 // Remembered per device: whether the tree is in the way is a habit.
@@ -731,12 +731,7 @@ export function NotesPage() {
         </Drawer>
       ) : (
         !sidebarClosed && (
-          <aside
-            className="h-full shrink-0 overflow-hidden rounded-xl p-3"
-            style={{ width: SIDEBAR_WIDTH, border, background: token.colorBgContainer }}
-          >
-            {sidebar}
-          </aside>
+          <ResizableSidebar>{sidebar}</ResizableSidebar>
         )
       )}
 

@@ -30,6 +30,11 @@ De cima para baixo (`components/NotesSidebar.tsx`):
 3. **A árvore:** pastas e páginas juntas. O `+` de uma pasta cria uma página ou uma pasta nela.
 4. **Modelos**, numa seção própria.
 
+A árvore nunca rola para o lado: um nome longo termina em "…" (o completo aparece ao passar o mouse),
+e os botões `+` e `…` da linha só ocupam espaço enquanto o mouse ou o teclado está nela. No desktop, a
+borda do painel arrasta de 220 a 480px (`components/ResizableSidebar.tsx`, também no grafo); as setas
+do teclado funcionam nela, o clique duplo volta para 272px, e a largura fica lembrada por aparelho.
+
 **Arrastar e soltar** passa por uma requisição atômica, `POST /notes/tree/move`: soltar numa pasta
 coloca o item dentro dela, numa página cria uma subpágina, e os vãos reordenam os irmãos. O backend
 confere dono, espaço, destino e ciclos do lote inteiro antes de mover qualquer coisa, então um arrasto
