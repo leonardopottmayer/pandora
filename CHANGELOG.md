@@ -1,3 +1,9 @@
+## [1.26.2](https://github.com/leonardopottmayer/pandora/compare/v1.26.1...v1.26.2) (2026-12-22)
+
+### Bug Fixes
+
+* **notes:** white card behind web images for dark mode ([#187](https://github.com/leonardopottmayer/pandora/issues/187)) ([5899608](https://github.com/leonardopottmayer/pandora/commit/5899608287445c8e3cfc70c37ac6dad6574dbe88))
+
 ## [1.26.1](https://github.com/leonardopottmayer/pandora/compare/v1.26.0...v1.26.1) (2026-12-21)
 
 ### Bug Fixes
