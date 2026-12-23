@@ -1,3 +1,9 @@
+## [1.27.1](https://github.com/leonardopottmayer/pandora/compare/v1.27.0...v1.27.1) (2026-12-23)
+
+### Bug Fixes
+
+* **notes-web:** no leftover Mermaid error drawing on the page ([#193](https://github.com/leonardopottmayer/pandora/issues/193)) ([56eaf74](https://github.com/leonardopottmayer/pandora/commit/56eaf745361c6f1e3ed2de4ea2a6de99c5e45155))
+
 ## [1.27.0](https://github.com/leonardopottmayer/pandora/compare/v1.26.2...v1.27.0) (2026-12-22)
 
 ### Features
