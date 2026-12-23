@@ -56,7 +56,8 @@ export function MermaidBlock({ props, editable, selected, update }: { props: Pro
         // Strict: no scripts, no clicks to run code; labels as SVG text, so nothing needs HTML inside.
         // htmlLabels at the top: Mermaid 11+ ignores flowchart.htmlLabels and writes labels in foreignObject,
         // which the sanitizer below drops, leaving flowchart, ER and state nodes empty.
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', htmlLabels: false })
+        // suppressErrorRendering: without it a syntax error leaves Mermaid's own drawing behind in the body.
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', htmlLabels: false, suppressErrorRendering: true })
         const { svg } = await mermaid.render(`mermaid-${id}-${Date.now()}`, code)
         if (current) setDrawn({ svg: DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } }), error: null })
       } catch (error) {
