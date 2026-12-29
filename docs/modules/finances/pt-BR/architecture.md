@@ -38,6 +38,7 @@ DTOs.
 | **InstallmentPlan** | Parcelamento. `count ≥ 2`; parcelas somam o total quando `origin = manual`; divisão de centavos determinística. |
 | **UserCategory** | Categoria do usuário: hierarquia de 2 níveis (filho não tem filho); natureza do filho = do pai. |
 | **Tag** / **TagLink** | Tag (nome único por usuário) + vínculo polimórfico a qualquer entidade. |
+| **Collection** / **CollectionTransaction** | Coleção (nome único por usuário) + seus vínculos com lançamentos. |
 | **RecurringTransaction** | Template + regra. Campos estruturais imutáveis após criação; cursor `next_occurrence_on` só avança; pausada não gera. |
 | **PendingTransaction** | Staging. `original_payload` imutável; `pending → approved/rejected` terminal. |
 | **ImportFile** / **ImportRow** | Pipeline do arquivo (máquina de status, contadores) + linhas parseadas (bruto preservado). |
@@ -59,6 +60,7 @@ DTOs.
   `ITransactionRepository`, `IRecurringTransactionRepository`, `IPendingTransactionRepository`,
   `IImportFileRepository`, `IImportRowRepository`, `IImportLayoutRepository`,
   `IUserCategoryRepository`, `ISystemCategoryReader`, `ITagRepository`, `ITagLinkRepository`,
+  `ICollectionRepository`, `ICollectionTransactionRepository`,
   `IInstallmentPlanRepository`, `IAuditEventRepository`.
 - **Serviços:** `IStatementResolver` (compra + cartão → fatura-alvo), `IImportParser`
   (estratégias OFX/CSV), `IDuplicateDetector` (certain / suspected / matched), `ILayoutDetector`
@@ -66,7 +68,7 @@ DTOs.
 
 Serviços da camada de aplicação (`Application/Services`): `StatementAmountSync` (helper único de
 recomputação de total/pago da fatura), `StatementResolver`, `StatementMaintenance`,
-`InstallmentPlanAssembler`, `TagTargets`.
+`InstallmentPlanAssembler`, `TagTargets`, `CollectionTotals`, `CollectionLinks`.
 
 ## 3. Decisões de design
 

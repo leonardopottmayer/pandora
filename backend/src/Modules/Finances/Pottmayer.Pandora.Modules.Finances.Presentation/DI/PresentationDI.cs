@@ -17,7 +17,7 @@ public static class PresentationDI
     public static IMcpServerBuilder AddFinancesMcpTools(this IMcpServerBuilder builder) =>
         builder.WithTools<AccountTools>(TarsMcpJson.SerializerOptions).WithTools<CardTools>(TarsMcpJson.SerializerOptions).WithTools<StatementTools>(TarsMcpJson.SerializerOptions)
             .WithTools<TransactionTools>(TarsMcpJson.SerializerOptions).WithTools<PendingTransactionTools>(TarsMcpJson.SerializerOptions).WithTools<RecurrenceTools>(TarsMcpJson.SerializerOptions)
-            .WithTools<CategoryTools>(TarsMcpJson.SerializerOptions).WithTools<TagTools>(TarsMcpJson.SerializerOptions).WithTools<AnalyticsTools>(TarsMcpJson.SerializerOptions)
+            .WithTools<CategoryTools>(TarsMcpJson.SerializerOptions).WithTools<TagTools>(TarsMcpJson.SerializerOptions).WithTools<CollectionTools>(TarsMcpJson.SerializerOptions).WithTools<AnalyticsTools>(TarsMcpJson.SerializerOptions)
             .WithTools<InvestmentTools>(TarsMcpJson.SerializerOptions).WithTools<AttachmentTools>(TarsMcpJson.SerializerOptions).WithTools<ImportTools>(TarsMcpJson.SerializerOptions)
             .WithTools<PreferenceTools>(TarsMcpJson.SerializerOptions);
 }

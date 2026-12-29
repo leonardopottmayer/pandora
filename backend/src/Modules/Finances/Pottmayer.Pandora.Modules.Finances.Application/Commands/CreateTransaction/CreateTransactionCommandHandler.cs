@@ -12,6 +12,7 @@ using Pottmayer.Tars.Core.Cqrs.Commands;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
 using Pottmayer.Tars.Data.Abstractions.DataContext;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
+using Pottmayer.Tars.Security.Authorization.Abstractions;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Commands.CreateTransaction;
 
@@ -19,6 +20,7 @@ public sealed class CreateTransactionCommandHandler(
     IUnitOfWorkFactory factory,
     IStatementResolver statementResolver,
     IEffectiveTimeZoneResolver timeZones,
+    IPermissionChecker permissions,
     TimeProvider timeProvider)
     : CommandHandlerBase<CreateTransactionCommand, TransactionDto>
 {
@@ -57,6 +59,20 @@ public sealed class CreateTransactionCommandHandler(
         if (input.Installments < 1)
             return Fail(InstallmentErrors.InvalidCount);
 
+        // Checked before anything is written: the card path creates the statement in a unit of work of its own.
+        var collectionIds = input.CollectionIds?.Distinct().ToList() ?? [];
+        if (collectionIds.Count > 0)
+        {
+            if (!await permissions.HasAsync(input.UserId.ToString(), FinancesPermissions.Collections.Assign, ct))
+                return Fail(CollectionErrors.AssignDenied);
+
+            var owned = await factory.ExecuteAsync(FinancesModule.DatabaseKey, (ctx, token) =>
+                ctx.AcquireRepository<ICollectionRepository>().CountByIdsForUserAsync(collectionIds, input.UserId, token),
+                cancellationToken: ct);
+            if (owned != collectionIds.Count)
+                return Fail(CollectionErrors.NotFound);
+        }
+
         if (input.Installments > 1)
         {
             // Installments are a card-only, expense-only concept in this phase.
@@ -65,7 +81,7 @@ public sealed class CreateTransactionCommandHandler(
             if (kind != TransactionKind.Expense)
                 return Fail(InstallmentErrors.RequiresExpenseKind);
 
-            return await CreateInstallmentPurchaseAsync(input, now, today, ct);
+            return await CreateInstallmentPurchaseAsync(input, collectionIds, now, today, ct);
         }
 
         if (input.AccountId is not null)
@@ -109,6 +125,8 @@ public sealed class CreateTransactionCommandHandler(
                         occurredOn = transaction.OccurredOn
                     },
                     ct: token);
+
+                await AddToCollectionsAsync(ctx, input.UserId, collectionIds, [transaction.Id], token);
 
                 return Result<Transaction>.Success(transaction);
             }, cancellationToken: ct);
@@ -208,6 +226,8 @@ public sealed class CreateTransactionCommandHandler(
                 },
                 ct: token);
 
+            await AddToCollectionsAsync(ctx, input.UserId, collectionIds, [transaction.Id], token);
+
             return Result<Transaction>.Success(transaction);
         }, cancellationToken: ct);
 
@@ -223,7 +243,7 @@ public sealed class CreateTransactionCommandHandler(
     /// transaction so the ledger is never partially written. Returns the first installment.
     /// </summary>
     private async Task<Result<TransactionDto>> CreateInstallmentPurchaseAsync(
-        CreateTransactionInput input, DateTimeOffset now, DateOnly today, CancellationToken ct)
+        CreateTransactionInput input, IReadOnlyList<Guid> collectionIds, DateTimeOffset now, DateOnly today, CancellationToken ct)
     {
         var count = input.Installments;
 
@@ -270,6 +290,7 @@ public sealed class CreateTransactionCommandHandler(
             // parts always sum back to the original purchase amount exactly.
             var parts = InstallmentPlan.SplitAmount(input.Amount, count);
             Transaction? firstInstallment = null;
+            var installmentIds = new List<Guid>(count);
 
             for (var i = 1; i <= count; i++)
             {
@@ -325,12 +346,22 @@ public sealed class CreateTransactionCommandHandler(
                     }, correlationId, token);
 
                 firstInstallment ??= tx;
+                installmentIds.Add(tx.Id);
             }
+
+            await AddToCollectionsAsync(ctx, input.UserId, collectionIds, installmentIds, token);
 
             return Result<Transaction>.Success(firstInstallment!);
         }, cancellationToken: ct);
 
         return result.IsFailure ? Fail([.. result.Errors]) : Ok(TransactionDto.From(result.Value!));
+    }
+
+    private async Task AddToCollectionsAsync(
+        IDataContext ctx, Guid userId, IReadOnlyList<Guid> collectionIds, IReadOnlyCollection<Guid> transactionIds, CancellationToken ct)
+    {
+        foreach (var collectionId in collectionIds)
+            await CollectionLinks.AddAsync(ctx, userId, collectionId, transactionIds, timeProvider, ct);
     }
 
     /// <summary>Shared "statement.created" audit event for any statement opened on demand while purchasing.</summary>

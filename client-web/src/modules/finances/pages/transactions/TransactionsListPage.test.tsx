@@ -156,4 +156,36 @@ describe('TransactionsListPage', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Post' }))
     await waitFor(() => expect(postCalled).toBe(true))
   })
+
+  it('adds the selected transactions to a collection, without opening them', async () => {
+    let body: unknown
+    stubAccounts()
+    server.use(
+      http.get(`${FINANCES_BASE}/transactions`, () =>
+        HttpResponse.json({ success: true, data: [pendingTx, { ...pendingTx, id: 'x2', description: 'Gelo' }] }),
+      ),
+      http.get(`${FINANCES_BASE}/collections`, () =>
+        HttpResponse.json({ success: true, data: [{ id: 'c1', name: 'Beach', color: null, transactionCount: 0, totals: [] }] }),
+      ),
+      http.post(`${FINANCES_BASE}/collections/c1/transactions`, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ success: true, data: 2 })
+      }),
+    )
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    renderWithProviders(<TransactionsListPage />)
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select Mercado' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Gelo' }))
+    expect(screen.queryByText('Transaction details')).not.toBeInTheDocument()
+    expect(screen.getByText('2 selected')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Add to collection' }))
+    await user.click(await screen.findByRole('combobox', { name: 'Select a collection' }))
+    await user.click(await screen.findByText('Beach', { selector: '.ant-select-item-option-content' }))
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+
+    await waitFor(() => expect(body).toEqual({ transactionIds: ['x1', 'x2'] }))
+    await waitFor(() => expect(screen.queryByText('2 selected')).not.toBeInTheDocument())
+  })
 })

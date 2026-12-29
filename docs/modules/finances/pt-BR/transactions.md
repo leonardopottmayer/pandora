@@ -137,6 +137,7 @@ pode ser restaurado ([Investimentos](investments.md#regras-dos-movimentos)).
 | POST | `/transactions/{id}/reverse` | Criar uma reversão-espelho |
 | POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão ([Cartões e faturas](cards-and-statements.md)) |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
+| GET / PUT | `/transactions/{id}/collections` | Ids das coleções do lançamento / substituir |
 
 ## Eventos de auditoria
 

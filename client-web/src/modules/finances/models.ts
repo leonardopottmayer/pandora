@@ -283,6 +283,25 @@ export interface TagDto {
   color: string | null
 }
 
+/** What a collection's transactions in one currency add up to, counted like the charts. */
+export interface CollectionTotalDto {
+  currency: string
+  spent: number
+  earned: number
+  balance: number
+  /** The spending per top-level category, largest first. */
+  categories: CategoryAmountDto[]
+}
+
+/** A box of transactions (a trip, a renovation). */
+export interface CollectionDto {
+  id: string
+  name: string
+  color: string | null
+  transactionCount: number
+  totals: CollectionTotalDto[]
+}
+
 export interface TagLinkDto {
   id: string
   tagId: string
@@ -456,6 +475,8 @@ export interface CreateTransactionRequest {
   userCategoryId?: string | null
   installments?: number
   cardNumberId?: string | null
+  /** Collections it goes into; every installment goes. */
+  collectionIds?: string[]
 }
 
 export interface CreateTransferRequest {
@@ -510,6 +531,12 @@ export interface UpdateUserCategoryRequest {
 }
 
 export interface CreateTagRequest {
+  name: string
+  color?: string | null
+}
+
+/** The body that creates or changes a collection. */
+export interface CollectionRequest {
   name: string
   color?: string | null
 }
@@ -706,6 +733,7 @@ export interface TransactionFilters {
   text?: string
   origin?: TransactionOrigin
   tags?: string[]
+  collections?: string[]
   skip?: number
   take?: number
 }
@@ -1037,7 +1065,7 @@ export interface LinkTransactionToRecurrenceResult {
 
 /** The decimal and long fields of this module's responses, written as strings by the backend (`withNumbers`). */
 export const NUMBER_FIELDS: ReadonlySet<string> = new Set([
-  'accounts', 'amount', 'availableLimit', 'average', 'averageCost', 'balances', 'committed', 'contributed',
+  'accounts', 'amount', 'availableLimit', 'average', 'averageCost', 'balance', 'balances', 'committed', 'contributed',
   'cost', 'costBasis', 'costs', 'creditLimit', 'current', 'currentValue', 'earned', 'end',
   'expected', 'expense', 'fxRate', 'grossAmount', 'income', 'indexPercent', 'investedAmount', 'investments',
   'netAmount', 'netWorth', 'paidAmount', 'positionsValue', 'posted', 'previous', 'projected', 'quantity',

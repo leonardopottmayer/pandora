@@ -32,6 +32,7 @@ export async function listTransactions(filters: TransactionFilters = {}): Promis
       text: filters.text,
       origin: filters.origin,
       tags: filters.tags,
+      collections: filters.collections,
       skip: filters.skip,
       take: filters.take,
     },

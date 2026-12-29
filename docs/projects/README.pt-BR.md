@@ -39,6 +39,7 @@ Do mais antigo ao mais novo.
 | 2026-12-19 | [Central de notificações](2026-12-19-notification-center/README.pt-BR.md) | N1 e N2 construídas | Um sino com notificações ao vivo por SSE; processos longos como uma notificação atualizada no lugar, com as fases ao vivo na tela que os iniciou; o fim também por e-mail/Telegram. |
 | 2026-12-19 | [App instalado (PWA)](2026-12-19-pwa/README.pt-BR.md) | P1 construída | O Pandora no celular como app: instalável, sem zoom nos campos, barra inferior com atalhos escolhidos pelo usuário, service worker do casco com aviso para recarregar; web push pelo Channels depois. |
 | 2026-12-20 | [Módulo Radar](2026-12-20-radar-module/README.pt-BR.md) | planejado | Radares com fontes seguidas (YouTube, Medium, blogs, releases do GitHub, sites de notícia) e temas de busca; notas de relevância e de qualidade (anti-slop) por IA; entrega na hora, no digest ou só no feed; plugins extensíveis. |
+| 2026-12-29 | [Finances: coleções](2026-12-29-finances-collections/README.pt-BR.md) | em revisão | Uma caixinha de lançamentos (uma viagem, uma reforma): quantas coleções quiser por lançamento, inclusão em lote, com gasto, recebido e saldo. |
 
 ## Convenções
 

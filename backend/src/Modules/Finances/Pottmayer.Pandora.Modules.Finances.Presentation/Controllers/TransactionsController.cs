@@ -8,11 +8,13 @@ using Pottmayer.Pandora.Modules.Finances.Application.Commands.MoveTransactionToS
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.PostTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.ReverseTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetEntityTags;
+using Pottmayer.Pandora.Modules.Finances.Application.Commands.SetTransactionCollections;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UnvoidTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.UpdateTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Commands.VoidTransaction;
 using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTransaction;
+using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTransactionCollections;
 using Pottmayer.Pandora.Modules.Finances.Application.Queries.GetTransactions;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
 using Pottmayer.Pandora.Modules.Finances.Presentation.Requests;
@@ -49,12 +51,13 @@ public sealed class TransactionsController(
         [FromQuery] string? text,
         [FromQuery] string? origin,
         [FromQuery] Guid[]? tags,
+        [FromQuery] Guid[]? collections,
         [FromQuery] int skip = 0,
         [FromQuery] int take = 50,
         CancellationToken ct = default)
     {
         var query = new GetTransactionsQuery(new GetTransactionsInput(
-            UserId, accountId, from, to, kind, status, systemCategoryId, userCategoryId, text, origin, tags, skip, take));
+            UserId, accountId, from, to, kind, status, systemCategoryId, userCategoryId, text, origin, tags, skip, take, collections));
         var result = await sender.Send(query, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -73,7 +76,7 @@ public sealed class TransactionsController(
     {
         var command = new CreateTransactionCommand(new CreateTransactionInput(
             UserId, request.AccountId, request.CardId, request.CardStatementId, request.Kind, request.Amount, request.OccurredOn, request.Description,
-            request.Payee, request.Notes, request.SystemCategoryId, request.UserCategoryId, request.Installments, request.CardNumberId));
+            request.Payee, request.Notes, request.SystemCategoryId, request.UserCategoryId, request.Installments, request.CardNumberId, request.CollectionIds));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }
@@ -153,6 +156,24 @@ public sealed class TransactionsController(
     public async Task<IActionResult> ReverseAsync(Guid id, ReverseTransactionRequest? request, CancellationToken ct)
     {
         var command = new ReverseTransactionCommand(new ReverseTransactionInput(UserId, id, request?.Description));
+        var result = await sender.Send(command, ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    /// <summary>The ids of the collections the transaction is in.</summary>
+    [HttpGet("{id:guid}/collections")]
+    [ProducesEnvelope<IReadOnlyList<Guid>>]
+    public async Task<IActionResult> GetCollectionsAsync(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new GetTransactionCollectionsQuery(new GetTransactionCollectionsInput(UserId, id)), ct);
+        return result.ToActionResult(errorMapper);
+    }
+
+    [HttpPut("{id:guid}/collections")]
+    [ProducesEnvelope<IReadOnlyList<Guid>>]
+    public async Task<IActionResult> SetCollectionsAsync(Guid id, SetTransactionCollectionsRequest request, CancellationToken ct)
+    {
+        var command = new SetTransactionCollectionsCommand(new SetTransactionCollectionsInput(UserId, id, request.CollectionIds));
         var result = await sender.Send(command, ct);
         return result.ToActionResult(errorMapper);
     }

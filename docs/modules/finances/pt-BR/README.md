@@ -25,7 +25,7 @@ precisar. Cada arquivo traz o *contexto de negócio* (o que significa para o usu
 |---|---|---|
 | 1 | [Visão geral](overview.md) | Visão de negócio, princípios, linguagem ubíqua, escopo (dentro/fora) |
 | 2 | [Arquitetura](architecture.md) | Estrutura dos projetos, blocos de DDD, ports, decisões de design |
-| 3 | [Modelo de dados](data-model.md) | Catálogo completo do schema (`fin001`–`fin016`): colunas, constraints, índices |
+| 3 | [Modelo de dados](data-model.md) | Catálogo completo do schema (`fin001`–`fin031`): colunas, constraints, índices |
 | 4 | [Contas](accounts.md) | Tipos de conta, moeda, arquivamento |
 | 5 | [Cartões e faturas](cards-and-statements.md) | Config do cartão, ciclo da fatura, resolver, pagamento, quitação sem caixa, reabertura, limite |
 | 6 | [Parcelamento](installments.md) | Planos manuais, arredondamento de centavos (planos inferidos de importação + projeções: projetado, não implementado) |
@@ -46,6 +46,7 @@ precisar. Cada arquivo traz o *contexto de negócio* (o que significa para o usu
 | 19 | [Gráficos e Visão geral](charts.md) | Especificação dos cards de gráficos nas páginas e da tela Visão geral |
 | 20 | [Orçamentos](budgets.md) | Orçamento mensal por categoria: vigências, gasto e ritmo |
 | 21 | [Calculadora](calculator.md) | Simulador de investimentos: juros compostos, aportes, IR, meta, retirada |
+| 22 | [Coleções](collections.md) | Caixinhas de lançamentos (uma viagem, uma reforma) e quanto somam |
 
 ---
 

@@ -17,6 +17,7 @@ monolith. It lets a single user:
 - Classify entries with **system categories** (seeded, hierarchical) *and* **user categories**
   (custom, hierarchical) — two independent dimensions, both usable on the same entry.
 - Attach free-form **tags** to any entity.
+- Put transactions in **collections** (a trip, a renovation) and see what they add up to.
 - Define **recurring transactions** that generate suggestions automatically.
 - **Import bank files** (OFX and CSV, with per-bank layouts) into accounts and cards.
 - Review everything automatic in a single **inbox** of *pending transactions* that the user edits,
@@ -51,6 +52,7 @@ monolith. It lets a single user:
 | **System category** | A system-maintained, seeded, hierarchical (parent → child) category, typed by nature (expense/income). Global, identical for every user. |
 | **User category** | A user-created, also hierarchical category. Separate column: an entry can carry a system category **and** a user category at once. |
 | **Tag** | A free user label, applicable to any module entity via a polymorphic link. |
+| **Collection** (Coleção) | A box of transactions the user groups to see their total. A transaction can be in several. See [Collections](collections.md). |
 | **Recurring transaction** (Recorrência) | A movement template + a repetition rule. Generates pending transactions (or posts directly, if `auto_post`). |
 | **Pending transaction** (Transação pendente / sugestão) | A staging record: a proposed entry from import or recurrence. Editable; approval creates the real transaction; rejection ends it. Keeps an immutable snapshot of the original suggestion. |
 | **Import file / Import row** | An uploaded bank file (OFX/CSV) and each parsed line/record from it, with the raw content preserved. |

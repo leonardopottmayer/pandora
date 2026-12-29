@@ -41,9 +41,10 @@ public sealed class TransactionTools(ISender sender, IUserContextAccessor<UserDa
         Guid? systemCategoryId = null, Guid? userCategoryId = null,
         [Description("Text searched in the description, payee and notes.")] string? text = null,
         [Description("manual, import, recurrence, projection or reversal.")] string? origin = null,
-        [Description("Only items carrying all these tag ids.")] IReadOnlyList<Guid>? tags = null, int skip = 0, int take = 50, CancellationToken ct = default) =>
+        [Description("Only items carrying all these tag ids.")] IReadOnlyList<Guid>? tags = null, int skip = 0, int take = 50,
+        [Description("Only transactions in any of these collection ids (finances_list_collections).")] IReadOnlyList<Guid>? collections = null, CancellationToken ct = default) =>
         (await sender.Send(new GetTransactionsQuery(new GetTransactionsInput(
-            UserId, accountId, from, to, kind, status, systemCategoryId, userCategoryId, text, origin, tags?.ToArray(), skip, take)), ct)).Unwrap();
+            UserId, accountId, from, to, kind, status, systemCategoryId, userCategoryId, text, origin, tags?.ToArray(), skip, take, collections)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_get_transaction", ReadOnly = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("One transaction's details.")]
@@ -63,10 +64,11 @@ public sealed class TransactionTools(ISender sender, IUserContextAccessor<UserDa
         string? payee = null, string? notes = null,
         [Description("A built-in category id (finances_list_system_categories).")] Guid? systemCategoryId = null,
         [Description("One of the user's categories (finances_list_categories).")] Guid? userCategoryId = null,
-        int installments = 1, Guid? cardNumberId = null, CancellationToken ct = default) =>
+        int installments = 1, Guid? cardNumberId = null,
+        [Description("Collections to put it in (finances_list_collections); every installment goes in.")] IReadOnlyList<Guid>? collectionIds = null, CancellationToken ct = default) =>
         (await sender.Send(new CreateTransactionCommand(new CreateTransactionInput(
             UserId, accountId, cardId, cardStatementId, kind, amount, occurredOn, description,
-            payee, notes, systemCategoryId, userCategoryId, installments, cardNumberId)), ct)).Unwrap();
+            payee, notes, systemCategoryId, userCategoryId, installments, cardNumberId, collectionIds)), ct)).Unwrap();
 
     [McpServerTool(Name = "finances_create_transfer", OpenWorld = false, UseStructuredContent = true)]
     [Description("Moves money between two of the user's accounts, creating the transfer-out and transfer-in pair.")]

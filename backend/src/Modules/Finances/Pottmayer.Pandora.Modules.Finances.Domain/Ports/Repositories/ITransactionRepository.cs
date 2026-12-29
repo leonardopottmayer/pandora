@@ -25,6 +25,9 @@ public interface ITransactionRepository : IStandardRepository<Transaction, Guid>
     /// <summary>One transaction owned by the user, or <c>null</c> (404-on-foreign-resource rule).</summary>
     Task<Transaction?> FindByIdForUserAsync(Guid id, Guid userId, CancellationToken ct = default);
 
+    /// <summary>How many of these ids are transactions of the user.</summary>
+    Task<int> CountByIdsForUserAsync(IReadOnlyCollection<Guid> ids, Guid userId, CancellationToken ct = default);
+
     /// <summary>Both legs of a transfer (or whatever shares the group id), scoped to the user.</summary>
     Task<IReadOnlyList<Transaction>> GetByTransferGroupAsync(
         Guid transferGroupId, Guid userId, CancellationToken ct = default);

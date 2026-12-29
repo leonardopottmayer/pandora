@@ -83,6 +83,7 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card |
 | POST | `/transactions/{id}/link-recurrence` | Make an existing transaction a recurrence's occurrence for its period |
 | PUT | `/transactions/{id}/tags` | Replace tag set |
+| GET / PUT | `/transactions/{id}/collections` | Collection ids of the transaction / replace them |
 
 ## Installment plans — `/installment-plans`
 
@@ -109,6 +110,17 @@ See [Investments](investments.md). Permissions `finances.investments.*`.
 | GET | `/tags/entities/{entityType}/{entityId}` | Tag ids on one entity |
 | POST | `/tags/{id}/links` | Add a link |
 | DELETE | `/tags/{id}/links/{entityType}/{entityId}` | Remove a link |
+
+## Collections — `/collections`
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET / POST | `/collections` | List with totals / create |
+| GET / PUT / DELETE | `/collections/{id}` | Detail with totals / update / delete |
+| POST | `/collections/{id}/transactions` | Add transactions in bulk |
+| POST | `/collections/{id}/transactions/remove` | Remove transactions in bulk |
+
+See [Collections](collections.md).
 
 ## Recurring transactions — `/recurring-transactions`
 

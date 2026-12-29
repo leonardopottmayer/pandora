@@ -6,6 +6,7 @@ import type { UserCategoryDto } from '../../models'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useCards, useCardStatements } from '../../hooks/useCards'
 import { useUserCategories } from '../../hooks/useCategories'
+import { useCollections } from '../../hooks/useCollections'
 import { useTags } from '../../hooks/useTags'
 import { useTransactions } from '../../hooks/useTransactions'
 import { useRecurringTransactions } from '../../hooks/useRecurringTransactions'
@@ -38,6 +39,10 @@ function CardSelect(props: SelectionProps) {
 function TagSelect(props: SelectionProps) {
   const { data, isLoading } = useTags()
   return <EntitySelect {...props} loading={isLoading} options={(data ?? []).map((tag) => ({ value: tag.id, label: tag.name }))} />
+}
+function CollectionSelect(props: SelectionProps) {
+  const { data, isLoading } = useCollections()
+  return <EntitySelect {...props} loading={isLoading} options={(data ?? []).map((c) => ({ value: c.id, label: c.name }))} />
 }
 function categoryOptions(categories: UserCategoryDto[]): { value: string; label: string }[] {
   return categories.flatMap((category) => [{ value: category.id, label: category.name }, ...categoryOptions(category.children)])
@@ -77,6 +82,7 @@ export function EntityIdSelect({ entityType, ...props }: EntityIdSelectProps) {
     case 'account': return <AccountSelect {...props} />
     case 'card': return <CardSelect {...props} />
     case 'tag': return <TagSelect {...props} />
+    case 'collection': return <CollectionSelect {...props} />
     case 'user-category': return <CategorySelect {...props} />
     case 'transaction': return <TransactionSelect {...props} />
     case 'recurring-transaction': return <RecurringSelect {...props} />

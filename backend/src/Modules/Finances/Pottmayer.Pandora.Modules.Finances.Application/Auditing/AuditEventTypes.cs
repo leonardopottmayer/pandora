@@ -110,6 +110,16 @@ public static class TagEvents
     public const string Unlinked = "tag.unlinked";
 }
 
+public static class CollectionEvents
+{
+    public const string EntityType = "collection";
+    public const string Created = "collection.created";
+    public const string Updated = "collection.updated";
+    public const string Deleted = "collection.deleted";
+    public const string TransactionsAdded = "collection.transactions-added";
+    public const string TransactionsRemoved = "collection.transactions-removed";
+}
+
 public static class AssetClassEvents
 {
     public const string EntityType = "asset-class";

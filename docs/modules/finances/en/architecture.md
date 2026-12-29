@@ -37,6 +37,7 @@ Every write goes through a command handler; reads go through query handlers retu
 | **InstallmentPlan** | Installment purchase. `count ≥ 2`; installments sum to total when `origin = manual`; deterministic cent split. |
 | **UserCategory** | User category: 2-level hierarchy (child has no child); child nature = parent nature. |
 | **Tag** / **TagLink** | Tag (unique name per user) + polymorphic link to any entity. |
+| **Collection** / **CollectionTransaction** | Collection (unique name per user) + its links to transactions. |
 | **RecurringTransaction** | Template + rule. Structural fields immutable after creation; cursor `next_occurrence_on` only advances; paused doesn't generate. |
 | **PendingTransaction** | Staging. `original_payload` immutable; `pending → approved/rejected` terminal. |
 | **ImportFile** / **ImportRow** | File pipeline (status machine, counters) + parsed rows (raw preserved). |
@@ -58,6 +59,7 @@ Every write goes through a command handler; reads go through query handlers retu
   `ITransactionRepository`, `IRecurringTransactionRepository`, `IPendingTransactionRepository`,
   `IImportFileRepository`, `IImportRowRepository`, `IImportLayoutRepository`,
   `IUserCategoryRepository`, `ISystemCategoryReader`, `ITagRepository`, `ITagLinkRepository`,
+  `ICollectionRepository`, `ICollectionTransactionRepository`,
   `IInstallmentPlanRepository`, `IAuditEventRepository`.
 - **Services:** `IStatementResolver` (purchase + card → target statement), `IImportParser`
   (OFX/CSV strategies), `IDuplicateDetector` (certain / suspected / matched), `ILayoutDetector`
@@ -65,7 +67,7 @@ Every write goes through a command handler; reads go through query handlers retu
 
 Application-layer services (`Application/Services`): `StatementAmountSync` (single helper for
 statement total/paid recomputation), `StatementResolver`, `StatementMaintenance`,
-`InstallmentPlanAssembler`, `TagTargets`.
+`InstallmentPlanAssembler`, `TagTargets`, `CollectionTotals`, `CollectionLinks`.
 
 ## 3. Key design decisions
 

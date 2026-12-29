@@ -12,7 +12,7 @@ import { AuditEventDrawer } from './AuditEventDrawer'
 import { usePreferences } from '@/modules/identity/context/preferences-context'
 
 // The audit log has its own entity vocabulary, distinct from TaggableEntityType.
-const ENTITY_TYPES = ['account', 'card', 'statement', 'transaction', 'recurring-transaction', 'pending-transaction', 'user-category', 'tag']
+const ENTITY_TYPES = ['account', 'card', 'statement', 'transaction', 'recurring-transaction', 'pending-transaction', 'user-category', 'tag', 'collection']
 type Mode = 'entity' | 'correlation'
 
 export function AuditPage() {

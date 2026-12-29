@@ -135,6 +135,17 @@ public static class FinancesPermissions
         public const string Assign = Module + "." + Resource + "." + Actions.Assign;
     }
 
+    public static class Collections
+    {
+        public const string Resource = "collections";
+
+        public const string Read = Module + "." + Resource + "." + PermissionActions.Read;
+        public const string Create = Module + "." + Resource + "." + PermissionActions.Create;
+        public const string Update = Module + "." + Resource + "." + PermissionActions.Update;
+        public const string Delete = Module + "." + Resource + "." + PermissionActions.Delete;
+        public const string Assign = Module + "." + Resource + "." + Actions.Assign;
+    }
+
     public static class Attachments
     {
         public const string Resource = "attachments";
