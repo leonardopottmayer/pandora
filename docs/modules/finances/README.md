@@ -25,7 +25,7 @@ the *technical rules* (aggregates, invariants, schema, endpoints).
 |---|---|---|
 | 1 | [Overview](en/overview.md) | Business vision, principles, ubiquitous language, scope (in/out) |
 | 2 | [Architecture](en/architecture.md) | Project layout, DDD building blocks, ports, key design decisions |
-| 3 | [Data Model](en/data-model.md) | Full schema catalog (`fin001`–`fin016`): columns, constraints, indexes |
+| 3 | [Data Model](en/data-model.md) | Full schema catalog (`fin001`–`fin031`): columns, constraints, indexes |
 | 4 | [Accounts](en/accounts.md) | Account types, currency, archiving |
 | 5 | [Cards & Statements](en/cards-and-statements.md) | Card config, statement lifecycle, resolver, payment, settle, write-off, reopen, available limit |
 | 6 | [Installments](en/installments.md) | Manual installment plans, cent rounding (import-inferred plans + projections designed, not implemented) |
@@ -40,6 +40,7 @@ the *technical rules* (aggregates, invariants, schema, endpoints).
 | 15 | [Implementation Status](en/implementation-status.md) | What is built vs. planned |
 | 16 | [Investments](en/investments.md) | Positions, movements, reported values and the cash they move (part 1) |
 | 17 | [Product Plan](en/product-plan.md) | Remaining work: investments parts 2–6 |
+| 18 | [Collections](en/collections.md) | Boxes of transactions (a trip, a renovation) and what they add up to |
 
 ---
 

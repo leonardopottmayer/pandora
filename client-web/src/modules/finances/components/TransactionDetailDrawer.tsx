@@ -14,6 +14,7 @@ import { selectableCardNumbers } from '../lib/cardNumbers'
 import { CategorySelect, type CategorySelection } from './CategorySelect'
 import { CurrencyAmount } from './CurrencyAmount'
 import { EntityTags } from './EntityTags'
+import { TransactionCollections } from './TransactionCollections'
 
 interface DetailForm {
   description: string
@@ -187,6 +188,11 @@ export function TransactionDetailDrawer({ transactionId, onClose }: { transactio
           <div className="flex flex-col gap-2">
             <Typography.Text>{t('finances.tags.label')}</Typography.Text>
             <EntityTags entityType="transaction" entityId={tx.id} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Typography.Text>{t('finances.collections.label')}</Typography.Text>
+            <TransactionCollections transactionId={tx.id} />
           </div>
 
           <Descriptions column={1} size="small">

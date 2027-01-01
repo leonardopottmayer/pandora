@@ -20,14 +20,6 @@ public sealed class GetSpendingByCategoryQueryHandler(IUnitOfWorkFactory factory
         // Opened on a parent, its own entries and each child's are listed; otherwise every root gets one slice.
         var opened = input.ParentId is not null;
         var scoped = opened ? rows.Where(r => r.RootCategoryId == input.ParentId) : rows;
-        var slices = scoped
-            .GroupBy(r => opened ? r.CategoryId : r.RootCategoryId)
-            .Select(g => new CategoryAmountDto(g.Key, g.Sum(r => r.Spent), !opened && g.Any(r => r.CategoryId != r.RootCategoryId)))
-            // A category whose refunds outweigh its purchases has nothing to draw in a share of spending.
-            .Where(s => s.Amount > 0)
-            .OrderByDescending(s => s.Amount)
-            .ToList();
-
-        return Ok(slices);
+        return Ok(LedgerAnalytics.SpentByCategory(scoped, opened));
     }
 }

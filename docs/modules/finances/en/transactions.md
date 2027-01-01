@@ -136,6 +136,7 @@ cannot be restored ([Investments](investments.md#movement-rules)).
 | POST | `/transactions/{id}/reverse` | Create a mirror reversal |
 | POST | `/transactions/{id}/move-to-statement` | Move a card entry to another statement of the card ([Cards & Statements](cards-and-statements.md#purchases--refunds-on-a-statement)) |
 | PUT | `/transactions/{id}/tags` | Replace tag set |
+| GET / PUT | `/transactions/{id}/collections` | Collection ids of the transaction / replace them |
 
 ## Audit events
 

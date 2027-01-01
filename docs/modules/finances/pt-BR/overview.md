@@ -17,6 +17,7 @@ Pandora. Ele permite a um único usuário:
 - Classificar lançamentos com **categorias do sistema** (seed, hierárquicas) *e* **categorias do
   usuário** (custom, hierárquicas) — duas dimensões independentes, ambas usáveis no mesmo lançamento.
 - Anexar **tags** livres a qualquer entidade.
+- Pôr lançamentos em **coleções** (uma viagem, uma reforma) e ver quanto somam.
 - Definir **transações recorrentes** que geram sugestões automaticamente.
 - **Importar arquivos bancários** (OFX e CSV, com layouts por banco) para contas e cartões.
 - Revisar tudo que é automático em um único **inbox** de *transações pendentes* que o usuário edita,
@@ -53,6 +54,7 @@ Pandora. Ele permite a um único usuário:
 | **Categoria do sistema** | Categoria mantida pelo sistema, seed, hierárquica (pai → filho), tipada por natureza (despesa/receita). Global, igual para todos os usuários. |
 | **Categoria do usuário** | Categoria criada pelo usuário, também hierárquica. Coluna separada: um lançamento pode ter categoria do sistema **e** do usuário ao mesmo tempo. |
 | **Tag** | Rótulo livre do usuário, aplicável a qualquer entidade do módulo por vínculo polimórfico. |
+| **Coleção** (Collection) | Uma caixinha de lançamentos que o usuário agrupa para ver o total. Um lançamento pode estar em várias. Ver [Coleções](collections.md). |
 | **Transação recorrente** (Recurrence) | Template de lançamento + regra de repetição. Gera transações pendentes (ou posta direto, se `auto_post`). |
 | **Transação pendente** (sugestão) | Registro de staging: proposta de lançamento vinda de importação ou recorrência. Editável; aprovação cria a transação real; rejeição encerra. Guarda snapshot imutável da sugestão original. |
 | **Arquivo / linha de importação** | Arquivo bancário enviado (OFX/CSV) e cada linha/registro extraído dele, com o dado bruto preservado. |

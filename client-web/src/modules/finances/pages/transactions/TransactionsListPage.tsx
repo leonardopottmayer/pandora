@@ -30,7 +30,9 @@ import { useAccounts, useAccountNames } from '../../hooks/useAccounts'
 import { useCards, useCardNames } from '../../hooks/useCards'
 import { useCategoryNames, useSystemCategories, useUserCategories } from '../../hooks/useCategories'
 import { useAllTransactions, usePostTransaction, useUnvoidTransaction, useVoidTransaction } from '../../hooks/useTransactions'
+import { CollectionPicker } from '../../components/CollectionPicker'
 import { TagPicker } from '../../components/TagPicker'
+import { AddToCollectionModal } from '../collections/AddToCollectionModal'
 import { TransactionFormModal } from './TransactionFormModal'
 import { TransferFormModal } from './TransferFormModal'
 import { LinkRecurrenceModal } from '../../components/LinkRecurrenceModal'
@@ -46,6 +48,7 @@ interface MoreFilters {
   amountMin?: number
   amountMax?: number
   tagIds?: string[]
+  collectionIds?: string[]
   /** A range of its own replaces the month. */
   from?: string
   to?: string
@@ -95,13 +98,21 @@ export function TransactionsListPage() {
   const [transferOpen, setTransferOpen] = useState(false)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [linkingRecurrence, setLinkingRecurrence] = useState<TransactionDto | null>(null)
+  // Kept while the month and the filters change, so one collection can take entries of several months.
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [addingToCollection, setAddingToCollection] = useState(false)
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null)
 
   const customRange = !!(more.from || more.to)
   const { data, isLoading } = useAllTransactions(
     customRange
-      ? { from: more.from, to: more.to, tags: more.tagIds }
-      : { from: month.format('YYYY-MM-DD'), to: month.endOf('month').format('YYYY-MM-DD'), tags: more.tagIds },
+      ? { from: more.from, to: more.to, tags: more.tagIds, collections: more.collectionIds }
+      : {
+          from: month.format('YYYY-MM-DD'),
+          to: month.endOf('month').format('YYYY-MM-DD'),
+          tags: more.tagIds,
+          collections: more.collectionIds,
+        },
   )
   // The charts need both ends; an open end of a custom range falls back to the month on screen.
   const period = {
@@ -138,6 +149,7 @@ export function TransactionsListPage() {
     more.statuses,
     more.kinds,
     more.tagIds,
+    more.collectionIds,
     more.referenceMonths,
     more.dueDateFrom || more.dueDateTo,
     more.amountMin != null || more.amountMax != null,
@@ -504,6 +516,13 @@ export function TransactionsListPage() {
               value={more.tagIds ?? []}
               onChange={(v) => setMoreFilter('tagIds', v)}
             />
+            <CollectionPicker
+              className="w-full"
+              aria-label={t('finances.collections.filter')}
+              placeholder={t('finances.collections.filter')}
+              value={more.collectionIds ?? []}
+              onChange={(v) => setMoreFilter('collectionIds', v)}
+            />
             <DatePicker.RangePicker
               placeholder={[t('finances.filters.dueFrom'), t('finances.filters.dueTo')]}
               value={[more.dueDateFrom ? dayjs(more.dueDateFrom) : null, more.dueDateTo ? dayjs(more.dueDateTo) : null]}
@@ -546,7 +565,7 @@ export function TransactionsListPage() {
 
       {/* The rest of the height is the table's, and it scrolls inside with its header held. */}
       <div
-        className="flex flex-col overflow-hidden rounded-xl lg:min-h-0 lg:flex-1"
+        className="flex flex-col overflow-clip rounded-xl lg:min-h-0 lg:flex-1"
         style={{ border: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
       >
         <div ref={setScrollEl} className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
@@ -555,6 +574,15 @@ export function TransactionsListPage() {
             loading={isLoading}
             dataSource={filtered}
             columns={columns}
+            rowSelection={{
+              selectedRowKeys: selectedIds,
+              onChange: (keys) => setSelectedIds(keys.map(String)),
+              preserveSelectedRowKeys: true,
+              columnWidth: 40,
+              getCheckboxProps: (tx) => ({
+                'aria-label': t('finances.transactions.select', { description: tx.description }),
+              }),
+            }}
             size="middle"
             // Fixed: the description takes what the other columns leave and truncates, instead of widening
             // the table past a phone's width.
@@ -565,19 +593,45 @@ export function TransactionsListPage() {
             pagination={false}
           />
         </div>
-        {filtered.length > 0 && (
-          <Typography.Text
-            type="secondary"
-            className="shrink-0 px-4 py-2 text-xs tabular-nums"
-            style={{ borderTop: `1px solid ${token.colorBorderSecondary}` }}
+        {(filtered.length > 0 || selectedIds.length > 0) && (
+          // In the footer, so choosing the first row does not push the others down; on a phone it stays in sight.
+          <div
+            className={`flex shrink-0 flex-wrap items-center gap-x-3 px-4 py-2 ${selectedIds.length > 0 ? 'sticky bottom-0 z-10' : ''}`}
+            style={{ borderTop: `1px solid ${token.colorBorderSecondary}`, background: token.colorBgContainer }}
           >
-            {t('finances.transactions.count', { count: filtered.length })}
-          </Typography.Text>
+            {selectedIds.length > 0 ? (
+              <>
+                <Typography.Text className="text-xs tabular-nums">
+                  {t('finances.transactions.selected', { count: selectedIds.length })}
+                </Typography.Text>
+                <Button size="small" onClick={() => setAddingToCollection(true)}>
+                  {t('finances.collections.addTo')}
+                </Button>
+                <Button size="small" type="link" onClick={() => setSelectedIds([])}>
+                  {t('finances.transactions.clearSelection')}
+                </Button>
+              </>
+            ) : (
+              <Typography.Text type="secondary" className="text-xs tabular-nums">
+                {t('finances.transactions.count', { count: filtered.length })}
+              </Typography.Text>
+            )}
+          </div>
         )}
       </div>
 
       <TransactionFormModal open={formOpen} onClose={() => setFormOpen(false)} />
       <TransferFormModal open={transferOpen} onClose={() => setTransferOpen(false)} />
+      {addingToCollection && (
+        <AddToCollectionModal
+          transactionIds={selectedIds}
+          onClose={() => setAddingToCollection(false)}
+          onAdded={() => {
+            setAddingToCollection(false)
+            setSelectedIds([])
+          }}
+        />
+      )}
       {linkingRecurrence && <LinkRecurrenceModal transaction={linkingRecurrence} onClose={() => setLinkingRecurrence(null)} />}
       <TransactionDetailDrawer transactionId={detailId} onClose={() => setDetailId(null)} />
     </div>

@@ -12,6 +12,7 @@ import { CardSelect } from '../../components/CardSelect'
 import { CardNumberSelect } from '../../components/CardNumberSelect'
 import { selectableCardNumbers } from '../../lib/cardNumbers'
 import { CategorySelect, type CategorySelection } from '../../components/CategorySelect'
+import { CollectionPicker } from '../../components/CollectionPicker'
 import { useCreateTransaction } from '../../hooks/useTransactions'
 import { useAccounts } from '../../hooks/useAccounts'
 import { useCards } from '../../hooks/useCards'
@@ -53,6 +54,7 @@ interface TransactionFormValues {
   category?: CategorySelection
   installments?: number
   cardNumberId?: string | null
+  collectionIds?: string[]
 }
 
 interface TransactionFormModalProps {
@@ -60,9 +62,11 @@ interface TransactionFormModalProps {
   onClose: () => void
   /** Opened from an account: the form starts on it. */
   defaultAccountId?: string
+  /** Opened from a collection: the transaction starts in it. */
+  defaultCollectionId?: string
 }
 
-export function TransactionFormModal({ open, onClose, defaultAccountId }: TransactionFormModalProps) {
+export function TransactionFormModal({ open, onClose, defaultAccountId, defaultCollectionId }: TransactionFormModalProps) {
   const { timeZone } = usePreferences()
   const { t } = useTranslation()
   const { message } = App.useApp()
@@ -87,9 +91,10 @@ export function TransactionFormModal({ open, onClose, defaultAccountId }: Transa
       kind: 'expense',
       installments: 1,
       accountId: defaultAccountId,
+      collectionIds: defaultCollectionId ? [defaultCollectionId] : [],
       occurredOn: todayIn(timeZone),
     })
-  }, [open, form, defaultAccountId, timeZone])
+  }, [open, form, defaultAccountId, defaultCollectionId, timeZone])
 
   const kindOptions = (target === 'account' ? ACCOUNT_KINDS : CARD_KINDS).map((k) => ({
     value: k,
@@ -111,6 +116,7 @@ export function TransactionFormModal({ open, onClose, defaultAccountId }: Transa
         userCategoryId: values.category?.userCategoryId ?? null,
         installments: values.target === 'card' ? (values.installments ?? 1) : 1,
         cardNumberId: values.target === 'card' ? (values.cardNumberId ?? null) : null,
+        collectionIds: values.collectionIds ?? [],
       })
       message.success(t('finances.transactions.created'))
       onClose()
@@ -214,10 +220,14 @@ export function TransactionFormModal({ open, onClose, defaultAccountId }: Transa
           )}
         </div>
 
-        <details>
+        <details open={!!defaultCollectionId}>
           <summary className="mb-3 w-fit cursor-pointer select-none text-sm">
             {t('finances.transactions.moreOptions')}
           </summary>
+          <Form.Item name="collectionIds" label={t('finances.collections.label')}>
+            <CollectionPicker />
+          </Form.Item>
+
           <Form.Item name="payee" label={t('finances.transactions.payee')}>
             <Input maxLength={120} />
           </Form.Item>

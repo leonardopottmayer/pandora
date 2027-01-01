@@ -18,7 +18,8 @@ public sealed record GetTransactionsInput(
     string? Origin,
     IReadOnlyList<Guid>? TagIds,
     int Skip,
-    int Take);
+    int Take,
+    IReadOnlyList<Guid>? CollectionIds = null);
 
 [RequiresPermission(FinancesPermissions.Transactions.Read)]
 public sealed class GetTransactionsQuery(GetTransactionsInput input)

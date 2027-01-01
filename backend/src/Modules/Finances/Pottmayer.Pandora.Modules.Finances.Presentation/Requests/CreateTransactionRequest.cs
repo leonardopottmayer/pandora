@@ -13,4 +13,5 @@ public sealed record CreateTransactionRequest(
     Guid? SystemCategoryId,
     Guid? UserCategoryId,
     int Installments = 1,
-    Guid? CardNumberId = null);
+    Guid? CardNumberId = null,
+    IReadOnlyList<Guid>? CollectionIds = null);

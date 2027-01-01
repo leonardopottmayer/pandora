@@ -64,6 +64,7 @@ sem categoria; o usuário editou a descrição para `Aluguel maio` e definiu a c
 | `pending-transaction` | `pending.created`, `pending.edited`, `pending.approved`, `pending.rejected`, `pending.linked` |
 | `user-category` | `category.created`, `category.updated`, `category.activated`, `category.deactivated` |
 | `tag` | `tag.created`, `tag.updated`, `tag.deleted`, `tag.linked`, `tag.unlinked` |
+| `collection` | `collection.created`, `collection.updated`, `collection.deleted`, `collection.transactions-added`, `collection.transactions-removed` |
 | `import-file` / `import-row` | Eventos do pipeline de importação, todos amarrados pelo `correlation_id` do arquivo |
 
 ## Notas de implementação

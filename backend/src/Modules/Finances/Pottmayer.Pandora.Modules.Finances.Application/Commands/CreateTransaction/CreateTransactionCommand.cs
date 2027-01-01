@@ -19,12 +19,14 @@ public sealed record CreateTransactionInput(
     Guid? SystemCategoryId,
     Guid? UserCategoryId,
     int Installments = 1,
-    Guid? CardNumberId = null);
+    Guid? CardNumberId = null,
+    IReadOnlyList<Guid>? CollectionIds = null);
 
 /// <summary>
 /// Creates a single movement against an account or a card statement, or — when
 /// <see cref="CreateTransactionInput.Installments"/> is greater than 1 — a full installment
-/// purchase split across that many consecutive card statements. Transfers are created through
+/// purchase split across that many consecutive card statements. The transaction, or every
+/// installment, goes into <see cref="CreateTransactionInput.CollectionIds"/>. Transfers are created through
 /// <c>CreateTransfer</c> instead, never through this command.
 /// </summary>
 [RequiresPermission(FinancesPermissions.Transactions.Create)]

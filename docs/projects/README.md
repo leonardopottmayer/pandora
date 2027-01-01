@@ -39,6 +39,7 @@ Oldest first.
 | 2026-12-19 | [Notification center](2026-12-19-notification-center/README.md) | N1 and N2 built | A bell with live notifications over SSE; long processes as one notification updated in place, with live steps on the screen that started them; the end also by email/Telegram. |
 | 2026-12-19 | [Installed app (PWA)](2026-12-19-pwa/README.md) | P1 built | Pandora on the phone as an app: installable, no field zoom, a bottom bar with shortcuts the user picks, an app-shell service worker with a reload prompt; web push via Channels later. |
 | 2026-12-20 | [Radar module](2026-12-20-radar-module/README.md) | planned | Radars with followed sources (YouTube, Medium, blogs, GitHub releases, news sites) and search topics; AI relevance and anti-slop quality scores; delivery right away, in a digest or only in the feed; extensible plugins. |
+| 2026-12-29 | [Finances: collections](2026-12-29-finances-collections/README.md) | in review | A box for transactions (a trip, a renovation): any number of collections per transaction, bulk add, with spent, received and balance. |
 
 ## Conventions
 

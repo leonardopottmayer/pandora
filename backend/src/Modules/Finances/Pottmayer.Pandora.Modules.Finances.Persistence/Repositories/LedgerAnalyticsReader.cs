@@ -34,6 +34,22 @@ public sealed class LedgerAnalyticsReader(IDataContextAccessor accessor)
         return rows.Select(r => new TagSum(r.TagId, r.Kind.Value, r.Amount)).ToList();
     }
 
+    public async Task<IReadOnlyList<CollectionSum>> SumByCollectionAsync(
+        Guid userId, IReadOnlyCollection<Guid> collectionIds, CancellationToken ct = default)
+    {
+        var links = DbContext.Set<CollectionTransaction>().Where(l => collectionIds.Contains(l.CollectionId));
+        var rows = await Counted(userId)
+            .Join(links, t => t.Id, l => l.TransactionId,
+                (t, l) => new { l.CollectionId, t.Currency, t.Kind, t.SystemCategoryId, t.UserCategoryId, t.Amount })
+            .GroupBy(x => new { x.CollectionId, x.Currency, x.Kind, x.SystemCategoryId, x.UserCategoryId })
+            .Select(g => new { g.Key.CollectionId, g.Key.Currency, g.Key.Kind, g.Key.SystemCategoryId, g.Key.UserCategoryId, Amount = g.Sum(x => x.Amount) })
+            .ToListAsync(ct);
+
+        return rows
+            .Select(r => new CollectionSum(r.CollectionId, r.Currency.Value, r.Kind.Value, r.SystemCategoryId, r.UserCategoryId, r.Amount))
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<Transaction>> TopExpensesAsync(
         Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, int limit, CancellationToken ct = default)
         => await Counted(userId, currency, from, to, places)
@@ -80,16 +96,18 @@ public sealed class LedgerAnalyticsReader(IDataContextAccessor accessor)
         return rows.Select(r => new RecurringSum(r.Id, r.Amount)).ToList();
     }
 
-    /// <summary>What the spending charts count: posted income, purchases and refunds in one currency and period.</summary>
+    /// <summary>What counts as income or spending anywhere: posted income, purchases and refunds.</summary>
+    private IQueryable<Transaction> Counted(Guid userId) => Queryable().Where(t =>
+        t.UserId == userId
+        && t.Status == TransactionStatus.Posted
+        && (t.Kind == TransactionKind.Income || t.Kind == TransactionKind.Expense || t.Kind == TransactionKind.Refund));
+
+    /// <summary>What the spending charts count: the same, in one currency and period.</summary>
     private IQueryable<Transaction> Counted(Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places)
     {
         var code = CurrencyCode.Create(currency);
-        var query = Queryable().Where(t =>
-            t.UserId == userId
-            && t.Status == TransactionStatus.Posted
-            && t.Currency == code
-            && t.OccurredOn >= from && t.OccurredOn <= to
-            && (t.Kind == TransactionKind.Income || t.Kind == TransactionKind.Expense || t.Kind == TransactionKind.Refund));
+        var query = Counted(userId).Where(t =>
+            t.Currency == code && t.OccurredOn >= from && t.OccurredOn <= to);
 
         if (!places.IsEverywhere)
         {

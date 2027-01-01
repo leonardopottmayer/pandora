@@ -41,6 +41,8 @@ Migrations em `migrations/migrations/finances/`.
 | fin026 | `market_price` | Preços de mercado e taxas de índice, comuns a todos |
 | fin027 | `chart_view` | Como o usuário quer cada card de gráfico ([Gráficos](charts.md)) |
 | fin029 | `preferences` | As configurações de Finanças do usuário (ler recibos com IA) |
+| fin030 | `collection` | Coleções de lançamentos |
+| fin031 | `collection_transaction` | Vínculo lançamento ↔ coleção |
 
 ---
 
@@ -493,6 +495,18 @@ Migration: `create-table-fin029-preferences`.
 
 ---
 
+## fin030_collection / fin031_collection_transaction
+
+**fin030_collection:** `id`, `user_id`, `name varchar(100)`, `color varchar(20)`. Único `(user_id, name)`.
+
+**fin031_collection_transaction:** `id`, `collection_id → fin030 (ON DELETE CASCADE)`,
+`transaction_id → fin008 (ON DELETE CASCADE)`. Único `(collection_id, transaction_id)`; índice
+`(transaction_id)`. Ver [Coleções](collections.md).
+
+Migrations: `create-table-fin030-collection`, `create-table-fin031-collection-transaction`.
+
+---
+
 ## Relacionamentos (simplificado)
 
 ```mermaid
@@ -511,6 +525,8 @@ erDiagram
     IMPORT_FILE }o--o| IMPORT_LAYOUT : "parseada com"
     TAG ||--o{ TAG_LINK : ""
     TRANSACTION ||--o{ TAG_LINK : "polimórfico"
+    COLLECTION ||--o{ COLLECTION_TRANSACTION : ""
+    TRANSACTION ||--o{ COLLECTION_TRANSACTION : ""
     TRANSACTION ||--o{ ATTACHMENT : "arquivos"
     PENDING_TRANSACTION ||--o{ ATTACHMENT : "arquivos (vão na aprovação)"
     CARD_STATEMENT ||--o{ ATTACHMENT : "arquivos"

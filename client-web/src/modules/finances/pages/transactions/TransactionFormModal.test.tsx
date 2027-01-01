@@ -49,7 +49,7 @@ describe('TransactionFormModal', () => {
     // The modal's "today" is the account zone's (the test preferences say America/Sao_Paulo), not the
     // machine's: between midnight UTC and midnight in São Paulo the two dates differ.
     expect(await screen.findByDisplayValue(todayIn('America/Sao_Paulo').format('DD/MM/YYYY'))).toBeInTheDocument()
-    expect(screen.getByText('Payee and notes').closest('details')).not.toHaveAttribute('open')
+    expect(screen.getByText('Payee, notes and collections').closest('details')).not.toHaveAttribute('open')
   })
 
   it('switches to a card target, revealing the installments field', async () => {

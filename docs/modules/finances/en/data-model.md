@@ -41,6 +41,8 @@ Migrations live in `migrations/migrations/finances/`.
 | fin026 | `market_price` | Market prices and index rates, shared by all users |
 | fin027 | `chart_view` | How the user wants each chart card drawn ([Charts](../pt-BR/charts.md), pt-BR) |
 | fin029 | `preferences` | The user's Finances settings (reading receipts with AI) |
+| fin030 | `collection` | Collections of transactions |
+| fin031 | `collection_transaction` | Transaction ↔ collection link |
 
 ---
 
@@ -493,6 +495,18 @@ Migration: `create-table-fin029-preferences`.
 
 ---
 
+## fin030_collection / fin031_collection_transaction
+
+**fin030_collection:** `id`, `user_id`, `name varchar(100)`, `color varchar(20)`. Unique `(user_id, name)`.
+
+**fin031_collection_transaction:** `id`, `collection_id → fin030 (ON DELETE CASCADE)`,
+`transaction_id → fin008 (ON DELETE CASCADE)`. Unique `(collection_id, transaction_id)`; index
+`(transaction_id)`. See [Collections](collections.md).
+
+Migrations: `create-table-fin030-collection`, `create-table-fin031-collection-transaction`.
+
+---
+
 ## Entity relationships (simplified)
 
 ```mermaid
@@ -511,6 +525,8 @@ erDiagram
     IMPORT_FILE }o--o| IMPORT_LAYOUT : "parsed with"
     TAG ||--o{ TAG_LINK : ""
     TRANSACTION ||--o{ TAG_LINK : "polymorphic"
+    COLLECTION ||--o{ COLLECTION_TRANSACTION : ""
+    TRANSACTION ||--o{ COLLECTION_TRANSACTION : ""
     TRANSACTION ||--o{ ATTACHMENT : "files"
     PENDING_TRANSACTION ||--o{ ATTACHMENT : "files (move on approval)"
     CARD_STATEMENT ||--o{ ATTACHMENT : "files"

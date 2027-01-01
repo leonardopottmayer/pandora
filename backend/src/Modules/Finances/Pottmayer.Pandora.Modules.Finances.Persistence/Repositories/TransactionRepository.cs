@@ -21,6 +21,9 @@ public sealed class TransactionRepository(IDataContextAccessor accessor)
     public Task<Transaction?> FindByIdForUserAsync(Guid id, Guid userId, CancellationToken ct = default)
         => Queryable().FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId, ct);
 
+    public Task<int> CountByIdsForUserAsync(IReadOnlyCollection<Guid> ids, Guid userId, CancellationToken ct = default)
+        => Queryable().CountAsync(t => t.UserId == userId && ids.Contains(t.Id), ct);
+
     public async Task<IReadOnlyList<Transaction>> GetByTransferGroupAsync(
         Guid transferGroupId, Guid userId, CancellationToken ct = default)
         => await Queryable()

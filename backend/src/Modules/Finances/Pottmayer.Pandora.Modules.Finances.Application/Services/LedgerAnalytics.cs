@@ -1,9 +1,11 @@
 using Pottmayer.Pandora.Modules.Finances.Abstractions;
+using Pottmayer.Pandora.Modules.Finances.Application.Dtos;
 using Pottmayer.Pandora.Modules.Finances.Domain.Aggregates;
 using Pottmayer.Pandora.Modules.Finances.Domain.Errors;
 using Pottmayer.Pandora.Modules.Finances.Domain.Ports.Repositories;
 using Pottmayer.Pandora.Modules.Finances.Domain.ValueObjects;
 using Pottmayer.Tars.Core.Primitives.Outcomes;
+using Pottmayer.Tars.Data.Abstractions.DataContext;
 using Pottmayer.Tars.Data.Abstractions.UnitOfWork;
 
 namespace Pottmayer.Pandora.Modules.Finances.Application.Services;
@@ -24,6 +26,10 @@ internal sealed record ChartRow(DateOnly OccurredOn, string Kind, Guid? Category
         : 0;
 
     public decimal Earned => Kind == TransactionKind.Income.Value ? Amount : 0;
+
+    public static ChartRow From(
+        DateOnly occurredOn, string kind, Guid? categoryId, IReadOnlyDictionary<Guid, Guid> roots, decimal amount) =>
+        new(occurredOn, kind, categoryId, categoryId is { } id ? roots.GetValueOrDefault(id, id) : null, amount);
 }
 
 /// <summary>Loads the ledger sums behind the charts, with each entry's category and its root.</summary>
@@ -62,20 +68,10 @@ internal static class LedgerAnalytics
             var sums = await ctx.AcquireRepository<ILedgerAnalyticsReader>().SumAsync(
                 userId, filter.Currency, from, to, new LedgerPlaces(filter.AccountIds, filter.CardIds), token);
 
-            var system = await ctx.AcquireRepository<ISystemCategoryReader>().GetAllAsync(null, includeInactive: true, token);
-            var user = await ctx.AcquireRepository<IUserCategoryRepository>().GetAllForUserAsync(userId, includeInactive: true, token);
-            var roots = system.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id))
-                .Concat(user.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id)))
-                .ToDictionary(c => c.Id, c => c.Root);
-            return (sums, roots);
+            return (sums, await LoadCategoryRootsAsync(ctx, userId, token));
         }, cancellationToken: ct);
 
-        var rows = sums.Select(s =>
-        {
-            var category = s.SystemCategoryId ?? s.UserCategoryId;
-            Guid? root = category is { } id ? roots.GetValueOrDefault(id, id) : null;
-            return new ChartRow(s.OccurredOn, s.Kind, category, root, s.Amount);
-        });
+        var rows = sums.Select(s => ChartRow.From(s.OccurredOn, s.Kind, s.SystemCategoryId ?? s.UserCategoryId, roots, s.Amount));
 
         // A category in the filter takes its children with it, so filtering by "Housing" keeps "Rent".
         if (filter.CategoryIds.Count > 0)
@@ -83,6 +79,29 @@ internal static class LedgerAnalytics
 
         return rows.ToList();
     }
+
+    /// <summary>Each category, of the system or the user, with its top-level one (itself when it has no parent).</summary>
+    public static async Task<IReadOnlyDictionary<Guid, Guid>> LoadCategoryRootsAsync(
+        IDataContext ctx, Guid userId, CancellationToken ct)
+    {
+        var system = await ctx.AcquireRepository<ISystemCategoryReader>().GetAllAsync(null, includeInactive: true, ct);
+        var user = await ctx.AcquireRepository<IUserCategoryRepository>().GetAllForUserAsync(userId, includeInactive: true, ct);
+        return system.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id))
+            .Concat(user.Select(c => (c.Id, Root: c.ParentCategoryId ?? c.Id)))
+            .ToDictionary(c => c.Id, c => c.Root);
+    }
+
+    /// <summary>
+    /// The spending per category, largest first: each root with its children in it, or, opened on a parent, its
+    /// own entries and each child's.
+    /// </summary>
+    public static IReadOnlyList<CategoryAmountDto> SpentByCategory(IEnumerable<ChartRow> rows, bool opened) =>
+        [.. rows
+            .GroupBy(r => opened ? r.CategoryId : r.RootCategoryId)
+            .Select(g => new CategoryAmountDto(g.Key, g.Sum(r => r.Spent), !opened && g.Any(r => r.CategoryId != r.RootCategoryId)))
+            // A category whose refunds outweigh its purchases has nothing to draw in a share of spending.
+            .Where(s => s.Amount > 0)
+            .OrderByDescending(s => s.Amount)];
 
     /// <summary>The <paramref name="months"/> month starts ending in <paramref name="until"/>'s month, oldest first.</summary>
     public static IEnumerable<DateOnly> MonthStarts(DateOnly until, int months)

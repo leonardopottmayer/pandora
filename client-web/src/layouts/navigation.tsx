@@ -14,6 +14,7 @@ import {
   RetweetOutlined,
   RiseOutlined,
   InboxOutlined,
+  ContainerOutlined,
   StarOutlined,
   CalculatorOutlined,
   FundProjectionScreenOutlined,
@@ -92,6 +93,7 @@ export const navigationModules: NavModule[] = [
     screens: [
       { key: 'fin-overview', section: 'nav.sectionDaily', labelKey: 'nav.overview', path: '/finances/overview', icon: <DashboardOutlined />, permission: 'finances.analytics.read' },
       { key: 'fin-transactions', section: 'nav.sectionDaily', labelKey: 'nav.transactions', path: '/finances/transactions', icon: <SwapOutlined />, permission: 'finances.transactions.read' },
+      { key: 'fin-collections', section: 'nav.sectionDaily', labelKey: 'nav.collections', path: '/finances/collections', icon: <ContainerOutlined />, permission: 'finances.collections.read' },
       { key: 'fin-inbox', section: 'nav.sectionDaily', labelKey: 'nav.inbox', path: '/finances/inbox', icon: <InboxOutlined />, permission: 'finances.pending.read' },
       { key: 'fin-recurring', section: 'nav.sectionDaily', labelKey: 'nav.recurring', path: '/finances/recurring', icon: <RetweetOutlined />, permission: 'finances.recurrences.read' },
       { key: 'fin-budgets', section: 'nav.sectionDaily', labelKey: 'nav.budgets', path: '/finances/budgets', icon: <CalculatorOutlined />, permission: 'finances.budgets.read' },

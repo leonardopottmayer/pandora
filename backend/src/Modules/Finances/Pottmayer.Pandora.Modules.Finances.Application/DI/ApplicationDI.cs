@@ -50,6 +50,7 @@ public static class ApplicationDI
                 .Resource(FinancesPermissions.Recurrences.Resource).Crud()
                 .Resource(FinancesPermissions.Categories.Resource).Read().Create().Update()
                 .Resource(FinancesPermissions.Tags.Resource).Crud().Actions(FinancesPermissions.Actions.Assign)
+                .Resource(FinancesPermissions.Collections.Resource).Crud().Actions(FinancesPermissions.Actions.Assign)
                 .Resource(FinancesPermissions.Attachments.Resource).Crud()
                 .Resource(FinancesPermissions.Imports.Resource, feature: FinancesFeatures.Import).Read().Actions(FinancesPermissions.Actions.Run)
                 .Resource(FinancesPermissions.Audit.Resource).Read()

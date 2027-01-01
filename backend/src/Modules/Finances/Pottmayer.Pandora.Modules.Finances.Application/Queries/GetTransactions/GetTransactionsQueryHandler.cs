@@ -23,6 +23,7 @@ public sealed class GetTransactionsQueryHandler(IUnitOfWorkFactory factory, IMes
         var skip = input.Skip < 0 ? 0 : input.Skip;
 
         var tagIds = input.TagIds?.Distinct().ToList();
+        var collectionIds = input.CollectionIds?.Distinct().ToList();
 
         var queryResult = await factory.ExecuteAsync(FinancesModule.DatabaseKey, async (ctx, token) =>
         {
@@ -32,6 +33,14 @@ public sealed class GetTransactionsQueryHandler(IUnitOfWorkFactory factory, IMes
             if (tagIds is { Count: > 0 })
                 ids = await ctx.AcquireRepository<ITagLinkRepository>()
                     .GetEntityIdsByTagsAsync(TaggableEntityType.Transaction, tagIds, token);
+
+            // The same inside any of the requested collections; with tags too, it must satisfy both filters.
+            if (collectionIds is { Count: > 0 })
+            {
+                var inCollections = await ctx.AcquireRepository<ICollectionTransactionRepository>()
+                    .GetTransactionIdsAsync(collectionIds, token);
+                ids = ids is null ? inCollections : [.. ids.Intersect(inCollections)];
+            }
 
             var filter = new TransactionFilter(
                 AccountId: input.AccountId,

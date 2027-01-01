@@ -82,6 +82,7 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | POST | `/transactions/{id}/move-to-statement` | Mover um lançamento de cartão para outra fatura do cartão |
 | POST | `/transactions/{id}/link-recurrence` | Tornar um lançamento existente a ocorrência de uma recorrência no período dele |
 | PUT | `/transactions/{id}/tags` | Substituir conjunto de tags |
+| GET / PUT | `/transactions/{id}/collections` | Ids das coleções do lançamento / substituir |
 
 ## Planos de parcelamento — `/installment-plans`
 
@@ -108,6 +109,17 @@ Ver [Investimentos](investments.md). Permissões `finances.investments.*`.
 | GET | `/tags/entities/{entityType}/{entityId}` | Ids das tags de uma entidade |
 | POST | `/tags/{id}/links` | Adicionar vínculo |
 | DELETE | `/tags/{id}/links/{entityType}/{entityId}` | Remover vínculo |
+
+## Coleções — `/collections`
+
+| Método | Rota | Propósito |
+|---|---|---|
+| GET / POST | `/collections` | Listar com totais / criar |
+| GET / PUT / DELETE | `/collections/{id}` | Detalhe com totais / atualizar / excluir |
+| POST | `/collections/{id}/transactions` | Incluir lançamentos em lote |
+| POST | `/collections/{id}/transactions/remove` | Remover lançamentos em lote |
+
+Ver [Coleções](collections.md).
 
 ## Recorrências — `/recurring-transactions`
 

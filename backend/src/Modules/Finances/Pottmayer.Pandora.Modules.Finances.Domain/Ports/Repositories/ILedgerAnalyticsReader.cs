@@ -21,6 +21,13 @@ public interface ILedgerAnalyticsReader : IRepository
     Task<IReadOnlyList<TagSum>> SumByTagAsync(
         Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, CancellationToken ct = default);
 
+    /// <summary>
+    /// The same entries inside each of these collections, whatever their date and currency, summed per currency,
+    /// kind and category; a transaction in two collections counts in both.
+    /// </summary>
+    Task<IReadOnlyList<CollectionSum>> SumByCollectionAsync(
+        Guid userId, IReadOnlyCollection<Guid> collectionIds, CancellationToken ct = default);
+
     /// <summary>The largest posted purchases in the period, largest first.</summary>
     Task<IReadOnlyList<Transaction>> TopExpensesAsync(
         Guid userId, string currency, DateOnly from, DateOnly to, LedgerPlaces places, int limit, CancellationToken ct = default);
@@ -43,6 +50,9 @@ public interface ILedgerAnalyticsReader : IRepository
 }
 
 public sealed record TagSum(Guid TagId, string Kind, decimal Amount);
+
+public sealed record CollectionSum(
+    Guid CollectionId, string Currency, string Kind, Guid? SystemCategoryId, Guid? UserCategoryId, decimal Amount);
 
 /// <summary>An account's entries of one kind in one month (<c>Month</c> is its first day).</summary>
 public sealed record AccountMonthSum(Guid AccountId, DateOnly Month, string Kind, decimal Amount);
